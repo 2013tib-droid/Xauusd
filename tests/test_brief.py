@@ -136,6 +136,7 @@ def test_briefing_sizing_matches_backtester(equity, risk_dist):
         risk_pct=cfg.risk_pct,
         min_lot=cfg.min_lot,
         undersized_policy=cfg.undersized_policy,
+        cost_per_lot=cfg.commission_per_lot,
     )
 
 

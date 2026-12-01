@@ -6,7 +6,7 @@
 
 import { drawDrawdown, drawEquity } from './chart.js';
 import { formatUtc, parseCsv, synthetic } from './data.js';
-import { DEFAULT_CONFIG, runBacktest } from './engine.js';
+import { runBacktest } from './engine.js';
 import { renderMarkdown } from './markdown.js';
 import { breakdown, passes, summarise } from './metrics.js';
 import { REGISTRY, STRATEGY_LABELS } from './strategies.js';
@@ -36,6 +36,7 @@ const EXIT_LABELS = {
   time_stop: 'Time stop',
   end_of_data: 'Data habis',
   partial: 'Partial',
+  stop_out: 'Stop-out margin',
 };
 
 /* ------------------------------------------------------------------ navigasi */
@@ -91,7 +92,7 @@ function describeData() {
   }
   const { df } = state;
   info.innerHTML = `
-    <span class="badge">${df.length.toLocaleString('id-ID')} bar M15</span>
+    <span class="badge">${df.length.toLocaleString('id-ID')} bar M${state.isSynthetic ? 15 : $('#timeframe').value}</span>
     <span>${formatUtc(df.ts[0])} → ${formatUtc(df.ts[df.length - 1])} UTC</span>
     <span>${state.sourceLabel}</span>`;
   $('#run').disabled = false;
@@ -136,12 +137,17 @@ function loadSynthetic() {
 function readConfig() {
   const sessions = $$('.session-check:checked').map((c) => c.value);
   return {
-    initialEquity: Number($('#equity').value) || DEFAULT_CONFIG.initialEquity,
+    initialEquity: Number($('#equity').value),
     riskPct: Number($('#risk').value),
     spread: Number($('#spread').value),
     commissionPerLot: Number($('#commission').value),
-    minLot: Number($('#minLot').value) || DEFAULT_CONFIG.minLot,
-    lotStep: Number($('#minLot').value) || DEFAULT_CONFIG.lotStep,
+    slippage: Number($('#slippage').value),
+    timeframeMinutes: state.isSynthetic ? 15 : Number($('#timeframe').value),
+    leverage: $('#leverage').value === '' ? null : Number($('#leverage').value),
+    stopOutPct: $('#stopOutPct').value === '' ? null : Number($('#stopOutPct').value),
+    maxLot: Number($('#maxLot').value),
+    minLot: Number($('#minLot').value),
+    lotStep: Number($('#lotStep').value),
     undersizedPolicy: $('#undersized').value,
     sessions,
     partialAtR: $('#usePartial').checked ? 1.0 : null,
@@ -160,13 +166,14 @@ async function run() {
   await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
   try {
+    setError('');
     const cfg = readConfig();
     const results = {};
     for (const key of STRATEGY_KEYS) {
       const result = runBacktest(state.df, new REGISTRY[key](), cfg);
       results[key] = {
         ...result,
-        summary: summarise(result.trades, result.equity, cfg.initialEquity),
+        summary: summarise(result.trades, result.equity, cfg.initialEquity, cfg.timeframeMinutes),
       };
     }
     state.results = results;
@@ -235,9 +242,10 @@ function renderSummary(result) {
       `$${fmt(s.max_drawdown_usd)} · lolos ≤ 15%`,
       s.max_drawdown_pct <= 15 ? '' : 'neg',
     ],
+    ['Gross P/L (sebelum komisi)', `$${fmt(s.gross_pnl_usd)}`, `Komisi $${fmt(s.commission_usd)}`, signClass(s.gross_pnl_usd)],
     ['Equity akhir', `$${fmt(s.final_equity)}`, '', ''],
     ['Kalah beruntun', `${s.max_losing_streak}`, 'trade berturut-turut', ''],
-    ['Rata-rata durasi', `${fmt(s.avg_bars_held, 1)}`, 'bar M15', ''],
+    ['Rata-rata durasi', `${fmt(s.avg_bars_held, 1)}`, `bar M${result.config.timeframeMinutes}`, ''],
     ['Menang / kalah', `${fmt(s.avg_win_r, 2)} / ${fmt(s.avg_loss_r, 2)}`, 'rata-rata R', ''],
     ['Sharpe (kasar)', fmt(s.sharpe, 2), '', ''],
   ];
@@ -290,6 +298,7 @@ function renderVerdict(result) {
 
 function renderCharts(result) {
   drawEquity($('#equityChart'), result.ts, result.equity, result.config.initialEquity);
+  drawEquity($('#balanceChart'), result.ts, result.balance, result.config.initialEquity);
   drawDrawdown($('#ddChart'), result.ts, result.equity);
 }
 
@@ -366,7 +375,7 @@ function exportCsv() {
   if (!state.results) return;
   const header = [
     'strategy', 'entry_time', 'exit_time', 'side', 'session', 'entry', 'exit', 'sl', 'tp',
-    'risk_dist', 'lot', 'risk_usd', 'pnl', 'r', 'bars_held', 'exit_reason', 'equity_after',
+    'risk_dist', 'lot', 'risk_usd', 'pnl', 'r', 'bars_held', 'exit_reason', 'equity_after', 'gross_pnl', 'commission',
   ];
   const rows = [header.join(',')];
   for (const key of STRATEGY_KEYS) {
@@ -379,7 +388,7 @@ function exportCsv() {
           t.side,
           t.session,
           t.entry, t.exit, t.sl, t.tp, t.riskDist, t.lot, t.riskUsd, t.pnl, t.r,
-          t.barsHeld, t.exitReason, t.equityAfter,
+          t.barsHeld, t.exitReason, t.equityAfter, t.grossPnl, t.commission,
         ].join(','),
       );
     }
@@ -449,6 +458,7 @@ function wire() {
     renderTrades(state.results[state.activeStrategy]);
   });
 
+  $('#timeframe').addEventListener('change', describeData);
   $('#sourceTz').addEventListener('change', () => {
     // Zona waktu memengaruhi cara berkas dibaca, jadi berkasnya harus dibaca ulang.
     if (input.files[0] && !state.isSynthetic) loadFile(input.files[0]);

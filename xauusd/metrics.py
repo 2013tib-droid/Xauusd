@@ -17,8 +17,13 @@ PASS_EXPECTANCY_R = 0.15
 MIN_SAMPLE = 100      # di bawah ini, angka apa pun hanyalah kebisingan
 IDEAL_SAMPLE = 200
 
-# 4 bar M15 per jam × 24 jam × 252 hari perdagangan.
-BARS_PER_YEAR = 4 * 24 * 252
+def bars_per_year(timeframe_minutes: int = 15) -> int:
+    if timeframe_minutes not in (5, 15):
+        raise ValueError("timeframe_minutes must be 5 or 15")
+    return 252 * 24 * 60 // timeframe_minutes
+
+
+BARS_PER_YEAR = bars_per_year()  # compatibility for existing M15 callers
 
 
 def max_drawdown(equity: pd.Series) -> tuple[float, float]:
@@ -31,7 +36,10 @@ def max_drawdown(equity: pd.Series) -> tuple[float, float]:
     return float(-dd.min()), float(-pct.min()) if pct.notna().any() else 0.0
 
 
-def summarise(trades: pd.DataFrame, equity: pd.Series, initial_equity: float) -> dict:
+def summarise(
+    trades: pd.DataFrame, equity: pd.Series, initial_equity: float, timeframe_minutes: int = 15
+) -> dict:
+    annual_bars = bars_per_year(timeframe_minutes)
     if trades.empty:
         return {
             "trades": 0,
@@ -42,17 +50,19 @@ def summarise(trades: pd.DataFrame, equity: pd.Series, initial_equity: float) ->
     pnl = trades["pnl"]
     wins, losses = r[r > 0], r[r <= 0]
 
-    gross_win = pnl[pnl > 0].sum()
-    gross_loss = -pnl[pnl <= 0].sum()
-    profit_factor = float(gross_win / gross_loss) if gross_loss > 0 else float("inf")
+    gross_pnl = trades["gross_pnl"] if "gross_pnl" in trades else pnl
+    net_wins, net_losses = pnl.clip(lower=0).sum(), -pnl.clip(upper=0).sum()
+    gross_wins, gross_losses = gross_pnl.clip(lower=0).sum(), -gross_pnl.clip(upper=0).sum()
+    profit_factor = float(net_wins / net_losses) if net_losses else float("inf")
+    gross_profit_factor = float(gross_wins / gross_losses) if gross_losses else float("inf")
 
     dd_usd, dd_pct = max_drawdown(equity)
     final_equity = float(equity.iloc[-1]) if equity is not None and len(equity) else initial_equity
 
     # Sharpe kasar dari return per bar, disetahunkan.
-    rets = equity.pct_change().dropna() if equity is not None else pd.Series(dtype=float)
+    rets = (equity / equity.shift().where(equity.shift() > 0) - 1).dropna() if equity is not None else pd.Series(dtype=float)
     sharpe = (
-        float(rets.mean() / rets.std() * np.sqrt(BARS_PER_YEAR))
+        float(rets.mean() / rets.std() * np.sqrt(annual_bars))
         if len(rets) > 1 and rets.std() > 0
         else 0.0
     )
@@ -75,6 +85,9 @@ def summarise(trades: pd.DataFrame, equity: pd.Series, initial_equity: float) ->
         "worst_trade_r": round(float(r.min()), 2),
         "max_losing_streak": int(worst_streak),
         "net_pnl_usd": round(float(pnl.sum()), 2),
+        "gross_pnl_usd": round(float(gross_pnl.sum()), 2),
+        "commission_usd": round(float((gross_pnl - pnl).sum()), 2),
+        "gross_profit_factor": round(gross_profit_factor, 3),
         "return_pct": round((final_equity / initial_equity - 1) * 100, 2),
         "final_equity": round(final_equity, 2),
         "max_drawdown_usd": round(dd_usd, 2),
@@ -144,15 +157,18 @@ def format_report(name: str, summary: dict, trades: pd.DataFrame) -> str:
         ("Rata-rata menang", "avg_win_r", "R"),
         ("Rata-rata kalah", "avg_loss_r", "R"),
         ("Kalah beruntun terpanjang", "max_losing_streak", " trade"),
+        ("Gross P/L (sebelum komisi)", "gross_pnl_usd", " USD"),
+        ("Komisi", "commission_usd", " USD"),
         ("Net P/L", "net_pnl_usd", " USD"),
         ("Return", "return_pct", "%"),
         ("Equity akhir", "final_equity", " USD"),
         ("Max drawdown", "max_drawdown_pct", "%"),
         ("Sharpe (kasar)", "sharpe", ""),
-        ("Rata-rata durasi", "avg_bars_held", " bar M15"),
+        ("Rata-rata durasi", "avg_bars_held", " bar"),
     ]
     for label, key, unit in order:
-        lines.append(f"  {label:.<32} {summary[key]}{unit}")
+        if key in summary:
+            lines.append(f"  {label:.<32} {summary[key]}{unit}")
 
     ok, reasons = passes(summary)
     lines.append("-" * 62)

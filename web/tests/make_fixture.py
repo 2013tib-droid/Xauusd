@@ -63,6 +63,9 @@ TRADE_FIELDS = [
     "lot",
     "risk_usd",
     "pnl",
+    "gross_pnl",
+    "commission",
+    "equity_after",
     "r",
     "bars_held",
     "exit_reason",
@@ -101,11 +104,17 @@ def main() -> int:
         for strat_name, strat_cls in REGISTRY.items():
             bt = Backtest(df, strat_cls(), cfg).run()
             trades = bt.trades_frame()
-            summary = metrics.summarise(trades, bt.equity_curve, cfg.initial_equity)
+            summary = metrics.summarise(trades, bt.equity_curve, cfg.initial_equity, cfg.timeframe_minutes)
+            sample = set(range(0, len(df), 97)) | {len(df) - 1}
+            for trade in bt.trades:
+                sample.add(df.index.get_loc(trade.entry_time))
+                sample.update(df.index.get_loc(fill["time"]) for fill in trade.fills)
             expected["cases"][f"{cfg_name}/{strat_name}"] = {
                 "summary": summary,
                 "skipped_undersized": bt.skipped_undersized,
                 "partial_blocked": bt.partial_blocked,
+                "curves": [[i, round(float(bt.balance_curve.iat[i]), 8),
+                            round(float(bt.equity_curve.iat[i]), 8)] for i in sorted(sample)],
                 "trades": (
                     []
                     if trades.empty
@@ -114,6 +123,7 @@ def main() -> int:
                             "entry_time": t["entry_time"].isoformat(),
                             "exit_time": t["exit_time"].isoformat(),
                             **{f: t[f] for f in TRADE_FIELDS},
+                            "fills": [{**fill, "time": fill["time"].isoformat()} for fill in t["fills"]],
                         }
                         for _, t in trades.iterrows()
                     ]

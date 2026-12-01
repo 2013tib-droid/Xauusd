@@ -21,7 +21,7 @@ Disusun untuk akun kecil (< $1.000), risiko 1% per trade, sesi Asia/London/NY.
 >
 > Setelah itu setiap push ke `main` mendeploy situsnya otomatis.
 
-Backtester yang sama, jalan sepenuhnya di browser: taruh CSV M15 dari MT5, pilih
+Backtester yang sama, jalan sepenuhnya di browser: taruh CSV M5 atau M15 dari MT5, pilih
 zona waktu server broker, dan ketiga strategi langsung dijalankan — lengkap dengan
 kurva equity, bedah performa per sesi, daftar trade, dan verdikt LOLOS/BELUM LOLOS.
 Trading plan-nya juga bisa dibaca di sana.
@@ -97,8 +97,9 @@ python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
 python3 -m pytest tests/ -q
 ```
 
-Opsi lain: `--equity`, `--risk`, `--spread`, `--commission`, `--min-lot`,
-`--undersized {skip,min}`, `--no-partial`, `--no-trail`. Lihat `--help`.
+Gunakan `--timeframe 5` untuk CSV M5. Default-nya 15 menit. Opsi eksekusi dan risiko
+mencakup `--spread`, `--slippage`, `--commission`, `--min-lot`, `--lot-step`,
+`--max-lot`, `--leverage`, dan `--stop-out-pct`. Lihat `--help` untuk semua opsi.
 
 ### Menjalankan versi web secara lokal
 
@@ -157,21 +158,18 @@ sendiri. Detail lengkapnya di TRADING_PLAN §5.
 
 ## Cara engine ini menghitung (asumsi yang membuatnya konservatif)
 
-- Sinyal dikonfirmasi di **close** bar, dieksekusi di **open bar berikutnya**.
-  Tidak ada entry di tengah candle.
-- Kalau satu bar menyentuh **SL dan TP sekaligus, SL yang dianggap kena.**
-  Data M15 tidak memberi tahu mana yang lebih dulu.
-- Spread dibebankan penuh saat entry; komisi per lot round-turn.
-- Satu posisi pada satu waktu, sesuai rulebook.
-- Manajemen posisi: partial 50% di +1R, SL ke break even, trailing 2×ATR mulai +2R,
-  time stop 12 bar.
-- Rem risiko aktif: batas rugi harian −2R, mingguan −4R, dan risiko dipotong setengah
-  saat drawdown > 10%.
-- Bias H4/H1 di-resample dengan pergeseran satu periode, jadi **tidak ada lookahead**
-  (dikunci oleh `test_htf_bias_does_not_leak_future_information`).
-
-Hasil live akan **sedikit lebih buruk** dari backtest: slippage, spread mengambang,
-dan requote tidak dimodelkan. Baca "Batasan" di [docs/DATA.md](docs/DATA.md).
+- Input menggunakan **bid OHLC**. Ask dibentuk dari bid ditambah spread tetap.
+  BUY masuk di ask dan keluar di bid. SELL masuk di bid dan keluar di ask.
+- Sinyal masuk, invalidasi, dan time stop yang diputuskan pada close dieksekusi pada
+  open berikutnya. SL dan TP aktif sejak candle entry. Jika urutan intrabar ambigu,
+  SL didahulukan. Stop yang terlewati gap diisi pada quote open dengan slippage.
+- Komisi round-turn dan estimasi slippage stop masuk ke anggaran risiko. Engine
+  memeriksa ulang minimum risk-reward pada harga entry yang bisa dieksekusi.
+- Break-even, partial close, dan trailing memakai trigger terpisah. Stop baru
+  berlaku mulai open berikutnya. Margin dan stop-out opsional sesuai konfigurasi.
+- Balance mencatat P/L terealisasi. Equity menambahkan nilai likuidasi posisi
+  terbuka. Drawdown dan Sharpe memakai equity. Lihat [konvensi data](docs/DATA.md)
+  dan [batasan Phase 02A](reports/PHASE_02A_KNOWN_LIMITATIONS.md).
 
 ## Dua kenyataan yang akan kamu temui di output
 

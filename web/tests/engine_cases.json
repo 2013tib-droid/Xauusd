@@ -1,0 +1,144 @@
+{
+  "entry SL": {
+    "bars": [[100,100,100,100],[100,101,97,99]],
+    "expected": [{"exit_reason":"sl","entry":100,"exit":98,"lot":0.5,"risk_usd":100,"pnl":-100,"entry_bar":1,"exit_bar":1}],
+    "equity":[10000,9900], "balance":[10000,9900]
+  },
+  "entry TP": {
+    "bars": [[100,100,100,100],[100,105,99,103]],
+    "expected": [{"exit_reason":"tp","exit":104,"pnl":200,"exit_bar":1}]
+  },
+  "entry SL and TP": {
+    "bars": [[100,100,100,100],[100,105,97,102]],
+    "expected": [{"exit_reason":"sl","exit":98,"pnl":-100,"exit_bar":1}]
+  },
+  "BUY spread at market exit": {
+    "signals":[[0,1,98,105]],
+    "config":{"spread":0.5},
+    "bars": [[100,100,100,100],[100,102,99,101]],
+    "expected": [{"exit_reason":"end_of_data","entry":100.5,"exit":101,"lot":0.4,"pnl":20}]
+  },
+  "SELL stop uses ask": {
+    "signals":[[0,-1,102,96]],
+    "config":{"spread":0.5},
+    "bars": [[100,100,100,100],[100,101.5,99,100]],
+    "expected": [{"exit_reason":"sl","entry":100,"exit":102,"lot":0.5,"pnl":-100}]
+  },
+  "SELL target requires ask touch": {
+    "signals":[[0,-1,102,96]],
+    "config":{"spread":0.5},
+    "bars": [[100,100,100,100],[100,100,96,97],[97,98,95.5,97]],
+    "expected": [{"exit_reason":"tp","entry":100,"exit":96,"lot":0.5,"pnl":200,"exit_bar":2}]
+  },
+  "BUY adverse gap": {
+    "bars": [[100,100,100,100],[100,101,99,100],[95,106,94,104]],
+    "expected": [{"exit_reason":"sl","exit":95,"pnl":-250,"r":-2.5,"exit_bar":2}]
+  },
+  "SELL adverse gap": {
+    "signals":[[0,-1,102,96]],
+    "config":{"spread":0.5},
+    "bars": [[100,100,100,100],[100,101,99,100],[104,105,95,97]],
+    "expected": [{"exit_reason":"sl","exit":104.5,"pnl":-225,"exit_bar":2}]
+  },
+  "open target precedes later stop": {
+    "bars": [[100,100,100,100],[100,101,99,100],[105,106,97,100]],
+    "expected": [{"exit_reason":"tp","exit":104,"pnl":200,"exit_bar":2}]
+  },
+  "re-entry chronological": {
+    "signals":[[0,1,98,104],[1,1,98,104],[2,1,98,104]],
+    "bars": [[100,100,100,100],[100,101,99,100],[100,101,97,100],[100,104,99,102]],
+    "expected": [{"exit_reason":"sl","entry_bar":1,"exit_bar":2,"pnl":-100},{"exit_reason":"tp","entry_bar":3,"exit_bar":3,"pnl":196}]
+  },
+  "adverse slippage on entry and stop": {
+    "signals":[[0,1,98,106]],
+    "config":{"slippage":0.25},
+    "bars": [[100,100,100,100],[100,101,97,100]],
+    "expected": [{"exit_reason":"sl","entry":100.25,"exit":97.75,"lot":0.4,"risk_usd":100,"pnl":-100}]
+  },
+  "commission-aware sizing": {
+    "config":{"commission_per_lot":10},
+    "bars": [[100,100,100,100],[100,101,97,100]],
+    "expected": [{"exit_reason":"sl","lot":0.47,"risk_usd":98.7,"gross_pnl":-94,"commission":4.7,"pnl":-98.7}]
+  },
+  "floating drawdown before flat exit": {
+    "bars": [[100,100,100,100],[100,101,99,99],[100,101,99,100]],
+    "expected": [{"exit_reason":"end_of_data","pnl":0}],
+    "equity":[10000,9950,10000], "balance":[10000,10000,10000],
+    "summary":{"max_drawdown_usd":50,"max_drawdown_pct":0.5}
+  },
+  "breakeven independently of partial": {
+    "signals":[[0,1,98,106]],
+    "config":{"breakeven_at_r":1,"commission_per_lot":10,"slippage":0.1},
+    "bars": [[100,100,100,100],[100,103,99,102],[102,103,99,100]],
+    "expected": [{"exit_reason":"be_stop","entry":100.1,"exit":100.2,"lot":0.43,"pnl":0,"exit_bar":2}]
+  },
+  "standalone BE at M5": {
+    "config":{"breakeven_at_r":1,"timeframe_minutes":5},
+    "bars": [[100,100,100,100],[100,102,99,102],[102,103,99,100]],
+    "expected": [{"exit_reason":"be_stop","entry":100,"exit":100,"pnl":0,"entry_bar":1,"exit_bar":2}]
+  },
+  "standalone BE without costs": {
+    "config":{"breakeven_at_r":1},
+    "bars": [[100,100,100,100],[100,102,99,102],[102,103,99,100]],
+    "expected": [{"exit_reason":"be_stop","entry":100,"exit":100,"pnl":0,"entry_bar":1,"exit_bar":2}]
+  },
+  "partial and different breakeven thresholds": {
+    "signals":[[0,1,98,108]],
+    "config":{"partial_at_r":1,"breakeven_at_r":2},
+    "bars": [[100,100,100,100],[100,101,99,100],[100,102,99,102],[102,103,97,98]],
+    "expected": [{"exit_reason":"sl","exit":98,"pnl":0,"exit_bar":3}],
+    "equity":[10000,10000,10100,10000], "balance":[10000,10000,10050,10000],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","pnl":50,"bar":2},{"price":98,"lot":0.25,"reason":"sl","pnl":-50,"bar":3}]
+  },
+  "reject RR after entry gap": {
+    "signals":[[0,1,98,103]],
+    "bars": [[100,100,100,100],[101,104,100,103]],
+    "expected": []
+  },
+  "entry at exact RR minimum": {
+    "signals":[[0,1,98,103]],
+    "bars": [[100,100,100,100],[100,104,99,103]],
+    "expected": [{"exit_reason":"tp","pnl":150}]
+  },
+  "static invalidation fills next open": {
+    "signals":[[0,1,96,106,99.5]],
+    "bars": [[100,100,100,100],[100,101,98,99],[98,101,97,99]],
+    "expected": [{"exit_reason":"invalidated","exit":98,"lot":0.25,"pnl":-50,"exit_bar":2}]
+  },
+  "time stop fills next open": {
+    "config":{"time_stop_bars":1},
+    "bars": [[100,100,100,100],[100,101,99,101],[99,105,98,100]],
+    "expected": [{"exit_reason":"time_stop","exit":99,"pnl":-50,"exit_bar":2}]
+  },
+  "end of data SELL liquidation": {
+    "signals":[[0,-1,102,95]],
+    "config":{"spread":0.5,"slippage":0.1,"commission_per_lot":10},
+    "bars": [[100,100,100,100],[100,100,98,99]],
+    "expected": [{"exit_reason":"end_of_data","entry":99.9,"exit":99.6,"lot":0.43,"gross_pnl":12.9,"commission":4.3,"pnl":8.6,"exit_bar":1}],
+    "equity":[10000,10008.6], "balance":[10000,10008.6],
+    "summary":{"net_pnl_usd":8.6,"gross_pnl_usd":12.9,"commission_usd":4.3}
+  },
+  "margin rejects unaffordable entry": {
+    "config":{"leverage":0.25},
+    "bars": [[100,100,100,100],[100,105,99,101]],
+    "expected": []
+  },
+  "stop-out decision fills next open": {
+    "signals":[[0,1,80,140]],
+    "config":{"risk_pct":30,"leverage":2,"stop_out_pct":130},
+    "bars": [[100,100,100,100],[100,101,90,90],[99,100,98,99]],
+    "expected": [{"exit_reason":"stop_out","exit":99,"lot":1.5,"pnl":-150,"exit_bar":2}],
+    "equity":[10000,8500,9850], "balance":[10000,10000,9850]
+  },
+  "open stop-out on gap": {
+    "signals":[[0,-1,120,70]],
+    "config":{"risk_pct":10,"leverage":1,"stop_out_pct":180},
+    "bars": [[100,100,100,100],[100,101,99,100],[110,111,109,110]],
+    "expected": [{"exit_reason":"stop_out","exit":110,"lot":0.5,"pnl":-500,"exit_bar":2}]
+  },
+  "lot is capped on grid": {
+    "config":{"lot_step":0.1,"min_lot":0.1,"max_lot":0.3},
+    "bars": [[100,100,100,100],[100,105,99,104]],
+    "expected": [{"exit_reason":"tp","exit":104,"lot":0.3,"pnl":120}]
+  }
+}

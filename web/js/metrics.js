@@ -12,8 +12,12 @@ export const PASS_EXPECTANCY_R = 0.15;
 export const MIN_SAMPLE = 100; // di bawah ini, angka apa pun hanyalah kebisingan
 export const IDEAL_SAMPLE = 200;
 
-/** 4 bar M15 per jam × 24 jam × 252 hari perdagangan. */
-export const BARS_PER_YEAR = 4 * 24 * 252;
+export function barsPerYear(timeframeMinutes = 15) {
+  if (![5, 15].includes(timeframeMinutes)) throw new RangeError('timeframeMinutes must be 5 or 15');
+  return 252 * 24 * 60 / timeframeMinutes;
+}
+
+export const BARS_PER_YEAR = barsPerYear(); // compatibility for existing M15 callers
 
 function round(value, digits) {
   if (!Number.isFinite(value)) return value;
@@ -41,7 +45,8 @@ export function maxDrawdown(equity) {
   return { usd: -worstUsd, pct: sawPct ? -worstPct : 0 };
 }
 
-export function summarise(trades, equity, initialEquity) {
+export function summarise(trades, equity, initialEquity, timeframeMinutes = 15) {
+  const annualBars = barsPerYear(timeframeMinutes);
   if (!trades.length) {
     return {
       trades: 0,
@@ -54,18 +59,21 @@ export function summarise(trades, equity, initialEquity) {
   const wins = rs.filter((v) => v > 0);
   const losses = rs.filter((v) => v <= 0);
 
-  const grossWin = pnls.filter((v) => v > 0).reduce((a, b) => a + b, 0);
-  const grossLoss = -pnls.filter((v) => v <= 0).reduce((a, b) => a + b, 0);
-  const profitFactor = grossLoss > 0 ? grossWin / grossLoss : Infinity;
+  const grossPnls = trades.map((t) => t.grossPnl ?? t.pnl);
+  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+  function factor(values) {
+    const loss = -sum(values.filter((v) => v < 0));
+    return loss ? sum(values.filter((v) => v > 0)) / loss : Infinity;
+  }
 
   const dd = maxDrawdown(equity);
   const finalEquity = equity && equity.length ? equity[equity.length - 1] : initialEquity;
 
   // Sharpe kasar dari return per bar, disetahunkan.
   const rets = [];
-  for (let i = 1; i < equity.length; i += 1) {
+  for (let i = 1; i < (equity?.length ?? 0); i += 1) {
     const prev = equity[i - 1];
-    if (prev === 0) continue;
+    if (prev <= 0) continue;
     rets.push(equity[i] / prev - 1);
   }
   let sharpe = 0;
@@ -74,7 +82,7 @@ export function summarise(trades, equity, initialEquity) {
     // ddof=1, sama seperti Series.std() di pandas.
     const variance = rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (rets.length - 1);
     const std = Math.sqrt(variance);
-    if (std > 0) sharpe = (mean / std) * Math.sqrt(BARS_PER_YEAR);
+    if (std > 0) sharpe = (mean / std) * Math.sqrt(annualBars);
   }
 
   // Rentetan kalah terpanjang.
@@ -86,12 +94,10 @@ export function summarise(trades, equity, initialEquity) {
   }
 
   const mean = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
-  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
-
   return {
     trades: trades.length,
     win_rate_pct: round((wins.length / rs.length) * 100, 2),
-    profit_factor: round(profitFactor, 3),
+    profit_factor: round(factor(pnls), 3),
     expectancy_r: round(mean(rs), 4),
     total_r: round(sum(rs), 2),
     avg_win_r: wins.length ? round(mean(wins), 3) : 0,
@@ -100,6 +106,9 @@ export function summarise(trades, equity, initialEquity) {
     worst_trade_r: round(Math.min(...rs), 2),
     max_losing_streak: worstStreak,
     net_pnl_usd: round(sum(pnls), 2),
+    gross_pnl_usd: round(sum(grossPnls), 2),
+    commission_usd: round(sum(grossPnls.map((gross, i) => gross - pnls[i])), 2),
+    gross_profit_factor: round(factor(grossPnls), 3),
     return_pct: round((finalEquity / initialEquity - 1) * 100, 2),
     final_equity: round(finalEquity, 2),
     max_drawdown_usd: round(dd.usd, 2),

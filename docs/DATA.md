@@ -1,4 +1,4 @@
-# Menyiapkan data XAUUSD M15
+# Menyiapkan data XAUUSD M5/M15
 
 Backtester ini membaca CSV. Ia **tidak** mengunduh data sendiri — dan itu disengaja:
 data gold yang gratis dari internet sering berbeda jauh dari feed broker tempat kamu
@@ -9,7 +9,7 @@ Backtest yang jujur harus memakai data dari broker yang akan kamu pakai.
 
 1. Buka MT5 → menu **View → Symbols** (atau `Ctrl+U`).
 2. Cari `XAUUSD` di daftar, pilih tab **Bars**.
-3. Isi **Request**: periode `M15`, rentang tanggal sepanjang mungkin (minimal 2 tahun).
+3. Isi **Request**: periode `M15` atau `M5`, rentang tanggal sepanjang mungkin (minimal 2 tahun).
 4. Klik **Request** → **Export Bars** → simpan sebagai CSV di folder `data/`.
 
 Hasilnya berupa file tab-separated dengan kolom seperti ini:
@@ -21,7 +21,21 @@ Hasilnya berupa file tab-separated dengan kolom seperti ini:
 
 Loader sudah mengenali format ini apa adanya — tidak perlu diedit.
 
-### ⚠️ Zona waktu server: kesalahan paling mahal di sini
+### Konvensi feed dan timeframe
+
+Gunakan data bid OHLC dengan stempel waktu pembukaan candle. Engine membuat
+ask OHLC dengan menambahkan spread tetap ke setiap harga bid. Entry BUY memakai
+ask dan exit BUY memakai bid. Entry SELL memakai bid dan exit SELL memakai ask.
+Level SL dan TP dari sinyal dipakai sebagai harga order pada quote exit yang
+sesuai. Invalidasi dan indikator tetap membaca feed bid.
+
+Pilih timeframe CSV di dashboard atau dengan `--timeframe 5` atau `--timeframe 15`
+di CLI. Annualization mengasumsikan 24 jam × 252 hari per tahun dan memakai
+timeframe terpilih. Parameter strategi, durasi berbasis hitungan candle, dan
+briefing mempertahankan konfigurasi M15 yang ada. Untuk M5, durasi 12 candle
+berarti 60 menit.
+
+## ⚠️ Zona waktu server: kesalahan paling mahal di sini
 
 Kolom `<TIME>` memakai **jam server broker**, bukan UTC dan bukan WIB. Kebanyakan
 broker forex memakai UTC+2 (musim dingin) / UTC+3 (musim panas).
@@ -85,7 +99,7 @@ berganti.
 
 ## Batasan yang harus kamu ketahui
 
-Engine memakai bar M15, jadi ada hal-hal yang **tidak** bisa dimodelkan dengan jujur:
+Engine memakai bar OHLC, jadi ada hal-hal yang **tidak** bisa dimodelkan dengan jujur:
 
 - **Urutan di dalam bar.** Kalau satu bar menyentuh SL dan TP sekaligus, engine
   menganggap SL yang kena. Ini pesimis, dan disengaja.
