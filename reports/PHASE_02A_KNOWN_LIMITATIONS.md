@@ -18,4 +18,6 @@
 
 ## Handoff untuk GPT Independent Quantitative QA
 
+Gunakan SHA kandidat engine untuk baseline comparison dan branch PR untuk empat laporan. Status per ID C01–C04 dan H01–H10 masih terbuka karena daftar asli tidak tersedia. Jika daftar tersebut ditemukan saat review, terapkan matriks pada [laporan implementasi](PHASE_02A_IMPLEMENTATION_REPORT.md) dan sertakan alasan untuk tiap temuan di luar scope.
+
 Tinjau perubahan dari baseline ke candidate engine dan jalankan ulang perintah dalam [laporan pengujian](PHASE_02A_TEST_REPORT.md). Verifikasi secara independen urutan fill saat gap bertabrakan dengan pending market exit, perlakuan quote SELL, break-even setelah biaya, rekonsiliasi saat partial, dan margin level saat kandidat dibuka atau stop-out dijadwalkan. Audit juga sensitivitas keputusan pass/fail terhadap equity mark dan annualization. Catat temuan berdasarkan severity, expected versus actual, serta candle minimal yang mereproduksinya. Hasil QA belum tersedia. PR tetap draft untuk review.

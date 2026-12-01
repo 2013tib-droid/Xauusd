@@ -6,6 +6,8 @@
 
 ## Eksekusi aktual
 
+Handover memverifikasi ulang suite Python, job paritas lokal, regenerasi fixture, build statis, dan reproduksi pada worktree baseline baru. Pada commit laporan sebelumnya `75f9f1d140aa097cc5894722e228797f29d79743`, GitHub Actions menyelesaikan langkah uji Python, paritas JavaScript, dan pemeriksaan fixture dengan status sukses. Job build dan deploy dilewati oleh workflow PR. [GitHub Actions run #12](https://github.com/2013tib-droid/Xauusd/actions/runs/46677289082)
+
 | Pemeriksaan | Baseline | Candidate |
 |---|---:|---:|
 | Semua tes Python | 55 lulus | 97 lulus |
@@ -81,4 +83,4 @@ cp "$candidate/web/tests/engine_cases.json" "$baseline/web/tests/"
 )
 ```
 
-Subshell terakhir menghasilkan exit code 1 pada baseline. Data yang telah tersedia dan candle manual digunakan untuk pengujian mekanik engine. Lihat [cakupan paritas](PHASE_02A_PARITY_REPORT.md) dan [batasan](PHASE_02A_KNOWN_LIMITATIONS.md).
+Worktree baseline baru menghasilkan `55 passed, 63 warnings` untuk suite existing, disusul paritas lama 9 kasus dan 529 trade. Subshell regresi menghasilkan `10 failed, 10 warnings` dengan exit code 1 pada baseline. Suite kandidat yang dijalankan ulang menghasilkan `97 passed, 89 warnings` dengan exit code 0. Semua sepuluh skenario pembanding termasuk dalam suite kandidat. Data yang telah tersedia dan candle manual digunakan untuk pengujian mekanik engine. Lihat [cakupan paritas](PHASE_02A_PARITY_REPORT.md) dan [batasan](PHASE_02A_KNOWN_LIMITATIONS.md).

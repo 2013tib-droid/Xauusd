@@ -27,7 +27,45 @@ Satuan spread dan slippage adalah USD per oz. Kontrak existing 100 oz/lot dipert
 
 Time stop menghitung candle yang selesai sejak entry, termasuk candle entry. Default tetap 12 candle. Ambang kelulusan strategi tetap profit factor net ≥ 1,30, expectancy ≥ 0,15R, drawdown equity ≤ 15%, dan aturan jumlah sampel existing 100/200. Strategi dan parameter sinyal tidak diubah.
 
+## Matriks temuan audit C01–C04 dan H01–H10
+
+Definisi asli setiap ID belum tersedia dalam materi Phase 02A, riwayat repo, pencarian GitHub, atau diskusi PR #5 dan #6. Karena isi dan scope setiap temuan belum dapat ditetapkan, status per ID masih **BELUM TERVERIFIKASI**. Reviewer perlu mencocokkan daftar audit asli dengan perubahan dan bukti di bawah sebelum menetapkan **FIXED** atau **DEFERRED**.
+
+| ID audit | Status | Bukti yang diperlukan |
+|---|---|---|
+| C01 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| C02 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| C03 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| C04 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H01 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H02 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H03 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H04 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H05 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H06 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H07 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H08 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H09 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+| H10 | BELUM TERVERIFIKASI | Deskripsi asli temuan dan kriteria penerimaan |
+
+### Cakupan dengan bukti yang dapat ditinjau
+
+| Referensi prompt Phase 02A | Status | Bukti |
+|---|---|---|
+| A1–A2 dan A5, kronologi dan prioritas SL | IMPLEMENTED | Entry-bar SL, TP, sentuhan ganda, dan re-entry |
+| A3–A4 dan A6–A7, harga fill dan timing | IMPLEMENTED | BUY/SELL spread, gap adverse, slippage, invalidasi dan time stop |
+| B1–B4, kurva risiko, sizing dan RR | IMPLEMENTED | Floating drawdown, commission-aware sizing, entry RR |
+| B5–B8, pengelolaan posisi dan konfigurasi | IMPLEMENTED | BE independen, perbedaan threshold, grid lot, validasi, margin dan stop-out |
+| C1–C6, metrik dan rekonsiliasi | IMPLEMENTED | Annualization M5/M15, gross/net ledger, EOD, kriteria existing |
+| Optimasi parameter dan strategi baru | DEFERRED | Prompt membatasi Phase 02A pada correctness engine existing |
+| Kalibrasi spesifikasi broker dan simulasi tick | DEFERRED | Spesifikasi broker dan feed tick belum tersedia. Fase ini menyediakan model OHLC dan margin opsional. |
+| Studi profitabilitas historis atau validasi live | DEFERRED | Data yang digunakan menguji mekanik engine. Validasi strategi memerlukan data pasar yang sesuai. |
+
+Bukti sebelum/sesudah tersedia di [laporan tes](PHASE_02A_TEST_REPORT.md). Keputusan scope di tabel ini memakai item prompt yang dapat diidentifikasi. Kaitan dengan ID audit menunggu daftar asli.
+
 ## File berubah
+
+Cakupan diff baseline ke branch QA mencakup 22 file. Verifikasi dari branch kandidat dengan `git diff --name-status 6511205061b80957da9a57e21801b82508137689..HEAD`.
 
 - `xauusd/engine.py`, `web/js/engine.js` — eksekusi, posisi, risiko, fill dan kurva.
 - `xauusd/metrics.py`, `web/js/metrics.js` — annualization dan gross/net metrics.
