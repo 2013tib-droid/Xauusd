@@ -7,6 +7,8 @@ positif tidak berarti apa-apa.
 
 from __future__ import annotations
 
+from math import fsum
+
 import numpy as np
 import pandas as pd
 
@@ -51,8 +53,8 @@ def summarise(
     wins, losses = r[r > 0], r[r <= 0]
 
     gross_pnl = trades["gross_pnl"] if "gross_pnl" in trades else pnl
-    net_wins, net_losses = pnl.clip(lower=0).sum(), -pnl.clip(upper=0).sum()
-    gross_wins, gross_losses = gross_pnl.clip(lower=0).sum(), -gross_pnl.clip(upper=0).sum()
+    net_wins, net_losses = fsum(pnl.clip(lower=0)), -fsum(pnl.clip(upper=0))
+    gross_wins, gross_losses = fsum(gross_pnl.clip(lower=0)), -fsum(gross_pnl.clip(upper=0))
     profit_factor = float(net_wins / net_losses) if net_losses else float("inf")
     gross_profit_factor = float(gross_wins / gross_losses) if gross_losses else float("inf")
 
@@ -75,25 +77,25 @@ def summarise(
 
     return {
         "trades": int(len(trades)),
-        "win_rate_pct": round(float((r > 0).mean() * 100), 2),
-        "profit_factor": round(profit_factor, 3),
-        "expectancy_r": round(float(r.mean()), 4),
-        "total_r": round(float(r.sum()), 2),
-        "avg_win_r": round(float(wins.mean()), 3) if len(wins) else 0.0,
-        "avg_loss_r": round(float(losses.mean()), 3) if len(losses) else 0.0,
-        "best_trade_r": round(float(r.max()), 2),
-        "worst_trade_r": round(float(r.min()), 2),
+        "win_rate_pct": float((r > 0).mean() * 100),
+        "profit_factor": profit_factor,
+        "expectancy_r": fsum(r) / len(r),
+        "total_r": fsum(r),
+        "avg_win_r": float(wins.mean()) if len(wins) else 0.0,
+        "avg_loss_r": float(losses.mean()) if len(losses) else 0.0,
+        "best_trade_r": float(r.max()),
+        "worst_trade_r": float(r.min()),
         "max_losing_streak": int(worst_streak),
-        "net_pnl_usd": round(float(pnl.sum()), 2),
-        "gross_pnl_usd": round(float(gross_pnl.sum()), 2),
-        "commission_usd": round(float((gross_pnl - pnl).sum()), 2),
-        "gross_profit_factor": round(gross_profit_factor, 3),
-        "return_pct": round((final_equity / initial_equity - 1) * 100, 2),
-        "final_equity": round(final_equity, 2),
-        "max_drawdown_usd": round(dd_usd, 2),
-        "max_drawdown_pct": round(dd_pct, 2),
-        "sharpe": round(sharpe, 2),
-        "avg_bars_held": round(float(trades["bars_held"].mean()), 1),
+        "net_pnl_usd": float(pnl.sum()),
+        "gross_pnl_usd": float(gross_pnl.sum()),
+        "commission_usd": float((gross_pnl - pnl).sum()),
+        "gross_profit_factor": gross_profit_factor,
+        "return_pct": (final_equity / initial_equity - 1) * 100,
+        "final_equity": final_equity,
+        "max_drawdown_usd": dd_usd,
+        "max_drawdown_pct": dd_pct,
+        "sharpe": sharpe,
+        "avg_bars_held": float(trades["bars_held"].mean()),
     }
 
 
@@ -149,26 +151,27 @@ def format_report(name: str, summary: dict, trades: pd.DataFrame) -> str:
         return "\n".join(lines)
 
     order = [
-        ("Jumlah trade", "trades", ""),
-        ("Win rate", "win_rate_pct", "%"),
-        ("Profit factor", "profit_factor", ""),
-        ("Expectancy", "expectancy_r", "R"),
-        ("Total R", "total_r", "R"),
-        ("Rata-rata menang", "avg_win_r", "R"),
-        ("Rata-rata kalah", "avg_loss_r", "R"),
-        ("Kalah beruntun terpanjang", "max_losing_streak", " trade"),
-        ("Gross P/L (sebelum komisi)", "gross_pnl_usd", " USD"),
-        ("Komisi", "commission_usd", " USD"),
-        ("Net P/L", "net_pnl_usd", " USD"),
-        ("Return", "return_pct", "%"),
-        ("Equity akhir", "final_equity", " USD"),
-        ("Max drawdown", "max_drawdown_pct", "%"),
-        ("Sharpe (kasar)", "sharpe", ""),
-        ("Rata-rata durasi", "avg_bars_held", " bar"),
+        ("Jumlah trade", "trades", "", None),
+        ("Win rate", "win_rate_pct", "%", 2),
+        ("Profit factor", "profit_factor", "", 3),
+        ("Expectancy", "expectancy_r", "R", 4),
+        ("Total R", "total_r", "R", 2),
+        ("Rata-rata menang", "avg_win_r", "R", 3),
+        ("Rata-rata kalah", "avg_loss_r", "R", 3),
+        ("Kalah beruntun terpanjang", "max_losing_streak", " trade", None),
+        ("Gross P/L (sebelum komisi)", "gross_pnl_usd", " USD", 2),
+        ("Komisi", "commission_usd", " USD", 2),
+        ("Net P/L", "net_pnl_usd", " USD", 2),
+        ("Return", "return_pct", "%", 2),
+        ("Equity akhir", "final_equity", " USD", 2),
+        ("Max drawdown", "max_drawdown_pct", "%", 2),
+        ("Sharpe (kasar)", "sharpe", "", 2),
+        ("Rata-rata durasi", "avg_bars_held", " bar", 1),
     ]
-    for label, key, unit in order:
+    for label, key, unit, digits in order:
         if key in summary:
-            lines.append(f"  {label:.<32} {summary[key]}{unit}")
+            value = summary[key] if digits is None else round(summary[key], digits)
+            lines.append(f"  {label:.<32} {value}{unit}")
 
     ok, reasons = passes(summary)
     lines.append("-" * 62)

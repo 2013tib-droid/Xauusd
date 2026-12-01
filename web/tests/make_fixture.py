@@ -105,12 +105,16 @@ def main() -> int:
             bt = Backtest(df, strat_cls(), cfg).run()
             trades = bt.trades_frame()
             summary = metrics.summarise(trades, bt.equity_curve, cfg.initial_equity, cfg.timeframe_minutes)
+            verdict, _ = metrics.passes(summary)
             sample = set(range(0, len(df), 97)) | {len(df) - 1}
             for trade in bt.trades:
                 sample.add(df.index.get_loc(trade.entry_time))
                 sample.update(df.index.get_loc(fill["time"]) for fill in trade.fills)
             expected["cases"][f"{cfg_name}/{strat_name}"] = {
-                "summary": summary,
+                # Stabilkan serialisasi fixture; verdict di atas memakai ringkasan mentah.
+                "summary": {key: round(value, 8) if isinstance(value, float) else value
+                            for key, value in summary.items()},
+                "passes": verdict,
                 "skipped_undersized": bt.skipped_undersized,
                 "partial_blocked": bt.partial_blocked,
                 "curves": [[i, round(float(bt.balance_curve.iat[i]), 8),

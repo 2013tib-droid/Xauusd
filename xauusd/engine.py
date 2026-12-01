@@ -316,6 +316,31 @@ class Backtest:
         pos = None
 
         days = local.date
+
+        def settle_fill(position, price, lot, reason, index):
+            nonlocal balance
+            pnl = self._close(position, price, lot, reason, df.index[index])
+            balance += pnl
+            fill_r = pnl / position.risk_usd
+            day, week = days[index], week_keys[index]
+            daily_r[day] = daily_r.get(day, 0) + fill_r
+            weekly_r[week] = weekly_r.get(week, 0) + fill_r
+
+        def try_partial(position, quote, index):
+            if cfg.partial_at_r is None or position.partial_done:
+                return
+            side = position.side
+            level = position.entry + side * cfg.partial_at_r * position.risk_dist
+            if side * (position.tp - level) <= 0 or side * (quote - level) < 0:
+                return
+            part = _round_lot(position.open_lot * cfg.partial_fraction, cfg.lot_step)
+            residual = _round_lot(position.open_lot - part, cfg.lot_step)
+            if part >= cfg.min_lot and residual >= cfg.min_lot:
+                settle_fill(position, level, part, "partial", index)
+            else:
+                self.partial_blocked += 1
+            position.partial_done = True
+
         for i in range(1, n):
             day, week = days[i], week_keys[i]
             stamp = df.index[i]
@@ -358,44 +383,29 @@ class Backtest:
 
                 reason = None
                 price = opening - side * cfg.slippage
-                # Opening quotes are observed before any intrabar extremes.
+                # The open is observed before range extremes. Limits keep their order prices.
                 if side * (opening - pos.sl) <= 0:
                     reason = pos.stop_reason
-                elif side * (opening - pos.tp) >= 0:
-                    reason, price = "tp", pos.tp
-                elif pos.pending_exit == "stop_out" or self._stop_out(pos, opening, balance):
-                    reason = "stop_out"
-                elif pos.pending_exit:
-                    reason = pos.pending_exit
-                elif side * (adverse - pos.sl) <= 0:
-                    reason, price = pos.stop_reason, pos.sl - side * cfg.slippage
-                elif side * (favorable - pos.tp) >= 0:
-                    reason, price = "tp", pos.tp
                 else:
-                    excursion = side * (favorable - pos.entry) / pos.risk_dist
-                    if cfg.partial_at_r is not None and not pos.partial_done and excursion >= cfg.partial_at_r:
-                        part = _round_lot(pos.open_lot * cfg.partial_fraction, cfg.lot_step)
-                        residual = _round_lot(pos.open_lot - part, cfg.lot_step)
-                        if part >= cfg.min_lot and residual >= cfg.min_lot:
-                            level = pos.entry + side * cfg.partial_at_r * pos.risk_dist
-                            balance += self._close(pos, level, part, "partial", stamp)
-                        else:
-                            self.partial_blocked += 1
-                        pos.partial_done = True
+                    try_partial(pos, opening, i)
+                    if side * (opening - pos.tp) >= 0:
+                        reason, price = "tp", pos.tp
+                    elif pos.pending_exit == "stop_out" or self._stop_out(pos, opening, balance):
+                        reason = "stop_out"
+                    elif pos.pending_exit:
+                        reason = pos.pending_exit
+                    elif side * (adverse - pos.sl) <= 0:
+                        # An ambiguous intrabar stop takes precedence over favorable limits.
+                        reason, price = pos.stop_reason, pos.sl - side * cfg.slippage
+                    else:
+                        try_partial(pos, favorable, i)
+                        if side * (favorable - pos.tp) >= 0:
+                            reason, price = "tp", pos.tp
 
-                    # Stop amendments observed on this candle are active at the next open.
-                    if cfg.breakeven_at_r is not None and not pos.be_done and excursion >= cfg.breakeven_at_r:
-                        level = pos.entry + side * (cfg.commission_per_lot / CONTRACT_SIZE + cfg.slippage)
-                        if side * (level - pos.sl) > 0:
-                            pos.sl, pos.stop_reason = level, "be_stop"
-                        pos.be_done = True
-                    if cfg.trail_at_r is not None and excursion >= cfg.trail_at_r:
-                        pos.trailing = True
-                    if pos.trailing and np.isfinite(atr_values[i]):
-                        level = closing - side * cfg.trail_atr_mult * atr_values[i]
-                        if side * (level - pos.sl) > 0:
-                            pos.sl, pos.stop_reason = level, "trail_stop"
+                if reason is None and i == n - 1:
+                    reason, price = "end_of_data", closing - side * cfg.slippage
 
+                if reason is None:
                     if self._stop_out(pos, closing, balance):
                         pos.pending_exit = "stop_out"
                     elif ((np.isfinite(pos.inv_level) and side * (closes[i] - pos.inv_level) < 0)
@@ -403,15 +413,26 @@ class Backtest:
                         pos.pending_exit = "invalidated"
                     elif cfg.time_stop_bars is not None and bars_held + 1 >= cfg.time_stop_bars:
                         pos.pending_exit = "time_stop"
-                    if i == n - 1:
-                        reason, price = "end_of_data", closing - side * cfg.slippage
+
+                    # Amend only against the executable-side close and only for a continuing trade.
+                    if not pos.pending_exit:
+                        excursion = side * (favorable - pos.entry) / pos.risk_dist
+                        if (cfg.breakeven_at_r is not None and not pos.be_done
+                                and excursion >= cfg.breakeven_at_r):
+                            level = pos.entry + side * (cfg.commission_per_lot / CONTRACT_SIZE + cfg.slippage)
+                            if side * (level - pos.sl) > 0 and side * (closing - level) > 0:
+                                pos.sl, pos.stop_reason = level, "be_stop"
+                                pos.be_done = True
+                        if cfg.trail_at_r is not None and excursion >= cfg.trail_at_r:
+                            pos.trailing = True
+                        if pos.trailing and np.isfinite(atr_values[i]):
+                            level = closing - side * cfg.trail_atr_mult * atr_values[i]
+                            if side * (level - pos.sl) > 0 and side * (closing - level) > 0:
+                                pos.sl, pos.stop_reason = level, "trail_stop"
 
                 if reason is not None:
-                    balance += self._close(pos, price, pos.open_lot, reason, stamp)
+                    settle_fill(pos, price, pos.open_lot, reason, i)
                     self._record(pos, stamp, price, bars_held, reason, balance)
-                    trade_r = pos.realised_pnl / pos.risk_usd
-                    daily_r[day] = daily_r.get(day, 0) + trade_r
-                    weekly_r[week] = weekly_r.get(week, 0) + trade_r
                     pos = None
 
             balance_mark = balance

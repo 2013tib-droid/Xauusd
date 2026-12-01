@@ -126,7 +126,7 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
   let peakEquity = balance;
   let pos = null;
 
-  function closePart(price, lot, reason, time) {
+  function settleFill(price, lot, reason, index) {
     const grossPnl = pos.side * (price - pos.entry) * lot * CONTRACT_SIZE;
     const commission = cfg.commissionPerLot * lot;
     const pnl = grossPnl - commission;
@@ -134,8 +134,28 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
     pos.commission += commission;
     pos.realisedPnl += pnl;
     pos.openLot = Math.max(0, roundLot(pos.openLot - lot, cfg.lotStep));
-    pos.fills.push({ time, price, lot, reason, grossPnl, commission, pnl });
+    pos.fills.push({ time: ts[index], price, lot, reason, grossPnl, commission, pnl });
     balance += pnl;
+    const fillR = pnl / pos.riskUsd;
+    const day = df.wibDay[index];
+    const week = df.weekKey[index];
+    dailyR.set(day, (dailyR.get(day) ?? 0) + fillR);
+    weeklyR.set(week, (weeklyR.get(week) ?? 0) + fillR);
+  }
+
+  function tryPartial(quote, index) {
+    if (cfg.partialAtR === null || pos.partialDone) return;
+    const { side } = pos;
+    const level = pos.entry + side * cfg.partialAtR * pos.riskDist;
+    if (side * (pos.tp - level) <= 0 || side * (quote - level) < 0) return;
+    const part = roundLot(pos.openLot * cfg.partialFraction, cfg.lotStep);
+    const residual = roundLot(pos.openLot - part, cfg.lotStep);
+    if (part >= cfg.minLot && residual >= cfg.minLot) {
+      settleFill(level, part, 'partial', index);
+    } else {
+      partialBlocked += 1;
+    }
+    pos.partialDone = true;
   }
 
   function size(effectiveEquity, riskDist) {
@@ -218,53 +238,37 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
       let reason = null;
       let price = opening - side * cfg.slippage;
 
-      // Opening quotes are observed before any intrabar extremes.
+      // The open is observed before range extremes. Limits keep their order prices.
       if (side * (opening - pos.sl) <= 0) {
         reason = pos.stopReason;
-      } else if (side * (opening - pos.tp) >= 0) {
-        reason = 'tp';
-        price = pos.tp;
-      } else if (pos.pendingExit === 'stop_out' || stopOut(pos, opening)) {
-        reason = 'stop_out';
-      } else if (pos.pendingExit) {
-        reason = pos.pendingExit;
-      } else if (side * (adverse - pos.sl) <= 0) {
-        reason = pos.stopReason;
-        price = pos.sl - side * cfg.slippage;
-      } else if (side * (favorable - pos.tp) >= 0) {
-        reason = 'tp';
-        price = pos.tp;
       } else {
-        const excursion = side * (favorable - pos.entry) / pos.riskDist;
-        if (cfg.partialAtR !== null && !pos.partialDone && excursion >= cfg.partialAtR) {
-          const part = roundLot(pos.openLot * cfg.partialFraction, cfg.lotStep);
-          const residual = roundLot(pos.openLot - part, cfg.lotStep);
-          if (part >= cfg.minLot && residual >= cfg.minLot) {
-            closePart(pos.entry + side * cfg.partialAtR * pos.riskDist, part, 'partial', stamp);
-          } else {
-            partialBlocked += 1;
+        tryPartial(opening, i);
+        if (side * (opening - pos.tp) >= 0) {
+          reason = 'tp';
+          price = pos.tp;
+        } else if (pos.pendingExit === 'stop_out' || stopOut(pos, opening)) {
+          reason = 'stop_out';
+        } else if (pos.pendingExit) {
+          reason = pos.pendingExit;
+        } else if (side * (adverse - pos.sl) <= 0) {
+          // An ambiguous intrabar stop takes precedence over favorable limits.
+          reason = pos.stopReason;
+          price = pos.sl - side * cfg.slippage;
+        } else {
+          tryPartial(favorable, i);
+          if (side * (favorable - pos.tp) >= 0) {
+            reason = 'tp';
+            price = pos.tp;
           }
-          pos.partialDone = true;
         }
+      }
 
-        // Stop amendments observed on this candle are active at the next open.
-        if (cfg.breakevenAtR !== null && !pos.beDone && excursion >= cfg.breakevenAtR) {
-          const level = pos.entry + side * (cfg.commissionPerLot / CONTRACT_SIZE + cfg.slippage);
-          if (side * (level - pos.sl) > 0) {
-            pos.sl = level;
-            pos.stopReason = 'be_stop';
-          }
-          pos.beDone = true;
-        }
-        if (cfg.trailAtR !== null && excursion >= cfg.trailAtR) pos.trailing = true;
-        if (pos.trailing && Number.isFinite(df.atr[i])) {
-          const level = closing - side * cfg.trailAtrMult * df.atr[i];
-          if (side * (level - pos.sl) > 0) {
-            pos.sl = level;
-            pos.stopReason = 'trail_stop';
-          }
-        }
+      if (reason === null && i === n - 1) {
+        reason = 'end_of_data';
+        price = closing - side * cfg.slippage;
+      }
 
+      if (reason === null) {
         if (stopOut(pos, closing)) {
           pos.pendingExit = 'stop_out';
         } else if ((Number.isFinite(pos.invLevel) && side * (closes[i] - pos.invLevel) < 0)
@@ -273,14 +277,31 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
         } else if (cfg.timeStopBars !== null && barsHeld + 1 >= cfg.timeStopBars) {
           pos.pendingExit = 'time_stop';
         }
-        if (i === n - 1) {
-          reason = 'end_of_data';
-          price = closing - side * cfg.slippage;
+
+        // Amend only against the executable-side close and only for a continuing trade.
+        if (!pos.pendingExit) {
+          const excursion = side * (favorable - pos.entry) / pos.riskDist;
+          if (cfg.breakevenAtR !== null && !pos.beDone && excursion >= cfg.breakevenAtR) {
+            const level = pos.entry + side * (cfg.commissionPerLot / CONTRACT_SIZE + cfg.slippage);
+            if (side * (level - pos.sl) > 0 && side * (closing - level) > 0) {
+              pos.sl = level;
+              pos.stopReason = 'be_stop';
+              pos.beDone = true;
+            }
+          }
+          if (cfg.trailAtR !== null && excursion >= cfg.trailAtR) pos.trailing = true;
+          if (pos.trailing && Number.isFinite(df.atr[i])) {
+            const level = closing - side * cfg.trailAtrMult * df.atr[i];
+            if (side * (level - pos.sl) > 0 && side * (closing - level) > 0) {
+              pos.sl = level;
+              pos.stopReason = 'trail_stop';
+            }
+          }
         }
       }
 
       if (reason !== null) {
-        closePart(price, pos.openLot, reason, stamp);
+        settleFill(price, pos.openLot, reason, i);
         const r = pos.realisedPnl / pos.riskUsd;
         trades.push({
           entryTime: pos.entryTime, exitTime: stamp, side, strategy: pos.strategy, session: pos.session,
@@ -288,8 +309,6 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
           riskUsd: pos.riskUsd, pnl: pos.realisedPnl, r, barsHeld, exitReason: reason,
           equityAfter: balance, grossPnl: pos.grossPnl, commission: pos.commission, fills: pos.fills,
         });
-        dailyR.set(day, (dailyR.get(day) ?? 0) + r);
-        weeklyR.set(week, (weeklyR.get(week) ?? 0) + r);
         pos = null;
       }
     }

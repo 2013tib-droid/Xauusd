@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 import { parseCsv } from '../js/data.js';
 import { runBacktest } from '../js/engine.js';
-import { barsPerYear, summarise } from '../js/metrics.js';
+import { barsPerYear, passes, summarise } from '../js/metrics.js';
 
 const cases = JSON.parse(readFileSync(new URL('./engine_cases.json', import.meta.url), 'utf8'));
 const defaults = {
@@ -29,10 +29,11 @@ function fields(actual, expected, label, map = camel) {
   }
 }
 
-function data(bars, minutes) {
+function data(bars, minutes, timestamps) {
   const csv = bars.map((bar, i) => {
-    const time = new Date(Date.UTC(2026, 2, 2, 7, i * minutes)).toISOString().slice(11, 16);
-    return `2026.03.02,${time},${bar.join(',')},1`;
+    const stamp = timestamps?.[i] ?? new Date(Date.UTC(2026, 2, 2, 7, i * minutes)).toISOString();
+    const date = stamp.slice(0, 10).replaceAll('-', '.');
+    return `${date},${stamp.slice(11, 16)},${bar.join(',')},1`;
   });
   return parseCsv(['DATE,TIME,OPEN,HIGH,LOW,CLOSE,TICKVOL', ...csv].join('\n'), 0);
 }
@@ -57,9 +58,10 @@ for (const [name, item] of Object.entries(cases)) {
   const config = { ...defaults, ...Object.fromEntries(
     Object.entries(item.config ?? {}).map(([key, value]) => [camel(key), value]),
   ) };
-  const df = data(item.bars, config.timeframeMinutes ?? 15);
+  const df = data(item.bars, config.timeframeMinutes ?? 15, item.timestamps);
   const result = runBacktest(df, strategy(item.signals ?? [[0, 1, 98, 104]]), config);
   assert.equal(result.trades.length, item.expected.length, name);
+  if (item.partial_blocked !== undefined) assert.equal(result.partialBlocked, item.partial_blocked, name);
   result.trades.forEach((trade, i) => {
     fields({
       ...trade, entryBar: df.ts.indexOf(trade.entryTime), exitBar: df.ts.indexOf(trade.exitTime),
@@ -96,6 +98,26 @@ for (const config of invalidConfigs) {
 
 for (const [minutes, annualBars, expected] of [[5, 72576, 190.49], [15, 24192, 109.98]]) {
   assert.equal(barsPerYear(minutes), annualBars);
-  assert.equal(summarise([{ pnl: 25, r: 1, barsHeld: 1 }], [100, 125, 125], 100, minutes).sharpe, expected);
+  const { sharpe } = summarise([{ pnl: 25, r: 1, barsHeld: 1 }], [100, 125, 125], 100, minutes);
+  assert.equal(Number(sharpe.toFixed(2)), expected);
 }
 console.log(`✓ ${Object.keys(cases).length} manual execution, ${invalidConfigs.length} invalid config, 2 annualization cases`);
+
+
+for (const [win, trough, totalR, failure] of [
+  [129.96, 85, 30, 'profit factor'], [130, 84.996, 30, 'max drawdown'],
+  [130, 85, 29.992, 'expectancy'], [130, 85, 30, null],
+]) {
+  const trades = Array.from({ length: 200 }, (_, i) => ({
+    pnl: i === 0 ? win : i === 1 ? -100 : 0,
+    r: i === 0 ? totalR : 0,
+    barsHeld: 1,
+  }));
+  const { ok, reasons } = passes(summarise(trades, [100, trough], 100));
+  assert.equal(ok, failure === null, failure ?? 'exact thresholds');
+  if (failure) {
+    assert.equal(reasons.length, 1);
+    assert.ok(reasons[0].startsWith(failure));
+  }
+}
+console.log('✓ 4 pass/fail precision boundary cases');

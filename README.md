@@ -165,8 +165,13 @@ sendiri. Detail lengkapnya di TRADING_PLAN §5.
   SL didahulukan. Stop yang terlewati gap diisi pada quote open dengan slippage.
 - Komisi round-turn dan estimasi slippage stop masuk ke anggaran risiko. Engine
   memeriksa ulang minimum risk-reward pada harga entry yang bisa dieksekusi.
-- Break-even, partial close, dan trailing memakai trigger terpisah. Stop baru
-  berlaku mulai open berikutnya. Margin dan stop-out opsional sesuai konfigurasi.
+- Partial limit yang lebih dekat dari TP diisi lebih dulu ketika jalur harga
+  mencapai keduanya. Open diproses sebelum range, dan SL menang bila urutan
+  intrabar ambigu.
+- Amendemen break-even dan trailing berlaku pada open berikutnya jika level
+  valid pada quote close dan posisi masih akan diteruskan. Margin dan stop-out
+  opsional sesuai konfigurasi.
+- Rem risiko mengalokasikan net realised R per fill ke hari dan minggu ISO WIB.
 - Balance mencatat P/L terealisasi. Equity menambahkan nilai likuidasi posisi
   terbuka. Drawdown dan Sharpe memakai equity. Lihat [konvensi data](docs/DATA.md)
   dan [batasan Phase 02A](reports/PHASE_02A_KNOWN_LIMITATIONS.md).

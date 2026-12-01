@@ -60,7 +60,18 @@ export function summarise(trades, equity, initialEquity, timeframeMinutes = 15) 
   const losses = rs.filter((v) => v <= 0);
 
   const grossPnls = trades.map((t) => t.grossPnl ?? t.pnl);
-  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+  // Neumaier summation reduces accumulation drift at the verdict boundaries.
+  function sum(values) {
+    let total = 0;
+    let adjustment = 0;
+    for (const value of values) {
+      const next = total + value;
+      adjustment += Math.abs(total) >= Math.abs(value)
+        ? (total - next) + value : (value - next) + total;
+      total = next;
+    }
+    return total + adjustment;
+  }
   function factor(values) {
     const loss = -sum(values.filter((v) => v < 0));
     return loss ? sum(values.filter((v) => v > 0)) / loss : Infinity;
@@ -93,28 +104,28 @@ export function summarise(trades, equity, initialEquity, timeframeMinutes = 15) 
     worstStreak = Math.max(worstStreak, streak);
   }
 
-  const mean = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
+  const mean = (arr) => sum(arr) / arr.length;
   return {
     trades: trades.length,
-    win_rate_pct: round((wins.length / rs.length) * 100, 2),
-    profit_factor: round(factor(pnls), 3),
-    expectancy_r: round(mean(rs), 4),
-    total_r: round(sum(rs), 2),
-    avg_win_r: wins.length ? round(mean(wins), 3) : 0,
-    avg_loss_r: losses.length ? round(mean(losses), 3) : 0,
-    best_trade_r: round(Math.max(...rs), 2),
-    worst_trade_r: round(Math.min(...rs), 2),
+    win_rate_pct: (wins.length / rs.length) * 100,
+    profit_factor: factor(pnls),
+    expectancy_r: mean(rs),
+    total_r: sum(rs),
+    avg_win_r: wins.length ? mean(wins) : 0,
+    avg_loss_r: losses.length ? mean(losses) : 0,
+    best_trade_r: Math.max(...rs),
+    worst_trade_r: Math.min(...rs),
     max_losing_streak: worstStreak,
-    net_pnl_usd: round(sum(pnls), 2),
-    gross_pnl_usd: round(sum(grossPnls), 2),
-    commission_usd: round(sum(grossPnls.map((gross, i) => gross - pnls[i])), 2),
-    gross_profit_factor: round(factor(grossPnls), 3),
-    return_pct: round((finalEquity / initialEquity - 1) * 100, 2),
-    final_equity: round(finalEquity, 2),
-    max_drawdown_usd: round(dd.usd, 2),
-    max_drawdown_pct: round(dd.pct, 2),
-    sharpe: round(sharpe, 2),
-    avg_bars_held: round(mean(trades.map((t) => t.barsHeld)), 1),
+    net_pnl_usd: sum(pnls),
+    gross_pnl_usd: sum(grossPnls),
+    commission_usd: sum(grossPnls.map((gross, i) => gross - pnls[i])),
+    gross_profit_factor: factor(grossPnls),
+    return_pct: (finalEquity / initialEquity - 1) * 100,
+    final_equity: finalEquity,
+    max_drawdown_usd: dd.usd,
+    max_drawdown_pct: dd.pct,
+    sharpe,
+    avg_bars_held: mean(trades.map((t) => t.barsHeld)),
   };
 }
 

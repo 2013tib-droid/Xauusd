@@ -9,7 +9,7 @@ import pytest
 
 from test_engine import BASE_CFG, bars
 from xauusd.engine import Backtest, Config
-from xauusd.metrics import summarise
+from xauusd.metrics import passes, summarise
 from xauusd.strategies.base import Strategy
 
 
@@ -40,8 +40,12 @@ def test_manual_engine_case(name):
     case = CASES[name]
     config = {**BASE_CFG, "initial_equity": 10000, **case.get("config", {})}
     df = bars(case["bars"], freq=f"{config.get('timeframe_minutes', 15)}min")
+    if "timestamps" in case:
+        df.index = pd.to_datetime(case["timestamps"], utc=True)
     bt = Backtest(df, Signals(case.get("signals", DEFAULT_SIGNALS)), Config(**config)).run()
     assert len(bt.trades) == len(case["expected"])
+    if "partial_blocked" in case:
+        assert bt.partial_blocked == case["partial_blocked"]
     for trade, expected in zip(bt.trades, case["expected"]):
         check({
             **vars(trade),
@@ -91,4 +95,22 @@ def test_annualization(minutes, annual_bars, sharpe):
     equity = pd.Series([100, 125, 125])
     trades = pd.DataFrame([{"r": 1, "pnl": 25, "bars_held": 1}])
     assert bars_per_year(minutes) == annual_bars
-    assert summarise(trades, equity, 100, minutes)["sharpe"] == sharpe
+    assert round(summarise(trades, equity, 100, minutes)["sharpe"], 2) == sharpe
+
+
+@pytest.mark.parametrize(("win", "trough", "total_r", "failure"), [
+    (129.96, 85, 30, "profit factor"),
+    (130, 84.996, 30, "max drawdown"),
+    (130, 85, 29.992, "expectancy"),
+    (130, 85, 30, None),
+])
+def test_qa_metric_boundaries(win, trough, total_r, failure):
+    trades = pd.DataFrame({
+        "pnl": [win, -100] + [0] * 198,
+        "r": [total_r] + [0] * 199,
+        "bars_held": [1] * 200,
+    })
+    ok, reasons = passes(summarise(trades, pd.Series([100, trough]), 100))
+    assert ok == (failure is None)
+    if failure:
+        assert len(reasons) == 1 and reasons[0].startswith(failure)

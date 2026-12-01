@@ -15,7 +15,7 @@ import { gunzipSync } from 'node:zlib';
 
 import { parseCsv } from '../js/data.js';
 import { runBacktest } from '../js/engine.js';
-import { summarise } from '../js/metrics.js';
+import { passes, summarise } from '../js/metrics.js';
 import { REGISTRY } from '../js/strategies.js';
 import './engine_regression.mjs';
 
@@ -39,10 +39,8 @@ const CONFIGS = {
   },
 };
 
-// Toleransi longgar untuk angka yang sudah dibulatkan di kedua sisi (round-half
-// -even Python vs round-half-up JavaScript bisa berbeda satu digit terakhir),
-// ketat untuk harga dan P/L mentah.
-const SUMMARY_TOL = 0.011;
+// Fixture menyimpan ringkasan hingga 8 desimal. Verdict memakai nilai mentah.
+const SUMMARY_TOL = 1e-7;
 const TRADE_TOL = 1e-6;
 
 let failures = 0;
@@ -174,6 +172,7 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
         fail(`${caseKey} bar ${i}: balance or equity differs`);
       }
     }
+    if (passes(got).ok !== want.passes) fail(`${caseKey}: verdict differs`);
     for (const [key, value] of Object.entries(want.summary)) {
       if (key === 'note') continue;
       if (!near(got[key], value, SUMMARY_TOL)) {

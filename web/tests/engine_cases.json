@@ -140,5 +140,145 @@
     "config":{"lot_step":0.1,"min_lot":0.1,"max_lot":0.3},
     "bars": [[100,100,100,100],[100,105,99,104]],
     "expected": [{"exit_reason":"tp","exit":104,"lot":0.3,"pnl":120}]
+  },
+  "QA-01 BUY partial then TP": {
+    "signals":[[0,1,2648,2654]],
+    "bars":[[2650,2650,2650,2650],[2650,2655,2649,2654]],
+    "config":{"partial_at_r":1},
+    "expected":[{"pnl":150,"r":1.5,"exit_reason":"tp"}],
+    "fills":[{"price":2652,"lot":0.25,"reason":"partial","pnl":50,"bar":1},{"price":2654,"lot":0.25,"reason":"tp","pnl":100,"bar":1}]
+  },
+  "QA-01 SELL partial then TP": {
+    "signals":[[0,-1,102,96]],
+    "config":{"partial_at_r":1},
+    "bars":[[100,100,100,100],[100,101,95,96]],
+    "expected":[{"pnl":150,"exit_reason":"tp"}],
+    "fills":[{"price":98,"lot":0.25,"reason":"partial","bar":1},{"price":96,"lot":0.25,"reason":"tp","bar":1}]
+  },
+  "QA-01 ambiguous partial and SL": {
+    "config":{"partial_at_r":1},
+    "bars":[[100,100,100,100],[100,103,97,100]],
+    "expected":[{"pnl":-100,"exit_reason":"sl"}],
+    "fills":[{"price":98,"lot":0.5,"reason":"sl","bar":1}]
+  },
+  "QA-01 ambiguous SL partial and TP": {
+    "config":{"partial_at_r":1},
+    "bars":[[100,100,100,100],[100,105,97,100]],
+    "expected":[{"pnl":-100,"exit_reason":"sl"}],
+    "fills":[{"price":98,"lot":0.5,"reason":"sl","bar":1}]
+  },
+  "QA-01 opening gap through partial and TP": {
+    "config":{"partial_at_r":1},
+    "bars":[[100,100,100,100],[100,101,99,100],[105,106,97,100]],
+    "expected":[{"pnl":150,"exit_reason":"tp"}],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","bar":2},{"price":104,"lot":0.25,"reason":"tp","bar":2}]
+  },
+  "QA-01 opening partial before later SL": {
+    "config":{"partial_at_r":1},
+    "bars":[[100,100,100,100],[100,101,99,100],[103,103,97,99]],
+    "expected":[{"pnl":0,"exit_reason":"sl"}],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","bar":2},{"price":98,"lot":0.25,"reason":"sl","bar":2}]
+  },
+  "QA-01 opening gap through SL": {
+    "config":{"partial_at_r":1},
+    "bars":[[100,100,100,100],[100,101,99,100],[97,105,96,99]],
+    "expected":[{"pnl":-150,"exit_reason":"sl"}],
+    "fills":[{"price":97,"lot":0.5,"reason":"sl","bar":2}]
+  },
+  "QA-01 minimum lot cannot split": {
+    "config":{"partial_at_r":1,"initial_equity":200},
+    "bars":[[100,100,100,100],[100,105,99,104]],
+    "expected":[{"pnl":4,"exit_reason":"tp"}],
+    "partial_blocked":1,
+    "fills":[{"price":104,"lot":0.01,"reason":"tp","bar":1}]
+  },
+  "QA-01 partial at full target stays full": {
+    "config":{"partial_at_r":2},
+    "bars":[[100,100,100,100],[100,105,99,104]],
+    "expected":[{"pnl":200,"exit_reason":"tp"}],
+    "fills":[{"price":104,"lot":0.5,"reason":"tp","bar":1}]
+  },
+  "QA-02 BUY invalid close leaves initial stop": {
+    "config":{"breakeven_at_r":1},
+    "bars":[[100,100,100,100],[100,103,99,99.5],[99,101,97,100]],
+    "expected":[{"pnl":-100,"exit_reason":"sl","exit":98}]
+  },
+  "QA-02 SELL invalid close leaves initial stop": {
+    "signals":[[0,-1,102,95]],
+    "config":{"breakeven_at_r":1,"spread":0.5},
+    "bars":[[100,100,100,100],[100,101,97,99.8],[100,102,99,101]],
+    "expected":[{"pnl":-100,"exit_reason":"sl","exit":102}]
+  },
+  "QA-02 costly BE invalid at threshold": {
+    "signals":[[0,1,98,108]],
+    "config":{"breakeven_at_r":1,"commission_per_lot":250,"slippage":0.25},
+    "bars":[[100,100,100,100],[100,102.5,99,102.5],[102.5,103,97,101]],
+    "expected":[{"lot":0.2,"pnl":-100,"exit_reason":"sl","exit":97.75}]
+  },
+  "QA-02 valid costly BE gaps at executable open": {
+    "signals":[[0,-1,102,94]],
+    "config":{"breakeven_at_r":1,"spread":0.5,"commission_per_lot":25,"slippage":0.25},
+    "bars":[[100,100,100,100],[100,100,96,98],[99.5,101,99,100]],
+    "expected":[{"entry":99.75,"lot":0.36,"pnl":-27,"exit_reason":"be_stop","exit":100.25}]
+  },
+  "QA-02 rejected BE can qualify again": {
+    "config":{"breakeven_at_r":1},
+    "bars":[[100,100,100,100],[100,103,99,99],[99,103,99,102],[101,102,99,100]],
+    "expected":[{"pnl":0,"exit_reason":"be_stop","exit":100,"exit_bar":3}]
+  },
+  "QA-02 pending market exit suppresses new BE": {
+    "config":{"breakeven_at_r":1,"time_stop_bars":1},
+    "bars":[[100,100,100,100],[100,103,99,102],[99,101,97,100]],
+    "expected":[{"pnl":-50,"exit_reason":"time_stop","exit":99}]
+  },
+  "QA-02 active BE still protects before pending exit": {
+    "config":{"breakeven_at_r":1,"time_stop_bars":2},
+    "bars":[[100,100,100,100],[100,103,99,102],[102,103,101,101],[99,101,98,100]],
+    "expected":[{"pnl":-50,"exit_reason":"be_stop","exit":99}]
+  },
+  "QA-03 WIB day blocks after residual loss": {
+    "timestamps":["2026-03-02 12:30","2026-03-02 12:45","2026-03-02 17:00","2026-03-03 00:00"],
+    "config":{"partial_at_r":1,"daily_loss_limit_r":0.5,"weekly_loss_limit_r":null},
+    "signals":[[0,1,98,104],[2,1,98,104]],
+    "bars":[[100,100,100,100],[100,102,99,102],[98,100,98,99],[100,100,99,100]],
+    "expected":[{"pnl":0,"r":0,"exit_reason":"sl"}],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","pnl":50,"bar":1},{"price":98,"lot":0.25,"reason":"sl","pnl":-50,"bar":2}]
+  },
+  "QA-03 WIB day admits after residual loss": {
+    "timestamps":["2026-03-02 12:30","2026-03-02 12:45","2026-03-02 17:00","2026-03-03 00:00"],
+    "config":{"partial_at_r":1,"daily_loss_limit_r":0.6,"weekly_loss_limit_r":null},
+    "signals":[[0,1,98,104],[2,1,98,104]],
+    "bars":[[100,100,100,100],[100,102,99,102],[98,100,98,99],[100,100,99,100]],
+    "expected":[{"pnl":0,"r":0,"exit_reason":"sl"},{"pnl":0,"exit_reason":"end_of_data","entry_bar":3}],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","pnl":50,"bar":1},{"price":98,"lot":0.25,"reason":"sl","pnl":-50,"bar":2}]
+  },
+  "QA-03 ISO week blocks after residual loss": {
+    "timestamps":["2026-03-06 12:30","2026-03-06 12:45","2026-03-09 00:00","2026-03-09 00:15"],
+    "config":{"partial_at_r":1,"daily_loss_limit_r":null,"weekly_loss_limit_r":0.5},
+    "signals":[[0,1,98,104],[2,1,98,104]],
+    "bars":[[100,100,100,100],[100,102,99,102],[98,100,98,99],[100,100,99,100]],
+    "expected":[{"pnl":0,"r":0,"exit_reason":"sl"}],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","pnl":50,"bar":1},{"price":98,"lot":0.25,"reason":"sl","pnl":-50,"bar":2}]
+  },
+  "QA-03 ISO week admits after residual loss": {
+    "timestamps":["2026-03-06 12:30","2026-03-06 12:45","2026-03-09 00:00","2026-03-09 00:15"],
+    "config":{"partial_at_r":1,"daily_loss_limit_r":null,"weekly_loss_limit_r":0.6},
+    "signals":[[0,1,98,104],[2,1,98,104]],
+    "bars":[[100,100,100,100],[100,102,99,102],[98,100,98,99],[100,100,99,100]],
+    "expected":[{"pnl":0,"r":0,"exit_reason":"sl"},{"pnl":0,"exit_reason":"end_of_data","entry_bar":3}],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","pnl":50,"bar":1},{"price":98,"lot":0.25,"reason":"sl","pnl":-50,"bar":2}]
+  },
+  "QA-03 final trade R must not be booked again": {
+    "timestamps":["2026-03-06 12:30","2026-03-06 12:45","2026-03-09 00:00","2026-03-09 00:15"],
+    "config":{"partial_at_r":1,"daily_loss_limit_r":null,"weekly_loss_limit_r":0.9},
+    "signals":[[0,1,98,104],[2,1,98,104]],
+    "bars":[[100,100,100,100],[100,102,99,102],[97,100,97,99],[100,100,99,100]],
+    "expected":[{"pnl":-25,"r":-0.25,"exit_reason":"sl"},{"pnl":0,"exit_reason":"end_of_data","entry_bar":3}],
+    "fills":[{"price":102,"lot":0.25,"reason":"partial","pnl":50,"bar":1},{"price":97,"lot":0.25,"reason":"sl","pnl":-75,"bar":2}]
+  },
+  "QA-02 close exactly at BE leaves initial stop": {
+    "config":{"breakeven_at_r":1},
+    "bars":[[100,100,100,100],[100,103,99,100],[99,101,97,100]],
+    "expected":[{"pnl":-100,"exit_reason":"sl","exit":98}]
   }
 }
