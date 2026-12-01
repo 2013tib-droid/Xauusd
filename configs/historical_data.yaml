@@ -1,0 +1,33 @@
+schema_version: 1
+timezone_database: "2026.6"
+publication_latency_seconds: 0
+max_missing_ratio: 0.005
+investigate_gap_minutes: 5
+diagnostics:
+  mad_multiplier: 12
+  return_floor: 0.002
+  spread_floor: 0.25
+  range_floor: 0.50
+  frequency_floor: 25
+  stale_minutes: 5
+  tick_gap_seconds: 60
+  divergence_usd: 2.0
+download:
+  requests_per_second: 1
+  attempts: 3
+  timeout_seconds: 30
+  max_bytes: 100000000
+calendar_version: unverified-v1
+calendar: []
+providers:
+  dukascopy:
+    price_divisor: null
+    scale_evidence: null
+    full_ingestion_qualified: false
+    hourly_http_authorized: false
+  histdata:
+    full_ingestion_qualified: false
+  mt5:
+    full_ingestion_qualified: false
+    timezone: null
+    timestamp_evidence: null

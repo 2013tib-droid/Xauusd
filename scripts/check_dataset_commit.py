@@ -1,0 +1,26 @@
+"""Reject tracked dataset containers and oversized additions to the repository."""
+
+from pathlib import Path
+from subprocess import check_output
+
+ALLOWED = {"data/.gitkeep", "web/tests/fixture.csv.gz"}
+DATA_SUFFIXES = {".bi5", ".parquet", ".zip", ".tsv", ".arrow", ".feather", ".duckdb", ".gz", ".zst", ".bz2", ".xz"}
+MAX_BYTES = 2_000_000
+
+tracked = check_output(["git", "ls-files", "--cached", "-z"]).decode().split("\0")
+violations = []
+for item in filter(None, tracked):
+    path = Path(item)
+    if item in ALLOWED:
+        continue
+    allowed_csv = (
+        item == "journal/template.csv" or
+        item == "reports/PHASE_02B_COVERAGE_REPORT.csv" or
+        item.startswith("tests/data_pipeline/fixtures/")
+    )
+    if (item.startswith("data/") or DATA_SUFFIXES.intersection(path.suffixes)
+            or (".csv" in path.suffixes and not allowed_csv)
+            or (path.is_file() and path.stat().st_size > MAX_BYTES)):
+        violations.append(item)
+if violations:
+    raise SystemExit("Dataset or oversized files tracked:\n" + "\n".join(violations))
