@@ -1,0 +1,304 @@
+{
+  "checked_on_utc": "2026-12-01",
+  "histdata_m1_extent_probes": [
+    {
+      "first_source_timestamp": "20090315 170000",
+      "first_timestamp_utc": "2009-03-15T22:00:00+00:00",
+      "http_status": 200,
+      "last_source_timestamp": "20091231 165800",
+      "last_timestamp_utc": "2009-12-31T21:58:00+00:00",
+      "listing_http_status": 200,
+      "listing_url": "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/xauusd/2009",
+      "provider": "histdata",
+      "quality": "parsed_csv_extent_only",
+      "record_count": 276109,
+      "sha256": "60891e43b5cdb92834a0b582ee040f4d5a409fe5ffbb9f9d83190e020a559d6b",
+      "size_bytes": 2708260,
+      "url": "https://www.histdata.com/get.php",
+      "year": 2009
+    },
+    {
+      "first_source_timestamp": "20261101 180000",
+      "first_timestamp_utc": "2026-11-01T23:00:00+00:00",
+      "http_status": 200,
+      "last_source_timestamp": "20261113 165800",
+      "last_timestamp_utc": "2026-11-13T21:58:00+00:00",
+      "listing_http_status": 200,
+      "listing_url": "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/xauusd/2026/11",
+      "provider": "histdata",
+      "quality": "parsed_csv_extent_only",
+      "record_count": 14631,
+      "sha256": "5d9916b0a5a83030e43c85ec42a3d07485f00f419c8ddb985694f131d6ea3f85",
+      "size_bytes": 206646,
+      "url": "https://www.histdata.com/get.php",
+      "year": 2026
+    }
+  ],
+  "other_source_probes": [
+    {
+      "first_timestamp_utc": null,
+      "http_status": 503,
+      "last_timestamp_utc": null,
+      "provider": "dukascopy",
+      "quality": "upstream timeout response, no BI5",
+      "record_count": null,
+      "response_body_sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "size_bytes": 91,
+      "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2024/10/04/14h_ticks.bi5"
+    },
+    {
+      "first_timestamp_utc": null,
+      "http_status": 503,
+      "last_timestamp_utc": null,
+      "provider": "dukascopy",
+      "quality": "upstream timeout response, no BI5",
+      "record_count": null,
+      "response_body_sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "size_bytes": 91,
+      "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2026/00/07/14h_ticks.bi5"
+    },
+    {
+      "first_timestamp_utc": null,
+      "http_status": 200,
+      "last_timestamp_utc": null,
+      "provider": "dukascopy",
+      "quality": "HTML document loaded, embedded widget unavailable before and after reload",
+      "record_count": null,
+      "size_bytes": 5922,
+      "url": "https://www.dukascopy.com/api/data/get/historical-data-export"
+    },
+    {
+      "first_timestamp_utc": null,
+      "http_status": 401,
+      "last_timestamp_utc": null,
+      "provider": "oanda",
+      "quality": "unauthenticated probe, no candles",
+      "record_count": null,
+      "response_body_sha256": "d0109522f5e02e92e79543eeedf1fa40cc0a68ff1a08c8d293e0b896628b5b67",
+      "size_bytes": 65,
+      "url": "https://api-fxpractice.oanda.com/v3/instruments/XAU_USD/candles?granularity=M1&count=1"
+    },
+    {
+      "first_timestamp_utc": null,
+      "http_status": null,
+      "last_timestamp_utc": null,
+      "provider": "mt5",
+      "quality": "no authenticated XM terminal available",
+      "record_count": null,
+      "size_bytes": null,
+      "url": "https://www.mql5.com/en/docs/python_metatrader5/mt5copyticksrange_py"
+    }
+  ],
+  "samples": [
+    {
+      "acquisition": {
+        "filename": "HISTDATA_COM_ASCII_XAUUSD_M1_2020.zip",
+        "first_source_timestamp": "20200101 180000",
+        "first_timestamp_utc": "2020-01-01T23:00:00+00:00",
+        "http_status": 200,
+        "last_source_timestamp": "20201231 165800",
+        "last_timestamp_utc": "2020-12-31T21:58:00+00:00",
+        "listing_http_status": 200,
+        "listing_url": "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/xauusd/2020",
+        "provider": "histdata",
+        "quality": "window_validated_calendar_unverified",
+        "record_count": 354351,
+        "sha256": "4942ba4cc97b85b8fa3ec62a6a35925632722910eeb5478b1a87d728d62a3d11",
+        "size_bytes": 4317930,
+        "url": "https://www.histdata.com/get.php",
+        "year": 2020
+      },
+      "dataset_version": "histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b",
+      "kind": "m1",
+      "label": "2020-volatility",
+      "layout": "yearly",
+      "partition": "2020",
+      "processed_observation": {
+        "acceptance_verdict": "NOT VERIFIED",
+        "calendar_confidence": "calendar_unverified",
+        "duplicate_count": 0,
+        "invalid_record_count": 0,
+        "observed_m1": 6891,
+        "spread_available": false
+      },
+      "requested_coverage": [
+        "2020-03-08T00:00:00+00:00",
+        "2020-03-15T00:00:00+00:00"
+      ],
+      "verified_logical_hashes": {
+        "normalized": "b6e99fd3f685e9891bb48694968a76a67936d8052a6e02bf840b7b8f06a64f4d",
+        "processed": "02626cd3326103bbb2794b388f304588bfae3ae1dc116b6429475d34a7104f39",
+        "validated": "21773b6d527899122becbeb8b3db86c7efcee3db1726bbf6dc79ab9934ac2c37"
+      }
+    },
+    {
+      "acquisition": {
+        "filename": "HISTDATA_COM_ASCII_XAUUSD_M1_2022.zip",
+        "first_source_timestamp": "20220102 180000",
+        "first_timestamp_utc": "2022-01-02T23:00:00+00:00",
+        "http_status": 200,
+        "last_source_timestamp": "20221230 165700",
+        "last_timestamp_utc": "2022-12-30T21:57:00+00:00",
+        "listing_http_status": 200,
+        "listing_url": "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/xauusd/2022",
+        "provider": "histdata",
+        "quality": "window_validated_calendar_unverified",
+        "record_count": 354628,
+        "sha256": "e752b9d83a14b934099de372c1419ab476278e7cd949c313c3af06207960b1d8",
+        "size_bytes": 4364035,
+        "url": "https://www.histdata.com/get.php",
+        "year": 2022
+      },
+      "dataset_version": "histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee",
+      "kind": "m1",
+      "label": "2022-holiday",
+      "layout": "yearly",
+      "partition": "2022",
+      "processed_observation": {
+        "acceptance_verdict": "NOT VERIFIED",
+        "calendar_confidence": "calendar_unverified",
+        "duplicate_count": 0,
+        "invalid_record_count": 0,
+        "observed_m1": 5513,
+        "spread_available": false
+      },
+      "requested_coverage": [
+        "2022-12-25T00:00:00+00:00",
+        "2023-01-01T00:00:00+00:00"
+      ],
+      "verified_logical_hashes": {
+        "normalized": "e0598aa62feb3e749af5d22d909b9dd2771a9e532386336eaa6eaf9e811234da",
+        "processed": "f4c62eac8229582a0069336c71537f0397f6574a8bccba84ca3e8e39008217e5",
+        "validated": "125c7fc73d4be3842904524261a823d6f12a3dc680588ad5b9a28994c0a4d186"
+      }
+    },
+    {
+      "acquisition": {
+        "filename": "HISTDATA_COM_ASCII_XAUUSD_M1_2024.zip",
+        "first_source_timestamp": "20240101 180000",
+        "first_timestamp_utc": "2024-01-01T23:00:00+00:00",
+        "http_status": 200,
+        "last_source_timestamp": "20241231 165700",
+        "last_timestamp_utc": "2024-12-31T21:57:00+00:00",
+        "listing_http_status": 200,
+        "listing_url": "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/xauusd/2024",
+        "provider": "histdata",
+        "quality": "window_validated_calendar_unverified",
+        "record_count": 355652,
+        "sha256": "6d47f5cb269e0c4f35c63c7532713aae7dcf98901f605458b00dd6a69e7105de",
+        "size_bytes": 4358732,
+        "url": "https://www.histdata.com/get.php",
+        "year": 2024
+      },
+      "dataset_version": "histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278",
+      "kind": "m1",
+      "label": "2024-dst",
+      "layout": "yearly",
+      "partition": "2024",
+      "processed_observation": {
+        "acceptance_verdict": "NOT VERIFIED",
+        "calendar_confidence": "calendar_unverified",
+        "duplicate_count": 0,
+        "invalid_record_count": 0,
+        "observed_m1": 6900,
+        "spread_available": false
+      },
+      "requested_coverage": [
+        "2024-11-03T00:00:00+00:00",
+        "2024-11-10T00:00:00+00:00"
+      ],
+      "verified_logical_hashes": {
+        "normalized": "8c2fdcb26be934fdc386d3a2e5bbfab7ec24c93bf41d88c29f89adcfd0991fae",
+        "processed": "1757155e6ba19377f93a62790bc80967a4c2b12cbc3c75cca3dd6750240958fd",
+        "validated": "060014e5bd5d5fdd3d23014f2c05e4758eab00c055749cecbb70225464cfe4a7"
+      }
+    },
+    {
+      "acquisition": {
+        "filename": "HISTDATA_COM_ASCII_XAUUSD_M1_202603.zip",
+        "first_source_timestamp": "20260301 180000",
+        "first_timestamp_utc": "2026-03-01T23:00:00+00:00",
+        "http_status": 200,
+        "last_source_timestamp": "20260331 235800",
+        "last_timestamp_utc": "2026-04-01T04:58:00+00:00",
+        "listing_http_status": 200,
+        "listing_url": "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/xauusd/2026/3",
+        "provider": "histdata",
+        "quality": "window_validated_calendar_unverified",
+        "record_count": 30595,
+        "sha256": "24e4bd74637e3daa39467302ce788a50678f9bdd66d9603a94d16bb76fc26aca",
+        "size_bytes": 438413,
+        "url": "https://www.histdata.com/get.php",
+        "year": 2026
+      },
+      "dataset_version": "histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5",
+      "kind": "m1",
+      "label": "2026-dst-m1",
+      "layout": "monthly",
+      "partition": "2026-03",
+      "processed_observation": {
+        "acceptance_verdict": "NOT VERIFIED",
+        "calendar_confidence": "calendar_unverified",
+        "duplicate_count": 0,
+        "invalid_record_count": 0,
+        "observed_m1": 6839,
+        "spread_available": false
+      },
+      "requested_coverage": [
+        "2026-03-08T00:00:00+00:00",
+        "2026-03-15T00:00:00+00:00"
+      ],
+      "verified_logical_hashes": {
+        "normalized": "eeadcdd320b363e7517e8e2631761e24557f8ca8c171b5dc187f10fd04f24e17",
+        "processed": "1be00199def0241c2a4cf62074f8244d62a6e0e2461053cfe49d379b4e669dd4",
+        "validated": "2a2b46e2286be8926c5f0372d53ae3ece7fb11ce1a3c1b733a766d0dac3ce7fb"
+      }
+    },
+    {
+      "acquisition": {
+        "attempt_log": [],
+        "bytes": 75223324,
+        "end": "2026-04-01T05:00:00+00:00",
+        "filename": "HISTDATA_COM_ASCII_XAUUSD_T202603.zip",
+        "first_timestamp_utc": "2026-03-01T23:00:15.012000+00:00",
+        "http_status": 200,
+        "instrument": "XAUUSD",
+        "kind": "tick",
+        "last_timestamp_utc": "2026-04-01T04:59:59.905000+00:00",
+        "listing_url": "https://www.histdata.com/download-free-forex-historical-data/?/ascii/tick-data-quotes/xauusd/2026/03",
+        "partition": "2026-03",
+        "path": "raw/histdata/XAUUSD/tick/monthly/2026/03/2026-03.zip",
+        "provider": "histdata",
+        "quality": "window_validated_calendar_unverified",
+        "record_count": 9471352,
+        "sha256": "d3b8e84a1573243ed76411a49bbd88671523b08707f832bb1ec0df0ca1fda669",
+        "size_bytes": 75223324,
+        "start": "2026-03-01T05:00:00+00:00",
+        "status": "downloaded",
+        "url": "https://www.histdata.com/get.php"
+      },
+      "dataset_version": "histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4",
+      "kind": "tick",
+      "label": "2026-dst-tick",
+      "layout": "monthly",
+      "partition": "2026-03",
+      "processed_observation": {
+        "acceptance_verdict": "NOT VERIFIED",
+        "calendar_confidence": "calendar_unverified",
+        "duplicate_count": 0,
+        "invalid_record_count": 0,
+        "observed_m1": 6839,
+        "spread_available": true
+      },
+      "requested_coverage": [
+        "2026-03-08T00:00:00+00:00",
+        "2026-03-15T00:00:00+00:00"
+      ],
+      "verified_logical_hashes": {
+        "normalized": "63e1d90216fd78a83cf19ceffb7b0ab96c47b1ec82ddfb23fcfb9c1ca85d7937",
+        "processed": "493770c04628dd2013efecc78cf7ef3d2cfd1f7f842a7bf3ba805f2c4c8c9305",
+        "validated": "594ae13957893bef160243decef2620dec48f07637b04e5cd09d7811627ff14f"
+      }
+    }
+  ]
+}

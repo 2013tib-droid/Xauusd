@@ -1,0 +1,9 @@
+provider,kind,sample,period,window_start_utc,window_end_utc,observed_m1,expected_active_minutes,missing_m1,missing_ratio,calendar_unverified_minutes,acceptance_verdict
+histdata,m1,2020-volatility,2020-03,2020-03-08T00:00:00+00:00,2020-03-15T00:00:00+00:00,6891,,,,10080,NOT VERIFIED
+histdata,m1,2022-holiday,2022-12,2022-12-25T00:00:00+00:00,2023-01-01T00:00:00+00:00,5513,,,,10080,NOT VERIFIED
+histdata,m1,2024-dst,2024-11,2024-11-03T00:00:00+00:00,2024-11-10T00:00:00+00:00,6900,,,,10080,NOT VERIFIED
+histdata,m1,2026-dst-m1,2026-03,2026-03-08T00:00:00+00:00,2026-03-15T00:00:00+00:00,6839,,,,10080,NOT VERIFIED
+histdata,tick,2026-dst-tick,2026-03,2026-03-08T00:00:00+00:00,2026-03-15T00:00:00+00:00,6839,,,,10080,NOT VERIFIED
+dukascopy,,no valid pilot dataset,,,,,,,,,NOT VERIFIED
+mt5,,no valid pilot dataset,,,,,,,,,NOT VERIFIED
+oanda,,no valid pilot dataset,,,,,,,,,NOT VERIFIED

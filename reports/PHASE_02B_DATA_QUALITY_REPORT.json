@@ -1,0 +1,2031 @@
+{
+  "actual_historical_coverage": null,
+  "cross_provider_actual": null,
+  "historical_dataset_acceptance": "NOT VERIFIED",
+  "monthly_missing_threshold": 0.005,
+  "pipeline_verdict": "PASS WITH LIMITATIONS",
+  "primary_provider": "dukascopy",
+  "primary_unverified_reason": "No valid Dukascopy records or verified historical calendar.",
+  "provider_status": {
+    "dukascopy": "not qualified",
+    "histdata": "pilot only",
+    "mt5": "unavailable",
+    "oanda": "unauthenticated"
+  },
+  "requested_coverage": [
+    "2020-01-01T00:00:00Z",
+    "2026-12-01T00:00:00Z"
+  ],
+  "samples": [
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_coverage": [
+        "2020-03-08T22:01:00+00:00",
+        "2020-03-13T21:00:00+00:00"
+      ],
+      "annual": {
+        "2020": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6891,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "calendar_confidence": "calendar_unverified",
+      "calendar_unverified_minutes": 10080,
+      "checksums": {
+        "files": [
+          {
+            "bytes": 11934,
+            "day": "2020-03-08T00:00:00+00:00",
+            "logical_sha256": "4da122634acad5094a3074006721ec51a434896e0a3f47722b8214b518a4aa63",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=1/year=2020/month=03/08.parquet",
+            "rows": 111,
+            "sha256": "6407f1e8d7c243e043f69f9104e52b055af0bbfd18322d4246c0300e94f26beb",
+            "timeframe": 1
+          },
+          {
+            "bytes": 52791,
+            "day": "2020-03-09T00:00:00+00:00",
+            "logical_sha256": "117c6c55f18033a67802ec537b59e6811d5ee0dd92595f7c5287a170d0c8d787",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=1/year=2020/month=03/09.parquet",
+            "rows": 1380,
+            "sha256": "0ea2b1ce994e29a28d24dc382d304c47f16c2760bab3d65334c23dd12996cc14",
+            "timeframe": 1
+          },
+          {
+            "bytes": 52218,
+            "day": "2020-03-10T00:00:00+00:00",
+            "logical_sha256": "ecccf28c7bc24924fb26957e2c7f02bbcff66afd2fc7222379991c458e3c76ae",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=1/year=2020/month=03/10.parquet",
+            "rows": 1380,
+            "sha256": "2f9490ed0e7113af9b06589f493170aeea1bf38579417243e681bb6c36b82940",
+            "timeframe": 1
+          },
+          {
+            "bytes": 52368,
+            "day": "2020-03-11T00:00:00+00:00",
+            "logical_sha256": "ef19ded2a476aa0e1378c1965699949d99105991f6ca4d542b23162ef0a22148",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=1/year=2020/month=03/11.parquet",
+            "rows": 1380,
+            "sha256": "f8fe77501bb3c356a13990fba7f95478c8f8b8afe2792cca0221b78475a58a30",
+            "timeframe": 1
+          },
+          {
+            "bytes": 53378,
+            "day": "2020-03-12T00:00:00+00:00",
+            "logical_sha256": "621cc4237782904e901604f27cbd655518360d8464b29268a6aa7412162605da",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=1/year=2020/month=03/12.parquet",
+            "rows": 1380,
+            "sha256": "ead428bb83e81a43eeb38b6549aa7cf78a02062ef324a990c902f04eed8c3dfc",
+            "timeframe": 1
+          },
+          {
+            "bytes": 50338,
+            "day": "2020-03-13T00:00:00+00:00",
+            "logical_sha256": "3ec4f8ec5c51dcf3b680e36d3407022260ef1a9167732d5399a8dccc1fbdbd74",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=1/year=2020/month=03/13.parquet",
+            "rows": 1260,
+            "sha256": "af0fda94f2767841485e347af34700650040a668e194a68f8014d39de542926c",
+            "timeframe": 1
+          },
+          {
+            "bytes": 9203,
+            "day": "2020-03-08T00:00:00+00:00",
+            "logical_sha256": "b497ebfb32b2a7f85968ce727e03fc2de738275e411cb1204866afa546a8524e",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=5/year=2020/month=03/08.parquet",
+            "rows": 24,
+            "sha256": "a27e57dbd0e3fb0d30d01b822557beee6a7d405c0f549022f6ab2eb9e4899551",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17891,
+            "day": "2020-03-09T00:00:00+00:00",
+            "logical_sha256": "9ea963c324f84b64ead756ae93bf7ee7ab60af6eba3d6821237ce4862329d93a",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=5/year=2020/month=03/09.parquet",
+            "rows": 276,
+            "sha256": "9a7cb96884da0434a680c159df05746b34c08dc06bc3ef2759e7bafde02877ca",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17665,
+            "day": "2020-03-10T00:00:00+00:00",
+            "logical_sha256": "a257cb4dbe335c793f5690aed8c2a02ca3eb868a33c7aef55754840fe4e55d78",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=5/year=2020/month=03/10.parquet",
+            "rows": 276,
+            "sha256": "155ee4f19195f931e91f4f55cfe9a19c5e8fd3867fbc7941e2561d53162c7cc1",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17657,
+            "day": "2020-03-11T00:00:00+00:00",
+            "logical_sha256": "c7ce9e2d35db2d583433b252d5f51858da7cda7684f857bd26c6b892a8f540b4",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=5/year=2020/month=03/11.parquet",
+            "rows": 276,
+            "sha256": "b38184746ae248b84bfdf433a9c0352ff15158b5bc54fcaa29909ed8c45a0bd7",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17814,
+            "day": "2020-03-12T00:00:00+00:00",
+            "logical_sha256": "a1a62e8e0341bb626e2d3f690b1e9833a66b553eb70cbad603cc2861b58dbd93",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=5/year=2020/month=03/12.parquet",
+            "rows": 276,
+            "sha256": "b767302b6057e72b6c5d162eb044c4eb82e57e376dcc3ce70ab2841bf25f0478",
+            "timeframe": 5
+          },
+          {
+            "bytes": 16879,
+            "day": "2020-03-13T00:00:00+00:00",
+            "logical_sha256": "8cbe53635c39745f7631825e4dc74b409b49c46a9336550fc2ebedbc7fca73d9",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=5/year=2020/month=03/13.parquet",
+            "rows": 252,
+            "sha256": "397a28f8aa9b8472aea6a9dcc58c3d1af58c147b45a48af369013528fca65f21",
+            "timeframe": 5
+          },
+          {
+            "bytes": 8522,
+            "day": "2020-03-08T00:00:00+00:00",
+            "logical_sha256": "8f4b311ef8f8251e959abcee87a190a1a58ceff76f0d77797626925e06836cae",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=15/year=2020/month=03/08.parquet",
+            "rows": 8,
+            "sha256": "1aef609e33effaa1b7f9f07100ab18af7e6a3c50ddcbfe4c63375619966aa57f",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11605,
+            "day": "2020-03-09T00:00:00+00:00",
+            "logical_sha256": "ac411a3a8a3ca2917107a4fef324f10b83c7e22a2c1dc014b77e69690c4d5948",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=15/year=2020/month=03/09.parquet",
+            "rows": 92,
+            "sha256": "17b07d68ed9c428c35352636c7527f7335a8c9aad4bf2fc1d24548e6b99226f2",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11474,
+            "day": "2020-03-10T00:00:00+00:00",
+            "logical_sha256": "08927fc1a5b7bd5f9ebfe2e1afeef7fd14c5d78998e97b3853c425b1b3b68c8e",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=15/year=2020/month=03/10.parquet",
+            "rows": 92,
+            "sha256": "f5e65471aa3927a75e94cf553a5062e32eafe79c82cda2ef3f12000f139658a0",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11496,
+            "day": "2020-03-11T00:00:00+00:00",
+            "logical_sha256": "51ddba04b49b0877b7516817b3bc1f52ad1a8d72f5a642ac5e8275b99f403d05",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=15/year=2020/month=03/11.parquet",
+            "rows": 92,
+            "sha256": "77c56a5c625384d430a7f8e057c73c588f32e913b08e0ebaf0f0706d7188d054",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11556,
+            "day": "2020-03-12T00:00:00+00:00",
+            "logical_sha256": "3aba7443272bd466a2acc04f2b9c895f0d100c2ed44d418b2d121b2293742d27",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=15/year=2020/month=03/12.parquet",
+            "rows": 92,
+            "sha256": "911c2c83036a1eee271322df76f772723e3dd38b37e3186dd708f4263902648f",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11286,
+            "day": "2020-03-13T00:00:00+00:00",
+            "logical_sha256": "ea46799f0d6c8172ab6b8203d84db8a30a6f12af6892c9693adc55c4d64a2943",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=15/year=2020/month=03/13.parquet",
+            "rows": 84,
+            "sha256": "079030f3e344a7885a26ae51fa4ce86da85efba5ddc9c4917f72bcea3637c877",
+            "timeframe": 15
+          },
+          {
+            "bytes": 8218,
+            "day": "2020-03-08T00:00:00+00:00",
+            "logical_sha256": "2235fb756075578e30c7d1e4f313db84d7d39f94ead333d8011a9adddaab56b7",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=60/year=2020/month=03/08.parquet",
+            "rows": 2,
+            "sha256": "6140763286d6064099fe1196e51325f0895e883270fe6c90ce4bb3899696277e",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9225,
+            "day": "2020-03-09T00:00:00+00:00",
+            "logical_sha256": "8f3128711be50da549168ac98309a6e44366399d9117988c6352bc4872ca77c3",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=60/year=2020/month=03/09.parquet",
+            "rows": 23,
+            "sha256": "16e3868db6adba52469a338fe9b42795ff3c69bd0e2da33e5920da62fdf3462d",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9229,
+            "day": "2020-03-10T00:00:00+00:00",
+            "logical_sha256": "11305d0aaf279f2f37e33a92fa0cf51d9e0c17bd8adb008d473d104a77cae034",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=60/year=2020/month=03/10.parquet",
+            "rows": 23,
+            "sha256": "91af05922cae19bd48467ff99fa1b22991c8e89242e5374e7ccb38ad11b92079",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9238,
+            "day": "2020-03-11T00:00:00+00:00",
+            "logical_sha256": "212bd5747cea7fd7fad6bdc5b7afc32b36fdca31e864d171fc1b346113859537",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=60/year=2020/month=03/11.parquet",
+            "rows": 23,
+            "sha256": "8f0a5da145de5230647dc3012de79f8e6c33a03693ded32627840aa5119c60d0",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9257,
+            "day": "2020-03-12T00:00:00+00:00",
+            "logical_sha256": "091643e0580e8329b5e4ea0063b6ad3f6334151033dcf924648c881869897881",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=60/year=2020/month=03/12.parquet",
+            "rows": 23,
+            "sha256": "f8720edb53953b158dbef82eea0d78a2f7e29aa3ff80c3872431a414813bf6bd",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9178,
+            "day": "2020-03-13T00:00:00+00:00",
+            "logical_sha256": "2e4890623a0dcf1fc0397d7d27936ba33909c0794d43ca509d4081e2ff335443",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=60/year=2020/month=03/13.parquet",
+            "rows": 21,
+            "sha256": "438a5f7f008b1a27a13fa4da771aec8ead5c3fa7738baf0504236857e7835228",
+            "timeframe": 60
+          },
+          {
+            "bytes": 8154,
+            "day": "2020-03-08T00:00:00+00:00",
+            "logical_sha256": "9947530c02a6bd13e4317c292c671c5f010b1184305b57faaf81db452dc4b76b",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=240/year=2020/month=03/08.parquet",
+            "rows": 1,
+            "sha256": "db7163fac0dc88c955a2baecce23a4680bf602112d716e973780e1508e2d2640",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8443,
+            "day": "2020-03-09T00:00:00+00:00",
+            "logical_sha256": "de551baaa8cc809516a9ccd09add5243ce61460111ea5e846529d19b8daef6d2",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=240/year=2020/month=03/09.parquet",
+            "rows": 6,
+            "sha256": "031b35981da03db7b4d0b805791ca1d28d25efa17de79ca230e1947d418e76cf",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8451,
+            "day": "2020-03-10T00:00:00+00:00",
+            "logical_sha256": "5d8b3ec5e49b56a58c62027c1b54d87f4d6824ec9cf9fa174fce8d65c773d304",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=240/year=2020/month=03/10.parquet",
+            "rows": 6,
+            "sha256": "738954cdc6bdce98713fb8dffe18d6e8f2e3fbdf3610e692c343ed66250126a3",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8454,
+            "day": "2020-03-11T00:00:00+00:00",
+            "logical_sha256": "399cf060c8f3f2f82132293053a0cfb9ec927a7ea9aa6eef004a8fbdee4f1104",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=240/year=2020/month=03/11.parquet",
+            "rows": 6,
+            "sha256": "e328369a2d798841264690d7bcdaab2dd5a6ad58f15d5223df5cd5380bf37533",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8463,
+            "day": "2020-03-12T00:00:00+00:00",
+            "logical_sha256": "2bf1f0c9bd21d6901b8ce35d1490e6b0a0ef6e6447be552b73f77cd062a89f8f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=240/year=2020/month=03/12.parquet",
+            "rows": 6,
+            "sha256": "f2557ba98be2161b261bb2fda3f1e7e4dbbb7b2f3d6ecc10e57af364cd27787c",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8465,
+            "day": "2020-03-13T00:00:00+00:00",
+            "logical_sha256": "1f9536e44df24dccade267f7dd33132541d88694627ea1d44471689dd6ee060b",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b/timeframe=240/year=2020/month=03/13.parquet",
+            "rows": 6,
+            "sha256": "18487ca569477caffc6592267ef611156636ebf8ccf90ddb570c12c4957b981c",
+            "timeframe": 240
+          }
+        ],
+        "processed_logical_sha256": "02626cd3326103bbb2794b388f304588bfae3ae1dc116b6429475d34a7104f39",
+        "raw_manifest_sha256": "191b03d79cf53f23c7f5feeaebfd6e1011ad04d3075b5d14f4fcd049276a789c"
+      },
+      "cross_provider": null,
+      "dataset_version": "histdata-XAUUSD-cdaf389493bbb8a9c42deaae8657e21303031a3ce296320006ab3c99de58835b",
+      "discarded_records_on_partition_error": 0,
+      "download_failures": [],
+      "duplicate_count": 0,
+      "expected_active_minutes": 0,
+      "failed_months": [],
+      "gaps_to_investigate": [
+        {
+          "end": "2020-03-08T22:01:00+00:00",
+          "minutes": 1321,
+          "start": "2020-03-08T00:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2020-03-09T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2020-03-09T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2020-03-10T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2020-03-10T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2020-03-11T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2020-03-11T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2020-03-12T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2020-03-12T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2020-03-15T00:00:00+00:00",
+          "minutes": 1620,
+          "start": "2020-03-13T21:00:00+00:00",
+          "status": "unknown_schedule"
+        }
+      ],
+      "instrument": "XAUUSD",
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "known_limitations": [
+        "Coverage measures verified active schedule only.",
+        "An empty active minute does not establish a source outage.",
+        "Anomaly flags are retrospective and use UTC-day median/MAD."
+      ],
+      "maximum_unexpected_gap_minutes": 0,
+      "missing_m1": 0,
+      "missing_ratio": null,
+      "monthly": {
+        "2020-03": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6891,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "observed_active_m1": 0,
+      "observed_m1": 6891,
+      "outlier_count": 6,
+      "processed_bytes": 540850,
+      "provider": "histdata",
+      "quarantine_count": 0,
+      "raw_bytes": 4317930,
+      "raw_checksums": [
+        {
+          "partition": "2020",
+          "sha256": "4942ba4cc97b85b8fa3ec62a6a35925632722910eeb5478b1a87d728d62a3d11"
+        }
+      ],
+      "raw_record_accounting": {
+        "invalid": 0,
+        "outside_requested_window": 347460,
+        "partition_errors": 0,
+        "records": 354351
+      },
+      "reproducibility": {
+        "independent_replay": null,
+        "verified_logical_hashes": {
+          "normalized": "b6e99fd3f685e9891bb48694968a76a67936d8052a6e02bf840b7b8f06a64f4d",
+          "processed": "02626cd3326103bbb2794b388f304588bfae3ae1dc116b6429475d34a7104f39",
+          "validated": "21773b6d527899122becbeb8b3db86c7efcee3db1726bbf6dc79ab9934ac2c37"
+        }
+      },
+      "requested_coverage": [
+        "2020-03-08T00:00:00+00:00",
+        "2020-03-15T00:00:00+00:00"
+      ],
+      "sample": "2020-volatility",
+      "scheduled_closure_minutes": 0,
+      "spread_available": false,
+      "spread_percentile_basis": "M1 close",
+      "spread_percentiles": {
+        "0.5": null,
+        "0.95": null,
+        "0.99": null
+      },
+      "stale_quote_period_count": 0,
+      "tick_gap_interval_count": 0,
+      "unexpected_closed_activity_minutes": 0,
+      "validated_source_record_count": 6891
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_coverage": [
+        "2022-12-26T23:00:00+00:00",
+        "2022-12-30T21:58:00+00:00"
+      ],
+      "annual": {
+        "2022": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 5513,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "calendar_confidence": "calendar_unverified",
+      "calendar_unverified_minutes": 10080,
+      "checksums": {
+        "files": [
+          {
+            "bytes": 10147,
+            "day": "2022-12-26T00:00:00+00:00",
+            "logical_sha256": "322dd871c69c07773b528ba84ea25c5027d2921d36ca6f49a382beff992a6905",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=1/year=2022/month=12/26.parquet",
+            "rows": 60,
+            "sha256": "cc709415fd558ee29ad1ae324d4c3c8e705c62410e835bc87bd98bf6d4f6640d",
+            "timeframe": 1
+          },
+          {
+            "bytes": 49478,
+            "day": "2022-12-27T00:00:00+00:00",
+            "logical_sha256": "c6ee45b9de47d08a9f1c463078d294ce5652d069ae84a07e4c26ef01a1333015",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=1/year=2022/month=12/27.parquet",
+            "rows": 1376,
+            "sha256": "a48e0040c15537d4e505280c5d2ca68c10eadc6704bda4abc38cb16de7dfa085",
+            "timeframe": 1
+          },
+          {
+            "bytes": 48110,
+            "day": "2022-12-28T00:00:00+00:00",
+            "logical_sha256": "4b1b08daf78a1ebac1210fd414c975512bf4546bf96175e2c0c8caf3bd6bd60b",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=1/year=2022/month=12/28.parquet",
+            "rows": 1379,
+            "sha256": "913c74ff342f581661d2b42d0afcd30d5590ff181c41e18c2e1f70d6dc7d467f",
+            "timeframe": 1
+          },
+          {
+            "bytes": 47878,
+            "day": "2022-12-29T00:00:00+00:00",
+            "logical_sha256": "f4a4485722e140b6924f4644e6e719fd96db42e07963cc6abfe10db795830980",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=1/year=2022/month=12/29.parquet",
+            "rows": 1380,
+            "sha256": "bc6b76a7c8c19357b8b495e10f732ca3472c79af8f19438f92f563b6dac67693",
+            "timeframe": 1
+          },
+          {
+            "bytes": 46067,
+            "day": "2022-12-30T00:00:00+00:00",
+            "logical_sha256": "d19b3a0537dd09c34f0d2c64364c3e9d5912e47e4cea61309c8e647fdff31dc6",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=1/year=2022/month=12/30.parquet",
+            "rows": 1318,
+            "sha256": "7a8911b36b288d4c90b5acdf5411df9ec4fcc4d0c5177b6caf02433a08ca00cd",
+            "timeframe": 1
+          },
+          {
+            "bytes": 8665,
+            "day": "2022-12-26T00:00:00+00:00",
+            "logical_sha256": "3da9da7dbc57b0912e2e1db3dab64a59cdff198607e71a852eb27eaa98029e03",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=5/year=2022/month=12/26.parquet",
+            "rows": 12,
+            "sha256": "f7a2941e1e063bd734883b66f82f876e607ea9a2dde014c85211fa66d78c6b15",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17549,
+            "day": "2022-12-27T00:00:00+00:00",
+            "logical_sha256": "d490c8cd302ae80c4f1f1c2cf3e1ee9066ba7252d1e16a2b5f502f2bf3bbc647",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=5/year=2022/month=12/27.parquet",
+            "rows": 276,
+            "sha256": "121874d216111d37d96c730f358256d3bc93f643c910dcdded51a2eba7664bef",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17441,
+            "day": "2022-12-28T00:00:00+00:00",
+            "logical_sha256": "0d15a16a84415cc2d5481cc3102ee1d21bc2d4edd3de8bbf7c3c4ae2433af7e8",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=5/year=2022/month=12/28.parquet",
+            "rows": 276,
+            "sha256": "fbbc6ce2609c768a10b32bd212e2985dc153d335c51f72a4c5e7477ffd08892e",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17262,
+            "day": "2022-12-29T00:00:00+00:00",
+            "logical_sha256": "6577f995ac03b4767d4f629ff58311e07917d5cf9a669dde953ed48049ff919f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=5/year=2022/month=12/29.parquet",
+            "rows": 276,
+            "sha256": "65bc119f5e68bd1332307ab58f8daa7fe9cdf680e4c906edadf0e4955c455574",
+            "timeframe": 5
+          },
+          {
+            "bytes": 16765,
+            "day": "2022-12-30T00:00:00+00:00",
+            "logical_sha256": "282ff05232c6e31ab2bdd2c0ed6b9dfda3a3bf60284fa3323fe5aadc0e334de5",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=5/year=2022/month=12/30.parquet",
+            "rows": 264,
+            "sha256": "7ea7b27404b3e4d867138141770ffa4be696dc24354b16568ee9cc15f2850138",
+            "timeframe": 5
+          },
+          {
+            "bytes": 8342,
+            "day": "2022-12-26T00:00:00+00:00",
+            "logical_sha256": "6d4ec7ffe3a6291a808c446d96abbcf1dbd1ec20a2b1d10e297bb0f87abfe298",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=15/year=2022/month=12/26.parquet",
+            "rows": 4,
+            "sha256": "f10193d2ca5d7c384d2c9a9b37b65bb6a70fd370c61dd0825026d3a05c76e7c8",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11533,
+            "day": "2022-12-27T00:00:00+00:00",
+            "logical_sha256": "59c1c5c960781a4e3480a8f6b95e0d5a302bb039611c18bcf23523992eeffbe9",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=15/year=2022/month=12/27.parquet",
+            "rows": 92,
+            "sha256": "e731cad72cf331725ba37b96687bfa02b67aa761fb3f8abbe463d5f4d5f1e0b5",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11586,
+            "day": "2022-12-28T00:00:00+00:00",
+            "logical_sha256": "11d4a1db78078a8621cdd4ebb1f15305bb3344596edbae48166c68dcbf201904",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=15/year=2022/month=12/28.parquet",
+            "rows": 92,
+            "sha256": "26ef79b404f9116df2a47d7cd3579c4ed530455d7a0fa9f55ea1b5743967fc2d",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11474,
+            "day": "2022-12-29T00:00:00+00:00",
+            "logical_sha256": "cbdca14931787312a760f15770073a69e31338f9def2bdd7a463ac5a607e9305",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=15/year=2022/month=12/29.parquet",
+            "rows": 92,
+            "sha256": "621e5cbab69b0310294b08d6cb9d0241835848f73c06d142c187d1e59c904884",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11275,
+            "day": "2022-12-30T00:00:00+00:00",
+            "logical_sha256": "d48fe36ba580b6eb3675b2a71ab28727e78fa63dac0a360bae8728d9eb27f865",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=15/year=2022/month=12/30.parquet",
+            "rows": 88,
+            "sha256": "17f8e1479626dd816bccf4de0c0fe86b71e4e0a1cfb0c537668e027813299364",
+            "timeframe": 15
+          },
+          {
+            "bytes": 8154,
+            "day": "2022-12-26T00:00:00+00:00",
+            "logical_sha256": "edc8331b81e20142f12214b9e89eb01c920a9bb14821ed91f3a852fb545d7642",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=60/year=2022/month=12/26.parquet",
+            "rows": 1,
+            "sha256": "eb72970a2ee3fa98432f6b95207e3a73cb5fa786f997ce0ff3b9d2067e6baadc",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9260,
+            "day": "2022-12-27T00:00:00+00:00",
+            "logical_sha256": "856f115fabae9a9228884687b38dab6177fe633eecfc378c368762d5d898f310",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=60/year=2022/month=12/27.parquet",
+            "rows": 23,
+            "sha256": "f1f0bb72313bdcea2086e9cdd133004d9c38d267bfe2acdc4926da7b3900fcab",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9247,
+            "day": "2022-12-28T00:00:00+00:00",
+            "logical_sha256": "0f29656980be81e59e938b1f21d56e4c9a1fed4f23c69e437ce7194fcca205eb",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=60/year=2022/month=12/28.parquet",
+            "rows": 23,
+            "sha256": "67372321f96f780e357bac0266f3de14946f5f2d963805e4112389d9686f2102",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9208,
+            "day": "2022-12-29T00:00:00+00:00",
+            "logical_sha256": "7fa6033d56aa90908d8f8c50966f3eec02c6c07dd73da2a0408a8e3179f79e4f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=60/year=2022/month=12/29.parquet",
+            "rows": 23,
+            "sha256": "5f304f240572bb7b271134ee82553857a9d1a076a1a9b4d05db9059834c2bd75",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9177,
+            "day": "2022-12-30T00:00:00+00:00",
+            "logical_sha256": "b0543f156c86e7a9697e473d0206b2ae36dcedf728554664271881bc214f97f5",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=60/year=2022/month=12/30.parquet",
+            "rows": 22,
+            "sha256": "9bb700882b2c2332aefb0c7c8f0b571a7dcedeb3b3a0abde967a3699f33fb0f3",
+            "timeframe": 60
+          },
+          {
+            "bytes": 8154,
+            "day": "2022-12-26T00:00:00+00:00",
+            "logical_sha256": "3c7665065fea4a10a189d5847b79fcf53c82bfef87521a0aee7a513c63f04d34",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=240/year=2022/month=12/26.parquet",
+            "rows": 1,
+            "sha256": "52ecac250e1d37d9a413209281bfccccf766e8aacf2071a02befa75bc0570cbe",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8469,
+            "day": "2022-12-27T00:00:00+00:00",
+            "logical_sha256": "2450efd7308aaed68d251f23ecb7a1fbf7882337083c0e2f92f873d64e861765",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=240/year=2022/month=12/27.parquet",
+            "rows": 6,
+            "sha256": "f412f73feb25c998fe20cb15c0b79fdcf513e82d81b4a94b36cc616a0ed89ee1",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8464,
+            "day": "2022-12-28T00:00:00+00:00",
+            "logical_sha256": "037520a82bb5120ac04454ca20f1d85d0d4cfbfdc37c8c5a6e206c353040a721",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=240/year=2022/month=12/28.parquet",
+            "rows": 6,
+            "sha256": "67d44d44da9cb11331b6bdd5172e1b3dd3bda75bd90fe14dde20190165c6e7a3",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8451,
+            "day": "2022-12-29T00:00:00+00:00",
+            "logical_sha256": "9778bea1f70f902d6686116f54cc9c68bcd024d7848c3186bbfae27ac2d17fa4",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=240/year=2022/month=12/29.parquet",
+            "rows": 6,
+            "sha256": "e80b7c943455e26d23ac320e52aa3007ae0385077555d6f20956a21a8640cc93",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8454,
+            "day": "2022-12-30T00:00:00+00:00",
+            "logical_sha256": "8d8ed2bed48c1213ede6eb70980fed6ca05b628178a9898acccc98d1aa2de324",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee/timeframe=240/year=2022/month=12/30.parquet",
+            "rows": 6,
+            "sha256": "0032bee8198682ade6b4ebbf70ac31fa37424b690843bb4901a6aa670bda15a1",
+            "timeframe": 240
+          }
+        ],
+        "processed_logical_sha256": "f4c62eac8229582a0069336c71537f0397f6574a8bccba84ca3e8e39008217e5",
+        "raw_manifest_sha256": "92a1a575784bd623597ec0ba8530667ef672dcc29bf94231902408a907971637"
+      },
+      "cross_provider": null,
+      "dataset_version": "histdata-XAUUSD-c5abbc1a0bbf36b515c453fa94cfb4e3f8fa5c99a59d2862a07c9f048c5034ee",
+      "discarded_records_on_partition_error": 0,
+      "download_failures": [],
+      "duplicate_count": 0,
+      "expected_active_minutes": 0,
+      "failed_months": [],
+      "gaps_to_investigate": [
+        {
+          "end": "2022-12-26T23:00:00+00:00",
+          "minutes": 2820,
+          "start": "2022-12-25T00:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2022-12-27T23:00:00+00:00",
+          "minutes": 60,
+          "start": "2022-12-27T22:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2022-12-28T23:00:00+00:00",
+          "minutes": 60,
+          "start": "2022-12-28T22:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2022-12-29T23:00:00+00:00",
+          "minutes": 60,
+          "start": "2022-12-29T22:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2023-01-01T00:00:00+00:00",
+          "minutes": 1562,
+          "start": "2022-12-30T21:58:00+00:00",
+          "status": "unknown_schedule"
+        }
+      ],
+      "instrument": "XAUUSD",
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "known_limitations": [
+        "Coverage measures verified active schedule only.",
+        "An empty active minute does not establish a source outage.",
+        "Anomaly flags are retrospective and use UTC-day median/MAD."
+      ],
+      "maximum_unexpected_gap_minutes": 0,
+      "missing_m1": 0,
+      "missing_ratio": null,
+      "monthly": {
+        "2022-12": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 5513,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "observed_active_m1": 0,
+      "observed_m1": 5513,
+      "outlier_count": 10,
+      "processed_bytes": 420610,
+      "provider": "histdata",
+      "quarantine_count": 0,
+      "raw_bytes": 4364035,
+      "raw_checksums": [
+        {
+          "partition": "2022",
+          "sha256": "e752b9d83a14b934099de372c1419ab476278e7cd949c313c3af06207960b1d8"
+        }
+      ],
+      "raw_record_accounting": {
+        "invalid": 0,
+        "outside_requested_window": 349115,
+        "partition_errors": 0,
+        "records": 354628
+      },
+      "reproducibility": {
+        "independent_replay": null,
+        "verified_logical_hashes": {
+          "normalized": "e0598aa62feb3e749af5d22d909b9dd2771a9e532386336eaa6eaf9e811234da",
+          "processed": "f4c62eac8229582a0069336c71537f0397f6574a8bccba84ca3e8e39008217e5",
+          "validated": "125c7fc73d4be3842904524261a823d6f12a3dc680588ad5b9a28994c0a4d186"
+        }
+      },
+      "requested_coverage": [
+        "2022-12-25T00:00:00+00:00",
+        "2023-01-01T00:00:00+00:00"
+      ],
+      "sample": "2022-holiday",
+      "scheduled_closure_minutes": 0,
+      "spread_available": false,
+      "spread_percentile_basis": "M1 close",
+      "spread_percentiles": {
+        "0.5": null,
+        "0.95": null,
+        "0.99": null
+      },
+      "stale_quote_period_count": 0,
+      "tick_gap_interval_count": 0,
+      "unexpected_closed_activity_minutes": 0,
+      "validated_source_record_count": 5513
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_coverage": [
+        "2024-11-03T23:00:00+00:00",
+        "2024-11-08T22:00:00+00:00"
+      ],
+      "annual": {
+        "2024": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6900,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "calendar_confidence": "calendar_unverified",
+      "calendar_unverified_minutes": 10080,
+      "checksums": {
+        "files": [
+          {
+            "bytes": 10311,
+            "day": "2024-11-03T00:00:00+00:00",
+            "logical_sha256": "227ee581fadbd8406460db9f426537c82b9cabdf4e509db715c83911f1b7c1c5",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=1/year=2024/month=11/03.parquet",
+            "rows": 60,
+            "sha256": "8b0740df616c42d69421c8fa4ebc649558cb7fec036b3c7c04db0b3aada3eb4a",
+            "timeframe": 1
+          },
+          {
+            "bytes": 47207,
+            "day": "2024-11-04T00:00:00+00:00",
+            "logical_sha256": "b21a562f9048fe284410ea1012845cfd0cf7c7056735d935d40ef51ad845cb6e",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=1/year=2024/month=11/04.parquet",
+            "rows": 1380,
+            "sha256": "7661cadc685a7b36856c1198e33a012059991ecdaf861b03aae8382f63c6f9ca",
+            "timeframe": 1
+          },
+          {
+            "bytes": 48198,
+            "day": "2024-11-05T00:00:00+00:00",
+            "logical_sha256": "3e6bf42d124387c1705e09530794068117effd14f5573bdf3c4d8450f799a94f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=1/year=2024/month=11/05.parquet",
+            "rows": 1380,
+            "sha256": "47d9ac335bf7e5c964ef4cbb395d53fe5c2184f89865d58c3e1426714f40b4df",
+            "timeframe": 1
+          },
+          {
+            "bytes": 54035,
+            "day": "2024-11-06T00:00:00+00:00",
+            "logical_sha256": "9346edb159f55ab54c840110dcdeb0ca3b50e831e2ea962297dd233176c5081f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=1/year=2024/month=11/06.parquet",
+            "rows": 1380,
+            "sha256": "e0868826fec49b1609f9abdcdb7844eda10630a86fa45c001eda049f3ee0f0d1",
+            "timeframe": 1
+          },
+          {
+            "bytes": 53465,
+            "day": "2024-11-07T00:00:00+00:00",
+            "logical_sha256": "3a2f0f5a8398cf3bcb028244bb7446a0eb613d8a3942469fcf4d75ddf82c5c25",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=1/year=2024/month=11/07.parquet",
+            "rows": 1380,
+            "sha256": "03a791b53f42b05738e4c83cdf6f750a9c60b98ca04acff94f664e599d2129d1",
+            "timeframe": 1
+          },
+          {
+            "bytes": 47965,
+            "day": "2024-11-08T00:00:00+00:00",
+            "logical_sha256": "770c25604f6a0738b7bc5ce0ebcdd81471b6f472caa4f85739b5cc351ace9fe2",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=1/year=2024/month=11/08.parquet",
+            "rows": 1320,
+            "sha256": "826d4255a7f1b9223075a4ceb452ce298b2b8bc88c86b7716858c192a1b6e466",
+            "timeframe": 1
+          },
+          {
+            "bytes": 8677,
+            "day": "2024-11-03T00:00:00+00:00",
+            "logical_sha256": "b72ff1accb936bdf970bee6c7605cf684e993d166cc1d7897beaa8753190895f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=5/year=2024/month=11/03.parquet",
+            "rows": 12,
+            "sha256": "14e31d445be703be84a861637c59473dc1e7170eec5c9da0490d4baff896ceb1",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17165,
+            "day": "2024-11-04T00:00:00+00:00",
+            "logical_sha256": "08fd46f45974785316373cb02731979845c5758a3cba6cb15d1ea5c1e5abf0a2",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=5/year=2024/month=11/04.parquet",
+            "rows": 276,
+            "sha256": "4d431e368d0db465f76a703be06fee654ddf96d833ba5e2aa9c290251558b305",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17297,
+            "day": "2024-11-05T00:00:00+00:00",
+            "logical_sha256": "d3d06556b824b7f37e70e018f84d1423ba21561db1f1f2d050da1ab7bc9b3b87",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=5/year=2024/month=11/05.parquet",
+            "rows": 276,
+            "sha256": "1c90d00b139438647b3d04aede66043e4fe73d16d5a17d1a53af0235490aab64",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17868,
+            "day": "2024-11-06T00:00:00+00:00",
+            "logical_sha256": "eb3716c3bd5e2bf64a757e9d90f47ff614fdc9a4d08713909fe90fef294cb85f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=5/year=2024/month=11/06.parquet",
+            "rows": 276,
+            "sha256": "6323fbba7b701eda304dd9940e0841353523f026c950f1213e941fd44971570b",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17823,
+            "day": "2024-11-07T00:00:00+00:00",
+            "logical_sha256": "7b7b3739144ca801769a5fc9b00f72ac39a0f1aacee66ded93732b168e16a32b",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=5/year=2024/month=11/07.parquet",
+            "rows": 276,
+            "sha256": "a49cd7b38f1772892df9b3ca02910d9216335d4a9c12244782c318e60cf041c3",
+            "timeframe": 5
+          },
+          {
+            "bytes": 16980,
+            "day": "2024-11-08T00:00:00+00:00",
+            "logical_sha256": "538e055682225ae45715d2ba3f1f225078d9a6d3818271a1cae76a02984105c6",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=5/year=2024/month=11/08.parquet",
+            "rows": 264,
+            "sha256": "703845ff4bd6a9a0aa787115b4cb9ad4938167ac814b0d792f4075a6828419a0",
+            "timeframe": 5
+          },
+          {
+            "bytes": 8338,
+            "day": "2024-11-03T00:00:00+00:00",
+            "logical_sha256": "e5ab255430bc8a410d822a1486ac2bb9280636d7f6ce986043fa4bdcb566e618",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=15/year=2024/month=11/03.parquet",
+            "rows": 4,
+            "sha256": "20d737e52640c592d15c2616ccf385965638daeccd9aeaca360aae9386c81e86",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11450,
+            "day": "2024-11-04T00:00:00+00:00",
+            "logical_sha256": "dadeaf1c70abc4e22d6bc18e22dcec39b6c288aba399e1a1f217c66bd13b40d3",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=15/year=2024/month=11/04.parquet",
+            "rows": 92,
+            "sha256": "d7a000e35171824245d03d6c76eb39dac23803384b0b1b46ca9f387e8304bbb1",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11443,
+            "day": "2024-11-05T00:00:00+00:00",
+            "logical_sha256": "cc799c212cb47bb49a75cdb04574547bf0119672db703e646324d5d2f6add5a2",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=15/year=2024/month=11/05.parquet",
+            "rows": 92,
+            "sha256": "87dc321edf06740c4a6e6adb023a1b9987f228b77f6eb0ab7a531e39b909079e",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11570,
+            "day": "2024-11-06T00:00:00+00:00",
+            "logical_sha256": "445c81227bc73beb501d9ad8165b0c1f1263c0c2b5d86abdb9b1f2d730645084",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=15/year=2024/month=11/06.parquet",
+            "rows": 92,
+            "sha256": "eaac1107c3f1a556538c5c5e6c31f2b0fc2494b85080797e2113912103783b3f",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11545,
+            "day": "2024-11-07T00:00:00+00:00",
+            "logical_sha256": "02452814ba910d9597d8c01d61fcccaf7f1ee49aa3850f9e6bf3b6ee85c110c3",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=15/year=2024/month=11/07.parquet",
+            "rows": 92,
+            "sha256": "1ff4a4da4226a34694eb8717c11eb4d35fd2b3d05596c42aaa90ad4b1c5c70c1",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11316,
+            "day": "2024-11-08T00:00:00+00:00",
+            "logical_sha256": "0f4f95d1c3c47a9acfbc442ed43d4fa268b0b2b7dc14741fc640c3ba54af2933",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=15/year=2024/month=11/08.parquet",
+            "rows": 88,
+            "sha256": "d24b976a6192726938ac75d4a343a8402adad8921f6d05ed73b76f2f66eab310",
+            "timeframe": 15
+          },
+          {
+            "bytes": 8154,
+            "day": "2024-11-03T00:00:00+00:00",
+            "logical_sha256": "ab22a0a97db1534e4e60fe1bd3c5d7f82d6f2da8fa2c27159fd8e0dd45cc4c58",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=60/year=2024/month=11/03.parquet",
+            "rows": 1,
+            "sha256": "9a1d887714bc0d0d51cfcb6644ab5d63cb107554217fbd299cb4f13bf3dceecd",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9231,
+            "day": "2024-11-04T00:00:00+00:00",
+            "logical_sha256": "59bd751f6f4ec9c7d837d59ae7fe9e97a8add4817c870a13dfcd15327aa6e1b4",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=60/year=2024/month=11/04.parquet",
+            "rows": 23,
+            "sha256": "ab5aed503902010444a8d7c191fc5e629c75ffb2c1198c8ad143d914264b200f",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9226,
+            "day": "2024-11-05T00:00:00+00:00",
+            "logical_sha256": "2a69c88b1d334a76c19266696752ae7ade601afbf424c49e6fa294bd69c23e61",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=60/year=2024/month=11/05.parquet",
+            "rows": 23,
+            "sha256": "fab8435df7a44cbdef0796387ff2daf3eb226d30b49d92accbd0db2a35d864b0",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9221,
+            "day": "2024-11-06T00:00:00+00:00",
+            "logical_sha256": "7bdf98936933bc03329ec4541251e183d61bf30d0848e896522715f36ff8aed2",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=60/year=2024/month=11/06.parquet",
+            "rows": 23,
+            "sha256": "378b47f71aeb62185d7f1ea386659a21092fec592f569e712619d8ad913cb043",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9225,
+            "day": "2024-11-07T00:00:00+00:00",
+            "logical_sha256": "8beebc1854ea04eef2090284924d13870c3e7f1115c7c608e3b40742ee738524",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=60/year=2024/month=11/07.parquet",
+            "rows": 23,
+            "sha256": "18e9cd53b1b4608add3800e3e3f852349e9ff0b2d90a0272e94b9548768eb80d",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9171,
+            "day": "2024-11-08T00:00:00+00:00",
+            "logical_sha256": "b64aaa3ffa3bdec06fb61aaa98426c5eb31cc002670916644b62c85bb898cb41",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=60/year=2024/month=11/08.parquet",
+            "rows": 22,
+            "sha256": "d956dd9ba160626cddae340a59de5556c06502dba01e2fd09c308d0f72dc971b",
+            "timeframe": 60
+          },
+          {
+            "bytes": 8154,
+            "day": "2024-11-03T00:00:00+00:00",
+            "logical_sha256": "a47ceb634c0f8316bfb4f2716415ec9cdf7f459d63213be7c8ae35cf5eb7a557",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=240/year=2024/month=11/03.parquet",
+            "rows": 1,
+            "sha256": "6a9df2f5bbf0d6d5f3ee45e7cc3727930cc30dd5e6d21266e4f8371c8551fb3a",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8454,
+            "day": "2024-11-04T00:00:00+00:00",
+            "logical_sha256": "c3300de27c84fb6097980171d40f341f2b33e01e2f1a4d9f704fba160fa685ee",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=240/year=2024/month=11/04.parquet",
+            "rows": 6,
+            "sha256": "023de084837b5b7ee7bf84f926227a635361be463434b514a1911325a5722174",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8454,
+            "day": "2024-11-05T00:00:00+00:00",
+            "logical_sha256": "507024a563cc18cc6494396851a7b1ef9b3cd959247bf8d1fc2f56145f539c29",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=240/year=2024/month=11/05.parquet",
+            "rows": 6,
+            "sha256": "d17b5cebb58d9b6bb971296765c1ece77c7d9bf65fde337ba3acd44532c86859",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8466,
+            "day": "2024-11-06T00:00:00+00:00",
+            "logical_sha256": "ff883630035be6254ebdc3e5953cf20792a52e977a73c3d8e0ed83f2528ee088",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=240/year=2024/month=11/06.parquet",
+            "rows": 6,
+            "sha256": "c6940a023250f54023a4fcdef06b15fa6390873e11a82b4c0ef5df289e7dbe65",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8461,
+            "day": "2024-11-07T00:00:00+00:00",
+            "logical_sha256": "27de453155faabdb82f9d0dbbf79ed9b0d0b350931c86a826f8a26953b2031e7",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=240/year=2024/month=11/07.parquet",
+            "rows": 6,
+            "sha256": "2714fe813daae3344de838ac6b784db1e278104ed503e01564f12b9d19445136",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8452,
+            "day": "2024-11-08T00:00:00+00:00",
+            "logical_sha256": "f68c633a7d7a48de60b013f26d6eb52ecafc7bfb800b184b181dc3b4b33f3ea0",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278/timeframe=240/year=2024/month=11/08.parquet",
+            "rows": 6,
+            "sha256": "43a5fd3a433b7d3af9c03f6b447af83d59813cf96a0662427cafbbbdf0d1dfee",
+            "timeframe": 240
+          }
+        ],
+        "processed_logical_sha256": "1757155e6ba19377f93a62790bc80967a4c2b12cbc3c75cca3dd6750240958fd",
+        "raw_manifest_sha256": "56ba55b695ae06c6d5fb4e43332d4f1ef854ef3fe99ecd990bbc0d8134a4b9f0"
+      },
+      "cross_provider": null,
+      "dataset_version": "histdata-XAUUSD-8848d39bca5940d3c8f303059b07938a2a3862f8df12eb131e88d2abdc503278",
+      "discarded_records_on_partition_error": 0,
+      "download_failures": [],
+      "duplicate_count": 0,
+      "expected_active_minutes": 0,
+      "failed_months": [],
+      "gaps_to_investigate": [
+        {
+          "end": "2024-11-03T23:00:00+00:00",
+          "minutes": 1380,
+          "start": "2024-11-03T00:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2024-11-04T23:00:00+00:00",
+          "minutes": 60,
+          "start": "2024-11-04T22:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2024-11-05T23:00:00+00:00",
+          "minutes": 60,
+          "start": "2024-11-05T22:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2024-11-06T23:00:00+00:00",
+          "minutes": 60,
+          "start": "2024-11-06T22:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2024-11-07T23:00:00+00:00",
+          "minutes": 60,
+          "start": "2024-11-07T22:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2024-11-10T00:00:00+00:00",
+          "minutes": 1560,
+          "start": "2024-11-08T22:00:00+00:00",
+          "status": "unknown_schedule"
+        }
+      ],
+      "instrument": "XAUUSD",
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "known_limitations": [
+        "Coverage measures verified active schedule only.",
+        "An empty active minute does not establish a source outage.",
+        "Anomaly flags are retrospective and use UTC-day median/MAD."
+      ],
+      "maximum_unexpected_gap_minutes": 0,
+      "missing_m1": 0,
+      "missing_ratio": null,
+      "monthly": {
+        "2024-11": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6900,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "observed_active_m1": 0,
+      "observed_m1": 6900,
+      "outlier_count": 3,
+      "processed_bytes": 527322,
+      "provider": "histdata",
+      "quarantine_count": 0,
+      "raw_bytes": 4358732,
+      "raw_checksums": [
+        {
+          "partition": "2024",
+          "sha256": "6d47f5cb269e0c4f35c63c7532713aae7dcf98901f605458b00dd6a69e7105de"
+        }
+      ],
+      "raw_record_accounting": {
+        "invalid": 0,
+        "outside_requested_window": 348752,
+        "partition_errors": 0,
+        "records": 355652
+      },
+      "reproducibility": {
+        "independent_replay": null,
+        "verified_logical_hashes": {
+          "normalized": "8c2fdcb26be934fdc386d3a2e5bbfab7ec24c93bf41d88c29f89adcfd0991fae",
+          "processed": "1757155e6ba19377f93a62790bc80967a4c2b12cbc3c75cca3dd6750240958fd",
+          "validated": "060014e5bd5d5fdd3d23014f2c05e4758eab00c055749cecbb70225464cfe4a7"
+        }
+      },
+      "requested_coverage": [
+        "2024-11-03T00:00:00+00:00",
+        "2024-11-10T00:00:00+00:00"
+      ],
+      "sample": "2024-dst",
+      "scheduled_closure_minutes": 0,
+      "spread_available": false,
+      "spread_percentile_basis": "M1 close",
+      "spread_percentiles": {
+        "0.5": null,
+        "0.95": null,
+        "0.99": null
+      },
+      "stale_quote_period_count": 0,
+      "tick_gap_interval_count": 0,
+      "unexpected_closed_activity_minutes": 0,
+      "validated_source_record_count": 6900
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_coverage": [
+        "2026-03-08T22:00:00+00:00",
+        "2026-03-13T21:00:00+00:00"
+      ],
+      "annual": {
+        "2026": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6839,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "calendar_confidence": "calendar_unverified",
+      "calendar_unverified_minutes": 10080,
+      "checksums": {
+        "files": [
+          {
+            "bytes": 12365,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "8f281a9363b1837ecddd152291620a0cdeb615a5fce067f34b3e8f2a076e307f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=1/year=2026/month=03/08.parquet",
+            "rows": 120,
+            "sha256": "71d0626c773bf541cafbc24110fe29fd401f75a904d5e37dfaad382ef48f4e90",
+            "timeframe": 1
+          },
+          {
+            "bytes": 53890,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "46dc0f23522a03158bf32f8e88ae0493db30564eafe1abda20d930cd2f42a722",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=1/year=2026/month=03/09.parquet",
+            "rows": 1380,
+            "sha256": "a12c37fdcb7c47e88261833ef4cc3e87dfca31a464df08850f49a6da09c1efd9",
+            "timeframe": 1
+          },
+          {
+            "bytes": 54355,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "d8977dc496cdb45cd71d3256375a6f10958644cc7ee79d553c6c85fa2d62ed0a",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=1/year=2026/month=03/10.parquet",
+            "rows": 1379,
+            "sha256": "c9cb9582fc1500b3bb63f38450f1411337829b5a926d7a0c774b84ee86bb36cb",
+            "timeframe": 1
+          },
+          {
+            "bytes": 53740,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "ef100ab20a3d9d9a3944962b0d814082b4bcfad4655ac572aa653670b86dadee",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=1/year=2026/month=03/11.parquet",
+            "rows": 1380,
+            "sha256": "e9d6b34719edd490d8517e18e95212dd7e4e12b41422140596e9a90ed281b764",
+            "timeframe": 1
+          },
+          {
+            "bytes": 52510,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "a243024cc6874262823945a17b867c8a7c43eab672800ee6395d2e5bc88def84",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=1/year=2026/month=03/12.parquet",
+            "rows": 1320,
+            "sha256": "7106a121b0c5d5f577bc9ba7ceab234374d670fbc2c84b4a3b93bf5ae1a7357a",
+            "timeframe": 1
+          },
+          {
+            "bytes": 50460,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "d088ad36eb668038f473e302fc5d882349bc3cd4d51029e5a973fbfd55a4dab7",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=1/year=2026/month=03/13.parquet",
+            "rows": 1260,
+            "sha256": "e5bff6caa6c724af0a1bf8955772be22ad6cf3f137c7038ac74e2ba810392751",
+            "timeframe": 1
+          },
+          {
+            "bytes": 9214,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "850a41b8f988d265965f9744c90fc09a0ed4a384b42411c7aedb10ae0d503fa7",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=5/year=2026/month=03/08.parquet",
+            "rows": 24,
+            "sha256": "41adcc6cd4dcef0785ab6e3b032935e53f5cd803dc67af995ce5f2fb047e66da",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17850,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "feabb613ba59d380ca318365759e8ff9cc704f6d6cc192f3d10d3d91c09138f8",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=5/year=2026/month=03/09.parquet",
+            "rows": 276,
+            "sha256": "1207253702ed68e45b1873d027b19dac84ada9e4d0109eb4e646705f0498af54",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17904,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "243ec22bd3f8ad940689700b709e8b52c66933513af3b5748d22b1806e2a12db",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=5/year=2026/month=03/10.parquet",
+            "rows": 276,
+            "sha256": "e110e69cba98a027669dd5cd38e724433e65ff76ff48b5a0c28d2d44fe1c898f",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17810,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "0764130e83addb9449deb0e77d6c1a871c67771e63eb59fb4e7612cfea6a6cc0",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=5/year=2026/month=03/11.parquet",
+            "rows": 276,
+            "sha256": "a7c447c48ef97c9a79b45445a36ecb2587043a7d27a68f96a94016714674c49f",
+            "timeframe": 5
+          },
+          {
+            "bytes": 17453,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "59361c151ba42f54b7ea46cffbabe74d5b8c460a8b2a2fefd2060c9f7682d91f",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=5/year=2026/month=03/12.parquet",
+            "rows": 264,
+            "sha256": "9217703918316034158b805adb0b2470200416269955ed1572d29263f5857952",
+            "timeframe": 5
+          },
+          {
+            "bytes": 16872,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "fad63ff1b3d3cb629bac88bd6e16696e117de1477ff99f9bfd81e327049764f6",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=5/year=2026/month=03/13.parquet",
+            "rows": 252,
+            "sha256": "09b6a5bff9b01d374d06039bc72b777e83e044e8b91625e7513c8f434f786227",
+            "timeframe": 5
+          },
+          {
+            "bytes": 8524,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "314d8dbb383dce17af72f5e42a36ba21062e2a37ed9fff478a2984a69e130f84",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=15/year=2026/month=03/08.parquet",
+            "rows": 8,
+            "sha256": "6470099b583e4420836a26e53245e9165439538fbb1eb18f967c69baefe5aaeb",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11576,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "348e1e2ad089f93e1bad617d43d2a0987867e09974b1002000bbb38ffd9500df",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=15/year=2026/month=03/09.parquet",
+            "rows": 92,
+            "sha256": "47ca5f7d2e1ae24584c4c9942f6158ce16f40fab940090c01a7f8f3a1592ee3f",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11543,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "06db41939ccbb4f874651de37621e947a441e30c69a04001e770272641a8f5ca",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=15/year=2026/month=03/10.parquet",
+            "rows": 92,
+            "sha256": "0d71f72d6bea3235dbabb2b20eba06de11edbab9513b40275db7dd03a54847de",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11546,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "91976006660ef017d54b4865f26fc7cdcaec6cf6fd0f7e2e43bb8edd8788cb60",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=15/year=2026/month=03/11.parquet",
+            "rows": 92,
+            "sha256": "08ce4492a1c7aa5caf4a774b13de272ba53e31cb193c8d63cc901d79ea12cacc",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11398,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "e38010557016f652dce988209088cfa0adbd4de40ca3c3c1d612336a7a59ba90",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=15/year=2026/month=03/12.parquet",
+            "rows": 88,
+            "sha256": "91c6eedafcdbf427d52c263ac7dd8ba8fff3f34ebc59ebac3a2aab7c86f88df5",
+            "timeframe": 15
+          },
+          {
+            "bytes": 11312,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "231b3b4174ae9fa0c129d6d7fedae4d86e88427273355289f7ebb770e2de5bd7",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=15/year=2026/month=03/13.parquet",
+            "rows": 84,
+            "sha256": "64571949628f60a8d03fd7ae5de687156c5b8c3128d3df6a0a2ef6591f7a1b35",
+            "timeframe": 15
+          },
+          {
+            "bytes": 8212,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "3c261394c2d9db77279717aabf525a3c48b1521fb0e15e4775762cb72201ed66",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=60/year=2026/month=03/08.parquet",
+            "rows": 2,
+            "sha256": "b808009326b8c76e6cfdc26ff2d81d713b177207a50c057ceb64016814d1efd6",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9256,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "077b2f93bf3fee2bb26d940949de566759b4cf9fdf4f2dc9ed2c5175c0fdd7ec",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=60/year=2026/month=03/09.parquet",
+            "rows": 23,
+            "sha256": "a872cb222aed2e992c9547b13d3b1491e438703fb5c628f7c91552135e09d1b7",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9210,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "f9166568ef25b243e4b169a3fa5d6782ae62735e4dad975a92d500419d606a3d",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=60/year=2026/month=03/10.parquet",
+            "rows": 23,
+            "sha256": "f3f8fcd6573c35a741d7479ee0749d5c12266c02fa0f2bd91ed2488b33fd86ba",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9204,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "0787f004d3978e836a999b3b4931ebb01b505cc56cd5a8b33455fbddaad7230d",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=60/year=2026/month=03/11.parquet",
+            "rows": 23,
+            "sha256": "d664c820522cfccc255907598f1ca8f1aa4521c1e91ad6b1199b6dd56cdd57a6",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9189,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "8ad3e6130685fcaa27e0b3d1708a31239e6bcdc81a81a30efd19fe75c696d1d2",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=60/year=2026/month=03/12.parquet",
+            "rows": 22,
+            "sha256": "0281f7f29bda805db08e7a5f4860ed1d3c9a0677316279573096bdd317dec448",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9156,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "0a77da41c89df1901e5b5e1b6c3020596b9a2a8afecc7d84edc7de9bf3e8c156",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=60/year=2026/month=03/13.parquet",
+            "rows": 21,
+            "sha256": "81611727a39d09e42d3136174fcb4abfdfa8aa81bf03f9b37688724b2f797378",
+            "timeframe": 60
+          },
+          {
+            "bytes": 8152,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "eb223cb0fe145597e9892fc1298a405e45bdf26fa529bef4092bedc355d42271",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=240/year=2026/month=03/08.parquet",
+            "rows": 1,
+            "sha256": "e52ba3fd44c1a2fc17071db11356a78748c20c7be2d62f8318f04548a0e5385d",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8459,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "4ea223d154148e053c4aca6f97d0fa8b7138a538c23965e19eb27cdf0c9851ae",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=240/year=2026/month=03/09.parquet",
+            "rows": 6,
+            "sha256": "428cd0734af88c4638f1790d88448bdacaa30f7f29f6c25508fcc955a9d8d8a2",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8450,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "1b570e2dcc337326045c4589ba19e1256b6f6fe0a06a5d35f9909800fff22e0d",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=240/year=2026/month=03/10.parquet",
+            "rows": 6,
+            "sha256": "d407561c41745d0bc5739b5d597fe2256f563c0e769e211aacd89431968d006a",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8461,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "8565643efd08c6f9872cbdcb768d30f968d2d05b4ef687c8442b46b833ff8f18",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=240/year=2026/month=03/11.parquet",
+            "rows": 6,
+            "sha256": "68a53135edbbb9c854d5ffb2e14f936fbbbd16207492536052cad618794e019c",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8458,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "4220d4ca036111c5ca1aed1629213a70ca61741df2b3f406d2ea8c20fef49c40",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=240/year=2026/month=03/12.parquet",
+            "rows": 6,
+            "sha256": "2fc654f7effa483b64986886e229ee03a6b3f2d8f211d465ad27208435e61104",
+            "timeframe": 240
+          },
+          {
+            "bytes": 8467,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "3bd079bfaf1855b5edca765aa3fe3f86856bd7f771fbc72959d382917f65c7fb",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5/timeframe=240/year=2026/month=03/13.parquet",
+            "rows": 6,
+            "sha256": "9d706df2f9ed0e74e750603328748e73e9c20da91df2cc544a0a1093f54345de",
+            "timeframe": 240
+          }
+        ],
+        "processed_logical_sha256": "1be00199def0241c2a4cf62074f8244d62a6e0e2461053cfe49d379b4e669dd4",
+        "raw_manifest_sha256": "c6a4e01b3acfe274a109b343938bcec9f2c99229255992e67a8075a6de911f4f"
+      },
+      "cross_provider": null,
+      "dataset_version": "histdata-XAUUSD-567e176d2f60fdcf64e79007a150ca2353e5f6c47e0a844803c87696ed7f82a5",
+      "discarded_records_on_partition_error": 0,
+      "download_failures": [],
+      "duplicate_count": 0,
+      "expected_active_minutes": 0,
+      "failed_months": [],
+      "gaps_to_investigate": [
+        {
+          "end": "2026-03-08T22:00:00+00:00",
+          "minutes": 1320,
+          "start": "2026-03-08T00:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-09T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-09T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-10T22:01:00+00:00",
+          "minutes": 61,
+          "start": "2026-03-10T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-11T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-11T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-12T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-12T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-13T00:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-12T23:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-15T00:00:00+00:00",
+          "minutes": 1620,
+          "start": "2026-03-13T21:00:00+00:00",
+          "status": "unknown_schedule"
+        }
+      ],
+      "instrument": "XAUUSD",
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "known_limitations": [
+        "Coverage measures verified active schedule only.",
+        "An empty active minute does not establish a source outage.",
+        "Anomaly flags are retrospective and use UTC-day median/MAD."
+      ],
+      "maximum_unexpected_gap_minutes": 0,
+      "missing_m1": 0,
+      "missing_ratio": null,
+      "monthly": {
+        "2026-03": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6839,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "observed_active_m1": 0,
+      "observed_m1": 6839,
+      "outlier_count": 9,
+      "processed_bytes": 544996,
+      "provider": "histdata",
+      "quarantine_count": 0,
+      "raw_bytes": 438413,
+      "raw_checksums": [
+        {
+          "partition": "2026-03",
+          "sha256": "24e4bd74637e3daa39467302ce788a50678f9bdd66d9603a94d16bb76fc26aca"
+        }
+      ],
+      "raw_record_accounting": {
+        "invalid": 0,
+        "outside_requested_window": 23756,
+        "partition_errors": 0,
+        "records": 30595
+      },
+      "reproducibility": {
+        "independent_replay": {
+          "normalized": "eeadcdd320b363e7517e8e2631761e24557f8ca8c171b5dc187f10fd04f24e17",
+          "processed": "1be00199def0241c2a4cf62074f8244d62a6e0e2461053cfe49d379b4e669dd4",
+          "validated": "2a2b46e2286be8926c5f0372d53ae3ece7fb11ce1a3c1b733a766d0dac3ce7fb"
+        },
+        "verified_logical_hashes": {
+          "normalized": "eeadcdd320b363e7517e8e2631761e24557f8ca8c171b5dc187f10fd04f24e17",
+          "processed": "1be00199def0241c2a4cf62074f8244d62a6e0e2461053cfe49d379b4e669dd4",
+          "validated": "2a2b46e2286be8926c5f0372d53ae3ece7fb11ce1a3c1b733a766d0dac3ce7fb"
+        }
+      },
+      "requested_coverage": [
+        "2026-03-08T00:00:00+00:00",
+        "2026-03-15T00:00:00+00:00"
+      ],
+      "sample": "2026-dst-m1",
+      "scheduled_closure_minutes": 0,
+      "spread_available": false,
+      "spread_percentile_basis": "M1 close",
+      "spread_percentiles": {
+        "0.5": null,
+        "0.95": null,
+        "0.99": null
+      },
+      "stale_quote_period_count": 0,
+      "tick_gap_interval_count": 0,
+      "unexpected_closed_activity_minutes": 0,
+      "validated_source_record_count": 6839
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_coverage": [
+        "2026-03-08T22:00:00+00:00",
+        "2026-03-13T21:00:00+00:00"
+      ],
+      "annual": {
+        "2026": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6839,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "calendar_confidence": "calendar_unverified",
+      "calendar_unverified_minutes": 10080,
+      "checksums": {
+        "files": [
+          {
+            "bytes": 19623,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "d064624ce961753afe59f762f3b94751b4150424775762641faf0500087af04b",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=1/year=2026/month=03/08.parquet",
+            "rows": 120,
+            "sha256": "0875d2e5b11c65ad0f3c56ea22c6ad86d24de6a116a97ade3f9d85f1bc9041af",
+            "timeframe": 1
+          },
+          {
+            "bytes": 100241,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "4aeb10a0d5ab588c7965c93cc3ba03de593061a46428ba8fa1c1266214c28187",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=1/year=2026/month=03/09.parquet",
+            "rows": 1380,
+            "sha256": "48997865580e9a93fe1199582aeb16acdf95d0760a45d34416b4402846e287f8",
+            "timeframe": 1
+          },
+          {
+            "bytes": 99966,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "50b3ee46037db59635098eb6013550ba6bdb771b3c39fe5696271eb7120e5c29",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=1/year=2026/month=03/10.parquet",
+            "rows": 1379,
+            "sha256": "14371c45fd0da6d067cddd77ef8b0ee520053d2b8572c26f6dba4eebb99e2db8",
+            "timeframe": 1
+          },
+          {
+            "bytes": 97584,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "cf3d92abaec7bda45149ffcd23a51c01557163746f4c4a755e8de2f30e03dfac",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=1/year=2026/month=03/11.parquet",
+            "rows": 1380,
+            "sha256": "28a9f471065bbb059f73c2376a9f509ff827d67e340ca908db09922dea228d13",
+            "timeframe": 1
+          },
+          {
+            "bytes": 95741,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "dfd2f60cbe2a20958e6e07375d373d116eb23a1b3f9a717540e8b1d91e3bc5ba",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=1/year=2026/month=03/12.parquet",
+            "rows": 1320,
+            "sha256": "5ff78c01df8e490ec604f0780e5f3e1a69399a4b1b7ec87c244548f169db1f94",
+            "timeframe": 1
+          },
+          {
+            "bytes": 91807,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "2606e86f0d557555dfb11a1683e018c1325e7e9936058b2c766522b405be7ee2",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=1/year=2026/month=03/13.parquet",
+            "rows": 1260,
+            "sha256": "54213923fd2b9729411021c9371f56a911c6634c304f9b9ae8dd7e3390e4355a",
+            "timeframe": 1
+          },
+          {
+            "bytes": 11968,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "ba39fd12e60191ccff026ebf91f4fe92600fd631c7bba29eaf265fa56e2f0f5e",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=5/year=2026/month=03/08.parquet",
+            "rows": 24,
+            "sha256": "85e201f57fe8435887f921d200e5c2f2ca34d76e364f1efdc6a80806f84a269c",
+            "timeframe": 5
+          },
+          {
+            "bytes": 29875,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "155b525e637ff2c5d769fee2094d2dc245a44ffbadd38085bfd785679d2d916b",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=5/year=2026/month=03/09.parquet",
+            "rows": 276,
+            "sha256": "37538dd8f4752ec7d319484c5c01fca0cf1f9c6e606cf9624ff256b46b2941c5",
+            "timeframe": 5
+          },
+          {
+            "bytes": 29488,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "9fdb6bb8bbb7cd396d1b1fe2fd736a590ba1d0488a6ed6482981a477684f5cc7",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=5/year=2026/month=03/10.parquet",
+            "rows": 276,
+            "sha256": "c249513e677859df36ba236f1d7ce26cc22577bb2eaaea8720d4d019f0b16c17",
+            "timeframe": 5
+          },
+          {
+            "bytes": 29201,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "14a6d6b9a680de4d032d2b4060e8865f30d5c8129bc35bd1bf9cb133b57bfa48",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=5/year=2026/month=03/11.parquet",
+            "rows": 276,
+            "sha256": "90628d89a6ca70ca7e19aa0c7121cfdce82ce6ebd65db59abc08c2c3280f3af7",
+            "timeframe": 5
+          },
+          {
+            "bytes": 28579,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "500868ede42b9f99c0f20844ba158ee94e5dec83bdeb905462287997f1cf3efe",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=5/year=2026/month=03/12.parquet",
+            "rows": 264,
+            "sha256": "63d9f2f9a0a8dbb06199acdae7818bb23f7c60d22f6c4397b804648fd1b92cae",
+            "timeframe": 5
+          },
+          {
+            "bytes": 27384,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "99901118c309571f73e04e826a3da336612fa3941b0fd69f98e36566690e2583",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=5/year=2026/month=03/13.parquet",
+            "rows": 252,
+            "sha256": "1aa9ec83b051070eab329870a67027bbffdb0c74ea5c66ba58ac2703e7578643",
+            "timeframe": 5
+          },
+          {
+            "bytes": 10231,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "a245fd2c4fdacf345075c63f6119cd2cfd4fd5443cbaaccf847b168eca115faf",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=15/year=2026/month=03/08.parquet",
+            "rows": 8,
+            "sha256": "8359bd56bc6388ff47b7f0fbaeceb06a5a9779dac9ea9f8e4025873d605b5882",
+            "timeframe": 15
+          },
+          {
+            "bytes": 16780,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "1d51b3c5050a78f6ee5c3800f35df33055efc53978d902e04682dff483f94e75",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=15/year=2026/month=03/09.parquet",
+            "rows": 92,
+            "sha256": "d4527cae03168a829907a60e9d2fb2f3fb910d7a90a6b9addd9581a9c0e920e0",
+            "timeframe": 15
+          },
+          {
+            "bytes": 16584,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "461746043dcad4929d75c3c1aa13d3506778cbc4aff89f1026d5379fd9cf0cee",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=15/year=2026/month=03/10.parquet",
+            "rows": 92,
+            "sha256": "545918029f3fee1a16fad8b0b58db131386131d6cb5781926cb08c2fd64ac7f9",
+            "timeframe": 15
+          },
+          {
+            "bytes": 16536,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "8b3ced7b5f4a7b810416948bc132b6ac8f79639254aeca1be3307c5fccf08570",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=15/year=2026/month=03/11.parquet",
+            "rows": 92,
+            "sha256": "1228cc7c4a4c9ff369406068f80891292f4c43aeeade8e042aec86830c33e7fb",
+            "timeframe": 15
+          },
+          {
+            "bytes": 16286,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "f9725ecb68651345a2a4b50c6e69d9b0a4ff87753ed88513791c838c4b33e8eb",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=15/year=2026/month=03/12.parquet",
+            "rows": 88,
+            "sha256": "87f69f5e88fc7a463cd37e1a70964b2f2c4ef9798a34d9381471bd855c91ee75",
+            "timeframe": 15
+          },
+          {
+            "bytes": 16099,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "3f5f7691a31ca8351651e6615bd6beb042ed2b85b07de3ea087c1874b6062814",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=15/year=2026/month=03/13.parquet",
+            "rows": 84,
+            "sha256": "43858bb1aba4d29607e243ebbe4df5a1f57ef9ad9f8dff17e6da8f1367515449",
+            "timeframe": 15
+          },
+          {
+            "bytes": 9413,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "1a8bcb16151b1da225cd297df8bb405f9559d6026a5402c67aaf6531fc015975",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=60/year=2026/month=03/08.parquet",
+            "rows": 2,
+            "sha256": "1239cf15c14b9263a90e1f78297713ae290a60fd43a5fb870edb151aa7b585e7",
+            "timeframe": 60
+          },
+          {
+            "bytes": 11733,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "3bd48a7c7b851f56f5bbc462416e50a199d7a70a31408b4af41429c121510b49",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=60/year=2026/month=03/09.parquet",
+            "rows": 23,
+            "sha256": "6e03d501fabc83d30586fce3c83b40169389024eab0924bd1f14987a8aae87a7",
+            "timeframe": 60
+          },
+          {
+            "bytes": 11633,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "846c726ddcaa86ceab28e247940f03fa1db543d71b8f6c34e6169dea727d9c3a",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=60/year=2026/month=03/10.parquet",
+            "rows": 23,
+            "sha256": "a96183211d1984306e75347bd54d30cb88efb62bfa3bff0685b4f0c0f8022a15",
+            "timeframe": 60
+          },
+          {
+            "bytes": 11592,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "e40225f57697960e584966127687f15b97e499a1370b7ae22b6fd464cad8b074",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=60/year=2026/month=03/11.parquet",
+            "rows": 23,
+            "sha256": "17f2edbdc79de96e3b4be01637105d873af0e2f69ad38b11fad8fd2d0871b4a3",
+            "timeframe": 60
+          },
+          {
+            "bytes": 11550,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "0caec829aab919d1b152a0e80dafe797581b00f06e4884187871c67de5f49b9e",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=60/year=2026/month=03/12.parquet",
+            "rows": 22,
+            "sha256": "219c0f037d8738f01269d4e675c3586e702b343a889d5653080a73826e2b3262",
+            "timeframe": 60
+          },
+          {
+            "bytes": 11468,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "473650c12d56543bfcf25bac8347bc4d5b631ce47e70d5cba3e8b2f7cf4dd940",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=60/year=2026/month=03/13.parquet",
+            "rows": 21,
+            "sha256": "ad1280807127a905e3009a43ee1e149c5b7a9721f36977a3027e128780860f01",
+            "timeframe": 60
+          },
+          {
+            "bytes": 9255,
+            "day": "2026-03-08T00:00:00+00:00",
+            "logical_sha256": "f51ac16d2b1bba96e137e52cc8ed69a641b51605187333afeca4c04282801c07",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=240/year=2026/month=03/08.parquet",
+            "rows": 1,
+            "sha256": "2073fe5e57e600ab9f0424df6059883715f0115398f63ff720bc53c38eb86b11",
+            "timeframe": 240
+          },
+          {
+            "bytes": 9993,
+            "day": "2026-03-09T00:00:00+00:00",
+            "logical_sha256": "ba4e33cae04f5900b85909906f6a6788bf15ce3053f6f9eebcd6ed0ea7fde6ab",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=240/year=2026/month=03/09.parquet",
+            "rows": 6,
+            "sha256": "82a44da21f37b3c3270cd47c1d924c707163748a58735e6cd33eb7cb841ddcbd",
+            "timeframe": 240
+          },
+          {
+            "bytes": 9973,
+            "day": "2026-03-10T00:00:00+00:00",
+            "logical_sha256": "942326ffb9fedc42a49fab161a62fb42043a49f1825c80f0bc3618f7ed70c990",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=240/year=2026/month=03/10.parquet",
+            "rows": 6,
+            "sha256": "811bf370422c3ed03adce75a0daeb6512ace169a06cfef95cf06bdbe761f369c",
+            "timeframe": 240
+          },
+          {
+            "bytes": 9956,
+            "day": "2026-03-11T00:00:00+00:00",
+            "logical_sha256": "8275a5d3707434f2484e7e1a845a734ab221da4ac5a417ac55edfa27980c7143",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=240/year=2026/month=03/11.parquet",
+            "rows": 6,
+            "sha256": "d80c11dd9a238f1028fee2764d99002402c4bef27141503f9e1a944141346ad2",
+            "timeframe": 240
+          },
+          {
+            "bytes": 9972,
+            "day": "2026-03-12T00:00:00+00:00",
+            "logical_sha256": "3697d5a85d38192c17979ae14560c873fb0dc09aace5ed32972cd34df5743495",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=240/year=2026/month=03/12.parquet",
+            "rows": 6,
+            "sha256": "df641ba163436353de356c3174d483ddac17f0de617932834fa83bf13eaa900a",
+            "timeframe": 240
+          },
+          {
+            "bytes": 9995,
+            "day": "2026-03-13T00:00:00+00:00",
+            "logical_sha256": "c03670e7bbb4a2015178683eefdfe56c9110384358e38ee3bb0dafdc171916f5",
+            "path": "processed/histdata/XAUUSD/histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4/timeframe=240/year=2026/month=03/13.parquet",
+            "rows": 6,
+            "sha256": "50f3f20c46c32f4f3a0c6d35591619f314927faeec730c9e68ce5c1f07746861",
+            "timeframe": 240
+          }
+        ],
+        "processed_logical_sha256": "493770c04628dd2013efecc78cf7ef3d2cfd1f7f842a7bf3ba805f2c4c8c9305",
+        "raw_manifest_sha256": "ff388b20bee390f7e25ae44e5813f75f4c8d31db372c330a95641d70af8cdacf"
+      },
+      "cross_provider": null,
+      "dataset_version": "histdata-XAUUSD-ed125e945edf4d49deb9425b527adbcd780604d7c3227c28c537b78f61e623f4",
+      "discarded_records_on_partition_error": 0,
+      "download_failures": [],
+      "duplicate_count": 0,
+      "expected_active_minutes": 0,
+      "failed_months": [],
+      "gaps_to_investigate": [
+        {
+          "end": "2026-03-08T22:00:00+00:00",
+          "minutes": 1320,
+          "start": "2026-03-08T00:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-09T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-09T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-10T22:01:00+00:00",
+          "minutes": 61,
+          "start": "2026-03-10T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-11T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-11T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-12T22:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-12T21:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-13T00:00:00+00:00",
+          "minutes": 60,
+          "start": "2026-03-12T23:00:00+00:00",
+          "status": "unknown_schedule"
+        },
+        {
+          "end": "2026-03-15T00:00:00+00:00",
+          "minutes": 1620,
+          "start": "2026-03-13T21:00:00+00:00",
+          "status": "unknown_schedule"
+        }
+      ],
+      "instrument": "XAUUSD",
+      "invalid_record_count": 0,
+      "kind": "tick",
+      "known_limitations": [
+        "Coverage measures verified active schedule only.",
+        "An empty active minute does not establish a source outage.",
+        "Anomaly flags are retrospective and use UTC-day median/MAD."
+      ],
+      "maximum_unexpected_gap_minutes": 0,
+      "missing_m1": 0,
+      "missing_ratio": null,
+      "monthly": {
+        "2026-03": {
+          "calendar_unverified_minutes": 10080,
+          "expected_active_minutes": 0,
+          "missing_m1": 0,
+          "missing_ratio": null,
+          "observed_active_m1": 0,
+          "observed_m1": 6839,
+          "scheduled_closure_minutes": 0,
+          "unexpected_closed_activity_minutes": 0
+        }
+      },
+      "observed_active_m1": 0,
+      "observed_m1": 6839,
+      "outlier_count": 267,
+      "processed_bytes": 880506,
+      "provider": "histdata",
+      "quarantine_count": 0,
+      "raw_bytes": 75223324,
+      "raw_checksums": [
+        {
+          "partition": "2026-03",
+          "sha256": "d3b8e84a1573243ed76411a49bbd88671523b08707f832bb1ec0df0ca1fda669"
+        }
+      ],
+      "raw_record_accounting": {
+        "invalid": 0,
+        "outside_requested_window": 7812759,
+        "partition_errors": 0,
+        "records": 9471352
+      },
+      "reproducibility": {
+        "independent_replay": null,
+        "verified_logical_hashes": {
+          "normalized": "63e1d90216fd78a83cf19ceffb7b0ab96c47b1ec82ddfb23fcfb9c1ca85d7937",
+          "processed": "493770c04628dd2013efecc78cf7ef3d2cfd1f7f842a7bf3ba805f2c4c8c9305",
+          "validated": "594ae13957893bef160243decef2620dec48f07637b04e5cd09d7811627ff14f"
+        }
+      },
+      "requested_coverage": [
+        "2026-03-08T00:00:00+00:00",
+        "2026-03-15T00:00:00+00:00"
+      ],
+      "sample": "2026-dst-tick",
+      "scheduled_closure_minutes": 0,
+      "spread_available": true,
+      "spread_percentile_basis": "M1 close",
+      "spread_percentiles": {
+        "0.5": 0.71,
+        "0.95": 0.84,
+        "0.99": 1.8088599999999997
+      },
+      "stale_quote_period_count": 0,
+      "tick_gap_interval_count": 5,
+      "unexpected_closed_activity_minutes": 0,
+      "validated_source_record_count": 1658593
+    }
+  ]
+}
