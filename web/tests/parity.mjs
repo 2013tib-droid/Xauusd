@@ -15,8 +15,9 @@ import { gunzipSync } from 'node:zlib';
 
 import { parseCsv } from '../js/data.js';
 import { runBacktest } from '../js/engine.js';
-import { summarise } from '../js/metrics.js';
+import { passes, summarise } from '../js/metrics.js';
 import { REGISTRY } from '../js/strategies.js';
+import './engine_regression.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -38,10 +39,8 @@ const CONFIGS = {
   },
 };
 
-// Toleransi longgar untuk angka yang sudah dibulatkan di kedua sisi (round-half
-// -even Python vs round-half-up JavaScript bisa berbeda satu digit terakhir),
-// ketat untuk harga dan P/L mentah.
-const SUMMARY_TOL = 0.011;
+// Fixture menyimpan ringkasan hingga 8 desimal. Verdict memakai nilai mentah.
+const SUMMARY_TOL = 1e-7;
 const TRADE_TOL = 1e-6;
 
 let failures = 0;
@@ -83,6 +82,9 @@ const TRADE_FIELDS = {
   lot: TRADE_TOL,
   risk_usd: TRADE_TOL,
   pnl: 1e-6,
+  gross_pnl: 1e-6,
+  commission: 1e-6,
+  equity_after: 1e-6,
   r: 1e-9,
   bars_held: 0,
 };
@@ -92,6 +94,8 @@ const JS_FIELD = {
   risk_usd: 'riskUsd',
   bars_held: 'barsHeld',
   exit_reason: 'exitReason',
+  gross_pnl: 'grossPnl',
+  equity_after: 'equityAfter',
 };
 
 for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
@@ -105,7 +109,7 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
 
     const strategy = new REGISTRY[stratName]();
     const result = runBacktest(df, strategy, cfg);
-    const got = summarise(result.trades, result.equity, result.config.initialEquity);
+    const got = summarise(result.trades, result.equity, result.config.initialEquity, result.config.timeframeMinutes);
 
     if (result.trades.length !== want.trades.length) {
       fail(
@@ -132,6 +136,23 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
       if (entryIso !== b.entry_time) {
         fail(`${caseKey} trade ${i}: entry_time JS ${entryIso} vs Python ${b.entry_time}`);
       }
+      const exitIso = new Date(a.exitTime).toISOString().replace('.000Z', '+00:00');
+      if (exitIso !== b.exit_time) {
+        fail(`${caseKey} trade ${i}: exit_time JS ${exitIso} vs Python ${b.exit_time}`);
+      }
+      if (a.fills.length !== b.fills.length) fail(`${caseKey} trade ${i}: fill count differs`);
+      a.fills.slice(0, b.fills.length).forEach((fill, index) => {
+        const expectedFill = b.fills[index];
+        const time = new Date(fill.time).toISOString().replace('.000Z', '+00:00');
+        if (time !== expectedFill.time || fill.reason !== expectedFill.reason) {
+          fail(`${caseKey} trade ${i} fill ${index}: time or reason differs`);
+        }
+        for (const field of ['price', 'lot', 'gross_pnl', 'commission', 'pnl']) {
+          if (!near(fill[JS_FIELD[field] ?? field], expectedFill[field], TRADE_TOL)) {
+            fail(`${caseKey} trade ${i} fill ${index}: ${field} differs`);
+          }
+        }
+      });
       for (const [field, tol] of Object.entries(TRADE_FIELDS)) {
         const actual = a[JS_FIELD[field] ?? field];
         if (!near(actual, b[field], tol)) {
@@ -146,6 +167,12 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
       }
     }
 
+    for (const [i, balance, equity] of want.curves) {
+      if (!near(result.balance[i], balance, TRADE_TOL) || !near(result.equity[i], equity, TRADE_TOL)) {
+        fail(`${caseKey} bar ${i}: balance or equity differs`);
+      }
+    }
+    if (passes(got).ok !== want.passes) fail(`${caseKey}: verdict differs`);
     for (const [key, value] of Object.entries(want.summary)) {
       if (key === 'note') continue;
       if (!near(got[key], value, SUMMARY_TOL)) {

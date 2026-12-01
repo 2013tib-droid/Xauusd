@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from .data import WIB, add_session
-from .engine import size_position
+from .engine import Config, size_position
 from .indicators import adx, atr, ema, htf_bias, swing_high, swing_low
 from .macro import MacroBias, MacroReading, assess, conflicts
 from .strategies import REGISTRY
@@ -213,6 +213,7 @@ def _evaluate(
             risk_pct=risk_pct,
             min_lot=min_lot,
             undersized_policy=undersized,
+            cost_per_lot=Config.commission_per_lot,
         )
 
         notes = []
@@ -222,7 +223,7 @@ def _evaluate(
                 f"${risk_dist:.2f}, risiko {risk_pct}% tidak terjangkau — TRADING_PLAN §3.2."
             )
         elif lot == min_lot:
-            actual = lot * risk_dist * 100.0
+            actual = risk_usd
             notes.append(
                 f"Di lot minimum: partial close di +1R tidak bisa dieksekusi, "
                 f"risiko riil ${actual:.2f} ({actual / equity * 100:.2f}% equity)."

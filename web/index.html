@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XAUUSD M15 — Trading Plan &amp; Backtester</title>
-<meta name="description" content="Backtester XAUUSD M15 yang jalan sepenuhnya di browser, plus rulebook lengkapnya.">
+<title>XAUUSD M5/M15 — Trading Plan &amp; Backtester</title>
+<meta name="description" content="Backtester XAUUSD M5/M15 yang jalan sepenuhnya di browser, plus rulebook lengkapnya.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪙</text></svg>">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -12,7 +12,7 @@
 <div class="wrap">
 
 <header>
-  <h1>XAUUSD M15 — Trading Plan &amp; Backtester</h1>
+  <h1>XAUUSD M5/M15 — Trading Plan &amp; Backtester</h1>
   <p>Rulebook yang mengikat, dan alat untuk membuktikan (atau menggugurkan) aturannya sebelum uang sungguhan dipertaruhkan.</p>
 </header>
 
@@ -27,9 +27,9 @@
 <section class="panel" id="panel-backtest">
 
   <div class="card">
-    <h2>1. Data M15</h2>
+    <h2>1. Data M5/M15</h2>
     <p class="hint">
-      Export dari MetaTrader 5 dalam format CSV. Semua perhitungan terjadi di
+      Export bid OHLC dari MetaTrader 5 dalam format CSV. Semua perhitungan terjadi di
       browsermu — berkasnya tidak diunggah ke mana pun.
     </p>
 
@@ -50,6 +50,13 @@
           <option value="7">UTC+7 — WIB</option>
           <option value="-4">UTC−4</option>
           <option value="-5">UTC−5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="timeframe">Timeframe CSV</label>
+        <select id="timeframe">
+          <option value="15">M15</option>
+          <option value="5">M5</option>
         </select>
       </div>
     </div>
@@ -92,12 +99,32 @@
         <input type="number" id="spread" value="0.25" min="0" step="0.05">
       </div>
       <div class="field">
+        <label for="slippage">Slippage market/stop (USD per oz)</label>
+        <input type="number" id="slippage" value="0" min="0" step="0.01">
+      </div>
+      <div class="field">
         <label for="commission">Komisi per lot (round-turn)</label>
         <input type="number" id="commission" value="7" min="0" step="0.5">
       </div>
       <div class="field">
         <label for="minLot">Lot minimum</label>
         <input type="number" id="minLot" value="0.01" min="0.001" step="0.001">
+      </div>
+      <div class="field">
+        <label for="lotStep">Langkah lot</label>
+        <input type="number" id="lotStep" value="0.01" min="0.001" step="0.001">
+      </div>
+      <div class="field">
+        <label for="maxLot">Lot maksimum</label>
+        <input type="number" id="maxLot" value="100" min="0.001" step="0.001">
+      </div>
+      <div class="field">
+        <label for="leverage">Leverage (kosong untuk nonaktif)</label>
+        <input type="number" id="leverage" min="0.01" step="any" placeholder="100 untuk 100:1">
+      </div>
+      <div class="field">
+        <label for="stopOutPct">Ambang stop-out (% equity / margin)</label>
+        <input type="number" id="stopOutPct" min="0.01" step="any" placeholder="Opsional">
       </div>
       <div class="field">
         <label for="undersized">Kalau lot hasil hitungan &lt; lot minimum</label>
@@ -138,7 +165,9 @@
       <h2>Kurva equity</h2>
       <p class="hint">Garis putus-putus adalah modal awal.</p>
       <svg class="chart" id="equityChart" role="img" aria-label="Kurva equity"></svg>
-      <h2 style="margin-top:14px">Drawdown</h2>
+      <h2 style="margin-top:14px">Balance terealisasi</h2>
+      <svg class="chart" id="balanceChart" role="img" aria-label="Kurva balance"></svg>
+      <h2 style="margin-top:14px">Drawdown equity</h2>
       <svg class="chart" id="ddChart" style="height:140px" role="img" aria-label="Kurva drawdown"></svg>
     </div>
 

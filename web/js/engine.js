@@ -1,18 +1,8 @@
-/* Engine backtest bar-by-bar — port 1:1 dari xauusd/engine.py.
- *
- * Aturan eksekusi yang dipakai (sengaja konservatif — lebih baik hasil backtest
- * terlalu pesimis daripada terlalu optimis):
- *
- *   • Sinyal dihasilkan pada close sebuah bar, eksekusi pada open bar berikutnya.
- *   • Kalau dalam satu bar harga menyentuh SL dan TP sekaligus, SL yang dianggap
- *     kena. Data M15 tidak memberi tahu mana yang lebih dulu.
- *   • Spread dibebankan penuh satu kali saat entry.
- *   • Komisi dibebankan per lot round-turn.
- *   • Hanya satu posisi terbuka pada satu waktu (TRADING_PLAN §0).
- */
+/* Single-position backtest using bid OHLC and executable bid/ask fills. */
 
 import { addSession } from './data.js';
 import { atr } from './indicators.js';
+import { MIN_RR } from './strategies.js';
 
 /** XAUUSD: 1,00 lot = 100 oz, jadi pergerakan $1,00 = $100 per lot. */
 export const CONTRACT_SIZE = 100.0;
@@ -53,6 +43,11 @@ export const DEFAULT_CONFIG = {
   sessions: ['asia', 'london', 'ny'],
   // { stamp: milidetik UTC, before: menit, after: menit }
   newsBlackout: [],
+  slippage: 0,
+  minRr: null,
+  timeframeMinutes: 15,
+  leverage: null,
+  stopOutPct: null,
 };
 
 function roundLot(lot, step) {
@@ -73,259 +68,257 @@ function blackoutMask(ts, windows) {
   return out;
 }
 
-/** Jalankan satu strategi terhadap satu set data M15. */
+function validate(cfg) {
+  for (const key of ['initialEquity', 'minLot', 'lotStep', 'maxLot', 'trailAtrMult']) {
+    if (!Number.isFinite(cfg[key]) || cfg[key] <= 0) throw new RangeError(`${key} must be finite and positive`);
+  }
+  for (const key of ['spread', 'slippage', 'commissionPerLot']) {
+    if (!Number.isFinite(cfg[key]) || cfg[key] < 0) throw new RangeError(`${key} must be finite and nonnegative`);
+  }
+  for (const key of ['minRr', 'partialAtR', 'breakevenAtR', 'trailAtR', 'dailyLossLimitR',
+    'weeklyLossLimitR', 'leverage', 'stopOutPct']) {
+    if (cfg[key] !== null && (!Number.isFinite(cfg[key]) || cfg[key] <= 0)) {
+      throw new RangeError(`${key} must be null or finite and positive`);
+    }
+  }
+  for (const key of ['riskPct', 'partialFraction', 'drawdownDeriskPct', 'drawdownDeriskFactor']) {
+    const limit = key.endsWith('Pct') ? 100 : 1;
+    if (!Number.isFinite(cfg[key]) || cfg[key] <= 0 || cfg[key] > limit) {
+      throw new RangeError(`${key} must be in (0, ${limit}]`);
+    }
+  }
+  if (cfg.partialFraction === 1) throw new RangeError('partialFraction must be below 1');
+  if (cfg.timeStopBars !== null && (!Number.isInteger(cfg.timeStopBars) || cfg.timeStopBars < 1)) {
+    throw new RangeError('timeStopBars must be null or a positive integer');
+  }
+  if (![5, 15].includes(cfg.timeframeMinutes)) throw new RangeError('timeframeMinutes must be 5 or 15');
+  if (!['skip', 'min'].includes(cfg.undersizedPolicy)) throw new RangeError('undersizedPolicy must be skip or min');
+  if (cfg.minLot > cfg.maxLot || [cfg.minLot, cfg.maxLot].some(
+    (lot) => Math.abs(roundLot(lot, cfg.lotStep) - lot) > cfg.lotStep * 1e-8,
+  )) {
+    throw new RangeError('minLot and maxLot must be ordered multiples of lotStep');
+  }
+  if (cfg.stopOutPct !== null && cfg.leverage === null) throw new RangeError('stopOutPct requires leverage');
+}
+
+/** Run one strategy on M5 or M15 bid candles. */
 export function runBacktest(rawDf, strategy, userConfig = {}) {
   const cfg = { ...DEFAULT_CONFIG, ...userConfig };
+  validate(cfg);
+  const minRr = cfg.minRr ?? strategy.minRr ?? MIN_RR;
+  if (!Number.isFinite(minRr) || minRr <= 0) throw new RangeError('strategy minRr must be finite and positive');
   const df = addSession(rawDf);
   df.atr = atr(df, 14);
-
   const sig = strategy.generate(df);
   const n = df.length;
-
   const { high: highs, low: lows, open: opens, close: closes, ts } = df;
-  const atrVals = df.atr;
-  const sessions = df.session;
   const blackout = blackoutMask(ts, cfg.newsBlackout);
   const sessionSet = new Set(cfg.sessions);
-
-  const trades = [];
-  const equityPoints = new Float64Array(n).fill(cfg.initialEquity);
-  let skippedUndersized = 0;
-  let partialBlocked = 0;
-
   const dailyR = new Map();
   const weeklyR = new Map();
-
-  let equity = cfg.initialEquity;
-  let peakEquity = equity;
+  const trades = [];
+  const balances = new Float64Array(n).fill(cfg.initialEquity);
+  const equities = balances.slice();
+  let skippedUndersized = 0;
+  let partialBlocked = 0;
+  let balance = cfg.initialEquity;
+  let equity = balance;
+  let peakEquity = balance;
   let pos = null;
 
-  // Menutup sebagian/seluruh posisi: kembalikan P/L bersih setelah komisi.
-  function closePart(price, lot) {
-    let pnl = pos.side * (price - pos.entry) * lot * CONTRACT_SIZE;
-    pnl -= cfg.commissionPerLot * lot;
+  function settleFill(price, lot, reason, index) {
+    const grossPnl = pos.side * (price - pos.entry) * lot * CONTRACT_SIZE;
+    const commission = cfg.commissionPerLot * lot;
+    const pnl = grossPnl - commission;
+    pos.grossPnl += grossPnl;
+    pos.commission += commission;
     pos.realisedPnl += pnl;
-    pos.openLot = Number((pos.openLot - lot).toFixed(8));
-    return pnl;
+    pos.openLot = Math.max(0, roundLot(pos.openLot - lot, cfg.lotStep));
+    pos.fills.push({ time: ts[index], price, lot, reason, grossPnl, commission, pnl });
+    balance += pnl;
+    const fillR = pnl / pos.riskUsd;
+    const day = df.wibDay[index];
+    const week = df.weekKey[index];
+    dailyR.set(day, (dailyR.get(day) ?? 0) + fillR);
+    weeklyR.set(week, (weeklyR.get(week) ?? 0) + fillR);
   }
 
-  function record(exitTs, exitPrice, bars, reason, equityAfter) {
-    const r = pos.riskUsd ? pos.realisedPnl / pos.riskUsd : 0;
-    trades.push({
-      entryTime: pos.entryTime,
-      exitTime: exitTs,
-      side: pos.side,
-      strategy: pos.strategy,
-      session: pos.session,
-      entry: pos.entry,
-      exit: exitPrice,
-      sl: pos.sl,
-      tp: pos.tp,
-      riskDist: pos.riskDist,
-      lot: pos.lot,
-      riskUsd: pos.riskUsd,
-      pnl: pos.realisedPnl,
-      r,
-      barsHeld: bars,
-      exitReason: reason,
-      equityAfter,
-    });
+  function tryPartial(quote, index) {
+    if (cfg.partialAtR === null || pos.partialDone) return;
+    const { side } = pos;
+    const level = pos.entry + side * cfg.partialAtR * pos.riskDist;
+    if (side * (pos.tp - level) <= 0 || side * (quote - level) < 0) return;
+    const part = roundLot(pos.openLot * cfg.partialFraction, cfg.lotStep);
+    const residual = roundLot(pos.openLot - part, cfg.lotStep);
+    if (part >= cfg.minLot && residual >= cfg.minLot) {
+      settleFill(level, part, 'partial', index);
+    } else {
+      partialBlocked += 1;
+    }
+    pos.partialDone = true;
   }
 
   function size(effectiveEquity, riskDist) {
-    const riskUsd = (effectiveEquity * cfg.riskPct) / 100;
-    if (riskDist <= 0) return [0, 0];
-
-    let lot = roundLot(riskUsd / (riskDist * CONTRACT_SIZE), cfg.lotStep);
+    const lossPerLot = riskDist * CONTRACT_SIZE + (cfg.commissionPerLot + cfg.slippage * CONTRACT_SIZE);
+    const budget = effectiveEquity * cfg.riskPct / 100;
+    let lot = roundLot(budget / lossPerLot, cfg.lotStep);
     if (lot < cfg.minLot) {
-      if (cfg.undersizedPolicy === 'min') lot = cfg.minLot;
-      else return [0, 0];
+      if (cfg.undersizedPolicy === 'skip') return [0, 0];
+      lot = cfg.minLot;
     }
     lot = Math.min(lot, cfg.maxLot);
-    return [lot, lot * riskDist * CONTRACT_SIZE];
+    return [lot, lot * lossPerLot];
+  }
+
+  function mark(position, quote) {
+    return position.openLot * (
+      (position.side * (quote - position.entry) - cfg.slippage) * CONTRACT_SIZE - cfg.commissionPerLot
+    );
+  }
+
+  function margin(quote, lot) {
+    return cfg.leverage === null ? 0 : quote * lot * CONTRACT_SIZE / cfg.leverage;
+  }
+
+  function stopOut(position, quote) {
+    return cfg.stopOutPct !== null
+      && 100 * (balance + mark(position, quote)) <= cfg.stopOutPct * margin(quote, position.openLot);
   }
 
   for (let i = 1; i < n; i += 1) {
-    const barHigh = highs[i];
-    const barLow = lows[i];
-    const barClose = closes[i];
+    const day = df.wibDay[i];
+    const week = df.weekKey[i];
+    const stamp = ts[i];
 
-    /* ------------------------------------------------------- kelola posisi */
-    if (pos !== null) {
-      const barsHeld = i - pos.entryIndex;
-      const rDist = pos.riskDist;
-      let exited = false;
-      let exitPrice = NaN;
-      let reason = '';
-
-      // 1. Stop loss lebih dulu — asumsi konservatif.
-      const hitSl = pos.side === 1 ? barLow <= pos.sl : barHigh >= pos.sl;
-      if (hitSl) {
-        // Bedakan stop asli dari stop yang sudah digeser ke BE/trailing: keduanya
-        // "kena SL", tapi artinya sangat berbeda saat direview.
-        reason = !(pos.beDone || pos.trailing) ? 'sl' : pos.trailing ? 'trail_stop' : 'be_stop';
-        equity += closePart(pos.sl, pos.openLot);
-        exited = true;
-        exitPrice = pos.sl;
-      }
-
-      // 2. Take profit.
-      if (!exited) {
-        const hitTp = pos.side === 1 ? barHigh >= pos.tp : barLow <= pos.tp;
-        if (hitTp) {
-          equity += closePart(pos.tp, pos.openLot);
-          exited = true;
-          exitPrice = pos.tp;
-          reason = 'tp';
-        }
-      }
-
-      // 3. Partial + break even di +1R.
-      if (!exited && cfg.partialAtR && !pos.partialDone) {
-        const level = pos.entry + pos.side * cfg.partialAtR * rDist;
-        const reached = pos.side === 1 ? barHigh >= level : barLow <= level;
-        if (reached) {
-          const part = roundLot(pos.openLot * cfg.partialFraction, cfg.lotStep);
-          if (part >= cfg.minLot && part < pos.openLot) {
-            equity += closePart(level, part);
+    // Reserve the open for a carried position, including open exits.
+    if (pos === null && balance > 0 && sessionSet.has(df.session[i]) && !blackout[i]
+      && (cfg.dailyLossLimitR === null || (dailyR.get(day) ?? 0) > -cfg.dailyLossLimitR)
+      && (cfg.weeklyLossLimitR === null || (weeklyR.get(week) ?? 0) > -cfg.weeklyLossLimitR)) {
+      const side = sig.side[i - 1];
+      const sl = sig.sl[i - 1];
+      const tp = sig.tp[i - 1];
+      if ((side === 1 || side === -1) && Number.isFinite(sl) && Number.isFinite(tp)) {
+        const entry = opens[i] + (side === 1 ? cfg.spread : 0) + side * cfg.slippage;
+        const quote = opens[i] + (side === -1 ? cfg.spread : 0);
+        const riskDist = side * (entry - sl);
+        const reward = side * (tp - entry);
+        if (riskDist > 0 && side * (quote - sl) > 0 && reward + 1e-9 >= minRr * (riskDist + cfg.slippage)) {
+          let effectiveEquity = equity;
+          if (equity < peakEquity * (1 - cfg.drawdownDeriskPct / 100)) {
+            effectiveEquity *= cfg.drawdownDeriskFactor;
+          }
+          const [lot, riskUsd] = size(effectiveEquity, riskDist);
+          if (lot <= 0) {
+            skippedUndersized += 1;
           } else {
-            // Posisi sudah sekecil minLot — separuhnya tidak ada.
-            partialBlocked += 1;
+            const candidate = {
+              side, entry, sl, tp, riskDist, lot, openLot: lot, riskUsd, entryTime: stamp,
+              entryIndex: i, strategy: strategy.name ?? 'unknown', session: df.session[i],
+              invLevel: sig.invLevel?.[i - 1], realisedPnl: 0, grossPnl: 0, commission: 0,
+              partialDone: false, beDone: false, trailing: false, pendingExit: null,
+              stopReason: 'sl', fills: [],
+            };
+            if ((cfg.leverage === null || balance + mark(candidate, quote) >= margin(entry, lot))
+              && !stopOut(candidate, quote)) {
+              pos = candidate;
+            }
           }
-          pos.partialDone = true;
-          if (cfg.breakevenAtR !== null && cfg.breakevenAtR !== undefined) {
-            pos.sl = pos.entry + pos.side * cfg.spread;
-            pos.beDone = true;
+        }
+      }
+    }
+
+    if (pos !== null) {
+      const { side } = pos;
+      const offset = side === -1 ? cfg.spread : 0;
+      const opening = opens[i] + offset;
+      const closing = closes[i] + offset;
+      const adverse = (side === 1 ? lows[i] : highs[i]) + offset;
+      const favorable = (side === 1 ? highs[i] : lows[i]) + offset;
+      const barsHeld = i - pos.entryIndex;
+      let reason = null;
+      let price = opening - side * cfg.slippage;
+
+      // The open is observed before range extremes. Limits keep their order prices.
+      if (side * (opening - pos.sl) <= 0) {
+        reason = pos.stopReason;
+      } else {
+        tryPartial(opening, i);
+        if (side * (opening - pos.tp) >= 0) {
+          reason = 'tp';
+          price = pos.tp;
+        } else if (pos.pendingExit === 'stop_out' || stopOut(pos, opening)) {
+          reason = 'stop_out';
+        } else if (pos.pendingExit) {
+          reason = pos.pendingExit;
+        } else if (side * (adverse - pos.sl) <= 0) {
+          // An ambiguous intrabar stop takes precedence over favorable limits.
+          reason = pos.stopReason;
+          price = pos.sl - side * cfg.slippage;
+        } else {
+          tryPartial(favorable, i);
+          if (side * (favorable - pos.tp) >= 0) {
+            reason = 'tp';
+            price = pos.tp;
           }
         }
       }
 
-      // 4. Trailing stop mulai +2R.
-      if (!exited && cfg.trailAtR) {
-        const level = pos.entry + pos.side * cfg.trailAtR * rDist;
-        const reached = pos.side === 1 ? barHigh >= level : barLow <= level;
-        if (reached) pos.trailing = true;
-        if (pos.trailing && !Number.isNaN(atrVals[i])) {
-          const gap = cfg.trailAtrMult * atrVals[i];
-          const trail = pos.side === 1 ? barClose - gap : barClose + gap;
-          pos.sl = pos.side === 1 ? Math.max(pos.sl, trail) : Math.min(pos.sl, trail);
+      if (reason === null && i === n - 1) {
+        reason = 'end_of_data';
+        price = closing - side * cfg.slippage;
+      }
+
+      if (reason === null) {
+        if (stopOut(pos, closing)) {
+          pos.pendingExit = 'stop_out';
+        } else if ((Number.isFinite(pos.invLevel) && side * (closes[i] - pos.invLevel) < 0)
+          || (typeof strategy.invalidate === 'function' && strategy.invalidate(df, i, side))) {
+          pos.pendingExit = 'invalidated';
+        } else if (cfg.timeStopBars !== null && barsHeld + 1 >= cfg.timeStopBars) {
+          pos.pendingExit = 'time_stop';
+        }
+
+        // Amend only against the executable-side close and only for a continuing trade.
+        if (!pos.pendingExit) {
+          const excursion = side * (favorable - pos.entry) / pos.riskDist;
+          if (cfg.breakevenAtR !== null && !pos.beDone && excursion >= cfg.breakevenAtR) {
+            const level = pos.entry + side * (cfg.commissionPerLot / CONTRACT_SIZE + cfg.slippage);
+            if (side * (level - pos.sl) > 0 && side * (closing - level) > 0) {
+              pos.sl = level;
+              pos.stopReason = 'be_stop';
+              pos.beDone = true;
+            }
+          }
+          if (cfg.trailAtR !== null && excursion >= cfg.trailAtR) pos.trailing = true;
+          if (pos.trailing && Number.isFinite(df.atr[i])) {
+            const level = closing - side * cfg.trailAtrMult * df.atr[i];
+            if (side * (level - pos.sl) > 0 && side * (closing - level) > 0) {
+              pos.sl = level;
+              pos.stopReason = 'trail_stop';
+            }
+          }
         }
       }
 
-      // 5a. Invalidasi level statis: harga kembali menembus level yang jadi dasar
-      //     setup (mis. balik masuk range pada breakout).
-      if (!exited && !Number.isNaN(pos.invLevel)) {
-        const broken = pos.side === 1 ? barClose < pos.invLevel : barClose > pos.invLevel;
-        if (broken) {
-          equity += closePart(barClose, pos.openLot);
-          exited = true;
-          exitPrice = barClose;
-          reason = 'invalidated';
-        }
-      }
-
-      // 5b. Invalidasi dinamis yang didefinisikan strategi.
-      if (!exited && typeof strategy.invalidate === 'function') {
-        if (strategy.invalidate(df, i, pos.side)) {
-          equity += closePart(barClose, pos.openLot);
-          exited = true;
-          exitPrice = barClose;
-          reason = 'invalidated';
-        }
-      }
-
-      // 6. Time stop.
-      if (!exited && cfg.timeStopBars && barsHeld >= cfg.timeStopBars) {
-        equity += closePart(barClose, pos.openLot);
-        exited = true;
-        exitPrice = barClose;
-        reason = 'time_stop';
-      }
-
-      if (exited) {
-        record(ts[i], exitPrice, barsHeld, reason, equity);
-        const tradeR = pos.riskUsd ? pos.realisedPnl / pos.riskUsd : 0;
-        const day = df.wibDay[i];
-        const week = df.weekKey[i];
-        dailyR.set(day, (dailyR.get(day) ?? 0) + tradeR);
-        weeklyR.set(week, (weeklyR.get(week) ?? 0) + tradeR);
-        peakEquity = Math.max(peakEquity, equity);
+      if (reason !== null) {
+        settleFill(price, pos.openLot, reason, i);
+        const r = pos.realisedPnl / pos.riskUsd;
+        trades.push({
+          entryTime: pos.entryTime, exitTime: stamp, side, strategy: pos.strategy, session: pos.session,
+          entry: pos.entry, exit: price, sl: pos.sl, tp: pos.tp, riskDist: pos.riskDist, lot: pos.lot,
+          riskUsd: pos.riskUsd, pnl: pos.realisedPnl, r, barsHeld, exitReason: reason,
+          equityAfter: balance, grossPnl: pos.grossPnl, commission: pos.commission, fills: pos.fills,
+        });
         pos = null;
       }
     }
 
-    equityPoints[i] = equity;
-
-    /* --------------------------------------------------------- entry baru */
-    if (pos !== null || equity <= 0) continue;
-
-    const side = sig.side[i - 1];
-    if (side === 0 || Number.isNaN(sig.sl[i - 1])) continue;
-    if (!sessionSet.has(sessions[i]) || blackout[i]) continue;
-
-    const day = df.wibDay[i];
-    const week = df.weekKey[i];
-    if (cfg.dailyLossLimitR && (dailyR.get(day) ?? 0) <= -cfg.dailyLossLimitR) continue;
-    if (cfg.weeklyLossLimitR && (weeklyR.get(week) ?? 0) <= -cfg.weeklyLossLimitR) continue;
-
-    const entry = opens[i] + (side === 1 ? cfg.spread : 0);
-    const sl = sig.sl[i - 1];
-    const tp = sig.tp[i - 1];
-
-    // Sinyal yang harganya sudah lewat saat bar dibuka: batal.
-    if ((side === 1 && (entry <= sl || entry >= tp)) || (side === -1 && (entry >= sl || entry <= tp))) {
-      continue;
-    }
-
-    const riskDist = Math.abs(entry - sl);
-    if (riskDist <= 0) continue;
-
-    // De-risk saat drawdown dalam (TRADING_PLAN §3.3).
-    let effectiveEquity = equity;
-    if (peakEquity > 0 && equity < peakEquity * (1 - cfg.drawdownDeriskPct / 100)) {
-      effectiveEquity = equity * cfg.drawdownDeriskFactor;
-    }
-
-    const [lot, riskUsd] = size(effectiveEquity, riskDist);
-    if (lot <= 0) {
-      skippedUndersized += 1;
-      continue;
-    }
-
-    pos = {
-      side,
-      entry,
-      sl,
-      tp,
-      riskDist,
-      lot,
-      openLot: lot,
-      riskUsd,
-      entryTime: ts[i],
-      entryIndex: i,
-      strategy: strategy.name ?? 'unknown',
-      session: sessions[i],
-      invLevel: sig.invLevel[i - 1],
-      realisedPnl: 0,
-      partialDone: false,
-      beDone: false,
-      trailing: false,
-    };
+    equity = balance;
+    if (pos !== null) equity += mark(pos, closes[i] + (pos.side === -1 ? cfg.spread : 0));
+    peakEquity = Math.max(peakEquity, equity);
+    balances[i] = balance;
+    equities[i] = equity;
   }
 
-  // Posisi yang masih terbuka di akhir data ditutup di harga terakhir.
-  if (pos !== null) {
-    equity += closePart(closes[n - 1], pos.openLot);
-    record(ts[n - 1], closes[n - 1], n - 1 - pos.entryIndex, 'end_of_data', equity);
-    equityPoints[n - 1] = equity;
-  }
-
-  return {
-    trades,
-    equity: equityPoints,
-    ts,
-    skippedUndersized,
-    partialBlocked,
-    config: cfg,
-  };
+  return { trades, equity: equities, balance: balances, ts, skippedUndersized, partialBlocked, config: cfg };
 }

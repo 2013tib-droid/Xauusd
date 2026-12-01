@@ -57,7 +57,7 @@ BASE_CFG = dict(
 def test_lot_size_matches_manual_calculation():
     """Equity $1.000, risk 1% = $10. SL $5 → 10 / (5 × 100) = 0.02 lot."""
     bt = Backtest(bars([(4000, 4001, 3999, 4000)] * 5), FixedSignal(0, 0, np.nan, np.nan),
-                  Config(initial_equity=1000, risk_pct=1.0))
+                  Config(initial_equity=1000, risk_pct=1.0, commission_per_lot=0))
     lot, risk_usd = bt._size(1000.0, 5.0)
     assert lot == pytest.approx(0.02)
     assert risk_usd == pytest.approx(10.0)
@@ -76,7 +76,7 @@ def test_undersized_trade_is_skipped_by_default():
     bt2 = Backtest(bars([(4000, 4001, 3999, 4000)] * 5), FixedSignal(0, 0, np.nan, np.nan), forced)
     lot, risk_usd = bt2._size(1000.0, 15.0)
     assert lot == pytest.approx(0.01)
-    assert risk_usd == pytest.approx(15.0)  # risiko riil 1,5%, bukan 1%
+    assert risk_usd == pytest.approx(15.07)  # $15 pergerakan harga + $0.07 komisi
 
 
 # -------------------------------------------------------------------- eksekusi
@@ -87,7 +87,7 @@ def test_entry_happens_on_next_bar_open():
         (4011, 4013, 4009, 4012),
         (4012, 4030, 4011, 4029),   # TP kena
     ])
-    bt = Backtest(df, FixedSignal(0, 1, 4000.0, 4020.0), Config(**BASE_CFG)).run()
+    bt = Backtest(df, FixedSignal(0, 1, 4000.0, 4030.0), Config(**BASE_CFG)).run()
     trade = bt.trades[0]
     assert trade.entry == pytest.approx(4010.0)
     assert trade.entry_time == df.index[1]
@@ -206,9 +206,12 @@ def test_static_invalidation_level_closes_trade():
         (4000, 4002, 3998, 4001),
         (4000, 4001, 3999, 4000),
         (4000, 4001, 3997, 3998),   # close 3998 < inv_level 3999 → batal
+        (3995, 4000, 3994, 3997),   # market exit at next open
     ])
     bt = Backtest(df, Inv(0, 1, 3980.0, 4040.0), Config(**BASE_CFG)).run()
     assert bt.trades[0].exit_reason == "invalidated"
+    assert bt.trades[0].exit == 3995
+    assert bt.trades[0].exit_time == df.index[3]
 
 
 # ----------------------------------------------------------------- filter risiko

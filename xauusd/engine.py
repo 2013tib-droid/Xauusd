@@ -1,15 +1,4 @@
-"""Engine backtest bar-by-bar untuk XAUUSD M15.
-
-Aturan eksekusi yang dipakai (sengaja konservatif — lebih baik hasil backtest
-terlalu pesimis daripada terlalu optimis):
-
-* Sinyal dihasilkan pada **close** sebuah bar, eksekusi pada **open bar berikutnya**.
-* Kalau dalam satu bar harga menyentuh SL dan TP sekaligus, **SL yang dianggap kena**.
-  Data M15 tidak memberi tahu mana yang lebih dulu.
-* Spread dibebankan penuh satu kali saat entry.
-* Komisi dibebankan per lot round-turn.
-* Hanya satu posisi terbuka pada satu waktu (sesuai TRADING_PLAN §0).
-"""
+"""Single-position backtest using bid OHLC and executable bid/ask fills."""
 
 from __future__ import annotations
 
@@ -20,6 +9,7 @@ import pandas as pd
 
 from .data import add_session
 from .indicators import atr
+from .strategies.base import MIN_RR
 
 # XAUUSD: 1,00 lot = 100 oz, jadi pergerakan $1,00 = $100 per lot.
 CONTRACT_SIZE = 100.0
@@ -65,6 +55,64 @@ class Config:
     news_blackout: tuple[tuple[str, int, int], ...] = ()
     # ("2026-08-12 19:30", menit_sebelum, menit_sesudah) — stempel dalam UTC
 
+    slippage: float = 0.0  # adverse USD/oz on market and stop fills
+    min_rr: float | None = None  # None uses the strategy minimum or MIN_RR
+    timeframe_minutes: int = 15
+    leverage: float | None = None  # None disables margin checks
+    stop_out_pct: float | None = None  # equity / used margin × 100
+
+    def validate(self) -> None:
+        positive = {
+            "initial_equity": self.initial_equity, "min_lot": self.min_lot,
+            "lot_step": self.lot_step, "max_lot": self.max_lot,
+            "trail_atr_mult": self.trail_atr_mult,
+        }
+        nonnegative = {
+            "spread": self.spread, "slippage": self.slippage,
+            "commission_per_lot": self.commission_per_lot,
+        }
+        for name, value in positive.items():
+            if not _finite(value) or value <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+        for name, value in nonnegative.items():
+            if not _finite(value) or value < 0:
+                raise ValueError(f"{name} must be finite and nonnegative")
+        for name in ("min_rr", "partial_at_r", "breakeven_at_r", "trail_at_r",
+                     "daily_loss_limit_r", "weekly_loss_limit_r", "leverage", "stop_out_pct"):
+            value = getattr(self, name)
+            if value is not None and (not _finite(value) or value <= 0):
+                raise ValueError(f"{name} must be None or finite and positive")
+        for name in ("risk_pct", "partial_fraction", "drawdown_derisk_pct", "drawdown_derisk_factor"):
+            value = getattr(self, name)
+            limit = 100 if name.endswith("_pct") else 1
+            if not _finite(value) or not 0 < value <= limit:
+                raise ValueError(f"{name} must be in (0, {limit}]")
+        if self.partial_fraction == 1:
+            raise ValueError("partial_fraction must be below 1")
+        if self.time_stop_bars is not None and (
+            not _finite(self.time_stop_bars) or self.time_stop_bars < 1
+            or self.time_stop_bars % 1
+        ):
+            raise ValueError("time_stop_bars must be None or a positive integer")
+        if self.timeframe_minutes not in (5, 15):
+            raise ValueError("timeframe_minutes must be 5 or 15")
+        if self.undersized_policy not in ("skip", "min"):
+            raise ValueError("undersized_policy must be skip or min")
+        if self.min_lot > self.max_lot or any(
+            not np.isclose(_round_lot(lot, self.lot_step), lot, rtol=0, atol=self.lot_step * 1e-8)
+            for lot in (self.min_lot, self.max_lot)
+        ):
+            raise ValueError("min_lot and max_lot must be ordered multiples of lot_step")
+        if self.stop_out_pct is not None and self.leverage is None:
+            raise ValueError("stop_out_pct requires leverage")
+
+
+def _finite(value) -> bool:
+    return isinstance(value, (int, float, np.integer, np.floating)) and not isinstance(
+        value, (bool, np.bool_)
+    ) and bool(np.isfinite(value))
+
+
 
 @dataclass
 class Trade:
@@ -85,6 +133,9 @@ class Trade:
     bars_held: int = 0
     exit_reason: str = ""
     equity_after: float = 0.0
+    gross_pnl: float = 0.0
+    commission: float = 0.0
+    fills: list = field(default_factory=list)
 
 
 @dataclass
@@ -103,6 +154,10 @@ class _Position:
     session: str
     inv_level: float = float("nan")
     realised_pnl: float = 0.0
+    gross_pnl: float = 0.0
+    commission: float = 0.0
+    pending_exit: str | None = None
+    stop_reason: str = "sl"
     partial_done: bool = False
     be_done: bool = False
     trailing: bool = False
@@ -121,17 +176,15 @@ def size_position(
     lot_step: float = 0.01,
     max_lot: float = 100.0,
     undersized_policy: str = "skip",
+    *,
+    cost_per_lot: float = 0.0,
 ) -> tuple[float, float]:
-    """Kembalikan (lot, risiko_usd) untuk satu setup. Lot 0 = trade dilewati.
-
-    Dipakai bersama oleh backtester dan briefing, supaya angka lot yang kamu
-    lihat sebelum entry persis sama dengan yang dipakai saat menguji strategi.
-    """
-    if risk_dist <= 0:
+    """Return lot and planned loss. Costs default to zero for existing callers."""
+    if not np.isfinite(risk_dist) or risk_dist <= 0 or equity <= 0:
         return 0.0, 0.0
-
+    loss_per_lot = risk_dist * CONTRACT_SIZE + cost_per_lot
     risk_usd = equity * risk_pct / 100.0
-    lot = _round_lot(risk_usd / (risk_dist * CONTRACT_SIZE), lot_step)
+    lot = _round_lot(risk_usd / loss_per_lot, lot_step)
 
     if lot < min_lot:
         if undersized_policy == "min":
@@ -140,13 +193,13 @@ def size_position(
             return 0.0, 0.0
 
     lot = min(lot, max_lot)
-    return lot, lot * risk_dist * CONTRACT_SIZE
+    return lot, lot * loss_per_lot
 
 
 def _blackout_mask(index: pd.DatetimeIndex, windows) -> pd.Series:
     mask = pd.Series(False, index=index)
     for stamp, before, after in windows:
-        centre = pd.Timestamp(stamp, tz="UTC")
+        centre = pd.to_datetime(stamp, utc=True)
         mask |= (index >= centre - pd.Timedelta(minutes=before)) & (
             index <= centre + pd.Timedelta(minutes=after)
         )
@@ -154,16 +207,18 @@ def _blackout_mask(index: pd.DatetimeIndex, windows) -> pd.Series:
 
 
 class Backtest:
-    """Jalankan satu strategi terhadap satu set data M15."""
+    """Run one strategy on M5 or M15 bid candles."""
 
     def __init__(self, df: pd.DataFrame, strategy, config: Config | None = None):
         self.cfg = config or Config()
+        self.cfg.validate()
         self.strategy = strategy
         self.df = add_session(df)
         self.df["atr"] = atr(self.df, 14)
         self.signals = strategy.generate(self.df)
         self.trades: list[Trade] = []
         self.equity_curve: pd.Series | None = None
+        self.balance_curve: pd.Series | None = None
         self.skipped_undersized = 0
         self.partial_blocked = 0
 
@@ -179,15 +234,20 @@ class Backtest:
             lot_step=cfg.lot_step,
             max_lot=cfg.max_lot,
             undersized_policy=cfg.undersized_policy,
+            cost_per_lot=cfg.commission_per_lot + cfg.slippage * CONTRACT_SIZE,
         )
 
     # ------------------------------------------------------------------ exit
-    def _close(self, pos: _Position, price: float, lot: float, reason: str) -> float:
-        pnl = pos.side * (price - pos.entry) * lot * CONTRACT_SIZE
-        pnl -= self.cfg.commission_per_lot * lot
+    def _close(self, pos: _Position, price: float, lot: float, reason: str, stamp) -> float:
+        gross = pos.side * (price - pos.entry) * lot * CONTRACT_SIZE
+        commission = self.cfg.commission_per_lot * lot
+        pnl = gross - commission
+        pos.gross_pnl += gross
+        pos.commission += commission
         pos.realised_pnl += pnl
-        pos.open_lot = round(pos.open_lot - lot, 8)
-        pos.exits.append((price, lot, reason))
+        pos.open_lot = max(0.0, _round_lot(pos.open_lot - lot, self.cfg.lot_step))
+        pos.exits.append(dict(time=stamp, price=price, lot=lot, reason=reason,
+                              gross_pnl=gross, commission=commission, pnl=pnl))
         return pnl
 
     def _record(self, pos: _Position, exit_time, exit_price, bars, reason, equity) -> None:
@@ -211,199 +271,179 @@ class Backtest:
                 bars_held=bars,
                 exit_reason=reason,
                 equity_after=equity,
+                gross_pnl=pos.gross_pnl,
+                commission=pos.commission,
+                fills=pos.exits,
             )
         )
 
-    # ------------------------------------------------------------------- run
-    def run(self) -> "Backtest":
-        cfg = self.cfg
-        df = self.df
-        sig = self.signals
-        n = len(df)
-
-        highs = df["high"].to_numpy()
-        lows = df["low"].to_numpy()
-        opens = df["open"].to_numpy()
-        closes = df["close"].to_numpy()
-        atr_vals = df["atr"].to_numpy()
-        sessions = df["session"].to_numpy()
-
-        sides = sig["side"].to_numpy()
-        sig_sl = sig["sl"].to_numpy()
-        sig_tp = sig["tp"].to_numpy()
-        sig_inv = (
-            sig["inv_level"].to_numpy()
-            if "inv_level" in sig.columns
-            else np.full(n, np.nan)
+    def _mark(self, pos: _Position, quote: float) -> float:
+        """Net liquidation value of the remaining position, excluding balance."""
+        return pos.open_lot * (
+            (pos.side * (quote - pos.entry) - self.cfg.slippage) * CONTRACT_SIZE
+            - self.cfg.commission_per_lot
         )
 
+    def _margin(self, quote: float, lot: float) -> float:
+        return quote * lot * CONTRACT_SIZE / self.cfg.leverage if self.cfg.leverage else 0.0
+
+    def _stop_out(self, pos: _Position, quote: float, balance: float) -> bool:
+        threshold = self.cfg.stop_out_pct
+        margin = self._margin(quote, pos.open_lot)
+        return threshold is not None and 100 * (balance + self._mark(pos, quote)) <= threshold * margin
+
+    def run(self) -> "Backtest":
+        cfg, df, sig = self.cfg, self.df, self.signals
+        cfg.validate()
+        min_rr = cfg.min_rr if cfg.min_rr is not None else getattr(self.strategy, "min_rr", MIN_RR)
+        if not _finite(min_rr) or min_rr <= 0:
+            raise ValueError("strategy min_rr must be finite and positive")
+        self.trades.clear()
+        self.skipped_undersized = self.partial_blocked = 0
+        n = len(df)
+        opens, highs, lows, closes, atr_values = df[["open", "high", "low", "close", "atr"]].to_numpy().T
+        sessions = df["session"].to_numpy()
+        sides, stops, targets = sig[["side", "sl", "tp"]].to_numpy().T
+        invalidation = sig["inv_level"].to_numpy() if "inv_level" in sig else np.full(n, np.nan)
         blackout = _blackout_mask(df.index, cfg.news_blackout).to_numpy()
-        wib_date = df.index.tz_convert("Asia/Jakarta").date
-        iso_week = df.index.tz_convert("Asia/Jakarta").isocalendar()
-        week_key = list(zip(iso_week.year, iso_week.week))
+        local = df.index.tz_convert("Asia/Jakarta")
+        weeks = local.isocalendar()
+        week_keys = list(zip(weeks.year, weeks.week))
+        daily_r, weekly_r = {}, {}
+        balance = equity = peak_equity = cfg.initial_equity
+        balances = np.full(n, balance, dtype=float)
+        equities = balances.copy()
+        pos = None
 
-        equity = cfg.initial_equity
-        peak_equity = equity
-        equity_points = np.full(n, equity, dtype=float)
+        days = local.date
 
-        daily_r: dict = {}
-        weekly_r: dict = {}
-        pos: _Position | None = None
+        def settle_fill(position, price, lot, reason, index):
+            nonlocal balance
+            pnl = self._close(position, price, lot, reason, df.index[index])
+            balance += pnl
+            fill_r = pnl / position.risk_usd
+            day, week = days[index], week_keys[index]
+            daily_r[day] = daily_r.get(day, 0) + fill_r
+            weekly_r[week] = weekly_r.get(week, 0) + fill_r
+
+        def try_partial(position, quote, index):
+            if cfg.partial_at_r is None or position.partial_done:
+                return
+            side = position.side
+            level = position.entry + side * cfg.partial_at_r * position.risk_dist
+            if side * (position.tp - level) <= 0 or side * (quote - level) < 0:
+                return
+            part = _round_lot(position.open_lot * cfg.partial_fraction, cfg.lot_step)
+            residual = _round_lot(position.open_lot - part, cfg.lot_step)
+            if part >= cfg.min_lot and residual >= cfg.min_lot:
+                settle_fill(position, level, part, "partial", index)
+            else:
+                self.partial_blocked += 1
+            position.partial_done = True
 
         for i in range(1, n):
-            bar_high, bar_low, bar_close = highs[i], lows[i], closes[i]
-
-            # ---------------------------------------------------- kelola posisi
-            if pos is not None:
-                bars_held = i - pos.entry_index
-                r_dist = pos.risk_dist
-                exited = False
-
-                # 1. Stop loss lebih dulu — asumsi konservatif.
-                hit_sl = bar_low <= pos.sl if pos.side == 1 else bar_high >= pos.sl
-                if hit_sl:
-                    # Bedakan stop asli dari stop yang sudah digeser ke BE/trailing:
-                    # keduanya "kena SL", tapi artinya sangat berbeda saat direview.
-                    reason = "sl" if not (pos.be_done or pos.trailing) else (
-                        "trail_stop" if pos.trailing else "be_stop"
-                    )
-                    equity += self._close(pos, pos.sl, pos.open_lot, reason)
-                    exited, exit_price = True, pos.sl
-
-                # 2. Take profit.
-                if not exited:
-                    hit_tp = bar_high >= pos.tp if pos.side == 1 else bar_low <= pos.tp
-                    if hit_tp:
-                        equity += self._close(pos, pos.tp, pos.open_lot, "tp")
-                        exited, exit_price, reason = True, pos.tp, "tp"
-
-                # 3. Partial + break even di +1R.
-                if not exited and cfg.partial_at_r and not pos.partial_done:
-                    level = pos.entry + pos.side * cfg.partial_at_r * r_dist
-                    reached = bar_high >= level if pos.side == 1 else bar_low <= level
-                    if reached:
-                        part = _round_lot(pos.open_lot * cfg.partial_fraction, cfg.lot_step)
-                        if part >= cfg.min_lot and part < pos.open_lot:
-                            equity += self._close(pos, level, part, "partial")
+            day, week = days[i], week_keys[i]
+            stamp = df.index[i]
+            # Reserve the open for a carried position, including open exits.
+            if (pos is None and balance > 0 and sessions[i] in cfg.sessions and not blackout[i]
+                    and (cfg.daily_loss_limit_r is None or daily_r.get(day, 0) > -cfg.daily_loss_limit_r)
+                    and (cfg.weekly_loss_limit_r is None or weekly_r.get(week, 0) > -cfg.weekly_loss_limit_r)):
+                side, sl, tp = sides[i - 1], stops[i - 1], targets[i - 1]
+                if side in (-1, 1) and np.isfinite([sl, tp]).all():
+                    entry = opens[i] + (cfg.spread if side == 1 else 0) + side * cfg.slippage
+                    quote = opens[i] + (cfg.spread if side == -1 else 0)
+                    risk_dist = side * (entry - sl)
+                    reward = side * (tp - entry)
+                    if (risk_dist > 0 and side * (quote - sl) > 0 and
+                            reward + 1e-9 >= min_rr * (risk_dist + cfg.slippage)):
+                        effective_equity = equity
+                        if equity < peak_equity * (1 - cfg.drawdown_derisk_pct / 100):
+                            effective_equity *= cfg.drawdown_derisk_factor
+                        lot, risk_usd = self._size(effective_equity, risk_dist)
+                        if lot <= 0:
+                            self.skipped_undersized += 1
                         else:
-                            # Posisi sudah sekecil min_lot — separuhnya tidak ada.
-                            self.partial_blocked += 1
-                        pos.partial_done = True
-                        if cfg.breakeven_at_r is not None:
-                            pos.sl = pos.entry + pos.side * self.cfg.spread
-                            pos.be_done = True
+                            candidate = _Position(
+                                int(side), entry, sl, tp, risk_dist, lot, lot, risk_usd,
+                                stamp, i, getattr(self.strategy, "name", "unknown"), str(sessions[i]),
+                                inv_level=invalidation[i - 1],
+                            )
+                            margin = self._margin(entry, lot)
+                            if ((not margin or balance + self._mark(candidate, quote) >= margin)
+                                    and not self._stop_out(candidate, quote, balance)):
+                                pos = candidate
 
-                # 4. Trailing stop mulai +2R.
-                if not exited and cfg.trail_at_r:
-                    level = pos.entry + pos.side * cfg.trail_at_r * r_dist
-                    reached = bar_high >= level if pos.side == 1 else bar_low <= level
-                    if reached:
-                        pos.trailing = True
-                    if pos.trailing and not np.isnan(atr_vals[i]):
-                        gap = cfg.trail_atr_mult * atr_vals[i]
-                        trail = (
-                            bar_close - gap if pos.side == 1 else bar_close + gap
-                        )
-                        pos.sl = max(pos.sl, trail) if pos.side == 1 else min(pos.sl, trail)
+            if pos is not None:
+                side = pos.side
+                offset = cfg.spread if side == -1 else 0
+                opening, closing = opens[i] + offset, closes[i] + offset
+                adverse = (lows[i] if side == 1 else highs[i]) + offset
+                favorable = (highs[i] if side == 1 else lows[i]) + offset
+                bars_held = i - pos.entry_index
 
-                # 5a. Invalidasi level statis: harga kembali menembus level yang
-                #     jadi dasar setup (mis. balik masuk range pada breakout).
-                if not exited and not np.isnan(pos.inv_level):
-                    broken = (
-                        bar_close < pos.inv_level
-                        if pos.side == 1
-                        else bar_close > pos.inv_level
-                    )
-                    if broken:
-                        equity += self._close(pos, bar_close, pos.open_lot, "invalidated")
-                        exited, exit_price, reason = True, bar_close, "invalidated"
+                reason = None
+                price = opening - side * cfg.slippage
+                # The open is observed before range extremes. Limits keep their order prices.
+                if side * (opening - pos.sl) <= 0:
+                    reason = pos.stop_reason
+                else:
+                    try_partial(pos, opening, i)
+                    if side * (opening - pos.tp) >= 0:
+                        reason, price = "tp", pos.tp
+                    elif pos.pending_exit == "stop_out" or self._stop_out(pos, opening, balance):
+                        reason = "stop_out"
+                    elif pos.pending_exit:
+                        reason = pos.pending_exit
+                    elif side * (adverse - pos.sl) <= 0:
+                        # An ambiguous intrabar stop takes precedence over favorable limits.
+                        reason, price = pos.stop_reason, pos.sl - side * cfg.slippage
+                    else:
+                        try_partial(pos, favorable, i)
+                        if side * (favorable - pos.tp) >= 0:
+                            reason, price = "tp", pos.tp
 
-                # 5b. Invalidasi dinamis yang didefinisikan strategi.
-                if not exited and hasattr(self.strategy, "invalidate"):
-                    if self.strategy.invalidate(df, i, pos.side):
-                        equity += self._close(pos, bar_close, pos.open_lot, "invalidated")
-                        exited, exit_price, reason = True, bar_close, "invalidated"
+                if reason is None and i == n - 1:
+                    reason, price = "end_of_data", closing - side * cfg.slippage
 
-                # 6. Time stop.
-                if not exited and cfg.time_stop_bars and bars_held >= cfg.time_stop_bars:
-                    equity += self._close(pos, bar_close, pos.open_lot, "time_stop")
-                    exited, exit_price, reason = True, bar_close, "time_stop"
+                if reason is None:
+                    if self._stop_out(pos, closing, balance):
+                        pos.pending_exit = "stop_out"
+                    elif ((np.isfinite(pos.inv_level) and side * (closes[i] - pos.inv_level) < 0)
+                          or (hasattr(self.strategy, "invalidate") and self.strategy.invalidate(df, i, side))):
+                        pos.pending_exit = "invalidated"
+                    elif cfg.time_stop_bars is not None and bars_held + 1 >= cfg.time_stop_bars:
+                        pos.pending_exit = "time_stop"
 
-                if exited:
-                    self._record(pos, df.index[i], exit_price, bars_held, reason, equity)
-                    trade_r = pos.realised_pnl / pos.risk_usd if pos.risk_usd else 0.0
-                    day, wk = wib_date[i], week_key[i]
-                    daily_r[day] = daily_r.get(day, 0.0) + trade_r
-                    weekly_r[wk] = weekly_r.get(wk, 0.0) + trade_r
-                    peak_equity = max(peak_equity, equity)
+                    # Amend only against the executable-side close and only for a continuing trade.
+                    if not pos.pending_exit:
+                        excursion = side * (favorable - pos.entry) / pos.risk_dist
+                        if (cfg.breakeven_at_r is not None and not pos.be_done
+                                and excursion >= cfg.breakeven_at_r):
+                            level = pos.entry + side * (cfg.commission_per_lot / CONTRACT_SIZE + cfg.slippage)
+                            if side * (level - pos.sl) > 0 and side * (closing - level) > 0:
+                                pos.sl, pos.stop_reason = level, "be_stop"
+                                pos.be_done = True
+                        if cfg.trail_at_r is not None and excursion >= cfg.trail_at_r:
+                            pos.trailing = True
+                        if pos.trailing and np.isfinite(atr_values[i]):
+                            level = closing - side * cfg.trail_atr_mult * atr_values[i]
+                            if side * (level - pos.sl) > 0 and side * (closing - level) > 0:
+                                pos.sl, pos.stop_reason = level, "trail_stop"
+
+                if reason is not None:
+                    settle_fill(pos, price, pos.open_lot, reason, i)
+                    self._record(pos, stamp, price, bars_held, reason, balance)
                     pos = None
 
-            equity_points[i] = equity
+            balance_mark = balance
+            if pos is not None:
+                balance_mark += self._mark(pos, closes[i] + (cfg.spread if pos.side == -1 else 0))
+            equity = balance_mark
+            peak_equity = max(peak_equity, equity)
+            balances[i], equities[i] = balance, equity
 
-            # ------------------------------------------------------ entry baru
-            if pos is not None or equity <= 0:
-                continue
-
-            side = sides[i - 1]
-            if side == 0 or np.isnan(sig_sl[i - 1]):
-                continue
-            if sessions[i] not in cfg.sessions or blackout[i]:
-                continue
-
-            day, wk = wib_date[i], week_key[i]
-            if cfg.daily_loss_limit_r and daily_r.get(day, 0.0) <= -cfg.daily_loss_limit_r:
-                continue
-            if cfg.weekly_loss_limit_r and weekly_r.get(wk, 0.0) <= -cfg.weekly_loss_limit_r:
-                continue
-
-            entry = opens[i] + (cfg.spread if side == 1 else 0.0)
-            sl, tp = sig_sl[i - 1], sig_tp[i - 1]
-
-            # Sinyal yang harganya sudah lewat saat bar dibuka: batal.
-            if (side == 1 and (entry <= sl or entry >= tp)) or (
-                side == -1 and (entry >= sl or entry <= tp)
-            ):
-                continue
-
-            risk_dist = abs(entry - sl)
-            if risk_dist <= 0:
-                continue
-
-            # De-risk saat drawdown dalam (TRADING_PLAN §3.3).
-            effective_equity = equity
-            if peak_equity > 0 and equity < peak_equity * (1 - cfg.drawdown_derisk_pct / 100):
-                effective_equity = equity * cfg.drawdown_derisk_factor
-
-            lot, risk_usd = self._size(effective_equity, risk_dist)
-            if lot <= 0:
-                self.skipped_undersized += 1
-                continue
-
-            pos = _Position(
-                side=int(side),
-                entry=entry,
-                sl=float(sl),
-                tp=float(tp),
-                risk_dist=risk_dist,
-                lot=lot,
-                open_lot=lot,
-                risk_usd=risk_usd,
-                entry_time=df.index[i],
-                entry_index=i,
-                strategy=getattr(self.strategy, "name", "unknown"),
-                session=str(sessions[i]),
-                inv_level=float(sig_inv[i - 1]),
-            )
-
-        # Posisi yang masih terbuka di akhir data ditutup di harga terakhir.
-        if pos is not None:
-            equity += self._close(pos, closes[-1], pos.open_lot, "end_of_data")
-            self._record(
-                pos, df.index[-1], closes[-1], n - 1 - pos.entry_index, "end_of_data", equity
-            )
-            equity_points[-1] = equity
-
-        self.equity_curve = pd.Series(equity_points, index=df.index, name="equity")
+        self.balance_curve = pd.Series(balances, index=df.index, name="balance")
+        self.equity_curve = pd.Series(equities, index=df.index, name="equity")
         return self
 
     def trades_frame(self) -> pd.DataFrame:
