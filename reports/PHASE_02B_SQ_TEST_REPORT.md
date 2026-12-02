@@ -17,6 +17,27 @@ Kandidat `6410c619bb7219bf0172dfec108078dfc139a9c1` diuji pada tree terisolasi d
 
 Jumlah tes suite tetap sama. Pemeriksaan kelompok memakai subset dari suite. Runtime ini dijalankan dalam sesi kualifikasi. Review independen GPT menggunakan paket sumber masih diperlukan. GitHub Actions melaporkan sukses untuk kandidat dan report sebelumnya. Job deploy Pages pada event PR dilewati sesuai workflow. Workflow handoff membangun Pages secara lokal di runner. [CI kandidat](https://github.com/2013tib-droid/Xauusd/actions/runs/46775618574) · [CI report sebelumnya](https://github.com/2013tib-droid/Xauusd/actions/runs/46776804104)
 
+## Output aktual GitHub Actions
+
+Workflow Phase 02B-SQ selesai **success** pada head `070348d90a6a95b41e7ddb0c73093f40e86d43d4`. Runner memakai Python 3.12.16 dan Node v22.23.5. Pemeriksaan Git memastikan package runtime, konfigurasi, tes, fixture, dan dependensi pada head identik dengan kandidat `6410c61`. Workflow `Situs & Uji` juga selesai **success** pada head yang sama. [Log regresi](https://github.com/2013tib-droid/Xauusd/actions/runs/46813420531/job/143229036665) · [Situs & Uji](https://github.com/2013tib-droid/Xauusd/actions/runs/46813420542)
+
+```text
+No broken requirements found.
+Dataset commit guard PASS
+161 passed, 127 warnings in 3.48s
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+Verified fixture totals: 9 cases, 420 trades, 487 fills, 30000 bars
+Golden fixture regeneration PASS (byte-identical)
+Static Pages build PASS
+12 passed, 26 deselected in 0.65s
+6 passed, 32 deselected in 0.57s
+14 passed, 16 warnings in 1.30s
+```
+
+Run tersebut juga mengunggah kedua paket. CI menjalankan regresi dan build dengan fixture sintetis. Replay yang memerlukan arsip HistData privat dicatat terpisah di bawah. [Source-only](https://github.com/2013tib-droid/Xauusd/actions/runs/46813420531/artifacts/15572380582) · [Laporan dan log](https://github.com/2013tib-droid/Xauusd/actions/runs/46813420531/artifacts/15572245919)
+
 ## Engine compatibility
 
 - Accepted CSV memakai bid OHLC dengan bar-open UTC. Adapter Python memakai zona UTC dan adapter JavaScript offset nol. M5 dan M15 berada di grid UTC.

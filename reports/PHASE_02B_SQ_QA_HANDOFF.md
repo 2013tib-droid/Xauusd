@@ -10,8 +10,8 @@
 | Report SHA sebelum Phase 02B-SQ | `f3ab7dda83813b49e522b9505e2676b67d874b09` |
 | Qualification report revision | Commit yang memuat berkas ini. Artifact laporan mencatat hash-nya di `REPORT_COMMIT_SHA.txt`. |
 | PR | [#7 · draft dan open saat diperiksa](https://github.com/2013tib-droid/Xauusd/pull/7) |
-| GitHub Actions | [Workflow Phase 02B-SQ](../.github/workflows/phase-02b-sq.yml) · [CI kandidat 46775618574](https://github.com/2013tib-droid/Xauusd/actions/runs/46775618574) |
-| Paket | `XAUUSD-02B-SQ-source-only-6410c61` dan `XAUUSD-02B-SQ-reports` pada run GitHub Actions. Keduanya memuat `SHA256SUMS`. |
+| GitHub Actions | [Run bukti 46813420531](https://github.com/2013tib-droid/Xauusd/actions/runs/46813420531) · [Checks head PR](https://github.com/2013tib-droid/Xauusd/pull/7/checks) |
+| Paket | `XAUUSD-02B-SQ-source-only-6410c61` dan `XAUUSD-02B-SQ-reports` pada run GitHub Actions. Keduanya memuat `SHA256SUMS`. Artifact laporan juga memuat output regresi untuk commit yang dikemas. |
 
 **HistData technical suitability NOT QUALIFIED · rights UNRESOLVED · kalender NOT VERIFIED · coverage NOT VERIFIED · cross-provider NOT VERIFIED · pipeline REVISION REQUIRED · acceptance NOT VERIFIED · full backfill HOLD.** [Verdict lengkap](PHASE_02B_HISTDATA_QUALIFICATION_REPORT.md)
 

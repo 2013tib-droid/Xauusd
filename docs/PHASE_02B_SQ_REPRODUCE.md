@@ -46,3 +46,12 @@ QA_REPLAY=$(mktemp -d)
 ```
 
 Jika ZIP historis privat tidak tersedia, jalankan suite sintetis. Status penerimaan dataset tetap memerlukan kalender, hak penggunaan, dan bukti coverage historis.
+
+## Regresi langsung dari checkout repository
+
+Dari root checkout branch PR #7, aktifkan Python 3.12 dan Node 22, lalu jalankan perintah berikut. Script memverifikasi identitas kandidat sebelum menjalankan suite, pemeriksaan dataset, regenerasi fixture, dan build statis.
+
+```bash
+python -m pip install -r requirements-data.txt
+bash scripts/test_phase_02b_sq.sh
+```
