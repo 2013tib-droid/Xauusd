@@ -1,0 +1,33 @@
+provider,category,weight,score,confidence,evidence
+A,historical_coverage,25,15,medium,"82 file pairs listed; seven pilot months parsed, Nov missing"
+A,data_integrity,20,9,high,schema clean; uninterrupted Saturday records require provenance
+A,calendar,15,2,low,upstream name only; no applicable historical minute mask
+A,usage_rights,15,1,low,no publisher dataset grant; upstream limitations
+A,granularity,10,8,high,separate bid and ask M1
+A,reproducibility,5,4,high,tree and blobs pinned; upstream rebuild unverified
+A,execution_relevance,5,2,medium,separate candle sides
+A,access,5,5,high,public per-month GET and no account
+B,historical_coverage,25,6,low,annual M1 catalogue; actual gated extent unverified
+B,data_integrity,20,5,medium,public M5 structural audit
+B,calendar,15,1,low,no applicable historical minute mask
+B,usage_rights,15,3,low,catalogue attribution; upstream authority unclear
+B,granularity,10,5,medium,M5 two sides; M1 gated
+B,reproducibility,5,2,medium,observed hash; unversioned endpoints
+B,execution_relevance,5,2,medium,separate M5 OHLC sides
+B,access,5,3,high,free M5; M1 account required
+C,historical_coverage,25,19,high,M1 actual Jan 2021 to Oct 2026; missing target endpoints
+C,data_integrity,20,16,high,full ZIP structurally clean; gaps open
+C,calendar,15,1,low,broker anonymous; historical calendar unverified
+C,usage_rights,15,5,medium,publisher CC BY 4.0; original authority unverified
+C,granularity,10,7,high,bid M1 and bar-level spread field
+C,reproducibility,5,4,high,version and published checksum verified
+C,execution_relevance,5,2,medium,"anonymous broker, no paired ticks"
+C,access,5,5,high,free direct ZIP; single archive
+D,historical_coverage,25,3,low,catalogue only; no usable sample
+D,data_integrity,20,0,low,no market payload
+D,calendar,15,2,low,named venue only
+D,usage_rights,15,1,low,channel-specific grant unresolved
+D,granularity,10,3,low,M1 and ticks documented; unavailable
+D,reproducibility,5,1,medium,tool pinned; feed acquisition blocked
+D,execution_relevance,5,1,low,no paired observations
+D,access,5,1,high,"HTTP rate limit, timeout and challenge"

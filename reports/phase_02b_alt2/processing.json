@@ -1,0 +1,164 @@
+[
+  {
+    "file": "A-ask-2020_03.csv",
+    "decompress_seconds": 0.01022908799996003,
+    "parse_seconds": 0.04098877699999548,
+    "validation_seconds": 1.1732559529999662,
+    "expanded_bytes": 2231469,
+    "parquet_bytes": 744648,
+    "parquet_seconds": 0.03619222599996874
+  },
+  {
+    "file": "A-ask-2021_11.csv",
+    "decompress_seconds": 0.0005722780000496641,
+    "parse_seconds": 0.026545520000013312,
+    "validation_seconds": 0.9780189269999937,
+    "expanded_bytes": 2159331,
+    "parquet_bytes": 674625,
+    "parquet_seconds": 0.019667653999988488
+  },
+  {
+    "file": "A-ask-2022_12.csv",
+    "decompress_seconds": 0.00039680300000100033,
+    "parse_seconds": 0.02595184999995581,
+    "validation_seconds": 1.0393117120000284,
+    "expanded_bytes": 2231932,
+    "parquet_bytes": 634148,
+    "parquet_seconds": 0.021748766000030173
+  },
+  {
+    "file": "A-ask-2023_03.csv",
+    "decompress_seconds": 0.0006238749999738502,
+    "parse_seconds": 0.01670855199995458,
+    "validation_seconds": 1.0268262710000045,
+    "expanded_bytes": 2231945,
+    "parquet_bytes": 751667,
+    "parquet_seconds": 0.02126276000001326
+  },
+  {
+    "file": "A-ask-2024_11.csv",
+    "decompress_seconds": 0.0003168940000364273,
+    "parse_seconds": 0.015270165000003999,
+    "validation_seconds": 1.0122239259999901,
+    "expanded_bytes": 2159625,
+    "parquet_bytes": 749155,
+    "parquet_seconds": 0.020402802999967662
+  },
+  {
+    "file": "A-ask-2025_03.csv",
+    "decompress_seconds": 0.0005566350000094644,
+    "parse_seconds": 0.01724442900001577,
+    "validation_seconds": 0.9923801989999674,
+    "expanded_bytes": 2231659,
+    "parquet_bytes": 738163,
+    "parquet_seconds": 0.0386678020000204
+  },
+  {
+    "file": "A-ask-2026_03.csv",
+    "decompress_seconds": 0.002595423999991908,
+    "parse_seconds": 0.02319375899998022,
+    "validation_seconds": 0.975535734999994,
+    "expanded_bytes": 2231956,
+    "parquet_bytes": 888773,
+    "parquet_seconds": 0.022705198000039672
+  },
+  {
+    "file": "A-ask-2026_10.csv",
+    "decompress_seconds": 0.0001226250000172513,
+    "parse_seconds": 0.005581973999994716,
+    "validation_seconds": 0.3362316539999597,
+    "expanded_bytes": 869814,
+    "parquet_bytes": 362008,
+    "parquet_seconds": 0.012623402999963673
+  },
+  {
+    "file": "A-bid-2020_03.csv",
+    "decompress_seconds": 0.0015053949999810357,
+    "parse_seconds": 0.020678159999988566,
+    "validation_seconds": 0.9848839119999866,
+    "expanded_bytes": 2230672,
+    "parquet_bytes": 749375,
+    "parquet_seconds": 0.020070295999971677
+  },
+  {
+    "file": "A-bid-2021_11.csv",
+    "decompress_seconds": 0.00047488699999576056,
+    "parse_seconds": 0.014777422000008755,
+    "validation_seconds": 1.030110956000044,
+    "expanded_bytes": 2159499,
+    "parquet_bytes": 671864,
+    "parquet_seconds": 0.01804101000004721
+  },
+  {
+    "file": "A-bid-2022_12.csv",
+    "decompress_seconds": 0.0007931210000151623,
+    "parse_seconds": 0.020570387999953255,
+    "validation_seconds": 0.9914262400000098,
+    "expanded_bytes": 2231796,
+    "parquet_bytes": 637353,
+    "parquet_seconds": 0.027705613000023277
+  },
+  {
+    "file": "A-bid-2023_03.csv",
+    "decompress_seconds": 0.00035998300000983363,
+    "parse_seconds": 0.014304691999996066,
+    "validation_seconds": 0.9919137750000004,
+    "expanded_bytes": 2231984,
+    "parquet_bytes": 750516,
+    "parquet_seconds": 0.018923347999987072
+  },
+  {
+    "file": "A-bid-2024_11.csv",
+    "decompress_seconds": 0.00033185899997079105,
+    "parse_seconds": 0.01286216900001591,
+    "validation_seconds": 0.9662876570000094,
+    "expanded_bytes": 2159626,
+    "parquet_bytes": 740312,
+    "parquet_seconds": 0.018550471000025937
+  },
+  {
+    "file": "A-bid-2025_03.csv",
+    "decompress_seconds": 0.0005329150000079608,
+    "parse_seconds": 0.015563338000049498,
+    "validation_seconds": 1.409014147999983,
+    "expanded_bytes": 2231490,
+    "parquet_bytes": 748349,
+    "parquet_seconds": 0.020762149000006502
+  },
+  {
+    "file": "A-bid-2026_03.csv",
+    "decompress_seconds": 0.0004730950000180201,
+    "parse_seconds": 0.027494315000012648,
+    "validation_seconds": 1.1495213860000035,
+    "expanded_bytes": 2231933,
+    "parquet_bytes": 883652,
+    "parquet_seconds": 0.021436273000006167
+  },
+  {
+    "file": "A-bid-2026_10.csv",
+    "decompress_seconds": 0.00028614199999310586,
+    "parse_seconds": 0.008194899999978134,
+    "validation_seconds": 0.32688351100000546,
+    "expanded_bytes": 869743,
+    "parquet_bytes": 362885,
+    "parquet_seconds": 0.012044951000007131
+  },
+  {
+    "file": "C.zip",
+    "decompress_seconds": 1.1801206360000265,
+    "parse_seconds": 1.622080900999947,
+    "validation_seconds": 63.05613293700003,
+    "expanded_bytes": 185512168,
+    "parquet_bytes": 63400026,
+    "parquet_seconds": 1.1496125249998954
+  },
+  {
+    "file": "B-M5.gz",
+    "decompress_seconds": 0.03869781400004513,
+    "parse_seconds": 0.21866080299997748,
+    "validation_seconds": 2.38919627599995,
+    "expanded_bytes": 9120824,
+    "parquet_bytes": 2456367,
+    "parquet_seconds": 0.05539817000004632
+  }
+]

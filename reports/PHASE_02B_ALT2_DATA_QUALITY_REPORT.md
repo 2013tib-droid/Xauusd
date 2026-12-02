@@ -1,0 +1,12 @@
+# Phase 02B-ALT2 · Kualitas data raw
+
+Audit memeriksa header dan encoding, struktur record, presisi numerik setelah parsing, UTC dan alignment, nilai finite/positif, batas OHLC, urutan, duplikasi identik/konflik, gap teramati, hari tanpa bar dan return ekstrem absolut di atas 2%. Seluruh file eligible selesai diparse. Tidak ditemukan OHLC invalid, NaN/infinity, harga nonpositif, stempel invalid/misaligned, bar out-of-order atau duplikasi pada timestamp yang sama.
+
+- **A.** Tujuh bulan pilot mempunyai bar di setiap menit UTC, termasuk setiap Sabtu. Untuk bid Maret 2023, seluruh 5.760 bar Sabtu memiliki O=H=L=C. Run OHLC berurutan yang persis sama mencapai 2.940 menit pada Maret 2023 dan 4.381 menit pada Desember 2022. Pola ini konsisten dengan kemungkinan carry-forward upstream. Penerbit dan file asal belum menjelaskan transformasi. Oktober 2026 parsial menunjukkan 12 gap dan tanpa bar Sabtu. Simpan keduanya sebagai bukti perubahan pola, dengan revisi antarversi belum diuji.
+- **C.** M1 berisi 2.032.041 bar. Ada 1.608 gap teramati. Satu return close absolut di atas 2% ditandai untuk kedua konfirmasi lintas-feed dan pemeriksaan timestamp. Kolom spread bar dinyatakan dalam points dan spesifikasi kontrak tidak terverifikasi.
+- **B.** M5 publik 2023 memuat kedua sisi dalam record yang sama dan mempunyai 259 gap teramati per sisi. Status M1 BLOCKED.
+- **D.** Tidak ada record pasar yang dapat diaudit.
+
+Tidak ada penghapusan outlier atau perbaikan seri. Temuan berasal dari audit file langsung tanpa menjalankan pipeline SQ-R, sehingga QA-SQ-02 dan QA-SQ-03 tidak digunakan untuk mengatribusikan kesalahan kepada penyedia. Selisih OHLC antar-sisi tidak dipakai untuk menghitung spread tick. Statistik paired spread dan syarat zero negative paired spread belum bisa diuji.
+
+Audit diagnostik melakukan agregasi langsung dari M1 ke setiap bucket M5/M15/H1/H4, epoch-aligned dan half-open, tanpa menghasilkan bucket kosong. Ketersediaan setelah akhir bucket memakai latency diagnostik nol. Bucket dengan jumlah menit kurang dari ukuran interval ditandai incomplete. Prefix invariance diperiksa pada cutoff per sampel. Adapter Python dan JavaScript dipanggil pada 640 bar M15 sampel dalam CSV UTC ternormalisasi dan keluarannya cocok. Metadata availability dan incomplete tetap menjadi tanggung jawab audit, di luar CSV adapter. Belum ada verifikasi zero lookahead untuk full historical run. [Metrik](phase_02b_alt2/data_quality.json) · [Resampling](phase_02b_alt2/resampling.json)

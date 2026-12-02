@@ -1,0 +1,5 @@
+# Phase 02B-ALT2 · Konsistensi antarsumber
+
+A dan C dapat dibandingkan secara diagnostik pada enam bulan pilot dengan OHLC bid dan stempel UTC sebanding. Timestamp intersection/union menghasilkan rasio 64,62%–70,51%. Exact OHLC match adalah 0% pada enam bulan. Korelasi log return close satu menit yang benar-benar bersebelahan pada irisan adalah 0,9919–0,9975. JSON menyimpan metrik per bulan, selisih absolut p50/p95/p99 atas seluruh sel OHLC, MAE per kolom, arah, realized volatility, ambang gerakan ekstrem 2% dan contoh interval satu sisi untuk investigasi batas sesi. Perbedaan timestamp didominasi bar A dengan cakupan menit kontinu. Status independensi feed tetap belum terbukti.
+
+Konsistensi same-origin belum diukur. A dan B mengklaim upstream yang sama, sementara M1 B dikarantina. Tidak tersedia sampel HistData raw yang terotorisasi di workspace; ringkasan historis dalam Git belum cukup untuk perbandingan OHLC. C tidak mengungkap identitas broker. Dari keempat kandidat belum ada tantangan pembanding independen terverifikasi. [Bukti konsistensi](phase_02b_alt2/consistency.json) · [Bukti HistData sebelumnya](PHASE_02B_HISTDATA_CONSISTENCY_REPORT.md)
