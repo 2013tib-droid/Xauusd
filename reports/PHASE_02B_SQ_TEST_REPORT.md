@@ -1,6 +1,6 @@
 # Phase 02B-SQ · Runtime dan regresi
 
-Kandidat `6410c619bb7219bf0172dfec108078dfc139a9c1` diuji pada tree terisolasi dengan Python 3.12.14, dependensi `requirements-data.txt` yang dipin, dan Node 24.22.3. Node 22 ditetapkan pada CI. Candidate dan head laporan memiliki perbedaan empat berkas Markdown saja.
+Kandidat `6410c619bb7219bf0172dfec108078dfc139a9c1` diuji pada tree terisolasi dengan Python 3.12.14, dependensi `requirements-data.txt` yang dipin, dan Node 24.22.3. Node 22 ditetapkan pada CI. Report sebelum Phase 02B-SQ (`f3ab7dd`) menambahkan empat berkas Markdown di atas kandidat.
 
 | Pemeriksaan | Hasil lokal |
 |---|---|
@@ -15,7 +15,7 @@ Kandidat `6410c619bb7219bf0172dfec108078dfc139a9c1` diuji pada tree terisolasi d
 | Accepted export dan delta QA | 14 tes lulus. Termasuk export negatif, gap aktif di bawah toleransi M1, identitas kalender, export diagnostik terpisah, dan preflight terhadap sidecar yang diubah. |
 | Reproduksi source-only | ZIP diekstrak tanpa clone. SHA-256 berkas, pip check, guard, 161 tes Python, JS dan parity, regenerasi golden, dan build Pages lulus pada pohon ekstraksi. |
 
-Jumlah tes suite tetap sama. Pemeriksaan kelompok memakai subset dari suite. Runtime ini dijalankan dalam sesi kualifikasi. Review independen GPT menggunakan paket sumber masih diperlukan. GitHub Actions melaporkan sukses untuk kandidat dan report sebelumnya. Job Pages pada event PR dilewati sesuai workflow. [CI kandidat](https://github.com/2013tib-droid/Xauusd/actions/runs/46775618574) · [CI report sebelumnya](https://github.com/2013tib-droid/Xauusd/actions/runs/46776804104)
+Jumlah tes suite tetap sama. Pemeriksaan kelompok memakai subset dari suite. Runtime ini dijalankan dalam sesi kualifikasi. Review independen GPT menggunakan paket sumber masih diperlukan. GitHub Actions melaporkan sukses untuk kandidat dan report sebelumnya. Job deploy Pages pada event PR dilewati sesuai workflow. Workflow handoff membangun Pages secara lokal di runner. [CI kandidat](https://github.com/2013tib-droid/Xauusd/actions/runs/46775618574) · [CI report sebelumnya](https://github.com/2013tib-droid/Xauusd/actions/runs/46776804104)
 
 ## Engine compatibility
 

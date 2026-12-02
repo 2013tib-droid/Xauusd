@@ -7,16 +7,15 @@
 | Branch | `codex/phase-02b-historical-data` |
 | Base PR `main` | `d12e5e8bf9efb8ba19cb4dfa8991473a31000eae` |
 | Candidate SHA | `6410c619bb7219bf0172dfec108078dfc139a9c1` |
-| Report SHA pada PR | `f3ab7dda83813b49e522b9505e2676b67d874b09` |
-| Qualification report revision | Perubahan Phase 02B-SQ ada di workspace lokal di atas report SHA. |
+| Report SHA sebelum Phase 02B-SQ | `f3ab7dda83813b49e522b9505e2676b67d874b09` |
+| Qualification report revision | Commit yang memuat berkas ini. Artifact laporan mencatat hash-nya di `REPORT_COMMIT_SHA.txt`. |
 | PR | [#7 · draft dan open saat diperiksa](https://github.com/2013tib-droid/Xauusd/pull/7) |
-| GitHub Actions | [Kandidat 46775618574](https://github.com/2013tib-droid/Xauusd/actions/runs/46775618574) · [Report 46776804104](https://github.com/2013tib-droid/Xauusd/actions/runs/46776804104) |
-| Paket source-only | `/workspace/shared/downloads/XAUUSD-02B-SQ-source-only-6410c61.zip` |
-| SHA-256 paket | `d06fafd4572e7842eea93e320a852eec49e185493a7e4cff235ea96fa4783bf5` |
+| GitHub Actions | [Workflow Phase 02B-SQ](../.github/workflows/phase-02b-sq.yml) · [CI kandidat 46775618574](https://github.com/2013tib-droid/Xauusd/actions/runs/46775618574) |
+| Paket | `XAUUSD-02B-SQ-source-only-6410c61` dan `XAUUSD-02B-SQ-reports` pada run GitHub Actions. Keduanya memuat `SHA256SUMS`. |
 
 **HistData technical suitability NOT QUALIFIED · rights UNRESOLVED · kalender NOT VERIFIED · coverage NOT VERIFIED · cross-provider NOT VERIFIED · pipeline REVISION REQUIRED · acceptance NOT VERIFIED · full backfill HOLD.** [Verdict lengkap](PHASE_02B_HISTDATA_QUALIFICATION_REPORT.md)
 
-161 tes Python, 68 regresi JavaScript, 9 parity cases, 420 trades dan 487 fills lulus. Fixture reproducibility, dataset guard, Pages build, negatif accepted export dan tes scope kalender lulus. Lima pilot lama berhasil direbuild pada baseline dan kandidat. Keduanya memverifikasi 203 Parquet. Status QA independen menunggu eksekusi reviewer atas ZIP. [Laporan tes](PHASE_02B_SQ_TEST_REPORT.md)
+161 tes Python, 68 regresi JavaScript, 9 parity cases, 420 trades dan 487 fills lulus. Fixture reproducibility, dataset guard, Pages build, negatif accepted export dan tes scope kalender lulus. Lima pilot lama berhasil direbuild pada baseline dan kandidat. Keduanya memverifikasi 203 Parquet. Status Independent Qualification QA menunggu review GPT. Full backfill dan merge tetap HOLD. [Laporan tes](PHASE_02B_SQ_TEST_REPORT.md)
 
 ## Blocker untuk reviewer
 
@@ -27,7 +26,7 @@
 
 ## Reproduksi tanpa git clone
 
-Ekstrak paket ke direktori baru. `REPRODUCE.md` memberikan urutan lengkap dan detail replay asli. Python 3.12, Node 22/24, Bash, Git lokal, serta dependensi Python dari registry atau cache dibutuhkan.
+Ekstrak artifact source-only ke direktori baru. `REPRODUCE.md` dan [panduan di repository](../docs/PHASE_02B_SQ_REPRODUCE.md) memberikan urutan lengkap dan detail replay asli. Python 3.12, Node 22/24, Bash, Git lokal, serta dependensi Python dari registry atau cache dibutuhkan.
 
 ```bash
 sha256sum --check SHA256SUMS
@@ -122,4 +121,13 @@ reports/PHASE_02B_SQ_QA_HANDOFF.md
 reports/PHASE_02B_SQ_TEST_REPORT.md
 scripts/qualify_histdata_pilots.py
 scripts/qualify_histdata_tick_scan.py
+```
+
+Berkas untuk handoff GitHub Actions.
+
+```text
+.github/workflows/phase-02b-sq.yml
+docs/PHASE_02B_SQ_REPRODUCE.md
+scripts/package_phase_02b_sq.sh
+scripts/test_phase_02b_sq.sh
 ```
