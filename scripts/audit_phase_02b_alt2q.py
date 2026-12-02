@@ -15,21 +15,35 @@ REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "reports/phase_02b_alt2/raw_checksums.json"
 
 
+def diagnostic_bars(member, contents, minutes):
+    _, stamps, prices, _ = parse(member, contents)[0]
+    metrics, bars = audit(stamps, prices, minutes)
+    for key in ("invalid_ohlc", "timestamp_invalid", "timestamp_misaligned", "out_of_order",
+                "identical_duplicate_rows", "conflicting_timestamps"):
+        if metrics[key]:
+            raise ValueError(f"{member}: structural failure: {key}")
+
+    fields = ["tick_volume", "spread", "real_volume"]
+    auxiliary = pd.read_csv(io.BytesIO(contents), usecols=fields)
+    for field in fields:
+        numeric = pd.to_numeric(auxiliary[field], errors="coerce")
+        if not np.isfinite(numeric.to_numpy(dtype=float, na_value=np.nan)).all():
+            raise ValueError(f"{member}: missing, malformed or non-finite {field}")
+        auxiliary[field] = numeric
+    auxiliary.index = bars.index
+    return metrics, bars, auxiliary
+
+
 def run(archive, output):
     entry = next(row for row in json.loads(MANIFEST.read_text()) if row["file"] == "C.zip")
     if archive.stat().st_size != entry["bytes"] or checksum(archive) != entry["sha256"]:
         raise ValueError("Sepaul snapshot identity mismatch")
-    member = "xauusd_m1.csv"
     members = read_archive(archive)
+    member = "xauusd_m1.csv"
     contents = members[member]
-    _, stamps, prices, _ = parse(member, contents)[0]
-    metrics, bars = audit(stamps, prices, 1)
-    for key in ("invalid_ohlc", "timestamp_invalid", "timestamp_misaligned", "out_of_order",
-                "identical_duplicate_rows", "conflicting_timestamps"):
-        if metrics[key]:
-            raise ValueError(f"Structural failure: {key}")
-    frame = pd.read_csv(io.BytesIO(contents), usecols=["tick_volume", "spread", "real_volume"])
-    frame.index = bars.index
+    metrics, bars, frame = diagnostic_bars(member, contents, 1)
+    m5_name = "xauusd_m5.csv"
+    _, m5_prices, m5_volume = diagnostic_bars(m5_name, members[m5_name], 5)
     elapsed = bars.index.to_series().diff().dt.total_seconds().div(60)
     flat = bars.eq(bars.open, axis=0).all(axis=1)
     carry = flat & bars.close.eq(bars.close.shift()) & elapsed.eq(1)
@@ -55,11 +69,6 @@ def run(archive, output):
                             "tick_volume": frame.tick_volume}).loc[extreme]
     returns.to_json(output / "extreme_returns.json", orient="records", indent=2,
                     date_format="iso", date_unit="s", double_precision=12)
-    m5_name = "xauusd_m5.csv"
-    _, m5_stamps, m5_prices, _ = parse(m5_name, members[m5_name])[0]
-    m5_prices.index = pd.DatetimeIndex(m5_stamps)
-    m5_volume = pd.read_csv(io.BytesIO(members[m5_name]), usecols=["tick_volume"])
-    m5_volume.index = m5_prices.index
     event_checks = []
     for stamp in bars.index[extreme]:
         bucket = stamp.floor("5min")
