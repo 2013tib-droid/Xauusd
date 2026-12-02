@@ -242,7 +242,9 @@ def summarize(run, reference=None):
         "actual_coverage": [first, last], "calendar_confidence": (
             "calendar_unverified" if total["calendar_unverified_minutes"] else "verified_intervals"),
         **coverage_row(total),
-        "duplicate_count": validated["counts"].get("duplicates", 0), "invalid_record_count": invalid,
+        "duplicate_count": validated["counts"].get("duplicates", 0),
+        "conflicting_duplicate_count": validated["counts"].get("conflicts", 0),
+        "invalid_record_count": invalid,
         "quarantine_count": invalid, "discarded_records_on_partition_error": discarded,
         "outlier_count": len(findings),
         "retrospective_diagnostics": findings, "stale_quote_periods": stale, "tick_gap_intervals": tick_gaps,

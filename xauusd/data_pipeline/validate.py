@@ -6,6 +6,8 @@ from .calendar import CLOSURES
 from .schema import SIDES, SOURCE_M1, TICK, utc
 from .storage import parquet, read_table, write_json
 
+M1_PAYLOAD = tuple(f"bid_{side}" for side in SIDES)
+
 
 def structural(row, kind):
     flags = list(row["quality_flags"])
@@ -14,7 +16,7 @@ def structural(row, kind):
         flags.append("invalid_timestamp")
     if kind == "m1" and ts and (ts.second or ts.microsecond):
         flags.append("timestamp_misalignment")
-    fields = ("bid", "ask") if kind == "tick" else [f"bid_{side}" for side in SIDES]
+    fields = ("bid", "ask") if kind == "tick" else M1_PAYLOAD
     values = [row[k] for k in fields]
     if any(p is None or not p.is_finite() for p in values):
         return [*flags, "non_finite_price"]
@@ -45,10 +47,12 @@ def clean(rows, kind, calendar):
         flags = set(structural(row, kind))
         if len(candidates) > 1:
             counts["duplicates"] += len(candidates) - 1
-            ignore = {"source_sequence", "raw_file_id"} if kind == "m1" else set()
-            first = {k: v for k, v in row.items() if k not in ignore}
-            if any({k: v for k, v in other.items() if k not in ignore} != first
-                   for other in candidates[1:]):
+            if kind == "m1":
+                conflict = any(other[field] != row[field]
+                               for other in candidates[1:] for field in M1_PAYLOAD)
+            else:
+                conflict = any(other != row for other in candidates[1:])
+            if conflict:
                 flags.add("conflicting_duplicate")
                 counts["conflicts"] += 1
         for candidate in candidates[1:]:

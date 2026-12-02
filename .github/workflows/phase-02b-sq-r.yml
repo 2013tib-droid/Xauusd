@@ -1,0 +1,56 @@
+name: Phase 02B-SQ-R · Candidate regression
+
+on:
+  push:
+    branches: [codex/phase-02b-sq-r]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-data.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify candidate SHA and dataset guard
+        run: |
+          git show -s --format='Tested candidate %H'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python scripts/check_dataset_commit.py
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -r requirements-data.txt
+          python -m pip check
+
+      - name: Reproduce SQ-R fixes
+        run: python -m pytest -q tests/data_pipeline/test_sq_r.py
+
+      - name: Run full Python regression
+        run: python -m pytest -q tests/
+
+      - name: Run JavaScript regression and cross-engine parity
+        run: node web/tests/parity.mjs
+
+      - name: Regenerate and compare golden fixtures
+        run: |
+          python web/tests/make_fixture.py
+          git diff --exit-code -- web/tests/
+
+      - name: Build static site
+        run: bash web/build.sh

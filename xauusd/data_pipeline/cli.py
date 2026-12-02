@@ -161,7 +161,9 @@ def execute(args):
         if args.operation == "normalize":
             result = normalize.normalize(run, inventory)
             emit(result)
-            return int(bool(result["counts"].get("invalid") or not result["files"]))
+            return int(bool(result["counts"].get("invalid")
+                            or result["counts"].get("m1_rows_out_of_order_across_utc_days")
+                            or not result["files"]))
         if args.operation == "validate":
             result = validate.validate(run)
             emit(result)
