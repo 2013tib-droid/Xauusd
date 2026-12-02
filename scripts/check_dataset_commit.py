@@ -15,7 +15,12 @@ for item in filter(None, tracked):
         continue
     allowed_csv = (
         item == "journal/template.csv" or
-        item == "reports/PHASE_02B_COVERAGE_REPORT.csv" or
+        item in {
+            "reports/PHASE_02B_COVERAGE_REPORT.csv",
+            "reports/phase_02b_alt/coverage.csv",
+            "reports/phase_02b_alt/cost_estimate.csv",
+            "reports/phase_02b_alt/provider_scoring.csv",
+        } or
         item.startswith("tests/data_pipeline/fixtures/")
     )
     if (item.startswith("data/") or DATA_SUFFIXES.intersection(path.suffixes)

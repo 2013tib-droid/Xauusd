@@ -1,0 +1,19 @@
+# Phase 02B-ALT · Model biaya akuisisi
+
+Biaya aktual fase ini **USD 0**. Anggaran di bawah adalah skenario untuk pengadaan dan upkeep, dibulatkan ke USD, dengan komponen dan IDR di CSV. Kurs memakai **IDR 18.392 per USD** dari JISDOR 1 Desember 2026, sebagaimana terlihat pada halaman resmi versi Inggris yang terindeks. Permintaan langsung halaman BI mengembalikan HTTP 503 pada audit. Kurs adalah referensi model, belum termasuk fee konversi. [JISDOR](https://www.bi.go.id/en/statistik/informasi-kurs/jisdor/default.aspx) · [CSV biaya](phase_02b_alt/cost_estimate.csv) · [HTTP evidence](phase_02b_alt/source_evidence.json)
+
+| Kanal | Akuisisi awal USD low / base / high | Update bulanan USD low / base / high | Base awal / bulanan IDR | Basis harga dan tambahan |
+|---|---:|---:|---:|---|
+| XM/MT5 | 40 / 320 / 1.550 | 20 / 120 / 605 | 5.885.440 / 2.215.500 | Subtotal operasi. Hak dan harga data akun unknown |
+| Dukascopy JForex | 40 / 320 / 1.550 | 20 / 120 / 605 | 5.885.440 / 2.215.500 | Subtotal operasi. Subscription/licence unknown |
+| Dukascopy Web Export | 80 / 480 / 2.150 | 20 / 160 / 755 | 8.828.160 / 2.951.180 | Subtotal operasi. Akses dan lisensi unknown |
+| Dukascopy S3 | 40 / 280 / 1.209 | 20 / 80 / 455 | 5.157.130 / 1.479.909 | Requester Pays, tambahan lisensi bila diperlukan |
+| OANDA v20 | 40 / 240 / 1.140 | 20 / 80 / 450 | 4.414.080 / 1.471.783 | Demo dipublikasikan. Entitlement data historis belum diketahui |
+| FXCM ForexConnect / Pro | 60 / 320 / 1.550 | 20 / 120 / 605 | 5.885.440 / 2.215.500 | Plus tarif/lisensi yang harus diminta melalui RFQ |
+| Massive Starter | 89 / 329 / 1.599 | 69 / 129 / 654 | 6.050.968 / 2.381.028 | Termasuk harga individual USD 49/bulan. Business belum dihargai |
+| Twelve Data | 69 / 319 / 1.369 | 49 / 159 / 679 | 5.867.048 / 2.924.751 | Memakai harga publik tier contoh USD 29/79/229. Tier commodity/non-display perlu konfirmasi |
+| HistData | 60 / 320 / 1.550 | 20 / 120 / 605 | 5.885.440 / 2.215.500 | Archive publik yang diuji USD 0. Biaya dan izin akses lain belum ditetapkan |
+
+Initial modeled subtotal = backfill (transfer + S3 request + compute) + jam setup/backfill/QC × tarif + satu bulan paket bila tercantum. Update = daily/monthly incremental retrieval, storage dan labor plus tarif paket bila tercantum. Maintenance mencakup validasi, diff versi, kalender dan troubleshooting. Tarif labor asumsi USD 20/40/75 per jam. Storage asumsi USD 0/0,023/0,05 per GB-bulan. Storage total berskenario 3/20/100 GB untuk kandidat tick/blended dan 0,3/1/3 GB untuk candle-only. Include raw dan working/derived copies dalam budget itu. Update GB ≈ storage/83 sebagai proksi, dengan kemungkinan November volatil jauh berbeda. Ini skenario kapasitas yang dipilih sebelum ada raw ALT, tanpa jaminan compression factor atau jumlah tick. Semua subtotal mengabaikan biaya lisensi, RFQ atau minimum kontrak yang belum diketahui.
+
+Untuk S3, model memakai 1.700/1.850/2.550 GET ekuivalen untuk rentang target pada layout harian, tanpa listing dan retry. Low/base/high model 3/20/100 GB treated-as-billed transfer, plus $0,0004 per 1.000 request. Low memakai rute tanpa charge transfer, base memakai $0,02/GB dari contoh guide, high $0,09/GB sebagai benchmark route ke internet sebelum kredit/tier. Ini memberi direct backfill sekitar USD 0,001 / 0,401 / 9,001. Tarif LIST, cross-region, cache, kredit/tier dan biaya storage sendiri bergantung pada AWS account/rute, jadi minta batas biaya dan hitung ulang dari jumlah object/day yang disetujui. Untuk Massive flat files, unduhan harian berisi banyak pair dan egress/storage mentah dapat melampaui model satu simbol. Base memakai REST per simbol. [S3 Dukascopy](https://wiki.dukascopy.com/en/development/data-export/) · [AWS S3 Pricing](https://aws.amazon.com/s3/pricing/) · [Massive Pricing](https://massive.com/pricing?product=currencies) · [Twelve Data Pricing](https://twelvedata.com/pricing)
