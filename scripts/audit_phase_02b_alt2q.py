@@ -46,14 +46,15 @@ def run(archive, output):
     gaps["evidence_refs"] = "S1;S2;S3"
     gaps["timestamp_basis"] = "publisher-declared UTC"
     output.mkdir(parents=True, exist_ok=True)
-    gaps.to_csv(output / "gap_classification.csv", index=False, lineterminator="\n")
+    gaps.to_json(output / "gap_classification.jsonl", orient="records", lines=True,
+                 date_format="iso", date_unit="s")
     returns = pd.DataFrame({"bar_open": bars.index, "elapsed_minutes": elapsed,
                             "simple_return": simple, "log_return": log_return,
                             "open_vs_previous_close_return": bars.open.div(bars.close.shift()).sub(1),
                             "close_vs_open_return": bars.close.div(bars.open).sub(1),
                             "tick_volume": frame.tick_volume}).loc[extreme]
-    returns.to_csv(output / "extreme_returns.csv", index=False, lineterminator="\n",
-                   float_format="%.10g")
+    returns.to_json(output / "extreme_returns.json", orient="records", indent=2,
+                    date_format="iso", date_unit="s", double_precision=12)
     m5_name = "xauusd_m5.csv"
     _, m5_stamps, m5_prices, _ = parse(m5_name, members[m5_name])[0]
     m5_prices.index = pd.DatetimeIndex(m5_stamps)

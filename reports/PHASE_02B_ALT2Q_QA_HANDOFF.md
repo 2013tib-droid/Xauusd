@@ -29,7 +29,7 @@ python -m pytest -q scripts/test_phase_02b_alt2.py
 umask 077
 python scripts/download_phase_02b_alt2.py ../alt2q-private --only C.zip
 python -m scripts.audit_phase_02b_alt2q ../alt2q-private/C.zip ../alt2q-diagnostics
-for f in gap_classification.csv extreme_returns.csv diagnostic_summary.json; do
+for f in gap_classification.jsonl extreme_returns.json diagnostic_summary.json; do
     cmp "reports/phase_02b_alt2q/$f" "../alt2q-diagnostics/$f" || exit 1
 done
 (cd reports/phase_02b_alt2q && sha256sum -c SHA256SUMS)

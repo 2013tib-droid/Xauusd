@@ -1,0 +1,11 @@
+[
+  {
+    "bar_open":"2026-01-29T15:27:00Z",
+    "elapsed_minutes":1.0,
+    "simple_return":-0.023260912217,
+    "log_return":-0.023535717075,
+    "open_vs_previous_close_return":0.000132258343,
+    "close_vs_open_return":-0.023390077027,
+    "tick_volume":2940
+  }
+]
