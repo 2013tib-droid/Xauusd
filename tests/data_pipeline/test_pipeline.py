@@ -29,7 +29,7 @@ PROVIDER = "dukascopy"
 
 
 def calendar_entry(kind="active", start=START, end=END):
-    return {"provider": PROVIDER, "kind": kind, "start": start.isoformat(),
+    return {"provider": PROVIDER, "instrument": "XAUUSD", "kind": kind, "start": start.isoformat(),
             "end": end.isoformat(), "evidence": "synthetic correctness fixture"}
 
 
@@ -251,6 +251,7 @@ def test_deterministic_replay_and_export_parity(tmp_path):
     end = START + 20 * MINUTE
     cfg = settings()
     cfg["calendar"] = [calendar_entry(end=end)]
+    cfg["providers"][PROVIDER]["full_ingestion_qualified"] = True
     cfg_file = tmp_path / "config.yaml"
     cfg_file.write_text(yaml.safe_dump(cfg))
     args = ["--provider", PROVIDER, "--start", START.isoformat(), "--end", end.isoformat(),
@@ -267,9 +268,10 @@ def test_deterministic_replay_and_export_parity(tmp_path):
         runs.append(run)
         quality = summarize(run)
         assert quality["observed_m1"] == 20 and quality["missing_m1"] == 0
-        assert quality["acceptance_verdict"] == "NOT VERIFIED"
+        assert quality["acceptance_verdict"] == "ACCEPTED"
         for frame, expected_count in ((5, 4), (15, 1)):
             assert main(["export", *common, "--timeframe", str(frame)]) == 0
+            assert main(["preflight-export", *common, "--timeframe", str(frame)]) == 0
             path = run.base("exports") / f"M{frame}.csv"
             df = load_csv(path, source_tz="UTC")
             assert len(df) == expected_count
@@ -342,6 +344,7 @@ def test_offline_histdata_replay_multiple_days_and_empty_volume(tmp_path):
     start = utc("2024-03-10T23:59:00Z")
     end = utc("2024-03-11T00:01:00Z")
     cfg["calendar"] = [{**calendar_entry(start=start, end=end), "provider": "histdata"}]
+    cfg["providers"]["histdata"]["full_ingestion_qualified"] = True
     cal = Calendar("histdata", cfg["calendar"])
     raw = RawStore(tmp_path / "private", "histdata", "XAUUSD", "m1", cfg, cal, "monthly")
     source = tmp_path / "m1.zip"

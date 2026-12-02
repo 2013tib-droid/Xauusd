@@ -104,8 +104,10 @@ class RawStore:
         self.calendar = calendar
         self.layout = layout
         self.base = Path(provider) / instrument
+        feed = config["providers"]["mt5"].get("feed_id") if provider == "mt5" else None
+        if calendar.identity != (provider, instrument, feed):
+            raise ValueError("calendar identity does not match raw store feed")
         if provider == "mt5":
-            feed = config["providers"]["mt5"].get("feed_id")
             if not isinstance(feed, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", feed):
                 raise ValueError("MT5 requires a broker/server feed_id")
             self.base /= feed

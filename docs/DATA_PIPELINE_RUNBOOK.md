@@ -13,7 +13,9 @@ python -m xauusd.data_pipeline --help
 ## Pilot dan replay lokal
 
 Untuk mereplay bukti asli, lihat panduan unduh pada [laporan sumber](../reports/PHASE_02B_SOURCE_QUALIFICATION_REPORT.md)
-dan gunakan script `scripts/replay_historical_pilot.py`. Untuk inspeksi
+dan gunakan script `scripts/replay_historical_pilot.py`. Untuk membandingkan
+revisi dengan bukti lama, gunakan dua root sesuai
+[laporan replay QA](../reports/PHASE_02B_REPLAY_VERIFICATION_REPORT.md). Untuk inspeksi
 satu rentang secara manual:
 
 ```bash
@@ -59,7 +61,10 @@ broker asli di penyimpanan privat. Input yang clock-nya ambigu dikarantina.
 ## Kalender dan coverage
 
 Untuk periode terverifikasi, tambahkan interval UTC non-overlap dengan
-`provider`, `start`, `end`, `kind` dan `evidence`. Pakai
+`provider`, `instrument`, `start`, `end`, `kind` dan `evidence`. Entri MT5
+juga wajib memiliki `feed_id` yang cocok persis dengan identitas broker/server
+pada konfigurasi sumber. Jadwal provider, instrumen, broker, atau server lain
+diabaikan. Entri yang berlaku tanpa identitas eksplisit ditolak. Pakai
 `active`, `dst_transition`, `unexpected_outage`, `weekend_closure`,
 `daily_maintenance`, `public_holiday`, atau `early_close`. Ganti
 `calendar_version` saat jadwal berubah. Interval di luar bukti tercatat sebagai
@@ -83,16 +88,31 @@ coverage perlu periode yang terverifikasi, termasuk jadwal historis lengkap.
 
 ```bash
 python -m xauusd.data_pipeline export "${common[@]}" --offline --timeframe 5
+python -m xauusd.data_pipeline preflight-export "${common[@]}" --offline --timeframe 5
 ```
 
 Gunakan `--timeframe 15` untuk M15. CSV memakai bid OHLC, UTC bar opening time
 dan quote count atau volume kosong jika tidak tersedia. Pilih `source_tz=UTC`
-di Python atau offset 0 di JS. CSV hanya memuat bar lengkap terverifikasi
-yang tersedia saat cutoff. Sidecar memuat cakupan dan interval yang dilewati,
-termasuk closure. Dilarang menganggap semua candle berurutan dengan jam tetap
-jika sidecar menunjukkan gap. Phase 02A menggunakan spread tetap. Statistik
-spread dalam Parquet bisa dipakai sebagai evidence desain phase eksekusi
-variable spread berikutnya.
+di Python atau offset 0 di JS. Ekspor accepted mensyaratkan verdict dataset
+`ACCEPTED` dan hanya memuat bar lengkap yang tersedia saat cutoff. Gap
+di rentang bar yang tersedia harus seluruhnya berupa closure kalender
+untuk feed tersebut. Boundary yang terpotong oleh request atau publication
+latency dicatat sebagai `cutoff_edge`. Gap aktif atau kalender yang belum
+terverifikasi memblokir ekspor accepted, termasuk ketika dataset berada
+di bawah toleransi missing M1.
+
+Jalankan `preflight-export` sebelum backtest CSV pipeline. Pemeriksaan
+mencakup checksum, identitas rilis, verdict, jumlah dan urutan bar, alignment,
+serta kecocokan gap dengan kalender dan sidecar. Loader generik Phase 02A
+tetap dapat menerima CSV langsung. CSV lama yang dihasilkan sebelum gate
+ini perlu dibangun kembali melalui pipeline revisi. Eksekusi Phase 02A
+memakai spread tetap.
+
+Untuk inspeksi dataset yang belum diterima, jalankan
+`export-diagnostic` sebagai operasi eksplisit. Output berada di bawah
+`diagnostics/` sebagai `M5.diagnostic.jsonl` beserta metadata diagnostic
+yang membawa verdict. Setiap bar tersedia membawa field kualitas kanonis.
+Format JSONL digunakan untuk inspeksi dan berbeda dari format CSV engine.
 
 ## Pemeriksaan penyimpanan
 

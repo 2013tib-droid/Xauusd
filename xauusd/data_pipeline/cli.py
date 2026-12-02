@@ -88,7 +88,8 @@ class Run:
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("operation", choices=("qualify", "ingest", "normalize", "validate",
-                                         "aggregate", "export", "report", "verify"))
+                                         "aggregate", "export", "export-diagnostic",
+                                         "preflight-export", "report", "verify"))
     p.add_argument("--provider", required=True, choices=("dukascopy", "histdata", "mt5"))
     p.add_argument("--instrument", default="XAUUSD", choices=("XAUUSD",))
     p.add_argument("--kind", default="tick", choices=("tick", "m1"))
@@ -122,7 +123,8 @@ def execute(args):
     layout = args.layout or (layouts[0] if layouts else None)
     if layout not in layouts:
         raise ValueError("unsupported provider/input layout")
-    calendar = Calendar(args.provider, cfg["calendar"])
+    feed = cfg["providers"]["mt5"].get("feed_id") if args.provider == "mt5" else None
+    calendar = Calendar(args.provider, cfg["calendar"], instrument=args.instrument, feed_id=feed)
     store = RawStore(args.data_root.resolve(), args.provider, args.instrument, args.kind, cfg, calendar, layout)
     parts = list(partitions(args.provider, args.kind, start, end, layout))
     if args.expected_sha256 and (not args.input or len(args.expected_sha256) != 64
@@ -171,11 +173,15 @@ def execute(args):
         if args.operation == "verify":
             emit({"dataset_version": run.version, "verified_logical_hashes": run.verify()})
             return 0
+        if args.operation == "preflight-export":
+            emit(export.verify_export(run, args.timeframe))
+            return 0
         reference = read_json(args.reference_manifest) if args.reference_manifest else None
         quality = report.summarize(run, reference)
         report.write_reports(run.base("reports"), quality)
-        if args.operation == "export":
-            _, metadata = export.export(run, args.timeframe, quality)
+        if args.operation in {"export", "export-diagnostic"}:
+            operation = export.export if args.operation == "export" else export.export_diagnostic
+            _, metadata = operation(run, args.timeframe, quality)
             emit(metadata)
             return 0
         emit(quality)
