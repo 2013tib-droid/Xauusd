@@ -14,6 +14,7 @@ from .batch import MINUTE, SECOND, Tick
 RECOVERY_ATTEMPTS = 3
 RECOVERY_DELAY_MS = MINUTE
 OVERLAP_MS = 15 * SECOND
+MAX_ACTIVE_RECOVERY = 1024
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS settings (value TEXT NOT NULL);
@@ -69,8 +70,28 @@ CREATE TABLE IF NOT EXISTS coverage_intervals (
     recovery_status TEXT NOT NULL DEFAULT 'PENDING',
     PRIMARY KEY(start_ms, end_ms), CHECK (start_ms < end_ms)
 );
-CREATE INDEX IF NOT EXISTS coverage_due ON coverage_intervals(next_attempt_ms, start_ms, end_ms)
-    WHERE next_attempt_ms IS NOT NULL;
+CREATE INDEX IF NOT EXISTS recovery_first ON coverage_intervals(next_attempt_ms, start_ms, end_ms)
+    WHERE recovery_status = 'PENDING' AND attempts = 0;
+CREATE INDEX IF NOT EXISTS recovery_active ON coverage_intervals(next_attempt_ms, start_ms, end_ms)
+    WHERE recovery_status = 'PENDING';
+CREATE INDEX IF NOT EXISTS recovery_deferred ON coverage_intervals(end_ms, start_ms)
+    WHERE recovery_status = 'DEFERRED';
+CREATE VIEW IF NOT EXISTS unverified_coverage_ranges AS
+    WITH ordered AS (
+        SELECT start_ms, end_ms, max(end_ms) OVER (ORDER BY start_ms, end_ms
+            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prior_end
+        FROM coverage_intervals
+    ), grouped AS (
+        SELECT start_ms, end_ms, sum(CASE WHEN prior_end >= start_ms THEN 0 ELSE 1 END)
+            OVER (ORDER BY start_ms, end_ms) AS group_id FROM ordered
+    )
+    SELECT min(start_ms) AS start_ms, max(end_ms) AS end_ms, 'UNVERIFIED' AS coverage
+    FROM grouped GROUP BY group_id;
+CREATE TABLE IF NOT EXISTS clock_trust (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    status TEXT NOT NULL CHECK (status IN ('TRUSTED', 'UNTRUSTED')),
+    at_ms INTEGER NOT NULL, evidence TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS coverage_reads (
     input_id INTEGER NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
     received_ms INTEGER, observed_first_ms INTEGER, observed_last_ms INTEGER,
@@ -127,9 +148,17 @@ class TickJournal:
                         self._mark(minute(origin_ms), "PARTIAL_START")
                 elif stored[0] != self.config:
                     raise RuntimeError("Batch journal binding or configuration changed")
+                self.db.execute("DROP INDEX IF EXISTS coverage_due")
                 if not self.db.execute("SELECT 1 FROM coverage_schema").fetchone():
                     self._restore_coverage(minute(origin_ms))
                     self.db.execute("INSERT INTO coverage_schema VALUES (1)")
+                self.db.execute("""
+                    UPDATE coverage_intervals SET recovery_status='DEFERRED'
+                    WHERE rowid IN (
+                        SELECT rowid FROM coverage_intervals WHERE recovery_status='PENDING'
+                        ORDER BY next_attempt_ms, start_ms, end_ms LIMIT -1 OFFSET ?
+                    )
+                """, (MAX_ACTIVE_RECOVERY,))
         except BaseException:
             self.db.close()
             raise
@@ -143,24 +172,43 @@ class TickJournal:
                    (SELECT COALESCE(MAX(id), 0) FROM inputs) FROM state
         """).fetchone()
 
-    def append(self, kind, at_ms, payload, *, expected=None):
+    def clock_untrusted(self):
+        return self.db.execute("SELECT 1 FROM clock_trust WHERE status='UNTRUSTED'").fetchone() is not None
+
+    def _clock_state(self, status, at_ms, evidence):
+        self.db.execute("INSERT OR REPLACE INTO clock_trust VALUES (1, ?, ?, ?)",
+                        (status, at_ms, encode(evidence)))
+
+    def append(self, kind, at_ms, payload, *, expected=None, _replay=False):
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             checkpoint = self.checkpoint()
             if expected is not None and expected != checkpoint:
                 raise RuntimeError("Concurrent batch collector")
+            if kind in ("BATCH", "RECOVERY", "NATIVE") and self.clock_untrusted():
+                raise ValueError("CLOCK_UNTRUSTED")
             input_id = self.db.execute("INSERT INTO inputs(kind, at_ms, payload) VALUES (?, ?, ?)",
                                        (kind, at_ms, encode(payload))).lastrowid
             if kind == "BATCH":
                 self._apply(input_id, at_ms, payload, checkpoint)
             elif kind == "RECOVERY":
-                self._apply_recovery(input_id, at_ms, payload, checkpoint)
+                self._apply_recovery(input_id, at_ms, payload, checkpoint, recorded=_replay)
             elif kind in ("RECONNECT", "FAULT"):
                 if kind == "FAULT":
-                    self._record_fault(input_id, at_ms, payload)
+                    self._record_fault(input_id, at_ms, payload,
+                                       schedule=not (isinstance(payload, dict) and payload.get("global_recovery")))
+                    if isinstance(payload, dict) and payload.get("clock_latch"):
+                        self._clock_state("UNTRUSTED", at_ms, payload)
                 self.db.execute("UPDATE state SET recovery_until_ms = max(recovery_until_ms, ?)",
                                 (checkpoint[3] if kind == "FAULT" and isinstance(payload, dict)
                                  and str(payload.get("reason")).startswith("CLOCK_") else at_ms,))
+            elif kind == "CLOCK_ATTESTED":
+                if not isinstance(payload, dict) or not str(payload.get("source", "")).strip():
+                    raise ValueError("Clock attestation requires an evidence source")
+                if at_ms < checkpoint[3]:
+                    raise ValueError("Clock attestation precedes accepted journal time")
+                self._clock_state("TRUSTED", at_ms, payload)
+                self.db.execute("UPDATE state SET recovery_until_ms=max(recovery_until_ms, ?)", (at_ms,))
             elif kind == "NATIVE":
                 self._reconcile(input_id, at_ms, payload)
             else:
@@ -177,12 +225,41 @@ class TickJournal:
     def ingest(self, pages, at_ms, checkpoint):
         self.append("BATCH", at_ms, self._encode_pages(pages), expected=checkpoint)
 
-    def next_recovery(self, now_ms):
-        return self.db.execute("""
+    def next_recovery(self, now_ms, *, first=True):
+        if self.clock_untrusted():
+            return None
+        if first:
+            interval = self._select_recovery(now_ms, first=True)
+            if interval is not None:
+                return interval
+        return self._select_recovery(now_ms, first=False)
+
+    def _select_recovery(self, now_ms, *, first):
+        # The index scans at most MAX_ACTIVE_RECOVERY entries, including any
+        # intervals held inside the realtime overlap.
+        first_only = "AND attempts=0" if first else ""
+        return self.db.execute(f"""
             SELECT start_ms, end_ms, attempts FROM coverage_intervals
-            WHERE next_attempt_ms <= ? AND end_ms <= (SELECT cursor_ms FROM state) - ?
+            WHERE recovery_status='PENDING' AND next_attempt_ms <= ?
+                AND end_ms <= (SELECT cursor_ms FROM state) - ? {first_only}
             ORDER BY next_attempt_ms, start_ms, end_ms LIMIT 1
         """, (now_ms, OVERLAP_MS)).fetchone()
+
+    def recovery_metrics(self, now_ms):
+        counts = dict(self.db.execute("SELECT recovery_status, count(*) FROM coverage_intervals GROUP BY 1"))
+        oldest = self.db.execute("""
+            SELECT min(end_ms) FROM coverage_intervals WHERE recovery_status IN ('PENDING','DEFERRED')
+        """).fetchone()[0]
+        mode = "CLOCK_UNTRUSTED" if self.clock_untrusted() else (
+            "RECOVERY_OVERLOAD" if counts.get("DEFERRED") else "NORMAL"
+        )
+        return {
+            "mode": mode,
+            "active": counts.get("PENDING", 0), "deferred": counts.get("DEFERRED", 0),
+            "exhausted": counts.get("EXHAUSTED", 0), "unverified": sum(counts.values()),
+            "attempts": self.db.execute("SELECT coalesce(sum(attempts), 0) FROM coverage_intervals").fetchone()[0],
+            "oldest_pending_ms": None if oldest is None else max(0, now_ms - oldest),
+        }
 
     def recover(self, interval, pages, at_ms, checkpoint, *, failure=None):
         self.append("RECOVERY", at_ms, {
@@ -190,10 +267,22 @@ class TickJournal:
         }, expected=checkpoint)
 
     def _unresolved(self, low, high, at_ms):
+        full = self.db.execute("""
+            SELECT 1 FROM coverage_intervals WHERE recovery_status='PENDING'
+            LIMIT 1 OFFSET ?
+        """, (MAX_ACTIVE_RECOVERY - 1,)).fetchone()
         self.db.execute("""
-            INSERT OR IGNORE INTO coverage_intervals(start_ms, end_ms, next_attempt_ms)
-            VALUES (?, ?, ?)
-        """, (low, high, max(at_ms, high) + RECOVERY_DELAY_MS))
+            INSERT OR IGNORE INTO coverage_intervals(start_ms, end_ms, next_attempt_ms, recovery_status)
+            VALUES (?, ?, ?, ?)
+        """, (low, high, max(at_ms, high) + RECOVERY_DELAY_MS, "DEFERRED" if full else "PENDING"))
+
+    def _promote_deferred(self):
+        self.db.execute("""
+            UPDATE coverage_intervals SET recovery_status='PENDING' WHERE rowid = (
+                SELECT rowid FROM coverage_intervals WHERE recovery_status='DEFERRED'
+                ORDER BY end_ms, start_ms LIMIT 1
+            )
+        """)
 
     def _record_page(self, input_id, page, suspected):
         stamps = [row["event_ms"] for row, _ in page["ticks"]]
@@ -248,9 +337,15 @@ class TickJournal:
                     cursor = high
         self.db.execute("DROP TABLE coverage_seen")
 
-    def _apply_recovery(self, input_id, at_ms, payload, checkpoint):
+    def _apply_recovery(self, input_id, at_ms, payload, checkpoint, *, recorded=False):
         low, high, attempts = payload["interval"]
-        if at_ms < checkpoint[3] or self.next_recovery(at_ms) != (low, high, attempts):
+        eligible = self.db.execute("""
+            SELECT attempts, next_attempt_ms, recovery_status FROM coverage_intervals
+            WHERE start_ms=? AND end_ms=?
+        """, (low, high)).fetchone()
+        if (at_ms < checkpoint[3] or high > checkpoint[0] - OVERLAP_MS or not eligible
+                or eligible[0] != attempts or eligible[1] is None or eligible[1] > at_ms
+                or (eligible[2] != "PENDING" and not recorded)):
             raise ValueError("Recovery interval is stale or ineligible")
         pages, failure = payload["pages"], payload["failure"]
         if failure and not pages:
@@ -275,7 +370,9 @@ class TickJournal:
             UPDATE coverage_intervals SET attempts=?, next_attempt_ms=?, recovery_status=?
             WHERE start_ms=? AND end_ms=?
         """, (attempts, None if exhausted else at_ms + RECOVERY_DELAY_MS,
-              "EXHAUSTED" if exhausted else "PENDING", low, high))
+              "EXHAUSTED" if exhausted else eligible[2], low, high))
+        if exhausted and eligible[2] == "PENDING":
+            self._promote_deferred()
 
     def _mark(self, start, reason):
         self.db.execute("INSERT OR IGNORE INTO quality VALUES (?, ?)", (start, reason))
@@ -512,7 +609,7 @@ def replay_ticks(source, output, *, replace=False):
             journal = TickJournal(staged, **config)
             try:
                 for kind, at_ms, payload in db.execute("SELECT kind, at_ms, payload FROM inputs ORDER BY id"):
-                    journal.append(kind, at_ms, json.loads(payload))
+                    journal.append(kind, at_ms, json.loads(payload), _replay=True)
                 _finish_replay(journal, db)
             finally:
                 journal.close()

@@ -13,20 +13,29 @@ from threading import Event
 from time import monotonic_ns
 
 from ..adapters import AdapterError
-from .batch import ClockAnomaly, MT5TickBatchAdapter, ReadClock, SECOND, utc_ms
+from .batch import ClockAnomaly, ReadClock, SECOND, utc_ms
+from .sdk_worker import RECOVERY_CALLS, RECOVERY_FRACTION, SupervisedBatchAdapter
 from .tick_journal import OVERLAP_MS, TickJournal, minute, private_path, replay_ticks
 
 LOG = logging.getLogger(__name__)
 
 
-def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monotonic_ns):
+def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monotonic_ns, clock_attestation=None):
     journal = None
     previous_clock = None
+    supervised = isinstance(adapter, SupervisedBatchAdapter)
+    startup_probe = False
+    if supervised and clock_attestation is None:
+        raise ValueError("Independent UTC attestation required")
     reconciliation_cursor = 0
     delay = adapter.poll_seconds
     try:
         while not stop.is_set():
             attempted = None
+            recovery = False
+            if journal is not None and journal.clock_untrusted() and not startup_probe:
+                stop.wait(min(30.0, delay))
+                continue
             try:
                 clock = ReadClock(adapter.clock, timer_ns, previous_clock)
                 if adapter.api is None:
@@ -41,11 +50,26 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                         origin = json.loads(origin_row[0])["origin_ms"] if origin_row else now
                         journal = TickJournal(path, binding, origin, closures)
                         resumed = origin_row is not None
+                        if supervised:
+                            reference, measured_ns, evidence = clock_attestation
+                            _, observed_ns = clock.previous
+                            if (abs((now - reference) * 1_000_000 - (observed_ns - measured_ns)) > 2_000_000_000
+                                    or now < journal.checkpoint()[3]):
+                                raise ClockAnomaly("CLOCK_ATTESTATION_MISMATCH")
+                            journal.append("CLOCK_ATTESTED", now, evidence, expected=journal.checkpoint())
+                        elif journal.clock_untrusted():
+                            continue
                     else:
+                        if binding != json.loads(journal.config)["binding"]:
+                            raise AdapterError("SOURCE_MISMATCH")
                         resumed = True
                     if resumed:
                         checkpoint = journal.checkpoint()
                         if now < checkpoint[3]:
+                            # A legacy journal has no continuity anchor. Allow one
+                            # diagnostic probe for in-process adapters while the
+                            # durable latch blocks all publication.
+                            startup_probe = not supervised and previous_clock is None and not journal.clock_untrusted()
                             raise ClockAnomaly("CLOCK_REGRESSION")
                         journal.append("RECONNECT", now, None, expected=checkpoint)
 
@@ -68,24 +92,34 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                     LOG.info("batch_committed cursor_ms=%s processing_ns=%s freshness_ms=%s",
                              end, timer_ns() - began, None if newest is None else available - newest)
                     attempted = None
-                now, _ = clock.sample()
-                interval = journal.next_recovery(now)
-                if interval is not None:
+                now, began_recovery = clock.sample()
+                for slot in range(RECOVERY_CALLS if supervised else 1):
+                    remaining = adapter.poll_seconds * RECOVERY_FRACTION - (timer_ns() - began_recovery) / 1e9
+                    if supervised and remaining <= 0:
+                        break
+                    interval = journal.next_recovery(now, first=slot == 0)
+                    if interval is None:
+                        break
+                    recovery = True
                     checkpoint = journal.checkpoint()
                     low, high, _ = interval
                     attempted = [low, high]
                     try:
-                        pages = adapter.pages(low, high, timer_ns=timer_ns, read_clock=clock)
+                        limits = {"recovery_timeout": min(remaining, 0.15)} if supervised else {}
+                        pages = adapter.pages(low, high, timer_ns=timer_ns, read_clock=clock, **limits)
                         failure = None
                     except ClockAnomaly:
                         raise
                     except AdapterError as error:
                         pages, failure = (), str(error)
                     available, _ = clock.sample()
+                    now = available
                     journal.recover(interval, pages, available, checkpoint, failure=failure)
                     attempted = None
-                    if failure:
+                    if failure and (not supervised or adapter.api is None or adapter.worker.process is None):
                         raise AdapterError(failure)
+                    recovery = False
+                startup_probe = False
                 if reconcile:
                     start_ms = journal.next_reconciliation(reconciliation_cursor, now)
                     if start_ms is not None:
@@ -108,8 +142,20 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                         failed_at = utc_ms(adapter.clock())
                     except ValueError:
                         failed_at = cursor[3]
-                    journal.append("FAULT", failed_at, {"reason": reason, "window": attempted}, expected=cursor)
-                LOG.warning("batch_retry %s", reason)
+                    clock_fault = isinstance(error, (ClockAnomaly, ValueError))
+                    if clock_fault and not reason.startswith("CLOCK_"):
+                        reason = "CLOCK_OR_BATCH_INVALID"
+                    journal.append("FAULT", failed_at, {
+                        "reason": reason, "window": attempted, "clock_latch": clock_fault,
+                        "global_recovery": recovery and clock_fault,
+                        "last_clock_sample": clock.previous if clock_fault else None,
+                    }, expected=cursor)
+                    if attempted is not None or previous_clock is not None:
+                        startup_probe = False
+                LOG.warning("batch_retry %s worker_restarts=%s", reason,
+                            adapter.worker.restarts if supervised else None)
+                if supervised and reason == "SDK_RESTART_EXHAUSTED":
+                    return False
                 try:
                     adapter.close()
                 except AdapterError:
@@ -135,6 +181,8 @@ def main():
     capture.add_argument("--poll-seconds", type=float, default=1.0)
     capture.add_argument("--closures", type=Path, help="Private JSON array of UTC interval endpoint pairs")
     capture.add_argument("--reconcile-bid", action="store_true")
+    capture.add_argument("--trusted-utc", required=True, help="Current UTC from an independent source")
+    capture.add_argument("--clock-evidence", required=True, help="Operator and independent UTC source reference")
     replay = commands.add_parser("replay")
     replay.add_argument("--db", required=True, type=Path)
     replay.add_argument("--output", required=True, type=Path)
@@ -155,8 +203,15 @@ def main():
                                  for a, b in pairs)
             path = private_path(args.db)
             path.touch(mode=0o600, exist_ok=True)
-            adapter = MT5TickBatchAdapter(args.symbol, args.environment, poll_seconds=args.poll_seconds)
-            collect(adapter, path, stop, closures=closures, reconcile=args.reconcile_bid)
+            measured_ns = monotonic_ns()
+            reference = utc_ms(datetime.fromisoformat(args.trusted_utc))
+            evidence = args.clock_evidence.strip()
+            if not evidence or not 0.1 <= args.poll_seconds <= 10:
+                raise ValueError("Independent clock evidence and a valid polling interval are required")
+            adapter = SupervisedBatchAdapter(args.symbol, args.environment, args.poll_seconds, stop)
+            if collect(adapter, path, stop, closures=closures, reconcile=args.reconcile_bid,
+                       clock_attestation=(reference, measured_ns, {"source": evidence, "reference_ms": reference})) is False:
+                return 1
     except (OSError, ValueError, TypeError, sqlite3.Error, RuntimeError):
         LOG.error("Batch journal or collector configuration failed")
         return 1

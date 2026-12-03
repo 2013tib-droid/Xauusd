@@ -75,7 +75,7 @@ output and configuration outside the checkout.
 ```powershell
 $privateData = Join-Path $env:LOCALAPPDATA 'QuantLabPrivate'
 New-Item -ItemType Directory -Force $privateData | Out-Null
-python -m xauusd.realtime.market_data.tick_capture mt5-batch --db (Join-Path $privateData 'ticks.sqlite3') --symbol XAUUSD --environment 'DEMO LIVE' --reconcile-bid
+python -m xauusd.realtime.market_data.tick_capture mt5-batch --db (Join-Path $privateData 'ticks.sqlite3') --symbol XAUUSD --environment 'DEMO LIVE' --trusted-utc $independentUtcSample --clock-evidence $operatorEvidence --reconcile-bid
 python -m xauusd.realtime.market_data.tick_capture replay --db (Join-Path $privateData 'ticks.sqlite3') --output (Join-Path $privateData 'ticks-replay.sqlite3')
 ```
 
@@ -117,3 +117,17 @@ readers. Consume final artifacts read-only. Any `.tick-replay-*` directory left
 after a hard process stop is staging data and can be removed after confirming
 the producing process has exited. Windows broker and filesystem behavior
 require separate qualification.
+
+## Phase 05C-R3 clock recovery and worker exhaustion
+
+Supply a fresh independent ISO-8601 UTC reference as `$independentUtcSample` and the operator and
+source reference as `$operatorEvidence` at each batch start. Prepare the remaining arguments before
+obtaining the time sample. The launch check compares the reference with host UTC using elapsed
+monotonic time. Follow the [clock model](../reports/PHASE_05C_R3_CLOCK_TRUST_MODEL.md) for recovery
+after a clock incident or an accepted timestamp poisoned by an older collector.
+
+The collector uses a spawned SDK worker attached to a kill-on-close Windows Job Object. If that
+attachment fails, SDK operation stops. After restart exhaustion inspect the diagnostic logs, address
+the terminal or workstation fault and restart with fresh UTC evidence. Keep the existing database
+and its SQLite sidecars together. The [worker containment report](../reports/PHASE_05C_R3_WORKER_CONTAINMENT.md)
+records Linux synthetic evidence. Windows runtime validation is pending.

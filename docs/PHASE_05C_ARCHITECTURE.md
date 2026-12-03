@@ -103,3 +103,9 @@ decision, and on restart requires time at or after the last committed decision.
 Batch replay builds and validates a sibling SQLite database before publishing
 the final filename atomically. Use the batch CLI and consume completed
 artifacts read-only. See the [durability report](../reports/PHASE_05C_R2_REPLAY_DURABILITY_REPORT.md).
+
+## Phase 05C-R3 operational control
+
+The tick-capture CLI owns SQLite state and invokes MT5 in an independently time-bounded read-only child. Durable clock anomalies suspend both scan publication and recovery until a fresh independent UTC attestation. See the [clock model](../reports/PHASE_05C_R3_CLOCK_TRUST_MODEL.md) and [worker containment](../reports/PHASE_05C_R3_WORKER_CONTAINMENT.md).
+
+Recovery uses an active cap of 1,024 intervals. When slots fill, additional uncertainty becomes deferred and is promoted by oldest coverage end as active intervals exhaust. Both deferred and exhausted rows remain unverified. The operator can inspect `coverage_intervals` for scheduling states, `unverified_coverage_ranges` for the coalesced spatial union, and `coverage_reads` for per-observation provenance. The collector reserves the first recovery slot for eligible first retries, then uses oldest due ordering for remaining slots. Recovery is subject to the per-poll time and request budget. See the [workload qualification](../reports/PHASE_05C_R3_WORKLOAD_QUALIFICATION.md).
