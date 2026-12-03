@@ -114,8 +114,8 @@ def _attempt(candidate, warmup, scoring, start, end):
                 trace_hash=digest(_serialize([account.events, account.trades])))
 
 
-def _train(manifest, partitions, fold):
-    attempts = [_attempt(entry, (), partitions[entry.timeframe][0], fold.train_start,
+def _train(manifest, training, fold):
+    attempts = [_attempt(entry, (), training[entry.timeframe], fold.train_start,
                          fold.test_start - fold.embargo) for entry in manifest.candidates]
     scores = {row["candidate_id"]: row["score"] for row in attempts}
     winner = select(scores)
@@ -128,14 +128,11 @@ def _train(manifest, partitions, fold):
     return attempts, winner, reason
 
 
-def _test(manifest, winner, fold, partitions, inputs):
-    if winner is None:
-        return None
-    entry = manifest.resolve(winner)
+def _test(entry, fold, testing, inputs):
     start = fold.test_start + fold.embargo
-    warmup = [row for row in inputs[entry.timeframe] if row.kind == "candle"
+    warmup = [row for row in inputs if row.kind == "candle"
               and start - fold.warmup <= row.available_at < start]
-    return _attempt(entry, warmup, partitions[entry.timeframe][1], start, fold.test_end)
+    return _attempt(entry, warmup, testing, start, fold.test_end)
 
 
 def run_fold(fold, inputs_by_timeframe, *, source, manifest, holdout=False):
@@ -148,7 +145,11 @@ def run_fold(fold, inputs_by_timeframe, *, source, manifest, holdout=False):
     timeframes = sorted({entry.timeframe for entry in manifest.candidates})
     inputs = {tf: _inputs(inputs_by_timeframe[tf], tf) for tf in timeframes}
     partitions = {tf: partition(fold, rows, source=source) for tf, rows in inputs.items()}
-    training, winner, reason = _train(manifest, partitions, fold)
+    training, winner, reason = _train(manifest, {tf: parts[0] for tf, parts in partitions.items()}, fold)
+    test = None
+    if winner is not None:
+        entry = manifest.resolve(winner)
+        test = _test(entry, fold, partitions[entry.timeframe][1], inputs[entry.timeframe])
     boundaries = dict(train_start=fold.train_start.isoformat(),
                       train_end_exclusive=(fold.test_start - fold.embargo).isoformat(),
                       test_boundary=fold.test_start.isoformat(),
@@ -159,4 +160,4 @@ def run_fold(fold, inputs_by_timeframe, *, source, manifest, holdout=False):
                 source="synthetic", purpose="SYNTHETIC_SOFTWARE_CORRECTNESS",
                 historical_validation="BLOCKED", qualification=formal_qualification(),
                 winner=winner, selection_reason=reason, training_attempt_count=len(training),
-                training=training, test=_test(manifest, winner, fold, partitions, inputs))
+                training=training, test=test)
