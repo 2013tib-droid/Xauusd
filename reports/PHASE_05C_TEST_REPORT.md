@@ -8,6 +8,8 @@ Use Python 3.12, the pinned repository dependencies and the dashboard's npm lock
 export PYTHONTZPATH="" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 python scripts/check_phase_05c_freeze.py
 python scripts/check_dataset_commit.py
+npm ci --prefix web/quantlab
+npm test --prefix web/quantlab
 python -m pytest -q tests/ scripts/test_phase_02b_alt2.py
 python tests/realtime/smoke_phase_05a_iqa.py
 python tests/realtime/smoke_phase_05a_latency_v2.py
@@ -16,11 +18,13 @@ node web/tests/engine_regression.mjs
 python web/tests/make_fixture.py
 git diff --exit-code -- web/tests/
 bash web/build.sh
-npm ci --prefix web/quantlab
-npm test --prefix web/quantlab
 ```
 
 See [the Phase 05C workflow](../.github/workflows/phase-05c.yml) for synthetic journal creation, capture replay, and the three browser acceptance commands against both loopback servers. Remote results are recorded per commit under [Phase 05C Actions](https://github.com/2013tib-droid/Xauusd/actions/workflows/phase-05c.yml?query=branch%3Acodex%2Fphase-05c-live-market-data).
+
+## Local results
+
+The nine focused Phase 05C tests passed. The dashboard build and Node tests passed. Headless Chromium passed the Phase 05C market data view, the existing dashboard acceptance flow at four viewport sizes, and the targeted v2 signal-state flow. The frozen baseline and dataset guards passed with the candidate staged.
 
 ## Coverage
 

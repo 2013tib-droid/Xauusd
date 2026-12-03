@@ -33,11 +33,12 @@ jobs:
           python scripts/check_phase_05c_freeze.py
           python scripts/check_dataset_commit.py
           printf 'Tested SHA %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-      - name: Install pinned dependencies
+      - name: Install pinned dependencies and build dashboard
         run: |
           python -m pip install -r requirements-data.txt -r requirements-realtime.txt jsonschema==4.26.0 httpx==0.28.1 playwright==1.62.0
           python -m pip check
           npm ci --prefix web/quantlab
+          npm test --prefix web/quantlab
           python -m playwright install --with-deps chromium
       - name: Run Python suite and legacy parity checks
         run: |
@@ -51,7 +52,6 @@ jobs:
           bash web/build.sh
       - name: Verify dashboard contracts and browser flows
         run: |
-          npm test --prefix web/quantlab
           python -m xauusd.realtime replay --source mock --execution-contract v2 --db "$RUNNER_TEMP/execution.sqlite3"
           python -m xauusd.realtime.market_data fixture --db "$RUNNER_TEMP/capture.sqlite3"
           python -m xauusd.realtime.market_data replay --db "$RUNNER_TEMP/capture.sqlite3" --output "$RUNNER_TEMP/replay.sqlite3"
