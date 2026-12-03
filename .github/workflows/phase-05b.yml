@@ -1,0 +1,97 @@
+name: Phase 05B dashboard verification
+
+on:
+  push:
+    branches: [codex/phase-05b-dashboard]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONTZPATH: ""
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify candidate and baseline protection
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python scripts/check_phase_05b_freeze.py
+          python scripts/check_dataset_commit.py
+      - name: Install dependencies and build
+        run: |
+          python -m pip install -r requirements-data.txt -r requirements-realtime.txt httpx==0.28.1 playwright==1.62.0
+          npm ci --prefix web/quantlab
+          npm test --prefix web/quantlab
+          python -m playwright install --with-deps chromium
+      - name: Run v2 fixture and browser acceptance
+        run: |
+          python -m xauusd.realtime replay --source mock --execution-contract v2 --db "$RUNNER_TEMP/phase-05b.sqlite"
+          python -m web.quantlab.serve --db "$RUNNER_TEMP/phase-05b.sqlite" > "$RUNNER_TEMP/server.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          python -m web.quantlab.tests.expired_fixture "$RUNNER_TEMP/phase-05b-expired.sqlite"
+          python -m web.quantlab.serve --db "$RUNNER_TEMP/phase-05b-expired.sqlite" --port 3001 > "$RUNNER_TEMP/expired-server.log" 2>&1 &
+          expired_pid=$!
+          trap 'kill "$app_pid" "$expired_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..50}; do
+            if curl -fsS http://127.0.0.1:3000/openapi.json -o /dev/null && curl -fsS http://127.0.0.1:3001/openapi.json -o /dev/null; then break; fi
+            sleep 0.2
+          done
+          curl -fsS http://127.0.0.1:3000/openapi.json -o /dev/null
+          python web/quantlab/tests/browser.py --expired-base http://127.0.0.1:3001 --output "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-05b-browser-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/screenshots/
+            ${{ runner.temp }}/server.log
+            ${{ runner.temp }}/expired-server.log
+          if-no-files-found: ignore
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned regression dependencies
+        run: python -m pip install -r requirements-data.txt -r requirements-realtime.txt jsonschema==4.26.0 httpx==0.28.1
+      - name: Run Python regressions and v2 HTTP smoke test
+        run: |
+          python -m pytest -q tests/ scripts/test_phase_02b_alt2.py --junitxml="$RUNNER_TEMP/regression.xml"
+          python tests/realtime/smoke_phase_05a_latency_v2.py
+      - name: Verify legacy Python and JavaScript parity
+        run: |
+          node web/tests/parity.mjs
+          node web/tests/engine_regression.mjs
+          python web/tests/make_fixture.py
+          git diff --exit-code -- web/tests/
+          bash web/build.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-05b-regression-${{ github.sha }}
+          path: ${{ runner.temp }}/regression.xml
+          if-no-files-found: ignore
