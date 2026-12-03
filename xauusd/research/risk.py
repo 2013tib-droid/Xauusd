@@ -3,11 +3,14 @@
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
+from fractions import Fraction
+from math import isclose
 from typing import Protocol
 
-from xauusd.engine import CONTRACT_SIZE, size_position
+from xauusd.engine import CONTRACT_SIZE
 
 from .config import positive_number
+from .market import spread_width
 
 
 class NewsStatus(Enum):
@@ -42,7 +45,9 @@ class RiskGate:
         cfg = self.cfg
         if not positive_number(atr):
             return None, "ATR_UNAVAILABLE"
-        spread = ask - bid
+        if not (positive_number(bid) and positive_number(ask) and ask >= bid):
+            return None, "INVALID_QUOTE"
+        spread = spread_width(bid, ask)
         if spread / atr > cfg.max_spread_atr:
             return None, "SPREAD_ATR_LIMIT"
         if positions >= cfg.max_positions:
@@ -56,14 +61,22 @@ class RiskGate:
         reference += side * cfg.slippage if market_fill else 0
         distance = cfg.stop_atr * atr
         sl, tp = reference - side * distance, reference + side * distance * cfg.reward_multiple
-        if min(reference, sl, tp) <= 0 or distance <= spread + (cfg.slippage if market_fill else 0):
+        if (not all(positive_number(value) for value in (reference, sl, tp, distance))
+                or distance <= spread + (cfg.slippage if market_fill else 0)
+                or not isclose(side * (reference - sl), distance, rel_tol=1e-9)
+                or not isclose(side * (tp - reference), distance * cfg.reward_multiple, rel_tol=1e-9)):
             return None, "INVALID_BRACKET"
-        lot, loss = size_position(
-            equity, distance, risk_pct=cfg.risk_pct, min_lot=cfg.min_lot,
-            lot_step=cfg.lot_step, max_lot=cfg.max_lot,
-            cost_per_lot=cfg.commission_per_lot + cfg.slippage * CONTRACT_SIZE,
-        )
-        budget = equity * cfg.risk_pct / 100
-        if lot <= 0 or loss > budget + 1e-10:
+
+        # Decimal configuration/quote units expressed as rationals avoid an
+        # upward tolerance at lot boundaries and floor to the largest feasible lot.
+        budget = Fraction(str(equity)) * Fraction(str(cfg.risk_pct)) / 100
+        loss_per_lot = ((Fraction(str(distance)) + Fraction(str(cfg.slippage))) * int(CONTRACT_SIZE)
+                        + Fraction(str(cfg.commission_per_lot)))
+        step = Fraction(str(cfg.lot_step))
+        lot = min(budget / loss_per_lot, Fraction(str(cfg.max_lot))) // step * step
+        if lot < Fraction(str(cfg.min_lot)):
             return None, "UNDERSIZED_OR_OVER_BUDGET"
-        return RiskPlan(reference, sl, tp, distance, equity, budget, loss, lot), None
+        loss = lot * loss_per_lot
+        if not all(positive_number(float(value)) for value in (budget, loss, lot)):
+            return None, "UNDERSIZED_OR_OVER_BUDGET"
+        return RiskPlan(reference, sl, tp, distance, equity, float(budget), float(loss), float(lot)), None

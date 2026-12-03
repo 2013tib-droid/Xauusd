@@ -19,7 +19,10 @@ def canonical_json(data):
 
 
 def positive_number(value):
-    return type(value) in (int, float) and isfinite(value) and value > 0
+    try:
+        return type(value) in (int, float) and isfinite(value) and value > 0
+    except OverflowError:
+        return False
 
 
 @dataclass(frozen=True)
@@ -81,7 +84,7 @@ class Config:
         if type(self.max_candle_delay_seconds) is not int or not 0 <= self.max_candle_delay_seconds < 300:
             raise ValueError("invalid availability delay")
         if self.min_lot > self.max_lot or any(
-            abs(round(n / self.lot_step) - n / self.lot_step) > 1e-8
+            not isfinite(n / self.lot_step) or abs(round(n / self.lot_step) - n / self.lot_step) > 1e-8
             for n in (self.min_lot, self.max_lot)
         ):
             raise ValueError("lot limits must be ordered multiples of lot_step")

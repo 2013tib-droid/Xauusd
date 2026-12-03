@@ -1,7 +1,9 @@
 """Structured decisions without execution side effects."""
 
-from dataclasses import asdict, dataclass
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, fields
 from datetime import datetime
+from types import MappingProxyType
 
 from .config import EXPERIMENTS
 from .features import FeatureEngine
@@ -15,7 +17,7 @@ class Signal:
     strategy_id: str
     timeframe: str
     regime: str
-    feature_snapshot: dict
+    feature_snapshot: Mapping
     reason_codes: tuple[str, ...]
     candidates: tuple[Proposal, ...]
     source_strategy_id: str | None
@@ -30,8 +32,13 @@ class Signal:
     session_end: datetime | None
     schema_version: str = "1.0.0"
 
+    def __post_init__(self):
+        object.__setattr__(self, "feature_snapshot", MappingProxyType(dict(self.feature_snapshot)))
+
     def as_json(self):
-        result = asdict(self)
+        result = {field.name: getattr(self, field.name) for field in fields(self)}
+        result["feature_snapshot"] = dict(self.feature_snapshot)
+        result["risk"] = asdict(self.risk) if self.risk is not None else None
         result["reason_codes"] = list(self.reason_codes)
         result["candidates"] = [asdict(candidate) for candidate in self.candidates]
         for key in ("timestamp", "entry_at", "session_end"):
@@ -41,12 +48,12 @@ class Signal:
 
 
 class SignalEngine:
-    def __init__(self, cfg, timeframe, strategy_id, news=None):
+    def __init__(self, cfg, timeframe, strategy_id, news=None, *, calendar=None):
         if strategy_id not in EXPERIMENTS:
             raise ValueError("unknown research strategy")
         self.cfg = cfg
         self.config_hash = cfg.hash
-        self.features = FeatureEngine(cfg, timeframe)
+        self.features = FeatureEngine(cfg, timeframe, calendar)
         self.strategy_id = strategy_id
         self.risk = RiskGate(cfg, news)
 
@@ -66,6 +73,10 @@ class SignalEngine:
             reasons.append(winner.reason)
             if bar.available_at != bar.closes_at:
                 reasons.append("ENTRY_BOUNDARY_MISSED")
+            elif self.features.calendar.overlaps(
+                bar.closes_at, bar.closes_at + self.features.step, bar.available_at
+            ):
+                reasons.append("MARKET_CLOSED_ENTRY")
             else:
                 plan, reason = self.risk.plan(
                     bar.available_at, bar.bid.close, bar.ask.close, winner.side,

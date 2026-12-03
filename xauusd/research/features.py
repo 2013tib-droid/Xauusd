@@ -3,12 +3,13 @@
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from math import fsum
+from math import fsum, isfinite
 from statistics import pstdev
 from zoneinfo import ZoneInfo
 
+from .calendar import MarketCalendar
 from .config import TIMEFRAMES
-from .market import OHLC, UTC, grid_floor
+from .market import OHLC, UTC, grid_floor, spread_width
 
 
 class Wilder:
@@ -57,8 +58,8 @@ class Indicators:
             minus = self.minus.update(down if down > max(0, up) else 0.0)
             smoothed_tr = self.adx_tr.update(tr)
             if smoothed_tr is not None:
-                plus_di = 100 * plus / smoothed_tr if smoothed_tr else 0
-                minus_di = 100 * minus / smoothed_tr if smoothed_tr else 0
+                plus_di = 100 * (plus / smoothed_tr) if smoothed_tr else 0
+                minus_di = 100 * (minus / smoothed_tr) if smoothed_tr else 0
                 total = plus_di + minus_di
                 self.adx.update(100 * abs(plus_di - minus_di) / total if total else 0)
         self.previous = bid
@@ -95,10 +96,11 @@ class FeatureFrame:
 
 
 class FeatureEngine:
-    def __init__(self, config, timeframe):
+    def __init__(self, config, timeframe, calendar=None):
         if type(timeframe) is not int or timeframe not in TIMEFRAMES:
             raise ValueError("timeframe must be M5 or M15")
         self.cfg = config
+        self.calendar = calendar if calendar is not None else MarketCalendar()
         self.timeframe = timeframe
         self.step = timedelta(minutes=timeframe)
         self.last_event = None
@@ -155,11 +157,24 @@ class FeatureEngine:
         if self.last_event is not None and bar.available_at < self.last_event:
             raise ValueError("availability clock moved backwards")
         self.last_event = bar.available_at
+        if not bar.valid_interval(self.timeframe):
+            return FeatureFrame(values, ("INVALID_OR_INCOMPLETE_CANDLE",), None)
+        if self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at):
+            return FeatureFrame(values, ("MARKET_CLOSED_INTERVAL",), None)
         if self.last_bar is not None and bar.opens_at <= self.last_bar:
             return FeatureFrame(values, ("OUT_OF_ORDER_CANDLE",), None)
         if self.last_bar is not None and bar.opens_at != self.last_bar + self.step:
-            self._reset()
-            reasons.append("MISSING_CANDLE")
+            if self.calendar.covers(self.last_bar + self.step, bar.opens_at, bar.available_at):
+                # Keep earned warmup across scheduled closures. A partial H1,
+                # a prior-session range and close-to-close triggers cannot cross.
+                self.hour.clear()
+                self.hour_closes_at = None
+                self.previous.clear()
+                self.session_bars.clear()
+                reasons.append("SCHEDULED_MARKET_REOPEN")
+            else:
+                self._reset()
+                reasons.append("MISSING_CANDLE")
         self.last_bar = bar.opens_at
 
         if not bar.valid(self.timeframe):
@@ -169,6 +184,16 @@ class FeatureEngine:
             self._reset()
             return FeatureFrame(values, ("STALE_CANDLE",), None)
 
+        try:
+            frame = self._calculate(bar, values.copy(), reasons)
+            if all(isfinite(value) for value in frame.values.values() if isinstance(value, (int, float))):
+                return frame
+        except OverflowError:
+            pass
+        self._reset()
+        return FeatureFrame(values, ("NONFINITE_FEATURE",), None)
+
+    def _calculate(self, bar, values, reasons):
         cfg = self.cfg
         values.update(self.ltf.update(bar.bid))
         self._hourly(bar)
@@ -177,7 +202,7 @@ class FeatureEngine:
                        for key in ("ema_fast", "ema_slow", "adx")})
         values["h1_closed_at"] = self.hour_closes_at.isoformat() if hour_ready and self.hour_closes_at else None
         values["close"] = bar.bid.close
-        values["spread"] = bar.ask.close - bar.bid.close
+        values["spread"] = spread_width(bar.bid.close, bar.ask.close)
         self.closes.append(bar.bid.close)
         if len(self.closes) == cfg.bollinger_period:
             mean = fsum(self.closes) / len(self.closes)

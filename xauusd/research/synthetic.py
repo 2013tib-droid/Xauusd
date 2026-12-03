@@ -93,26 +93,36 @@ def run_suite(cfg, source_sha):
             events = event_stream(list(fixtures(scenario, minutes)))
             input_hash = fixture_hash(events)
             for strategy in EXPERIMENTS:
-                replay = Replay(cfg, minutes, strategy, initial_equity=INITIAL_EQUITY,
-                                news=clear_synthetic_news)
-                for event in events:
-                    replay.feed(event)
-                trace = [signal.as_json() for signal in replay.signals]
-                registry["experiments"].append({
-                    "strategy_id": strategy, "timeframe": f"M{minutes}", "scenario": scenario,
-                    "config_hash": cfg.hash, "fixture_hash": input_hash,
-                    "directions": dict(Counter(s.direction for s in replay.signals)),
-                    "sources": dict(Counter(s.source_strategy_id for s in replay.signals if s.risk)),
-                    "events": dict(Counter(e["event"] for e in replay.execution.events)),
-                    "open_positions": len(replay.execution.positions),
-                    "pending_entry": replay.pending is not None,
-                    "trace_hash": digest([trace, replay.execution.events]),
-                })
+                registry["experiments"].append(
+                    experiment(cfg, minutes, strategy, scenario, events, input_hash)
+                )
     return registry
 
 
+def experiment(cfg, minutes, strategy, scenario, events, input_hash, *, calendar=None):
+    replay = Replay(cfg, minutes, strategy, initial_equity=INITIAL_EQUITY,
+                    news=clear_synthetic_news, calendar=calendar)
+    for event in events:
+        replay.feed(event)
+    trace = [signal.as_json() for signal in replay.signals]
+    return {
+        "strategy_id": strategy, "timeframe": f"M{minutes}", "scenario": scenario,
+        "config_hash": cfg.hash, "fixture_hash": input_hash,
+        "directions": dict(Counter(s.direction for s in replay.signals)),
+        "sources": dict(Counter(s.source_strategy_id for s in replay.signals if s.risk)),
+        "events": dict(Counter(e["event"] for e in replay.execution.events)),
+        "open_positions": len(replay.execution.positions),
+        "pending_entry": replay.pending is not None,
+        "trace_hash": digest([trace, replay.execution.events]),
+    }
+
+
 def fixture_hash(events):
-    payload = json.dumps([asdict(event) for event in events], default=datetime.isoformat,
+    rows = [asdict(event) for event in events]
+    for row in rows:
+        if row.get("available_at") is None:
+            row.pop("available_at", None)
+    payload = json.dumps(rows, default=datetime.isoformat,
                          sort_keys=True, separators=(",", ":"), allow_nan=False)
     return sha256(payload.encode()).hexdigest()
 
