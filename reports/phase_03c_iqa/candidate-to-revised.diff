@@ -1,0 +1,985 @@
+diff --git a/.github/workflows/phase-03c.yml b/.github/workflows/phase-03c.yml
+index 101c57c89c86bf59b3759d8be9f7de52cebd538d..98426b570dd1ed175e037681ea515e458abb209c 100644
+--- a/.github/workflows/phase-03c.yml
++++ b/.github/workflows/phase-03c.yml
+@@ -2,7 +2,8 @@ name: Phase 03C synthetic research engineering
+ 
+ on:
+   push:
+-    branches: [codex/phase-03c-research-evaluation]
++    branches: [codex/phase-03c-research-evaluation, codex/phase-03c-iqa]
++    paths-ignore: ['reports/**']
+   workflow_dispatch:
+ 
+ permissions:
+@@ -31,7 +32,7 @@ jobs:
+         run: |
+           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+           git merge-base --is-ancestor "$APPROVED_IQA" HEAD
+-          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' schemas '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
++          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' ':!tests/test_phase_03c_iqa.py' schemas '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
+           python scripts/check_dataset_commit.py
+       - name: Install pinned project test dependencies
+         run: python -m pip install -r requirements-data.txt jsonschema==4.26.0
+diff --git a/docs/PHASE_03C_EXECUTION_SPEC.md b/docs/PHASE_03C_EXECUTION_SPEC.md
+index a67f4ea32c73f16f86d968e6789b2ba186dde45a..9c9c8e6e27e75e57b1da5345411aa4f6e56d5416 100644
+--- a/docs/PHASE_03C_EXECUTION_SPEC.md
++++ b/docs/PHASE_03C_EXECUTION_SPEC.md
+@@ -11,3 +11,7 @@ Each S01–S05 × M5/M15 experiment has independent equity and state. The strate
+ - Select **M1** as the fallback for streams without ordered intraminute ticks. Entry and gap handling require an independently observed minute opening quote. Intraminute touches use complete M1 bid/ask bars at publication, with a matching opening quote, continuous coverage and no known closure overlap. A stop takes precedence when both levels are touched. The event records ambiguity and `TICK_ORDER_UNAVAILABLE`. A missing or invalid bar never supplies a bracket fill. Late M1 bars cannot establish coverage. At reopen the actual quote drives the stop, target or timeout if scheduled closure covered the gap. An unverified gap instead triggers a market exit with `EXECUTION_COVERAGE_MISSING`.
+ - Execution resolution is fixed per account. Mixed or partially ordered tick feeds require a future coverage contract before choosing a resolution. A quote establishes an executable side within the simulation model. Depth, queue priority, latency calibration, and partial fills are outside this phase.
+ - Finalization records unfinished positions and pending signals. M1 exit times are the observation times and carry minute-level uncertainty. A missing final quote can leave a position open through the end of the input.
++
++Native sequence numbers must be nonnegative integers. An M1 minute accepts one
++valid opening quote. A second valid quote for that opening timestamp is rejected
++before it can change coverage or trigger a fill.
+diff --git a/docs/PHASE_03C_METRICS_SPEC.md b/docs/PHASE_03C_METRICS_SPEC.md
+index 82f9eee4831ba938b9b4c080e82f2c3ab1a486db..5af9c8b4fdb3d7ed56c223aa6e4dbcb86b8c91bf 100644
+--- a/docs/PHASE_03C_METRICS_SPEC.md
++++ b/docs/PHASE_03C_METRICS_SPEC.md
+@@ -18,3 +18,9 @@ All trade statistics use closed trades and net USD after modeled costs. An unfin
+ Empty trade sets have zero count and additive totals and null conditional statistics. Zero variance or downside deviation gives an undefined ratio. A daily series that contains an undefined return has undefined ratios. Use the separate profit-factor status when mapping all-win samples to acceptance. A flat cash-only account can have zero drawdown and undefined Sharpe and Sortino. Last-observation valuation and overnight gaps limit marked equity precision. The registry uses marks immediately before events at each UTC midnight.
+ 
+ Independent test oracles use rational arithmetic for PnL, expectancy, profit factor and variance, a hand-constructed peak/trough trajectory, an interval-union example and an independent error-function calculation for DSR.
++
++The registry labels `max_drawdown` as `DAILY_UTC` and reports
++`observed_intraday_drawdown` separately. The intraday measure resets its high
++water mark each UTC day and uses account valuations after each replay event.
++Its coverage depends on the observed quotes and M1 marks. It is a sampled
++measure with no inference about unobserved intraminute equity.
+diff --git a/docs/PHASE_03C_VALIDATION_PROTOCOL.md b/docs/PHASE_03C_VALIDATION_PROTOCOL.md
+index 15c1b46f64ff2c246ad51c7233809155e5c73ea6..7ac8c144235deb2f8008bddfdb20dc170cfbba73 100644
+--- a/docs/PHASE_03C_VALIDATION_PROTOCOL.md
++++ b/docs/PHASE_03C_VALIDATION_PROTOCOL.md
+@@ -31,3 +31,14 @@ References
+ ## Provisional acceptance
+ 
+ Require strictly positive net OOS USD expectancy, profit factor at least 1.30, at least 300 closed OOS trades, daily annualized Sharpe at least 1.0, drawdown at most 15%, DSR confidence at least 95%, strictly positive lower 95% expectancy bound, strictly positive 1.5x stressed expectancy, and zero audited leakage incidents. Missing or non-computable evidence prevents qualification. An all-win profit factor may be represented as positive infinity at evaluation time. These are project proposals, configured in `configs/phase_03c.v1.json`. No historical statistics were computed. **NO QUALIFIED STRATEGY** is a valid research outcome.
++
++The numerical comparator returns `THRESHOLDS MET` or `THRESHOLDS NOT MET`.
++Formal qualification is a separate closed decision. Any future qualification
++must verify dataset lineage, commit SHA, configuration digest, registered
++experiment identity and genuinely out-of-sample evidence through a trusted
++verification path. A source label or metadata assertion conveys no authority.
++The fold adapter accepts only the eight approved default fold definitions.
++DSR requires the trial Sharpe annualization basis. Use 1 for per-observation
++trial Sharpe and 365 for annualized daily Sharpe on the default calendar grid.
++The caller remains responsible for matching observation intervals and sample
++alignment. The registry labels static cost results `FIXED_FILL_SENSITIVITY`.
+diff --git a/tests/test_phase_03c.py b/tests/test_phase_03c.py
+index 2058325df95e99304fbed4fd5bc462f2879aafa5..cba05e6228e45147e1bc75f54583ae5dc3dbab97 100644
+--- a/tests/test_phase_03c.py
++++ b/tests/test_phase_03c.py
+@@ -229,7 +229,8 @@ def test_statistics_oracles_and_insufficient_inputs():
+         else:
+             hi = mid
+     expected = cdf(-sqrt(39 / 40) * .5772156649015329 * (lo + hi) / 2)
+-    assert deflated_sharpe([-1, 1] * 20, [-.2, -.1, 0, .1, .2], effective_trials=2) == pytest.approx(expected)
++    assert deflated_sharpe([-1, 1] * 20, [-.2, -.1, 0, .1, .2], effective_trials=2,
++                           trial_periods_per_year=1) == pytest.approx(expected)
+     # Identical cross-block ranking gives the top trial on every complementary set.
+     assert pbo({str(i): [i] * 40 for i in range(5)})["probability"] == 0
+     assert pbo({str(i): [i] * 39 for i in range(5)}) == NOT_COMPUTABLE
+@@ -239,9 +240,9 @@ def test_statistics_oracles_and_insufficient_inputs():
+ def test_acceptance_proposal_fails_closed():
+     cfg = research_config()["acceptance"]
+     positive = dict(cfg, expectancy=1, expectancy_lower=.01, stress_expectancy=.01)
+-    assert evaluate(positive, cfg)[0] == "QUALIFIED"
++    assert evaluate(positive, cfg)[0] == "THRESHOLDS MET"
+     result, criteria = evaluate(dict(positive, dsr=None, leakage=1), cfg)
+-    assert result == "NO QUALIFIED STRATEGY"
++    assert result == "THRESHOLDS NOT MET"
+     assert criteria["dsr"] == "NOT COMPUTABLE" and criteria["leakage"] == "FAIL"
+ 
+ 
+diff --git a/tests/test_phase_03c_iqa.py b/tests/test_phase_03c_iqa.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..645f762121b1ba58f0b71aaeeb716f0bc1334d15
+--- /dev/null
++++ b/tests/test_phase_03c_iqa.py
+@@ -0,0 +1,391 @@
++"""Independent adversarial checks using generated or in-memory fixtures."""
++from copy import deepcopy
++from dataclasses import replace
++from datetime import datetime, timedelta
++from fractions import Fraction
++from itertools import combinations
++from math import inf, log, nan, sqrt
++from random import Random
++from statistics import NormalDist
++
++import pytest
++
++from test_phase_03c import DAY, MINUTE, START, ready
++from xauusd.research.market import Quote, UTC
++from xauusd.research.phase03c.metrics import equity_metrics, trade_metrics
++from xauusd.research.phase03c.portfolio import Portfolio, Request
++from xauusd.research.phase03c.protocol import (
++    Blocked, Observation, evaluate, folds, load_config, partition, warmup_inputs,
++)
++from xauusd.research.phase03c.statistics import (
++    NOT_COMPUTABLE, block_ci, cost_stress, deflated_sharpe, pbo,
++)
++
++
++def passing_metrics():
++    return dict(load_config()["acceptance"], expectancy=1, expectancy_lower=1,
++                stress_expectancy=1)
++
++
++def test_synthetic_threshold_result_has_no_qualification_authority():
++    result, criteria = evaluate(dict(passing_metrics(), qualified=True, source="historical",
++                                    lineage={"verified": True}, source_sha="a" * 40,
++                                    config_hash="b" * 64, experiment_id="c" * 64,
++                                    oos_evidence={"verified": True}), load_config()["acceptance"])
++    assert result == "THRESHOLDS MET"
++    assert set(criteria.values()) == {"PASS"}
++
++
++@pytest.mark.parametrize("key,value", [("drawdown", -.1), ("dsr", 1.01),
++                                       ("trades", 300.5), ("leakage", False)])
++def test_invalid_acceptance_metric_domains(key, value):
++    _, criteria = evaluate(dict(passing_metrics(), **{key: value}), load_config()["acceptance"])
++    assert criteria[key] == NOT_COMPUTABLE
++
++
++@pytest.mark.parametrize("key,value", [("drawdown", -1), ("dsr", 1.1),
++                                       ("trades", -1), ("profit_factor", nan)])
++def test_invalid_thresholds(key, value):
++    with pytest.raises(ValueError):
++        evaluate({}, dict(load_config()["acceptance"], **{key: value}))
++
++
++def test_arbitrary_fold_refused_before_observation_iteration():
++    last = list(folds(load_config()))[-1]
++    forged = replace(last, test_end=last.test_end + DAY)
++
++    def inaccessible():
++        pytest.fail("forged fold accessed observations")
++        yield
++
++    for source in ("synthetic", {"synthetic": True}, "historical"):
++        with pytest.raises(Blocked):
++            partition(forged, inaccessible(), source=source)
++        with pytest.raises(Blocked):
++            warmup_inputs(forged, inaccessible(), availability=lambda x: x, source=source)
++
++
++def test_config_cannot_move_holdout_boundary():
++    cfg = deepcopy(load_config())
++    cfg["validation"][1] = cfg["holdout"][0] = "2025-04-01"
++    with pytest.raises(Blocked):
++        list(folds(cfg))
++
++
++def test_eight_folds_exact_purge_and_embargo():
++    windows = list(folds(load_config()))
++    expected = [(datetime(y - 1, m, 1, tzinfo=UTC), datetime(y, m, 1, tzinfo=UTC))
++                for y in (2023, 2024) for m in (1, 4, 7, 10)]
++    assert [(f.train_start, f.test_start) for f in windows] == expected
++    assert [f.test_end for f in windows] == [s for _, s in expected[1:]] + [
++        datetime(2025, 1, 1, tzinfo=UTC)]
++    epsilon = timedelta(microseconds=1)
++    for f in windows:
++        def same(t):
++            return Observation(t, t)
++        purged = Observation(f.train_start, f.test_start - DAY)
++        train = same(f.test_start - DAY - epsilon)
++        test = same(f.test_start + DAY)
++        embargo = same(test.available_at - epsilon)
++        unobservable = Observation(test.available_at, f.test_end)
++        rows = [unobservable, test, train, embargo, purged, same(f.test_end)]
++        assert partition(f, rows, source="synthetic")[:2] == ([train], [test])
++
++
++def test_m1_conflicting_opening_cannot_close_same_minute_position():
++    run, t = ready("M1")
++    run.feed(Quote(t, 2010, 2010.02), sequence=1)
++    sl = run.position.plan.sl
++    with pytest.raises(ValueError):
++        run.feed(Quote(t, sl - 1, sl - .98), sequence=2)
++    assert run.position is not None and not run.trades
++
++
++def test_bad_native_sequence_rejected_without_mutation():
++    run, t = ready()
++    before = run.clock
++    with pytest.raises(ValueError):
++        run.feed(Quote(t, 2010, 2010.02), sequence=nan)
++    assert run.clock == before and not run.trades and run.position is None
++
++
++@pytest.mark.parametrize("offset,entry", [(59.999999, True), (60, False), (60.000001, False)])
++def test_expiry_is_exclusive(offset, entry):
++    run, t = ready()
++    run.feed(Quote(t + timedelta(seconds=offset), 2010, 2010.02))
++    assert (run.position is not None) is entry
++    if not entry:
++        assert run.events[-1]["reason"] == "ENTRY_QUOTE_MISSING"
++
++
++def test_portfolio_decimal_boundary_and_pending_reservation():
++    p = Portfolio()
++    p.mark(START, 100, -10.8)
++    a = Request("a", "S01", "M5", .223)
++    b = replace(a, order_id="b")
++    expected = (Fraction("100") - Fraction("10.8")) / 400
++    assert expected == Fraction(str(a.planned_loss))
++    assert p.reserve(START, [b, a]) == {"a": None, "b": "POSITION_LIMIT"}
++    p.release("a")
++    assert p.reserve(START, [a]) == {"a": "DUPLICATE_ORDER"}
++    with pytest.raises(ValueError):
++        p.reserve(START - MINUTE, [b])
++    with pytest.raises(ValueError):
++        p.mark(START - MINUTE, 100, 0)
++
++
++def test_portfolio_decimal_loss_boundary():
++    p = Portfolio()
++    p.mark(START, .1, 0)
++    p.mark(START + MINUTE, .1, -.001)
++    assert p.reserve(START + MINUTE, [Request("x", "S01", "M5", .0001)]) == {
++        "x": "LOSS_LOCKOUT"}
++
++
++def trade():
++    return dict(opened=START, closed=START + MINUTE, risk=10, mae=-1, mfe=2,
++                spread=1, slippage=.5, commission=.5, net=1, gross=3,
++                executable_gross=2, excursion_resolution="TICK_OBSERVED")
++
++
++@pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
++                                    dict(net=inf), dict(closed=START - MINUTE),
++                                    dict(mae=1), dict(net=2)])
++def test_invalid_trade_record(change):
++    with pytest.raises(ValueError):
++        trade_metrics([dict(trade(), **change)])
++
++
++def test_duplicates_and_metric_overflow():
++    with pytest.raises(ValueError):
++        trade_metrics([trade(), trade()])
++    with pytest.raises(ValueError):
++        equity_metrics([(START, 1e-300), (START + DAY, 1e300)])
++
++
++def test_seeded_circular_bootstrap_independent_oracle():
++    xs = [7, -2, 3, 0, -4, 1, 10, 2, -8, 1, 3]
++    rng = Random(17)
++    extended = xs * 2
++    samples = []
++    for _ in range(101):
++        starts = [rng.randrange(len(xs)) for _ in range(4)]
++        values = sum((extended[i:i + 3] for i in starts), [])[:len(xs)]
++        samples.append(sum(values) / len(xs))
++    assert block_ci(xs, block=3, draws=101, seed=17) == tuple(sorted(samples)[i] for i in (2, 97))
++
++
++def test_dsr_requires_declared_trial_units_and_matches_skewed_oracle():
++    xs = [-1, 0, 0, 0, 3] * 8
++    trials = [-.2, -.1, 0, .1, .2]
++    assert deflated_sharpe(xs, trials, effective_trials=3) == NOT_COMPUTABLE
++    normal = NormalDist()
++    center = Fraction(sum(xs), len(xs))
++    m2, m3, m4 = [sum((x - center) ** n for x in xs) / len(xs) for n in (2, 3, 4)]
++    sr = center / sqrt(m2 * len(xs) / (len(xs) - 1))
++    skew, kurtosis = m3 / float(m2)**1.5, m4 / m2**2
++    gamma = .5772156649015329
++    from math import e
++    benchmark = sqrt(.025) * ((1 - gamma) * normal.inv_cdf(2/3)
++                              + gamma * normal.inv_cdf(1 - 1/(3*e)))
++    expected = normal.cdf((sr - benchmark) * sqrt(39 / (1 - skew*sr + (kurtosis-1)*sr**2/4)))
++    assert deflated_sharpe(xs, [x * sqrt(365) for x in trials], effective_trials=3,
++                           trial_periods_per_year=365) == pytest.approx(expected)
++    assert deflated_sharpe([1] * 40, trials, effective_trials=3,
++                           trial_periods_per_year=1) == NOT_COMPUTABLE
++
++
++def test_cscv_complement_ranking_and_ties():
++    panel = {"a": [3, 1, 0, 0], "b": [3, 0, 1, 0], "c": [0, 3, 0, 1],
++             "d": [0, 0, 3, 1], "e": [1, 1, 1, 1]}
++    logits = []
++    for left in combinations(range(4), 2):
++        right = set(range(4)) - set(left)
++        winner = min(panel, key=lambda name: (-sum(panel[name][i] for i in left), name))
++        scores = {name: sum(row[i] for i in right) for name, row in panel.items()}
++        ordering = sorted(scores.values())
++        ranks = [i for i, x in enumerate(ordering, 1) if x == scores[winner]]
++        rank = Fraction(sum(ranks), len(ranks))
++        logits.append(log(rank / (6 - rank)))
++    matrix = {name: [v for v in row for _ in range(5)] for name, row in panel.items()}
++    result = pbo(matrix, blocks=4)
++    assert result["combinations"] == 6
++    assert result["probability"] == sum(x <= 0 for x in logits) / 6
++    assert result["median_logit"] == pytest.approx(sum(sorted(logits)[2:4]) / 2)
++    with pytest.raises(ValueError):
++        pbo(dict(matrix, a=[1] * 19), blocks=4)
++
++
++def test_cost_stress_missing_component_is_not_computable():
++    assert cost_stress([dict(trade(), commission=None)]) == NOT_COMPUTABLE
++
++
++def test_portfolio_float_cancellation_at_exact_risk_boundary():
++    p = Portfolio()
++    p.mark(START, .03, -.02)
++    assert p.reserve(START, [Request("tiny", "S01", "M5", .000025)]) == {"tiny": None}
++
++
++def test_malformed_portfolio_mark_preserves_account():
++    p = Portfolio()
++    p.mark(START, 100, 0)
++    with pytest.raises(ValueError):
++        p.mark(START + MINUTE, True, 0)
++    assert p.clock == START and p.equity == 100
++
++
++def test_non_grid_m1_open_does_not_advance_clock():
++    run, t = ready("M1")
++    before = run.clock
++    with pytest.raises(ValueError):
++        run.feed(Quote(t + timedelta(seconds=1), 2010, 2010.02))
++    assert run.clock == before
++
++
++def test_overflowing_pbo_panel_rejects_unrepresentable_block_sum():
++    with pytest.raises(ValueError):
++        pbo({str(i): [1e308] * 40 for i in range(5)})
++
++
++@pytest.mark.parametrize("resolution", ["tick", "M1"])
++def test_prefix_invariance_and_standalone_signal_oracle(resolution):
++    from xauusd.research.config import load_config as strategy_config
++    from xauusd.research.phase03c.registry import generated_stream
++    from xauusd.research.signals import SignalEngine
++    from xauusd.research.synthetic import clear_synthetic_news, fixtures
++
++    cfg = strategy_config()
++    warm, signal_time = ready(resolution)
++    bars = [b for b in fixtures("bullish_reclaim", 5)
++            if signal_time - 5 * MINUTE <= b.opens_at < signal_time + 10 * MINUTE]
++    stream = [(t, k, e) for t, k, e in generated_stream(bars, resolution)
++              if t >= signal_time and (t != signal_time or k == 2)]
++
++    def account():
++        return ready(resolution)[0]
++
++    def advance(run, kind, event):
++        (run.feed_minute if kind == 0 else run.feed)(event)
++
++    replay = account()
++    signal_only = SignalEngine(cfg, 5, "S01", clear_synthetic_news)
++    for bar in fixtures("bullish_reclaim", 5):
++        if bar.available_at > signal_time:
++            break
++        standalone = signal_only.on_candle(bar, equity=10000, positions=0)
++    assert standalone == warm.signals[-1]
++    history = []
++    for _, kind, event in stream:
++        equity, positions = replay.balance, int(replay.position is not None)
++        advance(replay, kind, event)
++        if kind == 1:
++            assert replay.signals[-1] == signal_only.on_candle(event, equity=equity,
++                                                              positions=positions)
++        history.append((deepcopy(replay.events), deepcopy(replay.trades),
++                        list(replay.signals), replay.equity()))
++    assert any(event["event"] == "ENTRY" for event in replay.events)
++    for i, prefix_state in enumerate(history, 1):
++        prefix = account()
++        for _, kind, event in stream[:i]:
++            advance(prefix, kind, event)
++        assert (prefix.events, prefix.trades, prefix.signals, prefix.equity()) == prefix_state
++        for prefix_items, final_items in zip(prefix_state[:3], history[-1][:3]):
++            assert prefix_items == final_items[:len(prefix_items)]
++
++
++@pytest.mark.parametrize("scenario,side", [("bullish_reclaim", 1), ("bearish_reclaim", -1)])
++@pytest.mark.parametrize("stop_first", [True, False])
++def test_tick_oracle_sequence_cost_and_excursions(scenario, side, stop_first):
++    from xauusd.research.config import load_config as strategy_config
++
++    cfg = replace(strategy_config(), slippage=.04, commission_per_lot=7)
++    replay, t = ready(scenario=scenario, cfg=cfg)
++    replay.feed(Quote(t, 2010, 2010.02))
++    plan = replay.position.plan
++    stamp = t + timedelta(seconds=1)
++    levels = [plan.sl - side * .2, plan.tp + side * .2]
++    if not stop_first:
++        levels.reverse()
++    q = lambda x: Quote(stamp, x, x + .02) if side > 0 else Quote(stamp, x - .02, x)
++    replay.feed(q(levels[0]), sequence=41)
++    before = deepcopy(replay.trades)
++    replay.feed(q(levels[1]), sequence=42)
++    assert replay.trades == before
++    with pytest.raises(ValueError):
++        replay.feed(q(levels[0]), sequence=42)
++    trade = replay.trades[0]
++    amount = plan.lot * 100
++    stop_fill = levels[0] - side * .04
++    actual_exit = stop_fill if stop_first else plan.tp
++    assert trade["net"] == pytest.approx(side * (actual_exit - plan.reference_price) * amount
++                                         - 7 * plan.lot)
++    excursion = side * (levels[0] - plan.reference_price) * amount
++    assert trade["mae"] == pytest.approx(min(-.06 * amount, excursion))
++    assert trade["mfe"] == pytest.approx(max(0, excursion))
++
++
++def test_tick_deadline_with_continuous_coverage_and_missing_coverage():
++    from xauusd.research.config import load_config as strategy_config
++
++    cfg = replace(strategy_config(), max_hold_minutes=15, slippage=.04)
++    timed, t = ready(cfg=cfg)
++    timed.feed(Quote(t, 2010, 2010.02))
++    for minute in range(1, 16):
++        timed.feed(Quote(t + minute * MINUTE, 2010, 2010.02))
++    assert timed.events[-1]["reason"] == "TIME_STOP"
++    assert timed.events[-1]["price"] == pytest.approx(2009.96)
++    gap, t = ready(cfg=cfg)
++    gap.feed(Quote(t, 2010, 2010.02))
++    gap.feed(Quote(t + MINUTE + timedelta(microseconds=1), 2010, 2010.02))
++    assert gap.events[-1]["reason"] == "DATA_GAP"
++
++
++def test_daily_drawdown_and_observed_intraday_drawdown_are_distinct():
++    from xauusd.research.phase03c.metrics import observed_intraday_drawdown
++
++    midnight = START.replace(hour=0, minute=0)
++    marks = [(midnight, 100), (midnight + DAY, 100)]
++    observed = [marks[0], (midnight + MINUTE, 125), (midnight + 2 * MINUTE, 75), marks[1]]
++    assert equity_metrics(marks)["max_drawdown"] == 0
++    assert observed_intraday_drawdown(observed) == pytest.approx(.4)
++
++
++def test_qualification_has_no_caller_supplied_authority():
++    from xauusd.research.phase03c.protocol import formal_qualification, qualification_gate
++
++    for source in (None, "", "synthetic ", {"source": "synthetic"}, ["synthetic"], "historical"):
++        with pytest.raises(Blocked):
++            qualification_gate(source)
++    with pytest.raises(Blocked):
++        qualification_gate("synthetic", holdout=True)
++    assert formal_qualification() == "NO QUALIFIED STRATEGY"
++
++
++def test_selection_and_warmup_are_isolated_from_test_mutation():
++    from xauusd.research.phase03c.protocol import run_fold
++
++    fold = next(folds(load_config()))
++    train = Observation(fold.train_start, fold.train_start)
++    cutoff = fold.test_start + DAY
++    warm = Observation(cutoff - MINUTE, cutoff + DAY)
++    test = Observation(cutoff, cutoff)
++    assert warmup_inputs(fold, [test, warm, train], availability=lambda x: x.available_at,
++                         source="synthetic") == [warm]
++    calls = []
++
++    def train_score(rows):
++        assert rows == (train,)
++        calls.append("train")
++        return {"b": 2, "a": 2, "bad": nan}
++
++    def score(candidate, rows):
++        assert candidate == "a"
++        calls.append("test")
++        return len(rows)
++
++    assert run_fold(fold, [train, warm, test], source="synthetic", train_score=train_score,
++                    test_score=score)["score"] == 1
++    second = Observation(cutoff + MINUTE, cutoff + MINUTE)
++    assert run_fold(fold, [second, test, warm, train], source="synthetic",
++                    train_score=train_score, test_score=score)["score"] == 2
++    assert calls == ["train", "test", "train", "test"]
+diff --git a/xauusd/research/phase03c/execution.py b/xauusd/research/phase03c/execution.py
+index 15739d32818fecd5354829b88070a059224e4a21..bc0bad5c8fac830e7a39a350424686bc401fd865 100644
+--- a/xauusd/research/phase03c/execution.py
++++ b/xauusd/research/phase03c/execution.py
+@@ -66,6 +66,13 @@ class Replay:
+     def feed(self, event, *, sequence=0):
+         """A Candle is a strategy candle. An M1 execution candle uses feed_minute."""
+         if isinstance(event, Quote):
++            if type(sequence) is not int or sequence < 0:
++                raise ValueError("native sequence must be a nonnegative integer")
++            if self.resolution == "M1" and event.observed_at == event.timestamp and event.valid():
++                if grid_floor(event.timestamp, 1) != event.timestamp:
++                    raise ValueError("M1 execution requires minute opening quotes")
++                if self.opening is not None and self.opening.timestamp == event.timestamp:
++                    raise ValueError("duplicate or conflicting M1 opening quote")
+             self._advance((event.observed_at, 2, event.timestamp, sequence))
+             self._quote(event)
+         elif isinstance(event, Candle):
+@@ -112,7 +119,7 @@ class Replay:
+         slippage = (self.cfg.slippage + slip) * size
+         commission = self.cfg.commission_per_lot * plan.lot
+         net = executable_gross - slippage - commission
+-        trade = dict(strategy=p.signal.strategy_id, timeframe=p.signal.timeframe,
++        trade = dict(trade_id=len(self.trades) + 1, strategy=p.signal.strategy_id, timeframe=p.signal.timeframe,
+                      regime=p.signal.regime, session="London" if p.signal.session_end else
+                      session_name(p.quote.timestamp, self.cfg), direction=p.signal.direction,
+                      opened=p.quote.timestamp, closed=stamp, gross=gross, net=net,
+@@ -132,8 +139,6 @@ class Replay:
+         if now != q.timestamp or not q.valid():
+             self._record("QUOTE_IGNORED", reason="LATE_QUOTE" if now != q.timestamp else "INVALID_QUOTE")
+             return
+-        if self.resolution == "M1" and grid_floor(now, 1) != now:
+-            raise ValueError("M1 execution requires minute opening quotes")
+         if self.calendar.overlaps(now, now + timedelta(microseconds=1), now):
+             if self.pending and now >= self.pending.entry_at:
+                 self._reject("MARKET_CLOSED_ENTRY")
+diff --git a/xauusd/research/phase03c/metrics.py b/xauusd/research/phase03c/metrics.py
+index 5e4349c6e1aedec4e13b5ce9c65a1a9b722fbef9..46b7c9f62a486855e429c8571926e39a406c81c9 100644
+--- a/xauusd/research/phase03c/metrics.py
++++ b/xauusd/research/phase03c/metrics.py
+@@ -2,7 +2,7 @@
+ 
+ from collections import defaultdict
+ from datetime import timedelta
+-from math import isfinite, sqrt
++from math import hypot, isclose, isfinite, sqrt
+ from statistics import mean, stdev
+ 
+ from ..market import utc
+@@ -12,8 +12,36 @@ def average(values):
+     return mean(values) if values else None
+ 
+ 
++def finite_number(value):
++    try:
++        return type(value) in (int, float) and isfinite(value)
++    except OverflowError:
++        return False
++
++
+ def trade_metrics(trades):
+-    trades = sorted(trades, key=lambda row: row["closed"])
++    trades = list(trades)
++    seen = set()
++    for t in trades:
++        opened, closed = utc(t["opened"]), utc(t["closed"])
++        required = ("net", "risk", "executable_gross", "slippage", "commission", "mae", "mfe")
++        if (closed < opened or not all(finite_number(t[k]) for k in required)
++                or t["risk"] <= 0 or min(t["slippage"], t["commission"], t["mfe"]) < 0
++                or t["mae"] > 0):
++            raise ValueError("invalid closed trade")
++        gross, spread = t["gross"], t["spread"]
++        if ((gross is None) != (spread is None)
++                or (gross is not None and (not all(map(finite_number, (gross, spread)))
++                    or not isclose(gross - spread, t["executable_gross"], abs_tol=1e-8)))
++                or not isclose(t["executable_gross"] - t["slippage"] - t["commission"],
++                               t["net"], abs_tol=1e-8)):
++            raise ValueError("unreconciled trade costs")
++        trade_id = t.get("trade_id")
++        identity = ("id", trade_id) if trade_id is not None else ("row", tuple(sorted(t.items())))
++        if identity in seen:
++            raise ValueError("duplicate closed trade")
++        seen.add(identity)
++    trades.sort(key=lambda row: row["closed"])
+     net = [t["net"] for t in trades]
+     wins, losses = [n for n in net if n > 0], [n for n in net if n < 0]
+     streak = maximum = 0
+@@ -24,7 +52,7 @@ def trade_metrics(trades):
+     def total(key):
+         return sum(t[key] for t in trades) if all(t[key] is not None for t in trades) else None
+ 
+-    return dict(
++    result = dict(
+         trades=len(net), net_pnl=sum(net), gross_pnl=total("executable_gross"),
+         midpoint_gross_pnl=total("gross"),
+         win_rate=len(wins) / len(net) if net else None,
+@@ -38,21 +66,45 @@ def trade_metrics(trades):
+         excursion_resolutions=sorted({t["excursion_resolution"] for t in trades}),
+         mean_trade_seconds=average([(t["closed"] - t["opened"]).total_seconds() for t in trades]),
+     )
++    if any(not isfinite(v) for v in result.values() if type(v) in (int, float)):
++        raise ValueError("trade metrics overflow")
++    return result
++
++
++def observed_intraday_drawdown(marks):
++    """Within-UTC-day drawdown on ordered observed marks, with a daily reset."""
++    day = peak = previous = None
++    depth = None
++    for stamp, equity in marks:
++        stamp = utc(stamp)
++        if not finite_number(equity) or (previous is not None and stamp < previous):
++            raise ValueError("invalid or out-of-order intraday mark")
++        if stamp.date() != day:
++            day, peak = stamp.date(), equity
++        peak = max(peak, equity)
++        if peak > 0:
++            depth = max(depth or 0, 1 - equity / peak)
++        previous = stamp
++    if depth is not None and not isfinite(depth):
++        raise ValueError("intraday drawdown overflow")
++    return depth
+ 
+ 
+ def equity_metrics(marks, *, periods_per_year=365):
+     """Marks are consecutive calendar-day equity observations, including a starting anchor."""
+     marks = [(utc(t), e) for t, e in marks]
+-    if (periods_per_year <= 0 or not isfinite(periods_per_year)
+-            or any(not isfinite(e) for _, e in marks)
++    if (not finite_number(periods_per_year) or periods_per_year <= 0
++            or any(not finite_number(e) for _, e in marks)
+             or any(b.date() - a.date() != timedelta(days=1) or a.time() != b.time()
+                    for (a, _), (b, _) in zip(marks, marks[1:]))):
+         raise ValueError("expected finite equity and consecutive daily marks at the same UTC time")
+     returns = [b / a - 1 if a > 0 else None for (_, a), (_, b) in zip(marks, marks[1:])]
++    if any(r is not None and not isfinite(r) for r in returns):
++        raise ValueError("daily return overflow")
+     sharpe = sortino = drawdown = duration = None
+     if returns and all(r is not None for r in returns):
+         volatility = stdev(returns) if len(returns) > 1 else 0
+-        downside = sqrt(mean([min(r, 0) ** 2 for r in returns]))
++        downside = hypot(*(min(r, 0) / sqrt(len(returns)) for r in returns))
+         sharpe = mean(returns) * sqrt(periods_per_year) / volatility if volatility else None
+         sortino = mean(returns) * sqrt(periods_per_year) / downside if downside else None
+     if marks and marks[0][1] > 0:
+@@ -65,6 +117,8 @@ def equity_metrics(marks, *, periods_per_year=365):
+             if not in_drawdown:
+                 peak_at, peak = stamp, equity
+             drawdown = max(drawdown, 1 - equity / peak)
++    if any(v is not None and not isfinite(v) for v in (sharpe, sortino, drawdown)):
++        raise ValueError("daily equity metrics overflow")
+     return dict(daily_returns=[(t.isoformat(), r) for (t, _), r in zip(marks[1:], returns)],
+                 sharpe=sharpe, sortino=sortino, max_drawdown=drawdown, drawdown_days=duration)
+ 
+diff --git a/xauusd/research/phase03c/portfolio.py b/xauusd/research/phase03c/portfolio.py
+index b333d018ff7a8c4b18f69cdf2d49be53ecd320a4..20b1f8b55a8f81e1758310ab9bcb0b7f7ae09584 100644
+--- a/xauusd/research/phase03c/portfolio.py
++++ b/xauusd/research/phase03c/portfolio.py
+@@ -1,6 +1,7 @@
+ """Operational, serialized portfolio reservations, separate from standalone replay."""
+ 
+ from dataclasses import dataclass
++from fractions import Fraction
+ from math import isfinite
+ 
+ from ..market import utc
+@@ -28,6 +29,13 @@ class Request:
+     planned_loss: float
+ 
+ 
++def finite_money(value):
++    try:
++        return type(value) in (int, float) and isfinite(value)
++    except OverflowError:
++        return False
++
++
+ class Portfolio:
+     """One actor owns marks and reservations. A reservation consumes capacity until released."""
+ 
+@@ -41,14 +49,17 @@ class Portfolio:
+ 
+     def mark(self, stamp, realized_equity, unrealized_net):
+         stamp = utc(stamp)
+-        equity = realized_equity + unrealized_net
+-        if (self.clock and stamp < self.clock) or not all(map(isfinite, (realized_equity, unrealized_net, equity))):
++        if ((self.clock and stamp < self.clock)
++                or not all(map(finite_money, (realized_equity, unrealized_net)))
++                or not isfinite(realized_equity + unrealized_net)):
+             raise ValueError("invalid or out-of-order portfolio mark")
++        equity = Fraction(str(realized_equity)) + Fraction(str(unrealized_net))
+         previous = self.equity
+         self.clock, self.equity = stamp, equity
+         day = stamp.date()
+         week = day.isocalendar()[:2]
+         for i, (key, limit) in enumerate(zip((day, week), (self.limits.daily, self.limits.weekly))):
++            limit = Fraction(str(limit))
+             prior = self.periods[i]
+             if prior is None or prior[0] != key:
+                 baseline = equity if previous is None or previous <= 0 else previous
+@@ -65,17 +76,19 @@ class Portfolio:
+         if len(set(ids)) != len(ids):
+             raise ValueError("duplicate order IDs in arbitration batch")
+         decisions = {}
++        trade_cap = self.equity * Fraction(str(self.limits.trade))
++        aggregate_cap = self.equity * Fraction(str(self.limits.aggregate))
+         for r in sorted(requests, key=lambda r: (r.strategy, r.timeframe, r.order_id)):
+             reason = None
+             if r.order_id in self.seen:
+                 reason = "DUPLICATE_ORDER"
+             elif self.equity <= 0 or any(p[2] for p in self.periods):
+                 reason = "LOSS_LOCKOUT"
+-            elif not isfinite(r.planned_loss) or not 0 < r.planned_loss <= self.equity * self.limits.trade:
++            elif not finite_money(r.planned_loss) or not 0 < Fraction(str(r.planned_loss)) <= trade_cap:
+                 reason = "TRADE_RISK"
+             elif self.open:
+                 reason = "POSITION_LIMIT" if len(self.open) >= self.limits.positions else "XAUUSD_SCALE_IN"
+-            elif r.planned_loss > self.equity * self.limits.aggregate:
++            elif Fraction(str(r.planned_loss)) > aggregate_cap:
+                 reason = "AGGREGATE_RISK"
+             else:
+                 self.open[r.order_id] = r.planned_loss
+diff --git a/xauusd/research/phase03c/protocol.py b/xauusd/research/phase03c/protocol.py
+index f75a16031b66bb32789f37443373567d0abec237..b4610e01caf22362b51d8250cd1976f093bb2f74 100644
+--- a/xauusd/research/phase03c/protocol.py
++++ b/xauusd/research/phase03c/protocol.py
+@@ -11,6 +11,9 @@ from pathlib import Path
+ from ..market import UTC, utc
+ 
+ 
++HOLDOUT_START = datetime(2025, 1, 1, tzinfo=UTC)
++
++
+ class Blocked(RuntimeError):
+     pass
+ 
+@@ -18,10 +21,15 @@ class Blocked(RuntimeError):
+ def qualification_gate(source, *, holdout=False):
+     if holdout:
+         raise Blocked("FINAL_HOLDOUT_LOCKED")
+-    if source != "synthetic":
++    if type(source) is not str or source != "synthetic":
+         raise Blocked("HISTORICAL_QUALIFICATION_UNAVAILABLE")
+ 
+ 
++def formal_qualification():
++    """Historical evidence verification is unavailable in this phase."""
++    return "NO QUALIFIED STRATEGY"
++
++
+ def load_config(path=None):
+     path = Path(path) if path is not None else Path(__file__).resolve().parents[3] / "configs/phase_03c.v1.json"
+     with path.open(encoding="utf-8") as handle:
+@@ -60,6 +68,8 @@ def month_boundary(value):
+ def folds(config):
+     development, validation, holdout = [tuple(map(month_boundary, config[name]))
+                                          for name in ("development", "validation", "holdout")]
++    if holdout[0] != HOLDOUT_START:
++        raise Blocked("FINAL_HOLDOUT_LOCKED")
+     knobs = config["walk_forward"]
+     train, test = knobs["train_months"], knobs["test_months"]
+     embargo, warmup = (timedelta(days=knobs[name]) for name in ("embargo_days", "warmup_days"))
+@@ -75,6 +85,12 @@ def folds(config):
+         start = end
+ 
+ 
++def guard_fold(fold, source):
++    qualification_gate(source)
++    if type(fold) is not Fold or fold not in folds(load_config()):
++        raise Blocked("UNAPPROVED_FOLD")
++
++
+ @dataclass(frozen=True)
+ class Observation:
+     available_at: datetime
+@@ -83,7 +99,7 @@ class Observation:
+ 
+ def partition(fold, observations, *, source):
+     """Partition observations by availability and final outcome availability."""
+-    qualification_gate(source)
++    guard_fold(fold, source)
+     rows = list(observations)
+     train, test, warmup = [], [], []
+     for row in sorted(rows, key=lambda row: utc(row.available_at)):
+@@ -107,25 +123,48 @@ def select(training_scores):
+     return min(valid, key=lambda item: (-item[1], item[0]))[0] if valid else None
+ 
+ 
++def valid_acceptance_number(name, value, *, threshold=False):
++    if name in ("trades", "leakage"):
++        return type(value) is int and value >= 0
++    if type(value) not in (int, float):
++        return False
++    if name == "profit_factor" and value == float("inf") and not threshold:
++        return True
++    try:
++        finite = isfinite(value)
++    except OverflowError:
++        return False
++    if not finite:
++        return False
++    if name == "dsr" or (threshold and name == "drawdown"):
++        return 0 <= value <= 1
++    if name in ("profit_factor", "drawdown"):
++        return value >= 0
++    return True
++
++
+ def evaluate(metrics, thresholds):
++    """Compare numbers only. Formal qualification has a separate closed gate."""
+     operators = dict(expectancy=gt, profit_factor=ge, trades=ge, sharpe=ge, drawdown=le,
+                      dsr=ge, expectancy_lower=gt, stress_expectancy=gt, leakage=eq)
+-    if set(thresholds) != set(operators) or any(not isfinite(value) for value in thresholds.values()):
++    if set(thresholds) != set(operators) or any(
++            not valid_acceptance_number(name, value, threshold=True)
++            for name, value in thresholds.items()):
+         raise ValueError("invalid acceptance thresholds")
+     results = {}
+     for name, op in operators.items():
+         value = metrics.get(name)
+-        if (isinstance(value, (int, float)) and
+-                (isfinite(value) or (name == "profit_factor" and value == float("inf")))):
++        if valid_acceptance_number(name, value):
+             results[name] = "PASS" if op(value, thresholds[name]) else "FAIL"
+         else:
+             results[name] = "NOT COMPUTABLE"
+-    return ("QUALIFIED" if all(v == "PASS" for v in results.values()) else "NO QUALIFIED STRATEGY"), results
++    return ("THRESHOLDS MET" if all(v == "PASS" for v in results.values())
++            else "THRESHOLDS NOT MET"), results
+ 
+ 
+ def warmup_inputs(fold, events, *, availability, source):
+     """Yield only feature inputs available strictly before the first scored instant."""
+-    qualification_gate(source)
++    guard_fold(fold, source)
+     cutoff = fold.test_start + fold.embargo
+     timed = ((utc(availability(event)), event) for event in events)
+     return [event for stamp, event in sorted(timed, key=lambda item: item[0])
+diff --git a/xauusd/research/phase03c/registry.py b/xauusd/research/phase03c/registry.py
+index 5e5f0537ef0a34e392ac8682f61ff5b29d488c6e..d99a3c65f2c39ae0e6e9f6874beb59260d98f249 100644
+--- a/xauusd/research/phase03c/registry.py
++++ b/xauusd/research/phase03c/registry.py
+@@ -14,8 +14,8 @@ from ..market import Candle, OHLC, Quote
+ from ..replay import Replay as Legacy
+ from ..synthetic import INITIAL_EQUITY, SCENARIOS, clear_synthetic_news, event_stream, fixtures
+ from .execution import Replay
+-from .metrics import breakdown, equity_metrics, exposure, trade_metrics
+-from .protocol import digest, evaluate, load_config, qualification_gate
++from .metrics import breakdown, equity_metrics, exposure, observed_intraday_drawdown, trade_metrics
++from .protocol import digest, evaluate, formal_qualification, load_config, qualification_gate
+ from .statistics import cost_stress
+ 
+ 
+@@ -67,7 +67,8 @@ def registry(source_sha):
+     result = dict(purpose="SYNTHETIC_SOFTWARE_CORRECTNESS", fixture_version="1.0.0", source_sha=source_sha,
+                   config_hash=digest(cfg), strategy_config_hash=strategy_cfg.hash, experiments=[],
+                   historical_validation="BLOCKED", profitability="NOT VERIFIED",
+-                  historical_acceptance=verdict, criteria=criteria)
++                  historical_acceptance=formal_qualification(), numerical_acceptance=verdict,
++                  cost_stress_method="FIXED_FILL_SENSITIVITY", criteria=criteria)
+     for timeframe in TIMEFRAMES:
+         for scenario in SCENARIOS:
+             bars = list(fixtures(scenario, timeframe))
+@@ -87,6 +88,7 @@ def registry(source_sha):
+                                      entry_wait=timedelta(seconds=options["entry_wait_seconds"]),
+                                      tick_gap=timedelta(seconds=options["tick_gap_seconds"]), **kwargs)
+                     marks = []
++                    event_marks = []
+                     next_day = bars[0].opens_at.replace(hour=0, minute=0, second=0, microsecond=0)
+                     for observed_at, kind, event in stream:
+                         if resolution != "legacy":
+@@ -97,6 +99,8 @@ def registry(source_sha):
+                             run.feed_minute(event)
+                         else:
+                             run.feed(event)
++                        if resolution != "legacy":
++                            event_marks.append((observed_at, run.equity()))
+                     if resolution != "legacy":
+                         run.finish(bars[-1].closes_at)
+                     events = run.execution.events if resolution == "legacy" else run.events
+@@ -108,7 +112,9 @@ def registry(source_sha):
+                         metrics = dict(trade_metrics(run.trades),
+                                        **equity_metrics(marks, periods_per_year=cfg["statistics"]["periods_per_year"]),
+                                        exposure=exposure(run.intervals(), bars[0].opens_at, bars[-1].closes_at),
+-                                       incomplete=int(run.position is not None))
++                                       incomplete=int(run.position is not None),
++                                       drawdown_scope="DAILY_UTC",
++                                       observed_intraday_drawdown=observed_intraday_drawdown(event_marks))
+                     result["experiments"].append(dict(
+                         **identity, experiment_id=digest(dict(**identity, config=result["config_hash"],
+                                                               strategy_config=strategy_cfg.hash, source=source_sha)),
+diff --git a/xauusd/research/phase03c/statistics.py b/xauusd/research/phase03c/statistics.py
+index 99a5f26bf3a89754c8221470c894881a8c3ef5aa..733715266c70177339b106e307826439a4fc38b0 100644
+--- a/xauusd/research/phase03c/statistics.py
++++ b/xauusd/research/phase03c/statistics.py
+@@ -3,7 +3,9 @@
+ from itertools import combinations
+ from math import comb, e, isfinite, log, sqrt
+ from random import Random
+-from statistics import NormalDist, mean, median, stdev, variance
++from statistics import NormalDist, mean, median, stdev
++
++from .metrics import finite_number
+ 
+ NORMAL = NormalDist()
+ NOT_COMPUTABLE = "NOT COMPUTABLE"
+@@ -11,7 +13,7 @@ NOT_COMPUTABLE = "NOT COMPUTABLE"
+ 
+ def finite_series(values):
+     values = list(values)
+-    if any(not isfinite(v) for v in values):
++    if any(not finite_number(v) for v in values):
+         raise ValueError("observations must be finite")
+     return values
+ 
+@@ -20,7 +22,7 @@ def block_ci(values, *, block, draws=2000, seed=0):
+     """Circular moving-block percentile interval for the mean."""
+     values = finite_series(values)
+     n = len(values)
+-    if block < 1 or draws < 100:
++    if type(block) is not int or type(draws) is not int or block < 1 or draws < 100:
+         raise ValueError("invalid bootstrap configuration")
+     if n < max(10, 3 * block):
+         return NOT_COMPUTABLE
+@@ -39,11 +41,13 @@ def block_ci(values, *, block, draws=2000, seed=0):
+ def cost_stress(trades):
+     """Static replay accounting with frozen fills and sizes."""
+     trades = list(trades)
+-    if not trades or any(t["spread"] is None for t in trades):
++    required = ("net", "spread", "slippage", "commission")
++    if not trades or any(not finite_number(t.get(k)) for t in trades for k in required):
+         return NOT_COMPUTABLE
+-    return {str(factor): mean(t["net"] - (factor - 1) *
++    result = {str(factor): mean(t["net"] - (factor - 1) *
+                              (t["spread"] + t["slippage"] + t["commission"]) for t in trades)
+             for factor in (1.0, 1.5, 2.0)}
++    return result if all(map(isfinite, result.values())) else NOT_COMPUTABLE
+ 
+ 
+ def paired_deltas(reference, variants):
+@@ -58,23 +62,31 @@ def paired_deltas(reference, variants):
+     return results
+ 
+ 
+-def deflated_sharpe(returns, trial_sharpes, *, effective_trials):
++def deflated_sharpe(returns, trial_sharpes, *, effective_trials, trial_periods_per_year=None):
+     """Bailey–López de Prado PSR versus the expected maximum null Sharpe."""
+     returns, trials = finite_series(returns), finite_series(trial_sharpes)
+     if type(effective_trials) is not int or not 2 <= effective_trials <= len(trials):
+         return NOT_COMPUTABLE
+-    if len(returns) < 30 or len(trials) < 5:
++    if len(returns) < 30 or len(trials) < 5 or trial_periods_per_year is None:
++        return NOT_COMPUTABLE
++    if not finite_number(trial_periods_per_year) or trial_periods_per_year < 1:
++        raise ValueError("invalid trial Sharpe annualization basis")
++    trials = [sr / sqrt(trial_periods_per_year) for sr in trials]
++    dispersion = stdev(trials)
++    scale = max(map(abs, returns))
++    if not scale or not dispersion or not isfinite(dispersion):
+         return NOT_COMPUTABLE
++    returns = [r / scale for r in returns]
+     center = mean(returns)
+     sigma = sqrt(mean((r - center) ** 2 for r in returns))
+-    if sigma == 0 or variance(trials) == 0:
++    if sigma == 0:
+         return NOT_COMPUTABLE
+     sr = center / stdev(returns)
+     skew = mean(((r - center) / sigma) ** 3 for r in returns)
+     kurtosis = mean(((r - center) / sigma) ** 4 for r in returns)
+     gamma = .5772156649015329
+     n = effective_trials
+-    benchmark = stdev(trials) * ((1 - gamma) * NORMAL.inv_cdf(1 - 1 / n)
++    benchmark = dispersion * ((1 - gamma) * NORMAL.inv_cdf(1 - 1 / n)
+                                 + gamma * NORMAL.inv_cdf(1 - 1 / (n * e)))
+     adjustment = 1 - skew * sr + (kurtosis - 1) * sr ** 2 / 4
+     return NORMAL.cdf((sr - benchmark) * sqrt((len(returns) - 1) / adjustment)) if adjustment > 0 else NOT_COMPUTABLE
+@@ -84,7 +96,7 @@ def pbo(matrix, *, blocks=8):
+     """CSCV using mean return as the declared selection objective."""
+     names = sorted(matrix)
+     series = [finite_series(matrix[name]) for name in names]
+-    if blocks < 4 or blocks > 12 or blocks % 2:
++    if type(blocks) is not int or blocks < 4 or blocks > 12 or blocks % 2:
+         raise ValueError("CSCV requires an even block count from 4 through 12")
+     if len({len(row) for row in series}) > 1:
+         raise ValueError("PBO trials must use aligned evaluation units")
+@@ -96,6 +108,8 @@ def pbo(matrix, *, blocks=8):
+     for train in combinations(range(blocks), blocks // 2):
+         ins = [sum(row[j] for j in train) for row in sums]
+         outs = [sum(row[j] for j in range(blocks) if j not in train) for row in sums]
++        finite_series(ins)
++        finite_series(outs)
+         winner = max(range(len(ins)), key=ins.__getitem__)
+         value = outs[winner]
+         rank = 1 + sum(x < value for x in outs) + (outs.count(value) - 1) / 2
