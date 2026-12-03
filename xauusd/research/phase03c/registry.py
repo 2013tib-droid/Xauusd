@@ -14,8 +14,8 @@ from ..market import Candle, OHLC, Quote
 from ..replay import Replay as Legacy
 from ..synthetic import INITIAL_EQUITY, SCENARIOS, clear_synthetic_news, event_stream, fixtures
 from .execution import Replay
-from .metrics import breakdown, equity_metrics, exposure, trade_metrics
-from .protocol import digest, evaluate, load_config, qualification_gate
+from .metrics import breakdown, equity_metrics, exposure, observed_intraday_drawdown, trade_metrics
+from .protocol import digest, evaluate, formal_qualification, load_config, qualification_gate
 from .statistics import cost_stress
 
 
@@ -67,7 +67,8 @@ def registry(source_sha):
     result = dict(purpose="SYNTHETIC_SOFTWARE_CORRECTNESS", fixture_version="1.0.0", source_sha=source_sha,
                   config_hash=digest(cfg), strategy_config_hash=strategy_cfg.hash, experiments=[],
                   historical_validation="BLOCKED", profitability="NOT VERIFIED",
-                  historical_acceptance=verdict, criteria=criteria)
+                  historical_acceptance=formal_qualification(), numerical_acceptance=verdict,
+                  cost_stress_method="FIXED_FILL_SENSITIVITY", criteria=criteria)
     for timeframe in TIMEFRAMES:
         for scenario in SCENARIOS:
             bars = list(fixtures(scenario, timeframe))
@@ -87,6 +88,7 @@ def registry(source_sha):
                                      entry_wait=timedelta(seconds=options["entry_wait_seconds"]),
                                      tick_gap=timedelta(seconds=options["tick_gap_seconds"]), **kwargs)
                     marks = []
+                    event_marks = []
                     next_day = bars[0].opens_at.replace(hour=0, minute=0, second=0, microsecond=0)
                     for observed_at, kind, event in stream:
                         if resolution != "legacy":
@@ -97,6 +99,8 @@ def registry(source_sha):
                             run.feed_minute(event)
                         else:
                             run.feed(event)
+                        if resolution != "legacy":
+                            event_marks.append((observed_at, run.equity()))
                     if resolution != "legacy":
                         run.finish(bars[-1].closes_at)
                     events = run.execution.events if resolution == "legacy" else run.events
@@ -108,7 +112,9 @@ def registry(source_sha):
                         metrics = dict(trade_metrics(run.trades),
                                        **equity_metrics(marks, periods_per_year=cfg["statistics"]["periods_per_year"]),
                                        exposure=exposure(run.intervals(), bars[0].opens_at, bars[-1].closes_at),
-                                       incomplete=int(run.position is not None))
+                                       incomplete=int(run.position is not None),
+                                       drawdown_scope="DAILY_UTC",
+                                       observed_intraday_drawdown=observed_intraday_drawdown(event_marks))
                     result["experiments"].append(dict(
                         **identity, experiment_id=digest(dict(**identity, config=result["config_hash"],
                                                               strategy_config=strategy_cfg.hash, source=source_sha)),

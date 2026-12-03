@@ -66,6 +66,13 @@ class Replay:
     def feed(self, event, *, sequence=0):
         """A Candle is a strategy candle. An M1 execution candle uses feed_minute."""
         if isinstance(event, Quote):
+            if type(sequence) is not int or sequence < 0:
+                raise ValueError("native sequence must be a nonnegative integer")
+            if self.resolution == "M1" and event.observed_at == event.timestamp and event.valid():
+                if grid_floor(event.timestamp, 1) != event.timestamp:
+                    raise ValueError("M1 execution requires minute opening quotes")
+                if self.opening is not None and self.opening.timestamp == event.timestamp:
+                    raise ValueError("duplicate or conflicting M1 opening quote")
             self._advance((event.observed_at, 2, event.timestamp, sequence))
             self._quote(event)
         elif isinstance(event, Candle):
@@ -112,7 +119,7 @@ class Replay:
         slippage = (self.cfg.slippage + slip) * size
         commission = self.cfg.commission_per_lot * plan.lot
         net = executable_gross - slippage - commission
-        trade = dict(strategy=p.signal.strategy_id, timeframe=p.signal.timeframe,
+        trade = dict(trade_id=len(self.trades) + 1, strategy=p.signal.strategy_id, timeframe=p.signal.timeframe,
                      regime=p.signal.regime, session="London" if p.signal.session_end else
                      session_name(p.quote.timestamp, self.cfg), direction=p.signal.direction,
                      opened=p.quote.timestamp, closed=stamp, gross=gross, net=net,
@@ -132,8 +139,6 @@ class Replay:
         if now != q.timestamp or not q.valid():
             self._record("QUOTE_IGNORED", reason="LATE_QUOTE" if now != q.timestamp else "INVALID_QUOTE")
             return
-        if self.resolution == "M1" and grid_floor(now, 1) != now:
-            raise ValueError("M1 execution requires minute opening quotes")
         if self.calendar.overlaps(now, now + timedelta(microseconds=1), now):
             if self.pending and now >= self.pending.entry_at:
                 self._reject("MARKET_CLOSED_ENTRY")

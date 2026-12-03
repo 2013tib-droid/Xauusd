@@ -18,3 +18,9 @@ All trade statistics use closed trades and net USD after modeled costs. An unfin
 Empty trade sets have zero count and additive totals and null conditional statistics. Zero variance or downside deviation gives an undefined ratio. A daily series that contains an undefined return has undefined ratios. Use the separate profit-factor status when mapping all-win samples to acceptance. A flat cash-only account can have zero drawdown and undefined Sharpe and Sortino. Last-observation valuation and overnight gaps limit marked equity precision. The registry uses marks immediately before events at each UTC midnight.
 
 Independent test oracles use rational arithmetic for PnL, expectancy, profit factor and variance, a hand-constructed peak/trough trajectory, an interval-union example and an independent error-function calculation for DSR.
+
+The registry labels `max_drawdown` as `DAILY_UTC` and reports
+`observed_intraday_drawdown` separately. The intraday measure resets its high
+water mark each UTC day and uses account valuations after each replay event.
+Its coverage depends on the observed quotes and M1 marks. It is a sampled
+measure with no inference about unobserved intraminute equity.

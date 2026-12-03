@@ -229,7 +229,8 @@ def test_statistics_oracles_and_insufficient_inputs():
         else:
             hi = mid
     expected = cdf(-sqrt(39 / 40) * .5772156649015329 * (lo + hi) / 2)
-    assert deflated_sharpe([-1, 1] * 20, [-.2, -.1, 0, .1, .2], effective_trials=2) == pytest.approx(expected)
+    assert deflated_sharpe([-1, 1] * 20, [-.2, -.1, 0, .1, .2], effective_trials=2,
+                           trial_periods_per_year=1) == pytest.approx(expected)
     # Identical cross-block ranking gives the top trial on every complementary set.
     assert pbo({str(i): [i] * 40 for i in range(5)})["probability"] == 0
     assert pbo({str(i): [i] * 39 for i in range(5)}) == NOT_COMPUTABLE
@@ -239,9 +240,9 @@ def test_statistics_oracles_and_insufficient_inputs():
 def test_acceptance_proposal_fails_closed():
     cfg = research_config()["acceptance"]
     positive = dict(cfg, expectancy=1, expectancy_lower=.01, stress_expectancy=.01)
-    assert evaluate(positive, cfg)[0] == "QUALIFIED"
+    assert evaluate(positive, cfg)[0] == "THRESHOLDS MET"
     result, criteria = evaluate(dict(positive, dsr=None, leakage=1), cfg)
-    assert result == "NO QUALIFIED STRATEGY"
+    assert result == "THRESHOLDS NOT MET"
     assert criteria["dsr"] == "NOT COMPUTABLE" and criteria["leakage"] == "FAIL"
 
 

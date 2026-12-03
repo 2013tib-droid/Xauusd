@@ -11,3 +11,7 @@ Each S01–S05 × M5/M15 experiment has independent equity and state. The strate
 - Select **M1** as the fallback for streams without ordered intraminute ticks. Entry and gap handling require an independently observed minute opening quote. Intraminute touches use complete M1 bid/ask bars at publication, with a matching opening quote, continuous coverage and no known closure overlap. A stop takes precedence when both levels are touched. The event records ambiguity and `TICK_ORDER_UNAVAILABLE`. A missing or invalid bar never supplies a bracket fill. Late M1 bars cannot establish coverage. At reopen the actual quote drives the stop, target or timeout if scheduled closure covered the gap. An unverified gap instead triggers a market exit with `EXECUTION_COVERAGE_MISSING`.
 - Execution resolution is fixed per account. Mixed or partially ordered tick feeds require a future coverage contract before choosing a resolution. A quote establishes an executable side within the simulation model. Depth, queue priority, latency calibration, and partial fills are outside this phase.
 - Finalization records unfinished positions and pending signals. M1 exit times are the observation times and carry minute-level uncertainty. A missing final quote can leave a position open through the end of the input.
+
+Native sequence numbers must be nonnegative integers. An M1 minute accepts one
+valid opening quote. A second valid quote for that opening timestamp is rejected
+before it can change coverage or trigger a fill.

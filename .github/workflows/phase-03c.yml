@@ -2,7 +2,8 @@ name: Phase 03C synthetic research engineering
 
 on:
   push:
-    branches: [codex/phase-03c-research-evaluation]
+    branches: [codex/phase-03c-research-evaluation, codex/phase-03c-iqa]
+    paths-ignore: ['reports/**']
   workflow_dispatch:
 
 permissions:
@@ -31,7 +32,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor "$APPROVED_IQA" HEAD
-          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' schemas '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
+          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' ':!tests/test_phase_03c_iqa.py' schemas '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
           python scripts/check_dataset_commit.py
       - name: Install pinned project test dependencies
         run: python -m pip install -r requirements-data.txt jsonschema==4.26.0

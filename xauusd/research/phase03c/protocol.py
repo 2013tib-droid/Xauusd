@@ -11,6 +11,9 @@ from pathlib import Path
 from ..market import UTC, utc
 
 
+HOLDOUT_START = datetime(2025, 1, 1, tzinfo=UTC)
+
+
 class Blocked(RuntimeError):
     pass
 
@@ -18,8 +21,13 @@ class Blocked(RuntimeError):
 def qualification_gate(source, *, holdout=False):
     if holdout:
         raise Blocked("FINAL_HOLDOUT_LOCKED")
-    if source != "synthetic":
+    if type(source) is not str or source != "synthetic":
         raise Blocked("HISTORICAL_QUALIFICATION_UNAVAILABLE")
+
+
+def formal_qualification():
+    """Historical evidence verification is unavailable in this phase."""
+    return "NO QUALIFIED STRATEGY"
 
 
 def load_config(path=None):
@@ -60,6 +68,8 @@ def month_boundary(value):
 def folds(config):
     development, validation, holdout = [tuple(map(month_boundary, config[name]))
                                          for name in ("development", "validation", "holdout")]
+    if holdout[0] != HOLDOUT_START:
+        raise Blocked("FINAL_HOLDOUT_LOCKED")
     knobs = config["walk_forward"]
     train, test = knobs["train_months"], knobs["test_months"]
     embargo, warmup = (timedelta(days=knobs[name]) for name in ("embargo_days", "warmup_days"))
@@ -75,6 +85,12 @@ def folds(config):
         start = end
 
 
+def guard_fold(fold, source):
+    qualification_gate(source)
+    if type(fold) is not Fold or fold not in folds(load_config()):
+        raise Blocked("UNAPPROVED_FOLD")
+
+
 @dataclass(frozen=True)
 class Observation:
     available_at: datetime
@@ -83,7 +99,7 @@ class Observation:
 
 def partition(fold, observations, *, source):
     """Partition observations by availability and final outcome availability."""
-    qualification_gate(source)
+    guard_fold(fold, source)
     rows = list(observations)
     train, test, warmup = [], [], []
     for row in sorted(rows, key=lambda row: utc(row.available_at)):
@@ -107,25 +123,48 @@ def select(training_scores):
     return min(valid, key=lambda item: (-item[1], item[0]))[0] if valid else None
 
 
+def valid_acceptance_number(name, value, *, threshold=False):
+    if name in ("trades", "leakage"):
+        return type(value) is int and value >= 0
+    if type(value) not in (int, float):
+        return False
+    if name == "profit_factor" and value == float("inf") and not threshold:
+        return True
+    try:
+        finite = isfinite(value)
+    except OverflowError:
+        return False
+    if not finite:
+        return False
+    if name == "dsr" or (threshold and name == "drawdown"):
+        return 0 <= value <= 1
+    if name in ("profit_factor", "drawdown"):
+        return value >= 0
+    return True
+
+
 def evaluate(metrics, thresholds):
+    """Compare numbers only. Formal qualification has a separate closed gate."""
     operators = dict(expectancy=gt, profit_factor=ge, trades=ge, sharpe=ge, drawdown=le,
                      dsr=ge, expectancy_lower=gt, stress_expectancy=gt, leakage=eq)
-    if set(thresholds) != set(operators) or any(not isfinite(value) for value in thresholds.values()):
+    if set(thresholds) != set(operators) or any(
+            not valid_acceptance_number(name, value, threshold=True)
+            for name, value in thresholds.items()):
         raise ValueError("invalid acceptance thresholds")
     results = {}
     for name, op in operators.items():
         value = metrics.get(name)
-        if (isinstance(value, (int, float)) and
-                (isfinite(value) or (name == "profit_factor" and value == float("inf")))):
+        if valid_acceptance_number(name, value):
             results[name] = "PASS" if op(value, thresholds[name]) else "FAIL"
         else:
             results[name] = "NOT COMPUTABLE"
-    return ("QUALIFIED" if all(v == "PASS" for v in results.values()) else "NO QUALIFIED STRATEGY"), results
+    return ("THRESHOLDS MET" if all(v == "PASS" for v in results.values())
+            else "THRESHOLDS NOT MET"), results
 
 
 def warmup_inputs(fold, events, *, availability, source):
     """Yield only feature inputs available strictly before the first scored instant."""
-    qualification_gate(source)
+    guard_fold(fold, source)
     cutoff = fold.test_start + fold.embargo
     timed = ((utc(availability(event)), event) for event in events)
     return [event for stamp, event in sorted(timed, key=lambda item: item[0])

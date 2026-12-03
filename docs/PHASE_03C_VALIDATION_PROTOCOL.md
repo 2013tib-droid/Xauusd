@@ -31,3 +31,14 @@ References
 ## Provisional acceptance
 
 Require strictly positive net OOS USD expectancy, profit factor at least 1.30, at least 300 closed OOS trades, daily annualized Sharpe at least 1.0, drawdown at most 15%, DSR confidence at least 95%, strictly positive lower 95% expectancy bound, strictly positive 1.5x stressed expectancy, and zero audited leakage incidents. Missing or non-computable evidence prevents qualification. An all-win profit factor may be represented as positive infinity at evaluation time. These are project proposals, configured in `configs/phase_03c.v1.json`. No historical statistics were computed. **NO QUALIFIED STRATEGY** is a valid research outcome.
+
+The numerical comparator returns `THRESHOLDS MET` or `THRESHOLDS NOT MET`.
+Formal qualification is a separate closed decision. Any future qualification
+must verify dataset lineage, commit SHA, configuration digest, registered
+experiment identity and genuinely out-of-sample evidence through a trusted
+verification path. A source label or metadata assertion conveys no authority.
+The fold adapter accepts only the eight approved default fold definitions.
+DSR requires the trial Sharpe annualization basis. Use 1 for per-observation
+trial Sharpe and 365 for annualized daily Sharpe on the default calendar grid.
+The caller remains responsible for matching observation intervals and sample
+alignment. The registry labels static cost results `FIXED_FILL_SENSITIVITY`.
