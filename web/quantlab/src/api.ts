@@ -30,7 +30,7 @@ const health = identity.merge(experimental).extend({
   config_hash: identifier.nullable(), ok: z.boolean(), observed_at: stamp, blocking_reasons: z.array(identifier),
 });
 const source = z.object({ provider: identifier, symbol: identifier, instrument: z.literal('XAUUSD'), synthetic: z.boolean() });
-const quote = z.object({
+export const quote = z.object({
   kind: z.literal('QUOTE'), provider: identifier, symbol: identifier, bid: number, ask: number,
   market_at: stamp, received_at: stamp, sequence: z.string().nullable(),
 }).refine(q => q.bid > 0 && q.ask >= q.bid && stampMs(q.market_at) <= stampMs(q.received_at));
@@ -57,7 +57,7 @@ const system = health.merge(identity).extend({
 });
 const ohlc = z.object({ open: number, high: number, low: number, close: number })
   .refine(o => o.low > 0 && o.high >= Math.max(o.open, o.close) && o.low <= Math.min(o.open, o.close));
-const candle = z.object({
+export const candle = z.object({
   timeframe: z.enum(frames), opens_at: stamp, closes_at: stamp, available_at: stamp,
   bid: ohlc, ask: ohlc, complete: z.literal(true),
 }).refine(c => stampMs(c.opens_at) < stampMs(c.closes_at) && stampMs(c.closes_at) <= stampMs(c.available_at));

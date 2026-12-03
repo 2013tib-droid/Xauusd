@@ -273,3 +273,6 @@ dialog .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .series-name { font-size: .75rem; }
   .main-foot { flex-wrap: wrap; }
 }
+
+.market-data-workspace { margin-inline: auto; max-width: 1320px; }
+.market-data-workspace .feed-panel { margin-top: 1rem; }

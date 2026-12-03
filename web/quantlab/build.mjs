@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const local = (path) => new URL(path, import.meta.url);
 await mkdir(local('dist'), { recursive: true });
-await Promise.all(['index.html', 'dashboard.css'].map(asset => cp(local(asset), local('dist/' + asset))));
+await Promise.all(['index.html', 'dashboard.css', 'market-data.html'].map(asset => cp(local(asset), local('dist/' + asset))));
 await build({
   absWorkingDir: fileURLToPath(local('.')),
-  entryPoints: { dashboard: 'src/dashboard.ts' },
+  entryPoints: { dashboard: 'src/dashboard.ts', 'market-data': 'src/market-data.ts' },
   bundle: true,
   minify: true,
   target: 'es2022',

@@ -494,8 +494,9 @@ async function poll() {
   } };
   try {
     if (!contractChecked) {
-      await api.contract(context);
+      const schema = await api.contract(context);
       if (!task.current()) return;
+      element('market-data-link').hidden = !Object.hasOwn(schema.paths, '/api/market-data/v1/snapshot');
       contractChecked = true;
     }
     const result = await readBundle(api, context);
