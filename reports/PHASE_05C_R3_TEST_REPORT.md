@@ -14,6 +14,29 @@ PYTHONPATH=.:tests/realtime python -m pytest -q -s /tmp/r3_delta.py \
 
 Observed three failures and one pass. Cursor advanced from T+5 s to T+35 s and accepted UTC from T+7 s to T+3,608 s after a rejected skew. Five cycles chose the same recovery interval. The due-first backlog was 231. The passing synchronous test demonstrated that the SDK call stayed blocked past the deadline. An independent R2 process with its fake terminal inside an indefinite `Event.wait()` reached the SDK entry marker and was stopped by GNU `timeout --kill-after=2s 12s` with exit code 124. The R3 synthetic worker suite exercises the same indefinite wait with a 150 ms external deadline.
 
+To reproduce the independent twelve-second watchdog observation from the detached R2 worktree:
+
+```sh
+PYTHONPATH=. timeout --kill-after=2s 12s python -u - <<'PYTHON'
+from threading import Event
+from time import monotonic_ns
+from xauusd.realtime.market_data.batch import MT5TickBatchAdapter, utc_at
+
+class BlockedTerminal:
+    COPY_TICKS_ALL = 0
+
+    def copy_ticks_from(self, *_):
+        print("entered fake SDK", flush=True)
+        Event().wait()
+
+adapter = MT5TickBatchAdapter("XAUUSD", "DEMO LIVE",
+                              clock=lambda: utc_at(1800000007000))
+adapter.api = BlockedTerminal()
+adapter._account_guard = lambda: None
+adapter.pages(1800000000000, 1800000005000, timer_ns=monotonic_ns)
+PYTHON
+```
+
 ## R3 verification commands
 
 ```sh

@@ -89,8 +89,8 @@ uses the observed ask values and remains independently unvalidated.
 
 The scan cursor measures requested interval progression. The coverage journal
 retains that request history and observed tick bounds independently, including
-empty and incomplete reads. The collector retries one eligible historical
-interval per poll outside the normal overlap. Recovered ticks are diagnostic,
+empty and incomplete reads. R2 used one historical retry per poll outside
+the normal overlap. R3's operational control below supersedes that limit. Recovered ticks are diagnostic,
 the original candle stays immutable, and even exhausted intervals remain
 `UNVERIFIED`. See the [coverage model](../reports/PHASE_05C_R2_COVERAGE_MODEL.md).
 

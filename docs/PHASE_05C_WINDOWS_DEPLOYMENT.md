@@ -131,3 +131,15 @@ attachment fails, SDK operation stops. After restart exhaustion inspect the diag
 the terminal or workstation fault and restart with fresh UTC evidence. Keep the existing database
 and its SQLite sidecars together. The [worker containment report](../reports/PHASE_05C_R3_WORKER_CONTAINMENT.md)
 records Linux synthetic evidence. Windows runtime validation is pending.
+
+For a read-only recovery snapshot, use SQLite against the live database or its
+backup. Use trusted `:now_ms` for the age calculation and compare cumulative
+attempt counts across snapshots to obtain attempt throughput. Historical
+queries can read many rows, so run expensive reports against a backup.
+
+```sql
+SELECT recovery_status, count(*) AS intervals, sum(attempts) AS attempts,
+       CASE WHEN recovery_status != 'EXHAUSTED' THEN max(0, :now_ms - min(end_ms)) END AS oldest_ms
+FROM coverage_intervals GROUP BY recovery_status;
+SELECT status, at_ms, evidence FROM clock_trust;
+```
