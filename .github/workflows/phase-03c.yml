@@ -16,6 +16,7 @@ jobs:
     env:
       PYTHONTZPATH: ""
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      ENGINEERING_BASELINE: 529cbda3bad1b8c01f9c6e1821684097de294d2c
       APPROVED_IQA: e30c5b858e33864d0147e0abd68bfdbbdf36a53d
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +33,9 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor "$APPROVED_IQA" HEAD
-          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' ':!tests/test_phase_03c_iqa.py' schemas '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
+          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' ':!tests/test_phase_03c_iqa.py' ':!tests/test_phase_03c_walk_forward.py' schemas ':!schemas/phase_03c_walk_forward_manifest.v1.schema.json' '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
+          git merge-base --is-ancestor "$ENGINEERING_BASELINE" HEAD
+          git diff --exit-code "$ENGINEERING_BASELINE" HEAD -- xauusd/research/phase03c/execution.py xauusd/research/phase03c/portfolio.py xauusd/research/phase03c/metrics.py xauusd/research/phase03c/statistics.py xauusd/research/phase03c/registry.py
           python scripts/check_dataset_commit.py
       - name: Install pinned project test dependencies
         run: python -m pip install -r requirements-data.txt jsonschema==4.26.0
@@ -50,9 +53,12 @@ jobs:
           python -m xauusd.research.phase03c.registry --source-sha "$GITHUB_SHA" --output "$evidence/experiment-registry.json"
           python -m xauusd.research.phase03c.registry --source-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/repeated-registry.json"
           cmp "$evidence/experiment-registry.json" "$RUNNER_TEMP/repeated-registry.json"
+          python -m xauusd.research.phase03c.walk_forward_registry --source-sha "$GITHUB_SHA" --output "$evidence/walk-forward-registry.json"
+          python -m xauusd.research.phase03c.walk_forward_registry --source-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/repeated-walk-forward-registry.json"
+          cmp "$evidence/walk-forward-registry.json" "$RUNNER_TEMP/repeated-walk-forward-registry.json"
           printf '%s\n' "$GITHUB_SHA" > "$evidence/candidate.sha"
           cd "$evidence"
-          sha256sum experiment-registry.json candidate.sha > SHA256SUMS
+          sha256sum experiment-registry.json walk-forward-registry.json candidate.sha > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: phase-03c-${{ github.sha }}

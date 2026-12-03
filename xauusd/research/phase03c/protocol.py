@@ -172,7 +172,7 @@ def warmup_inputs(fold, events, *, availability, source):
 
 
 def run_fold(fold, observations, *, source, train_score, test_score):
-    """Callbacks receive chronological data; selection occurs before scoring test rows."""
+    """Non-authoritative legacy callback utility. Use walk_forward.run_fold for evidence."""
     training, testing, _ = partition(fold, observations, source=source)
     winner = select(train_score(tuple(training))) if training else None
     return dict(winner=winner, score=test_score(winner, tuple(testing)) if winner and testing else None,
