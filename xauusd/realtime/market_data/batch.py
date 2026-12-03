@@ -1,0 +1,143 @@
+"""Bounded terminal reads for an isolated, unqualified MT5 tick audit."""
+
+from collections import Counter
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+import math
+from operator import index
+
+from ..adapters import AdapterError
+from .mt5 import MT5SnapshotAdapter
+
+SECOND = 1000
+MINUTE = 60 * SECOND
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def utc_ms(value):
+    if value.utcoffset() != timedelta(0):
+        raise ValueError("UTC clock required")
+    return (value - EPOCH) // timedelta(milliseconds=1)
+
+
+def utc_at(ms):
+    return EPOCH + timedelta(milliseconds=ms)
+
+
+@dataclass(frozen=True, order=True)
+class Tick:
+    event_ms: int
+    bid: float
+    ask: float
+    last: float
+    volume: int
+    flags: int
+    volume_real: float
+
+    @classmethod
+    def from_row(cls, row):
+        tick = cls(index(row["time_msc"]), float(row["bid"]), float(row["ask"]),
+                   float(row["last"]), index(row["volume"]), index(row["flags"]),
+                   float(row["volume_real"]))
+        if (tick.event_ms <= 0 or index(row["time"]) != tick.event_ms // SECOND
+                or not all(math.isfinite(price) for price in
+                           (tick.bid, tick.ask, tick.last, tick.volume_real))
+                or not 0 < tick.bid <= tick.ask or min(tick.volume, tick.volume_real, tick.flags) < 0):
+            raise ValueError("Invalid MT5 tick")
+        return tick
+
+
+@dataclass(frozen=True)
+class Page:
+    start_ms: int
+    end_ms: int
+    retrieved_ms: int
+    retrieval_ns: int
+    ticks: tuple[tuple[Tick, int], ...]
+
+
+class IncompleteBatch(AdapterError):
+    """The current cursor must remain in place."""
+
+
+class MT5TickBatchAdapter(MT5SnapshotAdapter):
+    """Reuse terminal identity and trading-disable guards from snapshot capture."""
+
+
+    def _read(self, call, *args):
+        try:
+            self._account_guard()
+            result = call(*args)
+            self._account_guard()
+        except AdapterError:
+            raise
+        except Exception:
+            raise AdapterError("MT5_BATCH_READ_FAILED") from None
+        if result is None:
+            raise AdapterError("MT5_BATCH_UNAVAILABLE")
+        return result
+
+    def pages(self, start_ms, end_ms, *, limit=2048, max_calls=32, timer_ns):
+        """Read a half-open UTC range with whole-second, non-overlapping leaves.
+
+        On a saturated call require a sorted page and a witness at or beyond
+        the exclusive boundary, or bisect. A saturated second cannot be
+        paged past safely without a provider sequence/offset.
+        """
+        if not 0 < start_ms < end_ms or start_ms % SECOND or end_ms % SECOND:
+            raise ValueError("Whole-second UTC window required")
+        if limit < 2 or max_calls < 1:
+            raise ValueError("Invalid page bounds")
+        pending = [(start_ms, end_ms)]
+        completed = []
+        for _ in range(max_calls):
+            if not pending:
+                break
+            low, high = pending.pop()
+            started = utc_ms(self.clock())
+            began = timer_ns()
+            rows = self._read(self.api.copy_ticks_from, self.symbol, utc_at(low),
+                              limit, self.api.COPY_TICKS_ALL)
+            elapsed = timer_ns() - began
+            retrieved = utc_ms(self.clock())
+            if elapsed < 0 or abs((retrieved - started) * 1_000_000 - elapsed) > 2_000_000_000:
+                raise IncompleteBatch("CLOCK_SKEW")
+            try:
+                ticks = [Tick.from_row(row) for row in rows]
+            except (IndexError, KeyError, OverflowError, TypeError, ValueError):
+                raise IncompleteBatch("INVALID_TICK") from None
+            stamps = [tick.event_ms for tick in ticks]
+            if len(ticks) > limit or any(stamp < low or stamp > retrieved for stamp in stamps):
+                raise IncompleteBatch("TIMESTAMP_OR_PAGE_CONTRACT")
+            if len(ticks) == limit and (stamps != sorted(stamps) or stamps[-1] < high):
+                middle = low + ((high - low) // (2 * SECOND)) * SECOND
+                if middle == low:
+                    raise IncompleteBatch("SATURATED_SECOND")
+                pending.extend(((middle, high), (low, middle)))
+                continue
+            counts = Counter(tick for tick in ticks if tick.event_ms < high)
+            completed.append(Page(low, high, retrieved, elapsed, tuple(sorted(counts.items()))))
+        if pending:
+            raise IncompleteBatch("PAGE_BUDGET_EXHAUSTED")
+        return tuple(completed)
+
+    def native_bid_m1(self, start_ms):
+        """Read only an exact M1 opening timestamp for a BID chart."""
+        info = self._read(self.api.symbol_info, self.symbol)
+        if getattr(info, "chart_mode", None) != 0 or start_ms % MINUTE:
+            return "INCOMPARABLE", None
+        rows = self._read(self.api.copy_rates_range, self.symbol, self.api.TIMEFRAME_M1,
+                          utc_at(start_ms), utc_at(start_ms))
+        if len(rows) == 0:
+            return "MISSING", None
+        try:
+            if len(rows) != 1 or index(rows[0]["time"]) * SECOND != start_ms:
+                return "INCOMPARABLE", None
+            prices = tuple(float(rows[0][key]) for key in ("open", "high", "low", "close"))
+        except (TypeError, ValueError, IndexError, KeyError, OverflowError):
+            return "INCOMPARABLE", None
+        if not all(math.isfinite(price) and price > 0 for price in prices):
+            return "INCOMPARABLE", None
+        if not prices[2] <= min(prices[0], prices[3]) <= max(prices[0], prices[3]) <= prices[1]:
+            return "INCOMPARABLE", None
+        return "COMPARABLE", prices

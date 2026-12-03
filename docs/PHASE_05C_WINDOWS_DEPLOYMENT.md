@@ -61,3 +61,45 @@ Use loopback for broker data. For a separately authorized internal deployment, p
 The destination must be a new filename on a local filesystem supporting hard links. Replay retains original timestamps, marks **REPLAY** and cannot claim fresh connectivity. Restart the dashboard with the replay path to inspect it. For deployment outside Windows, run the same Python and dashboard build commands in a venv, and attach a fixture or an authorized offline copy.
 
 [MetaQuotes Python terminal setup](https://www.mql5.com/en/book/advanced/python/python_install) · [Windows x64 package](https://pypi.org/project/MetaTrader5/5.0.6231/)
+
+## Phase 05C-R isolated batch capture
+
+Use the existing Windows terminal prerequisites and keep external Python trading
+disabled. Use the exact broker symbol and a demo session for qualification.
+Set the private folder and its access controls before capture. Always use a new
+database for a different broker, account, instrument specification or session
+schedule. The observation journal can contain account identity, broker server,
+quotes and derived prices. Keep the database, its SQLite sidecars, replay
+output and configuration outside the checkout.
+
+```powershell
+$privateData = Join-Path $env:LOCALAPPDATA 'QuantLabPrivate'
+New-Item -ItemType Directory -Force $privateData | Out-Null
+python -m xauusd.realtime.market_data.tick_capture mt5-batch --db (Join-Path $privateData 'ticks.sqlite3') --symbol XAUUSD --environment 'DEMO LIVE' --reconcile-bid
+python -m xauusd.realtime.market_data.tick_capture replay --db (Join-Path $privateData 'ticks.sqlite3') --output (Join-Path $privateData 'ticks-replay.sqlite3')
+```
+
+Use the original `python -m xauusd.realtime.market_data mt5` command for
+sampled diagnostics and the existing dashboard. Batch capture is a separate
+CLI for evidence collection. Inspect `inputs`, `tick_timing`, `state`,
+`quality`, `candles`, `corrections` and `reconciliation` with a read-only
+SQLite client. Compare cursor progression and last event time against UTC
+wall time. Stale data may remain on disk after capture stops. The CLI prints
+processing duration and observed freshness after successful commits. Neither
+those measurements nor reconciliation qualify a feed.
+
+Pass `--closures` a private JSON array of pairs of ISO 8601 UTC timestamps with
+explicit offsets. Include only evidenced closures for the exact symbol and
+broker server. Convert server schedule and holidays with the correct
+date-specific offset before capture. The same configuration must be supplied
+when restarting. Unknown quiet periods remain unexplained gaps. A partially
+closed minute is excluded.
+
+After a terminal outage or restart, point the command at the same private
+database. Recovery uses the last atomic checkpoint. A saturated second or a
+persistent page-budget failure stalls recovery at the affected cursor.
+Inspect the fault record and retain the affected database for review. A fresh
+capture in a separate database starts a new observation period and leaves the
+earlier gap unresolved. Use SQLite's backup facility for a running capture or
+stop the writer before moving a capture. Track available disk space and
+apply the retention period authorized by the provider.

@@ -26,3 +26,58 @@ Synthetic fixture → Execution v2 journal → existing v2 API and dashboard vie
 ## Consequences
 
 The dashboard can inspect candidate prices while the live provider and its capture rights remain unresolved. Broker polling sacrifices tick completeness in exchange for a small Windows integration that can be exercised with read-only terminal stubs. Snapshot bars are diagnostic observations and can differ from the terminal's own bars. Append-only capture retains even repeated snapshots, so operators need a disk budget and a retention policy. This phase preserves historical qualification as blocked and leaves Phase 05B owner UAT pending and deferred.
+
+## Phase 05C-R batch auditing
+
+The original snapshot path and dashboard retain their sampled semantics. An
+independent CLI runs `MT5TickBatchAdapter` and writes a separate SQLite capture.
+Keep the batch database separate from the Phase 05C dashboard database and the
+execution database. The batch collector has no signal consumer, order API, or
+execution reference output.
+
+The collector requests all tick types using count-bounded `copy_ticks_from`.
+Its UTC cursor points to the exclusive end of the last committed window. Each
+cycle re-reads 15 seconds and advances at most 30 seconds toward a target two
+seconds behind the host clock. The request starts on a whole UTC second. The
+result is sliced to a half-open interval in milliseconds. A saturated response
+needs monotonically ordered timestamps and a row past the requested interval,
+or the collector bisects the interval at a whole-second boundary. A saturated
+second or exhausted call budget leaves the cursor in place. This approach
+preserves an entire millisecond cohort at a boundary. A successful short page
+still provides only a terminal observation. Broker history retention, silent
+truncation below the count limit, reordering, and provider-side omissions are
+qualification risks.
+
+SQLite binds capture to the terminal account, broker server, exact instrument
+specification and closure configuration. A transaction commits accepted page
+inputs, tick observations, quality evidence, immutable closed candles,
+corrections and the cursor together. A checkpoint check rejects concurrent
+updates. Restart resumes at the committed cursor and quarantines recovery
+windows. Max observed multiplicity per full MT5 record is retained. An
+identical row may represent separate events or repeated provider records.
+Distinct records with equal timestamps survive and sort by their full field
+tuple for deterministic diagnostics. Conflicting quotes at equal timestamps
+prevent candle publication because provider order is unverified.
+
+The collector excludes partial first minutes, sparse minutes with more than
+20 seconds of silence, invalid spreads, recovered minutes, overlap conflicts,
+late or delayed ticks and session-boundary minutes. It seals diagnostic M1 bars
+after cursor progression reaches five seconds beyond close. A later overlap
+observation cannot rewrite a sealed candle. Where a published candle exists,
+the journal appends revised diagnostic OHLC to `corrections` and records the
+quality issue separately. Coverage remains unqualified even when a diagnostic
+candle passes its local gates.
+
+MT5 epoch time selects the UTC bucket. Each completed page has its own retrieval
+timestamp and monotonic SDK call duration. A tick retains its first observed
+receipt even when found again in later pages. Candle availability is the
+recorded decision time after all its input pages are received. The candle can
+be read after the enclosing SQLite transaction commits. Replay consumes inputs
+in journal order and uses recorded decision and receipt times. It never assigns
+a historic market timestamp as availability.
+
+Bid reconciliation is opt-in and compares closed UTC M1 candles against a
+matching open timestamp on the same broker's BID chart. Other chart modes,
+shifted timestamps and malformed bars are incomparable. Missing evidence is
+recorded separately. A match is same-provider consistency evidence. Ask OHLC
+uses the observed ask values and remains independently unvalidated.
