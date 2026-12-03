@@ -215,7 +215,8 @@ def compare_boundaries(ev, sep, group_labels):
     for name, function in (("first", "min"), ("last", "max")):
         ev_times = ev.to_series().groupby(group_labels(ev)).agg(function)
         sep_times = sep.to_series().groupby(group_labels(sep)).agg(function)
-        offsets = (ev_times - sep_times).dropna().dt.total_seconds() / 60
+        shared = ev_times.index.intersection(sep_times.index)
+        offsets = (ev_times.loc[shared] - sep_times.loc[shared]).dt.total_seconds() / 60
         boundary[name] = {
             "shared_groups": len(offsets), "same_utc_minute": int(offsets.eq(0).sum()),
             "ev_minus_sepaul_minutes": quantiles(offsets),
