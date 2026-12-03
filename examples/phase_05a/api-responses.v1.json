@@ -85,7 +85,7 @@
           {
             "experimental_status": "EXPERIMENTAL",
             "historical_qualification": "NOT_QUALIFIED",
-            "signal_id": "e7a10e71f1bf713e551cdace2d7da35840a971372a5ed7f7753056a9c81051de",
+            "signal_id": "6505c23df90dbd925c0e3d201eb5f04b3776f80f98259ad395510aa7414a0fd9",
             "account_id": "experimental-M15",
             "generation": 1,
             "timeframe": "M15",
@@ -93,7 +93,7 @@
             "source_strategy_id": null,
             "strategy_version": "1.0.0",
             "strategy_hash": "6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2",
-            "config_hash": "caf12ce61550fd04e43bf0f24173018386474b1d52adf48b537041119b1affdc",
+            "config_hash": "e1652f807d36dbf4f43140102d025b6177f671150df82be433b03d1903ad6c42",
             "engine_baseline": "4d0b52b1ef15fcc23638f6d2339f77d75a3d2120",
             "reason_codes": [
               "NO_SETUP"
@@ -118,7 +118,9 @@
             "quote_received_at": "2026-03-29T07:15:00Z",
             "data_age_seconds": 0.0,
             "regime": "TRENDING",
-            "actionable_now": false
+            "actionable_now": false,
+            "eligibility_reason": "NO_DIRECTIONAL_SIGNAL",
+            "validated_entry_price": null
           }
         ],
         "next_after": null,
@@ -133,7 +135,7 @@
           {
             "experimental_status": "EXPERIMENTAL",
             "historical_qualification": "NOT_QUALIFIED",
-            "signal_id": "3459c9a86b0067d3673aa3a51fb26448ff5785654711308a2f26b855851f6670",
+            "signal_id": "1f6ab8262100396fc4365c7aaaf2f2bf6a478693966c46e08149a4d52dc5ac72",
             "account_id": "experimental-M5",
             "generation": 1,
             "timeframe": "M5",
@@ -141,7 +143,7 @@
             "source_strategy_id": "S01",
             "strategy_version": "1.0.0",
             "strategy_hash": "6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2",
-            "config_hash": "caf12ce61550fd04e43bf0f24173018386474b1d52adf48b537041119b1affdc",
+            "config_hash": "e1652f807d36dbf4f43140102d025b6177f671150df82be433b03d1903ad6c42",
             "engine_baseline": "4d0b52b1ef15fcc23638f6d2339f77d75a3d2120",
             "reason_codes": [
               "EMA_RECLAIM_LONG"
@@ -223,7 +225,7 @@
             "equity_usd": 10000.0
           }
         },
-        "config_hash": "caf12ce61550fd04e43bf0f24173018386474b1d52adf48b537041119b1affdc",
+        "config_hash": "e1652f807d36dbf4f43140102d025b6177f671150df82be433b03d1903ad6c42",
         "strategy_hash": "6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2",
         "engine_baseline": "4d0b52b1ef15fcc23638f6d2339f77d75a3d2120"
       }

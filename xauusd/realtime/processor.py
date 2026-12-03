@@ -9,6 +9,7 @@ from xauusd.research.risk import NewsStatus
 from xauusd.research.signals import SignalEngine
 
 from .candles import CandleBuilder
+from .eligibility import SignalEligibility
 from .gates import Session, VerifiedMarketCalendar, VerifiedNews
 from .models import BASELINE, EXPERIMENTAL, QUALIFICATION, digest
 
@@ -34,19 +35,22 @@ class Processor:
         self.instrument, self.policy, self.strategy = instrument, policy, strategy
         self.calendar, self.news = calendar, news
         self.manifest = {
-            "baseline": BASELINE, "strategy": asdict(strategy), "strategy_hash": strategy.hash,
+            "journal_version": 2, "baseline": BASELINE, "strategy": asdict(strategy),
+            "strategy_hash": strategy.hash,
             "policy": asdict(policy), "instrument": asdict(instrument),
             "calendar": calendar.identity(), "news": news.identity(),
         }
         self.config_hash = digest(self.manifest)
         self.builder = CandleBuilder(calendar)
         self.clock = self.pulse = self.quote = None
+        self.quote_trusted = False
         self.connection = "DISCONNECTED"
         self.circuit_until = None
         self.probe_count = self.failures = self.generation = 0
         self._reset_features()
 
     def _reset_features(self):
+        self.eligibility = {}
         self.gap_locked = set(FRAMES)
         self.warmup = dict.fromkeys(FRAMES, False)
         self.engines = {
@@ -62,6 +66,7 @@ class Processor:
 
     def _fault(self, result, reason):
         self._interrupt()
+        self.quote_trusted = False
         self.failures += 1
         if self.failures >= self.policy.circuit_failure_limit:
             self.circuit_until = self.clock + timedelta(seconds=self.policy.circuit_cooldown_seconds)
@@ -72,6 +77,7 @@ class Processor:
         if self.quote is not None and event.order <= self.quote.order:
             return
         self.quote = event
+        self.quote_trusted = True
         if self.circuit_until is None:
             self.failures = 0
         elif self.clock >= self.circuit_until:
@@ -103,6 +109,11 @@ class Processor:
             reasons.append("CIRCUIT_BREAKER")
         if not self._fresh(now):
             reasons.append("MARKET_DATA_STALE")
+        elif not self.quote_trusted:
+            reasons.append("QUOTE_REVALIDATION_REQUIRED")
+        elif session is Session.OPEN and self.calendar.status(
+                self.quote.market_at, now + EPSILON, now) is not Session.OPEN:
+            reasons.append("QUOTE_OUTSIDE_OPEN_SESSION")
         if session is not Session.OPEN:
             reasons.append("MARKET_CLOSED" if session is Session.CLOSED else "CALENDAR_UNKNOWN")
         news = self.news(now) if now else NewsStatus.UNKNOWN
@@ -144,7 +155,8 @@ class Processor:
 
     def market(self):
         return {"experimental_status": EXPERIMENTAL, "source": asdict(self.instrument),
-                "latest_quote": asdict(self.quote) if self.quote else None}
+                "latest_quote": asdict(self.quote) if self.quote else None,
+                "signal_eligibility": {item.signal_id: item.reason for item in self.eligibility.values()}}
 
     def apply(self, event):
         result = Projection()
@@ -167,6 +179,7 @@ class Processor:
             self.connection = event.kind
             self.pulse = now if event.kind == "CONNECTED" else None
             self.quote = None
+            self.quote_trusted = False
             if event.kind == "DISCONNECTED":
                 self._fault(result, event.reason or "TRANSPORT_DISCONNECTED")
             elif event.kind != "STOPPED" or prior_state == "CONNECTED":
@@ -214,13 +227,13 @@ class Processor:
             return False
         session = self.calendar.status(event.market_at, event.market_at + EPSILON, now)
         if session is not Session.OPEN:
-            if self.quote is None or event.order > self.quote.order:
-                self.quote = event
             result.audit.append({"code": "QUOTE_" + session.value, "observed_at": now})
             return False
         if self.quote is not None and event.order < self.quote.order:
             result.audit.append({"code": "OUT_OF_ORDER_QUOTE_ACCEPTED", "observed_at": now})
         self._good_quote(event)
+        for eligibility in self.eligibility.values():
+            eligibility.check(event, self.strategy, self.instrument.contract_size)
         return True
 
     def _evaluate(self, tf, bar, result):
@@ -251,8 +264,19 @@ class Processor:
                     expiry = min(now + timedelta(seconds=self.policy.signal_ttl_seconds),
                                  valid_until, decision.session_end or following)
             identity = (self.config_hash, tf, name, bar.opens_at)
+            signal_id = digest(identity)
+            self.eligibility.pop((tf, name), None)
+            if risk:
+                eligibility = SignalEligibility(
+                    signal_id, now, decision.direction, risk, decision.feature_snapshot["atr"],
+                )
+                if (self.quote is None or self.quote.market_at != now or self.quote.received_at != now):
+                    eligibility.reason = "ENTRY_QUOTE_UNAVAILABLE"
+                else:
+                    eligibility.check(self.quote, self.strategy, self.instrument.contract_size)
+                self.eligibility[tf, name] = eligibility
             row = {
-                "signal_id": digest(identity), "experimental_status": EXPERIMENTAL,
+                "signal_id": signal_id, "experimental_status": EXPERIMENTAL,
                 "historical_qualification": QUALIFICATION, "generation": self.generation,
                 "account_id": f"experimental-{tf}", "timeframe": tf, "strategy_id": name,
                 "source_strategy_id": decision.source_strategy_id, "strategy_version": decision.config_version,

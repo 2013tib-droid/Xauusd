@@ -2,7 +2,7 @@ name: Phase 05A realtime infrastructure
 
 on:
   push:
-    branches: [codex/phase-05a-realtime-infrastructure]
+    branches: [codex/phase-05a-realtime-infrastructure, codex/phase-05a-iqa]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +17,7 @@ jobs:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
       EVIDENCE_COMMIT: dfd230c56f276f0e1d335758caa75c49feedd6f5
       APPROVED_BASELINE: 4d0b52b1ef15fcc23638f6d2339f77d75a3d2120
+      ORIGINAL_CANDIDATE: 683fff5f110711e3f5650255bc272f48b9320c80
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +35,9 @@ jobs:
           git cat-file -e "$EVIDENCE_COMMIT^{commit}" || git fetch --no-tags origin "$EVIDENCE_COMMIT"
           git merge-base --is-ancestor "$APPROVED_BASELINE" "$EVIDENCE_COMMIT"
           test -z "$(git diff --name-only "$APPROVED_BASELINE" "$EVIDENCE_COMMIT" -- . ':!reports/')"
+          if [[ "$GITHUB_REF_NAME" == "codex/phase-05a-iqa" ]]; then
+            git merge-base --is-ancestor "$ORIGINAL_CANDIDATE" "$GITHUB_SHA"
+          fi
           python scripts/check_phase_05a_freeze.py
           python scripts/check_dataset_commit.py
       - name: Install pinned runtime and regression dependencies
@@ -42,6 +46,12 @@ jobs:
         run: |
           set -o pipefail
           python -m pytest -q tests/ scripts/test_phase_02b_alt2.py --junitxml="$RUNNER_TEMP/phase-05a-junit.xml" | tee "$RUNNER_TEMP/phase-05a-pytest.log"
+      - name: Verify Phase 02B mandatory gates
+        run: |
+          python -m pip check
+          python -m pytest -q tests/data_pipeline -k 'histdata or decoder or closure or deadline or download or retry'
+          python -m pytest -q tests/data_pipeline -k 'calendar or dst_ambiguity'
+          python -m pytest -q tests/data_pipeline/test_qa_resolution.py
       - name: Verify legacy Python and JavaScript parity
         run: |
           node web/tests/parity.mjs
@@ -49,11 +59,20 @@ jobs:
           python web/tests/make_fixture.py
           git diff --exit-code -- web/tests/
           bash web/build.sh
+      - name: Smoke-test the CLI and loopback API
+        if: github.ref_name == 'codex/phase-05a-iqa'
+        run: python tests/realtime/smoke_phase_05a_iqa.py
       - name: Record tested candidate
+        if: always()
         run: |
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/phase-05a-candidate.sha"
-          printf 'Candidate %s\n\nBaseline %s\n\nEvidence commit %s\n' \
-            "$GITHUB_SHA" "$APPROVED_BASELINE" "$EVIDENCE_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$ORIGINAL_CANDIDATE" > "$RUNNER_TEMP/phase-05a-original.sha"
+          if git cat-file -e "$ORIGINAL_CANDIDATE^{commit}"; then
+            git diff --no-ext-diff --binary --full-index "$ORIGINAL_CANDIDATE" "$GITHUB_SHA" \
+              > "$RUNNER_TEMP/phase-05a-original-to-tested.diff"
+          fi
+          printf 'Tested SHA %s\n\nOriginal candidate %s\n\nBaseline %s\n\nEvidence commit %s\n' \
+            "$GITHUB_SHA" "$ORIGINAL_CANDIDATE" "$APPROVED_BASELINE" "$EVIDENCE_COMMIT" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

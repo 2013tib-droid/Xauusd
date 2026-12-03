@@ -57,6 +57,9 @@ def snapshot(connection):
     row = connection.execute("SELECT * FROM checkpoint WHERE singleton = 1").fetchone()
     if row is None:
         raise ReconciliationError("database has no checkpoint")
+    latest_event = connection.execute("SELECT COALESCE(MAX(id), 0) FROM market_events").fetchone()[0]
+    if row["event_id"] != latest_event:
+        raise ReconciliationError("checkpoint event offset differs from the journal")
     return {"event_id": row["event_id"], "status": json.loads(row["status"]),
             "market": json.loads(row["market"])}
 
@@ -118,6 +121,7 @@ class Journal:
         if checkpoint[1] != processor.config_hash or config != (encode(processor.manifest),):
             raise ReconciliationError("configuration or source identity changed")
         last_id = 0
+        counts = dict.fromkeys(("candles", "signals", "health_events", "audit_logs"), 0)
         for event_id, key, fingerprint, payload in self.connection.execute(
                 "SELECT id, event_key, fingerprint, payload FROM market_events ORDER BY id"):
             event = MarketEvent.from_payload(json.loads(payload))
@@ -127,7 +131,8 @@ class Journal:
             expected = processor.apply(event)
             for table, items in (("candles", expected.candles), ("signals", expected.signals),
                                  ("health_events", expected.health), ("audit_logs", expected.audit)):
-                self._check_projection(table, event_id, items)
+                self._check_projection(table, event_id, items, counts[table])
+                counts[table] += len(items)
             last_id = event_id
         if checkpoint != (last_id, processor.config_hash, encode(processor.status()), encode(processor.market())):
             raise ReconciliationError("checkpoint does not match event replay")
@@ -135,18 +140,21 @@ class Journal:
             raise ReconciliationError("orphaned projection row")
         self.processor, self.offset = processor, last_id
 
-    def _check_projection(self, table, event_id, items):
+    def _check_projection(self, table, event_id, items, previous_count):
         fields = {"candles": "timeframe, opens_at, payload",
                   "signals": "signal_id, timeframe, strategy_id, payload"}.get(table, "payload")
         stored = list(self.connection.execute(
-            f"SELECT {fields} FROM {table} WHERE event_id = ? ORDER BY id", (event_id,)
+            f"SELECT id, {fields} FROM {table} WHERE event_id = ? ORDER BY id", (event_id,)
         ))
         prefix = []
         if table == "candles":
             prefix = [(row["timeframe"], row["opens_at"].isoformat()) for row in items]
         elif table == "signals":
             prefix = [(row["signal_id"], row["timeframe"], row["strategy_id"]) for row in items]
-        expected = [(*keys, encode(row)) for keys, row in zip(prefix or [()] * len(items), items)]
+        expected = [
+            (row_id, *keys, encode(row))
+            for row_id, (keys, row) in enumerate(zip(prefix or [()] * len(items), items), previous_count + 1)
+        ]
         if stored != expected:
             raise ReconciliationError(f"{table} projection diverged at event {event_id}")
 
