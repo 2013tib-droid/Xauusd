@@ -230,3 +230,14 @@ dialog .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .research-gates div { align-items: flex-start; font-size: .9rem; }
   .research-gates .badge { white-space: normal; }
 }
+
+.batch { background: #1b1e25; border: 1px solid var(--line); border-radius: 8px; padding: 11px; }
+.batch > .setup-head { margin-bottom: 6px; }
+.batch-row { border-top: 1px solid var(--line); }
+.batch-row summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
+.batch-row summary .batch-series { font-size: .78rem; padding-left: 3px; }
+.batch-row summary .badge { float: right; font-size: .68rem; padding: 3px 5px; }
+.batch-row > .setup { margin-bottom: 8px; }
+@media (max-width: 410px) {
+  .batch-row summary .batch-series { font-size: .74rem; }
+}

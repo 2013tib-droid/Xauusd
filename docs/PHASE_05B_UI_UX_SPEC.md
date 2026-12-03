@@ -4,7 +4,7 @@ The responsive terminal is a read-only surface for Phase 05A execution v2. It us
 
 | View | Information and interaction |
 | --- | --- |
-| Overview | Last received bid, ask, spread, source, age and feed status. M1/M5/M15/H1 closed bid candles, with a keyboard-accessible inspection panel. Shows the most recent publication from each signal timeframe by journal order. Explore all series through Signals. |
+| Overview | Last received bid, ask, spread, source, age and feed status. M1/M5/M15/H1 closed bid candles, with a keyboard-accessible inspection panel. Shows the newest publication batch for each timeframe by journal order. Simultaneous publications appear as equally weighted disclosures. Explore all series through Signals. |
 | Signals | M5 and M15 each contain Trend Following, Mean Reversion, Volatility Breakout, Session Breakout and Regime Adaptive. Publication and current eligibility appear on separate labeled rows. |
 | History | Forward journal order with Previous/Next, timeframe and strategy filters, and a native details dialog. UTC and Asia/Jakarta change display timestamps. The dialog includes signal, experiment and configuration identity and immutable reason codes. |
 | Research | Engineering readiness, historical qualifications, strategy qualification, live connectivity, trading and profitability gates. |

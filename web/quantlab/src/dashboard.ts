@@ -175,7 +175,7 @@ function setup(row: Signal | undefined, timeframe: SignalFrame, strategy?: Strat
       node('summary', '', view.reference ? 'Candidate entry plan' : 'Historical candidate plan'),
       values([['Plan entry', price(plan.reference_price)], ['Stop loss', price(plan.sl)], ['Take profit', price(plan.tp)],
         ['Planned risk', usd(plan.planned_loss_usd)], ['Risk budget', usd(plan.budget_usd)], ['Lot', price(plan.lot)]]));
-    detail.dataset.plan = row.signal_id;
+    detail.dataset.disclosure = 'plan/' + row.signal_id;
     card.append(detail);
   }
   return card;
@@ -190,21 +190,38 @@ function renderSetups(force = false) {
   }).join('|') + '/' + condition + '/' + timezone + '/' + route;
   const id = route === 'overview' ? 'overview-setups' : 'series-grid';
   const host = element(id);
-  const overview = signalFrames.map(timeframe => rows.filter(row => row.timeframe === timeframe)
-    .sort((a, b) => b.publication_event_order - a.publication_event_order)[0]);
-  const visible = route === 'overview' ? overview : rows;
+  const overview = signalFrames.map(timeframe => {
+    const series = rows.filter(row => row.timeframe === timeframe);
+    const newest = Math.max(...series.map(row => row.publication_event_order));
+    return series.filter(row => row.publication_event_order === newest);
+  });
+  const visible = route === 'overview' ? overview.flat() : rows;
   if (force || signature !== renderSignature) {
-    const open = new Set([...host.querySelectorAll<HTMLDetailsElement>('details[open]')].map(item => item.dataset.plan));
-    const focus = document.activeElement?.closest<HTMLDetailsElement>('details[data-plan]')?.dataset.plan;
-    if (route === 'overview') host.replaceChildren(...signalFrames.map((tf, i) => setup(overview[i], tf)));
+    const open = new Set([...host.querySelectorAll<HTMLDetailsElement>('details[open]')].map(item => item.dataset.disclosure));
+    const focus = document.activeElement?.closest<HTMLDetailsElement>('details[data-disclosure]')?.dataset.disclosure;
+    if (route === 'overview') host.replaceChildren(...signalFrames.map((tf, i) => {
+      const batch = overview[i]!;
+      if (batch.length <= 1) return setup(batch[0], tf);
+      return node('section', 'batch', node('div', 'setup-head',
+        node('h3', '', tf + ' publication batch'), node('span', 'frame', batch.length + ' strategies')),
+        ...batch.map(row => {
+          const view = stateFor(row);
+          const disclosure = node('details', 'batch-row',
+            node('summary', '', node('span', 'batch-series', row.strategy_id + ' · ' + strategyNames[row.strategy_id]),
+              badge(label(view.state), toneFor(view.state))),
+            setup(row, tf));
+          disclosure.dataset.disclosure = 'batch/' + row.signal_id;
+          return disclosure;
+        }));
+    }));
     else host.replaceChildren(...signalFrames.map(tf => {
       const group = node('article', 'panel', panelHeader(tf + ' strategies', 'Five independent experimental series'),
         node('div', 'setup-list', ...strategies.map(id => setup(rows.find(r => r.timeframe === tf && r.strategy_id === id), tf, id))));
       return group;
     }));
-    for (const detail of host.querySelectorAll<HTMLDetailsElement>('details[data-plan]')) {
-      detail.open = open.has(detail.dataset.plan);
-      if (focus === detail.dataset.plan) detail.querySelector('summary')?.focus();
+    for (const detail of host.querySelectorAll<HTMLDetailsElement>('details[data-disclosure]')) {
+      detail.open = open.has(detail.dataset.disclosure);
+      if (focus === detail.dataset.disclosure) detail.querySelector('summary')?.focus();
     }
     renderSignature = signature;
   }

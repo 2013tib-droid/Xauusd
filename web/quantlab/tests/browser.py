@@ -31,6 +31,11 @@ def run(browser, base, output):
         expect(page.locator("#chart")).to_be_visible()
         expect(page.locator("#bid")).not_to_have_text("—")
         expect(page.get_by_text("Validated executable reference")).to_have_count(0)
+        expect(page.locator("#overview-setups .batch-row")).to_have_count(10)
+        page.locator("#overview-setups .batch-row summary").first.click()
+        expect(page.locator("#overview-setups .batch-row[open]")).to_contain_text("Entry deadline")
+        page.locator("#overview-setups .batch-row summary").first.click()
+        page.evaluate("window.scrollTo(0, 0)")
         verify_layout(page)
         screenshot(page, output if device != "tablet" else None, f"{device}-overview-stale")
         for tf in ["M1", "M15", "H1", "M5"]:
@@ -51,14 +56,15 @@ def run(browser, base, output):
             screenshot(page, output if device != "tablet" else None, f"{device}-{tab.lower()}")
         if device == "desktop":
             page.get_by_role("link", name="History", exact=True).click()
-            first = page.locator("#history-results tbody tr").first.inner_text()
+            first_row = page.locator("#history-results tbody tr").first.get_by_role("button")
+            first = first_row.get_attribute("aria-label")
             page.get_by_role("button", name="Next", exact=True).click()
             expect(page.locator("#page-number")).to_have_text("Page 2")
             expect(page.locator("#history-results tbody tr")).to_have_count(10)
-            assert page.locator("#history-results tbody tr").first.inner_text() != first
+            expect(first_row).not_to_have_attribute("aria-label", first)
             page.get_by_role("button", name="Previous", exact=True).click()
             expect(page.locator("#history-results tbody tr")).to_have_count(10)
-            assert page.locator("#history-results tbody tr").first.inner_text() == first
+            expect(first_row).to_have_attribute("aria-label", first)
             page.locator("#history-frame").select_option("M15")
             page.locator("#history-strategy").select_option("S01")
             expect(page.locator("#history-results tbody tr").first).to_contain_text("S01 · M15")
