@@ -17,6 +17,7 @@ from .batch import ClockAnomaly, MT5TickBatchAdapter
 MAX_REPLY = 8 * 1024 * 1024
 MAX_REQUEST = 4096
 RESTART_LIMIT = 4
+HEALTHY_SECONDS = 30
 RECOVERY_CALLS = 4
 RECOVERY_FRACTION = 0.6
 
@@ -108,12 +109,13 @@ class SDKWorker:
     def __init__(self, stop, factory, *args):
         self.stop, self.factory, self.args = stop, factory, args
         self.process = self.pipe = self.reader = None
-        self.token = self.failures = self.restarts = 0
+        self.token = self.consecutive_failures = self.restarts = 0
+        self.healthy_since = None
         self.retry_at = 0.0
         self.close_job = None
 
     def _start(self):
-        if self.failures >= RESTART_LIMIT:
+        if self.consecutive_failures >= RESTART_LIMIT:
             raise AdapterError("SDK_RESTART_EXHAUSTED")
         if monotonic() < self.retry_at:
             raise AdapterError("SDK_RESTART_BACKOFF")
@@ -181,12 +183,27 @@ class SDKWorker:
         self._failed("SDK_STOPPING" if self.stop.is_set() else "SDK_TIMEOUT")
 
     def _failed(self, reason):
-        self.failures += 1
-        self.retry_at = monotonic() + min(30, 2 ** (self.failures - 1))
+        if reason != "SDK_STOPPING":
+            self.consecutive_failures += 1
+            self.retry_at = monotonic() + 2 ** (self.consecutive_failures - 1)
         self.close(graceful=False)
         raise AdapterError(reason)
 
+    def record_poll(self, *, committed, healthy):
+        """Rearm only after sustained healthy polling with committed scans."""
+        if not healthy:
+            self.healthy_since = None
+        elif committed and self.consecutive_failures:
+            now = monotonic()
+            if self.healthy_since is None:
+                self.healthy_since = now
+            elif now - self.healthy_since >= HEALTHY_SECONDS:
+                self.consecutive_failures = 0
+                self.retry_at = 0.0
+                self.healthy_since = None
+
     def close(self, *, graceful=True):
+        self.healthy_since = None
         if self.process is None:
             return
         if graceful and self.reader is None and self.process.is_alive() and self.token:

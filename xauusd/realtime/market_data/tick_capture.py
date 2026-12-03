@@ -29,6 +29,8 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
         raise ValueError("Independent UTC attestation required")
     reconciliation_cursor = 0
     delay = adapter.poll_seconds
+    degraded = False
+    overloaded = False
     try:
         while not stop.is_set():
             attempted = None
@@ -73,6 +75,8 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                             raise ClockAnomaly("CLOCK_REGRESSION")
                         journal.append("RECONNECT", now, None, expected=checkpoint)
 
+                committed = False
+                recovery_failure = None
                 now, _ = clock.sample()
                 checkpoint = journal.checkpoint()
                 cursor, _, _, accepted, _ = checkpoint
@@ -88,6 +92,7 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                     pages = adapter.pages(start, end, timer_ns=timer_ns, read_clock=clock)
                     available, began = clock.sample()
                     journal.ingest(pages, available, checkpoint)
+                    committed = True
                     newest = journal.db.execute("SELECT max(event_ms) FROM ticks").fetchone()[0]
                     LOG.info("batch_committed cursor_ms=%s processing_ns=%s freshness_ms=%s",
                              end, timer_ns() - began, None if newest is None else available - newest)
@@ -115,6 +120,7 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                     available, _ = clock.sample()
                     now = available
                     journal.recover(interval, pages, available, checkpoint, failure=failure)
+                    recovery_failure = recovery_failure or failure
                     attempted = None
                     if failure and (not supervised or adapter.api is None or adapter.worker.process is None):
                         raise AdapterError(failure)
@@ -134,6 +140,22 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                         reconciliation_cursor = 0
                 previous_clock = clock.previous
                 delay = adapter.poll_seconds
+                if supervised:
+                    adapter.worker.record_poll(committed=committed, healthy=recovery_failure is None)
+                    deferred = journal.db.execute(
+                        "SELECT 1 FROM coverage_intervals WHERE recovery_status='DEFERRED' LIMIT 1"
+                    ).fetchone() is not None
+                    if deferred and not overloaded:
+                        LOG.warning("collector_degraded reason=RECOVERY_OVERLOAD")
+                    elif overloaded and not deferred:
+                        LOG.info("collector_recovery_overload_cleared")
+                    overloaded = deferred
+                if recovery_failure and not degraded:
+                    LOG.warning("collector_degraded reason=%s", recovery_failure)
+                elif degraded and not recovery_failure and committed:
+                    LOG.info("collector_reads_resumed")
+                if recovery_failure or committed:
+                    degraded = recovery_failure is not None
             except (AdapterError, ValueError) as error:
                 reason = str(error) if isinstance(error, AdapterError) else "INVALID_BATCH_OR_CLOCK"
                 if journal is not None:
@@ -152,10 +174,20 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                     }, expected=cursor)
                     if attempted is not None or previous_clock is not None:
                         startup_probe = False
-                LOG.warning("batch_retry %s worker_restarts=%s", reason,
-                            adapter.worker.restarts if supervised else None)
+                    if clock_fault:
+                        LOG.error("collector_clock_locked reason=%s action=restart_with_independent_utc", reason)
+                        if supervised:
+                            return False
                 if supervised and reason == "SDK_RESTART_EXHAUSTED":
+                    LOG.error("collector_unhealthy reason=%s consecutive_failures=%s",
+                              reason, adapter.worker.consecutive_failures)
                     return False
+                if reason == "SDK_STOPPING" and stop.is_set():
+                    break
+                if not degraded:
+                    LOG.warning("collector_degraded reason=%s worker_restarts=%s", reason,
+                                adapter.worker.restarts if supervised else None)
+                degraded = True
                 try:
                     adapter.close()
                 except AdapterError:

@@ -2,7 +2,7 @@ name: Phase 05C-R3 operational reliability
 
 on:
   push:
-    branches: [codex/phase-05c-r3-operational-reliability]
+    branches: [codex/phase-05c-r3-operational-reliability, phase-05c-r4]
   workflow_dispatch:
 
 permissions:
