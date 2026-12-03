@@ -11,6 +11,8 @@ from .mt5 import MT5SnapshotAdapter
 
 SECOND = 1000
 MINUTE = 60 * SECOND
+CLOCK_TOLERANCE_NS = 2_000_000_000
+READ_BUDGET_NS = 10_000_000_000
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
@@ -60,6 +62,37 @@ class IncompleteBatch(AdapterError):
     """The current cursor must remain in place."""
 
 
+class ClockAnomaly(IncompleteBatch):
+    """Reject the complete attempt if either clock breaks continuity."""
+
+
+class ReadClock:
+    def __init__(self, wall, monotonic, previous=None):
+        self.wall = wall
+        self.monotonic = monotonic
+        self.previous = previous
+        self.anchor = previous
+
+    def sample(self):
+        # Compare UTC at full datetime precision before truncating for storage.
+        wall = self.wall()
+        utc_ms(wall)
+        stamp = (wall - EPOCH) // timedelta(microseconds=1)
+        current = stamp, self.monotonic()
+        if self.previous is not None:
+            if current[0] < self.previous[0]:
+                raise ClockAnomaly("CLOCK_REGRESSION")
+            if current[1] < self.previous[1]:
+                raise ClockAnomaly("CLOCK_MONOTONIC_REGRESSION")
+            if any(abs((current[0] - prior[0]) * 1000 - (current[1] - prior[1]))
+                   > CLOCK_TOLERANCE_NS for prior in (self.previous, self.anchor)):
+                raise ClockAnomaly("CLOCK_SKEW")
+        else:
+            self.anchor = current
+        self.previous = current
+        return current[0] // 1000, current[1]
+
+
 class MT5TickBatchAdapter(MT5SnapshotAdapter):
     """Reuse terminal identity and trading-disable guards from snapshot capture."""
 
@@ -77,7 +110,7 @@ class MT5TickBatchAdapter(MT5SnapshotAdapter):
             raise AdapterError("MT5_BATCH_UNAVAILABLE")
         return result
 
-    def pages(self, start_ms, end_ms, *, limit=2048, max_calls=32, timer_ns):
+    def pages(self, start_ms, end_ms, *, limit=2048, max_calls=32, timer_ns, read_clock=None):
         """Read a half-open UTC range with whole-second, non-overlapping leaves.
 
         On a saturated call require a sorted page and a witness at or beyond
@@ -88,20 +121,25 @@ class MT5TickBatchAdapter(MT5SnapshotAdapter):
             raise ValueError("Whole-second UTC window required")
         if limit < 2 or max_calls < 1:
             raise ValueError("Invalid page bounds")
+        clock = read_clock or ReadClock(self.clock, timer_ns)
+        attempt_ns = None
         pending = [(start_ms, end_ms)]
         completed = []
         for _ in range(max_calls):
             if not pending:
                 break
             low, high = pending.pop()
-            started = utc_ms(self.clock())
-            began = timer_ns()
+            _, began = clock.sample()
+            if attempt_ns is None:
+                attempt_ns = began
+            if began - attempt_ns >= READ_BUDGET_NS:
+                raise IncompleteBatch("PAGE_TIMEOUT")
             rows = self._read(self.api.copy_ticks_from, self.symbol, utc_at(low),
                               limit, self.api.COPY_TICKS_ALL)
-            elapsed = timer_ns() - began
-            retrieved = utc_ms(self.clock())
-            if elapsed < 0 or abs((retrieved - started) * 1_000_000 - elapsed) > 2_000_000_000:
-                raise IncompleteBatch("CLOCK_SKEW")
+            retrieved, finished = clock.sample()
+            if finished - attempt_ns >= READ_BUDGET_NS:
+                raise IncompleteBatch("PAGE_TIMEOUT")
+            elapsed = finished - began
             try:
                 ticks = [Tick.from_row(row) for row in rows]
             except (IndexError, KeyError, OverflowError, TypeError, ValueError):

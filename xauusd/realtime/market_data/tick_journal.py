@@ -1,12 +1,19 @@
 """Transactional capture and deterministic replay for unqualified batch observations."""
 
+from contextlib import closing
 from dataclasses import asdict
 import json
+import os
 from pathlib import Path
 import sqlite3
+from tempfile import TemporaryDirectory
 
 from .batch import MINUTE, SECOND, Tick
 
+
+RECOVERY_ATTEMPTS = 3
+RECOVERY_DELAY_MS = MINUTE
+OVERLAP_MS = 15 * SECOND
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS settings (value TEXT NOT NULL);
@@ -54,6 +61,23 @@ CREATE VIEW IF NOT EXISTS batch_health AS
            0 AS qualified, 0 AS execution_allowed
     FROM state LEFT JOIN inputs ON inputs.id = (
         SELECT max(id) FROM inputs WHERE kind IN ('BATCH', 'FAULT', 'RECONNECT'));
+CREATE TABLE IF NOT EXISTS coverage_intervals (
+    start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
+    coverage TEXT NOT NULL DEFAULT 'UNVERIFIED' CHECK (coverage = 'UNVERIFIED'),
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_attempt_ms INTEGER,
+    recovery_status TEXT NOT NULL DEFAULT 'PENDING',
+    PRIMARY KEY(start_ms, end_ms), CHECK (start_ms < end_ms)
+);
+CREATE INDEX IF NOT EXISTS coverage_due ON coverage_intervals(next_attempt_ms, start_ms, end_ms)
+    WHERE next_attempt_ms IS NOT NULL;
+CREATE TABLE IF NOT EXISTS coverage_reads (
+    input_id INTEGER NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
+    received_ms INTEGER, observed_first_ms INTEGER, observed_last_ms INTEGER,
+    observed_rows INTEGER, result TEXT NOT NULL, suspected_truncation INTEGER NOT NULL,
+    detail TEXT, PRIMARY KEY(input_id, start_ms, end_ms)
+);
+CREATE TABLE IF NOT EXISTS coverage_schema (version INTEGER PRIMARY KEY CHECK (version = 1));
 CREATE TABLE IF NOT EXISTS reconciliation (
     input_id INTEGER PRIMARY KEY, start_ms INTEGER NOT NULL, status TEXT NOT NULL,
     native_bid TEXT, ask_status TEXT NOT NULL CHECK (ask_status = 'NOT_VALIDATED')
@@ -70,6 +94,8 @@ def minute(ms):
 
 def private_path(path):
     path = Path(path).expanduser().resolve()
+    if any(part.startswith(".tick-replay-") for part in path.parts):
+        raise ValueError("Replay staging paths are private")
     if any((parent / ".git").is_file() or (parent / ".git" / "HEAD").is_file()
            for parent in path.parents):
         raise ValueError("Batch data must be stored outside Git")
@@ -85,6 +111,8 @@ class TickJournal:
         self.config = encode({"binding": binding, "origin_ms": origin_ms, "closures": self.closures})
         self.db = sqlite3.connect(path)
         try:
+            if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='replay_complete'").fetchone():
+                raise ValueError("Completed replay artifacts are read-only")
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=FULL")
             self.db.executescript(SCHEMA)
@@ -99,6 +127,9 @@ class TickJournal:
                         self._mark(minute(origin_ms), "PARTIAL_START")
                 elif stored[0] != self.config:
                     raise RuntimeError("Batch journal binding or configuration changed")
+                if not self.db.execute("SELECT 1 FROM coverage_schema").fetchone():
+                    self._restore_coverage(minute(origin_ms))
+                    self.db.execute("INSERT INTO coverage_schema VALUES (1)")
         except BaseException:
             self.db.close()
             raise
@@ -122,20 +153,129 @@ class TickJournal:
                                        (kind, at_ms, encode(payload))).lastrowid
             if kind == "BATCH":
                 self._apply(input_id, at_ms, payload, checkpoint)
+            elif kind == "RECOVERY":
+                self._apply_recovery(input_id, at_ms, payload, checkpoint)
             elif kind in ("RECONNECT", "FAULT"):
+                if kind == "FAULT":
+                    self._record_fault(input_id, at_ms, payload)
                 self.db.execute("UPDATE state SET recovery_until_ms = max(recovery_until_ms, ?)",
-                                (at_ms,))
+                                (checkpoint[3] if kind == "FAULT" and isinstance(payload, dict)
+                                 and str(payload.get("reason")).startswith("CLOCK_") else at_ms,))
             elif kind == "NATIVE":
                 self._reconcile(input_id, at_ms, payload)
             else:
                 raise ValueError("Unknown journal input")
 
-    def ingest(self, pages, at_ms, checkpoint):
-        self.append("BATCH", at_ms, [
+    @staticmethod
+    def _encode_pages(pages):
+        return [
             {"start": p.start_ms, "end": p.end_ms, "received": p.retrieved_ms,
              "retrieval_ns": p.retrieval_ns, "ticks": [(asdict(tick), count) for tick, count in p.ticks]}
             for p in pages
-        ], expected=checkpoint)
+        ]
+
+    def ingest(self, pages, at_ms, checkpoint):
+        self.append("BATCH", at_ms, self._encode_pages(pages), expected=checkpoint)
+
+    def next_recovery(self, now_ms):
+        return self.db.execute("""
+            SELECT start_ms, end_ms, attempts FROM coverage_intervals
+            WHERE next_attempt_ms <= ? AND end_ms <= (SELECT cursor_ms FROM state) - ?
+            ORDER BY next_attempt_ms, start_ms, end_ms LIMIT 1
+        """, (now_ms, OVERLAP_MS)).fetchone()
+
+    def recover(self, interval, pages, at_ms, checkpoint, *, failure=None):
+        self.append("RECOVERY", at_ms, {
+            "interval": list(interval), "pages": self._encode_pages(pages), "failure": failure,
+        }, expected=checkpoint)
+
+    def _unresolved(self, low, high, at_ms):
+        self.db.execute("""
+            INSERT OR IGNORE INTO coverage_intervals(start_ms, end_ms, next_attempt_ms)
+            VALUES (?, ?, ?)
+        """, (low, high, max(at_ms, high) + RECOVERY_DELAY_MS))
+
+    def _record_page(self, input_id, page, suspected):
+        stamps = [row["event_ms"] for row, _ in page["ticks"]]
+        self.db.execute("INSERT INTO coverage_reads VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+            input_id, page["start"], page["end"], page["received"], min(stamps, default=None),
+            max(stamps, default=None), sum(n for _, n in page["ticks"]),
+            "OBSERVED_UNVERIFIED" if stamps else "EMPTY_UNVERIFIED", int(suspected), None,
+        ))
+
+    def _record_fault(self, input_id, at_ms, payload, *, schedule=True):
+        if not isinstance(payload, dict) or not payload.get("window"):
+            return
+        low, high = payload["window"]
+        reason = payload["reason"]
+        self.db.execute("INSERT INTO coverage_reads VALUES (?, ?, ?, NULL, NULL, NULL, NULL, ?, ?, ?)", (
+            input_id, low, high, "INCOMPLETE",
+            int(reason in ("SATURATED_SECOND", "PAGE_BUDGET_EXHAUSTED")), reason,
+        ))
+        if schedule:
+            # A rejected attempt may overlap both scanned and unscanned time.
+            self._unresolved(low, high, high if reason.startswith("CLOCK_") else at_ms)
+
+    def _restore_coverage(self, cursor):
+        # Upgrade old journals from the committed input log without touching
+        # their original candles, ticks or corrections.
+        self.db.execute("""
+            CREATE TEMP TABLE coverage_seen (
+                stamp INTEGER NOT NULL, fingerprint TEXT NOT NULL, count INTEGER NOT NULL,
+                PRIMARY KEY(stamp, fingerprint)
+            )
+        """)
+        for input_id, kind, at_ms, payload in self.db.execute(
+                "SELECT id, kind, at_ms, payload FROM inputs WHERE kind IN ('BATCH','FAULT') ORDER BY id"):
+            value = json.loads(payload)
+            if kind == "FAULT":
+                self._record_fault(input_id, at_ms, value)
+                continue
+            for page in value:
+                low, high = page["start"], page["end"]
+                old = self.db.execute(
+                    "SELECT stamp, fingerprint, count FROM coverage_seen WHERE stamp>=? AND stamp<?",
+                    (low, high))
+                reported = {(row["event_ms"], encode(row)): count for row, count in page["ticks"]}
+                self._record_page(input_id, page, any(
+                    reported.get((stamp, key), 0) < count for stamp, key, count in old))
+                self.db.executemany("""
+                    INSERT INTO coverage_seen VALUES (?, ?, ?)
+                    ON CONFLICT(stamp, fingerprint) DO UPDATE SET count=max(count, excluded.count)
+                """, ((stamp, key, count) for (stamp, key), count in reported.items()))
+                if high > cursor:
+                    self._unresolved(max(cursor, low), high, at_ms)
+                    cursor = high
+        self.db.execute("DROP TABLE coverage_seen")
+
+    def _apply_recovery(self, input_id, at_ms, payload, checkpoint):
+        low, high, attempts = payload["interval"]
+        if at_ms < checkpoint[3] or self.next_recovery(at_ms) != (low, high, attempts):
+            raise ValueError("Recovery interval is stale or ineligible")
+        pages, failure = payload["pages"], payload["failure"]
+        if failure and not pages:
+            self._record_fault(input_id, at_ms, {"window": [low, high], "reason": failure}, schedule=False)
+        elif pages and not failure and pages[0]["start"] == low and pages[-1]["end"] == high:
+            changed = {}
+            previous_end, previous_receipt = low, checkpoint[3]
+            for page in pages:
+                start, end, receipt = page["start"], page["end"], page["received"]
+                if not start == previous_end < end <= receipt <= at_ms or receipt < previous_receipt:
+                    raise ValueError("Invalid recovery page interval or receipt")
+                previous_end, previous_receipt = end, receipt
+                suspected = self._apply_page(page, checkpoint[0], high, changed)
+                self._record_page(input_id, page, suspected)
+            self._record_changes(input_id, checkpoint[1], changed)
+            self.db.execute("UPDATE state SET accepted_ms=?", (at_ms,))
+        else:
+            raise ValueError("Invalid recovery outcome")
+        attempts += 1
+        exhausted = attempts >= RECOVERY_ATTEMPTS
+        self.db.execute("""
+            UPDATE coverage_intervals SET attempts=?, next_attempt_ms=?, recovery_status=?
+            WHERE start_ms=? AND end_ms=?
+        """, (attempts, None if exhausted else at_ms + RECOVERY_DELAY_MS,
+              "EXHAUSTED" if exhausted else "PENDING", low, high))
 
     def _mark(self, start, reason):
         self.db.execute("INSERT OR IGNORE INTO quality VALUES (?, ?)", (start, reason))
@@ -153,17 +293,13 @@ class TickJournal:
             if not (low == previous_end < high <= received <= at_ms and received >= previous_receipt):
                 raise ValueError("Invalid page interval or receipt")
             previous_end, previous_receipt = high, received
-            self._apply_page(page, cursor, recovery_until, changed)
+            suspected = self._apply_page(page, cursor, recovery_until, changed)
+            self._record_page(input_id, page, suspected)
+            if high > cursor:
+                self._unresolved(max(cursor, low), high, at_ms)
         for start in range(minute(cursor), min(previous_end, recovery_until), MINUTE):
             self._mark(start, "RECOVERY_WINDOW")
-        for start, reasons in sorted(changed.items()):
-            for reason in reasons:
-                self._mark(start, reason)
-            if start < sealed and self.db.execute(
-                    "SELECT 1 FROM candles WHERE start_ms=?", (start,)).fetchone():
-                bid, ask, _ = self._prices(start)
-                self.db.execute("INSERT INTO corrections VALUES (?, ?, ?, ?, ?)",
-                                (input_id, start, encode(sorted(reasons)), encode(bid), encode(ask)))
+        self._record_changes(input_id, sealed, changed)
         # The cursor trails the request clock. Wait five additional seconds of
         # cursor progression before sealing, while continuing a wider overlap.
         while sealed + MINUTE + 5 * SECOND <= previous_end:
@@ -172,11 +308,25 @@ class TickJournal:
         self.db.execute("UPDATE state SET cursor_ms=?, sealed_ms=?, accepted_ms=?",
                         (previous_end, sealed, at_ms))
 
+    def _record_changes(self, input_id, sealed, changed):
+        for start, reasons in sorted(changed.items()):
+            for reason in reasons:
+                self._mark(start, reason)
+            if start < sealed and self.db.execute(
+                    "SELECT 1 FROM candles WHERE start_ms=?", (start,)).fetchone():
+                bid, ask, _, ambiguous = self._prices(start)
+                if ambiguous:
+                    reasons.add("AMBIGUOUS_ORDER")
+                    self._mark_order(start, bid, ask)
+                self.db.execute("INSERT INTO corrections VALUES (?, ?, ?, ?, ?)",
+                                (input_id, start, encode(sorted(reasons)), encode(bid), encode(ask)))
+
     def _apply_page(self, page, cursor, recovery_until, changed):
         low, high, received = page["start"], page["end"], page["received"]
         old = {(stamp, key): count for stamp, key, count in self.db.execute(
             "SELECT event_ms, fingerprint, multiplicity FROM ticks WHERE event_ms>=? AND event_ms<?",
             (low, high))}
+        suspected = False
         for row, count in page["ticks"]:
             tick = Tick(**row)
             stamp, key = tick.event_ms, encode(row)
@@ -189,6 +339,7 @@ class TickJournal:
             if count > 1 or prior > 1:
                 reasons.add("AMBIGUOUS_MULTIPLICITY")
             if prior:
+                suspected |= count < prior
                 reasons.add("OVERLAP_DISAGREEMENT")
             elif stamp < cursor:
                 reasons.add("LATE_TICK")
@@ -206,27 +357,45 @@ class TickJournal:
         for stamp, _ in old:
             changed.setdefault(minute(stamp), set()).add("OVERLAP_DISAGREEMENT")
 
+        return suspected or bool(old)
+
     def _prices(self, start):
         rows = [Tick(**json.loads(key)) for (key,) in self.db.execute(
             "SELECT fingerprint FROM ticks WHERE event_ms>=? AND event_ms<?",
             (start, start + MINUTE))]
         rows.sort()
         if not rows:
-            return None, None, rows
+            return None, None, rows, False
 
-        def ohlc(prices):
-            return prices[0], max(prices), min(prices), prices[-1]
+        cohorts = {}
+        for tick in rows:
+            cohorts.setdefault(tick.event_ms, set()).add((tick.bid, tick.ask))
 
-        return ohlc([tick.bid for tick in rows]), ohlc([tick.ask for tick in rows]), rows
+        def ohlc(side):
+            prices = [getattr(tick, side) for tick in rows]
+            position = 0 if side == "bid" else 1
+
+            def endpoint(stamp):
+                possible = {pair[position] for pair in cohorts[stamp]}
+                return possible.pop() if len(possible) == 1 else None
+
+            return endpoint(rows[0].event_ms), max(prices), min(prices), endpoint(rows[-1].event_ms)
+
+        return ohlc("bid"), ohlc("ask"), rows, any(len(prices) > 1 for prices in cohorts.values())
+
+    def _mark_order(self, start, bid, ask):
+        self._mark(start, "AMBIGUOUS_ORDER")
+        for side, prices in (("BID", bid), ("ASK", ask)):
+            if prices[0] is None:
+                self._mark(start, f"AMBIGUOUS_{side}_OPEN")
+            if prices[-1] is None:
+                self._mark(start, f"AMBIGUOUS_{side}_CLOSE")
 
     def _seal(self, start, available):
         end = start + MINUTE
-        bid, ask, rows = self._prices(start)
-        same_stamp_prices = {}
-        for tick in rows:
-            same_stamp_prices.setdefault(tick.event_ms, set()).add((tick.bid, tick.ask))
-        if any(len(prices) > 1 for prices in same_stamp_prices.values()):
-            self._mark(start, "AMBIGUOUS_ORDER")
+        bid, ask, rows, ambiguous = self._prices(start)
+        if ambiguous:
+            self._mark_order(start, bid, ask)
         if any(tick.ask - tick.bid > 1.0 for tick in rows):
             self._mark(start, "SPREAD")
         if not rows and any(a <= start and end <= b for a, b in self.closures):
@@ -274,22 +443,80 @@ class TickJournal:
                         (input_id, start, status, encode(native)))
 
 
-def replay_ticks(source, output):
+def _integrity(db):
+    if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise sqlite3.DatabaseError("Replay database failed integrity check")
+
+
+def _ids(db):
+    return db.execute("SELECT count(*), coalesce(max(id), 0) FROM inputs").fetchone()
+
+
+def _finish_replay(journal, source):
+    db = journal.db
+    state = "SELECT cursor_ms, sealed_ms, recovery_until_ms, accepted_ms FROM state"
+    if _ids(db) != _ids(source) or db.execute(state).fetchall() != source.execute(state).fetchall():
+        raise sqlite3.DatabaseError("Replay did not reconstruct the complete input snapshot")
+    _integrity(db)
+    with db:
+        db.execute("CREATE TABLE replay_complete (input_count INTEGER, last_input_id INTEGER)")
+        db.execute("INSERT INTO replay_complete VALUES (?, ?)", _ids(db))
+    busy, _, _ = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+    if busy or db.execute("PRAGMA journal_mode=DELETE").fetchone() != ("delete",):
+        raise sqlite3.OperationalError("Replay WAL could not be finalized")
+
+
+def _sync_directory(path):
+    if os.name == "posix":
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def _publish_replay(staged, output, replace):
+    if not replace or not output.exists():
+        # Atomic, no-clobber publication. Requires same-filesystem hard links.
+        os.link(staged, output)
+        return
+
+    sidecars = tuple(Path(str(output) + suffix) for suffix in ("-wal", "-shm", "-journal"))
+    if any(path.exists() for path in sidecars):
+        raise sqlite3.OperationalError("Replay destination has SQLite sidecars")
+    original = output.stat()
+    with closing(sqlite3.connect(output, timeout=0, isolation_level=None)) as db:
+        db.execute("BEGIN EXCLUSIVE")
+        if (db.execute("PRAGMA journal_mode").fetchone() != ("delete",)
+                or any(path.exists() for path in sidecars)
+                or not db.execute("SELECT 1 FROM sqlite_master WHERE name='replay_complete'").fetchone()
+                or db.execute("SELECT * FROM replay_complete").fetchall() != [_ids(db)]):
+            raise ValueError("Replacement requires a standalone completed replay")
+        if not os.path.samestat(original, output.stat()):
+            raise FileExistsError("Replay destination changed during replacement")
+        os.replace(staged, output)
+
+
+def replay_ticks(source, output, *, replace=False):
     source, output = private_path(source), private_path(output)
     if source == output:
         raise ValueError("Replay requires a separate output")
-    # Reserve exclusively before opening SQLite, so replay cannot replace a capture.
-    output.touch(exist_ok=False, mode=0o600)
-    try:
-        with sqlite3.connect(source.as_uri() + "?mode=ro", uri=True) as db:
+    if not replace and output.exists():
+        raise FileExistsError(output)
+    with TemporaryDirectory(prefix=".tick-replay-", dir=output.parent) as directory:
+        staged = Path(directory) / "building.sqlite3"
+        staged.touch(mode=0o600, exist_ok=False)
+        with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("BEGIN")
             config = json.loads(db.execute("SELECT value FROM settings").fetchone()[0])
-            journal = TickJournal(output, **config)
+            journal = TickJournal(staged, **config)
             try:
                 for kind, at_ms, payload in db.execute("SELECT kind, at_ms, payload FROM inputs ORDER BY id"):
                     journal.append(kind, at_ms, json.loads(payload))
+                _finish_replay(journal, db)
             finally:
                 journal.close()
-    except BaseException:
-        output.unlink()
-        raise
+        with staged.open("rb") as handle:
+            os.fsync(handle.fileno())
+        _publish_replay(staged, output, replace)
+        _sync_directory(output.parent)

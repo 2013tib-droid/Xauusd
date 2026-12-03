@@ -82,7 +82,8 @@ python -m xauusd.realtime.market_data.tick_capture replay --db (Join-Path $priva
 Use the original `python -m xauusd.realtime.market_data mt5` command for
 sampled diagnostics and the existing dashboard. Batch capture is a separate
 CLI for evidence collection. Inspect `inputs`, `tick_timing`, `state`,
-`quality`, `candles`, `corrections` and `reconciliation` with a read-only
+`coverage_reads`, `coverage_intervals`, `quality`, `candles`, `corrections`
+and `reconciliation` with a read-only
 SQLite client. Compare cursor progression and last event time against UTC
 wall time. Stale data may remain on disk after capture stops. The CLI prints
 processing duration and observed freshness after successful commits. Neither
@@ -96,10 +97,23 @@ when restarting. Unknown quiet periods remain unexplained gaps. A partially
 closed minute is excluded.
 
 After a terminal outage or restart, point the command at the same private
-database. Recovery uses the last atomic checkpoint. A saturated second or a
-persistent page-budget failure stalls recovery at the affected cursor.
+database. Capture resumes from the last atomic scan checkpoint. A saturated
+second or page-budget failure leaves scan progress at the preceding window.
+Historical recovery uses the durable coverage queue, with a separate capped
+attempt count per interval and a persistent exhausted state.
 Inspect the fault record and retain the affected database for review. A fresh
 capture in a separate database starts a new observation period and leaves the
 earlier gap unresolved. Use SQLite's backup facility for a running capture or
 stop the writer before moving a capture. Track available disk space and
 apply the retention period authorized by the provider.
+
+Treat every MT5 batch coverage interval as unverified. Clock faults use the
+`CLOCK_REGRESSION`, `CLOCK_MONOTONIC_REGRESSION` and `CLOCK_SKEW` codes.
+Inspect the coverage journal and host time synchronization after a clock fault.
+
+Batch replay defaults to a new destination on a local filesystem supporting
+hard links. Use `--replace` to replace a completed replay artifact after closing
+readers. Consume final artifacts read-only. Any `.tick-replay-*` directory left
+after a hard process stop is staging data and can be removed after confirming
+the producing process has exited. Windows broker and filesystem behavior
+require separate qualification.

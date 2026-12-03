@@ -36,7 +36,7 @@ execution database. The batch collector has no signal consumer, order API, or
 execution reference output.
 
 The collector requests all tick types using count-bounded `copy_ticks_from`.
-Its UTC cursor points to the exclusive end of the last committed window. Each
+Its scan cursor points to the exclusive end of the last committed scan window. Each
 cycle re-reads 15 seconds and advances at most 30 seconds toward a target two
 seconds behind the host clock. The request starts on a whole UTC second. The
 result is sliced to a half-open interval in milliseconds. A saturated response
@@ -51,7 +51,7 @@ qualification risks.
 SQLite binds capture to the terminal account, broker server, exact instrument
 specification and closure configuration. A transaction commits accepted page
 inputs, tick observations, quality evidence, immutable closed candles,
-corrections and the cursor together. A checkpoint check rejects concurrent
+corrections, unresolved coverage evidence and the scan cursor together. A checkpoint check rejects concurrent
 updates. Restart resumes at the committed cursor and quarantines recovery
 windows. Max observed multiplicity per full MT5 record is retained. An
 identical row may represent separate events or repeated provider records.
@@ -65,7 +65,10 @@ late or delayed ticks and session-boundary minutes. It seals diagnostic M1 bars
 after cursor progression reaches five seconds beyond close. A later overlap
 observation cannot rewrite a sealed candle. Where a published candle exists,
 the journal appends revised diagnostic OHLC to `corrections` and records the
-quality issue separately. Coverage remains unqualified even when a diagnostic
+quality issue separately. Conflicting same-millisecond quotes carry
+`AMBIGUOUS_ORDER`. Per-side open or close values are null in corrections if the
+endpoint has multiple possible prices. High and low remain observed extrema.
+The full-field sort is a deterministic computation order. Coverage remains unqualified even when a diagnostic
 candle passes its local gates.
 
 MT5 epoch time selects the UTC bucket. Each completed page has its own retrieval
@@ -81,3 +84,22 @@ matching open timestamp on the same broker's BID chart. Other chart modes,
 shifted timestamps and malformed bars are incomparable. Missing evidence is
 recorded separately. A match is same-provider consistency evidence. Ask OHLC
 uses the observed ask values and remains independently unvalidated.
+
+## Phase 05C-R2 integrity controls
+
+The scan cursor measures requested interval progression. The coverage journal
+retains that request history and observed tick bounds independently, including
+empty and incomplete reads. The collector retries one eligible historical
+interval per poll outside the normal overlap. Recovered ticks are diagnostic,
+the original candle stays immutable, and even exhausted intervals remain
+`UNVERIFIED`. See the [coverage model](../reports/PHASE_05C_R2_COVERAGE_MODEL.md).
+
+UTC wall time supplies receipt and decision timestamps. A monotonic clock
+measures read duration and bounds the total page attempt. Backward UTC steps,
+monotonic regressions and excess divergence discard the affected attempt.
+The collector checks continuity from poll and page entry through the final
+decision, and on restart requires time at or after the last committed decision.
+
+Batch replay builds and validates a sibling SQLite database before publishing
+the final filename atomically. Use the batch CLI and consume completed
+artifacts read-only. See the [durability report](../reports/PHASE_05C_R2_REPLAY_DURABILITY_REPORT.md).

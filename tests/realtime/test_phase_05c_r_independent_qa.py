@@ -195,7 +195,6 @@ def test_future_and_timezone_are_rejected(journal, monkeypatch):
     assert journal.checkpoint()[0] == START
 
 
-@pytest.mark.xfail(strict=True, reason="IQA-01: correction omits ambiguous tie ordering")
 def test_late_conflicting_close_must_flag_unverified_order(journal, monkeypatch):
     raw = stream()
     publish(journal, raw, monkeypatch)
@@ -206,7 +205,6 @@ def test_late_conflicting_close_must_flag_unverified_order(journal, monkeypatch)
     assert "AMBIGUOUS_ORDER" in reasons
 
 
-@pytest.mark.xfail(strict=True, reason="IQA-02: small backward wall-clock step accepted")
 def test_wall_clock_regression_during_first_page_must_fail(monkeypatch):
     adapter = feed(Terminal([]), START + 8000, monkeypatch)
     clock = iter((utc_at(START + 8000), utc_at(START + 7500)))
@@ -310,7 +308,6 @@ def test_late_correction_is_deterministic_and_prefix_immutable(journal, tmp_path
         assert replay.execute("SELECT * FROM corrections").fetchall() == corrected
 
 
-@pytest.mark.xfail(strict=True, reason="IQA-03: replay exposes incomplete destination after process death")
 def test_interrupted_replay_must_not_publish_partial_output(journal, tmp_path, monkeypatch):
     ingest(journal, Terminal([quote(1250)]), 0, 5000, monkeypatch)
     ingest(journal, Terminal([quote(1250), quote(5250)]), 0, 10_000, monkeypatch)
