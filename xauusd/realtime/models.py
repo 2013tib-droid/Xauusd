@@ -166,8 +166,14 @@ class MarketEvent:
 
     @property
     def order(self):
-        # Sequence is opaque and only breaks equal market timestamps.
-        return self.market_at, self.sequence or "", self.key
+        sequence = self.sequence
+        if sequence is None:
+            sequence_order = (0,)
+        elif sequence.isascii() and sequence.isdecimal():
+            sequence_order = (1, int(sequence), sequence)
+        else:
+            sequence_order = (2, sequence)
+        return self.market_at, sequence_order, self.key
 
     @classmethod
     def from_payload(cls, data):

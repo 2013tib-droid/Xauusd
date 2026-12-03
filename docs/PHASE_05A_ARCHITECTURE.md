@@ -14,11 +14,12 @@ flowchart LR
 
 ## Penyimpanan dan recovery
 
-- `configs` menyimpan manifest kanonik beserta digest SHA-256. Manifest mengikat engine baseline, parameter strategi, konfigurasi realtime, spesifikasi instrumen, kalender, dan berita.
+- `configs` menyimpan manifest kanonik beserta digest SHA-256. Manifest mengikat engine baseline, parameter strategi, konfigurasi realtime, spesifikasi instrumen, kalender, berita, dan versi semantik jurnal.
 - `market_events` menyimpan identitas, fingerprint, payload dan urutan commit. `candles` dan `signals` mempunyai unique key. `health_events` menyimpan perubahan kondisi. `audit_logs` mencatat insiden, keputusan penerimaan yang relevan, serta rentang gap.
-- `checkpoint` menyimpan offset event dan snapshot status/pasar. `BEGIN IMMEDIATE`, WAL, `synchronous=FULL`, foreign keys dan pemeriksaan offset melindungi penulisan atomik dan menolak writer yang tertinggal.
+- `checkpoint` menyimpan offset event, snapshot status/pasar, dan hasil verifikasi quote pada sinyal aktif. `BEGIN IMMEDIATE`, WAL, `synchronous=FULL`, foreign keys dan pemeriksaan offset melindungi penulisan atomik dan menolak writer yang tertinggal.
 - Restart merakit ulang state in-memory dari event yang sudah committed, termasuk bucket terbuka dan warmup. Recovery memeriksa identity, setiap proyeksi, foreign keys, manifest dan checkpoint. Ketidaksesuaian menghentikan writer. Jika sebuah transaksi gagal, rollback membuang semua proyeksi parsial dan replay memulihkan state sebelum retry. Rekonsiliasi ini berada di dalam SQLite lokal.
 - Startup recovery memindai seluruh jurnal. Prototipe ini memakai satu writer, satu volume lokal dan satu manifest immutable per database. Buat jurnal baru untuk konfigurasi/sumber baru. Retensi, migrasi skema, replikasi, dan kapasitas beban live belum diverifikasi.
+- IQA memakai manifest jurnal v2. Writer menolak jurnal lama karena urutan quote dan keputusan eligibility bisa berbeda saat replay. Buka jurnal lama lewat API untuk membaca arsip historis atau gunakan file baru untuk replay fixture. Signal ID baru mengikat manifest v2. Pertahankan jurnal asli untuk audit.
 
 ## Dependensi
 

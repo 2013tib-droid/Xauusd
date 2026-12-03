@@ -7,8 +7,10 @@ import json
 import sqlite3
 from typing import Annotated, Generic, Literal, TypeVar
 
-from fastapi import FastAPI, HTTPException, Query, Response
-from pydantic import AwareDatetime, BaseModel, ConfigDict
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.exceptions import ResponseValidationError
+from fastapi.responses import JSONResponse
+from pydantic import AwareDatetime, BaseModel, ConfigDict, FiniteFloat, ValidationError
 
 from xauusd.research.market import UTC, utc
 
@@ -44,11 +46,11 @@ class Source(BaseModel):
 
 
 class InstrumentSpec(Source):
-    contract_size: float
-    tick_size: float
-    min_lot: float
-    lot_step: float
-    max_lot: float
+    contract_size: FiniteFloat
+    tick_size: FiniteFloat
+    min_lot: FiniteFloat
+    lot_step: FiniteFloat
+    max_lot: FiniteFloat
     quote_currency: str
     stream_verified: bool
 
@@ -57,25 +59,32 @@ class QuoteView(BaseModel):
     kind: Literal["QUOTE"]
     provider: str
     symbol: str
-    bid: float
-    ask: float
+    bid: FiniteFloat
+    ask: FiniteFloat
     market_at: AwareDatetime
     received_at: AwareDatetime
     sequence: str | None
 
 
-class Market(ExperimentalView):
+class MarketSnapshot(ExperimentalView):
     source: InstrumentSpec
     latest_quote: QuoteView | None
-    data_age_seconds: float | None
+
+
+class StoredMarket(MarketSnapshot):
+    signal_eligibility: dict[str, str | None] | None = None
+
+
+class Market(MarketSnapshot):
+    data_age_seconds: FiniteFloat | None
     usable: bool
 
 
 class OHLCView(BaseModel):
-    open: float
-    high: float
-    low: float
-    close: float
+    open: FiniteFloat
+    high: FiniteFloat
+    low: FiniteFloat
+    close: FiniteFloat
 
 
 class CandleView(BaseModel):
@@ -89,14 +98,14 @@ class CandleView(BaseModel):
 
 
 class RiskView(BaseModel):
-    reference_price: float
-    sl: float
-    tp: float
-    stop_distance: float
-    equity: float
-    budget_usd: float
-    planned_loss_usd: float
-    lot: float
+    reference_price: FiniteFloat
+    sl: FiniteFloat
+    tp: FiniteFloat
+    stop_distance: FiniteFloat
+    equity: FiniteFloat
+    budget_usd: FiniteFloat
+    planned_loss_usd: FiniteFloat
+    lot: FiniteFloat
 
 
 class SignalView(ExperimentalView):
@@ -113,9 +122,9 @@ class SignalView(ExperimentalView):
     engine_baseline: str
     reason_codes: list[str]
     direction: Literal["BUY", "SELL", "NO_TRADE"]
-    entry_reference: float | None
-    sl: float | None
-    tp: float | None
+    entry_reference: FiniteFloat | None
+    sl: FiniteFloat | None
+    tp: FiniteFloat | None
     risk_plan: RiskView | None
     expires_at: AwareDatetime | None
     source: Source
@@ -125,12 +134,14 @@ class SignalView(ExperimentalView):
     published_at: AwareDatetime
     quote_market_at: AwareDatetime | None
     quote_received_at: AwareDatetime | None
-    data_age_seconds: float | None
+    data_age_seconds: FiniteFloat | None
     regime: str
 
 
 class LatestSignal(SignalView):
     actionable_now: bool
+    eligibility_reason: str | None
+    validated_entry_price: FiniteFloat | None
 
 
 class Page(ExperimentalView, Generic[Payload]):
@@ -143,7 +154,7 @@ class Account(BaseModel):
     warmup_ready: bool
     missing_data_lock: bool
     account_id: str
-    equity_usd: float
+    equity_usd: FiniteFloat
 
 
 class System(Health):
@@ -195,6 +206,42 @@ def current_health(saved, now):
     return status
 
 
+def checked_snapshot(connection, now):
+    saved = snapshot(connection)
+    status = saved["status"]
+    if not isinstance(status, dict):
+        raise ReconciliationError("invalid checkpoint status")
+    system = System.model_validate({
+        **status, "processed_events": saved["event_id"], "observed_at": now, "ok": False,
+    })
+    if set(system.accounts) != {"M5", "M15"}:
+        raise ReconciliationError("invalid checkpoint accounts")
+    saved["status"] = system.model_dump(mode="json")
+    saved["market"] = StoredMarket.model_validate(saved["market"]).model_dump(mode="json")
+    return saved
+
+
+def eligibility_reason(row, saved, status, now, current_id):
+    if row.direction == "NO_TRADE":
+        return "NO_DIRECTIONAL_SIGNAL"
+    if current_id != row.signal_id:
+        return "SUPERSEDED"
+    if row.generation != status["generation"]:
+        return "GENERATION_CHANGED"
+    if row.expires_at is None or now >= row.expires_at:
+        return "EXPIRED"
+    if now < row.published_at:
+        return "OBSERVATION_CLOCK_BEHIND"
+    account = status["accounts"][row.timeframe]
+    if (not status["ok"] or not account["warmup_ready"] or account["missing_data_lock"]
+            or saved["market"]["latest_quote"] is None):
+        return "DATA_UNAVAILABLE"
+    validity = saved["market"]["signal_eligibility"]
+    if validity is None or row.signal_id not in validity:
+        return "ELIGIBILITY_UNAVAILABLE"
+    return validity[row.signal_id]
+
+
 def page_rows(connection, table, limit, after, ceiling, *, timeframe=None, strategy_id=None, latest=False):
     latest_id = connection.execute(f"SELECT COALESCE(MAX(id), 0) FROM {table}").fetchone()[0]
     ceiling = latest_id if ceiling is None else ceiling
@@ -222,27 +269,38 @@ def page_rows(connection, table, limit, after, ceiling, *, timeframe=None, strat
     }
 
 
+def check_page_query(request, *filters):
+    allowed = {"limit", "after", "snapshot_id", *filters}
+    for key in request.query_params:
+        if key not in allowed or len(request.query_params.getlist(key)) != 1:
+            raise HTTPException(422, "unknown or repeated query parameter")
+
+
 @contextmanager
 def get_view_context(database):
     try:
         with read_database(database) as connection:
             yield connection
-    except (sqlite3.Error, ReconciliationError):
+    except (sqlite3.Error, ReconciliationError, json.JSONDecodeError, ValidationError):
         raise HTTPException(503, "realtime storage unavailable") from None
 
 
 def create_app(database: str | Path, *, clock=lambda: datetime.now(UTC)):
-    app = FastAPI(title="XAUUSD QuantLab Phase 05A", version="1.0.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="XAUUSD QuantLab Phase 05A", version="1.1.0", docs_url=None, redoc_url=None)
 
-    def read_snapshot():
+    @app.exception_handler(ResponseValidationError)
+    def corrupt_projection(_request: Request, _error: ResponseValidationError):
+        return JSONResponse(status_code=503, content={"detail": "realtime storage unavailable"})
+
+    def read_snapshot(now):
         with get_view_context(database) as connection:
-            return snapshot(connection)
+            return checked_snapshot(connection, now)
 
     @app.get("/health", response_model=Health, responses={503: {"model": Health}})
     def health(response: Response):
         now = utc(clock())
         try:
-            status = current_health(read_snapshot(), now)
+            status = current_health(read_snapshot(now), now)
         except HTTPException:
             status = {"experimental_status": "EXPERIMENTAL", "historical_qualification": "NOT_QUALIFIED",
                       "observed_at": now, "ok": False, "blocking_reasons": ["STORAGE_UNAVAILABLE"]}
@@ -251,11 +309,13 @@ def create_app(database: str | Path, *, clock=lambda: datetime.now(UTC)):
 
     @app.get("/api/v1/system/status", response_model=System)
     def system_status():
-        return current_health(read_snapshot(), utc(clock()))
+        now = utc(clock())
+        return current_health(read_snapshot(now), now)
 
     @app.get("/api/v1/market", response_model=Market)
     def market():
-        saved, now = read_snapshot(), utc(clock())
+        now = utc(clock())
+        saved = read_snapshot(now)
         result = saved["market"]
         quote = result["latest_quote"]
         result.update(usable=current_health(saved, now)["ok"],
@@ -263,37 +323,46 @@ def create_app(database: str | Path, *, clock=lambda: datetime.now(UTC)):
         return result
 
     @app.get("/api/v1/candles", response_model=Page[CandleView])
-    def candles(timeframe: Frame | None = None, limit: PageLimit = 50, after: Cursor = 0,
+    def candles(request: Request, timeframe: Frame | None = None, limit: PageLimit = 50, after: Cursor = 0,
                 snapshot_id: SnapshotId = None):
+        check_page_query(request, "timeframe")
         with get_view_context(database) as connection:
+            checked_snapshot(connection, utc(clock()))
             return page_rows(connection, "candles", limit, after, snapshot_id, timeframe=timeframe)
 
     @app.get("/api/v1/signals/history", response_model=Page[SignalView])
-    def signal_history(timeframe: SignalFrame | None = None, strategy_id: Strategy | None = None,
+    def signal_history(request: Request, timeframe: SignalFrame | None = None, strategy_id: Strategy | None = None,
                        limit: PageLimit = 50, after: Cursor = 0, snapshot_id: SnapshotId = None):
+        check_page_query(request, "timeframe", "strategy_id")
         with get_view_context(database) as connection:
+            checked_snapshot(connection, utc(clock()))
             return page_rows(connection, "signals", limit, after, snapshot_id,
                              timeframe=timeframe, strategy_id=strategy_id)
 
     @app.get("/api/v1/signals/latest", response_model=Page[LatestSignal])
-    def signal_latest(timeframe: SignalFrame | None = None, strategy_id: Strategy | None = None,
+    def signal_latest(request: Request, timeframe: SignalFrame | None = None, strategy_id: Strategy | None = None,
                       limit: PageLimit = 50, after: Cursor = 0, snapshot_id: SnapshotId = None):
+        check_page_query(request, "timeframe", "strategy_id")
         with get_view_context(database) as connection:
             now = utc(clock())
-            status = current_health(snapshot(connection), now)
+            saved = checked_snapshot(connection, now)
+            status = current_health(saved, now)
             page = page_rows(connection, "signals", limit, after, snapshot_id, timeframe=timeframe,
                              strategy_id=strategy_id, latest=True)
-            for row in page["items"]:
-                account = status["accounts"][row["timeframe"]]
+            for payload in page["items"]:
+                row = SignalView.model_validate(payload)
                 current = connection.execute(
                     "SELECT signal_id FROM signals WHERE timeframe = ? AND strategy_id = ? ORDER BY id DESC LIMIT 1",
-                    (row["timeframe"], row["strategy_id"]),
+                    (row.timeframe, row.strategy_id),
                 ).fetchone()
-                row["actionable_now"] = (status["ok"] and account["warmup_ready"] and not account["missing_data_lock"]
-                                         and row["generation"] == status["generation"]
-                                         and row["direction"] in ("BUY", "SELL") and row["expires_at"] is not None
-                                         and current[0] == row["signal_id"]
-                                         and at(row["published_at"]) <= now < at(row["expires_at"]))
+                if current is None:
+                    raise ReconciliationError("signal series missing from projection")
+                reason = eligibility_reason(row, saved, status, now, current[0])
+                quote = saved["market"]["latest_quote"]
+                payload.update(
+                    actionable_now=reason is None, eligibility_reason=reason,
+                    validated_entry_price=quote["ask" if row.direction == "BUY" else "bid"] if reason is None else None,
+                )
             return page
 
     return app

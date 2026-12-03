@@ -13,6 +13,12 @@ ALLOWED = {
     "docs/PHASE_05A_API_SPEC.md",
     "reports/PHASE_05A_TEST_REPORT.md",
     "reports/PHASE_05A_QA_HANDOFF.md",
+    "reports/PHASE_05A_IQA_REPORT.md",
+    "reports/PHASE_05A_IQA_TEST_REPORT.md",
+    "reports/PHASE_05A_IQA_RESOLUTION_REPORT.md",
+    "reports/PHASE_05A_IQA_LIMITATIONS.md",
+    "reports/phase_05a_iqa/reproduction-original.log",
+    "reports/phase_05a_iqa/recovery-metrics.json",
     "requirements-realtime.txt",
     "scripts/check_phase_05a_freeze.py",
 }

@@ -20,6 +20,7 @@ class MT5ReadOnlyAdapter:
         self.api = self.instrument = None
 
     def connect(self):
+        self.instrument = None
         try:
             self.api = import_module("MetaTrader5")
         except ImportError:
@@ -27,12 +28,19 @@ class MT5ReadOnlyAdapter:
         if not self.api.initialize(timeout=5000):
             raise AdapterError("MT5_INITIALIZE_FAILED")
         info = self.api.symbol_info(self.symbol)
-        if info is None or info.name != self.symbol or not info.visible:
+        if info is None:
             raise AdapterError("MT5_SYMBOL_UNAVAILABLE")
         try:
+            if info.name != self.symbol or not info.visible:
+                raise AdapterError("MT5_SYMBOL_UNAVAILABLE")
+            if (type(info.visible) is not bool
+                    or not all(isinstance(code, str) and code for code in (info.currency_base, info.currency_profit))):
+                raise ValueError("incomplete MT5 metadata")
+            if (info.currency_base, info.currency_profit) != ("XAU", "USD"):
+                raise AdapterError("MT5_UNSUPPORTED_INSTRUMENT")
             self.instrument = Instrument(
-                "MT5_CANDIDATE", info.name, float(info.trade_contract_size), float(info.trade_tick_size),
-                float(info.volume_min), float(info.volume_step), float(info.volume_max),
+                "MT5_CANDIDATE", info.name, info.trade_contract_size, info.trade_tick_size,
+                info.volume_min, info.volume_step, info.volume_max,
                 info.currency_profit, False, False,
             )
         except (AttributeError, TypeError, ValueError):
@@ -45,23 +53,25 @@ class MT5ReadOnlyAdapter:
         prior = None
         while not stop.is_set():
             terminal = self.api.terminal_info()
-            if terminal is None or not terminal.connected:
+            if not getattr(terminal, "connected", False):
                 raise AdapterError("MT5_TERMINAL_DISCONNECTED")
             tick = self.api.symbol_info_tick(self.symbol)
             now = self.clock()
             if tick is None:
                 raise AdapterError("MT5_QUOTE_UNAVAILABLE")
-            key = (tick.time_msc, tick.bid, tick.ask)
-            if key != prior:
-                prior = key
-                try:
-                    stamp = datetime.fromtimestamp(tick.time_msc / 1000, UTC)
-                    yield event_for(self.instrument, "QUOTE", now, market_at=stamp,
-                                    bid=float(tick.bid), ask=float(tick.ask))
-                except (AttributeError, OSError, OverflowError, TypeError, ValueError):
-                    yield event_for(self.instrument, "FAULT", now, reason="MT5_INVALID_QUOTE")
+            try:
+                if type(tick.time_msc) is not int or tick.time_msc <= 0:
+                    raise ValueError("invalid MT5 timestamp")
+                stamp = datetime.fromtimestamp(tick.time_msc / 1000, UTC)
+                quote = event_for(self.instrument, "QUOTE", now, market_at=stamp, bid=tick.bid, ask=tick.ask)
+            except (AttributeError, OSError, OverflowError, TypeError, ValueError):
+                yield event_for(self.instrument, "FAULT", now, reason="MT5_INVALID_QUOTE")
             else:
-                yield event_for(self.instrument, "HEARTBEAT", now)
+                if quote.key != prior:
+                    prior = quote.key
+                    yield quote
+                else:
+                    yield event_for(self.instrument, "HEARTBEAT", now)
             stop.wait(self.poll_seconds)
 
     def historical_warmup(self, request):

@@ -455,7 +455,7 @@ def test_mt5_import_is_isolated_and_read_only_calls_are_mocked(monkeypatch):
         initialize=lambda **kwargs: names.append(("initialize", kwargs)) or True,
         symbol_info=lambda symbol: SimpleNamespace(
             name=symbol, visible=True, trade_contract_size=100, trade_tick_size=.01,
-            volume_min=.01, volume_step=.01, volume_max=100, currency_profit="USD"),
+            volume_min=.01, volume_step=.01, volume_max=100, currency_base="XAU", currency_profit="USD"),
         terminal_info=lambda: SimpleNamespace(connected=True),
         symbol_info_tick=lambda symbol: SimpleNamespace(time_msc=int(START.timestamp() * 1_000),
                                                         bid=2000, ask=2000.01),
