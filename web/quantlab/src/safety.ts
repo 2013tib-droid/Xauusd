@@ -1,4 +1,4 @@
-import { ApiError, checkPage, type Api, type Health, type Market, type Page, type Signal, type System } from './api.js';
+import { ApiError, checkPage, signalFrames, stampMs as time, strategies, type Api, type Health, type Market, type Page, type Signal, type System } from './api.js';
 
 export type Clock = { wall: number; mono: number };
 export const now = (): Clock => ({ wall: Date.now(), mono: performance.now() });
@@ -12,26 +12,36 @@ export type Bundle = {
 export async function readBundle(api: Api, context: Parameters<Api['system']>[0]): Promise<Bundle> {
   const started = now();
   const before = await api.system(context);
+  const group = new AbortController();
+  const parallel = { ...context, signal: AbortSignal.any([context.signal, group.signal]) };
   const [health, market, latest] = await Promise.all([
-    api.health(context), api.market(context), api.latest(context),
-  ]);
+    api.health(parallel), api.market(parallel), api.latest(parallel),
+  ]).finally(() => group.abort());
   const system = await api.system(context);
   const completed = now();
   const hash = system.config_hash;
   if (before.config_hash !== hash || market.config_hash !== hash ||
       latest.config_hash !== hash || (health.config_hash !== null && health.config_hash !== hash) ||
       before.processed_events !== system.processed_events || before.generation !== system.generation ||
-      Date.parse(before.observed_at) > Date.parse(health.observed_at) ||
-      Date.parse(health.observed_at) > Date.parse(system.observed_at) ||
+      time(before.observed_at) > time(health.observed_at) ||
+      time(health.observed_at) > time(system.observed_at) ||
       system.ok !== before.ok || system.ok !== health.ok || system.ok !== market.usable ||
       latest.items.some(row => row.config_hash !== hash || row.engine_baseline !== system.engine_baseline ||
+        row.strategy_hash !== system.strategy_hash ||
         row.source.provider !== market.source.provider || row.source.symbol !== market.source.symbol ||
-        row.source.synthetic !== market.source.synthetic || row.publication_event_order > system.processed_events) ||
+        row.source.synthetic !== market.source.synthetic || row.publication_event_order > system.processed_events ||
+        (row.validated_executable_reference !== null &&
+          (row.validated_executable_reference.event_order > system.processed_events ||
+           time(row.validated_executable_reference.received_at) > time(system.observed_at)))) ||
       new Set(latest.items.map(row => row.timeframe + '/' + row.strategy_id)).size !== latest.items.length ||
       new Set(latest.items.map(row => row.signal_id)).size !== latest.items.length || latest.next_after !== null) {
     throw new ApiError('API reads crossed a checkpoint or configuration boundary');
   }
-  checkPage(latest, { limit: 10 });
+  for (const frame of signalFrames) {
+    const count = latest.items.filter(row => row.timeframe === frame).length;
+    if (count && count !== strategies.length) throw new ApiError('Incomplete strategy series · ' + frame);
+  }
+  checkPage(latest, { limit: signalFrames.length * strategies.length });
   return { health, market, system, latest, started, completed };
 }
 
@@ -43,17 +53,24 @@ export type View = {
 };
 
 const active = (signal: Signal) => signal.current_eligibility === 'ELIGIBLE' || signal.current_eligibility === 'PENDING';
-const time = (stamp: string | null) => stamp ? Date.parse(stamp) : -Infinity;
+const seriesKey = (row: Signal) => row.timeframe + '/' + row.strategy_id;
 const key = (signal: Signal) => signal.config_hash + '/' + signal.signal_id;
 const deadline = (signal: Signal) => Math.min(time(signal.entry_deadline), time(signal.expires_at));
 const closed = (state: View['state'], reason: string | null): View => ({ state, reason, remaining: 0, reference: null });
 const terminal = (state: View['state']) => state === 'INVALIDATED' || state === 'EXPIRED';
 
+export function feedLeaseMs(system: System) {
+  return Math.min(maxLeaseMs, time(system.data_valid_until) - time(system.observed_at),
+    time(system.quote_valid_until) - time(system.observed_at),
+    time(system.heartbeat_valid_until) - time(system.observed_at),
+    time(system.calendar_valid_until) - time(system.observed_at),
+    time(system.news_valid_until) - time(system.observed_at));
+}
+
 export class Validation {
   private bundle?: Bundle;
   private issue = 'Awaiting server validation';
   private readonly ended = new Map<string, View>();
-  private readonly seen = new Map<string, Signal>();
   private last?: Bundle;
 
   suspend(issue: string) {
@@ -63,28 +80,42 @@ export class Validation {
 
   accept(bundle: Bundle): boolean {
     const previous = this.last;
-    this.last = bundle;
-    if (previous && (previous.system.config_hash !== bundle.system.config_hash ||
-        previous.system.generation !== bundle.system.generation ||
-        previous.system.processed_events > bundle.system.processed_events ||
-        previous.latest.snapshot_id > bundle.latest.snapshot_id ||
-        Date.parse(previous.system.observed_at) > Date.parse(bundle.system.observed_at))) {
-      this.suspend('Journal identity changed · awaiting revalidation');
-      return false;
-    }
-    const current = new Map(bundle.latest.items.map(row => [row.timeframe + '/' + row.strategy_id, row]));
-    for (const [series, prior] of this.seen) {
-      const next = current.get(series);
-      if (next && key(next) !== key(prior) && next.config_hash === prior.config_hash &&
-          next.publication_event_order > prior.publication_event_order && active(prior) && !this.ended.has(key(prior))) {
-        this.ended.set(key(prior), closed('INVALIDATED', 'SUPERSEDED'));
+    const current = new Map(bundle.latest.items.map(row => [seriesKey(row), row]));
+    if (previous) {
+      const sameConfig = previous.system.config_hash === bundle.system.config_hash;
+      const sameJournal = sameConfig && previous.system.generation === bundle.system.generation;
+      const rollback = time(previous.system.observed_at) > time(bundle.system.observed_at) ||
+        (sameConfig && previous.system.generation > bundle.system.generation) ||
+        (sameJournal && (previous.system.processed_events > bundle.system.processed_events ||
+          previous.latest.snapshot_id > bundle.latest.snapshot_id || previous.latest.items.some(prior => {
+            const next = current.get(seriesKey(prior));
+            return !next || next.publication_event_order < prior.publication_event_order ||
+              (next.publication_event_order === prior.publication_event_order &&
+                (next.signal_id !== prior.signal_id || next.published_direction !== prior.published_direction));
+          })));
+      if (rollback) {
+        this.suspend('Incomplete or older signal snapshot');
+        return false;
+      }
+      if (sameJournal) {
+        for (const prior of previous.latest.items) {
+          const next = current.get(seriesKey(prior))!;
+          if (key(next) !== key(prior) && active(prior) && !this.ended.has(key(prior))) {
+            this.ended.set(key(prior), closed('INVALIDATED', 'SUPERSEDED'));
+          }
+        }
       }
     }
-    for (const [series, row] of current) {
+    this.last = bundle;
+    for (const row of current.values()) {
       if (terminal(row.current_eligibility) && !this.ended.has(key(row))) {
         this.ended.set(key(row), closed(row.current_eligibility, row.invalidation_reason));
       }
-      this.seen.set(series, row);
+    }
+    if (previous && (previous.system.config_hash !== bundle.system.config_hash ||
+        previous.system.generation !== bundle.system.generation)) {
+      this.suspend('Journal identity changed · awaiting revalidation');
+      return false;
     }
     this.bundle = bundle;
     return true;
@@ -116,10 +147,7 @@ export class Validation {
       return expired;
     }
     const available = Math.min(
-      maxLeaseMs, signal.remaining_entry_window_us / 1000,
-      hardDeadline - observed, time(system.data_valid_until) - observed,
-      time(system.quote_valid_until) - observed, time(system.heartbeat_valid_until) - observed,
-      time(system.calendar_valid_until) - observed, time(system.news_valid_until) - observed,
+      feedLeaseMs(system), signal.remaining_entry_window_us / 1000, hardDeadline - observed,
     );
     if (available <= elapsed) return closed('UNVERIFIED', 'Server validation window ended');
     const account = system.accounts[signal.timeframe];

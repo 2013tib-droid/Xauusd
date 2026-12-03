@@ -1,11 +1,12 @@
 import { build } from 'esbuild';
 import { cp, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 const local = (path) => new URL(path, import.meta.url);
 await mkdir(local('dist'), { recursive: true });
 await Promise.all(['index.html', 'dashboard.css'].map(asset => cp(local(asset), local('dist/' + asset))));
 await build({
-  absWorkingDir: new URL('.', import.meta.url).pathname,
+  absWorkingDir: fileURLToPath(local('.')),
   entryPoints: { dashboard: 'src/dashboard.ts' },
   bundle: true,
   minify: true,
@@ -14,7 +15,7 @@ await build({
   outdir: 'dist',
 });
 await build({
-  absWorkingDir: new URL('.', import.meta.url).pathname,
+  absWorkingDir: fileURLToPath(local('.')),
   entryPoints: ['src/api.ts', 'src/safety.ts'],
   bundle: true,
   platform: 'node',

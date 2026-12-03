@@ -33,7 +33,7 @@
       <div class="toolbar-actions">
         <span id="feed-chip" class="badge neutral">Connecting</span>
         <label class="zone-label"><span class="sr-only">Display timezone</span>
-          <select id="timezone"><option value="UTC">UTC</option><option value="Asia/Jakarta">Asia/Jakarta</option></select>
+          <select id="timezone"><option value="Asia/Jakarta" selected>Asia/Jakarta</option><option value="UTC">UTC</option></select>
         </label>
         <button class="refresh" id="refresh" title="Refresh from server" aria-label="Refresh from server">↻</button>
       </div>
@@ -52,8 +52,8 @@
           <article class="metric"><div>Spread <span>USD</span></div><strong id="spread">—</strong><small>Ask − bid</small></article>
           <article class="metric"><div>Data age <span id="source-kind">—</span></div><strong id="data-age">—</strong><small id="market-time">Awaiting quote</small></article>
         </div>
-        <div class="overview-grid">
-          <article class="panel chart-panel">
+        <div class="overview-grid" id="overview-grid">
+          <article class="panel chart-panel" id="chart-panel">
             <header class="panel-heading">
               <div><h2>Price action</h2><p id="chart-source">XAUUSD · Bid OHLC</p></div>
               <div class="segmented" role="group" aria-label="Candle timeframe">
@@ -71,8 +71,8 @@
               <dl id="candle-values" class="value-grid" aria-live="polite"></dl>
             </details>
           </article>
-          <article class="panel setup-panel">
-            <header class="panel-heading"><div><h2>Latest setups</h2><p>Latest publication batch per timeframe</p></div><a class="text-link" href="#signals">All series</a></header>
+          <article class="panel setup-panel" id="setup-panel">
+            <header class="panel-heading"><div><h2>Latest setups</h2><p>Published direction · Current eligibility</p></div><a class="text-link" href="#signals">All series</a></header>
             <div id="overview-setups" class="setup-list"><div class="empty">Loading signal series…</div></div>
           </article>
         </div>
@@ -118,7 +118,7 @@
       <section id="system" class="view" aria-labelledby="view-title" hidden>
         <div id="system-grid" class="system-grid"></div>
       </section>
-      <footer class="main-foot"><span>XAUUSD QuantLab</span><span>Experimental · Signal only</span></footer>
+      <footer class="main-foot"><span>XAUUSD QuantLab</span><span>Experimental · Live trading disabled</span></footer>
     </main>
   </div>
 

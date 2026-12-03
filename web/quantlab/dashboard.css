@@ -193,6 +193,7 @@ dialog .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric { padding-inline: 11px; }
 }
 @media (max-width: 740px) {
+  html { scroll-padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .rail { width: auto; inset: auto 0 0; border: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .rail .brand, .rail-foot, .context-divider, #environment-label { display: none; }
@@ -200,10 +201,12 @@ dialog .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rail nav a { flex-direction: column; justify-content: center; gap: 4px; padding: 5px 1px; min-height: 53px; font-size: .71rem; }
   .rail nav [aria-current]::before { display: none; }
   .workspace { margin-left: 0; }
-  .toolbar { min-height: 56px; }
+  .toolbar { min-height: 52px; padding-block: 6px; }
   .toolbar-actions { gap: 6px; }
   main, .toolbar { padding-inline: 12px; }
-  main { padding-top: 17px; }
+  main { padding-top: 12px; }
+  .view-heading .kicker { display: none; }
+  .view-heading h1 { margin-top: 0; }
   .view-heading { align-items: flex-start; gap: 5px; margin-bottom: 13px; }
   .view-heading .scope-badge { font-size: .64rem; margin-top: 4px; padding-inline: 5px; }
   .view-heading p { font-size: .86rem; }
@@ -211,9 +214,10 @@ dialog .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 550px) {
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-  .metric { min-height: 83px; }
+  .metric { padding-block: 8px; }
   .metric strong { font-size: 1.42rem; }
-  .notice { padding: 8px 9px; grid-template-columns: 1fr; gap: 2px; margin-bottom: 11px; }
+  .notice { padding: 7px 9px; min-height: 0; gap: 6px; margin-bottom: 10px; }
+  .notice span { overflow-wrap: anywhere; }
   .panel-heading { padding: 11px; }
   .overview-grid, .series-grid, .system-grid { gap: 10px; }
   .series-grid, .system-grid, .setup-panel .setup-list { grid-template-columns: minmax(0, 1fr); }
@@ -232,12 +236,40 @@ dialog .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .batch { background: #1b1e25; border: 1px solid var(--line); border-radius: 8px; padding: 11px; }
-.batch > .setup-head { margin-bottom: 6px; }
-.batch-row { border-top: 1px solid var(--line); }
-.batch-row summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
-.batch-row summary .batch-series { font-size: .78rem; padding-left: 3px; }
-.batch-row summary .badge { float: right; font-size: .68rem; padding: 3px 5px; }
-.batch-row > .setup { margin-bottom: 8px; }
+.batch-head { cursor: pointer; list-style: none; min-height: 27px; }
+.batch-head::-webkit-details-marker { display: none; }
+.batch-head h3::before { content: "›"; color: var(--gold); padding-right: 6px; }
+.batch[open] > .batch-head { margin-bottom: 6px; }
+.batch[open] > .batch-head h3::before { content: "⌄"; }
+.batch-status { display: none; }
+@media (max-width: 910px) {
+  .batch-head { min-height: 32px; }
+  .batch-count { display: none; }
+  .batch-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .batch-head .badge { font-size: .68rem; padding: 3px 5px; }
+}
+.series-row { background: #1b1e25; border: 1px solid var(--line); border-radius: 7px; min-width: 0; }
+.series-row > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+  min-height: 44px; gap: 6px; padding: 5px 8px; cursor: pointer; list-style: none;
+}
+.series-row > summary::-webkit-details-marker { display: none; }
+.series-name { min-width: 0; font-size: .79rem; overflow-wrap: anywhere; }
+.series-name::before { content: "›"; color: var(--gold); padding-right: 5px; }
+.series-row[open] > summary .series-name::before { content: "⌄"; }
+.series-name b { color: var(--gold); font: 700 .74rem var(--mono); }
+.series-row > summary .badge { font-size: .68rem; padding: 3px 5px; white-space: normal; }
+.series-row > .setup { margin: 0 7px 7px; }
+.batch-row { border-width: 1px 0 0; border-radius: 0; }
+.batch-row > summary { padding-inline: 0; }
+.batch-row > .setup { margin-inline: 0; }
+@media (max-width: 740px) {
+  .batch-row > summary { min-height: 37px; }
+}
 @media (max-width: 410px) {
-  .batch-row summary .batch-series { font-size: .74rem; }
+  .toolbar-context, .toolbar { gap: 6px; }
+  .toolbar select { padding-inline: 6px; font-size: .8rem; }
+  .series-row > summary { gap: 5px; }
+  .series-name { font-size: .75rem; }
+  .main-foot { flex-wrap: wrap; }
 }

@@ -1,9 +1,9 @@
 import {
-  Api, ApiError, frames, signalFrames, strategies, strategyNames,
+  Api, ApiError, frames, signalFrames, strategies, strategyNames, stampFraction,
   type Candle, type Frame, type HistoryRow, type Page, type Signal, type SignalFrame, type Strategy,
 } from './api.js';
 import { CandleChart } from './chart.js';
-import { RequestSlot, Validation, now, readBundle, type Bundle, type View } from './safety.js';
+import { RequestSlot, Validation, feedLeaseMs, now, readBundle, type Bundle, type View } from './safety.js';
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const select = (id: string) => element<HTMLSelectElement>(id);
@@ -17,7 +17,7 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', ...
 }
 const dash = '—';
 const label = (raw: string | null | undefined) => raw ? raw.replaceAll('_', ' ') : dash;
-const priceFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const priceFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
 const price = (value: number | null | undefined) => value == null ? dash : priceFormat.format(value);
 const number = new Intl.NumberFormat('en-US');
 const usd = (value: number) => '$' + price(value);
@@ -47,7 +47,12 @@ const configPoll = Number(document.querySelector<HTMLMetaElement>('meta[name="po
 const pollMs = Number.isFinite(configPoll) ? Math.min(30_000, Math.max(500, configPoll)) : 1600;
 
 let route: Route = 'overview';
-let timezone = 'UTC';
+const preferredZone = 'Asia/Jakarta';
+let timezone = preferredZone;
+try {
+  if (localStorage.getItem('quantlab-timezone') === 'UTC') timezone = 'UTC';
+} catch { /* The timezone still works for the current session. */ }
+select('timezone').value = timezone;
 let frame: Frame = 'M5';
 let condition: Conditions = 'loading';
 let notice = '';
@@ -70,11 +75,17 @@ let pageIndex = 0;
 let detailRow: HistoryRow | undefined;
 let dialogTrigger: HTMLButtonElement | undefined;
 let renderSignature = '';
+const stackedOverview = matchMedia('(max-width: 910px)');
 
-const date = (stamp: string | null | undefined) => stamp ? new Intl.DateTimeFormat('en-GB', {
-  timeZone: timezone, day: '2-digit', month: 'short', year: 'numeric',
-  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-}).format(new Date(stamp)) : dash;
+function date(stamp: string | null | undefined) {
+  if (!stamp) return dash;
+  const formatted = new Intl.DateTimeFormat('en-GB', {
+    timeZone: timezone, day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).format(new Date(stamp));
+  const fraction = stampFraction(stamp);
+  return fraction ? formatted + '.' + fraction : formatted;
+}
 const timeAgo = (age: number) => {
   if (age < 60) return Math.floor(age) + 's';
   if (age < 3600) return Math.floor(age / 60) + 'm';
@@ -88,8 +99,8 @@ function showNotice() {
   const host = element('notice');
   const healthMessages: Record<Conditions, [string, string, string]> = {
     loading: ['Connecting', 'Loading', 'Reading the execution v2 service and checking its contract.'],
-    ready: ['Feed healthy', 'Validated feed', 'Experimental fixture scope · server-validated eligibility windows only.'],
-    stale: ['Stale feed', 'Stale fixture feed', 'Quotes and candles are retained for inspection. Entry eligibility is closed.'],
+    ready: ['Feed healthy', 'Validated feed', 'Check current eligibility for each series.'],
+    stale: ['Stale feed', 'Stale fixture feed', 'Entry closed. Last quotes and candles remain visible.'],
     error: ['API error', 'API unavailable', notice || 'Fresh server validation is unavailable.'],
     offline: ['Disconnected', 'Browser offline', 'Entry eligibility stays closed until the server can be reached.'],
     checking: ['Revalidating', 'Validation suspended', notice || 'Awaiting fresh server confirmation.'],
@@ -99,7 +110,7 @@ function showNotice() {
     condition === 'loading' ? 'neutral' : 'warning';
   const source = bundle?.market.source;
   const detail = condition === 'stale' && !bundle?.system.blocking_reasons.includes('MARKET_DATA_STALE')
-    ? 'Feed validation is blocked. See System for server reasons.' : text;
+    ? 'Entry closed. See System for feed diagnostics.' : text;
   const signature = [condition, detail, source?.provider].join('/');
   if (host.dataset.signature === signature) return;
   host.dataset.signature = signature;
@@ -141,6 +152,14 @@ const toneFor = (state: View['state']) => state === 'ELIGIBLE' ? 'good' : state 
 function stateFor(row: Signal | undefined): View {
   return row ? validation.view(row, now()) : { state: 'NO_SIGNAL', reason: null, remaining: 0, reference: null };
 }
+function eligibility(row: Signal | undefined, view: View) {
+  const emptyState = condition === 'loading' || condition === 'checking' ? 'AWAITING DATA' :
+    condition === 'error' || condition === 'offline' ? 'UNAVAILABLE' : 'NO SIGNAL';
+  return badge(row ? label(view.state) : emptyState, toneFor(view.state));
+}
+
+const windowText = (ms: number) => ms > 0 ? (Math.ceil(ms / 100) / 10).toFixed(1) + ' s' : 'Closed';
+
 function setup(row: Signal | undefined, timeframe: SignalFrame, strategy?: Strategy) {
   const view = stateFor(row);
   const id = strategy ?? row?.strategy_id;
@@ -149,15 +168,13 @@ function setup(row: Signal | undefined, timeframe: SignalFrame, strategy?: Strat
   if (row) card.dataset.signalId = row.signal_id;
   const heading = node('div', 'setup-head', node('h3', '', title),
     node('span', 'frame', [id, timeframe].filter(Boolean).join(' · ')));
-  const emptyState = condition === 'loading' || condition === 'checking' ? 'AWAITING DATA' :
-    condition === 'error' || condition === 'offline' ? 'UNAVAILABLE' : 'NO SIGNAL';
   card.append(heading, node('div', 'publication', 'Published direction', row ? direction(row.published_direction) : badge(dash)),
-    node('div', 'state-line', 'Current eligibility', badge(row ? label(view.state) : emptyState, toneFor(view.state))));
+    node('div', 'state-line', 'Current eligibility', eligibility(row, view)));
   if (!row) return card;
 
   const data: [string, string][] = [
     ['Market regime', label(row.regime)], ['Publication delay', price(row.publication_delay_us / 1000) + ' ms'],
-    ['Entry deadline', formatStamp(row.entry_deadline)], ['Entry window', view.remaining > 0 ? (view.remaining / 1000).toFixed(1) + ' s' : 'Closed'],
+    ['Entry deadline', formatStamp(row.entry_deadline)], ['Entry window', windowText(view.remaining)],
   ];
   const list = node('dl');
   for (const [term, value] of data) {
@@ -168,7 +185,8 @@ function setup(row: Signal | undefined, timeframe: SignalFrame, strategy?: Strat
   card.append(list);
   if (view.reason) card.append(node('span', 'reason', label(view.reason)));
   if (view.reference) card.append(node('div', 'reference',
-    node('small', '', 'Validated executable reference'), price(view.reference.price)));
+    node('small', '', 'Validated executable reference'), price(view.reference.price),
+    node('small', '', 'Quote received ' + formatStamp(view.reference.received_at))));
   const plan = row.candidate_entry_plan;
   if (plan) {
     const detail = node('details', 'plan',
@@ -181,46 +199,63 @@ function setup(row: Signal | undefined, timeframe: SignalFrame, strategy?: Strat
   return card;
 }
 
-function renderSetups(force = false) {
+function seriesDisclosure(row: Signal | undefined, timeframe: SignalFrame, id: Strategy, overview: boolean) {
+  const view = stateFor(row);
+  const title = node('span', 'series-name', node('b', '', id), ' ', node('span', '', strategyNames[id]));
+  const summary = node('summary', '', title, node('span', 'sr-only', 'Published direction'),
+    row ? direction(row.published_direction) : badge(dash),
+    node('span', 'sr-only', 'Current eligibility'), eligibility(row, view));
+  const disclosure = node('details', overview ? 'series-row batch-row' : 'series-row', summary, setup(row, timeframe, id));
+  disclosure.dataset.disclosure = timeframe + '/' + id;
+  return disclosure;
+}
+
+function renderSetups() {
   if (route !== 'overview' && route !== 'signals') return;
   const rows = bundle?.latest.items ?? [];
   const signature = rows.map(row => {
     const view = stateFor(row);
-    return [row.signal_id, view.state, view.reason, view.reference?.price, row.candidate_entry_plan?.reference_price].join('/');
+    return JSON.stringify([row.signal_id, row.published_direction, row.regime, row.publication_delay_us,
+      row.entry_deadline, view.state, view.reason, view.reference, row.candidate_entry_plan]);
   }).join('|') + '/' + condition + '/' + timezone + '/' + route;
   const id = route === 'overview' ? 'overview-setups' : 'series-grid';
   const host = element(id);
   const overview = signalFrames.map(timeframe => {
     const series = rows.filter(row => row.timeframe === timeframe);
     const newest = Math.max(...series.map(row => row.publication_event_order));
-    return series.filter(row => row.publication_event_order === newest);
+    return series.filter(row => row.publication_event_order === newest || row.published_direction !== 'NO_TRADE');
   });
   const visible = route === 'overview' ? overview.flat() : rows;
-  if (force || signature !== renderSignature) {
-    const open = new Set([...host.querySelectorAll<HTMLDetailsElement>('details[open]')].map(item => item.dataset.disclosure));
+  if (signature !== renderSignature) {
+    const open = new Map([...host.querySelectorAll<HTMLDetailsElement>('details[data-disclosure]')]
+      .map(item => [item.dataset.disclosure, item.open]));
     const focus = document.activeElement?.closest<HTMLDetailsElement>('details[data-disclosure]')?.dataset.disclosure;
     if (route === 'overview') host.replaceChildren(...signalFrames.map((tf, i) => {
       const batch = overview[i]!;
-      if (batch.length <= 1) return setup(batch[0], tf);
-      return node('section', 'batch', node('div', 'setup-head',
-        node('h3', '', tf + ' publication batch'), node('span', 'frame', batch.length + ' strategies')),
-        ...batch.map(row => {
-          const view = stateFor(row);
-          const disclosure = node('details', 'batch-row',
-            node('summary', '', node('span', 'batch-series', row.strategy_id + ' · ' + strategyNames[row.strategy_id]),
-              badge(label(view.state), toneFor(view.state))),
-            setup(row, tf));
-          disclosure.dataset.disclosure = 'batch/' + row.signal_id;
-          return disclosure;
-        }));
-    }));
-    else host.replaceChildren(...signalFrames.map(tf => {
-      const group = node('article', 'panel', panelHeader(tf + ' strategies', 'Five independent experimental series'),
-        node('div', 'setup-list', ...strategies.map(id => setup(rows.find(r => r.timeframe === tf && r.strategy_id === id), tf, id))));
+      if (!batch.length) return setup(undefined, tf);
+      const buys = batch.filter(row => row.published_direction === 'BUY').length;
+      const sells = batch.filter(row => row.published_direction === 'SELL').length;
+      const conflict = buys > 0 && sells > 0;
+      const counts = new Map<View['state'], number>();
+      for (const row of batch) {
+        const state = stateFor(row).state;
+        counts.set(state, (counts.get(state) ?? 0) + 1);
+      }
+      const states = Array.from(counts, ([state, count]) => badge(count + ' ' + label(state), toneFor(state)));
+      const directionalCount = buys ? badge(buys + ' BUY', 'buy') : sells ? badge(sells + ' SELL', 'sell') : null;
+      const title = node('summary', 'setup-head batch-head', node('h3', '', tf + ' publications'),
+        conflict ? badge('BUY / SELL conflict', 'warning') : node('span', 'frame batch-count', batch.length + ' strategies'),
+        node('span', 'batch-status', ...(!conflict && directionalCount ? [directionalCount] : []), ...states));
+      const group = node('details', 'batch', title, ...batch.map(row => seriesDisclosure(row, tf, row.strategy_id, true)));
+      group.dataset.disclosure = 'batch/' + tf;
       return group;
     }));
+    else host.replaceChildren(...signalFrames.map(tf =>
+      node('article', 'panel', panelHeader(tf + ' strategies', 'Published direction · Current eligibility'),
+        node('div', 'setup-list', ...strategies.map(id =>
+          seriesDisclosure(rows.find(r => r.timeframe === tf && r.strategy_id === id), tf, id, false))))));
     for (const detail of host.querySelectorAll<HTMLDetailsElement>('details[data-disclosure]')) {
-      detail.open = open.has(detail.dataset.disclosure);
+      detail.open = open.get(detail.dataset.disclosure) ?? (detail.classList.contains('batch') && !stackedOverview.matches);
       if (focus === detail.dataset.disclosure) detail.querySelector('summary')?.focus();
     }
     renderSignature = signature;
@@ -229,7 +264,7 @@ function renderSetups(force = false) {
   for (const card of host.querySelectorAll<HTMLElement>('[data-signal-id]')) {
     const remaining = amounts.get(card.dataset.signalId ?? '') ?? 0;
     const value = card.querySelector('[data-window]');
-    const displayed = remaining > 0 ? Math.ceil(remaining / 100) / 10 + ' s' : 'Closed';
+    const displayed = windowText(remaining);
     if (value && value.textContent !== displayed) value.textContent = displayed;
   }
 }
@@ -316,6 +351,7 @@ async function loadChart(keep = false) {
   } catch (error) {
     if (!task.current()) return;
     chartItems = [];
+    candleCheckpoint = undefined;
     chartStatus(message(error));
     suspend('Candle request failed');
   } finally {
@@ -465,8 +501,13 @@ async function poll() {
     const result = await readBundle(api, context);
     if (!task.current()) return;
     const identityChanged = bundle && (bundle.system.config_hash !== result.system.config_hash ||
-      bundle.system.generation !== result.system.generation || bundle.system.processed_events > result.system.processed_events ||
-      bundle.latest.snapshot_id > result.latest.snapshot_id);
+      bundle.system.generation !== result.system.generation);
+    if (!validation.accept(result)) {
+      condition = 'checking';
+      notice = 'Awaiting a complete, current server snapshot.';
+      paint();
+      return;
+    }
     if (identityChanged || (chartIdentity && chartIdentity !== result.system.config_hash) ||
         (history && history.config_hash !== result.system.config_hash)) {
       chartRequest.cancel();
@@ -479,8 +520,8 @@ async function poll() {
       resetHistory();
       if (route === 'history') renderHistory();
     }
-    const accepted = validation.accept(result);
-    if (!accepted || identityChanged || startedRevision !== revision) {
+    const elapsed = Math.max(result.completed.mono - result.started.mono, result.completed.wall - result.started.wall);
+    if (startedRevision !== revision || (result.system.ok && elapsed >= feedLeaseMs(result.system))) {
       validation.suspend('Awaiting a new coherent server validation');
       condition = 'checking';
       notice = 'Awaiting a new coherent server validation.';
@@ -575,17 +616,16 @@ setInterval(() => {
     resume('Browser activity resumed · checking the server');
   }
   if (condition === 'ready' && bundle) {
-    const dataLimit = bundle.system.data_valid_until;
-    const aged = current.mono - bundle.started.mono;
-    const horizon = dataLimit ? Date.parse(dataLimit) - Date.parse(bundle.system.observed_at) : 0;
-    if (aged >= Math.min(pollMs + 1000, horizon)) suspend('Feed validation is stale · awaiting the server');
+    const aged = Math.max(current.mono - bundle.started.mono, current.wall - bundle.started.wall);
+    if (aged >= feedLeaseMs(bundle.system)) suspend('Entry closed · awaiting fresh feed validation');
   }
   renderAge();
   renderSetups();
 }, 150);
 
 select('timezone').addEventListener('change', () => {
-  timezone = select('timezone').value === 'Asia/Jakarta' ? 'Asia/Jakarta' : 'UTC';
+  timezone = select('timezone').value === preferredZone ? preferredZone : 'UTC';
+  try { localStorage.setItem('quantlab-timezone', timezone); } catch { /* Session only. */ }
   chartStatus('No closed candles for ' + frame + '.', !!chartItems.length);
   chart.set(chartItems, timezone);
   renderCandleValues();
@@ -621,6 +661,13 @@ element<HTMLDialogElement>('details').addEventListener('close', () => {
   dialogTrigger = undefined;
 });
 
+function arrangeOverview() {
+  const grid = element('overview-grid');
+  grid.prepend(element(stackedOverview.matches ? 'setup-panel' : 'chart-panel'));
+  for (const group of grid.querySelectorAll<HTMLDetailsElement>('details.batch')) group.open = !stackedOverview.matches;
+}
+stackedOverview.addEventListener('change', arrangeOverview);
+arrangeOverview();
 navigate();
 if (!navigator.onLine) invalidateForLifecycle('Browser offline', 'offline');
 else void poll();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Api, ApiError, checkPage } from '../test-dist/api.js';
-import { RequestSlot, Validation } from '../test-dist/safety.js';
+import { RequestSlot, Validation, readBundle } from '../test-dist/safety.js';
 
 const wall = Date.parse('2026-01-01T12:00:00Z');
 const stamped = ms => new Date(wall + ms).toISOString();
@@ -120,4 +120,69 @@ test('retry is bounded and a failed attempt triggers suspension before retry', a
   await assert.rejects(api.system({ signal: new AbortController().signal, onFailure: () => failed++ }), /HTTP 500/);
   assert.equal(attempts, 2);
   assert.equal(failed, 2);
+});
+
+test('repeated rollback cannot replace the last accepted checkpoint', () => {
+  const gate = new Validation();
+  const current = bundle();
+  assert.equal(gate.accept(current), true);
+  const old = bundle();
+  old.system.processed_events--;
+  old.latest.snapshot_id--;
+  assert.equal(gate.accept(old), false);
+  assert.equal(gate.accept(old), false);
+  assert.equal(gate.view(old.latest.items[0], clock(200)).reference, null);
+  assert.equal(gate.accept(current), true);
+});
+
+test('a previously published series cannot vanish within the same generation', () => {
+  const gate = new Validation();
+  const next = bundle();
+  next.latest.items = [];
+  assert.equal(new Validation().accept(next), true, 'empty warmup journal');
+  gate.accept(bundle());
+  assert.equal(gate.accept(next), false);
+  assert.equal(gate.accept(next), false);
+});
+
+test('deadline comparison retains fractional milliseconds', () => {
+  const gate = new Validation();
+  const row = { ...signal(), entry_deadline: '2026-01-01T12:00:00.250900Z' };
+  gate.accept(bundle(row));
+  const time = { wall: wall + 150, mono: 150.5 };
+  assert.equal(gate.view(row, time).state, 'ELIGIBLE');
+  assert.equal(gate.view(row, { ...time, mono: 151 }).state, 'EXPIRED');
+});
+
+
+test('parallel polling cancels an unfinished sibling on failure before the next cycle', async () => {
+  const context = { signal: new AbortController().signal, onFailure: () => {} };
+  let aborted = false;
+  const api = {
+    system: async () => ({}),
+    health: async () => ({}),
+    latest: async () => { throw new ApiError('invalid latest'); },
+    market: ({ signal }) => new Promise((_, reject) => {
+      signal.addEventListener('abort', () => {
+        aborted = true;
+        reject(signal.reason);
+      }, { once: true });
+    }),
+  };
+  await assert.rejects(readBundle(api, context), /invalid latest/);
+  assert.equal(aborted, true);
+  assert.equal(context.signal.aborted, false);
+});
+
+test('request latency is charged to the entry window and every feed gate', () => {
+  const gate = new Validation();
+  const row = signal();
+  const result = bundle(row);
+  result.system.quote_valid_until = stamped(900);
+  result.system.heartbeat_valid_until = stamped(950);
+  result.completed = clock(600);
+  gate.accept(result);
+  assert.equal(gate.view(row, clock(600)).remaining, 200);
+  assert.equal(gate.view(row, clock(799)).remaining, 1);
+  assert.equal(gate.view(row, clock(800)).reference, null);
 });

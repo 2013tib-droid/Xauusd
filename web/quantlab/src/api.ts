@@ -13,6 +13,13 @@ export type SignalFrame = typeof signalFrames[number];
 export type Strategy = typeof strategies[number];
 
 const stamp = z.iso.datetime({ offset: true });
+
+export const stampFraction = (value: string) => value.match(/\.(\d+)/)?.[1] ?? '';
+export const stampMs = (value: string | null) => {
+  if (!value) return -Infinity;
+  const subMillisecond = stampFraction(value).slice(3);
+  return Date.parse(value) + (subMillisecond ? Number('0.' + subMillisecond) : 0);
+};
 const number = z.number();
 const count = z.number().int().nonnegative();
 const identifier = z.string().min(1);
@@ -26,7 +33,7 @@ const source = z.object({ provider: identifier, symbol: identifier, instrument: 
 const quote = z.object({
   kind: z.literal('QUOTE'), provider: identifier, symbol: identifier, bid: number, ask: number,
   market_at: stamp, received_at: stamp, sequence: z.string().nullable(),
-}).refine(q => q.bid > 0 && q.ask >= q.bid && Date.parse(q.market_at) <= Date.parse(q.received_at));
+}).refine(q => q.bid > 0 && q.ask >= q.bid && stampMs(q.market_at) <= stampMs(q.received_at));
 const market = identity.merge(experimental).extend({
   source: source.extend({
     contract_size: number, tick_size: number.positive(), min_lot: number, lot_step: number, max_lot: number,
@@ -53,7 +60,7 @@ const ohlc = z.object({ open: number, high: number, low: number, close: number }
 const candle = z.object({
   timeframe: z.enum(frames), opens_at: stamp, closes_at: stamp, available_at: stamp,
   bid: ohlc, ask: ohlc, complete: z.literal(true),
-}).refine(c => Date.parse(c.opens_at) < Date.parse(c.closes_at) && Date.parse(c.closes_at) <= Date.parse(c.available_at));
+}).refine(c => stampMs(c.opens_at) < stampMs(c.closes_at) && stampMs(c.closes_at) <= stampMs(c.available_at));
 const historyRow = identity.merge(experimental).extend({
   historical_qualification: z.literal('NOT_QUALIFIED'), signal_id: identifier, experiment_id: identifier,
   account_id: identifier, generation: count, timeframe: z.enum(signalFrames), strategy_id: z.enum(strategies),
@@ -82,8 +89,8 @@ const latestRow = historyRow.extend({
   if (row.current_eligibility !== 'ELIGIBLE') return ref === null;
   const candidate = row.candidate_entry_plan;
   return !!ref && !!candidate && ref.price > 0 && ref.price === candidate.reference_price &&
-    ref.event_order > row.publication_event_order && Date.parse(ref.market_at) >= Date.parse(row.published_at) &&
-    Date.parse(ref.received_at) >= Date.parse(ref.market_at);
+    ref.event_order > row.publication_event_order && stampMs(ref.market_at) >= stampMs(row.published_at) &&
+    stampMs(ref.received_at) >= stampMs(ref.market_at);
 });
 
 const page = <T extends z.ZodType>(row: T) => identity.merge(experimental).extend({
@@ -196,7 +203,7 @@ export class Api {
       items.push(...result.items);
       if (result.next_after === null) {
         if (!items.length || items.some((row, i) => i > 0 &&
-          Date.parse(row.opens_at) < Date.parse(items[i - 1]!.closes_at))) {
+          stampMs(row.opens_at) < stampMs(items[i - 1]!.closes_at))) {
           throw new ApiError('Closed candle sample is incomplete or out of order');
         }
         return { ...result, items: items.slice(-96) };
