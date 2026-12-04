@@ -1,0 +1,3 @@
+# Official PyPI CPython 3.12 Windows AMD64 wheels.
+MetaTrader5==5.0.6231 --hash=sha256:b94b1f8f52087ae36dfac5f352a96f5d04fe308704d9515f82cf5d1470bc31d4
+numpy==2.5.5 --hash=sha256:919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30
