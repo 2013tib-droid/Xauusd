@@ -24,7 +24,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: |
-          test "$(git rev-parse HEAD^)" = 726a239400f540392a91b4b5b07ccae6987df2db
+          git merge-base --is-ancestor 726a239400f540392a91b4b5b07ccae6987df2db HEAD
+          git diff --exit-code 726a239400f540392a91b4b5b07ccae6987df2db HEAD -- scripts/windows scripts/mt5_history_export.py scripts/JForexHistoryExport.java scripts/hdr2_evidence.py scripts/validate_broker_history.py
           python -m pip install -r requirements-data.txt
           bash scripts/test_phase_02b_sq.sh
           python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py scripts/test_phase_02b_hdr.py scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py

@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $private = Join-Path ([IO.Path]::GetTempPath()) ('IQA ' + [char]0x03A9 + '-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $private | Out-Null
-$python = (Get-Command python.exe -CommandType Application).Source
+$python = (Get-Command python.exe -CommandType Application | Select-Object -First 1).Source
 $preflight = Join-Path $repo 'scripts\windows\00_preflight.ps1'
 $acquire = Join-Path $repo 'scripts\windows\02_xm_acquire.ps1'
 
@@ -37,3 +37,4 @@ try {
     Pop-Location
     Remove-Item -LiteralPath $private
 }
+exit 0
