@@ -1,0 +1,94 @@
+name: Phase 02B HDR2 Windows preparation
+on:
+  push:
+    branches: [codex/phase-02b-hdr2-r1-winprep]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python -m pip install -r requirements-data.txt
+      - run: bash scripts/test_phase_02b_sq.sh
+      - run: python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py scripts/test_phase_02b_hdr.py scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py scripts/windows/test_winprep.py
+      - run: |
+          git diff --check 7760a1c0cb155641b3e9a9c0a2d8b46e581ed6f8 HEAD
+          for evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do
+            (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1
+          done
+          sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS
+  jforex-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 45 -o jforex-api.jar 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar'
+          echo 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  jforex-api.jar' | sha256sum -c
+          mkdir classes
+          javac --release 8 -cp jforex-api.jar -d classes \
+            "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java" \
+            "$GITHUB_WORKSPACE/scripts/hdr2_r1_qa/JForexHistoryProbe.java"
+          mkdir probe
+          java -cp jforex-api.jar:classes JForexHistoryProbe "$RUNNER_TEMP/probe"
+  windows-launchers:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { exit 1 }
+          python -m pip install -r requirements-data.txt
+      - run: python -m pytest -q scripts/windows/test_winprep.py
+      - run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem scripts/windows/*.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors) { throw ($errors -join [Environment]::NewLine) }
+          }
+          $private = Join-Path $env:RUNNER_TEMP ('Data ' + [char]0x03A9)
+          New-Item -ItemType Directory -Path $private | Out-Null
+          $python = (Get-Command python.exe).Source
+          $preflight = (Resolve-Path scripts/windows/00_preflight.ps1).Path
+          $probe = (Resolve-Path scripts/windows/02_xm_acquire.ps1).Path
+          function Check-ExpectedFailure([string]$Script, [string]$Expected, [string[]]$Arguments) {
+            $ErrorActionPreference = 'Continue'
+            $output = & powershell.exe -NoProfile -File $Script @Arguments 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 2 -or $output -notmatch $Expected) { throw $output }
+          }
+          Check-ExpectedFailure $preflight 'Install Python 3.12' @('-Root', $private, '-Python', (Join-Path $private 'missing.exe'))
+          Check-ExpectedFailure $preflight 'terminal64.exe path' @('-Root', $private, '-Python', $python, '-Terminal', (Join-Path $private 'missing.exe'))
+          Check-ExpectedFailure $preflight 'Install official JForex' @('-Root', $private, '-Python', $python, '-Provider', 'JForex')
+          Check-ExpectedFailure $probe 'requires explicit' @('-Root', $private, '-Python', $python, '-Server', 'XM-Demo', '-Run', 'full-test', '-Stage', 'Full')
+          if (Get-ChildItem -LiteralPath $private) { throw 'Unexpected acquisition artifacts' }
