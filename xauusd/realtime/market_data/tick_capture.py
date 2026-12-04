@@ -21,7 +21,9 @@ from .sdk_worker import (
 )
 from .storage_limits import MIB, StorageLimits, check_replay_space
 from .utc_reference import acquire
-from .tick_journal import OVERLAP_MS, RECOVERY_ATTEMPTS, TickJournal, minute, private_path, replay_ticks
+from .tick_journal import (
+    OVERLAP_MS, RECOVERY_ATTEMPTS, CaptureDeadlineExpired, TickJournal, minute, private_path, replay_ticks,
+)
 
 LOG = logging.getLogger(__name__)
 CAPTURE_STARTUP_GRACE = 3.0
@@ -88,18 +90,19 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
             LOG.log(logging.ERROR if reason else logging.INFO, "storage reason=%s %s", reason, sizes)
         return reason is None
 
-    def capture_stale(at_ns):
-        if capture_started_ns is None:
-            return False
+    def capture_deadline():
         anchor = capture_started_ns if last_capture_ns is None else last_capture_ns
         limit = max(CAPTURE_STARTUP_GRACE, maximum_gap) if last_capture_ns is None else maximum_gap
-        return at_ns - anchor >= limit * 1e9
+        return anchor + int(limit * 1e9)
 
-    def safe_stop(reason, now, *, window=None):
+    def capture_stale(at_ns):
+        return capture_started_ns is not None and at_ns >= capture_deadline()
+
+    def safe_stop(reason, now, *, window=None, expected=None):
         LOG.error("collector_stopped reason=%s", reason)
         if journal is not None and not journal.clock_untrusted() and storage_ok():
             journal.append("FAULT", now, {"reason": reason, "window": window},
-                           expected=journal.checkpoint())
+                           expected=journal.checkpoint() if expected is None else expected)
         return False
 
     try:
@@ -199,10 +202,23 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                     available, began = clock.sample()
                     if operational and capture_stale(began):
                         return safe_stop("CAPTURE_STALE", available, window=attempted)
-                    journal.ingest(pages, available, checkpoint)
+                    try:
+                        if operational:
+                            journal.ingest(pages, available, checkpoint, deadline_ns=capture_deadline(),
+                                           timer_ns=timer_ns)
+                        else:
+                            journal.ingest(pages, available, checkpoint)
+                    except CaptureDeadlineExpired as error:
+                        try:
+                            return safe_stop(str(error), available,
+                                             window=None if error.committed else attempted,
+                                             expected=None if error.committed else checkpoint)
+                        except (sqlite3.OperationalError, RuntimeError):
+                            LOG.exception("capture_deadline_fault_not_recorded")
+                            return False
                     committed_ns = timer_ns()
                     if operational and capture_stale(committed_ns):
-                        return safe_stop("CAPTURE_COMMIT_OVERRUN", available)
+                        return safe_stop("CAPTURE_ACK_OVERRUN", available)
                     last_capture_ns = committed_ns
                     LOG.debug("journal_commit kind=BATCH elapsed_ns=%s", last_capture_ns - began)
                     newest = journal.db.execute("SELECT max(event_ms) FROM ticks").fetchone()[0]

@@ -1,0 +1,14 @@
+A	.github/workflows/phase-05c-r5.yml
+A	reports/PHASE_05C_R5_ARCHITECTURE_DECISION.md
+A	reports/PHASE_05C_R5_FINDING_RESOLUTION.json
+A	reports/PHASE_05C_R5_PILOT_SAFETY.md
+A	reports/PHASE_05C_R5_REMEDIATION_REPORT.md
+A	reports/PHASE_05C_R5_TEST_REPORT.md
+A	reports/PHASE_05C_R5_WORKLOAD_QUALIFICATION.md
+A	scripts/check_phase_05c_r5_freeze.py
+A	scripts/qualify_phase_05c_r5.py
+A	tests/realtime/test_phase_05c_r5_isolation.py
+M	xauusd/realtime/market_data/batch.py
+M	xauusd/realtime/market_data/sdk_worker.py
+M	xauusd/realtime/market_data/tick_capture.py
+M	xauusd/realtime/market_data/tick_journal.py

@@ -44,24 +44,6 @@ CREATE TABLE IF NOT EXISTS corrections (
     input_id INTEGER NOT NULL, start_ms INTEGER NOT NULL, reasons TEXT NOT NULL,
     bid TEXT NOT NULL, ask TEXT NOT NULL, PRIMARY KEY(input_id, start_ms)
 );
-CREATE VIEW IF NOT EXISTS tick_timing AS
-    SELECT event_ms, fingerprint, first_receipt_ms,
-           first_receipt_ms - event_ms AS observation_delay_ms FROM ticks;
-CREATE VIEW IF NOT EXISTS candle_quality AS
-    SELECT start_ms, coverage, 0 AS qualified, 0 AS execution_allowed FROM candles
-    WHERE start_ms NOT IN (SELECT start_ms FROM quality)
-    UNION ALL
-    SELECT start_ms,
-           CASE WHEN max(reason = 'SCHEDULED_CLOSURE') THEN 'SCHEDULED_CLOSURE'
-                WHEN max(reason IN ('RECOVERED', 'RECOVERY_WINDOW')) THEN 'RECOVERED_UNVERIFIED'
-                ELSE 'DEGRADED' END, 0, 0 FROM quality GROUP BY start_ms;
-CREATE VIEW IF NOT EXISTS batch_health AS
-    SELECT state.cursor_ms, state.sealed_ms, state.recovery_until_ms,
-           state.accepted_ms, inputs.kind AS last_capture_status, inputs.at_ms AS status_ms,
-           (SELECT max(event_ms) FROM ticks) AS latest_event_ms,
-           0 AS qualified, 0 AS execution_allowed
-    FROM state LEFT JOIN inputs ON inputs.id = (
-        SELECT max(id) FROM inputs WHERE kind IN ('BATCH', 'FAULT', 'RECONNECT'));
 CREATE TABLE IF NOT EXISTS coverage_intervals (
     start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
     coverage TEXT NOT NULL DEFAULT 'UNVERIFIED' CHECK (coverage = 'UNVERIFIED'),
@@ -76,17 +58,6 @@ CREATE INDEX IF NOT EXISTS recovery_active ON coverage_intervals(next_attempt_ms
     WHERE recovery_status = 'PENDING';
 CREATE INDEX IF NOT EXISTS recovery_deferred ON coverage_intervals(end_ms, start_ms)
     WHERE recovery_status = 'DEFERRED';
-CREATE VIEW IF NOT EXISTS unverified_coverage_ranges AS
-    WITH ordered AS (
-        SELECT start_ms, end_ms, max(end_ms) OVER (ORDER BY start_ms, end_ms
-            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prior_end
-        FROM coverage_intervals
-    ), grouped AS (
-        SELECT start_ms, end_ms, sum(CASE WHEN prior_end >= start_ms THEN 0 ELSE 1 END)
-            OVER (ORDER BY start_ms, end_ms) AS group_id FROM ordered
-    )
-    SELECT min(start_ms) AS start_ms, max(end_ms) AS end_ms, 'UNVERIFIED' AS coverage
-    FROM grouped GROUP BY group_id;
 CREATE TABLE IF NOT EXISTS clock_trust (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     status TEXT NOT NULL CHECK (status IN ('TRUSTED', 'UNTRUSTED')),
@@ -104,6 +75,61 @@ CREATE TABLE IF NOT EXISTS reconciliation (
     native_bid TEXT, ask_status TEXT NOT NULL CHECK (ask_status = 'NOT_VALIDATED')
 );
 """
+
+DIAGNOSTIC_VIEWS = {
+    "tick_timing": """
+    SELECT event_ms, fingerprint, first_receipt_ms,
+           first_receipt_ms - event_ms AS observation_delay_ms FROM ticks
+    """,
+    "candle_quality": """
+    SELECT start_ms, coverage, 0 AS qualified, 0 AS execution_allowed FROM candles
+    WHERE start_ms NOT IN (SELECT start_ms FROM quality)
+    UNION ALL
+    SELECT start_ms,
+           CASE WHEN max(reason = 'SCHEDULED_CLOSURE') THEN 'SCHEDULED_CLOSURE'
+                WHEN max(reason IN ('RECOVERED', 'RECOVERY_WINDOW')) THEN 'RECOVERED_UNVERIFIED'
+                ELSE 'DEGRADED' END, 0, 0 FROM quality GROUP BY start_ms
+    """,
+    "batch_health": """
+    SELECT state.cursor_ms, state.sealed_ms, state.recovery_until_ms,
+           state.accepted_ms, inputs.kind AS last_capture_status, inputs.at_ms AS status_ms,
+           (SELECT max(event_ms) FROM ticks) AS latest_event_ms,
+           0 AS qualified, 0 AS execution_allowed
+    FROM state LEFT JOIN inputs ON inputs.id = (
+        SELECT max(id) FROM inputs WHERE kind IN ('BATCH', 'FAULT', 'RECONNECT'))
+    """,
+    "unverified_coverage_ranges": """
+    WITH ordered AS (
+        SELECT start_ms, end_ms, max(end_ms) OVER (ORDER BY start_ms, end_ms
+            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prior_end
+        FROM coverage_intervals
+    ), grouped AS (
+        SELECT start_ms, end_ms, sum(CASE WHEN prior_end >= start_ms THEN 0 ELSE 1 END)
+            OVER (ORDER BY start_ms, end_ms) AS group_id FROM ordered
+    )
+    SELECT min(start_ms) AS start_ms, max(end_ms) AS end_ms, 'UNVERIFIED' AS coverage
+    FROM grouped GROUP BY group_id
+    """,
+}
+
+
+class CaptureDeadlineExpired(Exception):
+    """Foreground publication expired or could not be confirmed in time."""
+
+    def __init__(self, *, committed=False):
+        self.committed = committed
+        super().__init__("CAPTURE_COMMIT_OVERRUN" if committed else "CAPTURE_STALE")
+
+
+def check_capture_deadline(deadline_ns, timer_ns):
+    if deadline_ns is not None and timer_ns() >= deadline_ns:
+        raise CaptureDeadlineExpired()
+
+
+def _publication_pending(db):
+    return (db.execute("SELECT 1 FROM sqlite_master WHERE name='capture_publication_pending'").fetchone()
+            and db.execute("SELECT 1 FROM capture_publication_pending").fetchone())
+
 
 def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -167,6 +193,7 @@ class TickJournal:
                         self._mark(minute(origin_ms), "PARTIAL_START")
                 elif stored[0] != self.config:
                     raise RuntimeError("Batch journal binding or configuration changed")
+                self._install_publication_guard()
                 self.db.execute("DROP INDEX IF EXISTS coverage_due")
                 if not self.db.execute("SELECT 1 FROM coverage_schema").fetchone():
                     self._restore_coverage(minute(origin_ms))
@@ -181,6 +208,22 @@ class TickJournal:
         except BaseException:
             self.db.close()
             raise
+
+    def _install_publication_guard(self):
+        if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='capture_publication_pending'").fetchone():
+            return
+        self.db.execute("CREATE TABLE capture_publication_pending (input_id INTEGER PRIMARY KEY)")
+        self.db.execute("""
+            CREATE TRIGGER block_unconfirmed_capture BEFORE INSERT ON inputs
+            WHEN new.kind != 'FAULT' AND EXISTS (SELECT 1 FROM capture_publication_pending)
+            BEGIN SELECT RAISE(ABORT, 'CAPTURE_PUBLICATION_UNCONFIRMED'); END
+        """)
+        for name, query in DIAGNOSTIC_VIEWS.items():
+            self.db.execute(f"DROP VIEW IF EXISTS {name}")
+            self.db.execute(f"""
+                CREATE VIEW {name} AS SELECT * FROM ({query})
+                WHERE NOT EXISTS (SELECT 1 FROM capture_publication_pending)
+            """)
 
     def close(self):
         self.db.close()
@@ -203,10 +246,18 @@ class TickJournal:
         evidence = observation.check(now_ms, observed_ns, checkpoint[3])
         self.writer_epoch = self.append("CLOCK_ATTESTED", now_ms, evidence, expected=checkpoint, _attesting=True)
 
-    def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False):
+    def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False,
+               deadline_ns=None, timer_ns=None):
         claimed_epoch = None
         with self.db:
-            self.db.execute("BEGIN IMMEDIATE")
+            check_capture_deadline(deadline_ns, timer_ns)
+            try:
+                self.db.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as error:
+                if getattr(error, "sqlite_errorcode", None) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    check_capture_deadline(deadline_ns, timer_ns)
+                raise
+            check_capture_deadline(deadline_ns, timer_ns)
             checkpoint = self.checkpoint()
             if expected is not None and expected != checkpoint:
                 raise RuntimeError("Concurrent batch collector")
@@ -254,6 +305,15 @@ class TickJournal:
                 self._reconcile(input_id, at_ms, payload)
             else:
                 raise ValueError("Unknown journal input")
+            if deadline_ns is not None:
+                self.db.execute("INSERT INTO capture_publication_pending VALUES (?)", (input_id,))
+                check_capture_deadline(deadline_ns, timer_ns)
+                self.db.commit()
+                if timer_ns() >= deadline_ns:
+                    raise CaptureDeadlineExpired(committed=True)
+                # A durable payload commit was observed within the deadline.
+                # Until this acknowledgement commits, readers fail closed.
+                self.db.execute("DELETE FROM capture_publication_pending WHERE input_id=?", (input_id,))
         return claimed_epoch
 
     @staticmethod
@@ -264,8 +324,9 @@ class TickJournal:
             for p in pages
         ]
 
-    def ingest(self, pages, at_ms, checkpoint):
-        self.append("BATCH", at_ms, self._encode_pages(pages), expected=checkpoint)
+    def ingest(self, pages, at_ms, checkpoint, *, deadline_ns=None, timer_ns=None):
+        timing = {} if deadline_ns is None else {"deadline_ns": deadline_ns, "timer_ns": timer_ns}
+        self.append("BATCH", at_ms, self._encode_pages(pages), expected=checkpoint, **timing)
 
     def next_recovery(self, now_ms, *, first=True):
         if self.clock_untrusted():
@@ -666,6 +727,8 @@ def replay_ticks(source, output, *, replace=False):
         staged.touch(mode=0o600, exist_ok=False)
         with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("BEGIN")
+            if _publication_pending(db):
+                raise ValueError("CAPTURE_PUBLICATION_UNCONFIRMED")
             config = json.loads(db.execute("SELECT value FROM settings").fetchone()[0])
             journal = TickJournal(staged, **config)
             try:
