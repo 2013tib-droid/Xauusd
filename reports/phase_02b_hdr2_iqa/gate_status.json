@@ -1,0 +1,101 @@
+{
+  "candidate": "6580f4f3ad62387a3e374de90dff59af8e34e5e7",
+  "scope": "Independent QA verdict, separate from the candidate's self-assessment",
+  "providers": {
+    "XM": {
+      "G01": {
+        "verdict": "NOT VERIFIED",
+        "note": "No broker session. Identity checks exist for MT5 (stable_identity) but not for JForex (F-04); spot/expiry check is weak (F-07)."
+      },
+      "G02": {
+        "verdict": "NOT VERIFIED",
+        "note": "No rights grant from XM or Dukascopy for acquisition, storage or internal research."
+      },
+      "G03": {
+        "verdict": "NOT VERIFIED",
+        "note": "0 broker bytes. Retention and extent unknown. No sync-completeness control (F-03)."
+      },
+      "G04": {
+        "verdict": "NOT VERIFIED",
+        "note": "No data. MT5 UTC labelling has no clock mapping (F-01) and must be fixed before G04 can pass for XM. Dukascopy epochs are UTC by API contract (NOT VERIFIED at runtime)."
+      },
+      "G05": {
+        "verdict": "NOT VERIFIED",
+        "note": "No data. Synthetic: ties, repeats, crossed and invalid quotes and M1 conflicts are detected (QA probes P8, P9 and the candidate tests)."
+      },
+      "G06": {
+        "verdict": "NOT VERIFIED",
+        "note": "No dated calendar. missing_ratio is null by design."
+      },
+      "G07": {
+        "verdict": "NOT VERIFIED",
+        "note": "No second broker window. Independence not established. A comparison would be misaligned if F-01 holds."
+      },
+      "G08": {
+        "verdict": "NOT VERIFIED",
+        "note": "Synthetic only: chunk-width invariance (P1) and prefix invariance at 13 cutoffs x 2 seeds x M1/M5/M15 (P2) pass. Calendar and active gaps open."
+      },
+      "G09": {
+        "verdict": "NOT VERIFIED",
+        "note": "No execution evidence for the target account or product."
+      },
+      "G10": {
+        "verdict": "NOT VERIFIED",
+        "note": "Evidence SHA256SUMS verify. Synthetic fault injection at every I/O point resumes byte-identical (P3, JForex stub). No accepted export exists."
+      }
+    },
+    "Dukascopy": {
+      "G01": {
+        "verdict": "NOT VERIFIED",
+        "note": "No broker session. Identity checks exist for MT5 (stable_identity) but not for JForex (F-04); spot/expiry check is weak (F-07)."
+      },
+      "G02": {
+        "verdict": "NOT VERIFIED",
+        "note": "No rights grant from XM or Dukascopy for acquisition, storage or internal research."
+      },
+      "G03": {
+        "verdict": "NOT VERIFIED",
+        "note": "0 broker bytes. Retention and extent unknown. No sync-completeness control (F-03)."
+      },
+      "G04": {
+        "verdict": "NOT VERIFIED",
+        "note": "No data. MT5 UTC labelling has no clock mapping (F-01) and must be fixed before G04 can pass for XM. Dukascopy epochs are UTC by API contract (NOT VERIFIED at runtime)."
+      },
+      "G05": {
+        "verdict": "NOT VERIFIED",
+        "note": "No data. Synthetic: ties, repeats, crossed and invalid quotes and M1 conflicts are detected (QA probes P8, P9 and the candidate tests)."
+      },
+      "G06": {
+        "verdict": "NOT VERIFIED",
+        "note": "No dated calendar. missing_ratio is null by design."
+      },
+      "G07": {
+        "verdict": "NOT VERIFIED",
+        "note": "No second broker window. Independence not established. A comparison would be misaligned if F-01 holds."
+      },
+      "G08": {
+        "verdict": "NOT VERIFIED",
+        "note": "Synthetic only: chunk-width invariance (P1) and prefix invariance at 13 cutoffs x 2 seeds x M1/M5/M15 (P2) pass. Calendar and active gaps open."
+      },
+      "G09": {
+        "verdict": "NOT VERIFIED",
+        "note": "No execution evidence for the target account or product."
+      },
+      "G10": {
+        "verdict": "NOT VERIFIED",
+        "note": "Evidence SHA256SUMS verify. Synthetic fault injection at every I/O point resumes byte-identical (P3, JForex stub). No accepted export exists."
+      }
+    }
+  },
+  "inherited": {
+    "HistData": {
+      "G03": "FAILED (inherited, not re-derived)",
+      "G04": "FAILED (inherited)",
+      "G05": "FAILED (inherited)",
+      "others": "NOT VERIFIED / pilot-only"
+    }
+  },
+  "mandatory_gates_satisfied": 0,
+  "overall": "NO QUALIFIED PROVIDER",
+  "phase_04": "NO-GO"
+}

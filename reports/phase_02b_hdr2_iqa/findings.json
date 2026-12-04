@@ -1,0 +1,154 @@
+{
+  "candidate": "6580f4f3ad62387a3e374de90dff59af8e34e5e7",
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "HIGH",
+      "area": "MT5 exporter / G04",
+      "status": "OPEN",
+      "broker_dependent": true,
+      "title": "MT5 epochs are labelled UTC with no clock mapping",
+      "evidence": [
+        "scripts/mt5_history_export.py:138-142 writes timestamp_utc and first_utc/last_utc straight from SDK time_msc/time",
+        "scripts/mt5_history_export.py:89 records the basis as unverified, but nothing downstream acts on that",
+        "scripts/validate_broker_history.py:105-107 checks only that timestamp_utc equals the same epoch (a self-consistency check, not a clock check)",
+        "docs/DATA.md and docs/BRIEFING.md (same repository) state MT5 times are broker server time, typically UTC+2/UTC+3 with DST",
+        "QA probe test_p5a: data shifted +3h is accepted as OBSERVED, diagnostic_checks_ok=true, labelled 10:xx UTC when the true time is 07:xx"
+      ],
+      "impact": "If XM returns server-clock epochs, every XM timestamp, probe window, month chunk boundary and XM-vs-JForex comparison is offset by 2-3h, and the offset changes with DST. The validator would not catch it.",
+      "reproduce": "PYTHONPATH=. python -m pytest -q reports/phase_02b_hdr2_iqa/probes/test_qa_probes.py -k p5a"
+    },
+    {
+      "id": "F-02",
+      "severity": "MEDIUM",
+      "area": "MT5 exporter",
+      "status": "OPEN",
+      "broker_dependent": false,
+      "title": "Rows outside the window are dropped silently with no limit",
+      "evidence": [
+        "scripts/mt5_history_export.py:139-141 counts excluded rows, but the status stays OBSERVED",
+        "excluded_boundary_rows is not in the validator's serious-check list",
+        "QA probe test_p5_clock_offset_is_silent: 704 of 1,328 returned rows (53%) were dropped and the chunk still reported OBSERVED with diagnostic_checks_ok=true"
+      ],
+      "impact": "Missing data or clock drift looks like a successful capture.",
+      "reproduce": "PYTHONPATH=. python -m pytest -q -s reports/phase_02b_hdr2_iqa/probes/test_qa_probes.py -k clock_offset"
+    },
+    {
+      "id": "F-03",
+      "severity": "MEDIUM",
+      "area": "MT5 exporter / G03",
+      "status": "OPEN",
+      "broker_dependent": true,
+      "title": "First non-empty response is accepted as final, with no check that history sync finished",
+      "evidence": [
+        "scripts/mt5_history_export.py:363-366 promotes the first OBSERVED response to final; no second read or stability check",
+        "The MT5 terminal loads history on demand, so a partial first response is a plausible failure mode (NOT VERIFIED on a terminal)"
+      ],
+      "impact": "Under-filled chunks could be fingerprinted and frozen. On resume they are never re-requested.",
+      "reproduce": "Code inspection. Needs an authorised terminal to confirm."
+    },
+    {
+      "id": "F-04",
+      "severity": "MEDIUM",
+      "area": "JForex exporter / G01, G10",
+      "status": "OPEN",
+      "broker_dependent": true,
+      "title": "JForex capture is not tied to a session, account environment or client/API build",
+      "evidence": [
+        "scripts/JForexHistoryExport.java:85-95: request.txt holds only source, symbol, window and chunk size",
+        "Resume checks the request text only. A different account, environment or client build would go undetected (unlike MT5 stable_identity)."
+      ],
+      "impact": "Provenance for G01/G10 depends entirely on manual owner notes.",
+      "reproduce": "Code inspection; jforex_stub/run.sh shows resume accepts any session"
+    },
+    {
+      "id": "F-05",
+      "severity": "LOW",
+      "area": "JForex exporter",
+      "status": "OPEN",
+      "broker_dependent": false,
+      "title": "JForex drops out-of-window ticks with no counter, and API failures are logged to the console only",
+      "evidence": [
+        "scripts/JForexHistoryExport.java:123 drops out-of-window ticks with no counter",
+        "scripts/JForexHistoryExport.java:69-72 logs failures to the console only; no persisted status file",
+        "jforex_stub/run.sh 'oob' scenario: the receipt counts match the clean run, so nothing shows the dropped tick"
+      ],
+      "impact": "JForex cannot keep a lasting record that separates errors from missing data.",
+      "reproduce": "bash reports/phase_02b_hdr2_iqa/probes/jforex_stub/run.sh"
+    },
+    {
+      "id": "F-06",
+      "severity": "LOW",
+      "area": "MT5 operations",
+      "status": "OPEN",
+      "broker_dependent": false,
+      "title": "Empty and no-history chunks are retried, and the run always exits 2 on the full target",
+      "evidence": [
+        "scripts/mt5_history_export.py:39-40 marks EMPTY_UNCLASSIFIED and SDK_NO_HISTORY as retryable",
+        "QA probe test_p6: the full plan has 10,104 windows (20,208 jobs). About 2,527 windows (~5,054 jobs, ~25%) fall entirely in weekend closure.",
+        "Each of those jobs is retried --attempts times, with a fresh worker and terminal initialize, on every run and every --resume. Exit code 2 is guaranteed."
+      ],
+      "impact": "Adds hours of runtime, and an exit code of 2 cannot separate real anomalies from scheduled closures.",
+      "reproduce": "PYTHONPATH=. python -m pytest -q -s reports/phase_02b_hdr2_iqa/probes/test_qa_probes.py -k p6"
+    },
+    {
+      "id": "F-07",
+      "severity": "LOW",
+      "area": "MT5 instrument identity / G01",
+      "status": "OPEN",
+      "broker_dependent": true,
+      "title": "The GOLD fallback accepts any USD symbol named 'gold' without a spot/expiry check",
+      "evidence": [
+        "scripts/mt5_history_export.py:108-113"
+      ],
+      "impact": "A futures or micro contract could pass preflight. Mitigation: the owner selects the symbol explicitly and the spec is recorded.",
+      "reproduce": "Code inspection"
+    },
+    {
+      "id": "F-08",
+      "severity": "INFO",
+      "area": "JForex reproducibility",
+      "status": "OPEN",
+      "broker_dependent": false,
+      "title": "Raw CSV bytes depend on the JRE's Double.toString",
+      "evidence": [
+        "Volumes are written as 1.2E-4. Formatting before JDK 19 can differ, so raw hashes reproduce only on the same client JRE."
+      ],
+      "impact": "Values are equivalent, but hashes from another JRE will not match.",
+      "reproduce": "jforex_stub/run.sh output"
+    },
+    {
+      "id": "F-09",
+      "severity": "INFO",
+      "area": "CI",
+      "status": "OPEN",
+      "broker_dependent": false,
+      "title": "Actions are pinned by tag; CI Node version differs from the evidence",
+      "evidence": [
+        ".github/workflows/phase-02b-hdr2.yml uses @v4/@v5 tags; CI uses Node 22, test_results.json records Node 24.22.3; push-only trigger"
+      ],
+      "impact": "No effect on results.",
+      "reproduce": "Inspect workflow"
+    },
+    {
+      "id": "F-10",
+      "severity": "INFO",
+      "area": "Coverage of verification",
+      "status": "OPEN",
+      "broker_dependent": true,
+      "title": "Windows-only code paths are not run by any CI or by this QA",
+      "evidence": [
+        "msvcrt lock, the real MetaTrader5 package, the Windows subprocess worker and the JForex desktop runtime were not executed. Only the Linux UNSUPPORTED_PLATFORM path ran."
+      ],
+      "impact": "Operational behaviour on the target platform: NOT VERIFIED.",
+      "reproduce": "n/a"
+    }
+  ],
+  "counts": {
+    "CRITICAL": 0,
+    "HIGH": 1,
+    "MEDIUM": 3,
+    "LOW": 3,
+    "INFO": 3
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "candidate": "6580f4f3ad62387a3e374de90dff59af8e34e5e7",
+  "candidate_parent": "7760a1c0cb155641b3e9a9c0a2d8b46e581ed6f8",
+  "branch_head_matches": true,
+  "commits_base_to_candidate": 1,
+  "diff": "22 files, all additions; git diff --check clean",
+  "protected_paths_vs_runtime_baseline_6410c619": "IDENTICAL (xauusd web tests configs requirements*.txt)",
+  "protected_refs": {
+    "snapshot_refs": 35,
+    "unchanged": 34,
+    "changed": {
+      "refs/heads/main": {
+        "snapshot": "d12e5e8bf9efb8ba19cb4dfa8991473a31000eae",
+        "live": "554064607ac7470f579bfc3085a565597ce424de",
+        "note": "Merge of PR #7. Tree is identical to f8198a93, which is in the candidate ancestry. No drift."
+      }
+    },
+    "phase_05c_r5_1": {
+      "ref": "codex/phase-05c-r5-1-atomic-publication",
+      "sha": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+      "unchanged": true,
+      "in_candidate_ancestry": false
+    },
+    "phase_05c_r5_capture_isolation": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4 unchanged",
+    "phase_05c_r5_independent_delta_qa": "8dcc632f193e0a1860423925f39240d58f3c0e3f unchanged"
+  },
+  "hosted_ci": {
+    "run_id": 47267486432,
+    "url": "https://github.com/2013tib-droid/Xauusd/actions/runs/47267486432",
+    "head_sha": "6580f4f3ad62387a3e374de90dff59af8e34e5e7",
+    "event": "push",
+    "conclusion": "success",
+    "jobs": {
+      "regression": "success",
+      "jforex-compile": "success"
+    }
+  },
+  "base_hosted_ci": {
+    "run_id": 47142026034,
+    "head_sha": "7760a1c0cb155641b3e9a9c0a2d8b46e581ed6f8",
+    "conclusion": "success"
+  },
+  "local_reproduction": {
+    "env": "Linux x86_64, CPython 3.12.3, Node 22.23.5, OpenJDK (javac --release 8)",
+    "phase_02b_sq": "PASS (161 tests, parity 9 cases / 487 fills, byte-identical fixture regeneration, Pages build, dataset guard)",
+    "historical_suites": "70 passed",
+    "evidence_checksums": "phase_02b_hdr2 9/9 OK; alt2q, ev_r2, hdr OK",
+    "qa_probes": "11 passed (probes/test_qa_probes.py)",
+    "jforex_stub_probe": "resume byte-identical; tamper and changed request refused; empty hour retried"
+  },
+  "secrets_or_raw_data_in_diff": "none found (only fixture login 987654321)",
+  "broker_connectivity": "NOT VERIFIED (no authorised XM terminal or JForex session available to QA)"
+}
