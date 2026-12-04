@@ -1,0 +1,311 @@
+{
+  "instrument": "XAUUSD",
+  "candidate_sha": "6410c619bb7219bf0172dfec108078dfc139a9c1",
+  "internal_measurement": "month UTC, bid OHLC; exact timestamp join; validated candidate M1 and diagnostic tick",
+  "internal": [
+    {
+      "absolute_bid_ohlc_stats": {
+        "close": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "high": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "low": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "open": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        }
+      },
+      "consecutive_matched_returns": 30281,
+      "directional_agreement": 1.0,
+      "extreme_movement_absolute_return_cutoff": 0.002,
+      "extreme_movement_disagreement": 0,
+      "matched_minutes": 30324,
+      "matched_timestamp_ratio": 1.0,
+      "month": "2020-03",
+      "official_m1_minutes": 30324,
+      "official_only_minutes": 0,
+      "ohlc_disagreement_minutes": 0,
+      "return_correlation": 1.0,
+      "tick_derived_minutes": 30324,
+      "tick_only_minutes": 0
+    },
+    {
+      "absolute_bid_ohlc_stats": {
+        "close": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "high": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "low": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "open": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        }
+      },
+      "consecutive_matched_returns": 28874,
+      "directional_agreement": 1.0,
+      "extreme_movement_absolute_return_cutoff": 0.002,
+      "extreme_movement_disagreement": 0,
+      "matched_minutes": 28906,
+      "matched_timestamp_ratio": 0.9999654063029716,
+      "month": "2022-12",
+      "official_m1_minutes": 28906,
+      "official_only_minutes": 0,
+      "ohlc_disagreement_minutes": 0,
+      "return_correlation": 1.0,
+      "tick_derived_minutes": 28907,
+      "tick_only_minutes": 1
+    },
+    {
+      "absolute_bid_ohlc_stats": {
+        "close": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "high": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "low": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "open": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        }
+      },
+      "consecutive_matched_returns": 30269,
+      "directional_agreement": 1.0,
+      "extreme_movement_absolute_return_cutoff": 0.002,
+      "extreme_movement_disagreement": 0,
+      "matched_minutes": 30296,
+      "matched_timestamp_ratio": 1.0,
+      "month": "2026-03",
+      "official_m1_minutes": 30296,
+      "official_only_minutes": 0,
+      "ohlc_disagreement_minutes": 0,
+      "return_correlation": 1.0,
+      "tick_derived_minutes": 30296,
+      "tick_only_minutes": 0
+    },
+    {
+      "absolute_bid_ohlc_stats": {
+        "close": {
+          "disagreement_count": 4,
+          "mae": 2.9269787755727532e-05,
+          "max_absolute": 0.314,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.314,
+          "signed_mean": 2.4212704007355753e-05,
+          "signed_min": -0.029
+        },
+        "high": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        },
+        "low": {
+          "disagreement_count": 1,
+          "mae": 1.149337215539039e-06,
+          "max_absolute": 0.015,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.015,
+          "signed_mean": 1.149337215539039e-06,
+          "signed_min": 0.0
+        },
+        "open": {
+          "disagreement_count": 0,
+          "mae": 0.0,
+          "max_absolute": 0.0,
+          "median_absolute": 0.0,
+          "p95_absolute": 0.0,
+          "p99_absolute": 0.0,
+          "signed_max": 0.0,
+          "signed_mean": 0.0,
+          "signed_min": 0.0
+        }
+      },
+      "consecutive_matched_returns": 12715,
+      "directional_agreement": 1.0,
+      "extreme_movement_absolute_return_cutoff": 0.002,
+      "extreme_movement_disagreement": 0,
+      "matched_minutes": 13051,
+      "matched_timestamp_ratio": 0.9457246376811594,
+      "month": "2026-11",
+      "official_m1_minutes": 13051,
+      "official_only_minutes": 0,
+      "ohlc_disagreement_minutes": 4,
+      "return_correlation": 0.9999979546775097,
+      "tick_derived_minutes": 13800,
+      "tick_only_minutes": 749,
+      "tick_only_attribution": {
+        "matched_raw_m1_conflict_groups": 748,
+        "tick_only_without_raw_m1_conflict_utc": [
+          "2026-11-13T21:59:00Z"
+        ],
+        "raw_m1_conflict_retained_in_diagnostic_validated_m1_utc": [
+          "2026-11-05T23:59:00Z"
+        ],
+        "cause": "The other M1 record was quarantined during normalization after a backwards jump across a UTC day. Accepted export remained blocked.",
+        "retained_conflict_minute_tick_quote_count": 664,
+        "retained_conflict_minute_differing_ohlc_fields": [
+          "low",
+          "close"
+        ]
+      }
+    }
+  ],
+  "cross_provider_verdict": "NOT VERIFIED",
+  "cross_provider": [
+    {
+      "provider": "dukascopy",
+      "status": "NOT VERIFIED",
+      "metrics": {
+        "matched_timestamp_ratio": null,
+        "price_difference": null,
+        "return_correlation": null,
+        "volatility_agreement": null,
+        "directional_agreement": null,
+        "spread_difference": null,
+        "session_boundary_difference": null,
+        "missing_interval_difference": null
+      }
+    },
+    {
+      "provider": "xm_mt5",
+      "status": "NOT VERIFIED",
+      "metrics": {
+        "matched_timestamp_ratio": null,
+        "price_difference": null,
+        "return_correlation": null,
+        "volatility_agreement": null,
+        "directional_agreement": null,
+        "spread_difference": null,
+        "session_boundary_difference": null,
+        "missing_interval_difference": null
+      }
+    },
+    {
+      "provider": "oanda",
+      "status": "NOT VERIFIED",
+      "metrics": {
+        "matched_timestamp_ratio": null,
+        "price_difference": null,
+        "return_correlation": null,
+        "volatility_agreement": null,
+        "directional_agreement": null,
+        "spread_difference": null,
+        "session_boundary_difference": null,
+        "missing_interval_difference": null
+      }
+    }
+  ]
+}

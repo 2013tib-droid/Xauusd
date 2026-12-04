@@ -1,0 +1,68 @@
+name: Phase 02B-SQ · QA handoff
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase-02b-sq.yml"
+      - "docs/PHASE_02B_SQ_REPRODUCE.md"
+      - "reports/PHASE_02B_HISTDATA_*"
+      - "reports/PHASE_02B_SQ_*"
+      - "scripts/package_phase_02b_sq.sh"
+      - "scripts/test_phase_02b_sq.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    if: >-
+      github.event.pull_request.head.ref == 'codex/phase-02b-historical-data' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-data.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependensi yang dipin
+        run: python -m pip install -r requirements-data.txt
+
+      - name: Uji regresi dan build lokal
+        shell: bash
+        run: bash scripts/test_phase_02b_sq.sh |& tee "$RUNNER_TEMP/phase-02b-sq-regression.log"
+
+      - name: Siapkan paket handoff
+        shell: bash
+        run: |
+          bash scripts/package_phase_02b_sq.sh \
+            "$RUNNER_TEMP/phase-02b-sq" \
+            "$RUNNER_TEMP/phase-02b-sq-regression.log" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Unggah paket source-only
+        uses: actions/upload-artifact@v4
+        with:
+          name: XAUUSD-02B-SQ-source-only-6410c61
+          path: ${{ runner.temp }}/phase-02b-sq/source
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Unggah laporan dan output regresi
+        uses: actions/upload-artifact@v4
+        with:
+          name: XAUUSD-02B-SQ-reports
+          path: ${{ runner.temp }}/phase-02b-sq/reports
+          if-no-files-found: error

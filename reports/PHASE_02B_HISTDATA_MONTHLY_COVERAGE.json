@@ -1,0 +1,1270 @@
+{
+  "provider": "histdata",
+  "instrument": "XAUUSD",
+  "candidate_sha": "6410c619bb7219bf0172dfec108078dfc139a9c1",
+  "maximum_missing_ratio": 0.005,
+  "investigate_gap_minutes": 5,
+  "overall_missing_ratio": null,
+  "overall_verified_expected_active_minutes": null,
+  "source_calendars_verified": 0,
+  "coverage_verdict": "NOT VERIFIED",
+  "rows": [
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2020-03-01T23:00:00+00:00",
+      "actual_last_m1_utc": "2020-03-31T23:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 30324,
+        "5": 6072,
+        "15": 2024,
+        "60": 506,
+        "240": 137
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": 0,
+      "diagnostic_counts": {
+        "abnormal_range": 26,
+        "extreme_return": 10,
+        "repeated_unchanged_close": 31
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 3000,
+      "layer_bytes": {
+        "normalized": 860662,
+        "processed": 2375347,
+        "validated": 860662
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2020-03",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 10,
+        "1380": 1,
+        "2": 7,
+        "2881": 1,
+        "2940": 2,
+        "3000": 1,
+        "4": 1,
+        "60": 19,
+        "7": 1
+      },
+      "observed_m1": 30324,
+      "observed_no_bar_minutes": 14316,
+      "out_of_order_count": 0,
+      "outside_requested_window": 324027,
+      "parsed_record_count": 30324,
+      "price_anomaly_count": 36,
+      "price_anomaly_distinct_minutes": 27,
+      "processing_peak_rss_mib": 188.1015625,
+      "processing_seconds": 13.771,
+      "raw_archive_records_scanned": 354351,
+      "raw_archives": [
+        {
+          "bytes": 4317930,
+          "partition": "2020",
+          "sha256": "4942ba4cc97b85b8fa3ec62a6a35925632722910eeb5478b1a87d728d62a3d11",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 31,
+      "requested_utc": [
+        "2020-03-01T00:00:00+00:00",
+        "2020-04-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 7.158,
+        "normalize": 3.279,
+        "validate": 3.332
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 30324,
+      "verification_seconds": 9.005,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 27,
+        "processed": 135,
+        "validated": 27
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 7,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 0,
+        "price_conflict_groups": 0
+      },
+      "raw_record_count_in_utc_window": 30324,
+      "investigation_required_gap_count": 25
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2021-11-01T00:01:00+00:00",
+      "actual_last_m1_utc": "2021-11-30T23:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 29844,
+        "5": 5970,
+        "15": 1990,
+        "60": 498,
+        "240": 135
+      },
+      "calendar_unverified_minutes": 43200,
+      "conflicting_duplicate_count": 1,
+      "diagnostic_counts": {
+        "abnormal_range": 43,
+        "extreme_return": 14
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 60,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 2,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 3136,
+      "layer_bytes": {
+        "normalized": 799335,
+        "processed": 2261284,
+        "validated": 798971
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2021-11",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 1,
+        "2940": 2,
+        "3000": 1,
+        "3136": 1,
+        "319": 1,
+        "60": 17
+      },
+      "observed_m1": 29844,
+      "observed_no_bar_minutes": 13356,
+      "out_of_order_count": 1,
+      "outside_requested_window": 323541,
+      "parsed_record_count": 29905,
+      "price_anomaly_count": 57,
+      "price_anomaly_distinct_minutes": 44,
+      "processing_peak_rss_mib": 188.484375,
+      "processing_seconds": 21.331,
+      "raw_archive_records_scanned": 353446,
+      "raw_archives": [
+        {
+          "bytes": 4252073,
+          "partition": "2021",
+          "sha256": "312229c9db5b39138c41b1e488d00ed32e158a0d1fc3f23a225b223c3271c0a4",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 0,
+      "requested_utc": [
+        "2021-11-01T00:00:00+00:00",
+        "2021-12-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 12.884,
+        "normalize": 4.541,
+        "validate": 3.901
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 29844,
+      "verification_seconds": 12.209,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 26,
+        "processed": 130,
+        "validated": 26
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 0,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 60,
+        "price_conflict_groups": 0
+      },
+      "raw_ohlc_duplicate_inspection": {
+        "first_relevant_utc": "2021-11-01T00:00:00+00:00",
+        "in_window_conflicting_ohlc_timestamp_groups": 0,
+        "in_window_duplicate_extra_rows": 60,
+        "in_window_identical_payload_extra_rows": 60,
+        "last_relevant_utc": "2021-11-01T00:59:00+00:00",
+        "method": "group parsed raw UTC-minute rows by timestamp and bid OHLC"
+      },
+      "raw_record_count_in_utc_window": 29905,
+      "investigation_required_gap_count": 22
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2022-12-01T00:00:00+00:00",
+      "actual_last_m1_utc": "2022-12-30T21:57:00+00:00",
+      "aligned_processed_rows": {
+        "1": 28906,
+        "5": 5784,
+        "15": 1928,
+        "60": 482,
+        "240": 130
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": 0,
+      "diagnostic_counts": {
+        "abnormal_range": 62,
+        "extreme_return": 12,
+        "repeated_unchanged_close": 4
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 4381,
+      "layer_bytes": {
+        "normalized": 741494,
+        "processed": 2148337,
+        "validated": 741494
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2022-12",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 11,
+        "1562": 1,
+        "2940": 3,
+        "4381": 1,
+        "60": 16
+      },
+      "observed_m1": 28906,
+      "observed_no_bar_minutes": 15734,
+      "out_of_order_count": 0,
+      "outside_requested_window": 325722,
+      "parsed_record_count": 28906,
+      "price_anomaly_count": 74,
+      "price_anomaly_distinct_minutes": 62,
+      "processing_peak_rss_mib": 187.05859375,
+      "processing_seconds": 21.225,
+      "raw_archive_records_scanned": 354628,
+      "raw_archives": [
+        {
+          "bytes": 4364035,
+          "partition": "2022",
+          "sha256": "e752b9d83a14b934099de372c1419ab476278e7cd949c313c3af06207960b1d8",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 4,
+      "requested_utc": [
+        "2022-12-01T00:00:00+00:00",
+        "2023-01-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 12.503,
+        "normalize": 4.777,
+        "validate": 3.943
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 28906,
+      "verification_seconds": 11.724,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 25,
+        "processed": 125,
+        "validated": 25
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 2,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 0,
+        "price_conflict_groups": 0
+      },
+      "raw_record_count_in_utc_window": 28906,
+      "investigation_required_gap_count": 21
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2023-03-01T00:00:00+00:00",
+      "actual_last_m1_utc": "2023-03-31T21:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 22908,
+        "5": 4583,
+        "15": 1528,
+        "60": 382,
+        "240": 138
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": 0,
+      "diagnostic_counts": {
+        "abnormal_range": 19,
+        "extreme_return": 3,
+        "repeated_unchanged_close": 1
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 3060,
+      "layer_bytes": {
+        "normalized": 637691,
+        "processed": 1996628,
+        "validated": 637691
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2023-03",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 4,
+        "120": 28,
+        "180": 4,
+        "2940": 1,
+        "300": 1,
+        "3060": 3,
+        "60": 86,
+        "68": 1
+      },
+      "observed_m1": 22908,
+      "observed_no_bar_minutes": 21732,
+      "out_of_order_count": 0,
+      "outside_requested_window": 285904,
+      "parsed_record_count": 22908,
+      "price_anomaly_count": 22,
+      "price_anomaly_distinct_minutes": 19,
+      "processing_peak_rss_mib": 181.328125,
+      "processing_seconds": 15.853,
+      "raw_archive_records_scanned": 308812,
+      "raw_archives": [
+        {
+          "bytes": 3629564,
+          "partition": "2023",
+          "sha256": "89a4f3f7ec2a52b29fbce8d4ca2ab650971817ae371b332f5fe471a488bcffc2",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 1,
+      "requested_utc": [
+        "2023-03-01T00:00:00+00:00",
+        "2023-04-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 8.642,
+        "normalize": 3.906,
+        "validate": 3.304
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 22908,
+      "verification_seconds": 8.08,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 26,
+        "processed": 130,
+        "validated": 26
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 1,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 0,
+        "price_conflict_groups": 0
+      },
+      "raw_record_count_in_utc_window": 22908,
+      "investigation_required_gap_count": 124
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2024-11-01T00:00:00+00:00",
+      "actual_last_m1_utc": "2024-11-29T19:43:00+00:00",
+      "aligned_processed_rows": {
+        "1": 28572,
+        "5": 5715,
+        "15": 1905,
+        "60": 477,
+        "240": 129
+      },
+      "calendar_unverified_minutes": 43200,
+      "conflicting_duplicate_count": 0,
+      "diagnostic_counts": {
+        "abnormal_range": 18,
+        "extreme_return": 7
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 3000,
+      "layer_bytes": {
+        "normalized": 792259,
+        "processed": 2200417,
+        "validated": 792259
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2024-11",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 1,
+        "1696": 1,
+        "211": 1,
+        "2940": 3,
+        "3000": 1,
+        "60": 15
+      },
+      "observed_m1": 28572,
+      "observed_no_bar_minutes": 14628,
+      "out_of_order_count": 0,
+      "outside_requested_window": 327080,
+      "parsed_record_count": 28572,
+      "price_anomaly_count": 25,
+      "price_anomaly_distinct_minutes": 18,
+      "processing_peak_rss_mib": 189.85546875,
+      "processing_seconds": 19.151,
+      "raw_archive_records_scanned": 355652,
+      "raw_archives": [
+        {
+          "bytes": 4358732,
+          "partition": "2024",
+          "sha256": "6d47f5cb269e0c4f35c63c7532713aae7dcf98901f605458b00dd6a69e7105de",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 0,
+      "requested_utc": [
+        "2024-11-01T00:00:00+00:00",
+        "2024-12-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 11.417,
+        "normalize": 4.156,
+        "validate": 3.576
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 28572,
+      "verification_seconds": 10.593,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 25,
+        "processed": 125,
+        "validated": 25
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 0,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 0,
+        "price_conflict_groups": 0
+      },
+      "raw_record_count_in_utc_window": 28572,
+      "investigation_required_gap_count": 21
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2025-03-02T23:00:00+00:00",
+      "actual_last_m1_utc": "2025-03-31T23:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 28972,
+        "5": 5796,
+        "15": 1932,
+        "60": 483,
+        "240": 131
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": 0,
+      "diagnostic_counts": {
+        "abnormal_range": 13,
+        "extreme_return": 2,
+        "repeated_unchanged_close": 1
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 3000,
+      "layer_bytes": {
+        "normalized": 808040,
+        "processed": 2260453,
+        "validated": 808040
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2025-03",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 2,
+        "2820": 1,
+        "2880": 1,
+        "2940": 2,
+        "3000": 1,
+        "5": 1,
+        "60": 17,
+        "61": 1
+      },
+      "observed_m1": 28972,
+      "observed_no_bar_minutes": 15668,
+      "out_of_order_count": 0,
+      "outside_requested_window": 325039,
+      "parsed_record_count": 28972,
+      "price_anomaly_count": 15,
+      "price_anomaly_distinct_minutes": 13,
+      "processing_peak_rss_mib": 188.890625,
+      "processing_seconds": 18.851,
+      "raw_archive_records_scanned": 354011,
+      "raw_archives": [
+        {
+          "bytes": 4561311,
+          "partition": "2025",
+          "sha256": "dd0b4dc6983c07fafd89ba83b0c7f514aa16977654eaeb4c9fc8884ed359d98e",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 1,
+      "requested_utc": [
+        "2025-03-01T00:00:00+00:00",
+        "2025-04-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 10.317,
+        "normalize": 4.554,
+        "validate": 3.979
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 28972,
+      "verification_seconds": 10.94,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 26,
+        "processed": 130,
+        "validated": 26
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 1,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 0,
+        "price_conflict_groups": 0
+      },
+      "raw_record_count_in_utc_window": 28972,
+      "investigation_required_gap_count": 24
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2026-03-01T23:00:00+00:00",
+      "actual_last_m1_utc": "2026-03-31T23:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 30296,
+        "5": 6060,
+        "15": 2020,
+        "60": 505,
+        "240": 137
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": 0,
+      "diagnostic_counts": {
+        "abnormal_range": 16,
+        "extreme_return": 5
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 0,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 3000,
+      "layer_bytes": {
+        "normalized": 930511,
+        "processed": 2453322,
+        "validated": 930511
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2026-03",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 1,
+        "1380": 1,
+        "2": 1,
+        "2880": 1,
+        "2940": 2,
+        "3000": 1,
+        "60": 19,
+        "61": 1
+      },
+      "observed_m1": 30296,
+      "observed_no_bar_minutes": 14344,
+      "out_of_order_count": 0,
+      "outside_requested_window": 27728,
+      "parsed_record_count": 30296,
+      "price_anomaly_count": 21,
+      "price_anomaly_distinct_minutes": 16,
+      "processing_peak_rss_mib": 192.80078125,
+      "processing_seconds": 19.29,
+      "raw_archive_records_scanned": 58024,
+      "raw_archives": [
+        {
+          "bytes": 390184,
+          "partition": "2026-02",
+          "sha256": "422e89f5f611712e6eb5e5e9920d50a5caaba83c13e5bdf0798c816ceb84513a",
+          "status": "downloaded"
+        },
+        {
+          "bytes": 438413,
+          "partition": "2026-03",
+          "sha256": "24e4bd74637e3daa39467302ce788a50678f9bdd66d9603a94d16bb76fc26aca",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 0,
+      "requested_utc": [
+        "2026-03-01T00:00:00+00:00",
+        "2026-04-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 11.892,
+        "normalize": 2.899,
+        "validate": 4.497
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 30296,
+      "verification_seconds": 20.737,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 27,
+        "processed": 135,
+        "validated": 27
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 0,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 0,
+        "price_conflict_groups": 0
+      },
+      "raw_record_count_in_utc_window": 30296,
+      "investigation_required_gap_count": 25
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2026-11-01T23:00:00+00:00",
+      "actual_last_m1_utc": "2026-11-13T21:58:00+00:00",
+      "aligned_processed_rows": {
+        "1": 13051,
+        "5": 2756,
+        "15": 920,
+        "60": 230,
+        "240": 62
+      },
+      "calendar_unverified_minutes": 43200,
+      "conflicting_duplicate_count": 748,
+      "diagnostic_counts": {
+        "abnormal_range": 9,
+        "extreme_return": 1
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 831,
+      "invalid_ohlc_count": 0,
+      "invalid_record_count": 1580,
+      "kind": "m1",
+      "largest_observed_no_bar_run_minutes": 24601,
+      "layer_bytes": {
+        "normalized": 442944,
+        "processed": 1081401,
+        "validated": 403263
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2026-11",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": null,
+      "observed_gap_length_histogram": {
+        "1": 1,
+        "10": 1,
+        "12": 1,
+        "1380": 1,
+        "2": 278,
+        "24601": 1,
+        "2940": 1,
+        "3": 19,
+        "4": 21,
+        "5": 3,
+        "6": 1,
+        "60": 8,
+        "7": 1
+      },
+      "observed_m1": 13051,
+      "observed_no_bar_minutes": 30149,
+      "out_of_order_count": 416,
+      "outside_requested_window": 30428,
+      "parsed_record_count": 14630,
+      "price_anomaly_count": 10,
+      "price_anomaly_distinct_minutes": 9,
+      "processing_peak_rss_mib": 190.73046875,
+      "processing_seconds": 14.88,
+      "raw_archive_records_scanned": 45059,
+      "raw_archives": [
+        {
+          "bytes": 408308,
+          "partition": "2026-10",
+          "sha256": "399c88d06e8055d4f87b244d77c036491373712dea3aadc0621de030199b3256",
+          "status": "downloaded"
+        },
+        {
+          "bytes": 206646,
+          "partition": "2026-11",
+          "sha256": "5d9916b0a5a83030e43c85ec42a3d07485f00f419c8ddb985694f131d6ea3f85",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 1,
+      "repeated_close_flagged_minutes": 0,
+      "requested_utc": [
+        "2026-11-01T00:00:00+00:00",
+        "2026-12-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 8.592,
+        "normalize": 2.872,
+        "validate": 3.415
+      },
+      "tick_frequency_distribution": null,
+      "tick_spread_distribution": null,
+      "timestamp_misalignment": 0,
+      "validated_record_count": 13051,
+      "verification_seconds": 8.223,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 12,
+        "processed": 60,
+        "validated": 12
+      },
+      "zero_spread_count": null,
+      "repeated_close_flagged_period_count": 0,
+      "stale_tick_quote_period_count": null,
+      "m1_payload_duplicate_structure": {
+        "identical_ohlc_extra_rows": 2,
+        "price_conflict_groups": 748
+      },
+      "raw_ohlc_duplicate_inspection": {
+        "first_relevant_utc": "2026-11-02T00:05:00+00:00",
+        "in_window_conflicting_ohlc_timestamp_groups": 749,
+        "in_window_duplicate_extra_rows": 832,
+        "in_window_identical_payload_extra_rows": 2,
+        "last_relevant_utc": "2026-11-13T18:16:00+00:00",
+        "method": "group parsed raw UTC-minute rows by timestamp and bid OHLC"
+      },
+      "raw_record_count_in_utc_window": 14631,
+      "investigation_required_gap_count": 18
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2020-03-01T23:00:00+00:00",
+      "actual_last_m1_utc": "2020-03-31T23:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 30324,
+        "5": 6072,
+        "15": 2024,
+        "60": 506,
+        "240": 137
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": null,
+      "diagnostic_counts": {
+        "abnormal_quote_frequency": 1,
+        "abnormal_range": 26,
+        "extreme_return": 10,
+        "extreme_spread": 67,
+        "repeated_unchanged_close": 31
+      },
+      "diagnostics_and_checksums_seconds": 16.59,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": null,
+      "invalid_record_count": 0,
+      "kind": "tick",
+      "largest_observed_no_bar_run_minutes": 3000,
+      "layer_bytes": {
+        "normalized": 58908714,
+        "processed": 2221435,
+        "validated": 58908714
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "method": "columnar qualification diagnostic",
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2020-03",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": 0,
+      "observed_gap_length_histogram": {
+        "1": 10,
+        "1380": 1,
+        "2": 7,
+        "2881": 1,
+        "2940": 2,
+        "3000": 1,
+        "4": 1,
+        "60": 19,
+        "7": 1
+      },
+      "observed_m1": 30324,
+      "observed_no_bar_minutes": 14316,
+      "out_of_order_count": 0,
+      "outside_requested_window": 4672143,
+      "parsed_record_count": 6624996,
+      "price_anomaly_count": 36,
+      "price_anomaly_distinct_minutes": 27,
+      "processing_peak_rss_mib": 1395.762,
+      "processing_seconds": 333.919,
+      "raw_archive_records_scanned": 11297139,
+      "requested_utc": [
+        "2020-03-01T00:00:00+00:00",
+        "2020-04-01T00:00:00+00:00"
+      ],
+      "same_timestamp_extra_rows": 0,
+      "stale_tick_quote_period_count": 0,
+      "tick_frequency_distribution": {
+        "max": 846.0,
+        "median": 181.0,
+        "p95": 531.0,
+        "p99": 657.0
+      },
+      "tick_spread_distribution": {
+        "max": 17.481,
+        "median": 0.364,
+        "p95": 1.514,
+        "p99": 4.214
+      },
+      "timestamp_misalignment": 0,
+      "timestamp_unlocated_count": 0,
+      "timestamps_with_multiple_bid_ask_pairs": 0,
+      "validated_record_count": 6624996,
+      "verified_expected_active_minutes": null,
+      "zero_spread_count": 0,
+      "raw_record_count_in_utc_window": 6624996,
+      "investigation_required_gap_count": 25,
+      "validation_scope": "Diagnostic parse and price/spread checks. Out-of-order and repeated quotes are kept and flagged for investigation."
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2022-12-01T00:00:00+00:00",
+      "actual_last_m1_utc": "2022-12-30T21:58:00+00:00",
+      "aligned_processed_rows": {
+        "1": 28907,
+        "5": 5784,
+        "15": 1928,
+        "60": 482,
+        "240": 130
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": null,
+      "diagnostic_counts": {
+        "abnormal_quote_frequency": 3,
+        "abnormal_range": 62,
+        "extreme_return": 12,
+        "extreme_spread": 135,
+        "repeated_unchanged_close": 4
+      },
+      "diagnostics_and_checksums_seconds": 9.027,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": null,
+      "invalid_record_count": 0,
+      "kind": "tick",
+      "largest_observed_no_bar_run_minutes": 4381,
+      "layer_bytes": {
+        "normalized": 28714310,
+        "processed": 1835947,
+        "validated": 28714310
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "method": "columnar qualification diagnostic",
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2022-12",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": 0,
+      "observed_gap_length_histogram": {
+        "1": 11,
+        "1561": 1,
+        "2940": 3,
+        "4381": 1,
+        "60": 16
+      },
+      "observed_m1": 28907,
+      "observed_no_bar_minutes": 15733,
+      "out_of_order_count": 0,
+      "outside_requested_window": 3623223,
+      "parsed_record_count": 3391139,
+      "price_anomaly_count": 74,
+      "price_anomaly_distinct_minutes": 62,
+      "processing_peak_rss_mib": 937.719,
+      "processing_seconds": 184.387,
+      "raw_archive_records_scanned": 7014362,
+      "requested_utc": [
+        "2022-12-01T00:00:00+00:00",
+        "2023-01-01T00:00:00+00:00"
+      ],
+      "same_timestamp_extra_rows": 0,
+      "stale_tick_quote_period_count": 0,
+      "tick_frequency_distribution": {
+        "max": 842.0,
+        "median": 91.0,
+        "p95": 308.0,
+        "p99": 489.9399999999987
+      },
+      "tick_spread_distribution": {
+        "max": 5.952,
+        "median": 0.358,
+        "p95": 0.485,
+        "p99": 0.526
+      },
+      "timestamp_misalignment": 0,
+      "timestamp_unlocated_count": 0,
+      "timestamps_with_multiple_bid_ask_pairs": 0,
+      "validated_record_count": 3391139,
+      "verified_expected_active_minutes": null,
+      "zero_spread_count": 0,
+      "raw_record_count_in_utc_window": 3391139,
+      "investigation_required_gap_count": 21,
+      "validation_scope": "Diagnostic parse and price/spread checks. Out-of-order and repeated quotes are kept and flagged for investigation."
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2026-03-01T23:00:00+00:00",
+      "actual_last_m1_utc": "2026-03-31T23:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 30296,
+        "5": 6060,
+        "15": 2020,
+        "60": 505,
+        "240": 137
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": null,
+      "diagnostic_counts": {
+        "abnormal_range": 16,
+        "extreme_return": 5,
+        "extreme_spread": 781
+      },
+      "diagnostics_and_checksums_seconds": 13.455,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": null,
+      "invalid_record_count": 0,
+      "kind": "tick",
+      "largest_observed_no_bar_run_minutes": 3000,
+      "layer_bytes": {
+        "normalized": 91785350,
+        "processed": 2293363,
+        "validated": 91785350
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "method": "columnar qualification diagnostic",
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2026-03",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": 0,
+      "observed_gap_length_histogram": {
+        "1": 1,
+        "1380": 1,
+        "2": 1,
+        "2880": 1,
+        "2940": 2,
+        "3000": 1,
+        "60": 19,
+        "61": 1
+      },
+      "observed_m1": 30296,
+      "observed_no_bar_minutes": 14344,
+      "out_of_order_count": 0,
+      "outside_requested_window": 7610722,
+      "parsed_record_count": 9398969,
+      "price_anomaly_count": 21,
+      "price_anomaly_distinct_minutes": 16,
+      "processing_peak_rss_mib": 1526.961,
+      "processing_seconds": 367.808,
+      "raw_archive_records_scanned": 17009691,
+      "requested_utc": [
+        "2026-03-01T00:00:00+00:00",
+        "2026-04-01T00:00:00+00:00"
+      ],
+      "same_timestamp_extra_rows": 0,
+      "stale_tick_quote_period_count": 0,
+      "tick_frequency_distribution": {
+        "max": 920.0,
+        "median": 271.0,
+        "p95": 680.0,
+        "p99": 820.0
+      },
+      "tick_spread_distribution": {
+        "max": 14.98,
+        "median": 0.79,
+        "p95": 1.354,
+        "p99": 2.084
+      },
+      "timestamp_misalignment": 0,
+      "timestamp_unlocated_count": 0,
+      "timestamps_with_multiple_bid_ask_pairs": 0,
+      "validated_record_count": 9398969,
+      "verified_expected_active_minutes": null,
+      "zero_spread_count": 0,
+      "raw_record_count_in_utc_window": 9398969,
+      "investigation_required_gap_count": 25,
+      "validation_scope": "Diagnostic parse and price/spread checks. Out-of-order and repeated quotes are kept and flagged for investigation."
+    },
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2026-11-01T23:00:00+00:00",
+      "actual_last_m1_utc": "2026-11-13T21:59:00+00:00",
+      "aligned_processed_rows": {
+        "1": 13800,
+        "5": 2760,
+        "15": 920,
+        "60": 230,
+        "240": 62
+      },
+      "calendar_unverified_minutes": 43200,
+      "conflicting_duplicate_count": null,
+      "diagnostic_counts": {
+        "abnormal_range": 13,
+        "extreme_return": 2,
+        "extreme_spread": 88
+      },
+      "diagnostics_and_checksums_seconds": 7.318,
+      "duplicate_count": 396702,
+      "invalid_ohlc_count": null,
+      "invalid_record_count": 0,
+      "kind": "tick",
+      "largest_observed_no_bar_run_minutes": 24600,
+      "layer_bytes": {
+        "normalized": 42856079,
+        "processed": 1108123,
+        "validated": 42856079
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "method": "columnar qualification diagnostic",
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2026-11",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": 0,
+      "observed_gap_length_histogram": {
+        "1380": 1,
+        "24600": 1,
+        "2940": 1,
+        "60": 8
+      },
+      "observed_m1": 13800,
+      "observed_no_bar_minutes": 29400,
+      "out_of_order_count": 29326,
+      "outside_requested_window": 6446239,
+      "parsed_record_count": 5142425,
+      "price_anomaly_count": 15,
+      "price_anomaly_distinct_minutes": 13,
+      "processing_peak_rss_mib": 1340.93,
+      "processing_seconds": 191.06,
+      "raw_archive_records_scanned": 11588664,
+      "requested_utc": [
+        "2026-11-01T00:00:00+00:00",
+        "2026-12-01T00:00:00+00:00"
+      ],
+      "same_timestamp_extra_rows": 4365951,
+      "stale_tick_quote_period_count": 0,
+      "tick_frequency_distribution": {
+        "max": 946.0,
+        "median": 343.0,
+        "p95": 691.0,
+        "p99": 821.0
+      },
+      "tick_spread_distribution": {
+        "max": 14.96,
+        "median": 0.546,
+        "p95": 0.692,
+        "p99": 0.77
+      },
+      "timestamp_misalignment": 0,
+      "timestamp_unlocated_count": 0,
+      "timestamps_with_multiple_bid_ask_pairs": 722257,
+      "validated_record_count": 5142425,
+      "verified_expected_active_minutes": null,
+      "zero_spread_count": 0,
+      "raw_record_count_in_utc_window": 5142425,
+      "investigation_required_gap_count": 11,
+      "validation_scope": "Diagnostic parse and price/spread checks. Out-of-order and repeated quotes are kept and flagged for investigation."
+    }
+  ],
+  "canonical_tick_processing_checks": [
+    {
+      "acceptance_verdict": "NOT VERIFIED",
+      "actual_first_m1_utc": "2022-12-01T00:00:00+00:00",
+      "actual_last_m1_utc": "2022-12-30T21:58:00+00:00",
+      "aligned_processed_rows": {
+        "1": 28907,
+        "5": 5784,
+        "15": 1928,
+        "60": 482,
+        "240": 130
+      },
+      "calendar_unverified_minutes": 44640,
+      "conflicting_duplicate_count": 0,
+      "diagnostic_counts": {
+        "abnormal_quote_frequency": 3,
+        "abnormal_range": 62,
+        "extreme_return": 12,
+        "extreme_spread": 135,
+        "repeated_unchanged_close": 4
+      },
+      "discarded_on_partition_error": 0,
+      "duplicate_count": 0,
+      "invalid_ohlc_count": null,
+      "invalid_record_count": 0,
+      "kind": "tick",
+      "largest_observed_no_bar_run_minutes": 4381,
+      "layer_bytes": {
+        "normalized": 41767979,
+        "processed": 3388950,
+        "validated": 41731885
+      },
+      "maximum_unexpected_gap_minutes": null,
+      "missing_active_minutes": null,
+      "missing_archive_count": 0,
+      "month": "2022-12",
+      "monthly_missing_ratio": null,
+      "negative_spread_count": 0,
+      "observed_gap_length_histogram": {
+        "1": 11,
+        "1561": 1,
+        "2940": 3,
+        "4381": 1,
+        "60": 16
+      },
+      "observed_m1": 28907,
+      "observed_no_bar_minutes": 15733,
+      "out_of_order_count": 0,
+      "outside_requested_window": 3623223,
+      "parsed_record_count": 3391139,
+      "price_anomaly_count": 74,
+      "price_anomaly_distinct_minutes": 62,
+      "processing_peak_rss_mib": 974.00390625,
+      "processing_seconds": 926.912,
+      "raw_archive_records_scanned": 7014362,
+      "raw_archives": [
+        {
+          "bytes": 24984514,
+          "partition": "2022-11",
+          "sha256": "5e11a38af5abf4f10a9f446616b87183f0033f9d2fb5e16c4f1184aa588fced5",
+          "status": "downloaded"
+        },
+        {
+          "bytes": 22953546,
+          "partition": "2022-12",
+          "sha256": "90c7fe3a983dddd73f2c70d83faab090db9c32cee3aa8a11e503bca170337055",
+          "status": "downloaded"
+        }
+      ],
+      "raw_parse_failures": 0,
+      "repeated_close_flagged_minutes": 4,
+      "requested_utc": [
+        "2022-12-01T00:00:00+00:00",
+        "2023-01-01T00:00:00+00:00"
+      ],
+      "runtime_export_gate": {
+        "5": "blocked",
+        "15": "blocked"
+      },
+      "stage_seconds": {
+        "aggregate": 216.788,
+        "normalize": 338.127,
+        "validate": 371.997
+      },
+      "tick_frequency_distribution": {
+        "max": 842.0,
+        "median": 91.0,
+        "p95": 308.0,
+        "p99": 489.9399999999987
+      },
+      "tick_spread_distribution": {
+        "max": 5.952,
+        "median": 0.358,
+        "p95": 0.485,
+        "p99": 0.526
+      },
+      "timestamp_misalignment": null,
+      "validated_record_count": 3391139,
+      "verification_seconds": 397.896,
+      "verified_expected_active_minutes": null,
+      "verified_file_counts": {
+        "normalized": 26,
+        "processed": 125,
+        "validated": 25
+      },
+      "zero_spread_count": 0
+    }
+  ]
+}

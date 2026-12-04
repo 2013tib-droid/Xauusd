@@ -1,0 +1,119 @@
+{
+  "accessed_on_utc": "2026-12-02",
+  "sources": [
+    {
+      "id": "HD-FAQ",
+      "url": "https://www.histdata.com/f-a-q/",
+      "classification": "VERIFIED_FACT",
+      "evidence": "XAU/USD listed; tick and M1 ZIP; bars based on bid; ask on Generic ASCII tick; broker volumes omitted; fixed EST without DST; observations in file-status reports can include normal pauses; free backtesting intent; no warranty."
+    },
+    {
+      "id": "HD-SPEC",
+      "url": "https://www.histdata.com/f-a-q/data-files-detailed-specification/",
+      "classification": "VERIFIED_FACT",
+      "evidence": "Generic ASCII M1 semicolon-separated YYYYMMDD HHMMSS with seconds 00 and bid OHLC; Generic ASCII tick comma-separated YYYYMMDD HHMMSSNNN with bid and ask. Example volume is zero."
+    },
+    {
+      "id": "HD-ACCESS",
+      "url": "https://www.histdata.com/download-free-forex-data/",
+      "classification": "VERIFIED_FACT",
+      "evidence": "Official free web access exposes platform and timeframe selection. Pilot verification used the exposed public form."
+    },
+    {
+      "id": "HD-M1",
+      "url": "https://www.histdata.com/download-free-forex-data/?/ascii/1-minute-bar-quotes/xauusd",
+      "classification": "VERIFIED_LISTING",
+      "evidence": "HTTP 200, 37106 bytes. Yearly archive links 2020–2025; monthly links January–November 2026. File availability and completeness require byte-level evidence."
+    },
+    {
+      "id": "HD-TICK",
+      "url": "https://www.histdata.com/download-free-forex-data/?/ascii/tick-data-quotes/xauusd",
+      "classification": "VERIFIED_LISTING",
+      "evidence": "HTTP 200, 34016 bytes. Year pages 2020–2026 and their monthly child links verified separately in inventory."
+    },
+    {
+      "id": "HD-FTP",
+      "url": "https://www.histdata.com/download-by-ftp/",
+      "classification": "VERIFIED_FACT",
+      "evidence": "FTP/SFTP account offered for a fee and a limited access period; site states free web data are the same."
+    },
+    {
+      "id": "HD-UPDATES",
+      "url": "https://www.histdata.com/automatic-updates-forex-historical-data/",
+      "classification": "VERIFIED_FACT",
+      "evidence": "Paid weekly automated delivery is described, including updates when historical data changes. Archive version and revision policy remain unknown."
+    },
+    {
+      "id": "HD-ROBOTS",
+      "url": "https://www.histdata.com/robots.txt",
+      "classification": "VERIFIED_FACT",
+      "evidence": "HTTP 200. Rules address WordPress administrative paths. Bulk/automated download terms and rate limits remain unresolved."
+    },
+    {
+      "id": "HD-UNIT",
+      "url": "https://www.histdata.com/f-a-q/",
+      "classification": "REASONABLE_INFERENCE",
+      "evidence": "Gold in USD per troy ounce is consistent with symbol convention and observed decimal scale. Upstream feed, product definition and contract unit remain unknown."
+    },
+    {
+      "id": "HD-CALENDAR-AND-RIGHTS",
+      "url": "https://www.histdata.com/support/",
+      "classification": "UNKNOWN",
+      "evidence": "Support channel identified. No feed-attributed calendar, upstream methodology, explicit rights grant for development/retention/commercial use or redistribution, or automated access quota obtained."
+    },
+    {
+      "id": "DUKA-CALENDAR",
+      "url": "https://wiki.dukascopy.com/en/manuals/jforex4-desktop/trading-sessions/",
+      "classification": "REFERENCE_ONLY",
+      "evidence": "Dukascopy sessions cover its own metals instruments."
+    },
+    {
+      "id": "XM-CALENDAR",
+      "url": "https://www.xm.com/precious-metals",
+      "classification": "REFERENCE_ONLY",
+      "evidence": "XM displays trading hours behind account login; historical XAUUSD server and symbol were not authenticated."
+    },
+    {
+      "id": "MT5-SPEC",
+      "url": "https://www.mql5.com/en/docs/python_metatrader5/mt5copyticksrange_py",
+      "classification": "REFERENCE_ONLY",
+      "evidence": "MT5 documents tick selection and UTC timestamp convention. XM feed and broker-clock alignment need verification against actual read-only terminal data."
+    },
+    {
+      "id": "OANDA-API",
+      "url": "https://developer.oanda.com/rest-live-v20/instrument-df/",
+      "classification": "REFERENCE_ONLY",
+      "evidence": "API documents separately requested bid, ask and midpoint candles. Practice probe without credentials returned HTTP 401."
+    },
+    {
+      "id": "HD-STATUS",
+      "url": "https://www.histdata.com/getStatus.php",
+      "classification": "VERIFIED_OBSERVATION",
+      "evidence": "Five public file-status reports for M1 2021–2023 and both November 2026 formats returned HTTP 200. Lists inter-quote timing and aggregate gap stats. Per-file bytes and SHA-256 are in inventory."
+    },
+    {
+      "id": "DUKA-EXPORT",
+      "url": "https://www.dukascopy.com/api/data/get/historical-data-export",
+      "classification": "VERIFIED_OBSERVATION",
+      "evidence": "Official landing HTML and embed loaded. Rendered widget displays temporary unavailability; no series acquired."
+    },
+    {
+      "id": "HD-ABOUT",
+      "url": "https://www.histdata.com/about-us/",
+      "classification": "VERIFIED_FACT",
+      "evidence": "HistData describes a trader and developer group sharing data it uses for trading strategy testing. No upstream quote identity, collection method, or formal licensing terms are specified."
+    },
+    {
+      "id": "HD-TRANSFORMATION",
+      "url": "https://www.histdata.com/data-transformation-services/",
+      "classification": "VERIFIED_FACT",
+      "evidence": "Custom paid transformations for traders and companies are described. Their availability does not establish rights for QuantLab under free-download terms."
+    },
+    {
+      "id": "DUKA-TERMS",
+      "url": "https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/",
+      "classification": "REFERENCE_ONLY",
+      "evidence": "Dukascopy website terms limit own non-commercial use and restrict database creation and redistribution. A qualified alternative requires a channel whose separate terms authorize storage and the intended research."
+    }
+  ]
+}

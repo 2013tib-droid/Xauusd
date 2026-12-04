@@ -21,3 +21,14 @@ data/news.json
 # Situs hasil build (web/build.sh) — dibangkitkan ulang, bukan disimpan
 _site/
 node_modules/
+
+# Historical datasets and generated manifests/reports remain in private storage.
+data/raw/
+data/normalized/
+data/validated/
+data/processed/
+data/quarantine/
+data/exports/
+data/manifests/
+data/reports/
+data/diagnostics/
