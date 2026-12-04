@@ -153,7 +153,6 @@ function Start-Hdr2 {
         '6' = 'status'
         '7' = 'evidence'
     }
-    $OutputEncoding = New-Object Text.UTF8Encoding($false)
     while ($true) {
         Write-Host @'
 
@@ -204,8 +203,15 @@ HDR2 Windows | QA independen masih tertunda
             }
             $settings = 'null'
             if ($null -ne $config) { $settings = ConvertTo-Json -InputObject $config -Compress }
-            $settings | & $python -I -X utf8 $controller $operation $root $shell
-            if ($LASTEXITCODE -ne 0) { Write-Host 'Operasi belum berhasil diverifikasi.' }
+            $previousSettings = [Environment]::GetEnvironmentVariable('XAUUSD_HDR2_OPS_SETTINGS', 'Process')
+            try {
+                [Environment]::SetEnvironmentVariable('XAUUSD_HDR2_OPS_SETTINGS', $settings, 'Process')
+                & $python -I -X utf8 $controller $operation $root $shell
+                $operationResult = $LASTEXITCODE
+            } finally {
+                [Environment]::SetEnvironmentVariable('XAUUSD_HDR2_OPS_SETTINGS', $previousSettings, 'Process')
+            }
+            if ($operationResult -ne 0) { Write-Host 'Operasi belum berhasil diverifikasi.' }
             elseif ($operation -eq 'evidence') {
                 Write-Host ('Tinjau sebelum berbagi: ' + (Join-Path $root 'evidence-review.json'))
             }

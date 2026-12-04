@@ -291,7 +291,7 @@ def main():
         if operation == "prepare":
             return 0
         runtime(True)
-        config = json.load(sys.stdin)
+        config = json.loads(os.environ.pop("XAUUSD_HDR2_OPS_SETTINGS", "null"))
         root = Path(storage)
         with tempfile.TemporaryDirectory(prefix="exporter-", dir=root) as temporary:
             stage = Path(temporary)
