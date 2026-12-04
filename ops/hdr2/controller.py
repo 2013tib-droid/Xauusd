@@ -204,7 +204,7 @@ def diagnostic(exporter, root, pilot):
         fingerprints = {}
         for name in DIAGNOSTIC_FILES:
             digest = exporter.sha256(directory / name)
-            if digest != result["fingerprints"].get(name):
+            if digest != result["fingerprints"].get(str(Path(name))):
                 raise Blocked("DIAGNOSTIC_FINGERPRINT_MISMATCH")
             fingerprints[name] = digest
         counts = {kind: {field: result[kind][field] for field in DIAGNOSTIC_COUNTS
