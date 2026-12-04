@@ -1,0 +1,12 @@
+4bd69794a792ead5ed370f341908aa7bd6c6b0c4 1e0516822102aa7d7aa4e8b513e2d4110bfe97be
+4bd69794a792ead5ed370f341908aa7bd6c6b0c4	refs/heads/codex/phase-05c-r5-capture-isolation
+Python 3.12.14
+SQLite 3.53.1
+Linux x86_64
+Retained 873 R4 test identities and added 14
+Phase 05C-R5 ancestry and protected paths verified
+Dataset guard passed
+955548d2facdf28d941d7d4f8ae90b5ac05cb6ea5545abcdfe1dedcb7631948e  -
+7d21f3b613ddf7abc7c7bc3eb8e56e2091f9f5e07bfc58e2416dd010dfb67944  -
+7d21f3b613ddf7abc7c7bc3eb8e56e2091f9f5e07bfc58e2416dd010dfb67944  -
+Phase 05C-R4 protected paths and independent test bodies verified
