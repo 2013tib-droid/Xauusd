@@ -1,0 +1,25 @@
+{
+  "Dukascopy": [
+    "Authorized desktop JForex session and local strategy execution",
+    "History retention, feed identity, rights and effective-dated sessions"
+  ],
+  "HistData": [
+    "Corrected November archive",
+    "Publisher disposition of 749 M1 conflicts",
+    "Feed provenance, clock and data generation methodology",
+    "Storage and research grant",
+    "Calendar and full paired tick archive"
+  ],
+  "XM": [
+    "Authorized Windows MT5 session and exact XAU/USD broker symbol",
+    "History retention and quote clock controls",
+    "Effective-dated sessions and usage rights"
+  ],
+  "common": [
+    "Full target coverage and integrity",
+    "Independent feed and price reconciliation",
+    "Execution suitability",
+    "Independent QA for HDR and HDR2"
+  ],
+  "phase_04_authorized": false
+}

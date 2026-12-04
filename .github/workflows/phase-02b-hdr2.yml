@@ -1,0 +1,48 @@
+name: Phase 02B HDR2
+on:
+  push:
+    branches: [codex/phase-02b-hdr2-direct-broker]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python -m pip install -r requirements-data.txt
+      - run: bash scripts/test_phase_02b_sq.sh
+      - run: python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py scripts/test_phase_02b_hdr.py scripts/test_phase_02b_hdr2.py
+      - run: |
+          git diff --check 7760a1c0cb155641b3e9a9c0a2d8b46e581ed6f8 HEAD
+          for evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do
+            (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1
+          done
+  jforex-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 45 -o jforex-api.jar 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar'
+          echo 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  jforex-api.jar' | sha256sum -c
+          mkdir classes
+          javac --release 8 -cp jforex-api.jar -d classes "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java"
