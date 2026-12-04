@@ -1,0 +1,15 @@
+## order/trade API references in R5.1 Python sources (excluding tests)
+none
+## SDK calls dispatched by the collector worker
+xauusd/realtime/market_data/mt5.py:26:        if getattr(terminal, "tradeapi_disabled", None) is not True:
+## R5..R5.1 diff touches order/execution/signal paths?
+-    SELECT start_ms, coverage, 0 AS qualified, 0 AS execution_allowed FROM candles
+-           0 AS qualified, 0 AS execution_allowed
+-    WITH ordered AS (
+-        SELECT start_ms, end_ms, max(end_ms) OVER (ORDER BY start_ms, end_ms
+-            OVER (ORDER BY start_ms, end_ms) AS group_id FROM ordered
++    SELECT start_ms, coverage, 0 AS qualified, 0 AS execution_allowed FROM candles
++           0 AS qualified, 0 AS execution_allowed
++    WITH ordered AS (
++        SELECT start_ms, end_ms, max(end_ms) OVER (ORDER BY start_ms, end_ms
++            OVER (ORDER BY start_ms, end_ms) AS group_id FROM ordered

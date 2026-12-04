@@ -1,0 +1,8 @@
+----------------------------- Captured stdout call -----------------------------
+during_transaction (1800000063000, 1800000000000) (1800000064000, 1800000000000) [('CAPTURE_STALE',)] batch_starts_ns [1000000000000, 1001000000000]
+------------------------------ Captured log call -------------------------------
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=CAPTURE_STALE
+=========================== short test summary info ============================
+FAILED ../qa/qa/phase_05c_r5/test_independent.py::test_publication_after_watchdog_expires[before_transaction]
+FAILED ../qa/qa/phase_05c_r5/test_independent.py::test_publication_after_watchdog_expires[during_transaction]
+2 failed, 17 passed in 9.89s

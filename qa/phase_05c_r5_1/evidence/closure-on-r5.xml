@@ -1,0 +1,876 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="33" skipped="0" tests="33" time="5.066" timestamp="2026-12-04T04:17:33.155958+00:00" hostname="vm"><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_entry_boundary_is_exclusive[-1-True]" time="0.053"><failure message="TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_entry_boundary_is_exclusi0')
+offset = -1, accepted = True
+
+    @pytest.mark.parametrize("offset,accepted", [(-1, True), (0, False), (1, False)])
+    def test_entry_boundary_is_exclusive(tmp_path, offset, accepted):
+        """Equality expires. One nanosecond before the deadline publishes."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns - offset
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+            if accepted:
+&gt;               j.ingest(TARGET, TARGET_AT, j.checkpoint(), deadline_ns=deadline, timer_ns=clock)
+E               TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:129: TypeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_entry_boundary_is_exclusive[0-False]" time="0.056"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_entry_boundary_is_exclusi1')
+offset = 0, accepted = False
+
+    @pytest.mark.parametrize("offset,accepted", [(-1, True), (0, False), (1, False)])
+    def test_entry_boundary_is_exclusive(tmp_path, offset, accepted):
+        """Equality expires. One nanosecond before the deadline publishes."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns - offset
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+            if accepted:
+                j.ingest(TARGET, TARGET_AT, j.checkpoint(), deadline_ns=deadline, timer_ns=clock)
+            else:
+&gt;               with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:131: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_entry_boundary_is_exclusive[1-False]" time="0.059"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_entry_boundary_is_exclusi2')
+offset = 1, accepted = False
+
+    @pytest.mark.parametrize("offset,accepted", [(-1, True), (0, False), (1, False)])
+    def test_entry_boundary_is_exclusive(tmp_path, offset, accepted):
+        """Equality expires. One nanosecond before the deadline publishes."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns - offset
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+            if accepted:
+                j.ingest(TARGET, TARGET_AT, j.checkpoint(), deadline_ns=deadline, timer_ns=clock)
+            else:
+&gt;               with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:131: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_expiry_during_staging_rolls_back_everything[True-staging_ticks]" time="0.057"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_expiry_during_staging_rol0')
+point = 'staging_ticks', exact = True
+
+    @pytest.mark.parametrize("point", ["staging_ticks", "staging_state", "marker"])
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_expiry_during_staging_rolls_back_everything(tmp_path, point, exact):
+        """Advance time from inside the write transaction via SQL triggers."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        target = deadline if exact else deadline + 7
+        table, event = {"staging_ticks": ("ticks", "INSERT"), "staging_state": ("state", "UPDATE"),
+                        "marker": ("capture_publication_pending", "INSERT")}[point]
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+            j.db.execute(f"CREATE TEMP TRIGGER pause AFTER {event} ON main.{table} BEGIN SELECT adv({target}); END")
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:156: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_expiry_during_staging_rolls_back_everything[True-staging_state]" time="0.078"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_expiry_during_staging_rol1')
+point = 'staging_state', exact = True
+
+    @pytest.mark.parametrize("point", ["staging_ticks", "staging_state", "marker"])
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_expiry_during_staging_rolls_back_everything(tmp_path, point, exact):
+        """Advance time from inside the write transaction via SQL triggers."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        target = deadline if exact else deadline + 7
+        table, event = {"staging_ticks": ("ticks", "INSERT"), "staging_state": ("state", "UPDATE"),
+                        "marker": ("capture_publication_pending", "INSERT")}[point]
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+            j.db.execute(f"CREATE TEMP TRIGGER pause AFTER {event} ON main.{table} BEGIN SELECT adv({target}); END")
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:156: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_expiry_during_staging_rolls_back_everything[True-marker]" time="0.065"><failure message="sqlite3.OperationalError: no such table: main.capture_publication_pending">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_expiry_during_staging_rol2')
+point = 'marker', exact = True
+
+    @pytest.mark.parametrize("point", ["staging_ticks", "staging_state", "marker"])
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_expiry_during_staging_rolls_back_everything(tmp_path, point, exact):
+        """Advance time from inside the write transaction via SQL triggers."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        target = deadline if exact else deadline + 7
+        table, event = {"staging_ticks": ("ticks", "INSERT"), "staging_state": ("state", "UPDATE"),
+                        "marker": ("capture_publication_pending", "INSERT")}[point]
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+&gt;           j.db.execute(f"CREATE TEMP TRIGGER pause AFTER {event} ON main.{table} BEGIN SELECT adv({target}); END")
+E           sqlite3.OperationalError: no such table: main.capture_publication_pending
+
+qa/phase_05c_r5_1/test_closure.py:155: OperationalError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_expiry_during_staging_rolls_back_everything[False-staging_ticks]" time="0.066"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_expiry_during_staging_rol3')
+point = 'staging_ticks', exact = False
+
+    @pytest.mark.parametrize("point", ["staging_ticks", "staging_state", "marker"])
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_expiry_during_staging_rolls_back_everything(tmp_path, point, exact):
+        """Advance time from inside the write transaction via SQL triggers."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        target = deadline if exact else deadline + 7
+        table, event = {"staging_ticks": ("ticks", "INSERT"), "staging_state": ("state", "UPDATE"),
+                        "marker": ("capture_publication_pending", "INSERT")}[point]
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+            j.db.execute(f"CREATE TEMP TRIGGER pause AFTER {event} ON main.{table} BEGIN SELECT adv({target}); END")
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:156: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_expiry_during_staging_rolls_back_everything[False-staging_state]" time="0.072"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_expiry_during_staging_rol4')
+point = 'staging_state', exact = False
+
+    @pytest.mark.parametrize("point", ["staging_ticks", "staging_state", "marker"])
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_expiry_during_staging_rolls_back_everything(tmp_path, point, exact):
+        """Advance time from inside the write transaction via SQL triggers."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        target = deadline if exact else deadline + 7
+        table, event = {"staging_ticks": ("ticks", "INSERT"), "staging_state": ("state", "UPDATE"),
+                        "marker": ("capture_publication_pending", "INSERT")}[point]
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+            j.db.execute(f"CREATE TEMP TRIGGER pause AFTER {event} ON main.{table} BEGIN SELECT adv({target}); END")
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:156: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_expiry_during_staging_rolls_back_everything[False-marker]" time="0.058"><failure message="sqlite3.OperationalError: no such table: main.capture_publication_pending">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_expiry_during_staging_rol5')
+point = 'marker', exact = False
+
+    @pytest.mark.parametrize("point", ["staging_ticks", "staging_state", "marker"])
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_expiry_during_staging_rolls_back_everything(tmp_path, point, exact):
+        """Advance time from inside the write transaction via SQL triggers."""
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        target = deadline if exact else deadline + 7
+        table, event = {"staging_ticks": ("ticks", "INSERT"), "staging_state": ("state", "UPDATE"),
+                        "marker": ("capture_publication_pending", "INSERT")}[point]
+        before = snapshot(path)
+        with closing(journal_with_deadline(path, clock)) as j:
+&gt;           j.db.execute(f"CREATE TEMP TRIGGER pause AFTER {event} ON main.{table} BEGIN SELECT adv({target}); END")
+E           sqlite3.OperationalError: no such table: main.capture_publication_pending
+
+qa/phase_05c_r5_1/test_closure.py:155: OperationalError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_write_lock_acquisition[busy_expired]" time="0.070"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_write_lock_acquisition_bu0')
+case = 'busy_expired'
+
+    @pytest.mark.parametrize("case", ["busy_expired", "acquired_late", "busy_not_expired", "acquired_timely"])
+    def test_write_lock_acquisition(tmp_path, case):
+        """A real competing SQLite write lock; the timer is real monotonic time."""
+        path = tmp_path / "j.db"
+        seed(path)
+        before = snapshot(path)
+        held, released = Event(), Event()
+        release_after, busy, deadline_ms = {
+            "busy_expired": (None, .1, 40),        # SQLITE_BUSY after 100 ms, deadline at 40 ms
+            "acquired_late": (.25, 5, 40),         # lock granted ~250 ms, deadline at 40 ms
+            "busy_not_expired": (None, .1, 10_000),
+            "acquired_timely": (.05, 5, 10_000),
+        }[case]
+        j = TickJournal(path, BINDING, START, busy_timeout=busy)
+        checkpoint = j.checkpoint()
+        locker = Thread(target=_hold_lock, args=(path, held, release_after, released))
+        locker.start()
+        assert held.wait(2)
+        try:
+            timer, deadline = real_clock(deadline_ms)
+            start = monotonic()
+            if case in ("busy_expired", "acquired_late"):
+&gt;               with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:203: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_write_lock_acquisition[acquired_late]" time="0.304"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_write_lock_acquisition_ac0')
+case = 'acquired_late'
+
+    @pytest.mark.parametrize("case", ["busy_expired", "acquired_late", "busy_not_expired", "acquired_timely"])
+    def test_write_lock_acquisition(tmp_path, case):
+        """A real competing SQLite write lock; the timer is real monotonic time."""
+        path = tmp_path / "j.db"
+        seed(path)
+        before = snapshot(path)
+        held, released = Event(), Event()
+        release_after, busy, deadline_ms = {
+            "busy_expired": (None, .1, 40),        # SQLITE_BUSY after 100 ms, deadline at 40 ms
+            "acquired_late": (.25, 5, 40),         # lock granted ~250 ms, deadline at 40 ms
+            "busy_not_expired": (None, .1, 10_000),
+            "acquired_timely": (.05, 5, 10_000),
+        }[case]
+        j = TickJournal(path, BINDING, START, busy_timeout=busy)
+        checkpoint = j.checkpoint()
+        locker = Thread(target=_hold_lock, args=(path, held, release_after, released))
+        locker.start()
+        assert held.wait(2)
+        try:
+            timer, deadline = real_clock(deadline_ms)
+            start = monotonic()
+            if case in ("busy_expired", "acquired_late"):
+&gt;               with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:203: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_write_lock_acquisition[busy_not_expired]" time="0.060"><failure message="TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_write_lock_acquisition_bu1')
+case = 'busy_not_expired'
+
+    @pytest.mark.parametrize("case", ["busy_expired", "acquired_late", "busy_not_expired", "acquired_timely"])
+    def test_write_lock_acquisition(tmp_path, case):
+        """A real competing SQLite write lock; the timer is real monotonic time."""
+        path = tmp_path / "j.db"
+        seed(path)
+        before = snapshot(path)
+        held, released = Event(), Event()
+        release_after, busy, deadline_ms = {
+            "busy_expired": (None, .1, 40),        # SQLITE_BUSY after 100 ms, deadline at 40 ms
+            "acquired_late": (.25, 5, 40),         # lock granted ~250 ms, deadline at 40 ms
+            "busy_not_expired": (None, .1, 10_000),
+            "acquired_timely": (.05, 5, 10_000),
+        }[case]
+        j = TickJournal(path, BINDING, START, busy_timeout=busy)
+        checkpoint = j.checkpoint()
+        locker = Thread(target=_hold_lock, args=(path, held, release_after, released))
+        locker.start()
+        assert held.wait(2)
+        try:
+            timer, deadline = real_clock(deadline_ms)
+            start = monotonic()
+            if case in ("busy_expired", "acquired_late"):
+                with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                    j.ingest(TARGET, TARGET_AT, checkpoint, deadline_ns=deadline, timer_ns=timer)
+                assert info.value.committed is False
+            elif case == "busy_not_expired":
+                with pytest.raises(sqlite3.OperationalError, match="locked"):
+&gt;                   j.ingest(TARGET, TARGET_AT, checkpoint, deadline_ns=deadline, timer_ns=timer)
+E                   TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:208: TypeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_write_lock_acquisition[acquired_timely]" time="0.119"><failure message="TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_write_lock_acquisition_ac1')
+case = 'acquired_timely'
+
+    @pytest.mark.parametrize("case", ["busy_expired", "acquired_late", "busy_not_expired", "acquired_timely"])
+    def test_write_lock_acquisition(tmp_path, case):
+        """A real competing SQLite write lock; the timer is real monotonic time."""
+        path = tmp_path / "j.db"
+        seed(path)
+        before = snapshot(path)
+        held, released = Event(), Event()
+        release_after, busy, deadline_ms = {
+            "busy_expired": (None, .1, 40),        # SQLITE_BUSY after 100 ms, deadline at 40 ms
+            "acquired_late": (.25, 5, 40),         # lock granted ~250 ms, deadline at 40 ms
+            "busy_not_expired": (None, .1, 10_000),
+            "acquired_timely": (.05, 5, 10_000),
+        }[case]
+        j = TickJournal(path, BINDING, START, busy_timeout=busy)
+        checkpoint = j.checkpoint()
+        locker = Thread(target=_hold_lock, args=(path, held, release_after, released))
+        locker.start()
+        assert held.wait(2)
+        try:
+            timer, deadline = real_clock(deadline_ms)
+            start = monotonic()
+            if case in ("busy_expired", "acquired_late"):
+                with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                    j.ingest(TARGET, TARGET_AT, checkpoint, deadline_ns=deadline, timer_ns=timer)
+                assert info.value.committed is False
+            elif case == "busy_not_expired":
+                with pytest.raises(sqlite3.OperationalError, match="locked"):
+                    j.ingest(TARGET, TARGET_AT, checkpoint, deadline_ns=deadline, timer_ns=timer)
+            else:
+&gt;               j.ingest(TARGET, TARGET_AT, checkpoint, deadline_ns=deadline, timer_ns=timer)
+E               TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:210: TypeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_late_commit_is_durable_but_ineligible_everywhere[True]" time="0.053"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_late_commit_is_durable_bu0')
+exact = True
+
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_late_commit_is_durable_but_ineligible_everywhere(tmp_path, exact):
+        path = tmp_path / "j.db"
+        seed(path)
+        eligible_before = views(path)
+        assert eligible_before["candle_quality"] and eligible_before["batch_health"]
+&gt;       late_commit(path, Clock(), exact=exact)
+
+qa/phase_05c_r5_1/test_closure.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-7/test_late_commit_is_durable_bu0/j.db')
+clock = &lt;test_closure.Clock object at 0x7f51ff2b1160&gt;, exact = True
+
+    def late_commit(path, clock, *, exact=True):
+        """Payload COMMIT returns at/after the deadline (time injected at the COMMIT statement)."""
+        deadline = clock.ns + 1_000_000_000
+        with closing(journal_with_deadline(path, clock)) as j:
+            def trace(sql):
+                if sql == "COMMIT":
+                    clock.ns = deadline if exact else deadline + 5
+            j.db.set_trace_callback(trace)
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:234: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_late_commit_is_durable_but_ineligible_everywhere[False]" time="0.055"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_late_commit_is_durable_bu1')
+exact = False
+
+    @pytest.mark.parametrize("exact", [True, False])
+    def test_late_commit_is_durable_but_ineligible_everywhere(tmp_path, exact):
+        path = tmp_path / "j.db"
+        seed(path)
+        eligible_before = views(path)
+        assert eligible_before["candle_quality"] and eligible_before["batch_health"]
+&gt;       late_commit(path, Clock(), exact=exact)
+
+qa/phase_05c_r5_1/test_closure.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-7/test_late_commit_is_durable_bu1/j.db')
+clock = &lt;test_closure.Clock object at 0x7f51fed07fe0&gt;, exact = False
+
+    def late_commit(path, clock, *, exact=True):
+        """Payload COMMIT returns at/after the deadline (time injected at the COMMIT statement)."""
+        deadline = clock.ns + 1_000_000_000
+        with closing(journal_with_deadline(path, clock)) as j:
+            def trace(sql):
+                if sql == "COMMIT":
+                    clock.ns = deadline if exact else deadline + 5
+            j.db.set_trace_callback(trace)
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:234: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_quarantine_survives_reopen_and_blocks_all_non_fault_inputs" time="0.145"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_quarantine_survives_reope0')
+
+    def test_quarantine_survives_reopen_and_blocks_all_non_fault_inputs(tmp_path):
+        path = tmp_path / "j.db"
+        seed(path)
+&gt;       late_commit(path, Clock())
+
+qa/phase_05c_r5_1/test_closure.py:265: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-7/test_quarantine_survives_reope0/j.db')
+clock = &lt;test_closure.Clock object at 0x7f51fed05220&gt;, exact = True
+
+    def late_commit(path, clock, *, exact=True):
+        """Payload COMMIT returns at/after the deadline (time injected at the COMMIT statement)."""
+        deadline = clock.ns + 1_000_000_000
+        with closing(journal_with_deadline(path, clock)) as j:
+            def trace(sql):
+                if sql == "COMMIT":
+                    clock.ns = deadline if exact else deadline + 5
+            j.db.set_trace_callback(trace)
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:234: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_only_the_acknowledgement_deletes_the_marker" time="0.001"><failure message="assert [] == ['self.db.exe...(input_id,))']&#10;  &#10;  Right contains 2 more items, first extra item: 'self.db.execute(&quot;INSERT INTO capture_publication_pending VALUES (?)&quot;, (input_id,))'&#10;  Use -v to get more diff">def test_only_the_acknowledgement_deletes_the_marker():
+        """Static check: one INSERT and one DELETE of the marker, both inside append()."""
+        src = (ROOT / "xauusd/realtime/market_data/tick_journal.py").read_text()
+        statements = [line.strip() for line in src.splitlines() if "capture_publication_pending" in line]
+        writes = [s for s in statements if any(w in s.upper() for w in ("INSERT", "DELETE", "DROP", "UPDATE"))]
+&gt;       assert writes == [
+            'self.db.execute("INSERT INTO capture_publication_pending VALUES (?)", (input_id,))',
+            'self.db.execute("DELETE FROM capture_publication_pending WHERE input_id=?", (input_id,))',
+        ]
+E       assert [] == ['self.db.exe...(input_id,))']
+E         
+E         Right contains 2 more items, first extra item: 'self.db.execute("INSERT INTO capture_publication_pending VALUES (?)", (input_id,))'
+E         Use -v to get more diff
+
+qa/phase_05c_r5_1/test_closure.py:285: AssertionError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_market_data_api_never_reads_the_tick_journal" time="0.048"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_market_data_api_never_rea0')
+
+    def test_market_data_api_never_reads_the_tick_journal(tmp_path):
+        from xauusd.realtime.market_data.journal import snapshot as api_snapshot
+        from datetime import datetime, timezone
+        path = tmp_path / "j.db"
+        seed(path)
+&gt;       late_commit(path, Clock())
+
+qa/phase_05c_r5_1/test_closure.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-7/test_market_data_api_never_rea0/j.db')
+clock = &lt;test_closure.Clock object at 0x7f51fed05700&gt;, exact = True
+
+    def late_commit(path, clock, *, exact=True):
+        """Payload COMMIT returns at/after the deadline (time injected at the COMMIT statement)."""
+        deadline = clock.ns + 1_000_000_000
+        with closing(journal_with_deadline(path, clock)) as j:
+            def trace(sql):
+                if sql == "COMMIT":
+                    clock.ns = deadline if exact else deadline + 5
+            j.db.set_trace_callback(trace)
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:234: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_readers_before_during_and_after_acknowledgement" time="0.045"><failure message="sqlite3.OperationalError: no such table: main.capture_publication_pending">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_readers_before_during_and0')
+
+    def test_readers_before_during_and_after_acknowledgement(tmp_path):
+        path = tmp_path / "j.db"
+        seed(path)
+        baseline = views(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        seen = {}
+        pinned = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        with closing(journal_with_deadline(path, clock)) as j:
+            j.db.create_function("observe_staging", 0, lambda: seen.setdefault("staging", views(path)) and 0)
+&gt;           j.db.execute("CREATE TEMP TRIGGER watch AFTER INSERT ON main.capture_publication_pending "
+                         "BEGIN SELECT observe_staging(); END")
+E           sqlite3.OperationalError: no such table: main.capture_publication_pending
+
+qa/phase_05c_r5_1/test_closure.py:320: OperationalError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_acknowledgement_failure_leaves_quarantine[lock_contention]" time="0.043"><failure message="TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_acknowledgement_failure_l0')
+failure = 'lock_contention'
+
+    @pytest.mark.parametrize("failure", ["lock_contention", "rollback"])
+    def test_acknowledgement_failure_leaves_quarantine(tmp_path, failure):
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        held, released = Event(), Event()
+        locker = None
+        with closing(journal_with_deadline(path, clock)) as j:
+            if failure == "rollback":
+                j.db.execute("CREATE TEMP TRIGGER ack_fail BEFORE DELETE ON main.capture_publication_pending "
+                             "BEGIN SELECT RAISE(ABORT, 'INJECTED_ACK_FAILURE'); END")
+                expected = (sqlite3.IntegrityError, "INJECTED_ACK_FAILURE")
+            else:
+                def trace(sql):
+                    nonlocal locker
+                    if sql.startswith("DELETE FROM capture_publication_pending") and locker is None:
+                        locker = Thread(target=_hold_lock, args=(path, held, None, released))
+                        locker.start()
+                        assert held.wait(2)
+                j.db.set_trace_callback(trace)
+                expected = (sqlite3.OperationalError, "locked")
+            try:
+                with pytest.raises(expected[0], match=expected[1]):
+&gt;                   j.ingest(TARGET, TARGET_AT, j.checkpoint(), deadline_ns=deadline, timer_ns=clock)
+E                   TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:380: TypeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_acknowledgement_failure_leaves_quarantine[rollback]" time="0.046"><failure message="sqlite3.OperationalError: no such table: main.capture_publication_pending">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_acknowledgement_failure_l1')
+failure = 'rollback'
+
+    @pytest.mark.parametrize("failure", ["lock_contention", "rollback"])
+    def test_acknowledgement_failure_leaves_quarantine(tmp_path, failure):
+        path = tmp_path / "j.db"
+        seed(path)
+        clock = Clock()
+        deadline = clock.ns + 1_000_000_000
+        held, released = Event(), Event()
+        locker = None
+        with closing(journal_with_deadline(path, clock)) as j:
+            if failure == "rollback":
+&gt;               j.db.execute("CREATE TEMP TRIGGER ack_fail BEFORE DELETE ON main.capture_publication_pending "
+                             "BEGIN SELECT RAISE(ABORT, 'INJECTED_ACK_FAILURE'); END")
+E               sqlite3.OperationalError: no such table: main.capture_publication_pending
+
+qa/phase_05c_r5_1/test_closure.py:366: OperationalError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_collector_pause_before_transaction_exact_boundary[-1-False]" time="0.046"><failure message="KeyError: 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_collector_pause_before_tr0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f51fecd8a70&gt;
+offset = -1, stale = False
+
+    @pytest.mark.parametrize("offset,stale", [(-1, False), (0, True)])
+    def test_collector_pause_before_transaction_exact_boundary(tmp_path, monkeypatch, offset, stale):
+        """Pause inside ingest, after the collector's own watchdog check, to deadline+offset."""
+        path = tmp_path / "c.db"
+        sim, _, run = _collector(path)
+        original = TickJournal.ingest
+        calls, before = [], {}
+    
+        def ingest(journal, pages_, at_ms, checkpoint, **kw):
+            calls.append(kw.get("deadline_ns"))
+            if len(calls) == 2:
+                before.update(snapshot(path))
+                delta = kw["deadline_ns"] + offset - sim.mono_ns
+                sim.mono_ns += delta                 # wall and monotonic advance together
+                sim.wall_ms += delta // 1_000_000
+            return original(journal, pages_, at_ms, checkpoint, **kw)
+    
+        monkeypatch.setattr(TickJournal, "ingest", ingest)
+&gt;       result = run()
+                 ^^^^^
+
+qa/phase_05c_r5_1/test_closure.py:418: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+qa/phase_05c_r5/test_independent.py:42: in run
+    return capture.collect_synthetic(feed, path, stop, timer_ns=sim.timer,
+xauusd/realtime/market_data/tick_capture.py:58: in collect_synthetic
+    return _collect(adapter, path, stop, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+xauusd/realtime/market_data/tick_capture.py:202: in _collect
+    journal.ingest(pages, available, checkpoint)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+journal = &lt;xauusd.realtime.market_data.tick_journal.TickJournal object at 0x7f51fecd8e00&gt;
+pages_ = (Page(start_ms=1800000049000, end_ms=1800000065000, retrieved_ms=1800000067000, retrieval_ns=0, ticks=()),)
+at_ms = 1800000067000
+checkpoint = (1800000064000, 1800000000000, 1800000066000, 1800000066000, 70)
+kw = {}
+
+    def ingest(journal, pages_, at_ms, checkpoint, **kw):
+        calls.append(kw.get("deadline_ns"))
+        if len(calls) == 2:
+            before.update(snapshot(path))
+&gt;           delta = kw["deadline_ns"] + offset - sim.mono_ns
+                    ^^^^^^^^^^^^^^^^^
+E           KeyError: 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:412: KeyError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_collector_pause_before_transaction_exact_boundary[0-True]" time="0.051"><failure message="KeyError: 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_collector_pause_before_tr1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f51fecc6f60&gt;
+offset = 0, stale = True
+
+    @pytest.mark.parametrize("offset,stale", [(-1, False), (0, True)])
+    def test_collector_pause_before_transaction_exact_boundary(tmp_path, monkeypatch, offset, stale):
+        """Pause inside ingest, after the collector's own watchdog check, to deadline+offset."""
+        path = tmp_path / "c.db"
+        sim, _, run = _collector(path)
+        original = TickJournal.ingest
+        calls, before = [], {}
+    
+        def ingest(journal, pages_, at_ms, checkpoint, **kw):
+            calls.append(kw.get("deadline_ns"))
+            if len(calls) == 2:
+                before.update(snapshot(path))
+                delta = kw["deadline_ns"] + offset - sim.mono_ns
+                sim.mono_ns += delta                 # wall and monotonic advance together
+                sim.wall_ms += delta // 1_000_000
+            return original(journal, pages_, at_ms, checkpoint, **kw)
+    
+        monkeypatch.setattr(TickJournal, "ingest", ingest)
+&gt;       result = run()
+                 ^^^^^
+
+qa/phase_05c_r5_1/test_closure.py:418: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+qa/phase_05c_r5/test_independent.py:42: in run
+    return capture.collect_synthetic(feed, path, stop, timer_ns=sim.timer,
+xauusd/realtime/market_data/tick_capture.py:58: in collect_synthetic
+    return _collect(adapter, path, stop, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+xauusd/realtime/market_data/tick_capture.py:202: in _collect
+    journal.ingest(pages, available, checkpoint)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+journal = &lt;xauusd.realtime.market_data.tick_journal.TickJournal object at 0x7f51fecc62d0&gt;
+pages_ = (Page(start_ms=1800000049000, end_ms=1800000065000, retrieved_ms=1800000067000, retrieval_ns=0, ticks=()),)
+at_ms = 1800000067000
+checkpoint = (1800000064000, 1800000000000, 1800000066000, 1800000066000, 70)
+kw = {}
+
+    def ingest(journal, pages_, at_ms, checkpoint, **kw):
+        calls.append(kw.get("deadline_ns"))
+        if len(calls) == 2:
+            before.update(snapshot(path))
+&gt;           delta = kw["deadline_ns"] + offset - sim.mono_ns
+                    ^^^^^^^^^^^^^^^^^
+E           KeyError: 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:412: KeyError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_collector_late_commit_with_fault_recording_failure" time="0.244"><failure message="sqlite3.OperationalError: database is locked">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_collector_late_commit_wit0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f51fecd95e0&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0x7f51fecd8770&gt;
+
+    def test_collector_late_commit_with_fault_recording_failure(tmp_path, monkeypatch, caplog):
+        """Case C, and the separate FAULT cannot be written (write lock held by another process)."""
+        path = tmp_path / "c.db"
+        sim, _, run = _collector(path)
+        original = TickJournal.append
+        count, held, released, lockers = [0], Event(), Event(), []
+    
+        def append(journal, kind, *args, **kw):
+            if kind == "BATCH":
+                count[0] += 1
+                if count[0] == 2:
+                    def trace(sql):
+                        if sql == "COMMIT":
+                            sim.elapse(1.5)
+                    journal.db.set_trace_callback(trace)
+                    try:
+                        return original(journal, kind, *args, **kw)
+                    finally:
+                        journal.db.set_trace_callback(None)
+                        t = Thread(target=_hold_lock, args=(path, held, None, released))
+                        t.start()
+                        lockers.append(t)
+                        assert held.wait(2)
+            return original(journal, kind, *args, **kw)
+    
+        monkeypatch.setattr(TickJournal, "append", append)
+        try:
+&gt;           assert run() is False
+                   ^^^^^
+
+qa/phase_05c_r5_1/test_closure.py:466: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+qa/phase_05c_r5/test_independent.py:42: in run
+    return capture.collect_synthetic(feed, path, stop, timer_ns=sim.timer,
+xauusd/realtime/market_data/tick_capture.py:58: in collect_synthetic
+    return _collect(adapter, path, stop, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+xauusd/realtime/market_data/tick_capture.py:205: in _collect
+    return safe_stop("CAPTURE_COMMIT_OVERRUN", available)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+xauusd/realtime/market_data/tick_capture.py:101: in safe_stop
+    journal.append("FAULT", now, {"reason": reason, "window": window},
+qa/phase_05c_r5_1/test_closure.py:462: in append
+    return original(journal, kind, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;xauusd.realtime.market_data.tick_journal.TickJournal object at 0x7f51fecd96d0&gt;
+kind = 'FAULT', at_ms = 1800000067000
+payload = {'reason': 'CAPTURE_COMMIT_OVERRUN', 'window': None}
+expected = (1800000065000, 1800000060000, 1800000066000, 1800000067000, 71)
+_replay = False, _attesting = False
+
+    def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False):
+        claimed_epoch = None
+        with self.db:
+&gt;           self.db.execute("BEGIN IMMEDIATE")
+E           sqlite3.OperationalError: database is locked
+
+xauusd/realtime/market_data/tick_journal.py:209: OperationalError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_collector_ack_overrun_keeps_timely_payload_eligible" time="0.050"><failure message="assert None is False&#10; +  where None = &lt;function virtual.&lt;locals&gt;.run at 0x7f51fed21940&gt;()">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_collector_ack_overrun_kee0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f51fecda780&gt;
+
+    def test_collector_ack_overrun_keeps_timely_payload_eligible(tmp_path, monkeypatch):
+        """Documented case: payload COMMIT observed timely, acknowledgement completes late."""
+        path = tmp_path / "c.db"
+        sim, _, run = _collector(path)
+        original = TickJournal.append
+        count, seen = [0], {}
+    
+        def append(journal, kind, *args, **kw):
+            if kind == "BATCH":
+                count[0] += 1
+                if count[0] == 2:
+                    def trace(sql):
+                        if sql.startswith("DELETE FROM capture_publication_pending"):
+                            seen["deadline"] = kw["deadline_ns"]
+                            seen["at_ack"] = sim.timer()
+                            seen["views_mid"] = views(path)
+                            sim.elapse(3600)          # an hour-long pause during the acknowledgement
+                    journal.db.set_trace_callback(trace)
+                    try:
+                        return original(journal, kind, *args, **kw)
+                    finally:
+                        journal.db.set_trace_callback(None)
+            return original(journal, kind, *args, **kw)
+    
+        monkeypatch.setattr(TickJournal, "append", append)
+&gt;       assert run() is False
+E       assert None is False
+E        +  where None = &lt;function virtual.&lt;locals&gt;.run at 0x7f51fed21940&gt;()
+
+qa/phase_05c_r5_1/test_closure.py:502: AssertionError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_sigkill_between_commit_and_acknowledgement[before_ack]" time="0.572"><failure message="assert (1800000065000, 1800000060000) == (1800000126000, 1800000120000)&#10;  &#10;  At index 0 diff: 1800000065000 != 1800000126000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_sigkill_between_commit_an0')
+mode = 'before_ack'
+
+    @pytest.mark.parametrize("mode", ["before_ack", "late_then_kill"])
+    def test_sigkill_between_commit_and_acknowledgement(tmp_path, mode):
+        path = tmp_path / "k.db"
+        seed(path)
+        child = subprocess.run([sys.executable, "-c", CHILD, str(ROOT), str(path), mode],
+                               cwd=ROOT, capture_output=True, text=True, timeout=60)
+        assert child.returncode == -signal.SIGKILL, child.stderr
+        assert "UNREACHABLE" not in child.stdout
+        if mode == "late_then_kill":
+            assert child.stdout.startswith("CaptureDeadlineExpired CAPTURE_COMMIT_OVERRUN")
+&gt;       assert bounds(path) == (START + 126_000, START + 120_000)
+E       assert (1800000065000, 1800000060000) == (1800000126000, 1800000120000)
+E         
+E         At index 0 diff: 1800000065000 != 1800000126000
+E         Use -v to get more diff
+
+qa/phase_05c_r5_1/test_closure.py:549: AssertionError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_sigkill_between_commit_and_acknowledgement[late_then_kill]" time="0.528"><failure message="assert False&#10; +  where False = &lt;built-in method startswith of str object at 0x7f51feb1a7b0&gt;('CaptureDeadlineExpired CAPTURE_COMMIT_OVERRUN')&#10; +    where &lt;built-in method startswith of str object at 0x7f51feb1a7b0&gt; = &quot;TypeError TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'\n&quot;.startswith&#10;[+1 more line; full report in element text]">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_sigkill_between_commit_an1')
+mode = 'late_then_kill'
+
+    @pytest.mark.parametrize("mode", ["before_ack", "late_then_kill"])
+    def test_sigkill_between_commit_and_acknowledgement(tmp_path, mode):
+        path = tmp_path / "k.db"
+        seed(path)
+        child = subprocess.run([sys.executable, "-c", CHILD, str(ROOT), str(path), mode],
+                               cwd=ROOT, capture_output=True, text=True, timeout=60)
+        assert child.returncode == -signal.SIGKILL, child.stderr
+        assert "UNREACHABLE" not in child.stdout
+        if mode == "late_then_kill":
+&gt;           assert child.stdout.startswith("CaptureDeadlineExpired CAPTURE_COMMIT_OVERRUN")
+E           assert False
+E            +  where False = &lt;built-in method startswith of str object at 0x7f51feb1a7b0&gt;('CaptureDeadlineExpired CAPTURE_COMMIT_OVERRUN')
+E            +    where &lt;built-in method startswith of str object at 0x7f51feb1a7b0&gt; = "TypeError TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'\n".startswith
+E            +      where "TypeError TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'\n" = CompletedProcess(args=['$SCRATCH/venv/bin/python', '-c', '\nimport os, signal, sys\nfro..., returncode=-9, stdout="TypeError TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'\n", stderr='').stdout
+
+qa/phase_05c_r5_1/test_closure.py:548: AssertionError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_handoff_attempt_between_commit_and_ack_is_refused" time="0.065"><failure message="TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_handoff_attempt_between_c0')
+
+    def test_handoff_attempt_between_commit_and_ack_is_refused(tmp_path):
+        path = tmp_path / "h.db"
+        seed(path)
+        clock = Clock()
+        obs = lambda ch: (UTCObservation(START + 130_000, BASE_NS, BASE_NS, ch), START + 130_000, BASE_NS)
+        with closing(journal_with_deadline(path, clock)) as a, closing(
+                TickJournal(path, BINDING, START, require_attestation=True)) as b:
+            a.attest(*obs("a" * 32))
+            epoch = query(path, "SELECT epoch FROM pilot_writer_epoch")
+            seen = {}
+    
+            def trace(sql):
+                if sql.startswith("DELETE FROM capture_publication_pending") and "b" not in seen:
+                    try:
+                        b.attest(*obs("b" * 32))
+                        seen["b"] = "ATTESTED"
+                    except sqlite3.IntegrityError as error:
+                        seen["b"] = str(error)
+            a.db.set_trace_callback(trace)
+&gt;           a.ingest(TARGET, START + 130_000, a.checkpoint(), deadline_ns=clock.ns + 10**9, timer_ns=clock)
+E           TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:603: TypeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_concurrent_handoff_race_preserves_invariants" time="0.155"><failure message="sqlite3.OperationalError: no such table: main.capture_publication_pending">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_concurrent_handoff_race_p0')
+
+    def test_concurrent_handoff_race_preserves_invariants(tmp_path):
+        """B waits on the write lock while A publishes. Either order is acceptable;
+        the marker must be gone exactly when A acknowledged, and B never clears it."""
+        outcomes = []
+        for i in range(15):
+            path = tmp_path / f"race{i}.db"
+            seed(path)
+            clock = Clock()
+            obs = lambda ch: (UTCObservation(START + 130_000, BASE_NS, BASE_NS, ch), START + 130_000, BASE_NS)
+            with closing(TickJournal(path, BINDING, START, require_attestation=True)):
+                pass
+            with closing(journal_with_deadline(path, clock, busy=5)) as a:
+                a.attest(*obs("a" * 32))
+                started, result = Event(), {}
+    
+                def contender():
+                    started.set()
+                    try:
+                        with closing(TickJournal(path, BINDING, START, require_attestation=True,
+                                                 busy_timeout=5)) as b:
+                            b.attest(*obs("b" * 32))
+                        result["b"] = "ATTESTED"
+                    except sqlite3.IntegrityError as error:
+                        result["b"] = str(error)
+    
+                def pause():
+                    if not started.is_set():
+                        Thread(target=contender, daemon=True).start()
+                        started.wait(1)
+                        sleep(.01)
+                    return 0
+                a.db.create_function("pause", 0, pause)
+&gt;               a.db.execute("CREATE TEMP TRIGGER p AFTER INSERT ON main.capture_publication_pending "
+                             "BEGIN SELECT pause(); END")
+E               sqlite3.OperationalError: no such table: main.capture_publication_pending
+
+qa/phase_05c_r5_1/test_closure.py:651: OperationalError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_legacy_r5_writer_cannot_write_into_quarantine" time="0.055"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_legacy_r5_writer_cannot_w0')
+
+    def test_legacy_r5_writer_cannot_write_into_quarantine(tmp_path):
+        path = tmp_path / "l.db"
+        seed(path)
+&gt;       late_commit(path, Clock())
+
+qa/phase_05c_r5_1/test_closure.py:720: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-7/test_legacy_r5_writer_cannot_w0/l.db')
+clock = &lt;test_closure.Clock object at 0x7f51fecea6f0&gt;, exact = True
+
+    def late_commit(path, clock, *, exact=True):
+        """Payload COMMIT returns at/after the deadline (time injected at the COMMIT statement)."""
+        deadline = clock.ns + 1_000_000_000
+        with closing(journal_with_deadline(path, clock)) as j:
+            def trace(sql):
+                if sql == "COMMIT":
+                    clock.ns = deadline if exact else deadline + 5
+            j.db.set_trace_callback(trace)
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:234: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_open_legacy_r5_handle_is_fenced_by_quarantine" time="0.485"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_open_legacy_r5_handle_is_0')
+
+    def test_open_legacy_r5_handle_is_fenced_by_quarantine(tmp_path):
+        path = tmp_path / "l.db"
+        seed(path)
+        with legacy(path, "hold", stdin=True) as child:
+            try:
+                assert child.stdout.readline().strip() == "ready"
+&gt;               late_commit(path, Clock())
+
+qa/phase_05c_r5_1/test_closure.py:732: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-7/test_open_legacy_r5_handle_is_0/l.db')
+clock = &lt;test_closure.Clock object at 0x7f51fece9b20&gt;, exact = True
+
+    def late_commit(path, clock, *, exact=True):
+        """Payload COMMIT returns at/after the deadline (time injected at the COMMIT statement)."""
+        deadline = clock.ns + 1_000_000_000
+        with closing(journal_with_deadline(path, clock)) as j:
+            def trace(sql):
+                if sql == "COMMIT":
+                    clock.ns = deadline if exact else deadline + 5
+            j.db.set_trace_callback(trace)
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:234: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_legacy_r5_replay_does_not_honor_quarantine" time="0.067"><failure message="AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_legacy_r5_replay_does_not0')
+
+    def test_legacy_r5_replay_does_not_honor_quarantine(tmp_path):
+        """Characterization (expected to PASS while the gap exists): pre-R5.1 replay code
+        copies an unconfirmed late commit into an artifact whose views expose it."""
+        path = tmp_path / "l.db"
+        seed(path)
+&gt;       late_commit(path, Clock())
+
+qa/phase_05c_r5_1/test_closure.py:747: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-7/test_legacy_r5_replay_does_not0/l.db')
+clock = &lt;test_closure.Clock object at 0x7f51fece9550&gt;, exact = True
+
+    def late_commit(path, clock, *, exact=True):
+        """Payload COMMIT returns at/after the deadline (time injected at the COMMIT statement)."""
+        deadline = clock.ns + 1_000_000_000
+        with closing(journal_with_deadline(path, clock)) as j:
+            def trace(sql):
+                if sql == "COMMIT":
+                    clock.ns = deadline if exact else deadline + 5
+            j.db.set_trace_callback(trace)
+&gt;           with pytest.raises(tj.CaptureDeadlineExpired) as info:
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'xauusd.realtime.market_data.tick_journal' has no attribute 'CaptureDeadlineExpired'
+
+qa/phase_05c_r5_1/test_closure.py:234: AttributeError</failure></testcase><testcase classname="qa.phase_05c_r5_1.test_closure" name="test_legacy_r5_writer_publishes_without_deadline_on_migrated_journal" time="0.060"><failure message="TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-7/test_legacy_r5_writer_publishe0')
+
+    def test_legacy_r5_writer_publishes_without_deadline_on_migrated_journal(tmp_path):
+        """Characterization (expected to PASS while the gap exists): no version fence
+        stops a pre-R5.1 process from attesting and publishing without a deadline."""
+        path = tmp_path / "l.db"
+        seed(path)
+        with closing(TickJournal(path, BINDING, START, require_attestation=True)) as j:
+            j.attest(UTCObservation(START + 66_000, BASE_NS, BASE_NS, "a" * 32), START + 66_000, BASE_NS)
+&gt;           j.ingest(pages(65, 66), START + 66_100, j.checkpoint(), deadline_ns=BASE_NS + 10**9, timer_ns=Clock())
+E           TypeError: TickJournal.ingest() got an unexpected keyword argument 'deadline_ns'
+
+qa/phase_05c_r5_1/test_closure.py:762: TypeError</failure></testcase></testsuite></testsuites>

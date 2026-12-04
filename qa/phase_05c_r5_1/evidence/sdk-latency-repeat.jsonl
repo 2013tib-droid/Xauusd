@@ -1,0 +1,12 @@
+{"label":"r5.1-idle","run":1,"load_procs":0,"rc":0,"elapsed_s":25.963958580,"assertion":""}
+{"label":"r5.1-idle","run":2,"load_procs":0,"rc":0,"elapsed_s":25.982931445,"assertion":""}
+{"label":"r5.1-idle","run":3,"load_procs":0,"rc":0,"elapsed_s":26.043943199,"assertion":""}
+{"label":"r5.1-idle","run":4,"load_procs":0,"rc":0,"elapsed_s":25.916868756,"assertion":""}
+{"label":"r5-idle","run":1,"load_procs":0,"rc":0,"elapsed_s":25.921268006,"assertion":""}
+{"label":"r5-idle","run":2,"load_procs":0,"rc":0,"elapsed_s":25.926604582,"assertion":""}
+{"label":"r5.1-load4","run":1,"load_procs":4,"rc":0,"elapsed_s":26.341384292,"assertion":""}
+{"label":"r5.1-load4","run":2,"load_procs":4,"rc":0,"elapsed_s":26.113923848,"assertion":""}
+{"label":"r5.1-load4","run":3,"load_procs":4,"rc":0,"elapsed_s":26.126024981,"assertion":""}
+{"label":"r5-load4","run":1,"load_procs":4,"rc":0,"elapsed_s":26.312157975,"assertion":""}
+{"label":"r5-load4","run":2,"load_procs":4,"rc":0,"elapsed_s":26.205678736,"assertion":""}
+{"label":"r5-load4","run":3,"load_procs":4,"rc":0,"elapsed_s":26.189851145,"assertion":""}

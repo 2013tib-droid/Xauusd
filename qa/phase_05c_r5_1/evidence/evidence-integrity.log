@@ -1,0 +1,79 @@
+## candidate identity
+5acf8ec6f47be7bd2522b0229818bbb1b7194871
+4bd69794a792ead5ed370f341908aa7bd6c6b0c4
+5acf8ec6f47be7bd2522b0229818bbb1b7194871 Aziz Fri Dec 4 10:01:55 2026 +0700
+Enforce foreground capture publication deadlines
+## changed files R5..R5.1
+A	.github/workflows/phase-05c-r5-1.yml
+A	qa/phase_05c_r5/PHASE_05C_R5_INDEPENDENT_DELTA_QA.md
+A	qa/phase_05c_r5/REPRODUCE.md
+A	qa/phase_05c_r5/SHA256SUMS
+A	qa/phase_05c_r5/evidence/affected-safety.log
+A	qa/phase_05c_r5/evidence/api-isolation.log
+A	qa/phase_05c_r5/evidence/candidate-probes.log
+A	qa/phase_05c_r5/evidence/changed-files.txt
+A	qa/phase_05c_r5/evidence/dashboard-build.log
+A	qa/phase_05c_r5/evidence/github_metadata.json
+A	qa/phase_05c_r5/evidence/historical.log
+A	qa/phase_05c_r5/evidence/hosted_verification.json
+A	qa/phase_05c_r5/evidence/independent.log
+A	qa/phase_05c_r5/evidence/independent.xml
+A	qa/phase_05c_r5/evidence/local-r4-identities.txt
+A	qa/phase_05c_r5/evidence/local-r5-identities.txt
+A	qa/phase_05c_r5/evidence/protected-and-identities.log
+A	qa/phase_05c_r5/evidence/r4-blocked.jsonl
+A	qa/phase_05c_r5/evidence/r4-comparison.xml
+A	qa/phase_05c_r5/evidence/r4-deterministic.jsonl
+A	qa/phase_05c_r5/evidence/r5-blocked.jsonl
+A	qa/phase_05c_r5/evidence/r5-deterministic.jsonl
+A	qa/phase_05c_r5/evidence/r5-latency.jsonl
+A	qa/phase_05c_r5/gate_and_finding_resolution.json
+A	qa/phase_05c_r5/test_independent.py
+A	qa/phase_05c_r5/verify_hosted.py
+A	reports/PHASE_05C_R5_1_FINDING_RESOLUTION.json
+A	reports/PHASE_05C_R5_1_REMEDIATION_REPORT.md
+A	reports/PHASE_05C_R5_1_TEST_REPORT.md
+A	scripts/check_phase_05c_r5_1_evidence.py
+A	tests/realtime/test_phase_05c_r5_1_publication.py
+M	xauusd/realtime/market_data/tick_capture.py
+M	xauusd/realtime/market_data/tick_journal.py
+## QA dir vs original QA commit
+qa/phase_05c_r5 identical to 8dcc632
+  PHASE_05C_R5_INDEPENDENT_DELTA_QA.md: OK
+  REPRODUCE.md: OK
+  evidence/affected-safety.log: OK
+  evidence/api-isolation.log: OK
+  evidence/candidate-probes.log: OK
+  evidence/changed-files.txt: OK
+  evidence/dashboard-build.log: OK
+  evidence/github_metadata.json: OK
+  evidence/historical.log: OK
+  evidence/hosted_verification.json: OK
+  evidence/independent.log: OK
+  evidence/independent.xml: OK
+  evidence/local-r4-identities.txt: OK
+  evidence/local-r5-identities.txt: OK
+  evidence/protected-and-identities.log: OK
+  evidence/r4-blocked.jsonl: OK
+  evidence/r4-comparison.xml: OK
+  evidence/r4-deterministic.jsonl: OK
+  evidence/r5-blocked.jsonl: OK
+  evidence/r5-deterministic.jsonl: OK
+  evidence/r5-latency.jsonl: OK
+  gate_and_finding_resolution.json: OK
+  test_independent.py: OK
+  verify_hosted.py: OK
+## implementation outside market_data unchanged R5..R5.1
+ xauusd/realtime/market_data/tick_capture.py |  34 ++++++--
+ xauusd/realtime/market_data/tick_journal.py | 129 +++++++++++++++++++++-------
+ 2 files changed, 121 insertions(+), 42 deletions(-)
+## protected-baseline freeze checks
+Phase 05C-R5 ancestry and protected paths verified
+r5 check_phase_05c_r5_freeze.py OK
+Phase 05C-R4 protected paths and independent test bodies verified
+r4 check_phase_05c_r4_freeze.py OK
+dataset guard OK
+Retained 887 R5 identities and added 8
+checker identities OK
+checker probes OK
+checker skips OK

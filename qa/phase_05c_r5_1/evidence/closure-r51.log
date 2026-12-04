@@ -1,0 +1,78 @@
+.........busy_expired waited_s 0.1015
+.acquired_late waited_s 0.3305
+.busy_not_expired waited_s 0.1017
+.acquired_timely waited_s 0.0591
+................race_outcomes {'ATTESTED': 15}
+.....
+==================================== PASSES ====================================
+________ test_collector_pause_before_transaction_exact_boundary[0-True] ________
+------------------------------ Captured log call -------------------------------
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=CAPTURE_STALE
+___________ test_collector_late_commit_with_fault_recording_failure ____________
+------------------------------ Captured log call -------------------------------
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=CAPTURE_COMMIT_OVERRUN
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:217 capture_deadline_fault_not_recorded
+Traceback (most recent call last):
+  File "$SCRATCH/wt/r51/xauusd/realtime/market_data/tick_capture.py", line 207, in _collect
+    journal.ingest(pages, available, checkpoint, deadline_ns=capture_deadline(),
+  File "$SCRATCH/wt/r51/xauusd/realtime/market_data/tick_journal.py", line 329, in ingest
+    self.append("BATCH", at_ms, self._encode_pages(pages), expected=checkpoint, **timing)
+  File "$SCRATCH/wt/r51/qa/phase_05c_r5_1/test_closure.py", line 455, in append
+    return original(journal, kind, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$SCRATCH/wt/r51/xauusd/realtime/market_data/tick_journal.py", line 313, in append
+    raise CaptureDeadlineExpired(committed=True)
+xauusd.realtime.market_data.tick_journal.CaptureDeadlineExpired: CAPTURE_COMMIT_OVERRUN
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "$SCRATCH/wt/r51/xauusd/realtime/market_data/tick_capture.py", line 213, in _collect
+    return safe_stop(str(error), available,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$SCRATCH/wt/r51/xauusd/realtime/market_data/tick_capture.py", line 104, in safe_stop
+    journal.append("FAULT", now, {"reason": reason, "window": window},
+  File "$SCRATCH/wt/r51/qa/phase_05c_r5_1/test_closure.py", line 462, in append
+    return original(journal, kind, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$SCRATCH/wt/r51/xauusd/realtime/market_data/tick_journal.py", line 255, in append
+    self.db.execute("BEGIN IMMEDIATE")
+sqlite3.OperationalError: database is locked
+___________ test_collector_ack_overrun_keeps_timely_payload_eligible ___________
+------------------------------ Captured log call -------------------------------
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=CAPTURE_ACK_OVERRUN
+=========================== short test summary info ============================
+PASSED qa/phase_05c_r5_1/test_closure.py::test_entry_boundary_is_exclusive[-1-True]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_entry_boundary_is_exclusive[0-False]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_entry_boundary_is_exclusive[1-False]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[True-staging_ticks]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[True-staging_state]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[True-marker]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[False-staging_ticks]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[False-staging_state]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[False-marker]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[busy_expired]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[acquired_late]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[busy_not_expired]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[acquired_timely]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_late_commit_is_durable_but_ineligible_everywhere[True]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_late_commit_is_durable_but_ineligible_everywhere[False]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_quarantine_survives_reopen_and_blocks_all_non_fault_inputs
+PASSED qa/phase_05c_r5_1/test_closure.py::test_only_the_acknowledgement_deletes_the_marker
+PASSED qa/phase_05c_r5_1/test_closure.py::test_market_data_api_never_reads_the_tick_journal
+PASSED qa/phase_05c_r5_1/test_closure.py::test_readers_before_during_and_after_acknowledgement
+PASSED qa/phase_05c_r5_1/test_closure.py::test_acknowledgement_failure_leaves_quarantine[lock_contention]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_acknowledgement_failure_leaves_quarantine[rollback]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_collector_pause_before_transaction_exact_boundary[-1-False]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_collector_pause_before_transaction_exact_boundary[0-True]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_collector_late_commit_with_fault_recording_failure
+PASSED qa/phase_05c_r5_1/test_closure.py::test_collector_ack_overrun_keeps_timely_payload_eligible
+PASSED qa/phase_05c_r5_1/test_closure.py::test_sigkill_between_commit_and_acknowledgement[before_ack]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_sigkill_between_commit_and_acknowledgement[late_then_kill]
+PASSED qa/phase_05c_r5_1/test_closure.py::test_handoff_attempt_between_commit_and_ack_is_refused
+PASSED qa/phase_05c_r5_1/test_closure.py::test_concurrent_handoff_race_preserves_invariants
+PASSED qa/phase_05c_r5_1/test_closure.py::test_legacy_r5_writer_cannot_write_into_quarantine
+PASSED qa/phase_05c_r5_1/test_closure.py::test_open_legacy_r5_handle_is_fenced_by_quarantine
+PASSED qa/phase_05c_r5_1/test_closure.py::test_legacy_r5_replay_does_not_honor_quarantine
+PASSED qa/phase_05c_r5_1/test_closure.py::test_legacy_r5_writer_publishes_without_deadline_on_migrated_journal
+33 passed in 8.46s

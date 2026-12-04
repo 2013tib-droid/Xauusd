@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="19" time="9.896" timestamp="2026-12-04T04:11:54.583834+00:00" hostname="vm"><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_watchdog_after_first_capture[0.999-False]" time="0.077" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_watchdog_after_first_capture[1.001-True]" time="0.075" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_publication_after_watchdog_expires[before_transaction]" time="0.045"><failure message="assert (1800000064000, 1800000000000) == (1800000065000, 1800000060000)&#10;  &#10;  At index 0 diff: 1800000064000 != 1800000065000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_publication_after_watchdo0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f0a934f1a60&gt;
+point = 'before_transaction'
+
+    @pytest.mark.parametrize("point", ["before_transaction", "during_transaction"])
+    def test_publication_after_watchdog_expires(tmp_path, monkeypatch, point):
+        """Characterize visibility of a late commit with otherwise valid input."""
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63)
+        original = TickJournal.ingest
+        writes = []
+    
+        def advance():
+            writes.append(sim.timer())
+            if len(writes) == 2:
+                sim.elapse(1.2)
+    
+        if point == "before_transaction":
+            def ingest(journal, *args, **kwargs):
+                advance()
+                return original(journal, *args, **kwargs)
+            monkeypatch.setattr(TickJournal, "ingest", ingest)
+        else:
+            original_append = TickJournal.append
+    
+            def append(journal, kind, *args, **kwargs):
+                if kind == "BATCH":
+                    journal.db.create_function("stall", 0, advance)
+                    journal.db.execute("CREATE TEMP TRIGGER IF NOT EXISTS stall_batch BEFORE INSERT ON inputs "
+                                       "WHEN new.kind='BATCH' BEGIN SELECT stall(); END")
+                return original_append(journal, kind, *args, **kwargs)
+            monkeypatch.setattr(TickJournal, "append", append)
+        before = bounds(path)
+        assert run() is False
+        print(point, before, bounds(path), last_fault(path), "batch_starts_ns", writes)
+        assert len(writes) == 2
+&gt;       assert bounds(path) == (before[0] + 2000, before[1] + 60_000)
+E       assert (1800000064000, 1800000000000) == (1800000065000, 1800000060000)
+E         
+E         At index 0 diff: 1800000064000 != 1800000065000
+E         Use -v to get more diff
+
+../qa/qa/phase_05c_r5/test_independent.py:100: AssertionError</failure></testcase><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_publication_after_watchdog_expires[during_transaction]" time="0.060"><failure message="assert (1800000064000, 1800000000000) == (1800000065000, 1800000060000)&#10;  &#10;  At index 0 diff: 1800000064000 != 1800000065000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_publication_after_watchdo1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f0a93385fd0&gt;
+point = 'during_transaction'
+
+    @pytest.mark.parametrize("point", ["before_transaction", "during_transaction"])
+    def test_publication_after_watchdog_expires(tmp_path, monkeypatch, point):
+        """Characterize visibility of a late commit with otherwise valid input."""
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63)
+        original = TickJournal.ingest
+        writes = []
+    
+        def advance():
+            writes.append(sim.timer())
+            if len(writes) == 2:
+                sim.elapse(1.2)
+    
+        if point == "before_transaction":
+            def ingest(journal, *args, **kwargs):
+                advance()
+                return original(journal, *args, **kwargs)
+            monkeypatch.setattr(TickJournal, "ingest", ingest)
+        else:
+            original_append = TickJournal.append
+    
+            def append(journal, kind, *args, **kwargs):
+                if kind == "BATCH":
+                    journal.db.create_function("stall", 0, advance)
+                    journal.db.execute("CREATE TEMP TRIGGER IF NOT EXISTS stall_batch BEFORE INSERT ON inputs "
+                                       "WHEN new.kind='BATCH' BEGIN SELECT stall(); END")
+                return original_append(journal, kind, *args, **kwargs)
+            monkeypatch.setattr(TickJournal, "append", append)
+        before = bounds(path)
+        assert run() is False
+        print(point, before, bounds(path), last_fault(path), "batch_starts_ns", writes)
+        assert len(writes) == 2
+&gt;       assert bounds(path) == (before[0] + 2000, before[1] + 60_000)
+E       assert (1800000064000, 1800000000000) == (1800000065000, 1800000060000)
+E         
+E         At index 0 diff: 1800000064000 != 1800000065000
+E         Use -v to get more diff
+
+../qa/qa/phase_05c_r5/test_independent.py:100: AssertionError</failure></testcase><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_real_sqlite_write_lock_is_bounded" time="0.198" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_operational_stops_at_default_thresholds[cursor-CAPTURE_CURSOR_LAG_LIMIT]" time="0.095" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_operational_stops_at_default_thresholds[age-RECOVERY_BACKLOG_LIMIT]" time="0.070" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_operational_stops_at_default_thresholds[overdue-RECOVERY_BACKLOG_LIMIT]" time="0.089" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_operational_stops_at_default_thresholds[disk-None]" time="0.077" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_nominal_steady_state_separate_from_burst" time="2.341" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_spawned_receipt_failures_and_clock_latch[late]" time="1.302" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_spawned_receipt_failures_and_clock_latch[blocked]" time="1.301" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_spawned_receipt_failures_and_clock_latch[future]" time="0.539" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_spawned_receipt_failures_and_clock_latch[backward]" time="0.560" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_spawned_receipt_failures_and_clock_latch[malformed]" time="0.559" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_spawned_receipt_failures_and_clock_latch[supervisor]" time="0.775" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_latency_and_late_delivery" time="0.671" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_concurrent_ownership_fences_stale_handle" time="0.038" /><testcase classname="qa.qa.phase_05c_r5.test_independent" name="test_open_r4_connection_fails_after_r5_migration" time="0.479" /></testsuite></testsuites>

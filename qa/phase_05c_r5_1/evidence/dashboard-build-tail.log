@@ -1,0 +1,20 @@
+ok 12 - parallel polling cancels an unfinished sibling on failure before the next cycle
+  ---
+  duration_ms: 0.998305
+  type: 'test'
+  ...
+# Subtest: request latency is charged to the entry window and every feed gate
+ok 13 - request latency is charged to the entry window and every feed gate
+  ---
+  duration_ms: 0.163369
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 322.758769

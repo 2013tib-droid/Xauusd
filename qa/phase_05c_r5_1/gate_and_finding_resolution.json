@@ -1,0 +1,94 @@
+{
+  "repository": "2013tib-droid/Xauusd",
+  "review": "Phase 05C-R5.1 focused independent closure QA",
+  "candidate_sha": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+  "candidate_branch": "codex/phase-05c-r5-1-atomic-publication",
+  "r5_baseline_sha": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+  "original_independent_qa_sha": "8dcc632f193e0a1860423925f39240d58f3c0e3f",
+  "qa_branch": "claude/compassionate-hypatia-n4uu6z",
+  "qa_commit_sha": "see git log of qa_branch; recorded in the final hand-off message",
+  "hosted_ci": {
+    "run_id": 47256098926,
+    "job_id": 144783635124,
+    "conclusion": "success",
+    "head_sha": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+    "artifact_id": 15804591352,
+    "artifact_sha256": "eb4658cf52011b6fe083037022e3e29cb6889a316ab227cca11c53759dd4f045",
+    "artifact_digest_recomputed": true,
+    "embedded_head_matches": true,
+    "internal_manifest_entries_verified": 12,
+    "regression": {"passed": 890, "skipped": 5, "failed": 0},
+    "r5_identities": 887,
+    "r5_identities_retained": 887,
+    "r5_1_identities": 895
+  },
+  "local_environment": {"os": "Linux", "python": "3.12.3", "sqlite": "3.45.1", "cpus": 4},
+  "gates": {
+    "G01_evidence_integrity": {
+      "result": "PASS",
+      "evidence": ["evidence/hosted_verification.json", "evidence/github_metadata.json", "evidence/evidence-integrity.log"],
+      "notes": "Remediation report cites 22 manifest entries; the original SHA256SUMS has 24, all verified. Cosmetic."
+    },
+    "G02_deadline_enforcement": {
+      "result": "PASS",
+      "evidence": ["evidence/orig-independent-r5.log", "evidence/orig-independent-r51.log", "evidence/closure-r51.xml"],
+      "covered": ["pre-entry exclusive boundary (-1 ns, =, +1 ns)", "real write-lock BUSY and late grant", "staging after ticks/state/marker at = and > deadline", "collector pause to deadline and deadline-1ns", "full table snapshot equality after rejection"]
+    },
+    "G03_atomic_publication_and_quarantine": {
+      "result": "PASS",
+      "evidence": ["evidence/closure-r51.xml"],
+      "covered": ["delayed payload COMMIT at = and > deadline", "marker atomic with payload", "four views empty, replay and CLI replay refused, market-data API rejects file", "three reopens incl. pilot mode", "SIGKILL before ack and after late commit", "restarted supervised collector cannot write or clear", "fault recording blocked by real write lock", "static: single INSERT/DELETE of marker"]
+    },
+    "G04_acknowledgement_and_concurrency": {
+      "result": "PASS_WITH_LIMITATIONS",
+      "evidence": ["evidence/closure-r51.xml"],
+      "covered": ["readers during staging, between COMMIT and ack, pinned snapshot across ack, after ack", "ack lock contention and ack rollback", "ack overrun (3600 s pause) -> CAPTURE_ACK_OVERRUN, timely payload eligible", "handoff attempt between COMMIT and ack refused", "15-iteration handoff race invariants", "stale writer with deadline", "new and open legacy R5 handles cannot write into quarantine"],
+      "finding": "R5.1-CQA-01"
+    },
+    "G05_regression_and_isolation": {
+      "result": "PASS",
+      "evidence": ["evidence/full-r51.log", "evidence/full-r51-rerun.log", "evidence/rerun-dashboard-4.log", "evidence/affected-paths.log", "evidence/isolation-static.log", "evidence/sdk-latency-repeat.jsonl", "evidence/h1-workloads.jsonl"]
+    }
+  },
+  "findings": {
+    "R5-QA-01": {
+      "severity": "MEDIUM",
+      "prior": "OPEN",
+      "resolution": "CLOSED",
+      "scope": "R5.1 application paths, Linux synthetic scope",
+      "basis": "Unchanged original characterizations invert on R5.1; independent probes show expiry before entry, during lock acquisition and during staging roll back completely, and a late physical COMMIT stays ineligible through all supported consumers and restarts, including SIGKILL and failed fault recording."
+    },
+    "H1": {"severity": "HIGH", "prior": "PARTIALLY CLOSED", "resolution": "CLOSED", "scope": "Linux synthetic"},
+    "H2": {"severity": "HIGH", "prior": "CLOSED", "resolution": "CLOSED (preserved)"},
+    "H3": {"severity": "HIGH", "prior": "CLOSED", "resolution": "CLOSED (preserved)"},
+    "M1": {"severity": "MEDIUM", "prior": "CLOSED", "resolution": "CLOSED (preserved)"},
+    "M2": {"severity": "MEDIUM", "prior": "CLOSED", "resolution": "CLOSED (preserved)"},
+    "R5.1-CQA-01": {
+      "severity": "LOW",
+      "resolution": "OPEN",
+      "title": "No version fence against pre-R5.1 journal clients",
+      "impact": "Pinned R5 replay exports a quarantined journal into an artifact whose views expose the unconfirmed commit; a pinned R5 process can attest and publish on an R5.1-migrated journal without deadline enforcement. Diagnostic only; qualified=0, execution_allowed=0.",
+      "reproducers": [
+        "test_closure.py::test_legacy_r5_replay_does_not_honor_quarantine",
+        "test_closure.py::test_legacy_r5_writer_publishes_without_deadline_on_migrated_journal"
+      ],
+      "required_before_pilot": "Advance the writer/replay protocol fence or prove by deployment control that no pre-R5.1 binary can reach the journal."
+    }
+  },
+  "accepted_limitations": [
+    "Late acknowledgement: eligibility of a timely payload may flip arbitrarily late; collector fail-stops with CAPTURE_ACK_OVERRUN.",
+    "Ack-window crash or contention permanently quarantines the journal; no supported clearance path; operator procedure needed.",
+    "Raw table reads are outside the publication contract.",
+    "No physical fsync stall, suspend or device-latency test; synthetic injection only."
+  ],
+  "verdicts": {
+    "r5_qa_01": "CLOSED",
+    "engineering_integrity": "PASS_WITH_LIMITATIONS",
+    "phase_05c_engineering_signoff_eligibility": "ELIGIBLE_LINUX_SYNTHETIC_SCOPE_CONDITIONAL_ON_R5.1-CQA-01_BEFORE_PILOT",
+    "linux_synthetic_qualification": "PASS_WITH_LIMITATIONS",
+    "native_windows_qualification": "NOT_VERIFIED",
+    "actual_mt5_provider_qualification": "NOT_VERIFIED",
+    "diagnostic_pilot_readiness": "NO_GO",
+    "live_trading": "NOT_AUTHORIZED"
+  }
+}

@@ -1,0 +1,104 @@
+{
+ "embedded_head": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+ "files": {
+  "api-isolation.xml": {
+   "counts": {
+    "pass": 4
+   },
+   "internal_manifest_match": true,
+   "sha256": "99c2a852e3fd6c2fa600e2d7d02f17c3020739a9414d19500cddb3dbf1fba6fb"
+  },
+  "phase-05c-r3-characterizations.xml": {
+   "counts": {
+    "pass": 5
+   },
+   "internal_manifest_match": true,
+   "sha256": "57cfab03b89296b06809917d73a6559cdb9f24bfae97ac611927cbc90259b63b"
+  },
+  "phase-05c-r4-delta.xml": {
+   "counts": {
+    "failure": 5
+   },
+   "internal_manifest_match": true,
+   "sha256": "f5a369a2bfda60acca2157fa4b2fefb6f4736b4710f320a97982c021a1a1692f"
+  },
+  "phase-05c-r5-1-head.txt": {
+   "internal_manifest_match": true,
+   "sha256": "ab5c5ec4089230157d8d38bb8d7662fa2854482b3098238a4c9a4c9cb828dc60"
+  },
+  "phase-05c-r5-1-regression.xml": {
+   "counts": {
+    "pass": 890,
+    "skipped": 5
+   },
+   "internal_manifest_match": true,
+   "sha256": "308b52ae5ad7817a64e32dccb365f9f49d8bc6771e67b8220b90692b95a11e84"
+  },
+  "r4-identities.txt": {
+   "internal_manifest_match": true,
+   "sha256": "ab6ce4ffa433b43380ea74d12457309b3a40ca7e34e9a31021920a66983f095d"
+  },
+  "r5-1-identities.txt": {
+   "internal_manifest_match": true,
+   "sha256": "f858a782ded08bdf8e98a159798dff91c072937f31b3cfa9e28bbc272496027f"
+  },
+  "r5-1-independent.xml": {
+   "counts": {
+    "failure": 2,
+    "pass": 17
+   },
+   "internal_manifest_match": true,
+   "sha256": "a8937f0ad300b350d6b3b559cb83767d9be46d44c65cb58871762c1b4ab904f4"
+  },
+  "r5-1-publication.xml": {
+   "counts": {
+    "pass": 8
+   },
+   "internal_manifest_match": true,
+   "sha256": "d5ed2c8e58fe1853df1a1cabe8fd48207a0d7acaf40c8017eb5c681ab1ca9d36"
+  },
+  "r5-identities.txt": {
+   "internal_manifest_match": true,
+   "sha256": "85282b90adb7e6867eebe3719068bcf7c7c5f52c0fd08e57fe8dd81685def68a"
+  },
+  "r5-independent.xml": {
+   "counts": {
+    "pass": 19
+   },
+   "internal_manifest_match": true,
+   "sha256": "db98c487aa0bc1fcff23942717d0eef8afb51ef46d438b6c64aab46b04f98e5d"
+  },
+  "r5-publication.xml": {
+   "counts": {
+    "failure": 6,
+    "pass": 2
+   },
+   "internal_manifest_match": true,
+   "sha256": "5671bdbc067da436549557aa8b5b8c52f37252f605c671959f37924e53d20d6b"
+  }
+ },
+ "identities": {
+  "added": [
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_deadline_keeps_attested_writer_fencing",
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[begin]",
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[equal]",
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[lock]",
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[precommit]",
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[staged]",
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[timely]",
+   "tests/realtime/test_phase_05c_r5_1_publication.py::test_in_flight_commit_overrun_is_ineligible"
+  ],
+  "r5": 887,
+  "r5_1": 895,
+  "retained": 887
+ },
+ "problems": [],
+ "skips": {
+  "test_backward_500ms_step_during_poll_sleep_is_accepted_limitation": "R3 characterization, run unchanged against the pinned R3 candidate",
+  "test_capture_cli_requires_trusted_utc_and_evidence": "R3 CLI characterization, run unchanged against the pinned R3 candidate",
+  "test_cumulative_sub_tolerance_forward_steps_are_unbounded_limitation": "R3 characterization, run unchanged against the pinned R3 candidate",
+  "test_in_process_restart_without_attestation_accepts_stepped_clock_limitation": "R3 characterization, run unchanged against the pinned R3 candidate",
+  "test_self_attestation_from_wrong_local_clock_is_accepted_limitation": "R3 characterization, run unchanged against the pinned R3 candidate"
+ },
+ "zip_sha256": "eb4658cf52011b6fe083037022e3e29cb6889a316ab227cca11c53759dd4f045"
+}

@@ -1,0 +1,228 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+.........................................FFF............................ [ 40%]
+........ss....s......s.............................s.................... [ 48%]
+...................................................F.................... [ 56%]
+........................................................................ [ 64%]
+........................................................................ [ 72%]
+........................................................................ [ 80%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+...............................                                          [100%]
+=================================== FAILURES ===================================
+_________ test_dashboard_api_opt_in_and_execution_isolation[SYNTHETIC] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_dashboard_api_opt_in_and_0')
+environment = 'SYNTHETIC'
+
+    @pytest.mark.parametrize("environment", ["SYNTHETIC", "DEMO LIVE", "LIVE"])
+    def test_dashboard_api_opt_in_and_execution_isolation(tmp_path, environment):
+        market, execution = tmp_path / "market", tmp_path / "execution"
+        with ExecutionJournal(execution, make_v2()):
+            pass
+>       with TestClient(create_dashboard_app(execution)) as client:
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/realtime/test_phase_05c_market_data.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+web/quantlab/serve.py:38: in create_dashboard_app
+    app.mount("/", StaticFiles(directory=assets, html=True))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <starlette.staticfiles.StaticFiles object at 0x7fd102d514f0>
+directory = PosixPath('$SCRATCH/wt/r51/web/quantlab/dist')
+packages = None, html = True, check_dir = True, follow_symlink = False
+
+    def __init__(
+        self,
+        *,
+        directory: PathLike | None = None,
+        packages: list[str | tuple[str, str]] | None = None,
+        html: bool = False,
+        check_dir: bool = True,
+        follow_symlink: bool = False,
+    ) -> None:
+        self.directory = directory
+        self.packages = packages
+        self.all_directories = self.get_directories(directory, packages)
+        self.html = html
+        self.config_checked = False
+        self.follow_symlink = follow_symlink
+        if check_dir and directory is not None and not os.path.isdir(directory):
+>           raise RuntimeError(f"Directory '{directory}' does not exist")
+E           RuntimeError: Directory '$SCRATCH/wt/r51/web/quantlab/dist' does not exist
+
+../../venv/lib/python3.12/site-packages/starlette/staticfiles.py:56: RuntimeError
+_________ test_dashboard_api_opt_in_and_execution_isolation[DEMO LIVE] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_dashboard_api_opt_in_and_1')
+environment = 'DEMO LIVE'
+
+    @pytest.mark.parametrize("environment", ["SYNTHETIC", "DEMO LIVE", "LIVE"])
+    def test_dashboard_api_opt_in_and_execution_isolation(tmp_path, environment):
+        market, execution = tmp_path / "market", tmp_path / "execution"
+        with ExecutionJournal(execution, make_v2()):
+            pass
+>       with TestClient(create_dashboard_app(execution)) as client:
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/realtime/test_phase_05c_market_data.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+web/quantlab/serve.py:38: in create_dashboard_app
+    app.mount("/", StaticFiles(directory=assets, html=True))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <starlette.staticfiles.StaticFiles object at 0x7fd102d113a0>
+directory = PosixPath('$SCRATCH/wt/r51/web/quantlab/dist')
+packages = None, html = True, check_dir = True, follow_symlink = False
+
+    def __init__(
+        self,
+        *,
+        directory: PathLike | None = None,
+        packages: list[str | tuple[str, str]] | None = None,
+        html: bool = False,
+        check_dir: bool = True,
+        follow_symlink: bool = False,
+    ) -> None:
+        self.directory = directory
+        self.packages = packages
+        self.all_directories = self.get_directories(directory, packages)
+        self.html = html
+        self.config_checked = False
+        self.follow_symlink = follow_symlink
+        if check_dir and directory is not None and not os.path.isdir(directory):
+>           raise RuntimeError(f"Directory '{directory}' does not exist")
+E           RuntimeError: Directory '$SCRATCH/wt/r51/web/quantlab/dist' does not exist
+
+../../venv/lib/python3.12/site-packages/starlette/staticfiles.py:56: RuntimeError
+___________ test_dashboard_api_opt_in_and_execution_isolation[LIVE] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_dashboard_api_opt_in_and_2')
+environment = 'LIVE'
+
+    @pytest.mark.parametrize("environment", ["SYNTHETIC", "DEMO LIVE", "LIVE"])
+    def test_dashboard_api_opt_in_and_execution_isolation(tmp_path, environment):
+        market, execution = tmp_path / "market", tmp_path / "execution"
+        with ExecutionJournal(execution, make_v2()):
+            pass
+>       with TestClient(create_dashboard_app(execution)) as client:
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/realtime/test_phase_05c_market_data.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+web/quantlab/serve.py:38: in create_dashboard_app
+    app.mount("/", StaticFiles(directory=assets, html=True))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <starlette.staticfiles.StaticFiles object at 0x7fd102d11c10>
+directory = PosixPath('$SCRATCH/wt/r51/web/quantlab/dist')
+packages = None, html = True, check_dir = True, follow_symlink = False
+
+    def __init__(
+        self,
+        *,
+        directory: PathLike | None = None,
+        packages: list[str | tuple[str, str]] | None = None,
+        html: bool = False,
+        check_dir: bool = True,
+        follow_symlink: bool = False,
+    ) -> None:
+        self.directory = directory
+        self.packages = packages
+        self.all_directories = self.get_directories(directory, packages)
+        self.html = html
+        self.config_checked = False
+        self.follow_symlink = follow_symlink
+        if check_dir and directory is not None and not os.path.isdir(directory):
+>           raise RuntimeError(f"Directory '{directory}' does not exist")
+E           RuntimeError: Directory '$SCRATCH/wt/r51/web/quantlab/dist' does not exist
+
+../../venv/lib/python3.12/site-packages/starlette/staticfiles.py:56: RuntimeError
+_____________ test_batch_db_cannot_feed_dashboard_or_execution_api _____________
+
+journal = <xauusd.realtime.market_data.tick_journal.TickJournal object at 0x7fd102d733e0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_batch_db_cannot_feed_dash0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd102d73a10>
+
+    def test_batch_db_cannot_feed_dashboard_or_execution_api(journal, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+        from xauusd.realtime.__main__ import replay
+        from web.quantlab.serve import create_dashboard_app
+    
+        publish(journal, stream(), monkeypatch)
+        capture = tmp_path / "capture.db"
+        execution = tmp_path / "execution.db"
+        replay(execution, "mock", "v2")
+>       with TestClient(create_dashboard_app(execution, capture)) as attached, \
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                TestClient(create_dashboard_app(execution)) as control:
+
+tests/realtime/test_phase_05c_r_independent_qa.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+web/quantlab/serve.py:38: in create_dashboard_app
+    app.mount("/", StaticFiles(directory=assets, html=True))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <starlette.staticfiles.StaticFiles object at 0x7fd102b99400>
+directory = PosixPath('$SCRATCH/wt/r51/web/quantlab/dist')
+packages = None, html = True, check_dir = True, follow_symlink = False
+
+    def __init__(
+        self,
+        *,
+        directory: PathLike | None = None,
+        packages: list[str | tuple[str, str]] | None = None,
+        html: bool = False,
+        check_dir: bool = True,
+        follow_symlink: bool = False,
+    ) -> None:
+        self.directory = directory
+        self.packages = packages
+        self.all_directories = self.get_directories(directory, packages)
+        self.html = html
+        self.config_checked = False
+        self.follow_symlink = follow_symlink
+        if check_dir and directory is not None and not os.path.isdir(directory):
+>           raise RuntimeError(f"Directory '{directory}' does not exist")
+E           RuntimeError: Directory '$SCRATCH/wt/r51/web/quantlab/dist' does not exist
+
+../../venv/lib/python3.12/site-packages/starlette/staticfiles.py:56: RuntimeError
+----------------------------- Captured stdout call -----------------------------
+23826 committed events · 95f1dc8f05e949b9b3a27283fae7593e18aa7a2293b8e4004b5a3be2e05d05fe
+=============================== warnings summary ===============================
+../../venv/lib/python3.12/site-packages/starlette/testclient.py:45
+  $SCRATCH/venv/lib/python3.12/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/data_pipeline/test_qa_resolution.py: 16 warnings
+tests/test_brief.py: 17 warnings
+tests/test_engine.py: 20 warnings
+tests/test_phase_02a.py: 48 warnings
+  $SCRATCH/wt/r51/xauusd/data.py:172: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    session[df.index.dayofweek >= 5] = "off"  # weekend
+
+tests/test_brief.py: 19 warnings
+tests/test_engine.py: 5 warnings
+  $SCRATCH/wt/r51/xauusd/data.py:135: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    vol[idx.dayofweek >= 5] = 0.15
+
+tests/test_engine.py::test_only_one_position_open_at_a_time
+tests/test_engine.py::test_only_one_position_open_at_a_time
+  $SCRATCH/venv/lib/python3.12/site-packages/pandas/core/series.py:848: Pandas4Warning: Series.values returning an ndarray that drops timezone information for DatetimeTZDtype is deprecated. In a future version, this will return the underlying DatetimeArray instead. Use 'Series.dt.tz_convert(None).to_numpy()' to get a NumPy array of UTC values, or 'Series.array' to get the ExtensionArray.
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[SYNTHETIC]
+FAILED tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[DEMO LIVE]
+FAILED tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[LIVE]
+FAILED tests/realtime/test_phase_05c_r_independent_qa.py::test_batch_db_cannot_feed_dashboard_or_execution_api
+4 failed, 886 passed, 5 skipped, 128 warnings in 473.45s (0:07:53)

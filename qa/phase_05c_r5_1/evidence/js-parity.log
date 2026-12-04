@@ -1,0 +1,7 @@
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+parity exit 0
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+engine_regression exit 0

@@ -1,0 +1,35 @@
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:99 collector_stopped reason=CAPTURE_COMMIT_OVERRUN
+FAILED qa/phase_05c_r5_1/test_closure.py::test_entry_boundary_is_exclusive[-1-True]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_entry_boundary_is_exclusive[0-False]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_entry_boundary_is_exclusive[1-False]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[True-staging_ticks]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[True-staging_state]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[True-marker]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[False-staging_ticks]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[False-staging_state]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_expiry_during_staging_rolls_back_everything[False-marker]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[busy_expired]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[acquired_late]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[busy_not_expired]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_write_lock_acquisition[acquired_timely]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_late_commit_is_durable_but_ineligible_everywhere[True]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_late_commit_is_durable_but_ineligible_everywhere[False]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_quarantine_survives_reopen_and_blocks_all_non_fault_inputs
+FAILED qa/phase_05c_r5_1/test_closure.py::test_only_the_acknowledgement_deletes_the_marker
+FAILED qa/phase_05c_r5_1/test_closure.py::test_market_data_api_never_reads_the_tick_journal
+FAILED qa/phase_05c_r5_1/test_closure.py::test_readers_before_during_and_after_acknowledgement
+FAILED qa/phase_05c_r5_1/test_closure.py::test_acknowledgement_failure_leaves_quarantine[lock_contention]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_acknowledgement_failure_leaves_quarantine[rollback]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_collector_pause_before_transaction_exact_boundary[-1-False]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_collector_pause_before_transaction_exact_boundary[0-True]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_collector_late_commit_with_fault_recording_failure
+FAILED qa/phase_05c_r5_1/test_closure.py::test_collector_ack_overrun_keeps_timely_payload_eligible
+FAILED qa/phase_05c_r5_1/test_closure.py::test_sigkill_between_commit_and_acknowledgement[before_ack]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_sigkill_between_commit_and_acknowledgement[late_then_kill]
+FAILED qa/phase_05c_r5_1/test_closure.py::test_handoff_attempt_between_commit_and_ack_is_refused
+FAILED qa/phase_05c_r5_1/test_closure.py::test_concurrent_handoff_race_preserves_invariants
+FAILED qa/phase_05c_r5_1/test_closure.py::test_legacy_r5_writer_cannot_write_into_quarantine
+FAILED qa/phase_05c_r5_1/test_closure.py::test_open_legacy_r5_handle_is_fenced_by_quarantine
+FAILED qa/phase_05c_r5_1/test_closure.py::test_legacy_r5_replay_does_not_honor_quarantine
+FAILED qa/phase_05c_r5_1/test_closure.py::test_legacy_r5_writer_publishes_without_deadline_on_migrated_journal
+33 failed in 5.11s
