@@ -297,7 +297,7 @@ def test_collector_blocks_decision_clock_regression_across_restart(tmp_path):
     from dataclasses import dataclass
     from types import SimpleNamespace
 
-    from xauusd.realtime.market_data.tick_capture import collect
+    from xauusd.realtime.market_data.tick_capture import collect_synthetic as collect
 
     @dataclass
     class Instrument:
@@ -358,7 +358,7 @@ def test_collector_recovers_outside_overlap_with_one_backfill_budget(tmp_path):
     from dataclasses import dataclass
     from types import SimpleNamespace
 
-    from xauusd.realtime.market_data.tick_capture import collect
+    from xauusd.realtime.market_data.tick_capture import collect_synthetic as collect
 
     @dataclass
     class Instrument:

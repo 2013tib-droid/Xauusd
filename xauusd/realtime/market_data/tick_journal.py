@@ -8,7 +8,7 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 
-from .batch import MINUTE, SECOND, Tick
+from .batch import ClockAnomaly, MINUTE, SECOND, Tick
 
 
 RECOVERY_ATTEMPTS = 3
@@ -124,12 +124,13 @@ def private_path(path):
 
 
 class TickJournal:
-    def __init__(self, path, binding, origin_ms, closures=()):
+    def __init__(self, path, binding, origin_ms, closures=(), *, require_attestation=False):
         # Closures are explicit, owner-supplied UTC intervals for this broker/symbol.
         if origin_ms <= 0 or any(not 0 < a < b for a, b in closures):
             raise ValueError("Invalid origin or closure interval")
         self.closures = tuple(sorted(closures))
         self.config = encode({"binding": binding, "origin_ms": origin_ms, "closures": self.closures})
+        self.session_attested = False
         self.db = sqlite3.connect(path)
         try:
             if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='replay_complete'").fetchone():
@@ -139,6 +140,11 @@ class TickJournal:
             self.db.executescript(SCHEMA)
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")
+                self.db.execute("CREATE TABLE IF NOT EXISTS pilot_clock_policy (required INTEGER PRIMARY KEY)")
+                if require_attestation:
+                    self.db.execute("INSERT OR IGNORE INTO pilot_clock_policy VALUES (1)")
+                    self.db.execute("CREATE TABLE IF NOT EXISTS pilot_utc_challenges (nonce TEXT PRIMARY KEY)")
+                self.require_attestation = self.db.execute("SELECT 1 FROM pilot_clock_policy").fetchone() is not None
                 stored = self.db.execute("SELECT value FROM settings").fetchone()
                 if stored is None:
                     self.db.execute("INSERT INTO settings VALUES (?)", (self.config,))
@@ -179,14 +185,23 @@ class TickJournal:
         self.db.execute("INSERT OR REPLACE INTO clock_trust VALUES (1, ?, ?, ?)",
                         (status, at_ms, encode(evidence)))
 
-    def append(self, kind, at_ms, payload, *, expected=None, _replay=False):
+    def attest(self, observation, now_ms, observed_ns):
+        checkpoint = self.checkpoint()
+        evidence = observation.check(now_ms, observed_ns, checkpoint[3])
+        self.append("CLOCK_ATTESTED", now_ms, evidence, expected=checkpoint, _attesting=True)
+        self.session_attested = True
+
+    def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False):
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             checkpoint = self.checkpoint()
             if expected is not None and expected != checkpoint:
                 raise RuntimeError("Concurrent batch collector")
-            if kind in ("BATCH", "RECOVERY", "NATIVE") and self.clock_untrusted():
+            if kind in ("BATCH", "RECOVERY", "NATIVE") and (self.clock_untrusted()
+                    or (self.require_attestation and not self.session_attested and not _replay)):
                 raise ValueError("CLOCK_UNTRUSTED")
+            if kind == "CLOCK_ATTESTED" and self.require_attestation and not (_attesting or _replay):
+                raise ValueError("CLOCK_ATTESTATION_REQUIRED")
             input_id = self.db.execute("INSERT INTO inputs(kind, at_ms, payload) VALUES (?, ?, ?)",
                                        (kind, at_ms, encode(payload))).lastrowid
             if kind == "BATCH":
@@ -207,6 +222,11 @@ class TickJournal:
                     raise ValueError("Clock attestation requires an evidence source")
                 if at_ms < checkpoint[3]:
                     raise ValueError("Clock attestation precedes accepted journal time")
+                if _attesting:
+                    try:
+                        self.db.execute("INSERT INTO pilot_utc_challenges VALUES (?)", (payload["challenge"],))
+                    except sqlite3.IntegrityError:
+                        raise ClockAnomaly("CLOCK_ATTESTATION_REPLAY") from None
                 self._clock_state("TRUSTED", at_ms, payload)
                 self.db.execute("UPDATE state SET recovery_until_ms=max(recovery_until_ms, ?)", (at_ms,))
             elif kind == "NATIVE":

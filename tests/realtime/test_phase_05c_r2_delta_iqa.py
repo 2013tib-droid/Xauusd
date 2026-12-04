@@ -14,7 +14,7 @@ from xauusd.realtime.market_data import tick_journal as storage
 from xauusd.realtime.market_data.batch import (
     IncompleteBatch, Page, utc_at,
 )
-from xauusd.realtime.market_data.tick_capture import collect
+from xauusd.realtime.market_data.tick_capture import collect_synthetic as collect
 
 from test_phase_05c_r_independent_qa import START, Terminal, feed, quote
 

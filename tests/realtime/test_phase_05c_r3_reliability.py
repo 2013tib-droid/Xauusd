@@ -11,7 +11,7 @@ from test_phase_05c_r2_delta_iqa import CollectorFeed, Polls, START, empty_scan
 from xauusd.realtime.adapters import AdapterError
 from xauusd.realtime.market_data import sdk_worker, tick_journal as storage
 from xauusd.realtime.market_data.batch import utc_at
-from xauusd.realtime.market_data.tick_capture import collect
+from xauusd.realtime.market_data.tick_capture import collect_synthetic as collect
 
 
 class SyntheticSDK:

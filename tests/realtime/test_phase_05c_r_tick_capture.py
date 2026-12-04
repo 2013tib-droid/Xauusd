@@ -10,7 +10,7 @@ from xauusd.realtime.adapters import AdapterError
 from xauusd.realtime.market_data.batch import (
     IncompleteBatch, MINUTE, SECOND, MT5TickBatchAdapter, Page, Tick, utc_at, utc_ms,
 )
-from xauusd.realtime.market_data.tick_capture import collect
+from xauusd.realtime.market_data.tick_capture import collect_synthetic as collect
 from xauusd.realtime.market_data.tick_journal import TickJournal, replay_ticks
 
 

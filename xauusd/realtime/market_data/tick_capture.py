@@ -14,43 +14,97 @@ from time import monotonic_ns
 
 from ..adapters import AdapterError
 from .batch import ClockAnomaly, ReadClock, SECOND, utc_ms
-from .sdk_worker import RECOVERY_CALLS, RECOVERY_FRACTION, SupervisedBatchAdapter
+from .sdk_worker import (
+    RECOVERY_CALLS, RECOVERY_COMMIT_RESERVE, RECOVERY_FRACTION, RECOVERY_TIMEOUT,
+    SupervisedBatchAdapter,
+)
+from .storage_limits import MIB, StorageLimits, check_replay_space
+from .utc_reference import acquire
 from .tick_journal import OVERLAP_MS, TickJournal, minute, private_path, replay_ticks
 
 LOG = logging.getLogger(__name__)
 
 
-def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monotonic_ns, clock_attestation=None):
+def collect(adapter, path, stop, *, closures=(), reconcile=False, storage_limits):
+    """Run the pilot with an in-process external UTC observation and storage limits."""
+    if not isinstance(storage_limits, StorageLimits):
+        raise ValueError("Pilot storage limits are required")
+    if adapter.source.environment != "DEMO LIVE":
+        raise ValueError("The diagnostic pilot requires a demo account")
+    return _collect(adapter, path, stop, closures=closures, reconcile=reconcile,
+                    reference_provider=acquire, storage_limits=storage_limits)
+
+
+def collect_synthetic(adapter, path, stop, **kwargs):
+    """Run fixture workloads with injected clocks and no external time access."""
+    return _collect(adapter, path, stop, **kwargs)
+
+
+def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monotonic_ns,
+             clock_attestation=None, reference_provider=None, storage_limits=None):
     journal = None
+    clock = ReadClock(adapter.clock, timer_ns)
     previous_clock = None
+    commit_reserve = RECOVERY_COMMIT_RESERVE
+    deferrals = 0
+    pilot = reference_provider is not None
     supervised = isinstance(adapter, SupervisedBatchAdapter)
     startup_probe = False
-    if supervised and clock_attestation is None:
+    if supervised and clock_attestation is None and not pilot:
         raise ValueError("Independent UTC attestation required")
     reconciliation_cursor = 0
     delay = adapter.poll_seconds
+    status_due_ns = None
+
+    def storage_ok(*, report=False):
+        if storage_limits is None:
+            return True
+        reason, sizes = storage_limits.inspect(path)
+        if reason or report:
+            LOG.log(logging.ERROR if reason else logging.INFO, "storage reason=%s %s", reason, sizes)
+        return reason is None
+
     try:
         while not stop.is_set():
+            cycle_start = timer_ns()
+            report = status_due_ns is None or cycle_start >= status_due_ns
+            if not storage_ok(report=report):
+                return False
+            if report:
+                status_due_ns = cycle_start + 60_000_000_000
             attempted = None
             recovery = False
             if journal is not None and journal.clock_untrusted() and not startup_probe:
                 stop.wait(min(30.0, delay))
                 continue
             try:
-                clock = ReadClock(adapter.clock, timer_ns, previous_clock)
+                if pilot and journal is None:
+                    observation = reference_provider(timer_ns)
+                    clock.sample()
+
+                if pilot and journal is not None:
+                    clock.sample()
                 if adapter.api is None:
+                    if not storage_ok():
+                        return False
                     adapter.connect()
                     now, _ = clock.sample()
                     login, server = adapter.account
                     binding = [adapter.source.environment, login, server, asdict(adapter.instrument)]
                     if journal is None:
+                        Path(path).touch(mode=0o600, exist_ok=True)
                         with closing(sqlite3.connect(path)) as db:
                             exists = db.execute("SELECT 1 FROM sqlite_master WHERE name='settings'").fetchone()
                             origin_row = db.execute("SELECT value FROM settings").fetchone() if exists else None
                         origin = json.loads(origin_row[0])["origin_ms"] if origin_row else now
-                        journal = TickJournal(path, binding, origin, closures)
+                        journal = TickJournal(path, binding, origin, closures, require_attestation=pilot)
                         resumed = origin_row is not None
-                        if supervised:
+                        if pilot:
+                            if not storage_ok():
+                                return False
+                            journal.attest(observation, now, clock.previous[1])
+                            LOG.info("clock_trust=TRUSTED")
+                        elif supervised:
                             reference, measured_ns, evidence = clock_attestation
                             _, observed_ns = clock.previous
                             if (abs((now - reference) * 1_000_000 - (observed_ns - measured_ns)) > 2_000_000_000
@@ -69,7 +123,8 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                             # A legacy journal has no continuity anchor. Allow one
                             # diagnostic probe for in-process adapters while the
                             # durable latch blocks all publication.
-                            startup_probe = not supervised and previous_clock is None and not journal.clock_untrusted()
+                            startup_probe = (not pilot and not supervised and previous_clock is None
+                                             and not journal.clock_untrusted())
                             raise ClockAnomaly("CLOCK_REGRESSION")
                         journal.append("RECONNECT", now, None, expected=checkpoint)
 
@@ -85,8 +140,15 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                 end = min(cursor + 30 * SECOND, (now // SECOND - 2) * SECOND)
                 if end > cursor:
                     attempted = [start, end]
+                    if not storage_ok():
+                        return False
                     pages = adapter.pages(start, end, timer_ns=timer_ns, read_clock=clock)
                     available, began = clock.sample()
+                    if stop.is_set():
+                        return
+                    if not storage_ok():
+                        return False
+                    available, _ = clock.sample()
                     journal.ingest(pages, available, checkpoint)
                     newest = journal.db.execute("SELECT max(event_ms) FROM ticks").fetchone()[0]
                     LOG.info("batch_committed cursor_ms=%s processing_ns=%s freshness_ms=%s",
@@ -94,37 +156,68 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                     attempted = None
                 now, began_recovery = clock.sample()
                 for slot in range(RECOVERY_CALLS if supervised else 1):
-                    remaining = adapter.poll_seconds * RECOVERY_FRACTION - (timer_ns() - began_recovery) / 1e9
-                    if supervised and remaining <= 0:
-                        break
                     interval = journal.next_recovery(now, first=slot == 0)
                     if interval is None:
                         break
-                    recovery = True
+                    if not storage_ok():
+                        return False
                     checkpoint = journal.checkpoint()
+                    remaining = adapter.poll_seconds * RECOVERY_FRACTION - (timer_ns() - began_recovery) / 1e9
+                    if supervised and remaining < RECOVERY_TIMEOUT + commit_reserve:
+                        deferrals += 1
+                        LOG.info("recovery_degraded=budget_deferral deferrals=%s remaining_s=%.3f",
+                                 deferrals, remaining)
+                        if slot == 0:
+                            # A single anomalously slow commit cannot suppress
+                            # future recovery indefinitely.
+                            commit_reserve = max(RECOVERY_COMMIT_RESERVE, commit_reserve / 2)
+                        break
+                    recovery = True
                     low, high, _ = interval
                     attempted = [low, high]
                     try:
-                        limits = {"recovery_timeout": min(remaining, 0.15)} if supervised else {}
+                        limits = {"recovery_timeout": RECOVERY_TIMEOUT} if supervised else {}
                         pages = adapter.pages(low, high, timer_ns=timer_ns, read_clock=clock, **limits)
                         failure = None
                     except ClockAnomaly:
                         raise
                     except AdapterError as error:
+                        if str(error) == "SDK_STOPPING":
+                            return
                         pages, failure = (), str(error)
-                    available, _ = clock.sample()
-                    now = available
-                    journal.recover(interval, pages, available, checkpoint, failure=failure)
+                    clock.sample()
+                    if stop.is_set():
+                        return
+                    if not storage_ok():
+                        return False
+                    now, _ = clock.sample()
+                    commit_start = timer_ns()
+                    journal.recover(interval, pages, now, checkpoint, failure=failure)
+                    commit_reserve = max(RECOVERY_COMMIT_RESERVE, (timer_ns() - commit_start) / 1e9)
                     attempted = None
                     if failure and (not supervised or adapter.api is None or adapter.worker.process is None):
                         raise AdapterError(failure)
                     recovery = False
                 startup_probe = False
+                if pilot:
+                    deferred = journal.db.execute("""
+                        SELECT 1 FROM coverage_intervals WHERE recovery_status='DEFERRED'
+                        ORDER BY end_ms, start_ms LIMIT 1
+                    """).fetchone()
+                    if deferred:
+                        LOG.warning("recovery_degraded=deferred_backlog")
                 if reconcile:
                     start_ms = journal.next_reconciliation(reconciliation_cursor, now)
                     if start_ms is not None:
                         checkpoint = journal.checkpoint()
+                        if not storage_ok():
+                            return False
                         status, native = adapter.native_bid_m1(start_ms)
+                        available, _ = clock.sample()
+                        if stop.is_set():
+                            return
+                        if not storage_ok():
+                            return False
                         available, _ = clock.sample()
                         journal.append("NATIVE", available,
                                        [start_ms, status, native, adapter.instrument.tick_size / 2],
@@ -135,8 +228,12 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                 previous_clock = clock.previous
                 delay = adapter.poll_seconds
             except (AdapterError, ValueError) as error:
+                if str(error) == "SDK_STOPPING":
+                    return
                 reason = str(error) if isinstance(error, AdapterError) else "INVALID_BATCH_OR_CLOCK"
                 if journal is not None:
+                    if not storage_ok():
+                        return False
                     cursor = journal.checkpoint()
                     try:
                         failed_at = utc_ms(adapter.clock())
@@ -154,21 +251,30 @@ def collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monot
                         startup_probe = False
                 LOG.warning("batch_retry %s worker_restarts=%s", reason,
                             adapter.worker.restarts if supervised else None)
-                if supervised and reason == "SDK_RESTART_EXHAUSTED":
+                if pilot and (journal is None or journal.clock_untrusted()):
+                    LOG.error("collector_stopped clock_trust=UNRESOLVED reason=%s", reason)
                     return False
+                if supervised and reason == "SDK_RESTART_EXHAUSTED":
+                    LOG.warning("worker_exhausted=true recovery_degraded=true; waiting for rolling cooldown")
                 try:
                     adapter.close()
                 except AdapterError:
                     LOG.warning("terminal_shutdown_failed")
-                previous_clock = None if isinstance(error, (ClockAnomaly, ValueError)) else clock.previous
+                if startup_probe:
+                    # The legacy diagnostic probe cannot write through the
+                    # existing latch. Its samples describe the reconnect only.
+                    clock = ReadClock(adapter.clock, timer_ns)
                 stop.wait(delay)
                 delay = min(30.0, delay * 2)
                 continue
-            stop.wait(adapter.poll_seconds)
+            stop.wait(max(0.0, adapter.poll_seconds - (timer_ns() - cycle_start) / 1e9))
     finally:
         if journal is not None:
             journal.close()
         adapter.close()
+        if pilot and supervised:
+            LOG.info("collector_shutdown worker_restarts=%s sdk_timeouts=%s budget_deferrals=%s",
+                     adapter.worker.restarts, adapter.worker.timeouts, deferrals)
 
 
 def main():
@@ -177,12 +283,12 @@ def main():
     capture = commands.add_parser("mt5-batch")
     capture.add_argument("--db", required=True, type=Path)
     capture.add_argument("--symbol", required=True)
-    capture.add_argument("--environment", choices=("DEMO LIVE", "LIVE"), required=True)
+    capture.add_argument("--environment", choices=("DEMO LIVE",), required=True)
     capture.add_argument("--poll-seconds", type=float, default=1.0)
     capture.add_argument("--closures", type=Path, help="Private JSON array of UTC interval endpoint pairs")
     capture.add_argument("--reconcile-bid", action="store_true")
-    capture.add_argument("--trusted-utc", required=True, help="Current UTC from an independent source")
-    capture.add_argument("--clock-evidence", required=True, help="Operator and independent UTC source reference")
+    capture.add_argument("--min-free-mib", required=True, type=int)
+    capture.add_argument("--journal-budget-mib", required=True, type=int)
     replay = commands.add_parser("replay")
     replay.add_argument("--db", required=True, type=Path)
     replay.add_argument("--output", required=True, type=Path)
@@ -191,6 +297,7 @@ def main():
     logging.basicConfig(level=logging.INFO)
     try:
         if args.command == "replay":
+            check_replay_space(args.db, private_path(args.output))
             replay_ticks(args.db, args.output, replace=args.replace)
         else:
             stop = Event()
@@ -202,18 +309,15 @@ def main():
                 closures = tuple((utc_ms(datetime.fromisoformat(a)), utc_ms(datetime.fromisoformat(b)))
                                  for a, b in pairs)
             path = private_path(args.db)
-            path.touch(mode=0o600, exist_ok=True)
-            measured_ns = monotonic_ns()
-            reference = utc_ms(datetime.fromisoformat(args.trusted_utc))
-            evidence = args.clock_evidence.strip()
-            if not evidence or not 0.1 <= args.poll_seconds <= 10:
-                raise ValueError("Independent clock evidence and a valid polling interval are required")
+            limits = StorageLimits(args.min_free_mib * MIB, args.journal_budget_mib * MIB)
+            if not 0.1 <= args.poll_seconds <= 10:
+                raise ValueError("Invalid polling interval")
             adapter = SupervisedBatchAdapter(args.symbol, args.environment, args.poll_seconds, stop)
             if collect(adapter, path, stop, closures=closures, reconcile=args.reconcile_bid,
-                       clock_attestation=(reference, measured_ns, {"source": evidence, "reference_ms": reference})) is False:
+                       storage_limits=limits) is False:
                 return 1
-    except (OSError, ValueError, TypeError, sqlite3.Error, RuntimeError):
-        LOG.error("Batch journal or collector configuration failed")
+    except (AdapterError, OSError, ValueError, TypeError, sqlite3.Error, RuntimeError) as error:
+        LOG.error("Batch collector stopped: %s", error)
         return 1
     return 0
 

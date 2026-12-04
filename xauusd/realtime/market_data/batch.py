@@ -87,6 +87,9 @@ class ReadClock:
             if any(abs((current[0] - prior[0]) * 1000 - (current[1] - prior[1]))
                    > CLOCK_TOLERANCE_NS for prior in (self.previous, self.anchor)):
                 raise ClockAnomaly("CLOCK_SKEW")
+            if any((current[1] - prior[1]) - (current[0] - prior[0]) * 1000 > 250_000_000
+                   for prior in (self.previous, self.anchor)):
+                raise ClockAnomaly("CLOCK_SKEW")
         else:
             self.anchor = current
         self.previous = current

@@ -75,7 +75,7 @@ output and configuration outside the checkout.
 ```powershell
 $privateData = Join-Path $env:LOCALAPPDATA 'QuantLabPrivate'
 New-Item -ItemType Directory -Force $privateData | Out-Null
-python -m xauusd.realtime.market_data.tick_capture mt5-batch --db (Join-Path $privateData 'ticks.sqlite3') --symbol XAUUSD --environment 'DEMO LIVE' --trusted-utc $independentUtcSample --clock-evidence $operatorEvidence --reconcile-bid
+python -m xauusd.realtime.market_data.tick_capture mt5-batch --db (Join-Path $privateData 'ticks.sqlite3') --symbol XAUUSD --environment 'DEMO LIVE' --min-free-mib 2048 --journal-budget-mib 4096
 python -m xauusd.realtime.market_data.tick_capture replay --db (Join-Path $privateData 'ticks.sqlite3') --output (Join-Path $privateData 'ticks-replay.sqlite3')
 ```
 
@@ -118,19 +118,50 @@ after a hard process stop is staging data and can be removed after confirming
 the producing process has exited. Windows broker and filesystem behavior
 require separate qualification.
 
-## Phase 05C-R3 clock recovery and worker exhaustion
+## Phase 05C-R4 diagnostic pilot procedure
 
-Supply a fresh independent ISO-8601 UTC reference as `$independentUtcSample` and the operator and
-source reference as `$operatorEvidence` at each batch start. Prepare the remaining arguments before
-obtaining the time sample. The launch check compares the reference with host UTC using elapsed
-monotonic time. Follow the [clock model](../reports/PHASE_05C_R3_CLOCK_TRUST_MODEL.md) for recovery
-after a clock incident or an accepted timestamp poisoned by an older collector.
+Run the batch command above in a Python 3.12 environment on the approved
+diagnostic Windows host, with a dedicated MT5 installation already open on a
+demo account. Disable algorithmic trading and trading through the external
+Python API. Take an authorized capture duration and a dedicated local volume
+into account when setting the two example limits.
 
-The collector uses a spawned SDK worker attached to a kill-on-close Windows Job Object. If that
-attachment fails, SDK operation stops. After restart exhaustion inspect the diagnostic logs, address
-the terminal or workstation fault and restart with fresh UTC evidence. Keep the existing database
-and its SQLite sidecars together. The [worker containment report](../reports/PHASE_05C_R3_WORKER_CONTAINMENT.md)
-records Linux synthetic evidence. Windows runtime validation is pending.
+The collector itself obtains the HTTPS UTC observation after Python startup.
+It uses a fresh TLS request to Google's `www.google.com/generate_204` endpoint
+and checks the server's HTTP Date and the monotonic latency. The host must
+reach that endpoint directly with certificate and hostname verification and
+without a TLS-intercepting proxy. A local ISO timestamp or evidence label
+cannot be supplied. Audit outbound connectivity, trust roots, latency and the
+source's measured offset from a qualified reference before authorizing a
+pilot. The endpoint's clock quality and availability on the target workstation
+remain unverified.
+
+On a clock fault, the command terminates with an error and leaves the latch in
+the journal. Stop and investigate the host clock and accepted timestamp before
+relaunching. If the accepted timestamp is ahead of verified UTC, leave the
+affected journal intact. Resume only when fresh independent UTC reaches that
+timestamp or use a separately authorized journal for a new observation period.
+
+A transport failure terminates the worker and applies exponential backoff.
+Four failures within 60 seconds block new spawns until the oldest of those
+failures ages out and the backoff ends. Spawning successfully does not erase
+failure history. A full supervisor restart starts an empty rolling window.
+Allow the in-process cooldown and investigate persistent errors before
+manually relaunching. Ctrl+C or SIGTERM cancels outstanding requests and exits.
+
+**Native Windows Job Object behavior is NOT VERIFIED.** The worker joins a
+kill-on-close job before the first SDK request. A terminal the SDK launches
+could join the job and be terminated at worker replacement. Verify attachment,
+descendant cleanup, and behavior with a dedicated terminal before a pilot.
+
+The capture guard counts the database, WAL and shared-memory sidecar and
+reserves 128 MiB for SQLite growth and temporary writes. It checks free disk
+space and the journal budget before scheduling work. Storage stop messages
+report the measured sizes and available bytes. Keep the journal and sidecars
+together. Plan replay output and staging on a volume with separate headroom
+for at least two journal-sized copies in addition to capture headroom. Stop
+capture before running a replay on the same volume. Preserve existing evidence
+when adding storage or moving the closed journal.
 
 For a read-only recovery snapshot, use SQLite against the live database or its
 backup. Use trusted `:now_ms` for the age calculation and compare cumulative
