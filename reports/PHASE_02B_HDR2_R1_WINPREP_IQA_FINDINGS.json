@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "candidate_sha": "726a239400f540392a91b4b5b07ccae6987df2db",
+  "findings": [
+    {
+      "id": "IQA-01",
+      "severity": "HIGH",
+      "title": "Full acquisition is ungated in the legacy exporter entry points",
+      "scenario": "Direct MT5 CLI or JForex editor entry can run a full request without WinPrep.",
+      "expected": "Require full authorization before any provider history call spanning the phase target.",
+      "actual": "Legacy MT5 CLI reached the capture function with the exact phase target and no token. The actual Java strategy issued a synthetic history call after accepting the full date range, then the fixture stopped it.",
+      "reproduction": "python -m pytest -q scripts/winprep_iqa/test_adversarial.py -k legacy_xm_full_range; See report, Local Java reproduction, then run DesktopProbe in a fresh temporary directory",
+      "evidence": [
+        "scripts/mt5_history_export.py:539",
+        "scripts/JForexHistoryExport.java:52",
+        "scripts/winprep_iqa/DesktopProbe.java"
+      ],
+      "result": "REPRODUCED",
+      "status": "OPEN"
+    },
+    {
+      "id": "IQA-02",
+      "severity": "HIGH",
+      "title": "JForex pilot resume trusts a changed desktop plan",
+      "scenario": "A stale or edited desktop-plan.json widens a pilot after its request was bound.",
+      "expected": "Resume and provenance must reject settings that differ from the authorized stage, folder and bounds.",
+      "actual": "Prepare returned 0 with the full target in a one-window pilot plan and no token. Provenance accepted a matching synthetic desktop request although request.json still recorded Pilot.",
+      "reproduction": "python -m pytest -q scripts/winprep_iqa/test_adversarial.py -k jforex_resume_trusts",
+      "evidence": [
+        "scripts/windows/winprep.py:252",
+        "scripts/windows/winprep.py:312"
+      ],
+      "result": "REPRODUCED",
+      "status": "OPEN"
+    },
+    {
+      "id": "IQA-03",
+      "severity": "HIGH",
+      "title": "JForex direct restart can replace orphan raw evidence",
+      "scenario": "Stop after CSV publication and before final receipt, then restart in the editor.",
+      "expected": "Restart must retain prior raw bytes or refuse the operation.",
+      "actual": "Prepare with Resume refused and preserved the orphan. The actual Java strategy replaced an IN_PROGRESS orphan and truncated existing staging on direct restart. A later restart skipped the finalized chunk.",
+      "reproduction": "python -m pytest -q scripts/winprep_iqa/test_adversarial.py -k desktop_orphan; See report, Local Java reproduction, then run DesktopProbe in a fresh temporary directory",
+      "evidence": [
+        "scripts/JForexHistoryExport.java:163",
+        "scripts/windows/inventory.py:210"
+      ],
+      "result": "REPRODUCED",
+      "status": "OPEN"
+    },
+    {
+      "id": "IQA-04",
+      "severity": "HIGH",
+      "title": "XM inventory silently loses earlier attempt snapshots",
+      "scenario": "An earlier, differing snapshot disappears while the active receipt still verifies.",
+      "expected": "All persisted snapshot digests referenced by attempt history must reconcile with files on disk.",
+      "actual": "Two distinct snapshots were created for one chunk. Removing the first was accepted and the raw list shrank from two to one. Active snapshot mutation and removal were rejected.",
+      "reproduction": "python -m pytest -q scripts/winprep_iqa/test_adversarial.py -k missing_prior_snapshot",
+      "evidence": [
+        "scripts/windows/inventory.py:103",
+        "scripts/windows/inventory.py:214",
+        "scripts/mt5_history_export.py:390"
+      ],
+      "result": "REPRODUCED",
+      "status": "OPEN"
+    },
+    {
+      "id": "IQA-05",
+      "severity": "MEDIUM",
+      "title": "XM resume rejects a recoverable initialization interruption",
+      "scenario": "Interrupt after preflight.json publication and before plan.json publication.",
+      "expected": "Identical Resume can recover safely or gives a specific preserve-and-restart procedure.",
+      "actual": "Resume refused the uninitialized folder. Preflight bytes survived and recovery requires a fresh run name.",
+      "reproduction": "python -m pytest -q scripts/winprep_iqa/test_adversarial.py -k interrupted_first_plan",
+      "evidence": [
+        "scripts/mt5_history_export.py:453",
+        "scripts/windows/winprep.py:224"
+      ],
+      "result": "REPRODUCED",
+      "status": "OPEN"
+    },
+    {
+      "id": "IQA-06",
+      "severity": "MEDIUM",
+      "title": "Duplicate evidence identifiers are silently collapsed",
+      "scenario": "An evidence file repeats an artifact digest key with differing filenames.",
+      "expected": "Reject duplicate identifiers before accepting an evidence plan.",
+      "actual": "The later filename won and the first, nonexistent artifact was silently ignored.",
+      "reproduction": "python -m pytest -q scripts/winprep_iqa/test_adversarial.py -k duplicate_evidence",
+      "evidence": [
+        "scripts/hdr2_evidence.py:28"
+      ],
+      "result": "REPRODUCED",
+      "status": "OPEN"
+    },
+    {
+      "id": "IQA-07",
+      "severity": "MEDIUM",
+      "title": "The owner guide assigns an unsupported parameter to an ambiguous stage",
+      "scenario": "Follow the instruction to add -Evidence while running the historical probe.",
+      "expected": "The guide identifies which launcher accepts -Evidence and how to pin the exact checkout.",
+      "actual": "The XM probe script has no Evidence parameter. The acquisition script accepts it. The checkout sequence checks a moving branch but does not switch to the pinned commit. A single final LASTEXITCODE can mask the preceding preflight outcome.",
+      "reproduction": "git show HEAD:scripts/windows/01_xm_probe.ps1; git show HEAD:scripts/windows/02_xm_acquire.ps1; git show HEAD:reports/PHASE_02B_HDR2_R1_WINPREP_OWNER_GUIDE.md",
+      "evidence": [
+        "reports/PHASE_02B_HDR2_R1_WINPREP_OWNER_GUIDE.md",
+        "scripts/windows/01_xm_probe.ps1"
+      ],
+      "result": "REPRODUCED",
+      "status": "OPEN"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+name: Phase 02B HDR2 independent audit
+on:
+  push:
+    branches: [codex/phase-02b-hdr2-r1-winprep-iqa]
+permissions:
+  contents: read
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          test "$(git rev-parse HEAD^)" = 726a239400f540392a91b4b5b07ccae6987df2db
+          python -m pip install -r requirements-data.txt
+          bash scripts/test_phase_02b_sq.sh
+          python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py scripts/test_phase_02b_hdr.py scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py
+      - run: |
+          curl -fsSL --max-time 45 -o "$RUNNER_TEMP/jforex.jar" https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar
+          echo "bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  $RUNNER_TEMP/jforex.jar" | sha256sum -c
+          mkdir "$RUNNER_TEMP/classes" "$RUNNER_TEMP/desktop" "$RUNNER_TEMP/r1-probe"
+          javac --release 11 -cp "$RUNNER_TEMP/jforex.jar" -d "$RUNNER_TEMP/classes" scripts/JForexHistoryExport.java scripts/winprep_iqa/DesktopProbe.java scripts/hdr2_r1_qa/JForexHistoryProbe.java
+          java -cp "$RUNNER_TEMP/classes:$RUNNER_TEMP/jforex.jar" DesktopProbe "$RUNNER_TEMP/desktop"
+          java -cp "$RUNNER_TEMP/classes:$RUNNER_TEMP/jforex.jar" JForexHistoryProbe "$RUNNER_TEMP/r1-probe"
+  windows-launcher-audit:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - shell: powershell
+        run: .\scripts\winprep_iqa\windows_smoke.ps1
+      - shell: pwsh
+        run: .\scripts\winprep_iqa\windows_smoke.ps1
