@@ -18,7 +18,11 @@ function Invoke-Winprep {
     $env:WINPREP_POWERSHELL = $PSVersionTable.PSVersion.ToString()
     Push-Location -LiteralPath $repo
     try {
-        & $exe.Source -B -m scripts.windows.winprep @Arguments
+        # Windows PowerShell 5.1 represents redirected native stderr as ErrorRecords.
+        # Stream diagnostics while preserving Python's explicit exit code.
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        & $exe.Source -B -m scripts.windows.winprep @Arguments 2>&1 | ForEach-Object { $_.ToString() }
         exit $LASTEXITCODE
     } finally {
         Pop-Location
