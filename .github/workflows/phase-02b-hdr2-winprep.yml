@@ -82,13 +82,19 @@ jobs:
           $python = (Get-Command python.exe).Source
           $preflight = (Resolve-Path scripts/windows/00_preflight.ps1).Path
           $probe = (Resolve-Path scripts/windows/02_xm_acquire.ps1).Path
-          function Check-ExpectedFailure([string]$Script, [string]$Expected, [string[]]$Arguments) {
+          function Check-ExpectedFailure([string]$Script, [string]$Expected, [hashtable]$Parameters) {
             $ErrorActionPreference = 'Continue'
-            $output = & powershell.exe -NoProfile -File $Script @Arguments 2>&1 | Out-String
-            if ($LASTEXITCODE -ne 2 -or $output -notmatch $Expected) { throw $output }
+            $output = & $Script @Parameters 2>&1 | Out-String
+            $code = $LASTEXITCODE
+            if ($code -ne 2 -or $output -notmatch $Expected) {
+              throw "Expected exit 2 and '$Expected' from $Script. Exit=$code Output=$output"
+            }
+            Write-Host "Observed expected failure: $Expected"
           }
-          Check-ExpectedFailure $preflight 'Install Python 3.12' @('-Root', $private, '-Python', (Join-Path $private 'missing.exe'))
-          Check-ExpectedFailure $preflight 'terminal64.exe path' @('-Root', $private, '-Python', $python, '-Terminal', (Join-Path $private 'missing.exe'))
-          Check-ExpectedFailure $preflight 'Install official JForex' @('-Root', $private, '-Python', $python, '-Provider', 'JForex')
-          Check-ExpectedFailure $probe 'requires explicit' @('-Root', $private, '-Python', $python, '-Server', 'XM-Demo', '-Run', 'full-test', '-Stage', 'Full')
+          $missing = Join-Path $private 'missing.exe'
+          Check-ExpectedFailure $preflight 'Install Python 3.12' @{Root=$private; Python=$missing}
+          Check-ExpectedFailure $preflight 'terminal64.exe path' @{Root=$private; Python=$python; Terminal=$missing}
+          Check-ExpectedFailure $preflight 'Install official JForex' @{Root=$private; Python=$python; Provider='JForex'}
+          Check-ExpectedFailure $probe 'requires explicit' @{Root=$private; Python=$python; Server='XM-Demo'; Run='full-test'; Stage='Full'}
           if (Get-ChildItem -LiteralPath $private) { throw 'Unexpected acquisition artifacts' }
+          exit 0

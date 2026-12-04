@@ -14,7 +14,7 @@ MT_STATES = (mt5.FINAL | mt5.EMPTY | mt5.RETRYABLE | set(mt5.SDK_ERRORS.values()
                  "UNATTEMPTED FEED_IDENTITY_CHANGED SESSION_CHANGED UNEXPECTED_BROKER_OR_SERVER "
                  "UNSUPPORTED_PLATFORM MT5_UNAVAILABLE LOCAL_IO_FAILURE INVALID_SYMBOL "
                  "SYMBOL_NOT_VISIBLE UNEXPECTED_INSTRUMENT UNSUPPORTED_ACCOUNT_MODE "
-                 "UNEXPECTED_SDK_SCHEMA".split()))
+                 "UNEXPECTED_SDK_SCHEMA WORKER_FAILURE WORKER_PROTOCOL_FAILURE".split()))
 JF_RAW = {"OBSERVED", "EMPTY_UNCLASSIFIED", "UNEXPECTED_OUT_OF_WINDOW_ROWS"}
 JF_STATES = JF_RAW | {"IN_PROGRESS", "HISTORY_API_ERROR", "UNATTEMPTED"}
 
@@ -101,6 +101,9 @@ def receipt_projection(root, audit):
     raw, checkpoints = root / "raw", root / "checkpoints"
     if any(path.resolve() != path for path in (raw, checkpoints)):
         raise ValueError("Linked acquisition directories are unsupported.")
+    if any(path.resolve() != path for directory in (root, raw, checkpoints)
+           for path in directory.glob("*.part")):
+        raise ValueError("Linked staging files are unsupported.")
     digest = mt5.plan_digest(plan)
     expected = set()
     for key, kind, start, end in mt5.jobs(plan):
@@ -176,6 +179,8 @@ def jforex_projection(root, audit):
             or any(point.utcoffset().total_seconds() or mt5.epoch_ms(point) % 60_000 for point in (start, end))):
         raise ValueError("Invalid JForex session or UTC boundaries.")
     fingerprint(session_path, request["session_sha256"])
+    if any(path.resolve() != path for path in root.glob("*.part")):
+        raise ValueError("Linked staging files are unsupported.")
     lo, hi = mt5.epoch_ms(start), mt5.epoch_ms(end)
     expected, files = set(), set()
     for lower in range(lo, hi, 3_600_000):

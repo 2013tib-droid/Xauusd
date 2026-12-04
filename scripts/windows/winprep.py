@@ -366,8 +366,15 @@ def review(args, root, review_path):
                     "Source epochs are not verified UTC unless independently mapped.",
                     "JForex excluded rows are counted by the R1 exporter and cannot be reconstructed."]}
     write_new(review_path / "manifest.json", manifest)
-    write_new(review_path / "coverage.json", {"window_counts": counts, "missing_ratio": None,
-              "coverage": "UNVERIFIED", "provider_confirmed_limitations": []})
+    no_response = {"EMPTY_UNCLASSIFIED", "SDK_NO_HISTORY"}
+    coverage = {"requested_chunks": len(windows),
+                "chunks_with_owned_observations": sum(row.get("owned_rows", 0) > 0 for row in windows),
+                "attempted_chunks_with_no_history": sum(counts.get(state, 0) for state in no_response),
+                "unattempted_chunks": counts.get("UNATTEMPTED", 0),
+                "independently_evidenced_chunks": counts.get("OBSERVED", 0) if args.source == "mt5" else 0,
+                "dated_closure_chunks": counts.get("CALENDAR_CLOSED", 0)}
+    write_new(review_path / "coverage.json", {**coverage, "window_counts": counts, "missing_ratio": None,
+              "provider_confirmed_limitations": []})
     write_new(review_path / "raw-inventory.json", files)
     write_new(review_path / "execution-log.json", provenance.get("execution_events", []))
     # Replay contains derived prices and free-form fields. Export only generated diagnostic counters.
