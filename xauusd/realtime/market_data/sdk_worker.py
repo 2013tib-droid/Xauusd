@@ -1,14 +1,16 @@
 """Process boundary for synchronous, read-only MT5 operations."""
 
 from datetime import datetime, timezone
-from collections import deque
+from collections import Counter, deque
 import ctypes
 import multiprocessing as mp
+import logging
 import math
 from dataclasses import is_dataclass
 import os
 from queue import Empty, Queue
 import signal
+from struct import Struct
 import sys
 from threading import Thread
 from time import monotonic, monotonic_ns
@@ -24,7 +26,11 @@ RESTART_WINDOW = 60.0
 RECOVERY_TIMEOUT = 0.15
 RECOVERY_COMMIT_RESERVE = 0.04
 RECOVERY_CALLS = 4
-RECOVERY_FRACTION = 0.6
+RECOVERY_FRACTION = 0.8
+RECOVERY_SCHEDULING_RESERVE = 0.005
+FOREGROUND_TIMEOUT = 0.75
+TIMING_FRAME = Struct("!QQQ")
+LOG = logging.getLogger(__name__)
 
 
 def _parent_watch():
@@ -38,10 +44,13 @@ def _worker(pipe, factory, args, parent_pid):
         if ctypes.CDLL(None).prctl(1, signal.SIGKILL, 0, 0, 0) or os.getppid() != parent_pid:
             os._exit(1)
     Thread(target=_parent_watch, daemon=True).start()
-    adapter = factory(*args)
+    factory_args, progress = args
+    adapter = factory(*factory_args)
     try:
         while True:
             token, operation, params = mp.reduction.ForkingPickler.loads(pipe.recv_bytes(MAX_REQUEST))
+            started = monotonic_ns()
+            progress[0], progress[1] = token, started
             try:
                 if operation == "connect":
                     adapter.connect()
@@ -61,10 +70,12 @@ def _worker(pipe, factory, args, parent_pid):
                 reply = token, "clock", str(error)
             except AdapterError as error:
                 reply = token, "adapter", str(error)
+            finished = progress[2] = monotonic_ns()
             frame = mp.reduction.ForkingPickler.dumps(reply)
-            if len(frame) > MAX_REPLY:
+            if len(frame) + TIMING_FRAME.size > MAX_REPLY:
                 frame = mp.reduction.ForkingPickler.dumps((token, "adapter", "SDK_REPLY_LIMIT"))
-            pipe.send_bytes(frame)
+            serialized = progress[3] = monotonic_ns()
+            pipe.send_bytes(bytes(frame) + TIMING_FRAME.pack(started, finished, serialized))
     except (EOFError, OSError):
         pass
     finally:
@@ -119,6 +130,9 @@ class SDKWorker:
         self.failure_times = deque()
         self.generations = 0
         self.retry_at = 0.0
+        self.failure_counts = Counter()
+        self.delivery = None
+        self.progress = None
         self.close_job = None
 
     @property
@@ -135,7 +149,9 @@ class SDKWorker:
             raise AdapterError("SDK_RESTART_BACKOFF")
         ctx = mp.get_context("spawn")
         pipe, remote = ctx.Pipe()
-        process = ctx.Process(target=_worker, args=(remote, self.factory, self.args, os.getpid()), daemon=True)
+        self.progress = ctx.RawArray("Q", 4)
+        process = ctx.Process(target=_worker,
+                              args=(remote, self.factory, (self.args, self.progress), os.getpid()), daemon=True)
         try:
             process.start()
         except (OSError, RuntimeError):
@@ -155,14 +171,26 @@ class SDKWorker:
 
     def _receive(self, pipe, result):
         try:
-            result.put(mp.reduction.ForkingPickler.loads(pipe.recv_bytes(MAX_REPLY)))
+            frame = pipe.recv_bytes(MAX_REPLY)
+            reply = mp.reduction.ForkingPickler.loads(frame)
+            self.delivery = TIMING_FRAME.unpack(frame[-TIMING_FRAME.size:]), monotonic_ns()
+            result.put(reply)
         except Exception:
             result.put(None)
+
+    def _exchange(self, pipe, payload, result):
+        try:
+            pipe.send_bytes(payload)
+        except (OSError, EOFError):
+            result.put(None)
+        else:
+            self._receive(pipe, result)
 
     def request(self, operation, *params, timeout):
         if self.stop.is_set():
             raise AdapterError("SDK_STOPPING")
-        deadline = monotonic() + timeout
+        dispatched = monotonic_ns()
+        deadline = dispatched / 1e9 + timeout
         if self.process is None:
             self._start()
         self.token += 1
@@ -171,8 +199,9 @@ class SDKWorker:
             raise ValueError("SDK request exceeds protocol limit")
         result = Queue(maxsize=1)
         try:
-            self.pipe.send_bytes(payload)
-            self.reader = Thread(target=self._receive, args=(self.pipe, result), daemon=True)
+            self.delivery = None
+            self.progress[:] = (0, 0, 0, 0)
+            self.reader = Thread(target=self._exchange, args=(self.pipe, payload, result), daemon=True)
             self.reader.start()
             while not self.stop.is_set() and (remaining := deadline - monotonic()) > 0:
                 try:
@@ -189,12 +218,23 @@ class SDKWorker:
                 _, status, value = reply
                 self.reader.join()
                 self.reader = None
+                consumed = monotonic_ns()
+                if self.delivery is not None:
+                    (started, finished, serialized), delivered = self.delivery
+                    if dispatched <= started <= finished <= serialized <= delivered <= consumed:
+                        LOG.debug("sdk_latency operation=%s recovery=%s dispatch_ns=%s execution_ns=%s "
+                                  "serialization_ns=%s ipc_ns=%s scheduling_ns=%s total_ns=%s",
+                                  operation, operation == "pages" and params[2] == 4,
+                                  started - dispatched, finished - started, serialized - finished,
+                                  delivered - serialized, consumed - delivered, consumed - dispatched)
                 if status != "ok" and (type(value) is not str or not 0 < len(value) <= 256):
                     self._failed("SDK_INTERRUPTED_IPC")
                 if status == "clock":
-                    if value not in ("CLOCK_REGRESSION", "CLOCK_MONOTONIC_REGRESSION", "CLOCK_SKEW"):
+                    if value not in ("CLOCK_REGRESSION", "CLOCK_MONOTONIC_REGRESSION", "CLOCK_SKEW", "CLOCK_INVALID_WALL"):
                         self._failed("SDK_INTERRUPTED_IPC")
-                    raise ClockAnomaly(value)
+                    # Child claims are diagnostic input. The collector samples its
+                    # own clocks before deciding whether to latch durable trust.
+                    self._failed("SDK_INVALID_PAYLOAD")
                 if status == "adapter":
                     if operation == "connect" or value.startswith("MT5_"):
                         self._failed(value)
@@ -202,10 +242,20 @@ class SDKWorker:
                 return value
         except (EOFError, OSError):
             self._failed("SDK_INTERRUPTED_IPC")
+        if not self.stop.is_set():
+            token, started, finished, serialized = self.progress[:]
+            LOG.debug("sdk_deadline operation=%s recovery=%s deadline_ns=%s elapsed_ns=%s "
+                      "worker_started_ns=%s worker_finished_ns=%s worker_serialized_ns=%s",
+                      operation, operation == "pages" and params[2] == 4, int(timeout * 1e9),
+                      monotonic_ns() - dispatched,
+                      started - dispatched if token == self.token and started >= dispatched else None,
+                      finished - dispatched if token == self.token and finished >= dispatched else None,
+                      serialized - dispatched if token == self.token and serialized >= dispatched else None)
         self._failed("SDK_STOPPING" if self.stop.is_set() else "SDK_TIMEOUT")
 
     def _failed(self, reason):
         if reason != "SDK_STOPPING":
+            self.failure_counts[reason] += 1
             self.failure_times.append(self.timer())
             self.retry_at = self.timer() + min(30, 2 ** (self.failures - 1))
             self.timeouts += reason == "SDK_TIMEOUT"
@@ -240,20 +290,25 @@ class SDKWorker:
         self.process = self.pipe = None
 
 
-def _valid_pages(pages, low, high, max_calls):
+def _valid_pages(pages, low, high, max_calls, before, after, elapsed):
     if type(pages) is not tuple or not 0 < len(pages) <= max_calls:
         return False
     cursor = low
+    previous_receipt = before
+    read_elapsed = 0
     for page in pages:
         if (type(page) is not Page
                 or any(type(number) is not int for number in
                        (page.start_ms, page.end_ms, page.retrieved_ms, page.retrieval_ns))
                 or page.start_ms != cursor or not cursor < page.end_ms <= high
-                or page.end_ms % 1000 or page.retrieved_ms < page.start_ms
-                or not 0 <= page.retrieval_ns <= 10_000_000_000
+                or page.end_ms % 1000 or not max(page.end_ms, previous_receipt) <= page.retrieved_ms <= after
+                or not 0 <= page.retrieval_ns <= elapsed
                 or type(page.ticks) is not tuple or len(page.ticks) > 2048):
             return False
+        previous_receipt = page.retrieved_ms
+        read_elapsed += page.retrieval_ns
         count = 0
+        previous_tick = None
         for item in page.ticks:
             if type(item) is not tuple or len(item) != 2:
                 return False
@@ -264,13 +319,15 @@ def _valid_pages(pages, low, high, max_calls):
                     or tick.event_ms > page.retrieved_ms or min(tick.volume, tick.flags) < 0
                     or any(type(number) not in (float, int) or not -math.inf < number < math.inf
                            for number in (tick.bid, tick.ask, tick.last, tick.volume_real))
-                    or not 0 < tick.bid <= tick.ask or tick.volume_real < 0):
+                    or not 0 < tick.bid <= tick.ask or tick.volume_real < 0
+                    or (previous_tick is not None and tick <= previous_tick)):
                 return False
+            previous_tick = tick
             count += multiplicity
         if count > 2048:
             return False
         cursor = page.end_ms
-    return cursor == high
+    return cursor == high and read_elapsed <= elapsed
 
 
 class SupervisedBatchAdapter:
@@ -280,6 +337,7 @@ class SupervisedBatchAdapter:
         self.poll_seconds = poll_seconds
         self.worker = SDKWorker(stop, factory, symbol, environment)
         self.api = self.account = self.instrument = None
+        self.capture_timeout = min(FOREGROUND_TIMEOUT, poll_seconds)
 
     @staticmethod
     def clock():
@@ -300,17 +358,18 @@ class SupervisedBatchAdapter:
         self.api = True
 
     def pages(self, low, high, *, timer_ns, read_clock, recovery_timeout=None):
-        read_clock.sample()
+        before, began = read_clock.sample()
         recovery = recovery_timeout is not None
         max_calls = 4 if recovery else 32
         pages = self.worker.request("pages", low, high, max_calls,
-                                    timeout=recovery_timeout if recovery else 10)
-        if not _valid_pages(pages, low, high, max_calls):
+                                    timeout=recovery_timeout if recovery else self.capture_timeout)
+        after, finished = read_clock.sample()
+        if not _valid_pages(pages, low, high, max_calls, before, after, finished - began):
             self.worker._failed("SDK_INVALID_PAYLOAD")
         return pages
 
-    def native_bid_m1(self, start_ms):
-        result = self.worker.request("native", start_ms, timeout=1)
+    def native_bid_m1(self, start_ms, *, timeout=1):
+        result = self.worker.request("native", start_ms, timeout=timeout)
         if type(result) is tuple and len(result) == 2:
             status, bars = result
             if status in ("MISSING", "INCOMPARABLE") and bars is None:

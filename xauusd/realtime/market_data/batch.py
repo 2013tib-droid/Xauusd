@@ -76,7 +76,10 @@ class ReadClock:
     def sample(self):
         # Compare UTC at full datetime precision before truncating for storage.
         wall = self.wall()
-        utc_ms(wall)
+        try:
+            utc_ms(wall)
+        except (AttributeError, TypeError, ValueError, OverflowError):
+            raise ClockAnomaly("CLOCK_INVALID_WALL") from None
         stamp = (wall - EPOCH) // timedelta(microseconds=1)
         current = stamp, self.monotonic()
         if self.previous is not None:

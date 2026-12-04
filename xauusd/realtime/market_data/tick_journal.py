@@ -124,14 +124,15 @@ def private_path(path):
 
 
 class TickJournal:
-    def __init__(self, path, binding, origin_ms, closures=(), *, require_attestation=False):
+    def __init__(self, path, binding, origin_ms, closures=(), *, require_attestation=False, busy_timeout=5):
         # Closures are explicit, owner-supplied UTC intervals for this broker/symbol.
         if origin_ms <= 0 or any(not 0 < a < b for a, b in closures):
             raise ValueError("Invalid origin or closure interval")
         self.closures = tuple(sorted(closures))
         self.config = encode({"binding": binding, "origin_ms": origin_ms, "closures": self.closures})
-        self.session_attested = False
-        self.db = sqlite3.connect(path)
+        self.writer_epoch = None
+        self.db = sqlite3.connect(path, timeout=busy_timeout)
+        self.db.create_function("r5_writer_protocol", 0, lambda: 1, deterministic=True)
         try:
             if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='replay_complete'").fetchone():
                 raise ValueError("Completed replay artifacts are read-only")
@@ -144,7 +145,19 @@ class TickJournal:
                 if require_attestation:
                     self.db.execute("INSERT OR IGNORE INTO pilot_clock_policy VALUES (1)")
                     self.db.execute("CREATE TABLE IF NOT EXISTS pilot_utc_challenges (nonce TEXT PRIMARY KEY)")
-                self.require_attestation = self.db.execute("SELECT 1 FROM pilot_clock_policy").fetchone() is not None
+                self.db.execute("""
+                    CREATE TABLE IF NOT EXISTS pilot_writer_epoch (
+                        singleton INTEGER PRIMARY KEY CHECK (singleton = 1), epoch INTEGER NOT NULL
+                    )
+                """)
+                if self.db.execute("SELECT 1 FROM pilot_clock_policy").fetchone():
+                    # Older SQLite connections have no protocol function and
+                    # fail closed if still open across a pilot migration.
+                    self.db.execute("""
+                        CREATE TRIGGER IF NOT EXISTS pilot_input_protocol BEFORE INSERT ON inputs
+                        WHEN r5_writer_protocol() <> 1
+                        BEGIN SELECT RAISE(ABORT, 'pilot journal writer protocol required'); END
+                    """)
                 stored = self.db.execute("SELECT value FROM settings").fetchone()
                 if stored is None:
                     self.db.execute("INSERT INTO settings VALUES (?)", (self.config,))
@@ -188,20 +201,26 @@ class TickJournal:
     def attest(self, observation, now_ms, observed_ns):
         checkpoint = self.checkpoint()
         evidence = observation.check(now_ms, observed_ns, checkpoint[3])
-        self.append("CLOCK_ATTESTED", now_ms, evidence, expected=checkpoint, _attesting=True)
-        self.session_attested = True
+        self.writer_epoch = self.append("CLOCK_ATTESTED", now_ms, evidence, expected=checkpoint, _attesting=True)
 
     def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False):
+        claimed_epoch = None
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             checkpoint = self.checkpoint()
             if expected is not None and expected != checkpoint:
                 raise RuntimeError("Concurrent batch collector")
-            if kind in ("BATCH", "RECOVERY", "NATIVE") and (self.clock_untrusted()
-                    or (self.require_attestation and not self.session_attested and not _replay)):
-                raise ValueError("CLOCK_UNTRUSTED")
-            if kind == "CLOCK_ATTESTED" and self.require_attestation and not (_attesting or _replay):
+            required = self.db.execute("SELECT 1 FROM pilot_clock_policy").fetchone() is not None
+            epoch = self.db.execute("SELECT epoch FROM pilot_writer_epoch WHERE singleton=1").fetchone()
+            owner = epoch is not None and epoch[0] == self.writer_epoch
+            if required and _replay:
+                raise ValueError("Replay requires a separate staging journal")
+            if required and kind == "CLOCK_ATTESTED" and not _attesting:
                 raise ValueError("CLOCK_ATTESTATION_REQUIRED")
+            if kind in ("BATCH", "RECOVERY", "NATIVE") and (self.clock_untrusted() or (required and not owner)):
+                raise ValueError("CLOCK_UNTRUSTED")
+            if required and epoch is not None and not (owner or _attesting):
+                raise RuntimeError("Stale batch collector")
             input_id = self.db.execute("INSERT INTO inputs(kind, at_ms, payload) VALUES (?, ?, ?)",
                                        (kind, at_ms, encode(payload))).lastrowid
             if kind == "BATCH":
@@ -227,12 +246,15 @@ class TickJournal:
                         self.db.execute("INSERT INTO pilot_utc_challenges VALUES (?)", (payload["challenge"],))
                     except sqlite3.IntegrityError:
                         raise ClockAnomaly("CLOCK_ATTESTATION_REPLAY") from None
+                    claimed_epoch = 1 if epoch is None else epoch[0] + 1
+                    self.db.execute("INSERT OR REPLACE INTO pilot_writer_epoch VALUES (1, ?)", (claimed_epoch,))
                 self._clock_state("TRUSTED", at_ms, payload)
                 self.db.execute("UPDATE state SET recovery_until_ms=max(recovery_until_ms, ?)", (at_ms,))
             elif kind == "NATIVE":
                 self._reconcile(input_id, at_ms, payload)
             else:
                 raise ValueError("Unknown journal input")
+        return claimed_epoch
 
     @staticmethod
     def _encode_pages(pages):
@@ -280,6 +302,25 @@ class TickJournal:
             "attempts": self.db.execute("SELECT coalesce(sum(attempts), 0) FROM coverage_intervals").fetchone()[0],
             "oldest_pending_ms": None if oldest is None else max(0, now_ms - oldest),
         }
+
+    def operational_backlog(self, now_ms, deferred_limit):
+        oldest, due = self.db.execute("""
+            SELECT min(end_ms), min(CASE WHEN end_ms <= (SELECT cursor_ms FROM state) - ?
+                                   THEN next_attempt_ms END)
+            FROM coverage_intervals WHERE recovery_status='PENDING'
+        """, (OVERLAP_MS,)).fetchone()
+        deferred_oldest = self.db.execute("""
+            SELECT end_ms FROM coverage_intervals WHERE recovery_status='DEFERRED'
+            ORDER BY end_ms, start_ms LIMIT 1
+        """).fetchone()
+        if deferred_oldest is not None:
+            oldest = min(oldest if oldest is not None else now_ms, deferred_oldest[0])
+        deferred = self.db.execute("""
+            SELECT count(*) FROM (
+                SELECT 1 FROM coverage_intervals WHERE recovery_status='DEFERRED' LIMIT ?
+            )
+        """, (deferred_limit,)).fetchone()[0]
+        return max(0, now_ms - (oldest or now_ms)), max(0, now_ms - (due or now_ms)), deferred
 
     def recover(self, interval, pages, at_ms, checkpoint, *, failure=None):
         self.append("RECOVERY", at_ms, {

@@ -6,6 +6,7 @@ from dataclasses import asdict
 from datetime import datetime
 import json
 import logging
+import math
 from pathlib import Path
 import signal
 import sqlite3
@@ -16,13 +17,30 @@ from ..adapters import AdapterError
 from .batch import ClockAnomaly, ReadClock, SECOND, utc_ms
 from .sdk_worker import (
     RECOVERY_CALLS, RECOVERY_COMMIT_RESERVE, RECOVERY_FRACTION, RECOVERY_TIMEOUT,
-    SupervisedBatchAdapter,
+    RECOVERY_SCHEDULING_RESERVE, SDKWorker, SupervisedBatchAdapter,
 )
 from .storage_limits import MIB, StorageLimits, check_replay_space
 from .utc_reference import acquire
-from .tick_journal import OVERLAP_MS, TickJournal, minute, private_path, replay_ticks
+from .tick_journal import OVERLAP_MS, RECOVERY_ATTEMPTS, TickJournal, minute, private_path, replay_ticks
 
 LOG = logging.getLogger(__name__)
+CAPTURE_STARTUP_GRACE = 3.0
+OLDEST_PENDING_WARNING_MS = 240_000
+OVERDUE_WARNING_MS = 5_000
+OLDEST_PENDING_STOP_MS = 1_800_000
+OVERDUE_STOP_MS = 1_200_000
+DEFERRED_STOP = 128
+CURSOR_LAG_WARNING_MS = 10_000
+CURSOR_LAG_STOP_MS = 300_000
+
+
+def recovery_budget(poll_seconds):
+    slot_cost = RECOVERY_TIMEOUT + RECOVERY_COMMIT_RESERVE + RECOVERY_SCHEDULING_RESERVE
+    budget = poll_seconds * RECOVERY_FRACTION
+    if (not math.isfinite(poll_seconds) or poll_seconds > 10
+            or budget <= (RECOVERY_ATTEMPTS + 1) * slot_cost):
+        raise ValueError("POLL_RECOVERY_HEADROOM: polling interval cannot admit nominal recovery")
+    return budget
 
 
 def collect(adapter, path, stop, *, closures=(), reconcile=False, storage_limits):
@@ -49,6 +67,12 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
     deferrals = 0
     pilot = reference_provider is not None
     supervised = isinstance(adapter, SupervisedBatchAdapter)
+    operational = supervised and isinstance(adapter.worker, SDKWorker)
+    budget = recovery_budget(adapter.poll_seconds) if supervised else 0
+    maximum_gap = max(2.0, 1.5 * adapter.poll_seconds)
+    last_capture_ns = None
+    capture_started_ns = None
+    previous_deferred = 0
     startup_probe = False
     if supervised and clock_attestation is None and not pilot:
         raise ValueError("Independent UTC attestation required")
@@ -64,6 +88,20 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
             LOG.log(logging.ERROR if reason else logging.INFO, "storage reason=%s %s", reason, sizes)
         return reason is None
 
+    def capture_stale(at_ns):
+        if capture_started_ns is None:
+            return False
+        anchor = capture_started_ns if last_capture_ns is None else last_capture_ns
+        limit = max(CAPTURE_STARTUP_GRACE, maximum_gap) if last_capture_ns is None else maximum_gap
+        return at_ns - anchor >= limit * 1e9
+
+    def safe_stop(reason, now, *, window=None):
+        LOG.error("collector_stopped reason=%s", reason)
+        if journal is not None and not journal.clock_untrusted() and storage_ok():
+            journal.append("FAULT", now, {"reason": reason, "window": window},
+                           expected=journal.checkpoint())
+        return False
+
     try:
         while not stop.is_set():
             cycle_start = timer_ns()
@@ -78,6 +116,9 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                 stop.wait(min(30.0, delay))
                 continue
             try:
+                if operational and capture_stale(cycle_start):
+                    now, _ = clock.sample()
+                    return safe_stop("CAPTURE_STALE", now)
                 if pilot and journal is None:
                     observation = reference_provider(timer_ns)
                     clock.sample()
@@ -97,7 +138,8 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                             exists = db.execute("SELECT 1 FROM sqlite_master WHERE name='settings'").fetchone()
                             origin_row = db.execute("SELECT value FROM settings").fetchone() if exists else None
                         origin = json.loads(origin_row[0])["origin_ms"] if origin_row else now
-                        journal = TickJournal(path, binding, origin, closures, require_attestation=pilot)
+                        journal = TickJournal(path, binding, origin, closures, require_attestation=pilot,
+                                              busy_timeout=.1 if operational else 5)
                         resumed = origin_row is not None
                         if pilot:
                             if not storage_ok():
@@ -128,9 +170,15 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                             raise ClockAnomaly("CLOCK_REGRESSION")
                         journal.append("RECONNECT", now, None, expected=checkpoint)
 
-                now, _ = clock.sample()
+                now, sampled = clock.sample()
+                if capture_started_ns is None:
+                    capture_started_ns = sampled
                 checkpoint = journal.checkpoint()
                 cursor, _, _, accepted, _ = checkpoint
+                if operational and now - cursor >= CURSOR_LAG_STOP_MS:
+                    return safe_stop("CAPTURE_CURSOR_LAG_LIMIT", now)
+                if operational and now - cursor >= CURSOR_LAG_WARNING_MS:
+                    LOG.warning("capture_degraded=cursor_lag lag_ms=%s", now - cursor)
                 if now < accepted:
                     raise ClockAnomaly("CLOCK_REGRESSION")
                 if accepted and now - accepted > 20 * SECOND and checkpoint[2] <= accepted:
@@ -143,18 +191,34 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                     if not storage_ok():
                         return False
                     pages = adapter.pages(start, end, timer_ns=timer_ns, read_clock=clock)
-                    available, began = clock.sample()
+                    available, _ = clock.sample()
                     if stop.is_set():
                         return
                     if not storage_ok():
                         return False
-                    available, _ = clock.sample()
+                    available, began = clock.sample()
+                    if operational and capture_stale(began):
+                        return safe_stop("CAPTURE_STALE", available, window=attempted)
                     journal.ingest(pages, available, checkpoint)
+                    committed_ns = timer_ns()
+                    if operational and capture_stale(committed_ns):
+                        return safe_stop("CAPTURE_COMMIT_OVERRUN", available)
+                    last_capture_ns = committed_ns
+                    LOG.debug("journal_commit kind=BATCH elapsed_ns=%s", last_capture_ns - began)
                     newest = journal.db.execute("SELECT max(event_ms) FROM ticks").fetchone()[0]
                     LOG.info("batch_committed cursor_ms=%s processing_ns=%s freshness_ms=%s",
                              end, timer_ns() - began, None if newest is None else available - newest)
                     attempted = None
                 now, began_recovery = clock.sample()
+                recovery_anchor = cycle_start if operational else began_recovery
+                if operational:
+                    oldest, overdue, deferred = journal.operational_backlog(now, DEFERRED_STOP)
+                    if oldest >= OLDEST_PENDING_WARNING_MS or overdue >= OVERDUE_WARNING_MS or deferred > previous_deferred:
+                        LOG.warning("recovery_degraded=backlog oldest_ms=%s overdue_ms=%s deferred=%s growth=%s",
+                                    oldest, overdue, deferred, max(0, deferred - previous_deferred))
+                    previous_deferred = deferred
+                    if oldest >= OLDEST_PENDING_STOP_MS or overdue >= OVERDUE_STOP_MS or deferred >= DEFERRED_STOP:
+                        return safe_stop("RECOVERY_BACKLOG_LIMIT", now)
                 for slot in range(RECOVERY_CALLS if supervised else 1):
                     interval = journal.next_recovery(now, first=slot == 0)
                     if interval is None:
@@ -162,8 +226,8 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                     if not storage_ok():
                         return False
                     checkpoint = journal.checkpoint()
-                    remaining = adapter.poll_seconds * RECOVERY_FRACTION - (timer_ns() - began_recovery) / 1e9
-                    if supervised and remaining < RECOVERY_TIMEOUT + commit_reserve:
+                    remaining = budget - (timer_ns() - recovery_anchor) / 1e9
+                    if supervised and remaining < RECOVERY_TIMEOUT + commit_reserve + RECOVERY_SCHEDULING_RESERVE:
                         deferrals += 1
                         LOG.info("recovery_degraded=budget_deferral deferrals=%s remaining_s=%.3f",
                                  deferrals, remaining)
@@ -193,8 +257,16 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                     now, _ = clock.sample()
                     commit_start = timer_ns()
                     journal.recover(interval, pages, now, checkpoint, failure=failure)
-                    commit_reserve = max(RECOVERY_COMMIT_RESERVE, (timer_ns() - commit_start) / 1e9)
+                    commit_elapsed = timer_ns() - commit_start
+                    LOG.debug("journal_commit kind=RECOVERY elapsed_ns=%s", commit_elapsed)
+                    commit_reserve = max(RECOVERY_COMMIT_RESERVE, commit_elapsed / 1e9)
                     attempted = None
+                    if failure:
+                        LOG.warning("recovery_degraded=%s", failure)
+                    if operational and failure and adapter.worker.process is None:
+                        # A failed shared terminal session has no safe isolated
+                        # recovery path. End this capture session before backoff.
+                        return safe_stop("RECOVERY_SESSION_LOST", now, window=[low, high])
                     if failure and (not supervised or adapter.api is None or adapter.worker.process is None):
                         raise AdapterError(failure)
                     recovery = False
@@ -206,13 +278,15 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                     """).fetchone()
                     if deferred:
                         LOG.warning("recovery_degraded=deferred_backlog")
-                if reconcile:
+                if reconcile and (not operational or
+                                  timer_ns() - cycle_start < (adapter.poll_seconds - .15) * 1e9):
                     start_ms = journal.next_reconciliation(reconciliation_cursor, now)
                     if start_ms is not None:
                         checkpoint = journal.checkpoint()
                         if not storage_ok():
                             return False
-                        status, native = adapter.native_bid_m1(start_ms)
+                        limits = {"timeout": .1} if operational else {}
+                        status, native = adapter.native_bid_m1(start_ms, **limits)
                         available, _ = clock.sample()
                         if stop.is_set():
                             return
@@ -230,6 +304,11 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
             except (AdapterError, ValueError) as error:
                 if str(error) == "SDK_STOPPING":
                     return
+                if operational and not isinstance(error, ClockAnomaly):
+                    try:
+                        clock.sample()
+                    except ClockAnomaly as observed:
+                        error = observed
                 reason = str(error) if isinstance(error, AdapterError) else "INVALID_BATCH_OR_CLOCK"
                 if journal is not None:
                     if not storage_ok():
@@ -237,9 +316,9 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                     cursor = journal.checkpoint()
                     try:
                         failed_at = utc_ms(adapter.clock())
-                    except ValueError:
+                    except (AttributeError, TypeError, ValueError, OverflowError):
                         failed_at = cursor[3]
-                    clock_fault = isinstance(error, (ClockAnomaly, ValueError))
+                    clock_fault = isinstance(error, ClockAnomaly) or (not operational and isinstance(error, ValueError))
                     if clock_fault and not reason.startswith("CLOCK_"):
                         reason = "CLOCK_OR_BATCH_INVALID"
                     journal.append("FAULT", failed_at, {
@@ -254,6 +333,9 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                 if pilot and (journal is None or journal.clock_untrusted()):
                     LOG.error("collector_stopped clock_trust=UNRESOLVED reason=%s", reason)
                     return False
+                if operational and (adapter.worker.process is None or isinstance(error, ClockAnomaly)):
+                    LOG.error("collector_stopped reason=%s", reason)
+                    return False
                 if supervised and reason == "SDK_RESTART_EXHAUSTED":
                     LOG.warning("worker_exhausted=true recovery_degraded=true; waiting for rolling cooldown")
                 try:
@@ -267,14 +349,16 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                 stop.wait(delay)
                 delay = min(30.0, delay * 2)
                 continue
-            stop.wait(max(0.0, adapter.poll_seconds - (timer_ns() - cycle_start) / 1e9))
+            due = cycle_start + int(adapter.poll_seconds * 1e9)
+            stop.wait(max(0, due - timer_ns()) / 1e9)
+            LOG.debug("poll_schedule late_ns=%s", max(0, timer_ns() - due))
     finally:
         if journal is not None:
             journal.close()
         adapter.close()
-        if pilot and supervised:
-            LOG.info("collector_shutdown worker_restarts=%s sdk_timeouts=%s budget_deferrals=%s",
-                     adapter.worker.restarts, adapter.worker.timeouts, deferrals)
+        if operational:
+            LOG.info("collector_shutdown worker_restarts=%s sdk_failures=%s budget_deferrals=%s",
+                     adapter.worker.restarts, dict(adapter.worker.failure_counts), deferrals)
 
 
 def main():
