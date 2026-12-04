@@ -50,7 +50,7 @@ class Terminal:
             return None
         return SimpleNamespace(name=name, visible=True, custom=False, currency_base="XAU",
                                currency_profit="USD", digits=2, point=0.01, chart_mode=0,
-                               trade_contract_size=100)
+                               trade_contract_size=100, trade_calc_mode=2, start_time=0, expiration_time=0)
 
     def version(self):
         return [500, 5000, "fixture"]
@@ -128,18 +128,42 @@ def plan(kinds=("tick",)):
     meta, _ = export.preflight(Terminal(), "terminal64.exe", "XM-fixture", "GOLD.test")
     return {"schema": export.SCHEMA, "action": "acquire", "kinds": list(kinds),
             "start": START.isoformat(), "end": END.isoformat(), "chunk_minutes": 5,
-            "identity": export.stable_identity(meta)}
+            "identity": export.stable_identity(meta), "evidence": fixture_clock()}
 
 
 META = {"chart_price_basis_reported": "bid"}
 
 
+def fixture_clock():
+    return {"clock": [
+        {"start": "2026-01-01T00:00:00Z", "end": "2026-07-01T00:00:00Z", "season": "summer",
+         "source_offset_minutes": 0, "request_offset_minutes": 0, "evidence": "synthetic"},
+        {"start": "2026-07-01T00:00:00Z", "end": "2027-01-01T00:00:00Z", "season": "winter",
+         "source_offset_minutes": 0, "request_offset_minutes": 0, "evidence": "synthetic"}]}
+
+
 def fixture_capture(raw):
     def runner(call, _):
         kind = call["kind"]
-        return export.save_rows(raw[kind], kind, datetime.fromisoformat(call["start"]),
-                                datetime.fromisoformat(call["end"]), Path(call["stage"]))
+        start, end = (datetime.fromisoformat(call[key]) for key in ("start", "end"))
+        mapping = call.get("mapping")
+        offset = mapping["source_offset_minutes"] * 60_000 if mapping else 0
+        lo, hi = export.epoch_ms(start) + offset, export.epoch_ms(end) + offset
+        stamps = raw[kind]["time_msc"] if kind == "tick" else raw[kind]["time"] * 1000
+        rows = raw[kind][(lo <= stamps) & (stamps <= hi)]
+        return export.save_rows(rows, kind, start, end, Path(call["stage"]), mapping)
     return runner
+
+
+def fixture_coverage(selected, runner, tmp_path):
+    evidence = selected["evidence"]
+    expected = evidence["coverage"] = {}
+    stage = tmp_path / "expected.csv"
+    for key, kind, start, end in export.jobs(selected):
+        result = runner({"kind": kind, "start": start.isoformat(), "end": end.isoformat(),
+                         "mapping": export.clock_for(evidence, start, end), "stage": str(stage)}, 5)
+        expected[key] = {"row_count": result["row_count"], "sha256": result["sha256"],
+                         "evidence": "independent synthetic fixture"}
 
 
 def replay(tmp_path, root, bucket, cutoff=None, source="mt5", reference=None):
@@ -156,11 +180,12 @@ def test_interrupt_resume_boundary_repeats_and_fingerprints(tmp_path):
     for folder in (root, fresh):
         folder.mkdir()
     runner = fixture_capture({"tick": raw})
+    fixture_coverage(selected, runner, tmp_path)
     calls = []
 
     def interrupted(call, timeout):
         calls.append(call["start"])
-        if len(calls) == 2:
+        if len(calls) == 3:
             Path(call["stage"]).write_text("incomplete", encoding="utf-8")
             raise KeyboardInterrupt
         return runner(call, timeout)
@@ -170,7 +195,7 @@ def test_interrupt_resume_boundary_repeats_and_fingerprints(tmp_path):
     assert len(list((root / "raw").glob("*.csv"))) == 1
     # Simulate interruption after raw rename and before receipt publication.
     last_job = list(export.jobs(selected))[-1][0]
-    export.raw_path(root, last_job).write_text("uncommitted raw", encoding="utf-8")
+    export.raw_path(root, last_job).with_suffix(".csv.part").write_text("uncommitted raw", encoding="utf-8")
     observed = export.acquire(root, selected, {}, 5, 1, True, META, runner)
     rebuilt = export.acquire(fresh, selected, {}, 5, 1, False, META, runner)
     assert observed == rebuilt
@@ -184,7 +209,8 @@ def test_interrupt_resume_boundary_repeats_and_fingerprints(tmp_path):
     assert result["missing_ratio"] is None
     assert result["qualification"] == "DIAGNOSTIC_ONLY"
     assert result["diagnostic_checks_ok"]
-    export.raw_path(root, last_job).write_text("corrupt", encoding="utf-8")
+    final = export.read_json(export.checkpoint(root, last_job))["file"]
+    (root / "raw" / final).write_text("corrupt", encoding="utf-8")
     with pytest.raises(ValueError, match="fingerprint"):
         replay(tmp_path, root, "tampered")
     with pytest.raises(ValueError, match="fingerprint"):
@@ -245,17 +271,31 @@ def test_jforex_adapter(tmp_path):
     root = tmp_path / "jforex"
     root.mkdir()
     start, end = export.epoch_ms(START), export.epoch_ms(END)
+    session = root / "session.txt"
+    session.write_text("schema=2\nsource=Dukascopy/JForex\ninstrument=XAU/USD\nenvironment=DEMO\n"
+                       "session_id=synthetic\n", encoding="utf-8")
     (root / "request.txt").write_text(
-        f"source=JForex\nsymbol=XAU/USD\nstart={START.isoformat()}\nend_exclusive={END.isoformat()}\n"
-        "chunk_ms=3600000\n", encoding="utf-8")
+        f"schema=2\nsource=JForex\nsymbol=XAU/USD\nstart={START.isoformat()}\nend_exclusive={END.isoformat()}\n"
+        f"chunk_ms=3600000\nsession_id=synthetic\nsession_sha256={export.sha256(session)}\n", encoding="utf-8")
     raw = root / f"{start:013d}_{end:013d}.csv"
     raw.write_text(f"epoch_ms,bid,ask,bid_volume,ask_volume\n{start},2000,2001,2,3\n", encoding="utf-8")
     raw.with_suffix(".receipt").write_text(
-        f"{start},{end},1,{start},{start},{raw.stat().st_size},{export.sha256(raw)}\n", encoding="utf-8")
+        f"{start},{end},1,{start},{start},{raw.stat().st_size},{export.sha256(raw)},OBSERVED,0,0,0\n",
+        encoding="utf-8")
     result = replay(tmp_path, root, "converted", source="jforex")
     assert result["diagnostic_checks_ok"]
     assert result["chart_price_basis"] == "unknown"
     assert (tmp_path / "converted/normalized/ticks.csv").read_text().endswith(",2000,2001,2,3\n")
+    receipt = raw.with_suffix(".receipt")
+    receipt.write_text(receipt.read_text().replace(",OBSERVED,0,0,0", ",UNEXPECTED_OUT_OF_WINDOW_ROWS,1,2,3"))
+    flagged = replay(tmp_path, root, "flagged", source="jforex")
+    assert not flagged["diagnostic_checks_ok"]
+    assert flagged["ticks"]["history_api_errors"] == 1
+    assert flagged["ticks"]["unexpected_excluded_rows"] == 2
+    assert flagged["ticks"]["interrupted_attempts"] == 3
+    session.write_text(session.read_text().replace("DEMO", "LIVE"))
+    with pytest.raises(ValueError, match="session fingerprint"):
+        replay(tmp_path, root, "session-tamper", source="jforex")
 
 
 def test_private_output_and_repository_guard(tmp_path):
@@ -276,7 +316,7 @@ def test_sdk_read_only_allowlist():
                       and isinstance(node.value, ast.Name) and node.value.id == "mt5"}
     assert sdk_attributes == {
         "initialize", "account_info", "terminal_info", "symbol_info", "version",
-        "symbols_get", "__version__", "copy_ticks_range", "copy_rates_range",
+        "symbols_get", "symbol_info_tick", "__version__", "copy_ticks_range", "copy_rates_range",
         "COPY_TICKS_ALL", "TIMEFRAME_M1", "last_error", "shutdown",
     }
     java = Path(__file__).with_name("JForexHistoryExport.java").read_text(encoding="utf-8")

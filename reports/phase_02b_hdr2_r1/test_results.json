@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "phase": "02B-HDR2-R1",
+  "parent_candidate_sha": "6580f4f3ad62387a3e374de90dff59af8e34e5e7",
+  "independent_qa_input_sha": "7f3e05d529538ccf331685a2c2c7435a888bd737",
+  "tested_files": "SHA256SUMS",
+  "scope": "synthetic offline verification",
+  "local_environment": {
+    "os": "Linux",
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "java": "21.0.13",
+    "jforex_api": "2.13.99",
+    "jforex_api_sha256": "bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2"
+  },
+  "local_results": {
+    "regression": {"status": "PASS", "passed": 161},
+    "existing_historical_and_hdr2": {"status": "PASS", "passed": 70},
+    "r1_adversarial": {"status": "PASS", "passed": 19},
+    "parity": {"status": "PASS", "cases": 9, "trades": 420, "fills": 487, "bars": 30000},
+    "fixture_regeneration": "PASS",
+    "static_build": "PASS",
+    "dataset_commit_guard": "PASS",
+    "approved_runtime_diff": "PASS",
+    "inherited_manifests": "PASS",
+    "jforex_vendor_api_compile_source_target_8": "PASS",
+    "jforex_synthetic_fault_injection": "PASS",
+    "read_only_api_guard": "PASS",
+    "windows_native_terminal_and_desktop": "NOT VERIFIED"
+  },
+  "original_candidate_push_ci": {
+    "url": "https://github.com/2013tib-droid/Xauusd/actions/runs/47267486432",
+    "head_sha": "6580f4f3ad62387a3e374de90dff59af8e34e5e7",
+    "state": "completed",
+    "conclusion": "success",
+    "jobs": {"regression": "success", "jforex-compile": "success"}
+  },
+  "r1_push_ci_query": "gh run list --repo 2013tib-droid/Xauusd --commit $(git rev-parse HEAD) --event push --json headSha,status,conclusion,url",
+  "broker_claims": "NOT VERIFIED",
+  "phase_04_authorized": false
+}

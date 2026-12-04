@@ -1,7 +1,7 @@
 name: Phase 02B HDR2
 on:
   push:
-    branches: [codex/phase-02b-hdr2-direct-broker]
+    branches: [codex/phase-02b-hdr2-direct-broker, codex/phase-02b-hdr2-r1]
 permissions:
   contents: read
 jobs:
@@ -22,12 +22,13 @@ jobs:
       - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: python -m pip install -r requirements-data.txt
       - run: bash scripts/test_phase_02b_sq.sh
-      - run: python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py scripts/test_phase_02b_hdr.py scripts/test_phase_02b_hdr2.py
+      - run: python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py scripts/test_phase_02b_hdr.py scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py
       - run: |
           git diff --check 7760a1c0cb155641b3e9a9c0a2d8b46e581ed6f8 HEAD
           for evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do
             (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1
           done
+          sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS
   jforex-compile:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -41,8 +42,13 @@ jobs:
           java-version: '21'
       - run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           cd "$RUNNER_TEMP"
           curl -fsSL --max-time 45 -o jforex-api.jar 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar'
           echo 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  jforex-api.jar' | sha256sum -c
           mkdir classes
-          javac --release 8 -cp jforex-api.jar -d classes "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java"
+          javac --release 8 -cp jforex-api.jar -d classes \
+            "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java" \
+            "$GITHUB_WORKSPACE/scripts/hdr2_r1_qa/JForexHistoryProbe.java"
+          mkdir probe
+          java -cp jforex-api.jar:classes JForexHistoryProbe "$RUNNER_TEMP/probe"

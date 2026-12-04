@@ -1,82 +1,89 @@
-# Phase 02B-HDR2 owner runbook
+# Phase 02B-HDR2-R1 Windows owner pilot
 
-## XM on Windows
+Use an existing authorized demo terminal, Windows x64, and private storage outside Git and sync folders. Keep automated trading disabled. Limit each pilot to one hour. Confirm the broker's retrieval and storage terms for the specific entity and feed before running the pilot. Keep credentials, account details, terminal caches, raw files, evidence artifacts and receipts on the owner's machine.
 
-Use Windows 64-bit, Python 3.12 x64, the official XM MT5 terminal, and an existing account authorized to retrieve and store history. Use demo for the first probe. For execution evidence, repeat on the intended XM entity, server, product and account environment. Log in through the terminal UI and keep automated trading disabled. In Market Watch, activate the exact spot XAU/USD CFD. Record its specification and Quote/Trade sessions locally. Record effective dates and historical exceptions separately. Protect your output directory with your Windows account's ACL and keep it outside Git, shared folders, and sync clients.
-
-Run from PowerShell. If you already have the repository, fetch the branch and use a separate checkout.
+## XM MT5
 
 ```powershell
-git clone --single-branch --branch codex/phase-02b-hdr2-direct-broker https://github.com/2013tib-droid/Xauusd.git Xauusd-HDR2
-Set-Location Xauusd-HDR2
-py -3.12 -m venv "$env:LOCALAPPDATA\XauusdHdr2Venv"
-$python = "$env:LOCALAPPDATA\XauusdHdr2Venv\Scripts\python.exe"
+git clone --single-branch --branch codex/phase-02b-hdr2-r1 https://github.com/2013tib-droid/Xauusd.git Xauusd-HDR2-R1
+Set-Location Xauusd-HDR2-R1
+git rev-parse HEAD
+py -3.12 -m venv "$env:LOCALAPPDATA\XauusdHdr2R1Venv"
+$python = "$env:LOCALAPPDATA\XauusdHdr2R1Venv\Scripts\python.exe"
 & $python -m pip install "MetaTrader5==5.0.6231" "numpy==2.5.5"
-$private = "$env:LOCALAPPDATA\XauusdHdr2Private"
+$private = "$env:LOCALAPPDATA\XauusdHdr2R1Private"
 New-Item -ItemType Directory -Force $private | Out-Null
 icacls $private
 $terminal = Read-Host "XM terminal64.exe full path"
-$server = Read-Host "Exact connected XM server"
-$xmt = @("--terminal", $terminal, "--server", $server)
-& $python -m scripts.mt5_history_export preflight @xmt
+$server = Read-Host "Exact XM demo server"
+$symbol = Read-Host "Exact visible non-expiring spot XAU/USD symbol"
+$xm = @("--terminal", $terminal, "--server", $server, "--symbol", $symbol)
+& $python -m scripts.mt5_history_export preflight @xm
 ```
 
-Review the gold candidates. Select the exact spot CFD, including any suffix. An explicit symbol is required for every acquisition.
+Check the printed symbol specification against the terminal. The exporter requires the explicit XAU/USD currency pair, a supported spot/CFD calculation mode and zero start/expiry fields. If the catalog uses different fields or the specification is ambiguous, preserve the preflight result and request dated product evidence before modifying the allowlist.
+
+Choose an authorized historical hour supported by a dated schedule. The following bounds are an example. The end is exclusive. Use unique directories for every changed plan or new evidence revision.
 
 ```powershell
-$symbol = Read-Host "Exact spot XAU/USD symbol shown in XM Market Watch"
-$xmt += @("--symbol", $symbol)
-& $python -m scripts.mt5_history_export preflight @xmt
-& $python -m scripts.mt5_history_export acquire @xmt --start 2026-11-30T14:00:00Z --end 2026-11-30T15:00:00Z --output "$private\xm-pilot"
-& $python -m scripts.mt5_history_export validate --input "$private\xm-pilot" --output "$private\xm-pilot-diagnostics"
-& $python -m scripts.mt5_history_export probe @xmt --output "$private\xm-probes"
-Get-Content "$private\xm-probes\acquisition_summary.json"
+$window = @("--start", "2026-11-30T14:00:00Z", "--end", "2026-11-30T15:00:00Z")
+& $python -m scripts.mt5_history_export acquire @xm @window --output "$private\xm-r1-raw"
+Get-Content "$private\xm-r1-raw\acquisition_summary.json"
+& $python -m scripts.mt5_history_export validate --input "$private\xm-r1-raw" --output "$private\xm-r1-raw-review"
 ```
 
-The probes request three one-hour UTC windows in each of January 2020, March 2020, March 2023, March 2025 and November 2026. Review both product statuses and observed extents. Check representative broker-clock and DST anchors and compare native Order/Market Watch timestamps with an independent UTC reference where available. A local timezone display can differ from an epoch in the API response.
+The unverified pilot stores the original SDK fields and `source_epoch_ms` in content-addressed CSVs. Requested UTC dates identify the intended windows. The request epochs, returned epochs and count classifications are recorded separately. Treat the overlap with a nominal window as a diagnostic. Schema 1 exports require a separate archived workflow and remain unverified.
 
-After verifying the pilot, checking storage projections and confirming rights, run the full request. A chunk is six hours by default and the exclusive end includes all of November 30 UTC. Use the same dates, products, chunk width and feed on resume. Keep the same authorized account attached between runs. Each call checks the active account within the worker, and the saved plan checks server, account environment and instrument identity across workers. Account numbers stay in memory.
+### Clock diagnostic and evidence
+
+Record the Windows time provider and synchronization status with `w32tm /query /status`. During a dated, evidenced active quote session, confirm the terminal is receiving current ticks. Sample more than once while quotes update.
 
 ```powershell
-$full = @("--start", "2020-01-01T00:00:00Z", "--end", "2026-12-01T00:00:00Z", "--chunk-minutes", "360", "--output", "$private\xm-full")
-& $python -m scripts.mt5_history_export acquire @xmt @full
-# Resume after interruption or retry unobserved chunks
-& $python -m scripts.mt5_history_export acquire @xmt @full --resume
-& $python -m scripts.mt5_history_export validate --input "$private\xm-full" --output "$private\xm-full-diagnostics"
+$evidence = "$private\xm-evidence\evidence.json"
+& $python -m scripts.mt5_history_export clock-diagnostic @xm --evidence $evidence
+& $python -m scripts.mt5_history_export acquire @xm @window --evidence $evidence --output "$private\xm-r1-mapped"
+# Use identical inputs, evidence and output to resume an interrupted run.
+& $python -m scripts.mt5_history_export acquire @xm @window --evidence $evidence --output "$private\xm-r1-mapped" --resume
+& $python -m scripts.mt5_history_export validate --input "$private\xm-r1-mapped" --output "$private\xm-r1-mapped-review"
 ```
 
-Run `validate` again with a separate output and `--cutoff 2023-03-27T10:15:00Z` for a historical prefix comparison. Compare only bars whose `available_at_utc` is at or before the cutoff. When replaying a November pilot, choose a cutoff inside that pilot. Use `--reference` with the diagnostic directory from a comparable, matched UTC window. Matching bid OHLC is a price comparison. Establish feed independence separately through provenance evidence.
+The clock command calls only the current quote endpoint after preflight and an active-session evidence check. It records host UTC before and after the call and the source epoch. Its delta includes quote age, transport delay and any clock offset. One or more live samples alone leave historical UTC and DST behavior unverified.
 
-## Output and error handling
+Build the private evidence bundle with the following fields. Place each referenced artifact beside the JSON file. Compute lowercase digests with `(Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()`. The exporter verifies local artifact hashes. The owner and QA must independently establish their authority, coverage and applicability.
 
-| Path or status | Interpretation |
+| Field | Format and evidence required |
 |---|---|
-| `preflight.json`, `plan.json` | Local runtime, exact feed, symbol, chart mode, period and chunk policy. Record quote/trade sessions in the terminal because Python preflight has no documented historical session interface. |
-| `raw/*.csv`, `checkpoints/*.json` | Source-order rows and per-chunk status, original fields, UTC epoch conversion, attempts, extents, sizes and SHA-256. Raw tick and chart records are separate. |
-| `acquisition_summary.json` | Terminal statuses, counts, bytes, per-product and monthly observed extents. An interrupted run can be inspected through individual checkpoints. |
-| `normalized/`, `derived/`, `diagnostic_summary.json` | Private diagnostic replay, closed-bar labels, gap intervals and fingerprints. A null missing ratio means there is no verified active-time denominator. Exit 2 flags incomplete or anomalous capture/replay. Ordinary market closures can produce this exit pending calendar reconciliation. |
-| `EMPTY_UNCLASSIFIED` or `SDK_NO_HISTORY` | Successful empty payload or SDK code -4, respectively. Record duration and exact interval. Market closure requires dated schedule evidence. A recent control sample plus documented broker retention or a confirmed platform history cap can establish the relevant limit. |
-| `DISCONNECTED`, `IPC_CONNECT_FAILURE`, `TIMEOUT`, `SDK_TIMEOUT` | Check terminal connection and matching x64 Python/terminal. A timed-out native call is isolated in a child process and cannot publish a completed checkpoint. Retry with a larger `--timeout`, or a shorter chunk size in a new plan. |
-| `SDK_EXCEPTION`, `SDK_VERSION_MISMATCH`, `SDK_FAILURE` | Record status and numeric code where present. Check terminal build and the pinned package. Full SDK exception text stays out of evidence. |
-| `AUTH_FAILURE`, `SDK_PERMISSION_FAILURE` | Resolve with the broker and existing account locally. Keep automated trading disabled. |
-| `INVALID_SYMBOL`, `SYMBOL_NOT_VISIBLE`, identity mismatch | Confirm broker server and exact spot contract. Enable visibility in Market Watch and repeat preflight. |
-| Fingerprint mismatch | Preserve the original checkpoint and bytes. Compare to a private backup or use a new capture directory and record the snapshot change. |
+| `schema`, `revision`, `identity` | Schema `1`, an immutable owner revision string, and the exact `identity` object from the R1 raw pilot plan. |
+| `artifacts` | Object mapping SHA-256 digests to local basenames. Keep each artifact private. |
+| `active_sessions` | Entries with `start`, `end`, `evidence`. Use minute-aligned UTC bounds and the digest of a dated quote-session notice for the intended feed. A bundle with only active-session evidence can be used for the clock diagnostic. |
+| `clock` | Chronological, non-overlapping entries with the same fields plus `season` (`summer` or `winter`), `request_offset_minutes` and `source_offset_minutes`. Evidence must support both offsets, both seasons and applicable historical periods including transition dates, for the actual SDK, terminal build, server and symbol. The SDK query epoch is UTC plus request offset. The converted record is source epoch minus source offset. Zero also requires evidence. |
+| `closures` | Entries with the same UTC bounds and an `evidence` digest for the authoritative, dated closure on this feed. Include holiday and maintenance exceptions as applicable. |
+| `coverage` | Optional object keyed by checkpoint basename without `.json`. Each entry has `row_count`, `sha256`, `evidence`. Independently establish complete expected owned-row count and canonical SDK CSV SHA-256 for the exact chunk, including the inclusive SDK endpoint response if present. An R1 read or a second matching R1 read alone is insufficient. |
 
-To distinguish a terminal M1 limit from a broker retention limit, record Max bars in chart and compare the same old interval in the terminal UI and SDK after history synchronization. If authorized, try the same server and cutoff with a higher chart-bar limit and restart the terminal. Changed returned extent supports a terminal cap. Broker retention needs dated server/product confirmation or equivalent evidence. Record closure, maintenance and DST evidence at the interval level. Keep inconclusive observations marked unclassified.
+Use a new capture directory each time the evidence revision changes. Keep failed and raw-only attempts for review. A clock gap, window crossing an offset change, or overlapping source/request epoch ranges blocks UTC conversion for the affected window. Choose smaller, separately evidenced pilot windows away from the transition to compare both sides. The transition itself remains a separate QA case.
 
-Estimate disk before backfill. Sample several active trading days across quiet, volatile, rollover and recent periods. Compute bytes per elapsed hour separately for raw ticks, chart bars and diagnostic layers. Multiply a conservative active-hour estimate by the elapsed hours of the target, or use documented active hours after the calendar is verified. Add space for the largest raw chunk, terminal cache growth, and a second diagnostic run for prefix/rebuild QA. The 83-month target has 60,624 elapsed hours. Use the highest observed tick-density sample if calendar and rate estimates are uncertain. On Windows, use `Get-PSDrive -PSProvider FileSystem` and the `bytes` values in the pilot summary.
+| Outcome | Interpretation |
+|---|---|
+| `COMPLETE`, exit 0 | Each requested chunk has independent extent evidence and matching consecutive content reads, or a fully enclosing dated closure. Scope is the requested pilot. |
+| `CAPTURE_FAILED`, exit 2 | Review per-chunk statuses and the SDK code if present. Unexpected exclusions and unstable reads appear here. |
+| `UNCLASSIFIED_MISSING_DATA`, exit 3 | Empty or SDK no-history with no authoritative dated closure. The lifetime limit is two empty/no-history reads per chunk in that plan. Calendar weekday is insufficient. |
+| `EVIDENCE_REQUIRED`, exit 4 | Raw clock is unverified or stable history lacks matching independent coverage evidence. |
+| Validation exit 0 or 2 | Check `diagnostic_summary.json` for the diagnostic result, UTC extents, exclusion counters and fingerprints. The missing ratio stays null. |
+
+An exact inclusive upper-bound record is retained in the response CSV and belongs to the next UTC chunk. Other exclusions are counted and fail diagnostics. On a brief interruption, inspect `checkpoints/` and `raw/`; the summary is written after the run. Each chunk retains matching or differing raw snapshots and counts across attempts. Use the same Timeframe/Max bars settings, authorized terminal and SDK build when resuming. Preserve artifacts and use a new directory after a fingerprint mismatch.
 
 ## Dukascopy JForex
 
-1. Use the official JForex desktop client and sign in locally with an existing authorized account. Record entity, demo/live, exact client build, API version, UTC display and the instrument specification. Add `XAU/USD` to the subscribed instrument list. Check usage rights for the actual channel and account before storing a full archive. [Official platform login and download](https://www.dukascopy.com/swiss/english/forex/trading_login/) · [Gold instrument](https://www.dukascopy.com/swiss/english/cfd/range-of-markets/gold/) · [Terms of use](https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/)
-2. Open `scripts/JForexHistoryExport.java` in the client strategy editor, compile and run it locally with the default one-hour November 30 pilot. Leave full-access privileges disabled. The client supplies `IStrategy`, `IContext`, `IHistory` and the sandbox. Record the reported private folder. The source compiles to Java 8 bytecode against `com.dukascopy.api:JForex-API:2.13.99`, referenced by `com.dukascopy.dds2:DDS2-jClient-JForex:3.6.51`. A separate Java or Maven installation is unnecessary for the desktop route. [API](https://www.dukascopy.com/client/javadoc3/com/dukascopy/api/IHistory.html) · [Official Maven metadata](https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/dds2/DDS2-jClient-JForex/maven-metadata.xml)
-3. For anchor checks, enter the same start/end as the XM pilot and use unique output folder names. For the five-month reconnaissance, use the dates in `scripts/mt5_history_export.py`. For backfill, set start `2020-01-01T00:00:00Z`, end `2026-12-01T00:00:00Z` and a new folder. The SDK loads at most one hour per call. If the UI stops or an SDK request errors, rerun with identical settings to resume. The program verifies observed receipts against their CSV and attempts empty chunks again. If the SDK waits indefinitely, stop the local strategy and resume after checking connectivity. Runtime, cancellation behavior and cache requirements are still to be verified in the client.
-4. Use the platform's Historical Data Manager if available for a separately fingerprinted comparison. Select UTC and fixed XAU/USD. For supplemental bid/ask M1, obtain side-labelled platform exports or test documented `IHistory.getBars` with explicit `OfferSide` and no invented spreads. The HDR2 strategy exports paired ticks and observed quote sizes. Its diagnostic M1 comes from those ticks. [Historical API](https://www.dukascopy.com/client/javadoc3/com/dukascopy/api/IHistory.html)
-5. After stopping the strategy, validate its folder. For a same-window XM vs JForex pilot, supply the XM diagnostics as the reference.
+1. Use the official desktop client and an existing authorized demo session. Subscribe to XAU/USD. Record the client build from About and the API version from the client. Confirm the endpoint environment and UTC display.
+2. Open `scripts/JForexHistoryExport.java` in the local strategy editor. Configure the same UTC bounds as the XM pilot and a new folder. Keep full access disabled. Set `environment` to `DEMO`, and enter actual numeric dotted `clientBuild` and `apiVersion` values. Generate a fresh random session UUID with `[guid]::NewGuid().ToString()` and enter it as `sessionId`. The UUID identifies the pilot and must be unrelated to any account.
+3. Resume with the same settings and UUID only while you can attest that the same authenticated desktop session is still in use. Restarted or reconnected clients, a changed account, or uncertain identity require a fresh folder and UUID. The strategy matches the API package version when the client supplies it. The desktop build and environment are owner-attested. A re-used UUID with identical settings cannot independently establish account continuity.
+4. Stop the strategy before replay. Inspect the manifest and receipts. An `IN_PROGRESS` receipt indicates an interrupted attempt. Completed receipts preserve API error, interruption and excluded-row counters. An empty hour is an immutable unclassified observation for this pilot. Use a fresh pilot for re-sampling it.
 
 ```powershell
-$jforex = Read-Host "Private HDR2 folder reported by JForex"
-& $python -m scripts.mt5_history_export validate --source jforex --input "$jforex" --output "$private\jforex-pilot-diagnostics" --reference "$private\xm-pilot-diagnostics"
+$jforex = Read-Host "Private JForex R1 folder"
+& $python -m scripts.mt5_history_export validate --source jforex --input "$jforex" --output "$private\jforex-r1-review"
+# When both sources have matched, evidenced UTC windows, compare the private diagnostics.
+& $python -m scripts.mt5_history_export validate --source jforex --input "$jforex" --output "$private\jforex-r1-compared" --reference "$private\xm-r1-mapped-review"
 ```
 
-Keep credentials, terminal caches, quotes, attached receipts and diagnostic CSVs local. Before sharing, review summary JSON for paths, account labels, publisher restrictions and commercially sensitive metadata. Share only approved redacted summaries and fingerprints through the agreed private QA channel. The existing Phase 02B accepted-export path must be used only after verified clock, feed, rights, schedule and other gates are supplied. [Existing data pipeline](../docs/DATA_PIPELINE_RUNBOOK.md)
+Record the tested Git SHA and Windows/runtime versions. Give independent QA only approved, redacted summaries and fingerprints. Keep clock, calendar, coverage, product identity, permissions and execution gates marked **NOT VERIFIED** until actual evidence is reviewed. This runbook covers the short owner pilot. Full backfill and Phase 04 remain outside this pilot.
