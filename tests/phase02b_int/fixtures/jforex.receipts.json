@@ -1,0 +1,19 @@
+[
+  {
+    "path": "jforex.csv",
+    "source": {
+      "provider": "dukascopy",
+      "feed": "synthetic/jforex",
+      "original_symbol": "XAU/USD",
+      "format": "jforex",
+      "kind": "tick",
+      "sha256": "718b026621ef7064ca1daddce00a851ec396c2b23896ed62e9be70761a4572dd",
+      "timezone": "UTC",
+      "timestamp_evidence": "synthetic UTC epoch fixture",
+      "stamp": "instant",
+      "precision": 2,
+      "tick_size": "0.01",
+      "synthetic": true
+    }
+  }
+]
