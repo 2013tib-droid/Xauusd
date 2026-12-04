@@ -1,6 +1,6 @@
 [
   {
-    "path": "jforex.csv",
+    "path": "jforex.fixture",
     "source": {
       "provider": "dukascopy",
       "feed": "synthetic/jforex",

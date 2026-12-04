@@ -63,7 +63,7 @@ def dataset(tmp_path):
 
 
 def test_xm_clock_and_volume():
-    path = FIXTURES / "xm.csv"
+    path = FIXTURES / "xm.fixture"
     source = receipt(path, "xm-mt5", "xm", epoch_offset_ms=7_200_000)
     rows, duplicates = read_source(path, source)
     assert rows[0]["timestamp_utc"] == START
@@ -72,7 +72,7 @@ def test_xm_clock_and_volume():
 
 
 def test_jforex_half_open_boundaries():
-    path = FIXTURES / "jforex.csv"
+    path = FIXTURES / "jforex.fixture"
     rows, _ = read_source(path, receipt(path, "jforex", "dukascopy", "tick"))
     assert rows[1]["timestamp_utc"].microsecond == 999000
     m1 = aggregate(rows, "tick", START, START + 2 * MIN, 1)
@@ -329,7 +329,7 @@ def test_partial_engine_export_rejected(tmp_path):
 
 
 def test_comparable_spreads_and_returns():
-    path = FIXTURES / "jforex.csv"
+    path = FIXTURES / "jforex.fixture"
     rows, _ = read_source(path, receipt(path, "jforex", "dukascopy", "tick"))
     bars = aggregate(rows, "tick", START, END, 1)
     right = [dict(row, bid_close=row["bid_close"] + 1,
