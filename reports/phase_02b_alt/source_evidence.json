@@ -1,0 +1,368 @@
+{
+  "baseline": "f8198a93ab22b2105479dba2d63d60d597cd3c49",
+  "runtime_reference": "6410c619bb7219bf0172dfec108078dfc139a9c1",
+  "source_review_date_wib": "2026-12-02",
+  "public_http_probes": [
+    {
+      "id": "fxcm_candles",
+      "request_url": "https://raw.githubusercontent.com/fxcm/MarketData/master/CandleData/README.md",
+      "retrieved_utc": "2026-12-02T05:17:41.762515+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/fxcm/MarketData/master/CandleData/README.md",
+      "bytes": 2108,
+      "sha256": "067f949543ec1150850aa3c140f8229811474bc9543cdb9fb758bb6d46e000ba",
+      "content_type": "text/plain; charset=utf-8"
+    },
+    {
+      "id": "fxcm_ticks",
+      "request_url": "https://raw.githubusercontent.com/fxcm/MarketData/master/TickData/README.md",
+      "retrieved_utc": "2026-12-02T05:17:41.763808+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/fxcm/MarketData/master/TickData/README.md",
+      "bytes": 1510,
+      "sha256": "2bb3cc09d41a7e632e2ff51d600ad42c8d5094768d8c513028ce8ed64f21fc21",
+      "content_type": "text/plain; charset=utf-8"
+    },
+    {
+      "id": "fxcm_symbols",
+      "request_url": "https://raw.githubusercontent.com/fxcm/ForexConnectAPI/master/AvailableSymbols.md",
+      "retrieved_utc": "2026-12-02T05:17:41.764503+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/fxcm/ForexConnectAPI/master/AvailableSymbols.md",
+      "bytes": 1437,
+      "sha256": "41d3a22037ac51b161848c9aa1cb1a355541c041e20182d06dea3e99474e4451",
+      "content_type": "text/plain; charset=utf-8"
+    },
+    {
+      "id": "oanda_practice",
+      "request_url": "https://api-fxpractice.oanda.com/v3/instruments/XAU_USD/candles?granularity=M1&price=MBA&from=2020-03-09T14:00:00Z&to=2020-03-09T15:00:00Z",
+      "retrieved_utc": "2026-12-02T05:17:41.765051+00:00",
+      "status": 401,
+      "final_url": "https://api-fxpractice.oanda.com/v3/instruments/XAU_USD/candles?granularity=M1&price=MBA&from=2020-03-09T14:00:00Z&to=2020-03-09T15:00:00Z",
+      "bytes": 65,
+      "sha256": "d0109522f5e02e92e79543eeedf1fa40cc0a68ff1a08c8d293e0b896628b5b67",
+      "content_type": "application/json",
+      "error": {
+        "errorMessage": "Insufficient authorization to perform request."
+      }
+    },
+    {
+      "id": "massive",
+      "request_url": "https://api.massive.com/v3/quotes/C:XAUUSD?timestamp.gte=2020-03-09T14:00:00Z&timestamp.lt=2020-03-09T15:00:00Z&limit=1",
+      "retrieved_utc": "2026-12-02T05:17:41.765793+00:00",
+      "status": 401,
+      "final_url": "https://api.massive.com/v3/quotes/C:XAUUSD?timestamp.gte=2020-03-09T14:00:00Z&timestamp.lt=2020-03-09T15:00:00Z&limit=1",
+      "bytes": 101,
+      "sha256": "dd44c2da6fdc8e453ac7ea62fdaddc50bf5059374b5ee284b3780dc149b0baf1",
+      "content_type": "text/plain"
+    },
+    {
+      "id": "twelve",
+      "request_url": "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1min&timezone=UTC&start_date=2020-03-09%2014%3A00%3A00&end_date=2020-03-09%2014%3A59%3A00",
+      "retrieved_utc": "2026-12-02T05:17:41.767557+00:00",
+      "status": 401,
+      "final_url": "https://api.twelvedata.com/time_series?symbol=XAU%2FUSD&interval=1min&timezone=UTC&start_date=2020-03-09%2014%3A00%3A00&end_date=2020-03-09%2014%3A59%3A00",
+      "bytes": 291,
+      "sha256": "dbf723dd78a4eeb146bbd08f0480ab3d7036579f56e732243a5f77708ea9bc15",
+      "content_type": "application/json; charset=utf-8",
+      "error": {
+        "message": "**apikey** parameter is incorrect or not specified. You can get your free API key instantly following this link: https://twelvedata.com/pricing. If you believe that everything is correct, you can contact us at https://twelvedata.com/contact/customer",
+        "code": 401,
+        "status": "error"
+      }
+    },
+    {
+      "id": "duka_s3_doc",
+      "request_url": "https://wiki.dukascopy.com/en/development/data-export/",
+      "retrieved_utc": "2026-12-02T05:17:41.768646+00:00",
+      "status": 200,
+      "final_url": "https://wiki.dukascopy.com/en/development/data-export/",
+      "bytes": 243965,
+      "sha256": "52671d04fcade9d48e095e3123a4c32394b5fddff309a21cbe4a282d54d69dfd",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "id": "jforex_sdk",
+      "request_url": "https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar",
+      "retrieved_utc": "2026-12-02T05:17:42.271160+00:00",
+      "status": 200,
+      "final_url": "https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar",
+      "bytes": 986533,
+      "sha256": "bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2",
+      "content_type": "application/java-archive"
+    },
+    {
+      "id": "bi",
+      "request_url": "https://www.bi.go.id/en/statistik/informasi-kurs/jisdor/default.aspx",
+      "retrieved_utc": "2026-12-02T05:17:42.341793+00:00",
+      "status": 503,
+      "final_url": "https://www.bi.go.id/en/statistik/informasi-kurs/jisdor/default.aspx",
+      "bytes": 95,
+      "sha256": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "content_type": "text/plain"
+    }
+  ],
+  "sources": {
+    "xm_platform": {
+      "url": "https://www.xm.com/mt5",
+      "observation": "XM menyediakan platform MT5; aplikasi belum dijalankan.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "xm_gold": {
+      "url": "https://www.xm.com/precious-metals",
+      "observation": "Emas ditawarkan. Jadwal lengkap tersedia setelah login.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "xm_entity": {
+      "url": "https://www.xm.com/assets/pdf/new/terms/XMGlobal-Client-Agreement-Terms-and-Conditions-of-Business.pdf",
+      "observation": "Contoh entitas XM Global Limited dan perjanjian aktivitas OTC. Entitas akun aktual belum diketahui.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "xm_spec_example": {
+      "url": "https://www.xm.com/assets/pdf/new/docs/XMAE-Risk-Disclosures-for-Financial-Instruments.pdf",
+      "observation": "Contoh 100 oz per lot pada satu entitas; spesifikasi server target belum dibaca.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "mt5_ticks": {
+      "url": "https://www.mql5.com/en/docs/python_metatrader5/mt5copyticksrange_py",
+      "observation": "API native copy_ticks_range. Dokumentasi UTC dan bid/ask.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "mt5_rates": {
+      "url": "https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesrange_py",
+      "observation": "API copy_rates_range, M1 dan batas Max. bars in chart.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "mt5_specs": {
+      "url": "https://www.mql5.com/en/docs/constants/environment_state/marketinfoconstants",
+      "observation": "Properti simbol dan mode chart.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "mt5_wheels": {
+      "url": "https://pypi.org/project/MetaTrader5/5.0.6231/",
+      "observation": "Wheel Windows x86-64 untuk versi probe.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "jforex_ticks": {
+      "url": "https://www.dukascopy.com/client/javadoc3/com/dukascopy/api/IHistory.html",
+      "observation": "JForex IHistory.getTicks dan side-specific bars.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "jforex_export": {
+      "url": "https://www.dukascopy.com/swiss/english/marketwatch/historical/",
+      "observation": "Provider mendokumentasikan Historical Data Export dengan pilihan tick sampai monthly.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "jforex_time": {
+      "url": "https://wiki.dukascopy.com/en/manuals/jforex4-desktop/trading-sessions/",
+      "observation": "Sesi reguler XAU berdasar New York.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "duka_breaks": {
+      "url": "https://www.dukascopy.com/swiss/english/marketwatch/trading-breaks-calendar/",
+      "observation": "Kanal kalender resmi, interval lengkap historis belum diperoleh.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "duka_dst20": {
+      "url": "https://www.dukascopy.com/swiss/english/about/ournews/change-to-daylight-saving-time-2020/",
+      "observation": "Pemberitahuan perubahan DST 2020.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "duka_xmas22": {
+      "url": "https://www.dukascopy.com/europe/english/about/ournews/market-closures-during-x-mas-and-new-year/",
+      "observation": "Pemberitahuan holiday tahun 2022.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "duka_thanks26": {
+      "url": "https://www.dukascopy.com/europe/english/about/ournews/thanksgiving-day-in-the-us-2026/",
+      "observation": "Pemberitahuan Thanksgiving 2026.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "duka_market": {
+      "url": "https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/",
+      "observation": "Gold OTC pada SWFX; jadwal reguler dan market break.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "duka_terms": {
+      "url": "https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/",
+      "observation": "Ketentuan situs dan batas kegiatan atas data/hak pihak ketiga.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "s3_doc": {
+      "url": "https://wiki.dukascopy.com/en/development/data-export/",
+      "observation": "Requester Pays dan spesifikasi BI5 harian. XAUUSD point value pada contoh dikomentari.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "aws_payer": {
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html",
+      "observation": "Request bertanda tangan dengan persetujuan Requester Pays menagihkan request dan transfer pada requester.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "aws_price": {
+      "url": "https://aws.amazon.com/s3/pricing/",
+      "observation": "Tarif resmi menurut region, rute dan tier.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "oanda_intro": {
+      "url": "https://developer.oanda.com/rest-live-v20/introduction/",
+      "observation": "Akun v20 diperlukan; angka 2005 bersifat umum.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "oanda_ep": {
+      "url": "https://developer.oanda.com/rest-live-v20/instrument-ep/",
+      "observation": "M1, komponen harga, count maksimum 5000, includeFirst, smooth dan parameter alignment.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "oanda_hours": {
+      "url": "https://www.oanda.com/sg-en/trading/hours-of-operation/",
+      "observation": "XAU/USD 18:05–16:59 New York untuk entitas/produk yang dicakup situs SG.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "oanda_method": {
+      "url": "https://www.oanda.com/sg-en/trading/our-pricing/",
+      "observation": "Model agregasi harga untuk logam.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "oanda_legal": {
+      "url": "https://www.oanda.com/sg-en/legal/",
+      "observation": "Perjanjian entitas Asia Pacific perlu dikonfirmasi.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "oanda_us_terms": {
+      "url": "https://legal.oanda.com/oc/api_license_agreement_oc/en",
+      "observation": "Contoh perjanjian API OANDA Corporation, entitas berbeda.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "fxcm_fxconnect": {
+      "url": "https://github.com/fxcm/ForexConnectAPI/blob/master/AvailableSymbols.md",
+      "observation": "XAU/USD M1/H1 dicantumkan sejak 2009-02-24; actual depth belum diuji.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "fxcm_feed": {
+      "url": "https://www.fxcm.com/pro/market-data/fx-price-feed/",
+      "observation": "FXCM Pro menawarkan historis bid/ask.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "fxcm_pro": {
+      "url": "https://www.fxcm.com/pro/market-data/",
+      "observation": "Stratos Markets Limited dan layanan FXCM Pro Market Data.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "fxcm_public_m1": {
+      "url": "https://github.com/fxcm/MarketData/tree/master/CandleData",
+      "observation": "Katalog free candles tidak mencantumkan gold; EULA personal.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "fxcm_public_tick": {
+      "url": "https://github.com/fxcm/MarketData/tree/master/TickData",
+      "observation": "Katalog free ticks tidak mencantumkan gold; UTC dan indicative Active Trader.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "fxcm_gold": {
+      "url": "https://www.fxcm.com/markets/help/commodities-xau-usd-gold/",
+      "observation": "Spesifikasi gold CFD dan tautan holiday hours.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "fxcm_hours": {
+      "url": "https://www.fxcm.com/uk/trading-details/trading-hours/",
+      "observation": "Jadwal reguler per produk.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "massive_catalog": {
+      "url": "https://massive.com/currencies",
+      "observation": "C:XAUUSD, indikasi tanggal awal dan sparsity historis gold.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "massive_quotes": {
+      "url": "https://massive.com/docs/flat-files/forex/quotes",
+      "observation": "Bulk file daily BBO.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "massive_rest": {
+      "url": "https://massive.com/docs/rest/forex/quotes/quotes",
+      "observation": "REST historical BBO, batas dan next_url.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "massive_bars": {
+      "url": "https://massive.com/knowledge-base/article/how-are-massives-forex-bars-built-and-what-do-v-and-n-mean-on-a-forex-bar",
+      "observation": "OHLC bid dan presisi efektif timestamp whole seconds.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "massive_terms": {
+      "url": "https://massive.com/legal/market-data-terms-of-service",
+      "observation": "Akses, penyimpanan dan penggunaan personal sesuai entitlement.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "massive_price": {
+      "url": "https://massive.com/pricing?product=currencies",
+      "observation": "Currencies Starter USD 49 per bulan.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "twelve_catalog": {
+      "url": "https://twelvedata.com/exchanges/commodity",
+      "observation": "Gold Spot / US Dollar ditawarkan; rentang intraday umum mulai 9 Januari 2020.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "twelve_daily": {
+      "url": "https://twelvedata.com/markets/300755/commodity/xau-usd/historical-data",
+      "observation": "Halaman harga harian gold spot, granularitas di luar pilot.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "twelve_method": {
+      "url": "https://support.twelvedata.com/en/articles/11850499-understanding-price-deviations-in-commodities-and-forex-data",
+      "observation": "Agregasi OTC, default mid.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "twelve_api": {
+      "url": "https://twelvedata.com/docs",
+      "observation": "Endpoint time_series dan earliest_timestamp serta limit.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "twelve_terms": {
+      "url": "https://twelvedata.com/terms",
+      "observation": "Twelve Data Pte. Ltd. dan ketentuan penggunaan sesuai tier.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "twelve_price": {
+      "url": "https://twelvedata.com/pricing",
+      "observation": "Harga Grow dan akses commodity pada halaman individual.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "twelve_use": {
+      "url": "https://support.twelvedata.com/en/articles/5332349-commercial-and-personal-usage",
+      "observation": "Ruang lingkup personal, internal, commercial dan redistribution terpisah.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "hist_format": {
+      "url": "https://www.histdata.com/f-a-q/data-files-detailed-specification/",
+      "observation": "Format Generic ASCII dan waktu tetap EST.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    },
+    "hist_license": {
+      "url": "../PHASE_02B_HISTDATA_LICENSE_REPORT.md",
+      "observation": "Review lisensi pada baseline.",
+      "classification": "BASELINE"
+    },
+    "hist_raw": {
+      "url": "../PHASE_02B_HISTDATA_INVENTORY.json",
+      "observation": "Provenance extent dan SHA-256 ZIP baseline.",
+      "classification": "BASELINE"
+    },
+    "hist_audit": {
+      "url": "../PHASE_02B_HISTDATA_MONTHLY_COVERAGE.json",
+      "observation": "Metrik bulanan baseline.",
+      "classification": "BASELINE"
+    },
+    "bi": {
+      "url": "https://www.bi.go.id/en/statistik/informasi-kurs/jisdor/default.aspx",
+      "observation": "JISDOR 2026-12-01 IDR 18.392 per USD menurut halaman Inggris terindeks.",
+      "classification": "OFFICIAL_DOCUMENTATION_OR_PROVIDER_STATEMENT"
+    }
+  },
+  "confidence_definition": {
+    "verified_fact": "Directly observed operation or pinned baseline evidence",
+    "provider_claim": "Stated by provider, actual target payload may be untested",
+    "inference": "Assessment based on evidence, conditional",
+    "unknown": "No admissible evidence for claimed property"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "environment": "Linux x86_64, CPython 3.12.14, Node 24.22.3, OpenJDK 21.0.13",
+  "hosted_candidate": {
+    "resolve_sha_from": "refs/heads/codex/phase-02b-hdr2-direct-broker",
+    "workflow": "https://github.com/2013tib-droid/Xauusd/actions/workflows/phase-02b-hdr2.yml"
+  },
+  "jforex_compile": {
+    "api": "2.13.99",
+    "api_jar_sha256": "bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2",
+    "bytecode_target": "Java 8",
+    "compiler_jar_sha256": "29f6d3918ee02db4400c103bc25dd90a22491c3a395867d9393070cb96a7dd29",
+    "runtime_connected": false,
+    "status": "PASS",
+    "tool": "ECJ 3.42.0"
+  },
+  "local_regression": {
+    "additional_historical_suite": 70,
+    "baseline_scope": "IDENTICAL",
+    "dataset_commit_guard": "PASS",
+    "fixture_regeneration": "BYTE IDENTICAL",
+    "focused_overlapping_slices": [
+      12,
+      6,
+      14
+    ],
+    "known_pandas_deprecation_warnings": true,
+    "new_hdr2_cases_in_additional_suite": 14,
+    "parity": {
+      "cases": 9,
+      "fills": 487,
+      "status": "PASS"
+    },
+    "python_suite": 161,
+    "static_pages_build": "PASS",
+    "status": "PASS"
+  }
+}

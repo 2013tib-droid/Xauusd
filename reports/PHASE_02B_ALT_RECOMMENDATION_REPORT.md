@@ -1,0 +1,13 @@
+# Phase 02B-ALT · Rekomendasi dan keputusan
+
+**NO QUALIFIED PROVIDER.** Belum ada kandidat yang memenuhi syarat primary research untuk signal XAUUSD M5/M15 selama 2020-01-01 hingga 2026-12-01 eksklusif. Kalender feed, hak penggunaan proyek, raw integrity dan cakupan target masih menghalangi acceptance. [Pilot](PHASE_02B_ALT_PILOT_QUALITY_REPORT.md) · [Matriks](PHASE_02B_ALT_PROVIDER_MATRIX.md)
+
+| Peran dan kandidat untuk uji berikutnya | Skor dan confidence | Kecocokan teknis | Kalender / lisensi / cakupan | Biaya base dan blocker | Tindakan pengguna |
+|---|---|---|---|---|---|
+| Primary research · Dukascopy JForex | **52/100**, sedang/rendah | Paired tick API memungkinkan M1 bid dan M5/M15/H1/H4 setelah raw validation. | NOT VERIFIED / UNRESOLVED / BLOCKED. | USD 320 awal dan 120/bulan subtotal operasi. Akses JForex berizin, riwayat kalender dan data lengkap belum terbukti. | Konfirmasi pengguna punya akun/akses history yang sesuai. Jalankan probe lokal dan minta persyaratan retensi, signal dan jadwal tertanggal kepada provider. |
+| Independent validation · FXCM ForexConnect / Pro | **48/100**, sedang/rendah | M1 XAU/USD tercantum di ForexConnect. Validasi price basis, feed independence dan entitlement paired tick sebelum simulasi. | NOT VERIFIED / UNRESOLVED / BLOCKED. | USD 320 awal dan 120/bulan subtotal operasi di luar RFQ. Tier, sisi dan kontinuitas belum dibuktikan. | Minta sampel XAU/USD berizin untuk tanggal yang dipraspesifikasi, kontrak serta quote biaya. |
+| Broker execution reference · XM/MT5 | **45/100**, rendah | Quote dan spesifikasi dapat merepresentasikan server eksekusi XM setelah kecocokan akun/simbol terbukti. | NOT VERIFIED / UNRESOLVED / BLOCKED. | USD 320 awal dan 120/bulan subtotal operasi. Windows, sesi XM, offset historis, retensi tick/M1 dan kalender. | Jalankan probe lokal di Windows dengan server target. Bagikan hanya metadata dan hasil agregat yang berizin. |
+
+JForex dan dua jalur Dukascopy lainnya berbagi vendor. Perbandingan internal dapat menguji scaling dan export parity, sementara validasi independen membutuhkan feed lain dengan provenance yang cukup. HistData tetap comparator, dengan konflik raw dan coverage November yang menghambat promosi. Semua biaya pada tabel adalah asumsi labor/operasi, sebelum harga data yang belum diketahui. [Biaya dan kurs](PHASE_02B_ALT_COST_REPORT.md) · [Panduan JForex](../docs/JFOREX_LOCAL_DATA_PROBE_RUNBOOK.md) · [Panduan XM](../docs/MT5_LOCAL_DATA_PROBE_RUNBOOK.md)
+
+Status **HOLD** untuk full backfill, penerimaan provider dan Phase 02C sampai review GPT dan keputusan pengguna. S3 tetap memerlukan persetujuan biaya terpisah. Revalidasi terhadap SQ-R hanya setelah kandidat SQ-R disetujui.

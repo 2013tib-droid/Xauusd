@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.xauusd-quantlab.invalid/phase02b-int/qualification.schema.json",
+  "type": "object",
+  "properties": {
+    "decision": {
+      "const": "QUALIFIED"
+    },
+    "dataset_content_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "feed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument": {
+      "const": "XAUUSD"
+    },
+    "qualification_record": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "decision",
+    "dataset_content_sha256",
+    "provider",
+    "feed",
+    "instrument",
+    "qualification_record"
+  ],
+  "additionalProperties": false
+}

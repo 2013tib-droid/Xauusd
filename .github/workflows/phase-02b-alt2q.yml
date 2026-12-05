@@ -1,0 +1,42 @@
+name: Phase 02B-ALT2-Q
+on:
+  push:
+    branches: [codex/phase-02b-alt2-qualification]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python -m pip install -r requirements-data.txt
+      - run: bash scripts/test_phase_02b_sq.sh
+      - run: python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py
+      - run: sha256sum -c SHA256SUMS
+        working-directory: reports/phase_02b_alt2q
+      - run: sha256sum -c SHA256SUMS
+        working-directory: reports/phase_02b_ev_r2
+      - name: Build source-only package and exact diff
+        run: |
+          mkdir "$RUNNER_TEMP/alt2q"
+          cd "$RUNNER_TEMP/alt2q"
+          git -C "$GITHUB_WORKSPACE" archive --format=zip --output="$PWD/ALT2Q-$GITHUB_SHA.zip" "$GITHUB_SHA"
+          git -C "$GITHUB_WORKSPACE" diff --binary --full-index 620f63a08ea554b792a1bfc385974dab0cccd05c "$GITHUB_SHA" > candidate.diff
+          printf '%s\n' "$GITHUB_SHA" > candidate.sha
+          sha256sum "ALT2Q-$GITHUB_SHA.zip" candidate.diff candidate.sha > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ALT2Q-source-${{ github.sha }}
+          path: ${{ runner.temp }}/alt2q/
+          if-no-files-found: error

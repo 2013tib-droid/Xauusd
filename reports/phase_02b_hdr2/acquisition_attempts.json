@@ -1,0 +1,20 @@
+{
+  "Dukascopy": {
+    "data_files": 0,
+    "documentation_and_sdk_http_status": 200,
+    "java_compilation": "PASS",
+    "network_session_attempted": false,
+    "raw_bytes": 0,
+    "reason": "No authorized desktop session",
+    "records": 0
+  },
+  "XM": {
+    "data_files": 0,
+    "network_session_attempted": false,
+    "platform_preflight": "UNSUPPORTED_PLATFORM",
+    "raw_bytes": 0,
+    "records": 0
+  },
+  "histdata_inquiry_sent": false,
+  "prior_histdata_and_sepaul_reacquired": false
+}

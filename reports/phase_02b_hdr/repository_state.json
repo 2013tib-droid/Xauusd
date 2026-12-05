@@ -1,0 +1,22 @@
+{
+  "base": "36eb0d48bc1be9531a24475f4443a76b638bd055",
+  "base_parent": "41931c4adb58baa4f4113821d7865f4b6c14b573",
+  "baseline_runtime": "6410c619bb7219bf0172dfec108078dfc139a9c1",
+  "branch": "codex/phase-02b-historical-data-recovery",
+  "candidate_relationship": "Commit adding this file on the HDR branch, with the immutable base as parent.",
+  "independent_qa": "PENDING",
+  "initial_checkout_clean": true,
+  "main_ancestor": "d12e5e8bf9efb8ba19cb4dfa8991473a31000eae",
+  "protected_ref": "refs/heads/codex/phase-05c-r3-operational-reliability",
+  "protected_sha": "0bcc8e0b2422cce642563644fcc24df8ac2c3e3c",
+  "remote_refs_observed_before_candidate": {
+    "codex/phase-02b-alt-source-qualification": "133ed6bd81b0cd3b5fabdf02aef5acf4ea172d50",
+    "codex/phase-02b-alt2-public-datasets": "620f63a08ea554b792a1bfc385974dab0cccd05c",
+    "codex/phase-02b-alt2-qualification": "36eb0d48bc1be9531a24475f4443a76b638bd055",
+    "codex/phase-02b-historical-data": "f8198a93ab22b2105479dba2d63d60d597cd3c49",
+    "codex/phase-02b-sq-r": "c4a91cc7a00cdb2ddd37e1dc0f47eb2e8e52e59d",
+    "codex/phase-05c-r3-operational-reliability": "0bcc8e0b2422cce642563644fcc24df8ac2c3e3c",
+    "main": "d12e5e8bf9efb8ba19cb4dfa8991473a31000eae"
+  },
+  "repository": "2013tib-droid/Xauusd"
+}

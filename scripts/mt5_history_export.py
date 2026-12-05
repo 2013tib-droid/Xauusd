@@ -1,0 +1,596 @@
+"""Read-only XM MT5 capture through a locally authenticated Windows terminal."""
+
+import argparse
+from contextlib import contextmanager
+import csv
+from datetime import UTC, datetime, timedelta
+import hashlib
+import importlib
+import json
+import os
+from pathlib import Path
+import platform
+import struct
+import subprocess
+import sys
+import time
+
+from scripts.hdr2_evidence import clock_for, contains, interval, load_evidence
+from scripts.probe_mt5_history import SPEC, TARGET_END, TARGET_START, timestamp
+
+SCHEMA = 2
+PROBE_DAYS = (
+    "2020-01-02", "2020-01-15", "2020-01-30",
+    "2020-03-02", "2020-03-09", "2020-03-30",
+    "2023-03-01", "2023-03-13", "2023-03-27",
+    "2025-03-03", "2025-03-10", "2025-03-31",
+    "2026-11-02", "2026-11-16", "2026-11-30",
+)
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+FIELDS = {
+    "tick": {"time", "time_msc", "bid", "ask", "last", "volume", "flags", "volume_real"},
+    "m1": {"time", "open", "high", "low", "close", "tick_volume", "spread", "real_volume"},
+}
+FINAL = {"OBSERVED", "CALENDAR_CLOSED"}
+EMPTY = {"EMPTY_UNCLASSIFIED", "SDK_NO_HISTORY"}
+MAX_EMPTY_READS = 2
+SDK_ERRORS = {
+    -4: "SDK_NO_HISTORY", -5: "SDK_VERSION_MISMATCH", -6: "AUTH_FAILURE",
+    -7: "UNSUPPORTED", -8: "SDK_PERMISSION_FAILURE", -10003: "IPC_CONNECT_FAILURE",
+    -10005: "SDK_TIMEOUT",
+}
+RETRYABLE = {"TIMEOUT", "SDK_TIMEOUT", "IPC_CONNECT_FAILURE", "DISCONNECTED",
+             "SDK_FAILURE", "SDK_EXCEPTION", "HISTORY_UNSTABLE", "HISTORY_UNKNOWN"} | EMPTY
+
+
+class CaptureError(Exception):
+    def __init__(self, status, code=None):
+        self.result = {"status": status}
+        if code is not None:
+            self.result["sdk_code"] = code
+        super().__init__(status)
+
+
+def sdk_error(mt5):
+    code = int(mt5.last_error()[0])
+    return CaptureError(SDK_ERRORS.get(code, "SDK_FAILURE"), code)
+
+
+def environment():
+    return {"os": platform.system(), "os_release": platform.release(),
+            "python": platform.python_version(), "python_bits": struct.calcsize("P") * 8,
+            "architecture": platform.machine()}
+
+
+def epoch_ms(dt):
+    return (dt - EPOCH) // timedelta(milliseconds=1)
+
+
+def utc_iso(value):
+    return (EPOCH + timedelta(milliseconds=value)).isoformat(timespec="milliseconds")
+
+
+def preflight(mt5, terminal_path, server, symbol_name):
+    if not mt5.initialize(terminal_path, timeout=15_000):
+        raise sdk_error(mt5)
+    terminal = mt5.terminal_info()
+    account = mt5.account_info()
+    if not terminal or not terminal.connected:
+        raise CaptureError("DISCONNECTED")
+    if not account:
+        raise sdk_error(mt5)
+    if account.server != server or "xm" not in (account.company + " " + account.server).lower():
+        raise CaptureError("UNEXPECTED_BROKER_OR_SERVER")
+    account_mode = {0: "demo", 1: "contest", 2: "live"}.get(account.trade_mode, "unknown")
+    if account_mode not in {"demo", "live"}:
+        raise CaptureError("UNSUPPORTED_ACCOUNT_MODE")
+    meta = {
+        **environment(), "provider": "XM/MT5", "sdk_version": mt5.__version__,
+        "terminal_version": mt5.version(), "terminal_build": terminal.build,
+        "connected": True, "terminal_max_bars": terminal.maxbars,
+        "server": account.server, "company": account.company, "account_environment": account_mode,
+        "clock_basis": "UNVERIFIED",
+        "sessions": None,
+    }
+    if symbol_name is None:
+        symbols = mt5.symbols_get()
+        if symbols is None:
+            raise sdk_error(mt5)
+        meta["gold_candidates"] = [
+            item.name for item in symbols if not item.custom and (
+                item.currency_base.upper() == "XAU"
+                or "gold" in (item.name + " " + item.description).lower()
+            )
+        ]
+        return meta, account.login
+    symbol = mt5.symbol_info(symbol_name)
+    if not symbol or symbol.custom or symbol.name != symbol_name:
+        raise CaptureError("INVALID_SYMBOL")
+    if not symbol.visible:
+        raise CaptureError("SYMBOL_NOT_VISIBLE")
+    # MT5 calculation modes: FOREX, CFD and FOREX_NO_LEVERAGE.
+    if ((symbol.currency_base.upper(), symbol.currency_profit.upper()) != ("XAU", "USD")
+            or getattr(symbol, "trade_calc_mode", None) not in {0, 2, 5}
+            or getattr(symbol, "expiration_time", None) != 0
+            or getattr(symbol, "start_time", None) != 0):
+        raise CaptureError("UNEXPECTED_INSTRUMENT")
+    meta["symbol"] = symbol.name
+    meta["symbol_spec"] = {field: getattr(symbol, field, None)
+                           for field in (*SPEC, "start_time", "expiration_time")}
+    meta["chart_price_basis_reported"] = {0: "bid", 1: "last"}.get(symbol.chart_mode, "unknown")
+    return meta, account.login
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def save_rows(rows, kind, start, end, stage, mapping=None):
+    lower, upper = epoch_ms(start), epoch_ms(end)
+    offset = mapping["source_offset_minutes"] * 60_000 if mapping else 0
+    result = {"clock_basis": "EVIDENCE_MAPPED" if mapping else "UNVERIFIED",
+              "source_window_start_ms": lower + offset, "source_window_end_ms": upper + offset,
+              "returned_rows": len(rows), "row_count": 0, "excluded_rows": 0,
+              "inclusive_upper_bound_rows": 0, "unexpected_excluded_rows": 0}
+    if not len(rows):
+        return {**result, "status": "EMPTY_UNCLASSIFIED"}
+    fields = rows.dtype.names
+    if not fields or not FIELDS[kind].issubset(fields):
+        raise CaptureError("UNEXPECTED_SDK_SCHEMA")
+    first = last = None
+    with stage.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow((*fields, "source_epoch_ms"))
+        for row in rows:
+            value = int(row["time_msc"]) if kind == "tick" else 1000 * int(row["time"])
+            writer.writerow((*tuple(row), value))
+            stamp = value - offset
+            if stamp == upper:
+                result["inclusive_upper_bound_rows"] += 1
+            elif not lower <= stamp < upper:
+                result["unexpected_excluded_rows"] += 1
+            else:
+                result["row_count"] += 1
+                first = stamp if first is None else min(first, stamp)
+                last = stamp if last is None else max(last, stamp)
+        stream.flush()
+        os.fsync(stream.fileno())
+    result["excluded_rows"] = result["inclusive_upper_bound_rows"] + result["unexpected_excluded_rows"]
+    if result["unexpected_excluded_rows"]:
+        status = "UNEXPECTED_OUT_OF_WINDOW_ROWS"
+    elif not mapping:
+        status = "CLOCK_UNVERIFIED"
+    elif not result["row_count"]:
+        status = "EMPTY_UNCLASSIFIED"
+    else:
+        status = "HISTORY_UNKNOWN"
+    return {**result, "status": status, "first_source_epoch_ms": first + offset if first is not None else None,
+            "last_source_epoch_ms": last + offset if last is not None else None,
+            "bytes": stage.stat().st_size, "sha256": sha256(stage), "fields": list(fields)}
+
+
+def clock_sample(mt5, request, meta):
+    """A current quote is a diagnostic observation, never a historical mapping."""
+    now = datetime.now(UTC)
+    session = next((entry for entry in request["evidence"].get("active_sessions", [])
+                    if interval(entry)[0] <= now < interval(entry)[1]), None)
+    if session is None or any(interval(entry)[0] <= now < interval(entry)[1]
+                              for entry in request["evidence"].get("closures", [])):
+        return {"status": "ACTIVE_SESSION_UNVERIFIED", "clock_basis": "UNVERIFIED"}
+    tick = mt5.symbol_info_tick(request["symbol"])
+    after = datetime.now(UTC)
+    if not tick or tick.time_msc <= 0 or not interval(session)[0] <= now <= after < interval(session)[1]:
+        return {"status": "CLOCK_SAMPLE_UNAVAILABLE", "clock_basis": "UNVERIFIED"}
+    stamp = int(tick.time_msc)
+    return {"status": "CLOCK_SAMPLE_ONLY", "clock_basis": "UNVERIFIED", "preflight": meta,
+            "tick_freshness": "UNVERIFIED",
+            "host_utc_before": now.isoformat(), "host_utc_after": after.isoformat(),
+            "source_epoch_ms": stamp, "session_evidence": session["evidence"],
+            "source_minus_host_ms": [stamp - epoch_ms(after), stamp - epoch_ms(now)]}
+
+
+def worker(request):
+    if sys.platform != "win32" or struct.calcsize("P") != 8:
+        return {"status": "UNSUPPORTED_PLATFORM", "environment": environment()}
+    try:
+        mt5 = importlib.import_module("MetaTrader5")
+    except (ImportError, OSError):
+        return {"status": "MT5_UNAVAILABLE", "environment": environment()}
+    try:
+        meta, login = preflight(mt5, request["terminal"], request["server"], request["symbol"])
+        if request["action"] == "preflight":
+            return {"status": "READY", "preflight": meta}
+        if stable_identity(meta) != request["identity"]:
+            raise CaptureError("FEED_IDENTITY_CHANGED")
+        if request["action"] == "clock-diagnostic":
+            return clock_sample(mt5, request, meta)
+        start, end = (datetime.fromisoformat(request[key]) for key in ("start", "end"))
+        kind = request["kind"]
+        mapping = request.get("mapping")
+        request_shift = timedelta(minutes=mapping["request_offset_minutes"]) if mapping else timedelta()
+        query_start = epoch_ms(start + request_shift)
+        query_end = epoch_ms(end + request_shift)
+        if kind == "tick":
+            rows = mt5.copy_ticks_range(request["symbol"], query_start // 1000, query_end // 1000,
+                                       mt5.COPY_TICKS_ALL)
+        else:
+            rows = mt5.copy_rates_range(request["symbol"], mt5.TIMEFRAME_M1, query_start // 1000,
+                                        query_end // 1000)
+        if rows is None:
+            raise sdk_error(mt5)
+        account, terminal = mt5.account_info(), mt5.terminal_info()
+        if not terminal or not terminal.connected:
+            raise CaptureError("DISCONNECTED")
+        if not account or (account.login, account.server) != (login, request["server"]):
+            raise CaptureError("SESSION_CHANGED")
+        return {**save_rows(rows, kind, start, end, Path(request["stage"]), mapping),
+                "sdk_request_start_epoch_ms": query_start, "sdk_request_end_epoch_ms": query_end}
+    except CaptureError as error:
+        return error.result
+    except OSError:
+        return {"status": "LOCAL_IO_FAILURE"}
+    except Exception:
+        return {"status": "SDK_EXCEPTION"}
+    finally:
+        try:
+            mt5.shutdown()
+        except Exception:
+            pass
+
+
+def call_worker(request, timeout):
+    # A native SDK call can block. The parent owns published files and can kill this worker.
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "scripts.mt5_history_export", "_worker"],
+            input=json.dumps(request), capture_output=True, text=True, timeout=timeout, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {"status": "TIMEOUT"}
+    if result.returncode != 0:
+        return {"status": "WORKER_FAILURE"}
+    try:
+        return json.loads(result.stdout)
+    except ValueError:
+        return {"status": "WORKER_PROTOCOL_FAILURE"}
+
+
+def atomic_json(path, value):
+    stage = path.with_suffix(".json.part")
+    with stage.open("w", encoding="utf-8", newline="\n") as stream:
+        json.dump(value, stream, indent=2, sort_keys=True, allow_nan=False)
+        stream.write("\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(stage, path)
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def private_root(path):
+    root = path.resolve()
+    for parent in (root, *root.parents):
+        dot_git = parent / ".git"
+        if (dot_git.is_file() or (dot_git / "HEAD").is_file()
+                or ((parent / "HEAD").is_file() and (parent / "objects").is_dir())):
+            raise ValueError("Use storage outside Git repositories")
+    return root
+
+
+@contextmanager
+def writer_lock(root):
+    # The kernel releases the lock after interruption; the lock file can remain.
+    with (root / ".capture.lock").open("a+b") as stream:
+        if stream.tell() == 0:
+            stream.write(b"0")
+            stream.flush()
+        stream.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise ValueError("Another acquisition or validation holds the output lock") from error
+        yield
+
+
+def stable_identity(meta):
+    return {field: meta[field] for field in ("server", "company", "account_environment",
+                                            "symbol", "chart_price_basis_reported", "sdk_version", "terminal_build")} | {
+        field: meta["symbol_spec"][field]
+        for field in ("currency_base", "currency_profit", "digits", "point", "trade_contract_size",
+                      "trade_calc_mode", "start_time", "expiration_time")
+    }
+
+
+def windows(plan):
+    if plan["action"] == "probe":
+        for day in PROBE_DAYS:
+            start = datetime.fromisoformat(day + "T14:00:00+00:00")
+            yield start, start + timedelta(hours=1)
+        return
+    start = datetime.fromisoformat(plan["start"])
+    end = datetime.fromisoformat(plan["end"])
+    width = timedelta(minutes=plan["chunk_minutes"])
+    if width <= timedelta(0) or start >= end:
+        raise ValueError("Invalid capture plan range or chunk size")
+    while start < end:
+        first = start.replace(day=1, hour=0, minute=0)
+        next_month = (first + timedelta(days=32)).replace(day=1)
+        stop = min(start + width, end, next_month)
+        yield start, stop
+        start = stop
+
+
+def jobs(plan):
+    for start, end in windows(plan):
+        for kind in plan["kinds"]:
+            key = f"{start:%Y%m%dT%H%MZ}_{end:%Y%m%dT%H%MZ}_{kind}"
+            yield key, kind, start, end
+
+
+def checkpoint(root, key):
+    return root / "checkpoints" / (key + ".json")
+
+
+def raw_path(root, key):
+    return root / "raw" / (key + ".csv")
+
+
+def plan_digest(plan):
+    payload = json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def verify_checkpoint(root, key, entry, kind, start, end, evidence, plan_hash):
+    if any(entry.get(field) != value for field, value in
+           {"kind": kind, "start": start.isoformat(), "end": end.isoformat()}.items()):
+        raise ValueError(f"Checkpoint window mismatch for {key}")
+    if entry.get("plan_sha256") != plan_hash:
+        raise ValueError(f"Checkpoint plan fingerprint mismatch for {key}")
+    if entry["status"] == "CALENDAR_CLOSED" and not any(
+            contains(item, start, end) and item["evidence"] == entry.get("calendar_evidence")
+            for item in evidence.get("closures", [])):
+        raise ValueError(f"Checkpoint lacks dated closure evidence for {key}")
+    if entry["status"] == "OBSERVED":
+        expected = evidence.get("coverage", {}).get(key, {})
+        if any(entry[field] != expected.get(field) for field in ("row_count", "sha256")):
+            raise ValueError(f"Observed checkpoint lacks independent coverage evidence for {key}")
+        attempts = entry["attempts"][-2:]
+        if len(attempts) != 2 or any(
+                item.get("sha256") != entry.get("sha256") or item.get("returned_rows") != entry.get("returned_rows")
+                or item.get("read_status") != "HISTORY_UNKNOWN" for item in attempts):
+            raise ValueError(f"Checkpoint stability mismatch for {key}")
+        if entry.get("history_sync") != "VERIFIED_STABLE" or "file" not in entry:
+            raise ValueError(f"Checkpoint stability mismatch for {key}")
+    if "file" in entry:
+        name = f"{key}.{entry['sha256']}.csv"
+        path = root / "raw" / name
+        if (entry.get("file") != name or not path.is_file()
+                or entry.get("bytes") != path.stat().st_size or sha256(path) != entry.get("sha256")):
+            raise ValueError(f"Checkpoint fingerprint mismatch for {key}")
+
+
+def outcome(statuses):
+    if set(statuses) <= FINAL:
+        return "COMPLETE", 0
+    if set(statuses) <= FINAL | EMPTY:
+        return "UNCLASSIFIED_MISSING_DATA", 3
+    if set(statuses) <= FINAL | EMPTY | {"CLOCK_UNVERIFIED", "STABLE_COVERAGE_UNKNOWN"}:
+        return "EVIDENCE_REQUIRED", 4
+    return "CAPTURE_FAILED", 2
+
+
+def capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout, attempts, previous, runner):
+    evidence = plan.get("evidence", {})
+    mapping = clock_for(evidence, start, end)
+    closure = next((entry for entry in evidence.get("closures", []) if contains(entry, start, end)), None)
+    marker = checkpoint(root, key)
+    path = raw_path(root, key)
+    stage = path.with_suffix(".csv.part")
+    history = list(previous["attempts"]) if previous else []
+    context = {"kind": kind, "start": start.isoformat(), "end": end.isoformat(),
+               "missing_ratio": None, "attempts": history, "plan_sha256": plan_hash}
+    if closure:
+        entry = {**context, "status": "CALENDAR_CLOSED", "calendar_evidence": closure["evidence"]}
+        atomic_json(marker, entry)
+        return entry
+
+    last_read = None  # Never use reads from interrupted or earlier resume runs as confirmation.
+    entry = previous
+    for index in range(max(2, attempts)):
+        if entry and entry["status"] in EMPTY and sum(item["read_status"] in EMPTY for item in history) >= MAX_EMPTY_READS:
+            break
+        stage.unlink(missing_ok=True)
+        response = runner({**common, "action": "capture", "kind": kind, "stage": str(stage),
+                           "start": start.isoformat(), "end": end.isoformat(),
+                           "identity": plan["identity"], "mapping": mapping}, timeout)
+        read_status = response["status"]
+        signature = (response.get("returned_rows"), response.get("sha256"))
+        comparable = read_status in {"CLOCK_UNVERIFIED", "HISTORY_UNKNOWN", "UNEXPECTED_OUT_OF_WINDOW_ROWS"}
+        stability = "UNKNOWN"
+        if comparable and last_read is not None:
+            stability = "VERIFIED_STABLE" if last_read == signature else "UNSTABLE"
+        last_read = signature if comparable else None
+        status = read_status
+        if read_status == "HISTORY_UNKNOWN":
+            if stability == "VERIFIED_STABLE":
+                expected = evidence.get("coverage", {}).get(key)
+                status = ("OBSERVED" if expected and expected["row_count"] == response["row_count"]
+                          and expected["sha256"] == response["sha256"] else "STABLE_COVERAGE_UNKNOWN")
+            elif stability == "UNSTABLE":
+                status = "HISTORY_UNSTABLE"
+        history.append({"read_status": read_status, "status": status, "history_sync": stability,
+                        **{field: response[field] for field in ("sdk_code", "sha256", "returned_rows", "sdk_request_start_epoch_ms",
+                           "sdk_request_end_epoch_ms",
+                           "excluded_rows", "unexpected_excluded_rows", "inclusive_upper_bound_rows")
+                           if field in response}})
+        entry = {**response, **context, "status": status, "history_sync": stability,
+                 "clock_basis": "EVIDENCE_MAPPED" if mapping else "UNVERIFIED",
+                 "clock_evidence": mapping["evidence"] if mapping else None,
+                 "coverage_verified": status == "OBSERVED"}
+        if stage.is_file() and "sha256" in response:
+            # Publish by content address before moving the receipt. The previous
+            # checkpoint remains valid if interrupted between those operations.
+            snapshot = path.with_name(f"{key}.{response['sha256']}.csv")
+            os.replace(stage, snapshot)
+            entry["file"] = snapshot.name
+        stage.unlink(missing_ok=True)
+        atomic_json(marker, entry)
+        if status not in RETRYABLE and not (status == "CLOCK_UNVERIFIED" and index == 0):
+            break
+        if index + 1 < max(2, attempts) and status in RETRYABLE - {"HISTORY_UNKNOWN", "HISTORY_UNSTABLE"}:
+            time.sleep(min(2 ** index, 4))
+    return entry
+
+
+def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runner=call_worker):
+    manifest = root / "plan.json"
+    if manifest.exists():
+        if not resume:
+            raise ValueError("Output already initialized. Use --resume or a new directory.")
+        if read_json(manifest) != plan:
+            raise ValueError("Resume plan or feed identity differs from the original")
+    else:
+        if resume:
+            raise ValueError("Resume requires an existing plan")
+        atomic_json(root / "preflight.json", preflight_meta)
+        atomic_json(manifest, plan)
+    for folder in ("raw", "checkpoints"):
+        (root / folder).mkdir(exist_ok=True)
+    (root / "acquisition_summary.json").unlink(missing_ok=True)
+    plan_hash = plan_digest(plan)
+    evidence = plan.get("evidence", {})
+    results = {}
+    monthly = {}
+    totals = {kind: {"rows": 0, "returned_rows": 0, "excluded_rows": 0,
+                     "unexpected_excluded_rows": 0, "inclusive_upper_bound_rows": 0}
+              for kind in plan["kinds"]}
+    aborted = False
+    for key, kind, start, end in jobs(plan):
+        statuses = monthly.setdefault(start.strftime("%Y-%m"), {}).setdefault(kind, {})
+        marker = checkpoint(root, key)
+        previous = read_json(marker) if marker.exists() else None
+        if previous:
+            verify_checkpoint(root, key, previous, kind, start, end, evidence, plan_hash)
+        if previous and previous["status"] in FINAL:
+            raw_path(root, key).with_suffix(".csv.part").unlink(missing_ok=True)
+            entry = previous
+        elif aborted:
+            entry = {"status": "UNATTEMPTED"}
+        else:
+            entry = capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout, attempts, previous, runner)
+        status = entry["status"]
+        if status in {"DISCONNECTED", "FEED_IDENTITY_CHANGED", "SESSION_CHANGED", "AUTH_FAILURE",
+                      "UNEXPECTED_BROKER_OR_SERVER", "UNSUPPORTED_PLATFORM", "MT5_UNAVAILABLE",
+                      "LOCAL_IO_FAILURE", "SDK_PERMISSION_FAILURE", "INVALID_SYMBOL", "SYMBOL_NOT_VISIBLE",
+                      "UNEXPECTED_INSTRUMENT", "UNSUPPORTED_ACCOUNT_MODE", "SDK_VERSION_MISMATCH",
+                      "UNSUPPORTED", "UNEXPECTED_SDK_SCHEMA"}:
+            aborted = True
+        results[status] = results.get(status, 0) + 1
+        statuses[status] = statuses.get(status, 0) + 1
+        totals[kind]["rows"] += entry.get("row_count", 0)
+        for counter in totals[kind].keys() - {"rows"}:
+            totals[kind][counter] += entry.get(counter, 0)
+    state, _ = outcome(results)
+    summary = {"schema": SCHEMA, "outcome": state, "statuses": results, "products": totals,
+               "evidence_revision": plan.get("evidence", {}).get("revision"),
+               "monthly_window_statuses": monthly, "missing_ratio": None,
+               "coverage_verified": state == "COMPLETE"}
+    atomic_json(root / "acquisition_summary.json", summary)
+    return summary
+
+
+def parser():
+    cli = argparse.ArgumentParser(description=__doc__)
+    commands = cli.add_subparsers(dest="action", required=True)
+    for action in ("preflight", "clock-diagnostic", "probe", "acquire"):
+        command = commands.add_parser(action)
+        command.add_argument("--terminal", required=True, type=Path)
+        command.add_argument("--server", required=True)
+        command.add_argument("--symbol", required=action != "preflight")
+        command.add_argument("--timeout", type=int, default=60, metavar="SECONDS")
+        if action != "preflight":
+            command.add_argument("--evidence", type=Path, required=action == "clock-diagnostic")
+        if action in {"probe", "acquire"}:
+            command.add_argument("--output", required=True, type=Path)
+            command.add_argument("--kind", nargs="+", choices=("tick", "m1"), default=["tick", "m1"])
+            command.add_argument("--attempts", type=int, default=3)
+            command.add_argument("--resume", action="store_true")
+        if action == "acquire":
+            command.add_argument("--start", required=True, type=timestamp)
+            command.add_argument("--end", required=True, type=timestamp, help="Exclusive UTC minute")
+            command.add_argument("--chunk-minutes", type=int, default=360)
+    command = commands.add_parser("validate")
+    command.add_argument("--output", required=True, type=Path, help="Private diagnostic output")
+    command.add_argument("--source", choices=("mt5", "jforex"), default="mt5")
+    command.add_argument("--input", required=True, type=Path)
+    command.add_argument("--reference", type=Path, help="Private HDR2 diagnostic directory")
+    command.add_argument("--cutoff", type=timestamp, help="Exclusive UTC replay cutoff")
+    return cli
+
+
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv == ["_worker"]:
+        print(json.dumps(worker(json.load(sys.stdin)), allow_nan=False))
+        return 0
+    cli = parser()
+    args = cli.parse_args(argv)
+    try:
+        if args.action == "validate":
+            from scripts.validate_broker_history import validate
+            result = validate(args)
+            print(json.dumps(result, indent=2))
+            return 0 if result["diagnostic_checks_ok"] else 2
+        if not 1 <= args.timeout <= 900:
+            cli.error("--timeout must be 1–900 seconds")
+        common = {"terminal": str(args.terminal.resolve()), "server": args.server, "symbol": args.symbol}
+        if sys.platform == "win32" and not args.terminal.is_file():
+            cli.error("--terminal must point to the XM terminal executable")
+        plan = None
+        if args.action in {"probe", "acquire"}:
+            if not 1 <= args.attempts <= 6 or len(set(args.kind)) != len(args.kind):
+                cli.error("Set --attempts to 1–6 and choose each product at most once")
+            plan = {"schema": SCHEMA, "action": args.action, "kinds": sorted(args.kind)}
+            if args.action == "acquire":
+                if not TARGET_START <= args.start < args.end <= TARGET_END:
+                    cli.error("Use a nonempty range within the full phase target")
+                if not 60 <= args.chunk_minutes <= 1440 and args.end - args.start > timedelta(hours=1):
+                    cli.error("Use 60–1440 minute chunks for ranges longer than one hour")
+                if not 1 <= args.chunk_minutes <= 1440:
+                    cli.error("Use 1–1440 minute chunks")
+                plan.update(start=args.start.isoformat(), end=args.end.isoformat(),
+                            chunk_minutes=args.chunk_minutes)
+            root = private_root(args.output)
+        status = call_worker({**common, "action": "preflight"}, args.timeout)
+        print(json.dumps(status, indent=2))
+        if args.action == "preflight" or status["status"] != "READY":
+            return 0 if status["status"] == "READY" else 2
+        identity = stable_identity(status["preflight"])
+        evidence = load_evidence(private_root(args.evidence), identity) if args.evidence else {}
+        if args.action == "clock-diagnostic":
+            sample = call_worker({**common, "action": args.action, "identity": identity,
+                                  "evidence": evidence}, args.timeout)
+            print(json.dumps(sample, indent=2))
+            return 0 if sample["status"] == "CLOCK_SAMPLE_ONLY" else 4
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with writer_lock(root):
+            plan.update(identity=identity, evidence=evidence)
+            summary = acquire(root, plan, common, args.timeout, args.attempts, args.resume,
+                              status["preflight"])
+        print(json.dumps(summary, indent=2))
+        return outcome(summary["statuses"])[1]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        cli.exit(2, f"{error}\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

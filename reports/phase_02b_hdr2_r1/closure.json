@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "source_qa_sha": "7f3e05d529538ccf331685a2c2c7435a888bd737",
+  "findings": {
+    "F-01": {"status": "FIXED", "broker_validation": "NOT VERIFIED"},
+    "F-02": {"status": "FIXED", "broker_validation": "NOT VERIFIED"},
+    "F-03": {"status": "FIXED", "broker_validation": "NOT VERIFIED"},
+    "F-04": {"status": "FIXED", "broker_validation": "NOT VERIFIED"},
+    "F-05": {"status": "FIXED", "desktop_validation": "NOT VERIFIED"},
+    "F-06": {"status": "FIXED", "broker_validation": "NOT VERIFIED"},
+    "F-07": {"status": "FIXED", "broker_validation": "NOT VERIFIED"},
+    "F-08": {"status": "OPEN", "residual": "Cross-JRE byte reproducibility"},
+    "F-09": {"status": "OPEN", "residual": "Action tag references and differing local/CI Node versions"},
+    "F-10": {"status": "NOT VERIFIED", "residual": "Windows terminal, native SDK and JForex desktop execution"}
+  }
+}
