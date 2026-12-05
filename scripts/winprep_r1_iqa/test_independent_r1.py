@@ -208,7 +208,7 @@ def desktop_export(tmp_path, window, approval_bytes=None):
     session = (f"schema=2\nsource=Dukascopy/JForex\ninstrument=XAU/USD\nenvironment=DEMO\n"
                f"client_build={window['client_build']}\napi_version=2.13.99\n"
                f"session_id={window['session_id']}\n")
-    (target / "session.txt").write_text(session)
+    (target / "session.txt").write_bytes(session.encode("utf-8"))
     approval = Path(window["approval_file"]).read_bytes() if approval_bytes is None else approval_bytes
     (target / "request.txt").write_text(
         f"schema=2\nsource=JForex\nsymbol=XAU/USD\nstart={window['start_utc']}\n"
