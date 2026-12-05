@@ -39,6 +39,21 @@ def test_missing_software(tmp_path, monkeypatch):
         w.xm_dependencies()
 
 
+@pytest.mark.parametrize("provider,source", [("XM", "mt5"), ("JForex", "jforex")])
+def test_preflight_routes_only_to_selected_provider(provider, source, tmp_path, monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr(w, "terminal", lambda explicit: tmp_path / "terminal64.exe")
+    monkeypatch.setattr(w, "xm_dependencies", lambda: calls.append("mt5"))
+    def jforex(args):
+        calls.append("jforex")
+        return {"api_version": w.API_VERSION}
+    monkeypatch.setattr(w, "jforex_prerequisites", jforex)
+    monkeypatch.setattr(w, "repository", lambda provider: {"repository_sha": "a" * 40})
+    assert w.preflight(SimpleNamespace(provider=provider, terminal=None, check_network=False), tmp_path, w.GIB) == 0
+    assert calls == [source]
+    assert "PREPARATION_OK" in capsys.readouterr().out
+
+
 def test_full_authorization_before_broker_access(tmp_path, monkeypatch):
     monkeypatch.setattr(w, "xm_dependencies", lambda: pytest.fail("broker setup reached"))
     args = SimpleNamespace(stage="Full", authorize_full=None, window=None)

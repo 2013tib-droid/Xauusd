@@ -121,6 +121,7 @@ def preflight(args, root, free):
     if source == "mt5":
         details = {"terminal": str(terminal(args.terminal))}
         xm_dependencies()
+    else:
         details = jforex_prerequisites(args)
     if args.check_network:
         host = "www.xm.com" if source == "mt5" else "www.dukascopy.com"
