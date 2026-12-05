@@ -36,6 +36,15 @@ python -m pytest -q scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r
 bash scripts/test_phase_02b_sq.sh
 ~~~
 
+To confirm the corrected Python probes detect the original defects, copy the candidate suite into the baseline worktree under a distinct name. The selection below produced five baseline failures and three passes. Run those same selectors against the candidate suite and require all eight to pass.
+
+~~~bash
+git show "$candidate:scripts/winprep_iqa/test_adversarial.py" > "$scratch/base/scripts/winprep_iqa/test_regression_r1.py"
+selectors='direct_mt5_full_refused or resume_and_provenance_refuse or missing_modified_or_reordered or interrupted_first_plan_resumes or duplicate_evidence_ids_are_refused'
+(cd "$scratch/base" && python -m pytest -q scripts/winprep_iqa/test_regression_r1.py -k "$selectors")
+python -m pytest -q scripts/winprep_iqa/test_adversarial.py -k "$selectors"
+~~~
+
 For the synthetic Java probes, put the official API JAR in the scratch folder. The pinned SHA-256 is **bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2**. The original **DesktopProbe** should demonstrate baseline behavior. The revised **DesktopProbe** and existing synthetic **JForexHistoryProbe** must pass on the candidate. Compile the legacy desktop strategy separately because it shares a class name with the synthetic probe. [Pinned vendor API](https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar)
 
 ~~~bash

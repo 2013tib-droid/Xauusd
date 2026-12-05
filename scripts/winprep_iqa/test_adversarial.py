@@ -12,6 +12,8 @@ from scripts import mt5_history_export as mt
 from scripts.windows import winprep as w
 
 SESSION = "f26dd7ef-34a0-4e38-8e0f-7a4b1669fcd3"
+PROBE_ACK = "ACQUIRE-HISTORICAL-PROBE"
+PILOT_ACK = "ACQUIRE-BOUNDED-PILOT"
 
 
 @pytest.fixture(autouse=True)
@@ -46,8 +48,8 @@ def test_parser_refuses_modified_stages_and_dates(argv):
 
 
 @pytest.mark.parametrize("flags", [[], ["--stage", "Full", "--approval", "wrong"],
-    ["--stage", "Pilot", "--approval", mt.APPROVALS["Pilot"]],
-    ["--stage", "Full", "--approval", mt.APPROVALS["Pilot"]]])
+    ["--stage", "Pilot", "--approval", PILOT_ACK],
+    ["--stage", "Full", "--approval", PILOT_ACK]])
 def test_direct_mt5_full_refused_before_history(tmp_path, monkeypatch, flags):
     def forbidden(*args):
         pytest.fail("Unauthorized acquisition reached the provider")
@@ -73,7 +75,7 @@ def test_direct_worker_refuses_unapproved_history(monkeypatch):
 def test_jforex_resume_and_provenance_refuse_extended_desktop_plan(tmp_path, monkeypatch):
     monkeypatch.setattr(w, "jforex_prerequisites", lambda args: {})
     args = NS(stage="Pilot", authorize_full=None, window="2020-01-15", run="trial", resume=False,
-              client_build="4.1.0", approve_history=mt.APPROVALS["Pilot"])
+              client_build="4.1.0", approve_history=PILOT_ACK)
     assert w.jforex(args, tmp_path) == 0
     operation = tmp_path / "trial-operation"
     path = operation / "desktop-plan.json"
@@ -143,7 +145,7 @@ def test_interrupted_first_plan_resumes(tmp_path, monkeypatch):
     monkeypatch.setattr(mt, "atomic_json", interrupt)
     args = NS(stage="Probe", authorize_full=None, window="2020-01-15", terminal=None,
               server="XM-Demo", symbol="GOLD", run="trial", ticks=False, evidence=None, resume=False,
-              approve_history=mt.APPROVALS["Probe"])
+              approve_history=PROBE_ACK)
     with pytest.raises(KeyboardInterrupt):
         w.xm(args, tmp_path)
     assert (tmp_path / "trial-20200115" / "preflight.json").is_file()
@@ -251,7 +253,7 @@ def write_desktop(path, start, end, session=SESSION, approval=None):
 def test_desktop_orphan_refused_by_actual_prepare_resume(tmp_path, monkeypatch):
     monkeypatch.setattr(w, "jforex_prerequisites", lambda args: {})
     args = NS(stage="Pilot", authorize_full=None, window="2020-01-15", run="trial", resume=False,
-              client_build="4.1.0", approve_history=mt.APPROVALS["Pilot"])
+              client_build="4.1.0", approve_history=PILOT_ACK)
     assert w.jforex(args, tmp_path) == 0
     window, = mt.read_json(tmp_path / "trial-operation" / "desktop-plan.json")
     source = tmp_path / window["folder"]
@@ -274,7 +276,7 @@ def test_package_checksums_and_unrelated_files(tmp_path, monkeypatch):
     folder = "trial-20200115"
     monkeypatch.setattr(w, "jforex_prerequisites", lambda args: {})
     args = NS(stage="Pilot", authorize_full=None, window="2020-01-15", run="trial", resume=False,
-              client_build="4.1.0", approve_history=mt.APPROVALS["Pilot"])
+              client_build="4.1.0", approve_history=PILOT_ACK)
     assert w.jforex(args, tmp_path) == 0
     window, = mt.read_json(tmp_path / "trial-operation" / "desktop-plan.json")
     source = tmp_path / folder
@@ -338,7 +340,7 @@ def test_argument_values_do_not_become_flags_and_storage_denial_is_fatal(tmp_pat
 def test_jforex_rejects_other_critical_settings(tmp_path, monkeypatch, field, replacement):
     monkeypatch.setattr(w, "jforex_prerequisites", lambda args: {})
     args = NS(stage="Pilot", authorize_full=None, window="2020-01-15", run="trial", resume=False,
-              client_build="4.1.0", approve_history=mt.APPROVALS["Pilot"])
+              client_build="4.1.0", approve_history=PILOT_ACK)
     assert w.jforex(args, tmp_path) == 0
     settings = tmp_path / "trial-operation" / "desktop-plan.json"
     values = mt.read_json(settings)
@@ -371,8 +373,8 @@ def test_evidence_rejects_missing_conflicting_or_changed_files(tmp_path, change)
 
 
 @pytest.mark.parametrize("command", ["acquire", "jforex"])
-@pytest.mark.parametrize("stage,token", [("Pilot", None), ("Pilot", mt.APPROVALS["Probe"]),
-                                        ("Full", mt.APPROVALS["Pilot"])])
+@pytest.mark.parametrize("stage,token", [("Pilot", None), ("Pilot", PROBE_ACK),
+                                        ("Full", PILOT_ACK)])
 def test_provider_launchers_refuse_insufficient_approval(tmp_path, monkeypatch, command, stage, token):
     def forbidden(*args):
         pytest.fail("Provider setup reached with insufficient approval")
@@ -459,7 +461,7 @@ def test_mt5_worker_refuses_changes_outside_approved_capture(tmp_path, monkeypat
     plan = {"stage": "Probe", "start": lower.isoformat(), "end": upper.isoformat(),
             "identity": identity, "terminal": "terminal64.exe", "destination": str(tmp_path),
             "chunk_minutes": 5, "kinds": ["m1"]}
-    request = {"action": "capture", "approval": mt.APPROVALS["Probe"], "approved_plan": plan,
+    request = {"action": "capture", "approval": PROBE_ACK, "approved_plan": plan,
                "server": "XM-Demo", "symbol": "GOLD", "terminal": "terminal64.exe",
                "identity": identity, "stage": str(tmp_path / "raw" / (key + ".csv.part")),
                "kind": "m1", "start": lower.isoformat(), "end": upper.isoformat()}
