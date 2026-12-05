@@ -1,0 +1,773 @@
+{
+ "candidate_sha": "e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9",
+ "results": [
+  {
+   "id": "M01",
+   "mutation": "Accept unknown gaps (skip missing open minutes)",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 2 insertions(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "2 failed, 30 passed, 6 warnings in 2.63s",
+    "counts": {
+     "failed": 2,
+     "passed": 30
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_intraday_missing",
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_closure_has_missing_open_minutes"
+    ],
+    "failed_total": 2
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "16 failed, 218 passed, 200 warnings in 57.78s",
+    "counts": {
+     "failed": 16,
+     "passed": 218
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_closure_shorter_than_data_gap_reports_first_missing_open_minute",
+     "test_iqa_calendar_evidence.py::test_closure_boundary_shift_into_observed_interval_cannot_drop_minutes",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing0]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing1]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing2]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing3]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing4]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing5]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing0]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing1]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing2]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing3]"
+    ],
+    "failed_total": 16
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M02a",
+   "mutation": "Accept incomplete closure evidence (hole between spans)",
+   "file": "tools/phase02b_int_cal/calendar.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.24s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_corrupt_evidence[uncovered-unknown_calendar_coverage]"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "1 failed, 233 passed, 200 warnings in 59.89s",
+    "counts": {
+     "failed": 1,
+     "passed": 233
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_incomplete_partition_rejected"
+    ],
+    "failed_total": 1
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M02b",
+   "mutation": "Accept incomplete closure evidence (partition ends early)",
+   "file": "tools/phase02b_int_cal/calendar.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 0,
+    "summary": "32 passed, 6 warnings in 2.67s",
+    "counts": {
+     "passed": 32
+    },
+    "failed_tests": [],
+    "failed_total": 0
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "1 failed, 233 passed, 200 warnings in 63.96s (0:01:03)",
+    "counts": {
+     "failed": 1,
+     "passed": 233
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_incomplete_partition_rejected"
+    ],
+    "failed_total": 1
+   },
+   "killed_by_candidate_suite": false,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M03",
+   "mutation": "Accept mismatched evidence identity",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.60s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_corrupt_evidence[wrong_feed-ambiguous_calendar_evidence]"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "2 failed, 232 passed, 200 warnings in 62.49s (0:01:02)",
+    "counts": {
+     "failed": 2,
+     "passed": 232
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_identity_mismatch_rejected[provider-other-provider]",
+     "test_iqa_calendar_evidence.py::test_identity_mismatch_rejected[feed-iqa/other]"
+    ],
+    "failed_total": 2
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M04a",
+   "mutation": "Accept synthetic evidence in production mode",
+   "file": "tools/phase02b_int_cal/calendar.py",
+   "diff": " 1 file changed, 1 insertion(+), 3 deletions(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.79s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_external_pins_and_quarantine"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "1 failed, 233 passed, 200 warnings in 65.58s (0:01:05)",
+    "counts": {
+     "failed": 1,
+     "passed": 233
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_non_research_modes_rejected[production]"
+    ],
+    "failed_total": 1
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M04b",
+   "mutation": "Accept self-asserted 'verified' calendar status",
+   "file": "tools/phase02b_int_cal/calendar.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.40s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_external_pins_and_quarantine"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "2 failed, 232 passed, 200 warnings in 59.73s",
+    "counts": {
+     "failed": 2,
+     "passed": 232
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_self_asserted_status_never_admitted[verified-production_calendar_not_verified]",
+     "test_iqa_calendar_evidence.py::test_verified_status_rejected_even_in_research_mode_with_valid_pin"
+    ],
+    "failed_total": 2
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M04c",
+   "mutation": "Accept non-synthetic / non-quarantine publication",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 0,
+    "summary": "32 passed, 6 warnings in 2.78s",
+    "counts": {
+     "passed": 32
+    },
+    "failed_tests": [],
+    "failed_total": 0
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "1 failed, 233 passed, 200 warnings in 61.80s (0:01:01)",
+    "counts": {
+     "failed": 1,
+     "passed": 233
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_non_synthetic_publication_rejected"
+    ],
+    "failed_total": 1
+   },
+   "killed_by_candidate_suite": false,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M05a",
+   "mutation": "Permit internal partial frames",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "4 failed, 28 passed, 6 warnings in 2.79s",
+    "counts": {
+     "failed": 4,
+     "passed": 28
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_boundaries[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_boundaries[15]",
+     "tests/phase02b_int_cal/test_calendar.py::test_adjacent_sessions_do_not_share_a_frame[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_adjacent_sessions_do_not_share_a_frame[15]"
+    ],
+    "failed_total": 4
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "5 failed, 229 passed, 200 warnings in 61.88s (0:01:01)",
+    "counts": {
+     "failed": 5,
+     "passed": 229
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_closure_reason_plausibility_not_checked",
+     "test_iqa_gaps_aggregation.py::test_internal_non_aligned_boundaries[65-120-True-False]",
+     "test_iqa_gaps_aggregation.py::test_internal_non_aligned_boundaries[60-125-True-False]",
+     "test_iqa_gaps_aggregation.py::test_internal_non_aligned_boundaries[63-120-False-False]",
+     "test_iqa_gaps_aggregation.py::test_adjacent_open_sessions_never_share_a_candle"
+    ],
+    "failed_total": 5
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M05b",
+   "mutation": "Emit partial candles instead of omitting them",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "4 failed, 28 passed, 6 warnings in 2.43s",
+    "counts": {
+     "failed": 4,
+     "passed": 28
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_boundaries[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_boundaries[15]",
+     "tests/phase02b_int_cal/test_calendar.py::test_adjacent_sessions_do_not_share_a_frame[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_adjacent_sessions_do_not_share_a_frame[15]"
+    ],
+    "failed_total": 4
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "13 failed, 221 passed, 200 warnings in 55.99s",
+    "counts": {
+     "failed": 13,
+     "passed": 221
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_closure_reason_plausibility_not_checked",
+     "test_iqa_gaps_aggregation.py::test_internal_non_aligned_boundaries[65-120-True-False]",
+     "test_iqa_gaps_aggregation.py::test_internal_non_aligned_boundaries[60-125-True-False]",
+     "test_iqa_gaps_aggregation.py::test_internal_non_aligned_boundaries[63-120-False-False]",
+     "test_iqa_gaps_aggregation.py::test_adjacent_open_sessions_never_share_a_candle",
+     "test_iqa_gaps_aggregation.py::test_partial_edge_candles_dropped_not_emitted[5]",
+     "test_iqa_gaps_aggregation.py::test_partial_edge_candles_dropped_not_emitted[15]",
+     "test_iqa_gaps_aggregation.py::test_entire_short_leading_session_is_silently_an_edge_omission",
+     "test_iqa_gaps_aggregation.py::test_cutoff_prefix_is_exact_and_never_partial[44]",
+     "test_iqa_gaps_aggregation.py::test_cutoff_prefix_is_exact_and_never_partial[59]",
+     "test_iqa_gaps_aggregation.py::test_cutoff_prefix_is_exact_and_never_partial[121]",
+     "test_iqa_gaps_aggregation.py::test_cutoff_prefix_is_exact_and_never_partial[134]"
+    ],
+    "failed_total": 13
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M06a",
+   "mutation": "Split continuous replay into separate sessions (candidate JS probe)",
+   "file": "tests/phase02b_int_cal/engine_probe.mjs",
+   "diff": " 1 file changed, 18 insertions(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "3 failed, 29 passed, 3 warnings in 2.46s",
+    "counts": {
+     "failed": 3,
+     "passed": 29
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_open_position_reopening_and_no_intermediate_liquidation[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_open_position_reopening_and_no_intermediate_liquidation[15]",
+     "tests/phase02b_int_cal/test_calendar.py::test_risk_state_continuity_and_prefix"
+    ],
+    "failed_total": 3
+   },
+   "iqa_suite": {
+    "exit": 0,
+    "summary": "234 passed, 200 warnings in 56.97s",
+    "counts": {
+     "passed": 234
+    },
+    "failed_tests": [],
+    "failed_total": 0
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": false
+  },
+  {
+   "id": "M06b",
+   "mutation": "Split continuous replay into separate sessions (IQA JS runner)",
+   "file": "@iqa/js_replay.mjs",
+   "diff": "(QA harness only)",
+   "candidate_suite": {
+    "exit": 0,
+    "summary": "32 passed, 6 warnings in 2.42s",
+    "counts": {
+     "passed": 32
+    },
+    "failed_tests": [],
+    "failed_total": 0
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "86 failed, 148 passed, 182 warnings in 59.35s",
+    "counts": {
+     "failed": 86,
+     "passed": 148
+    },
+    "failed_tests": [
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[5-1-1990.0-2030.0]",
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[5--1-2010.0-1970.0]",
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[15-1-1990.0-2030.0]",
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[15--1-2010.0-1970.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-long_adverse_gap_through_sl-1-1990.0-2030.0-1980.0-None-sl-1980.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-long_favorable_gap_through_tp-1-1990.0-2030.0-2050.0-None-tp-2030.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-short_adverse_gap_through_sl--1-2010.0-1970.0-2025.0-None-sl-2025.25]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-short_favorable_gap_through_tp--1-2010.0-1970.0-1950.0-None-tp-1970.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-long_intrabar_sl_after_flat_reopen-1-1990.0-2030.0-2000.0-1985.0-sl-1990.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-long_gap_inside_band_no_exit-1-1990.0-2030.0-1995.0-None-end_of_data-1995.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[15-long_adverse_gap_through_sl-1-1990.0-2030.0-1980.0-None-sl-1980.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[15-long_favorable_gap_through_tp-1-1990.0-2030.0-2050.0-None-tp-2030.0]"
+    ],
+    "failed_total": 86
+   },
+   "killed_by_candidate_suite": false,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M07",
+   "mutation": "Accept observations inside a declared closure",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.80s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_observation_in_closure"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "6 failed, 228 passed, 200 warnings in 59.98s",
+    "counts": {
+     "failed": 6,
+     "passed": 228
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_closure_longer_than_data_gap_is_contradicted_by_observations",
+     "test_iqa_gaps_aggregation.py::test_observation_inside_closure_rejected[extra0]",
+     "test_iqa_gaps_aggregation.py::test_observation_inside_closure_rejected[extra1]",
+     "test_iqa_gaps_aggregation.py::test_observation_inside_closure_rejected[extra2]",
+     "test_iqa_gaps_aggregation.py::test_window_starting_inside_closure_with_observation",
+     "test_iqa_gaps_aggregation.py::test_tampered_normalized_m1[in_closure-ambiguous_calendar_evidence]"
+    ],
+    "failed_total": 6
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M08",
+   "mutation": "Accept calendar published after the window start",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.60s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_later_calendar_revision_cannot_change_earlier_run"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "2 failed, 232 passed, 200 warnings in 58.99s",
+    "counts": {
+     "failed": 2,
+     "passed": 232
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_calendar_availability_vs_window_start[1-False]",
+     "test_iqa_calendar_evidence.py::test_calendar_availability_vs_window_start[43200-False]"
+    ],
+    "failed_total": 2
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M09",
+   "mutation": "Accept DST transitions that disagree with pinned rules",
+   "file": "tools/phase02b_int_cal/calendar.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "2 failed, 30 passed, 6 warnings in 2.42s",
+    "counts": {
+     "failed": 2,
+     "passed": 30
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_dst[2024-03-10T07:00:00Z--18000--14400]",
+     "tests/phase02b_int_cal/test_calendar.py::test_dst[2024-11-03T06:00:00Z--14400--18000]"
+    ],
+    "failed_total": 2
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "2 failed, 232 passed, 200 warnings in 58.64s",
+    "counts": {
+     "failed": 2,
+     "passed": 232
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_ny_spring_forward_exact_transition_required",
+     "test_iqa_calendar_evidence.py::test_london_autumn_fold"
+    ],
+    "failed_total": 2
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M10",
+   "mutation": "Accept calendar evidence hash mismatch",
+   "file": "tools/phase02b_int_cal/calendar.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.32s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_external_pins_and_quarantine"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "7 failed, 227 passed, 200 warnings in 54.80s",
+    "counts": {
+     "failed": 7,
+     "passed": 227
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_pin_of_a_different_valid_calendar_rejected",
+     "test_iqa_calendar_evidence.py::test_malformed_or_wrong_pins_rejected[UPPER]",
+     "test_iqa_calendar_evidence.py::test_malformed_or_wrong_pins_rejected[]",
+     "test_iqa_calendar_evidence.py::test_malformed_or_wrong_pins_rejected[0000000000000000000000000000000000000000000000000000000000000000]",
+     "test_iqa_calendar_evidence.py::test_malformed_or_wrong_pins_rejected[short]",
+     "test_iqa_calendar_evidence.py::test_whitespace_reencoding_changes_pin",
+     "test_iqa_safety_integration.py::test_cli_fails_closed_with_empty_stdout[pin]"
+    ],
+    "failed_total": 7
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M11",
+   "mutation": "Accept calendar source bytes mismatch",
+   "file": "tools/phase02b_int_cal/calendar.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.81s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_external_pins_and_quarantine"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "2 failed, 232 passed, 200 warnings in 56.60s",
+    "counts": {
+     "failed": 2,
+     "passed": 232
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_source_bytes_must_match_receipt",
+     "test_iqa_safety_integration.py::test_cli_fails_closed_with_empty_stdout[source]"
+    ],
+    "failed_total": 2
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M12",
+   "mutation": "Aggregation: candle open taken from first minute's close",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "5 failed, 27 passed, 4 warnings in 2.28s",
+    "counts": {
+     "failed": 5,
+     "passed": 27
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_continuous_ohlc[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_continuous_ohlc[15]",
+     "tests/phase02b_int_cal/test_calendar.py::test_open_position_reopening_and_no_intermediate_liquidation[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_open_position_reopening_and_no_intermediate_liquidation[15]",
+     "tests/phase02b_int_cal/test_calendar.py::test_risk_state_continuity_and_prefix"
+    ],
+    "failed_total": 5
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "7 failed, 227 passed, 200 warnings in 53.45s",
+    "counts": {
+     "failed": 7,
+     "passed": 227
+    },
+    "failed_tests": [
+     "test_iqa_gaps_aggregation.py::test_aggregation_matches_independent_reference[1-5]",
+     "test_iqa_gaps_aggregation.py::test_aggregation_matches_independent_reference[1-15]",
+     "test_iqa_gaps_aggregation.py::test_aggregation_matches_independent_reference[2-5]",
+     "test_iqa_gaps_aggregation.py::test_aggregation_matches_independent_reference[2-15]",
+     "test_iqa_gaps_aggregation.py::test_aggregation_matches_independent_reference[3-5]",
+     "test_iqa_gaps_aggregation.py::test_aggregation_matches_independent_reference[3-15]",
+     "test_iqa_gaps_aggregation.py::test_no_fabricated_or_forward_filled_rows"
+    ],
+    "failed_total": 7
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M13",
+   "mutation": "Forward-fill missing open minutes with the previous price",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 8 insertions(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "2 failed, 30 passed, 6 warnings in 2.58s",
+    "counts": {
+     "failed": 2,
+     "passed": 30
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_intraday_missing",
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_closure_has_missing_open_minutes"
+    ],
+    "failed_total": 2
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "11 failed, 223 passed, 200 warnings in 59.66s",
+    "counts": {
+     "failed": 11,
+     "passed": 223
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_closure_boundary_shift_into_observed_interval_cannot_drop_minutes",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing1]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing2]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing4]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[5-missing5]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing1]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing2]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing4]",
+     "test_iqa_gaps_aggregation.py::test_any_missing_open_minute_is_unexpected[15-missing5]",
+     "test_iqa_gaps_aggregation.py::test_missing_minutes_at_window_edges_with_unaligned_window",
+     "test_iqa_gaps_aggregation.py::test_tampered_normalized_m1[drop_one-unexpected_missing_market_data]"
+    ],
+    "failed_total": 11
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M14",
+   "mutation": "Remove duplicate-timestamp check",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.62s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_malformed_m1[duplicate-duplicate_timestamp]"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "2 failed, 232 passed, 200 warnings in 61.84s (0:01:01)",
+    "counts": {
+     "failed": 2,
+     "passed": 232
+    },
+    "failed_tests": [
+     "test_iqa_gaps_aggregation.py::test_tampered_normalized_m1[dup-duplicate_timestamp]",
+     "test_iqa_gaps_aggregation.py::test_tampered_normalized_m1[dup_later-duplicate_timestamp]"
+    ],
+    "failed_total": 2
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M15",
+   "mutation": "Look-ahead: label candles one frame early",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "13 failed, 19 passed in 1.73s",
+    "counts": {
+     "failed": 13,
+     "passed": 19
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_continuous_ohlc[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_continuous_ohlc[15]",
+     "tests/phase02b_int_cal/test_calendar.py::test_explicit_closures[weekend-4320]",
+     "tests/phase02b_int_cal/test_calendar.py::test_explicit_closures[holiday-1440]",
+     "tests/phase02b_int_cal/test_calendar.py::test_explicit_closures[early_close-180]",
+     "tests/phase02b_int_cal/test_calendar.py::test_dst[2024-03-10T07:00:00Z--18000--14400]",
+     "tests/phase02b_int_cal/test_calendar.py::test_dst[2024-11-03T06:00:00Z--14400--18000]",
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_boundaries[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_partial_boundaries[15]",
+     "tests/phase02b_int_cal/test_calendar.py::test_deterministic_cli_and_hashes",
+     "tests/phase02b_int_cal/test_calendar.py::test_open_position_reopening_and_no_intermediate_liquidation[5]",
+     "tests/phase02b_int_cal/test_calendar.py::test_open_position_reopening_and_no_intermediate_liquidation[15]"
+    ],
+    "failed_total": 13
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "62 failed, 44 passed, 128 errors in 21.69s",
+    "counts": {
+     "failed": 62,
+     "passed": 44,
+     "error": 128
+    },
+    "failed_tests": [
+     "test_iqa_calendar_evidence.py::test_ny_spring_forward_exact_transition_required",
+     "test_iqa_calendar_evidence.py::test_london_autumn_fold",
+     "test_iqa_calendar_evidence.py::test_timezone_does_not_constrain_utc_spans",
+     "test_iqa_calendar_evidence.py::test_holiday_early_close_and_weekend_in_one_window",
+     "test_iqa_calendar_evidence.py::test_closure_reason_plausibility_not_checked",
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[5-1-1990.0-2030.0]",
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[5--1-2010.0-1970.0]",
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[15-1-1990.0-2030.0]",
+     "test_iqa_engine_compat.py::test_position_carried_across_three_closures_without_liquidation[15--1-2010.0-1970.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-long_adverse_gap_through_sl-1-1990.0-2030.0-1980.0-None-sl-1980.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-long_favorable_gap_through_tp-1-1990.0-2030.0-2050.0-None-tp-2030.0]",
+     "test_iqa_engine_compat.py::test_reopening_gap_fills[5-short_adverse_gap_through_sl--1-2010.0-1970.0-2025.0-None-sl-2025.25]"
+    ],
+    "failed_total": 190
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  },
+  {
+   "id": "M16",
+   "mutation": "Remove timestamp ordering check",
+   "file": "tools/phase02b_int_cal/adapter.py",
+   "diff": " 1 file changed, 1 insertion(+), 1 deletion(-)",
+   "candidate_suite": {
+    "exit": 1,
+    "summary": "1 failed, 31 passed, 6 warnings in 2.39s",
+    "counts": {
+     "failed": 1,
+     "passed": 31
+    },
+    "failed_tests": [
+     "tests/phase02b_int_cal/test_calendar.py::test_malformed_m1[reverse-invalid_timestamp_ordering]"
+    ],
+    "failed_total": 1
+   },
+   "iqa_suite": {
+    "exit": 1,
+    "summary": "1 failed, 233 passed, 200 warnings in 54.17s",
+    "counts": {
+     "failed": 1,
+     "passed": 233
+    },
+    "failed_tests": [
+     "test_iqa_gaps_aggregation.py::test_tampered_normalized_m1[swap-invalid_timestamp_ordering]"
+    ],
+    "failed_total": 1
+   },
+   "killed_by_candidate_suite": true,
+   "killed_by_iqa_suite": true
+  }
+ ]
+}

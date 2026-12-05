@@ -1,0 +1,307 @@
+{
+ "cases": {
+  "gold20240/M15/big_account_no_trail/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/big_account_no_trail/smc": {
+   "bars": 2652,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/big_account_no_trail/trend": {
+   "bars": 2652,
+   "trades": 9,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/default/breakout": {
+   "bars": 2652,
+   "trades": 0,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/default/smc": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/default/trend": {
+   "bars": 2652,
+   "trades": 7,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/hold_to_target/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/hold_to_target/smc": {
+   "bars": 2652,
+   "trades": 2,
+   "trades_held_across_closure": 1
+  },
+  "gold20240/M15/hold_to_target/trend": {
+   "bars": 2652,
+   "trades": 9,
+   "trades_held_across_closure": 1
+  },
+  "gold20240/M15/min_lot_no_partial/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/min_lot_no_partial/smc": {
+   "bars": 2652,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/min_lot_no_partial/trend": {
+   "bars": 2652,
+   "trades": 9,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/news_blackout/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/news_blackout/smc": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M15/news_blackout/trend": {
+   "bars": 2652,
+   "trades": 8,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/big_account_no_trail/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/big_account_no_trail/smc": {
+   "bars": 7956,
+   "trades": 10,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/big_account_no_trail/trend": {
+   "bars": 7956,
+   "trades": 14,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/default/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/default/smc": {
+   "bars": 7956,
+   "trades": 11,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/default/trend": {
+   "bars": 7956,
+   "trades": 14,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/hold_to_target/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/hold_to_target/smc": {
+   "bars": 7956,
+   "trades": 10,
+   "trades_held_across_closure": 1
+  },
+  "gold20240/M5/hold_to_target/trend": {
+   "bars": 7956,
+   "trades": 14,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/min_lot_no_partial/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/min_lot_no_partial/smc": {
+   "bars": 7956,
+   "trades": 11,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/min_lot_no_partial/trend": {
+   "bars": 7956,
+   "trades": 13,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/news_blackout/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/news_blackout/smc": {
+   "bars": 7956,
+   "trades": 11,
+   "trades_held_across_closure": 0
+  },
+  "gold20240/M5/news_blackout/trend": {
+   "bars": 7956,
+   "trades": 14,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/big_account_no_trail/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/big_account_no_trail/smc": {
+   "bars": 2652,
+   "trades": 3,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/big_account_no_trail/trend": {
+   "bars": 2652,
+   "trades": 13,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/default/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/default/smc": {
+   "bars": 2652,
+   "trades": 3,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/default/trend": {
+   "bars": 2652,
+   "trades": 12,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/hold_to_target/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/hold_to_target/smc": {
+   "bars": 2652,
+   "trades": 3,
+   "trades_held_across_closure": 1
+  },
+  "gold770/M15/hold_to_target/trend": {
+   "bars": 2652,
+   "trades": 13,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/min_lot_no_partial/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/min_lot_no_partial/smc": {
+   "bars": 2652,
+   "trades": 3,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/min_lot_no_partial/trend": {
+   "bars": 2652,
+   "trades": 13,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/news_blackout/breakout": {
+   "bars": 2652,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/news_blackout/smc": {
+   "bars": 2652,
+   "trades": 3,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M15/news_blackout/trend": {
+   "bars": 2652,
+   "trades": 12,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/big_account_no_trail/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/big_account_no_trail/smc": {
+   "bars": 7956,
+   "trades": 6,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/big_account_no_trail/trend": {
+   "bars": 7956,
+   "trades": 15,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/default/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/default/smc": {
+   "bars": 7956,
+   "trades": 7,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/default/trend": {
+   "bars": 7956,
+   "trades": 15,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/hold_to_target/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/hold_to_target/smc": {
+   "bars": 7956,
+   "trades": 7,
+   "trades_held_across_closure": 1
+  },
+  "gold770/M5/hold_to_target/trend": {
+   "bars": 7956,
+   "trades": 14,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/min_lot_no_partial/breakout": {
+   "bars": 7956,
+   "trades": 2,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/min_lot_no_partial/smc": {
+   "bars": 7956,
+   "trades": 7,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/min_lot_no_partial/trend": {
+   "bars": 7956,
+   "trades": 15,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/news_blackout/breakout": {
+   "bars": 7956,
+   "trades": 1,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/news_blackout/smc": {
+   "bars": 7956,
+   "trades": 7,
+   "trades_held_across_closure": 0
+  },
+  "gold770/M5/news_blackout/trend": {
+   "bars": 7956,
+   "trades": 14,
+   "trades_held_across_closure": 0
+  }
+ },
+ "closures_per_stream": 29,
+ "total_held_across_closure": 5,
+ "total_trades": 385
+}

@@ -49,13 +49,13 @@ Kegagalan `Situs & Uji` direproduksi lokal ([`ci_simulation.txt`](../qa/phase02b
 
 ## 3. Pengujian adversarial independen
 
-Paket [`qa/phase02b_int_cal_iqa/`](../qa/phase02b_int_cal_iqa/README.md): **{{IQA_TOTAL}} tes orisinal, semuanya lolos** pada kandidat. Fixture, encoding JSON evidence, harness replay Python, dan runner JavaScript ditulis ulang; tidak ada yang diimpor dari tes kandidat.
+Paket [`qa/phase02b_int_cal_iqa/`](../qa/phase02b_int_cal_iqa/README.md): **234 tes orisinal, semuanya lolos** pada kandidat. Fixture, encoding JSON evidence, harness replay Python, dan runner JavaScript ditulis ulang; tidak ada yang diimpor dari tes kandidat.
 
 | Berkas | Tes | Cakupan utama |
 |---|---|---|
 | `test_iqa_calendar_evidence.py` | 73 | Status palsu (6 varian), mode non-riset, pin hash salah/huruf besar/kosong/milik dokumen lain, re-encoding, hash tertanam, byte sumber, 6 ketidakcocokan identitas, cakupan kedaluwarsa/terlambat/berlubang, 11 konflik span, 7 format stempel, JSON NaN/bool/duplikat bersarang, DST New York (spring) dan London (fold), kunci zona traversal, libur + early close + weekend dalam satu jendela, closure lebih pendek/lebih panjang dari gap data, pergeseran batas ±1 menit, locator berlagak produksi, publikasi non-sintetis |
 | `test_iqa_gaps_aggregation.py` | 57 | Menit hilang di awal/akhir jendela, sebelum/sesudah closure, tersembunyi di tengah sesi (M5 dan M15); observasi di dalam closure; duplikat identik/berkonflik dan urutan terbalik di sumber; 13 manipulasi `M1.jsonl` yang di-pin ulang; OHLC vs referensi pandas independen (3 seed × M5/M15); tidak ada baris rekaan atau forward-fill; batas internal tidak sejajar; sesi bersebelahan; candle parsial di tepi; invarians terhadap perubahan data masa depan; prefix di 9 titik potong |
-| `test_iqa_engine_compat.py` | {{ENG}} | Lihat §4 |
+| `test_iqa_engine_compat.py` | 93 | Lihat §4 |
 | `test_iqa_safety_integration.py` | 11 | Lihat §5 |
 
 Semua safeguard yang diklaim terbukti fail-closed. Tidak ditemukan menit terbuka yang hilang lolos, closure parsial yang lolos, candle parsial internal, forward-fill, atau look-ahead. Temuan di bidang ini bersifat desain/keterbatasan (IQA-F03 sampai F07), bukan bug yang melonggarkan validasi.
@@ -102,7 +102,19 @@ INT-CAL standalone **tidak dapat** mengkualifikasi dataset historis, mengotorisa
 
 Rincian: [`PHASE_02B_INT_CAL_IQA_MUTATION_REPORT.md`](PHASE_02B_INT_CAL_IQA_MUTATION_REPORT.md).
 
-{{MUT_SUMMARY}}
+21 mutasi sementara, masing-masing di worktree buangan, dijalankan terhadap suite kandidat (32 tes) dan suite IQA (234 tes).
+
+| Safeguard yang dimutasi | Suite kandidat | Suite IQA |
+|---|---|---|
+| Menerima gap tak dikenal (M01) | Killed | Killed |
+| Menerima evidence closure tak lengkap: lubang antar span (M02a) / partisi berhenti lebih awal (M02b) | Killed / **Survived** | Killed / Killed |
+| Menerima identitas evidence tidak cocok (M03) | Killed | Killed |
+| Menerima kualifikasi sintetis sebagai produksi: mode produksi (M04a), status `verified` (M04b), publikasi non-sintetis (M04c) | Killed / Killed / **Survived** | Killed ×3 |
+| Mengizinkan frame parsial internal (M05a) / memancarkan candle parsial (M05b) | Killed | Killed |
+| Memecah replay kontinu menjadi sesi terpisah (M06a harness kandidat / M06b harness IQA) | Killed / n/a | n/a / Killed (86 tes) |
+| Observasi di dalam closure, kalender terlambat, DST salah, hash evidence, byte sumber, OHLC salah, forward-fill, duplikat, look-ahead, urutan (M07–M16) | Killed | Killed |
+
+Suite IQA membunuh 20 dari 20 mutan yang relevan. Suite kandidat membunuh 18 dari 20; M02b dan M04c lolos (IQA-F08). Kandidat dipulihkan dan diverifikasi bersih di `e9b5ffb` sesudahnya.
 
 ## 7. Matriks temuan
 
@@ -150,4 +162,4 @@ Tidak ada temuan CRITICAL. Tidak ada temuan yang melonggarkan validasi gap, kual
 | Phase 04 | BLOCKED |
 | Production trading | NOT AUTHORIZED |
 
-**Keputusan sign-off:** kandidat `e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9` diterima bersyarat sebagai handoff riset sintetis dalam research quarantine. Tidak disetujui untuk merge ke `main` atau integrasi INT bersama sampai IQA-F01 diperbaiki dan kedua workflow hijau pada SHA baru. IQA-F03 dan IQA-F05 wajib diselesaikan sebelum evidence non-sintetis mana pun diterima. Persetujuan ini tidak didasarkan pada kelulusan tes implementasi; ia didasarkan pada {{IQA_TOTAL}} tes independen dan hasil mutasi di atas.
+**Keputusan sign-off:** kandidat `e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9` diterima bersyarat sebagai handoff riset sintetis dalam research quarantine. Tidak disetujui untuk merge ke `main` atau integrasi INT bersama sampai IQA-F01 diperbaiki dan kedua workflow hijau pada SHA baru. IQA-F03 dan IQA-F05 wajib diselesaikan sebelum evidence non-sintetis mana pun diterima. Persetujuan ini tidak didasarkan pada kelulusan tes implementasi; ia didasarkan pada 234 tes independen dan hasil mutasi di atas.

@@ -5,7 +5,13 @@
   "candidate_sha": "e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9",
   "baseline_sha": "3cc61372ad2097982098efc49cc8e47183faa08c",
   "engine_reference_sha": "355673b9dcbcc536d1f6853faa1a42bc56bd0f4b",
-  "severity_scale": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"],
+  "severity_scale": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "INFO"
+  ],
   "findings": [
     {
       "id": "IQA-F01",
@@ -19,7 +25,10 @@
       ],
       "impact": "PR #11 cannot pass the repository's standard CI gate. If merged, every subsequent main push fails 'uji', which blocks the GitHub Pages deploy job (needs: uji). The test asserts branch topology (no merges since BASE, only INT-CAL paths changed since BASE), so it is true only on the unmerged candidate branch with full history. Not a correctness defect of the adapter.",
       "remediation": "Move the provenance/scope assertion out of the pytest suite into the dedicated INT-CAL workflow or a script that takes explicit SHAs (e.g. git diff --exit-code ENGINE CANDIDATE), or skip it when BASE is unreachable or HEAD is not the pinned candidate. Re-run both workflows on the new SHA and report every workflow run attached to it.",
-      "blocking": ["merge to main", "shared INT integration"]
+      "blocking": [
+        "merge to main",
+        "shared INT integration"
+      ]
     },
     {
       "id": "IQA-F02",
@@ -94,7 +103,7 @@
       "title": "Candidate engine probes are narrow (long-only, one SL-at-reopen, one daily gate) and its suite misses several mutants",
       "affected_code": "tests/phase02b_int_cal/test_calendar.py, tests/phase02b_int_cal/engine_probe.mjs",
       "evidence": [
-        "Mutation results (reports/PHASE_02B_INT_CAL_IQA_MUTATION_REPORT.md): mutants surviving the candidate suite are listed there; all were killed by the IQA suite.",
+        "reports/PHASE_02B_INT_CAL_IQA_MUTATION_REPORT.md: mutants M02b (calendar partition may end before coverage.end) and M04c (non-synthetic / non-quarantine INT publication admitted) survive the candidate suite (32 passed) and are killed by the IQA suite (test_incomplete_partition_rejected, test_non_synthetic_publication_rejected).",
         "IQA engine suite adds short positions, TP at reopen, adverse/favorable gaps, weekly gate, pending time-stop and breakeven continuity, prefix invariance at 5 cutoffs x 3 seeds, and approved-strategy parity on gold-like calendar streams."
       ],
       "impact": "Regressions in those safeguards would pass the candidate's CI.",
@@ -116,7 +125,9 @@
       "severity": "INFO",
       "title": "JSON schema is documentation-only",
       "affected_code": "schemas/phase02b_int_cal/calendar.schema.json",
-      "evidence": ["No runtime or test reference to the schema (grep of tools/ and tests/)."],
+      "evidence": [
+        "No runtime or test reference to the schema (grep of tools/ and tests/)."
+      ],
       "impact": "Schema and runtime can drift silently.",
       "remediation": "Add a test validating accepted fixtures against the schema."
     },
@@ -125,7 +136,9 @@
       "severity": "INFO",
       "title": "CLI surfaces a traceback for structurally invalid (re-pinned) M1 rows",
       "affected_code": "tools/phase02b_int_cal/__main__.py line 374 (catches ValueError, KeyError, OSError only)",
-      "evidence": ["Re-pinned M1.jsonl row '[]' -> TypeError traceback, exit code 1, empty stdout (fail-closed)."],
+      "evidence": [
+        "Re-pinned M1.jsonl row '[]' -> TypeError traceback, exit code 1, empty stdout (fail-closed)."
+      ],
       "impact": "Cosmetic; no output is produced.",
       "remediation": "Catch TypeError in the CLI or validate row type in ordered_m1."
     },
@@ -140,5 +153,15 @@
       "impact": "Backtests on calendar-aware streams can include weekend-gap exposure the rulebook forbids. Must be reconciled before any Phase 04 result is interpreted.",
       "remediation": "Engine-owner decision in a separately approved phase; not an INT-CAL defect."
     }
-  ]
+  ],
+  "iqa_test_counts": {
+    "iqa_suite_total": 234,
+    "calendar_evidence": 73,
+    "gaps_aggregation": 57,
+    "engine_compat": 93,
+    "safety_integration": 11,
+    "mutants": 21,
+    "killed_by_iqa_of_relevant": "20/20",
+    "killed_by_candidate_of_relevant": "18/20"
+  }
 }

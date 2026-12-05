@@ -1,0 +1,21 @@
+M01 candidate: 2 failed, 30 passed, 6 warnings in 2.63s | iqa: 16 failed, 218 passed, 200 warnings in 57.78s
+M02a candidate: 1 failed, 31 passed, 6 warnings in 2.24s | iqa: 1 failed, 233 passed, 200 warnings in 59.89s
+M02b candidate: 32 passed, 6 warnings in 2.67s | iqa: 1 failed, 233 passed, 200 warnings in 63.96s (0:01:03)
+M03 candidate: 1 failed, 31 passed, 6 warnings in 2.60s | iqa: 2 failed, 232 passed, 200 warnings in 62.49s (0:01:02)
+M04a candidate: 1 failed, 31 passed, 6 warnings in 2.79s | iqa: 1 failed, 233 passed, 200 warnings in 65.58s (0:01:05)
+M04b candidate: 1 failed, 31 passed, 6 warnings in 2.40s | iqa: 2 failed, 232 passed, 200 warnings in 59.73s
+M04c candidate: 32 passed, 6 warnings in 2.78s | iqa: 1 failed, 233 passed, 200 warnings in 61.80s (0:01:01)
+M05a candidate: 4 failed, 28 passed, 6 warnings in 2.79s | iqa: 5 failed, 229 passed, 200 warnings in 61.88s (0:01:01)
+M05b candidate: 4 failed, 28 passed, 6 warnings in 2.43s | iqa: 13 failed, 221 passed, 200 warnings in 55.99s
+M06a candidate: 3 failed, 29 passed, 3 warnings in 2.46s | iqa: 234 passed, 200 warnings in 56.97s
+M06b candidate: 32 passed, 6 warnings in 2.42s | iqa: 86 failed, 148 passed, 182 warnings in 59.35s
+M07 candidate: 1 failed, 31 passed, 6 warnings in 2.80s | iqa: 6 failed, 228 passed, 200 warnings in 59.98s
+M08 candidate: 1 failed, 31 passed, 6 warnings in 2.60s | iqa: 2 failed, 232 passed, 200 warnings in 58.99s
+M09 candidate: 2 failed, 30 passed, 6 warnings in 2.42s | iqa: 2 failed, 232 passed, 200 warnings in 58.64s
+M10 candidate: 1 failed, 31 passed, 6 warnings in 2.32s | iqa: 7 failed, 227 passed, 200 warnings in 54.80s
+M11 candidate: 1 failed, 31 passed, 6 warnings in 2.81s | iqa: 2 failed, 232 passed, 200 warnings in 56.60s
+M12 candidate: 5 failed, 27 passed, 4 warnings in 2.28s | iqa: 7 failed, 227 passed, 200 warnings in 53.45s
+M13 candidate: 2 failed, 30 passed, 6 warnings in 2.58s | iqa: 11 failed, 223 passed, 200 warnings in 59.66s
+M14 candidate: 1 failed, 31 passed, 6 warnings in 2.62s | iqa: 2 failed, 232 passed, 200 warnings in 61.84s (0:01:01)
+M15 candidate: 13 failed, 19 passed in 1.73s | iqa: 62 failed, 44 passed, 128 errors in 21.69s
+M16 candidate: 1 failed, 31 passed, 6 warnings in 2.39s | iqa: 1 failed, 233 passed, 200 warnings in 54.17s
