@@ -36,7 +36,10 @@ jobs:
           for evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do
             (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1
           done
-          sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS
+          git diff --exit-code 726a239 HEAD -- reports/phase_02b_hdr2_r1
+          archived=$(mktemp -d)
+          git archive 726a239400f540392a91b4b5b07ccae6987df2db | tar -x -C "$archived"
+          (cd "$archived" && sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS)
   jforex-compile:
     runs-on: ubuntu-latest
     timeout-minutes: 5

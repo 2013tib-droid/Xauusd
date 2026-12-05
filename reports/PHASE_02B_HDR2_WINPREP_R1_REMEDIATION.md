@@ -1,6 +1,6 @@
 # Phase 02B HDR2 WINPREP R1 remediation
 
-The candidate is the commit containing this report on **codex/phase-02b-hdr2-r1-winprep-r1**. Its implementation base is **726a239400f540392a91b4b5b07ccae6987df2db**. The original audit **27e7fe5988bdbcf57b51ea343002a607ca6132f1** and Claude blocker confirmation **8b32b5fe8b2dad7626f220a4e7ad963dd3516aa4** were read at their pinned revisions. Test sources were extracted by path. The audit commits were left outside the candidate ancestry. Approved execution engine reference **355673b9dcbcc536d1f6853faa1a42bc56bd0f4b**.
+The candidate is the verified remote tip on **codex/phase-02b-hdr2-r1-winprep-r1**. Its implementation base is **726a239400f540392a91b4b5b07ccae6987df2db**. The original audit **27e7fe5988bdbcf57b51ea343002a607ca6132f1** and Claude blocker confirmation **8b32b5fe8b2dad7626f220a4e7ad963dd3516aa4** were read at their pinned revisions. Test sources were extracted by path. The audit commits were left outside the candidate ancestry. Approved execution engine reference **355673b9dcbcc536d1f6853faa1a42bc56bd0f4b**.
 
 | Finding | Root cause and baseline reproduction | Implementation and references | Regression and verification | Remaining limitations |
 |---|---|---|---|---|

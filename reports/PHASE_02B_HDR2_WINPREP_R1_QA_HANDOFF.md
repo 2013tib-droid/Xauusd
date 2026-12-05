@@ -1,6 +1,6 @@
 # Phase 02B HDR2 WINPREP R1 independent QA handoff
 
-Review the exact published commit reported by the remote ref below. This handoff is contained in that commit. The [remediation report](PHASE_02B_HDR2_WINPREP_R1_REMEDIATION.md) tracks all seven findings, references their implementation and tests, and records the baseline reproductions and residual limits.
+Review the exact published commit reported by the remote ref below. This handoff is in the published branch history. The [remediation report](PHASE_02B_HDR2_WINPREP_R1_REMEDIATION.md) tracks all seven findings, references their implementation and tests, and records the baseline reproductions and residual limits.
 
 ## Resolve the candidate and hosted gates
 
@@ -10,7 +10,9 @@ base=726a239400f540392a91b4b5b07ccae6987df2db
 git fetch origin "$branch"
 candidate=$(git rev-parse FETCH_HEAD)
 git ls-remote --heads origin "refs/heads/$branch"
-test "$(git rev-parse "$candidate^")" = "$base"
+git merge-base --is-ancestor "$base" "$candidate"
+first=$(git rev-list --first-parent --reverse "$base..$candidate" | sed -n '1p')
+test "$(git rev-parse "$first^")" = "$base"
 git switch --detach "$candidate"
 git status --short
 gh run list --repo 2013tib-droid/Xauusd --commit "$candidate" --event push --json databaseId,headSha,status,conclusion,url
@@ -66,7 +68,8 @@ python -m pytest -q scripts/windows/test_winprep.py -k read_only_broker_calls
 for evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do
   (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1
 done
-sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS
+git diff --exit-code "$base" HEAD -- reports/phase_02b_hdr2_r1
+(cd "$scratch/base" && sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS)
 ~~~
 
 The regression workflow checks the candidate patch for private-key, GitHub token and AWS access-key signatures. Review the full patch for private payloads, datasets and provider API calls. Keep raw-file corruption probes in synthetic private storage. Test history denial before any SDK call and inject failures before and after initialization, staging, snapshot publication and receipt persistence. Compare the complete snapshot inventory before and after recovery. Check that invalid approval and receipt tampering fail both resume and package generation. Never use a live or demo connection for independent engineering checks.
