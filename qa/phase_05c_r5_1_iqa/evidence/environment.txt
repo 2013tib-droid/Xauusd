@@ -1,0 +1,5 @@
+python: 3.12.3 sqlite 3.45.1
+platform: Linux 6.18.44-fc-v1252 4 vCPU
+node: v22.23.5
+candidate: 5acf8ec6f47be7bd2522b0229818bbb1b7194871
+date_utc: 2026-12-05T10:40:10Z

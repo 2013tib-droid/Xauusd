@@ -1,0 +1,10 @@
+inputs                              18.62 MiB
+coverage_reads                       2.25 MiB
+sqlite_autoindex_ticks_1             0.96 MiB
+ticks                                0.91 MiB
+sqlite_autoindex_coverage_reads_1     0.90 MiB
+coverage_intervals                   0.09 MiB
+sqlite_autoindex_coverage_intervals_1     0.05 MiB
+sqlite_schema                        0.01 MiB
+inputs payload bytes by kind: [('BATCH', 1800, 15165854), ('CLOCK_ATTESTED', 1, 36), ('RECOVERY', 5172, 3077340)]
+coverage_reads rows: (34001,)

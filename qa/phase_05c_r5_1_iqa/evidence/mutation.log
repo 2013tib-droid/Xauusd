@@ -1,0 +1,13 @@
+no_pre_begin_check KILLED (15 failed, 19 passed in 2.81s)
+no_lock_held_check KILLED (15 failed, 19 passed in 2.82s)
+no_pre_commit_check KILLED (15 failed, 19 passed in 2.65s)
+no_post_commit_check KILLED (11 failed, 23 passed in 2.73s)
+marker_after_commit KILLED (1 failed, 32 passed, 1 skipped in 3.07s)
+unguarded_views KILLED (10 failed, 23 passed, 1 skipped in 3.07s)
+no_replay_check KILLED (3 failed, 30 passed, 1 skipped in 2.85s)
+no_input_trigger KILLED (3 failed, 30 passed, 1 skipped in 2.73s)
+deadline_strict_gt KILLED (6 failed, 27 passed, 1 skipped in 2.80s)
+capture_no_deadline KILLED (7 failed, 26 passed, 1 skipped in 2.74s)
+capture_grace_anchor KILLED (1 failed, 32 passed, 1 skipped in 2.78s)
+capture_no_ack_overrun KILLED (1 failed, 32 passed, 1 skipped in 2.84s)
+survivors=0

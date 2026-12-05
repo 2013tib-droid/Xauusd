@@ -1,0 +1,69 @@
+{
+  "repository": "2013tib-droid/Xauusd",
+  "audit": "Phase 05C-R5.1 independent quality audit",
+  "candidate_sha": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+  "candidate_branch": "codex/phase-05c-r5-1-atomic-publication",
+  "r5_sha": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+  "r4_sha": "1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+  "evidence_scope": "Linux synthetic (Python 3.12.3, SQLite 3.45.1). No Windows host, no MT5 terminal, no broker, no network time source exercised.",
+  "verdicts": {
+    "engineering_integrity": "PASS WITH LIMITATIONS",
+    "native_windows_readiness": "NOT VERIFIED",
+    "mt5_integration_readiness": "NOT VERIFIED",
+    "owner_bounded_live_pilot_readiness": "BLOCKED",
+    "production_readiness": "FAIL",
+    "actionable_signal_readiness": "FAIL"
+  },
+  "new_findings": [
+    {
+      "id": "R51-IQA-01",
+      "severity": "LOW",
+      "status": "OPEN",
+      "title": "Acknowledgement failure after a timely payload COMMIT is unclassified and leaves an unexplained permanent quarantine",
+      "location": "xauusd/realtime/market_data/tick_journal.py TickJournal.append (DELETE FROM capture_publication_pending after self.db.commit()); tick_capture.py _collect (only CaptureDeadlineExpired is handled around ingest)",
+      "evidence": "A competing writer holding the SQLite write lock between the payload COMMIT and the acknowledgement makes the DELETE fail after the 0.1 s busy timeout. ingest raises sqlite3.OperationalError('database is locked'), not CaptureDeadlineExpired. The marker persists, all views are empty, replay is refused, no FAULT is recorded, and the collector exits through an uncaught exception. Reopening keeps the quarantine; there is no clearance path or runbook.",
+      "impact": "Fail-closed: no ineligible data is published. Availability and forensic clarity only: a batch that met its deadline is lost to diagnostics and the journal is permanently unusable for capture without an explanatory fault.",
+      "reproduction": [
+        "qa/phase_05c_r5_1_iqa/test_iqa_publication.py::test_ack_write_lock_contention_leaves_timely_batch_quarantined",
+        "qa/phase_05c_r5_1_iqa/test_iqa_collector.py::test_ack_lock_contention_escapes_collector_without_fault"
+      ],
+      "related": "The pre-existing R5 behaviour where SQLITE_BUSY on BEGIN before expiry also escapes the collector as an uncaught OperationalError without a FAULT.",
+      "recommended_remediation": "Classify any exception from the acknowledgement transaction as a distinct CAPTURE_ACK_FAILED stop and attempt a FAULT; enforce single-writer at the OS level (exclusive lock file) so no second writer can exist; document an owner-authorized recovery procedure that rebuilds a new journal from eligible inputs rather than clearing the marker in place."
+    },
+    {
+      "id": "R51-IQA-02",
+      "severity": "LOW",
+      "status": "OPEN",
+      "title": "Pre-R5.1 code can export a quarantined R5.1 journal",
+      "location": "Deployment boundary; replay_ticks in any pre-R5.1 checkout",
+      "evidence": "replay_ticks from a git archive of R5 4bd6979 exports a journal with a pending marker, including the late cursor and seal. Independently confirms R5.1-CQA-01 recorded on claude/compassionate-hypatia-n4uu6z for the replay path; the writer path was not re-tested here.",
+      "impact": "Quarantine is enforced by R5.1 code and SQL views only. Older tooling on the same host bypasses it.",
+      "reproduction": ["qa/phase_05c_r5_1_iqa/test_iqa_publication.py::test_pre_r51_replay_exports_quarantined_journal"],
+      "recommended_remediation": "Deployment control: a single pinned checkout on the pilot host, older checkouts removed, and a schema/application_id gate checked by every future reader. Record the control in the pilot runbook."
+    },
+    {
+      "id": "R51-IQA-03",
+      "severity": "INFO",
+      "status": "OPEN",
+      "title": "Recovery commits are not bound to the publication deadline",
+      "location": "tick_capture.py recovery loop: journal.recover(...) has no deadline_ns",
+      "evidence": "Code review only. RECOVERY inputs do not move the cursor or seal, but can write corrections and quality rows for sealed candles. A stalled recovery commit can complete after the foreground watchdog deadline; the next cycle then stops with CAPTURE_STALE.",
+      "impact": "Late recovery corrections remain eligible. Diagnostic-only data; no execution path.",
+      "reproduction": [],
+      "recommended_remediation": "Either extend the marker contract to recovery commits or document that recovery corrections are not covered by the foreground watchdog."
+    }
+  ],
+  "closure_matrix": [
+    {"id": "R5-QA-01", "severity": "MEDIUM", "prior": "OPEN", "now": "CLOSED (Linux synthetic)", "basis": "Unchanged R5 probes: 19/19 on R5 (defect reproduces), 17/19 on R5.1 with exactly the two defect characterizations inverted. IQA boundary matrix (deadline-1 ns / equal / +1 ns) at all four check points, reader isolation, marker atomicity, SIGKILL at three points, restart. Mutation testing killed all 12 mutants of the guard (9 journal, 3 collector)."},
+    {"id": "H1 (R4 delta) bounded fail-stop", "severity": "HIGH", "prior": "PARTIALLY CLOSED", "now": "CLOSED (Linux synthetic)", "basis": "Residual gap was R5-QA-01. Blocked-SDK, stop and restart-exhaustion probes with real spawned workers bounded within 1.5 s."},
+    {"id": "H2 (R4 delta) recovery capacity", "severity": "HIGH", "prior": "CLOSED", "now": "CLOSED, preserved", "basis": "Regression suite green. 1,800-poll steady run: no faults, deferred=0, overdue warnings bounded (<= 10 s). Not re-measured under the R5 overload model."},
+    {"id": "H3 (R4 delta) durable attestation", "severity": "HIGH", "prior": "CLOSED", "now": "CLOSED, preserved", "basis": "Original cross-version probe passes on R5.1 with a pinned R4 checkout; ownership-fence probes pass."},
+    {"id": "M1 (R4 delta) latency segmentation", "severity": "MEDIUM", "prior": "CLOSED", "now": "CLOSED, preserved", "basis": "Regression and original probe pass. Latency not re-measured."},
+    {"id": "M2 (R4 delta) payload classification", "severity": "MEDIUM", "prior": "CLOSED", "now": "CLOSED, preserved", "basis": "Original spawned receipt probes pass on R5.1."},
+    {"id": "IQA-R3-03 UTC attestation independence", "severity": "MEDIUM", "prior": "REMEDIATED (R4)", "now": "PASS WITH LIMITATIONS", "basis": "Bounds re-derived: uncertainty 750 ms + rtt/2, rtt <= 500 ms, age <= 15 s. Single provider (HTTPS Date, 1 s resolution), attested once per journal start. Target-host qualification outstanding."},
+    {"id": "IQA-R3-04 sub-tolerance clock steps", "severity": "MEDIUM", "prior": "REMEDIATED (R4)", "now": "PASS WITH LIMITATIONS", "basis": "Anchor check trips cumulative forward drift at 2 s; wall lagging monotonic trips at 250 ms. Envelope is asymmetric; slew inside it is accepted."},
+    {"id": "IQA-R3-07 storage growth", "severity": "MEDIUM", "prior": "CONTAINED (R4)", "now": "CONTAINED, unchanged", "basis": "Re-measured 13,895 B/poll at 4 synthetic ticks/s (R3: 13,808). About 1.1 GiB/day. Inputs table is 78% of bytes. Bounded only by admission fail-stop; no retention."},
+    {"id": "IQA-R3-10 Windows containment", "severity": "INFO", "prior": "NOT VERIFIED", "now": "NOT VERIFIED", "basis": "Job Object still assigned after process.start(). Linux probe shows grandchildren survive worker kill, so Linux evidence cannot stand in for descendant cleanup."},
+    {"id": "R5.1-CQA-01 (other QA branch)", "severity": "LOW", "prior": "OPEN", "now": "OPEN, replay path independently confirmed", "basis": "See R51-IQA-02."}
+  ]
+}

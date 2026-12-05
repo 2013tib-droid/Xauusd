@@ -1,0 +1,28 @@
+{
+  "repository": "2013tib-droid/Xauusd",
+  "candidate_sha": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+  "github_branch_head": {"codex/phase-05c-r5-1-atomic-publication": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+                          "codex/phase-05c-r5-capture-isolation": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+                          "codex/phase-05c-r4-operational-hardening": "1e0516822102aa7d7aa4e8b513e2d4110bfe97be"},
+  "github_compare_r5_to_candidate": {"status": "ahead", "ahead_by": 1, "behind_by": 0, "files": 33},
+  "hosted_run": {"id": 47256098926, "event": "push", "attempt": 1, "conclusion": "success",
+                 "job_id": 144783635124, "job_head_sha": "5acf8ec6f47be7bd2522b0229818bbb1b7194871"},
+  "artifact": {"id": 15804591352, "size_bytes": 63029,
+               "provider_digest": "sha256:eb4658cf52011b6fe083037022e3e29cb6889a316ab227cca11c53759dd4f045",
+               "downloaded_sha256": "eb4658cf52011b6fe083037022e3e29cb6889a316ab227cca11c53759dd4f045",
+               "embedded_head": "5acf8ec6f47be7bd2522b0229818bbb1b7194871",
+               "junit_manifest_entries_ok": 12},
+  "artifact_junit": {
+    "phase-05c-r5-1-regression.xml": {"tests": 895, "failures": 0, "errors": 0, "skipped": 5},
+    "r5-independent.xml": {"tests": 19, "failures": 0},
+    "r5-1-independent.xml": {"tests": 19, "failures": 2},
+    "r5-publication.xml": {"tests": 8, "failures": 6},
+    "r5-1-publication.xml": {"tests": 8, "failures": 0},
+    "phase-05c-r4-delta.xml": {"tests": 5, "failures": 5},
+    "phase-05c-r3-characterizations.xml": {"tests": 5, "failures": 0},
+    "api-isolation.xml": {"tests": 4, "failures": 0}
+  },
+  "hosted_vs_local_identities": "identical (895)",
+  "preserved_qa_tree": {"path": "qa/phase_05c_r5", "identical_to": "8dcc632f193e0a1860423925f39240d58f3c0e3f",
+                        "sha256sums_entries": 24, "sha256sums_ok": 24}
+}

@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="8" time="1.402" timestamp="2026-12-05T10:40:09.028572+00:00" hostname="vm"><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_foreground_transaction_deadline[begin]" time="0.120"><failure message="assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)&#10;  &#10;  At index 0 diff: 1800000065000 != 1800000064000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_foreground_transaction_de0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd39ac2f980&gt;
+point = 'begin'
+
+    @pytest.mark.parametrize("point", ["begin", "lock", "staged", "precommit", "equal", "timely"])
+    def test_foreground_transaction_deadline(tmp_path, monkeypatch, point):
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63, polls=2)
+        begin_called, lock_held = Event(), Event()
+        connections = sqlite3.connect
+        original_append = TickJournal.append
+        original_apply = TickJournal._apply
+        before = None
+        before_payload = None
+        count = 0
+        waiter = None
+        lock_errors = []
+        begin_seconds = []
+    
+        def lock_database():
+            try:
+                with closing(connections(path)) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    lock_held.set()
+                    assert begin_called.wait(2)
+                    sleep(.025)
+                    sim.elapse(1.2)
+                    db.rollback()
+            except Exception as error:
+                lock_errors.append(error)
+    
+        class Connection(sqlite3.Connection):
+            def execute(self, sql, *args):
+                if count == 2 and sql == "BEGIN IMMEDIATE" and before is not None and not begin_called.is_set():
+                    if point in ("begin", "equal", "timely"):
+                        sim.elapse({"begin": 1.2, "equal": 1, "timely": .999}[point])
+                    start = monotonic()
+                    begin_called.set()
+                    result = super().execute(sql, *args)
+                    begin_seconds.append(monotonic() - start)
+                    return result
+                if count == 2 and sql.startswith("INSERT INTO capture_publication_pending") and point == "precommit":
+                    result = super().execute(sql, *args)
+                    sim.elapse(1.2)
+                    return result
+                return super().execute(sql, *args)
+    
+        def append(journal, kind, *args, **kwargs):
+            nonlocal count, before, before_payload, waiter
+            if kind == "BATCH":
+                count += 1
+            if kind == "BATCH" and count == 2:
+                before = bounds(path)
+                before_payload = payload_state(path)
+                if point == "lock":
+                    waiter = Thread(target=lock_database)
+                    waiter.start()
+                    assert lock_held.wait(2)
+                # R5 lacks the marker INSERT. Its last derived UPDATE provides
+                # the corresponding pre-COMMIT injection via the staging wrapper.
+            return original_append(journal, kind, *args, **kwargs)
+    
+        def stage(journal, *args):
+            original_apply(journal, *args)
+            if count == 2 and (point == "staged" or (point == "precommit" and not journal.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='capture_publication_pending'"
+            ).fetchone())):
+                sim.elapse(1.2)
+    
+        monkeypatch.setattr(sqlite3, "connect", lambda *a, **kw: connections(*a, factory=Connection, **kw))
+        monkeypatch.setattr(TickJournal, "append", append)
+        monkeypatch.setattr(TickJournal, "_apply", stage)
+        try:
+            result = run()
+        finally:
+            if waiter:
+                begin_called.set()
+                waiter.join(2)
+                assert not waiter.is_alive() and not lock_errors
+        assert count == 2 and begin_called.is_set()
+        if point == "lock":
+            assert begin_seconds[0] &gt;= .020
+        # Unpatch the injection before replaying historical inputs.
+        monkeypatch.undo()
+        if point == "timely":
+            assert result is None
+            assert bounds(path) == (before[0] + 1000, before[1] + 60_000)
+            assert query(path, "SELECT qualified, execution_allowed FROM batch_health") == [(0, 0)]
+        else:
+            assert result is False
+&gt;           assert bounds(path) == before
+E           assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)
+E             
+E             At index 0 diff: 1800000065000 != 1800000064000
+E             Use -v to get more diff
+
+tests/realtime/test_phase_05c_r5_1_publication.py:117: AssertionError</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_foreground_transaction_deadline[lock]" time="0.112"><failure message="assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)&#10;  &#10;  At index 0 diff: 1800000065000 != 1800000064000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_foreground_transaction_de1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd39ac79bb0&gt;
+point = 'lock'
+
+    @pytest.mark.parametrize("point", ["begin", "lock", "staged", "precommit", "equal", "timely"])
+    def test_foreground_transaction_deadline(tmp_path, monkeypatch, point):
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63, polls=2)
+        begin_called, lock_held = Event(), Event()
+        connections = sqlite3.connect
+        original_append = TickJournal.append
+        original_apply = TickJournal._apply
+        before = None
+        before_payload = None
+        count = 0
+        waiter = None
+        lock_errors = []
+        begin_seconds = []
+    
+        def lock_database():
+            try:
+                with closing(connections(path)) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    lock_held.set()
+                    assert begin_called.wait(2)
+                    sleep(.025)
+                    sim.elapse(1.2)
+                    db.rollback()
+            except Exception as error:
+                lock_errors.append(error)
+    
+        class Connection(sqlite3.Connection):
+            def execute(self, sql, *args):
+                if count == 2 and sql == "BEGIN IMMEDIATE" and before is not None and not begin_called.is_set():
+                    if point in ("begin", "equal", "timely"):
+                        sim.elapse({"begin": 1.2, "equal": 1, "timely": .999}[point])
+                    start = monotonic()
+                    begin_called.set()
+                    result = super().execute(sql, *args)
+                    begin_seconds.append(monotonic() - start)
+                    return result
+                if count == 2 and sql.startswith("INSERT INTO capture_publication_pending") and point == "precommit":
+                    result = super().execute(sql, *args)
+                    sim.elapse(1.2)
+                    return result
+                return super().execute(sql, *args)
+    
+        def append(journal, kind, *args, **kwargs):
+            nonlocal count, before, before_payload, waiter
+            if kind == "BATCH":
+                count += 1
+            if kind == "BATCH" and count == 2:
+                before = bounds(path)
+                before_payload = payload_state(path)
+                if point == "lock":
+                    waiter = Thread(target=lock_database)
+                    waiter.start()
+                    assert lock_held.wait(2)
+                # R5 lacks the marker INSERT. Its last derived UPDATE provides
+                # the corresponding pre-COMMIT injection via the staging wrapper.
+            return original_append(journal, kind, *args, **kwargs)
+    
+        def stage(journal, *args):
+            original_apply(journal, *args)
+            if count == 2 and (point == "staged" or (point == "precommit" and not journal.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='capture_publication_pending'"
+            ).fetchone())):
+                sim.elapse(1.2)
+    
+        monkeypatch.setattr(sqlite3, "connect", lambda *a, **kw: connections(*a, factory=Connection, **kw))
+        monkeypatch.setattr(TickJournal, "append", append)
+        monkeypatch.setattr(TickJournal, "_apply", stage)
+        try:
+            result = run()
+        finally:
+            if waiter:
+                begin_called.set()
+                waiter.join(2)
+                assert not waiter.is_alive() and not lock_errors
+        assert count == 2 and begin_called.is_set()
+        if point == "lock":
+            assert begin_seconds[0] &gt;= .020
+        # Unpatch the injection before replaying historical inputs.
+        monkeypatch.undo()
+        if point == "timely":
+            assert result is None
+            assert bounds(path) == (before[0] + 1000, before[1] + 60_000)
+            assert query(path, "SELECT qualified, execution_allowed FROM batch_health") == [(0, 0)]
+        else:
+            assert result is False
+&gt;           assert bounds(path) == before
+E           assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)
+E             
+E             At index 0 diff: 1800000065000 != 1800000064000
+E             Use -v to get more diff
+
+tests/realtime/test_phase_05c_r5_1_publication.py:117: AssertionError</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_foreground_transaction_deadline[staged]" time="0.085"><failure message="assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)&#10;  &#10;  At index 0 diff: 1800000065000 != 1800000064000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_foreground_transaction_de2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd39b246c30&gt;
+point = 'staged'
+
+    @pytest.mark.parametrize("point", ["begin", "lock", "staged", "precommit", "equal", "timely"])
+    def test_foreground_transaction_deadline(tmp_path, monkeypatch, point):
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63, polls=2)
+        begin_called, lock_held = Event(), Event()
+        connections = sqlite3.connect
+        original_append = TickJournal.append
+        original_apply = TickJournal._apply
+        before = None
+        before_payload = None
+        count = 0
+        waiter = None
+        lock_errors = []
+        begin_seconds = []
+    
+        def lock_database():
+            try:
+                with closing(connections(path)) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    lock_held.set()
+                    assert begin_called.wait(2)
+                    sleep(.025)
+                    sim.elapse(1.2)
+                    db.rollback()
+            except Exception as error:
+                lock_errors.append(error)
+    
+        class Connection(sqlite3.Connection):
+            def execute(self, sql, *args):
+                if count == 2 and sql == "BEGIN IMMEDIATE" and before is not None and not begin_called.is_set():
+                    if point in ("begin", "equal", "timely"):
+                        sim.elapse({"begin": 1.2, "equal": 1, "timely": .999}[point])
+                    start = monotonic()
+                    begin_called.set()
+                    result = super().execute(sql, *args)
+                    begin_seconds.append(monotonic() - start)
+                    return result
+                if count == 2 and sql.startswith("INSERT INTO capture_publication_pending") and point == "precommit":
+                    result = super().execute(sql, *args)
+                    sim.elapse(1.2)
+                    return result
+                return super().execute(sql, *args)
+    
+        def append(journal, kind, *args, **kwargs):
+            nonlocal count, before, before_payload, waiter
+            if kind == "BATCH":
+                count += 1
+            if kind == "BATCH" and count == 2:
+                before = bounds(path)
+                before_payload = payload_state(path)
+                if point == "lock":
+                    waiter = Thread(target=lock_database)
+                    waiter.start()
+                    assert lock_held.wait(2)
+                # R5 lacks the marker INSERT. Its last derived UPDATE provides
+                # the corresponding pre-COMMIT injection via the staging wrapper.
+            return original_append(journal, kind, *args, **kwargs)
+    
+        def stage(journal, *args):
+            original_apply(journal, *args)
+            if count == 2 and (point == "staged" or (point == "precommit" and not journal.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='capture_publication_pending'"
+            ).fetchone())):
+                sim.elapse(1.2)
+    
+        monkeypatch.setattr(sqlite3, "connect", lambda *a, **kw: connections(*a, factory=Connection, **kw))
+        monkeypatch.setattr(TickJournal, "append", append)
+        monkeypatch.setattr(TickJournal, "_apply", stage)
+        try:
+            result = run()
+        finally:
+            if waiter:
+                begin_called.set()
+                waiter.join(2)
+                assert not waiter.is_alive() and not lock_errors
+        assert count == 2 and begin_called.is_set()
+        if point == "lock":
+            assert begin_seconds[0] &gt;= .020
+        # Unpatch the injection before replaying historical inputs.
+        monkeypatch.undo()
+        if point == "timely":
+            assert result is None
+            assert bounds(path) == (before[0] + 1000, before[1] + 60_000)
+            assert query(path, "SELECT qualified, execution_allowed FROM batch_health") == [(0, 0)]
+        else:
+            assert result is False
+&gt;           assert bounds(path) == before
+E           assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)
+E             
+E             At index 0 diff: 1800000065000 != 1800000064000
+E             Use -v to get more diff
+
+tests/realtime/test_phase_05c_r5_1_publication.py:117: AssertionError</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_foreground_transaction_deadline[precommit]" time="0.079"><failure message="assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)&#10;  &#10;  At index 0 diff: 1800000065000 != 1800000064000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_foreground_transaction_de3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd3b3c67920&gt;
+point = 'precommit'
+
+    @pytest.mark.parametrize("point", ["begin", "lock", "staged", "precommit", "equal", "timely"])
+    def test_foreground_transaction_deadline(tmp_path, monkeypatch, point):
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63, polls=2)
+        begin_called, lock_held = Event(), Event()
+        connections = sqlite3.connect
+        original_append = TickJournal.append
+        original_apply = TickJournal._apply
+        before = None
+        before_payload = None
+        count = 0
+        waiter = None
+        lock_errors = []
+        begin_seconds = []
+    
+        def lock_database():
+            try:
+                with closing(connections(path)) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    lock_held.set()
+                    assert begin_called.wait(2)
+                    sleep(.025)
+                    sim.elapse(1.2)
+                    db.rollback()
+            except Exception as error:
+                lock_errors.append(error)
+    
+        class Connection(sqlite3.Connection):
+            def execute(self, sql, *args):
+                if count == 2 and sql == "BEGIN IMMEDIATE" and before is not None and not begin_called.is_set():
+                    if point in ("begin", "equal", "timely"):
+                        sim.elapse({"begin": 1.2, "equal": 1, "timely": .999}[point])
+                    start = monotonic()
+                    begin_called.set()
+                    result = super().execute(sql, *args)
+                    begin_seconds.append(monotonic() - start)
+                    return result
+                if count == 2 and sql.startswith("INSERT INTO capture_publication_pending") and point == "precommit":
+                    result = super().execute(sql, *args)
+                    sim.elapse(1.2)
+                    return result
+                return super().execute(sql, *args)
+    
+        def append(journal, kind, *args, **kwargs):
+            nonlocal count, before, before_payload, waiter
+            if kind == "BATCH":
+                count += 1
+            if kind == "BATCH" and count == 2:
+                before = bounds(path)
+                before_payload = payload_state(path)
+                if point == "lock":
+                    waiter = Thread(target=lock_database)
+                    waiter.start()
+                    assert lock_held.wait(2)
+                # R5 lacks the marker INSERT. Its last derived UPDATE provides
+                # the corresponding pre-COMMIT injection via the staging wrapper.
+            return original_append(journal, kind, *args, **kwargs)
+    
+        def stage(journal, *args):
+            original_apply(journal, *args)
+            if count == 2 and (point == "staged" or (point == "precommit" and not journal.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='capture_publication_pending'"
+            ).fetchone())):
+                sim.elapse(1.2)
+    
+        monkeypatch.setattr(sqlite3, "connect", lambda *a, **kw: connections(*a, factory=Connection, **kw))
+        monkeypatch.setattr(TickJournal, "append", append)
+        monkeypatch.setattr(TickJournal, "_apply", stage)
+        try:
+            result = run()
+        finally:
+            if waiter:
+                begin_called.set()
+                waiter.join(2)
+                assert not waiter.is_alive() and not lock_errors
+        assert count == 2 and begin_called.is_set()
+        if point == "lock":
+            assert begin_seconds[0] &gt;= .020
+        # Unpatch the injection before replaying historical inputs.
+        monkeypatch.undo()
+        if point == "timely":
+            assert result is None
+            assert bounds(path) == (before[0] + 1000, before[1] + 60_000)
+            assert query(path, "SELECT qualified, execution_allowed FROM batch_health") == [(0, 0)]
+        else:
+            assert result is False
+&gt;           assert bounds(path) == before
+E           assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)
+E             
+E             At index 0 diff: 1800000065000 != 1800000064000
+E             Use -v to get more diff
+
+tests/realtime/test_phase_05c_r5_1_publication.py:117: AssertionError</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_foreground_transaction_deadline[equal]" time="0.088"><failure message="assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)&#10;  &#10;  At index 0 diff: 1800000065000 != 1800000064000&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_foreground_transaction_de4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd39ac7bdd0&gt;
+point = 'equal'
+
+    @pytest.mark.parametrize("point", ["begin", "lock", "staged", "precommit", "equal", "timely"])
+    def test_foreground_transaction_deadline(tmp_path, monkeypatch, point):
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63, polls=2)
+        begin_called, lock_held = Event(), Event()
+        connections = sqlite3.connect
+        original_append = TickJournal.append
+        original_apply = TickJournal._apply
+        before = None
+        before_payload = None
+        count = 0
+        waiter = None
+        lock_errors = []
+        begin_seconds = []
+    
+        def lock_database():
+            try:
+                with closing(connections(path)) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    lock_held.set()
+                    assert begin_called.wait(2)
+                    sleep(.025)
+                    sim.elapse(1.2)
+                    db.rollback()
+            except Exception as error:
+                lock_errors.append(error)
+    
+        class Connection(sqlite3.Connection):
+            def execute(self, sql, *args):
+                if count == 2 and sql == "BEGIN IMMEDIATE" and before is not None and not begin_called.is_set():
+                    if point in ("begin", "equal", "timely"):
+                        sim.elapse({"begin": 1.2, "equal": 1, "timely": .999}[point])
+                    start = monotonic()
+                    begin_called.set()
+                    result = super().execute(sql, *args)
+                    begin_seconds.append(monotonic() - start)
+                    return result
+                if count == 2 and sql.startswith("INSERT INTO capture_publication_pending") and point == "precommit":
+                    result = super().execute(sql, *args)
+                    sim.elapse(1.2)
+                    return result
+                return super().execute(sql, *args)
+    
+        def append(journal, kind, *args, **kwargs):
+            nonlocal count, before, before_payload, waiter
+            if kind == "BATCH":
+                count += 1
+            if kind == "BATCH" and count == 2:
+                before = bounds(path)
+                before_payload = payload_state(path)
+                if point == "lock":
+                    waiter = Thread(target=lock_database)
+                    waiter.start()
+                    assert lock_held.wait(2)
+                # R5 lacks the marker INSERT. Its last derived UPDATE provides
+                # the corresponding pre-COMMIT injection via the staging wrapper.
+            return original_append(journal, kind, *args, **kwargs)
+    
+        def stage(journal, *args):
+            original_apply(journal, *args)
+            if count == 2 and (point == "staged" or (point == "precommit" and not journal.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='capture_publication_pending'"
+            ).fetchone())):
+                sim.elapse(1.2)
+    
+        monkeypatch.setattr(sqlite3, "connect", lambda *a, **kw: connections(*a, factory=Connection, **kw))
+        monkeypatch.setattr(TickJournal, "append", append)
+        monkeypatch.setattr(TickJournal, "_apply", stage)
+        try:
+            result = run()
+        finally:
+            if waiter:
+                begin_called.set()
+                waiter.join(2)
+                assert not waiter.is_alive() and not lock_errors
+        assert count == 2 and begin_called.is_set()
+        if point == "lock":
+            assert begin_seconds[0] &gt;= .020
+        # Unpatch the injection before replaying historical inputs.
+        monkeypatch.undo()
+        if point == "timely":
+            assert result is None
+            assert bounds(path) == (before[0] + 1000, before[1] + 60_000)
+            assert query(path, "SELECT qualified, execution_allowed FROM batch_health") == [(0, 0)]
+        else:
+            assert result is False
+&gt;           assert bounds(path) == before
+E           assert (1800000065000, 1800000060000) == (1800000064000, 1800000000000)
+E             
+E             At index 0 diff: 1800000065000 != 1800000064000
+E             Use -v to get more diff
+
+tests/realtime/test_phase_05c_r5_1_publication.py:117: AssertionError</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_foreground_transaction_deadline[timely]" time="0.147" /><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_in_flight_commit_overrun_is_ineligible" time="0.082"><failure message="AssertionError: assert [(18000000650...0067000, ...)] == []&#10;  &#10;  Left contains one more item: (1800000065000, 1800000060000, 1800000066000, 1800000067000, 'BATCH', 1800000067000, ...)&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-40/test_in_flight_commit_overrun_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd39aaf00e0&gt;
+
+    def test_in_flight_commit_overrun_is_ineligible(tmp_path, monkeypatch):
+        path = tmp_path / "capture.db"
+        sim, _, run = virtual(path, seed=63, polls=2)
+        append = TickJournal.append
+        count = 0
+        fired = []
+        before_fault = []
+        before = bounds(path)
+    
+        def traced_append(journal, kind, *args, **kwargs):
+            nonlocal count
+            if kind != "BATCH":
+                if kind == "FAULT":
+                    before_fault.extend(query(path, "SELECT * FROM batch_health"))
+                return append(journal, kind, *args, **kwargs)
+            count += 1
+    
+            def trace(sql):
+                if count == 2 and sql == "COMMIT" and not fired:
+                    fired.append(sql)
+                    sim.elapse(1.2)
+    
+            journal.db.set_trace_callback(trace)
+            try:
+                return append(journal, kind, *args, **kwargs)
+            finally:
+                journal.db.set_trace_callback(None)
+    
+        monkeypatch.setattr(TickJournal, "append", traced_append)
+        assert run() is False
+        assert fired == ["COMMIT"]
+&gt;       assert before_fault == []
+E       AssertionError: assert [(18000000650...0067000, ...)] == []
+E         
+E         Left contains one more item: (1800000065000, 1800000060000, 1800000066000, 1800000067000, 'BATCH', 1800000067000, ...)
+E         Use -v to get more diff
+
+tests/realtime/test_phase_05c_r5_1_publication.py:157: AssertionError</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_1_publication" name="test_deadline_keeps_attested_writer_fencing" time="0.052" /></testsuite></testsuites>

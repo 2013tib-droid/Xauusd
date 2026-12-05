@@ -1,0 +1,1 @@
+{"polls": 1800, "result": null, "real_seconds": 6.64, "batches": 1800, "ticks": 7376, "db_bytes": 25010176, "wal_bytes": 0, "shm_bytes": 0, "bytes_per_poll": 13895, "bytes_per_tick": 3390.8, "projected_mib_per_24h": 1144.9, "faults": []}
