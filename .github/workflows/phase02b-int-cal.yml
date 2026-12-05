@@ -1,0 +1,28 @@
+name: Phase 02B INT-CAL
+
+on:
+  push:
+    branches: [codex/phase-02b-int-cal]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements-data.txt
+      - run: python scripts/check_dataset_commit.py
+      - run: python -m pytest tests -q
+      - run: node web/tests/parity.mjs
