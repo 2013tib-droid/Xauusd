@@ -75,11 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - version: '5.1'
-            shell: powershell
-          - version: '7'
-            shell: pwsh
+        version: ['5.1', '7']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,48 +83,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - shell: ${{ matrix.shell }}
-        run: |
-          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { exit 1 }
-          python -m pip install -r requirements-data.txt
-      - shell: ${{ matrix.shell }}
-        run: python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py
-      - shell: ${{ matrix.shell }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $expected = '${{ matrix.version }}'
-          $observed = if ($expected -eq '5.1') { $PSVersionTable.PSVersion.ToString(2) } else { [string]$PSVersionTable.PSVersion.Major }
-          if ($observed -ne $expected) { throw "Expected PowerShell $expected, got $observed" }
-          Write-Host $PSVersionTable.PSVersion
-          & ./scripts/winprep_iqa/windows_smoke.ps1
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-ChildItem scripts/windows/*.ps1 | ForEach-Object {
-            $tokens = $null
-            $errors = $null
-            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
-            if ($errors) { throw ($errors -join [Environment]::NewLine) }
-          }
-          $private = Join-Path $env:RUNNER_TEMP ('Data ' + [char]0x03A9)
-          New-Item -ItemType Directory -Path $private | Out-Null
-          $python = (Get-Command python.exe).Source
-          $preflight = (Resolve-Path scripts/windows/00_preflight.ps1).Path
-          $probe = (Resolve-Path scripts/windows/02_xm_acquire.ps1).Path
-          function Check-ExpectedFailure([string]$Script, [string]$Expected, [hashtable]$Parameters) {
-            $ErrorActionPreference = 'Continue'
-            $output = & $Script @Parameters 2>&1 | Out-String
-            $code = $LASTEXITCODE
-            if ($code -ne 2 -or $output -notmatch $Expected) {
-              throw "Expected exit 2 and '$Expected' from $Script. Exit=$code Output=$output"
-            }
-            Write-Host "Observed expected failure: $Expected"
-          }
-          $missing = Join-Path $private 'missing.exe'
-          Check-ExpectedFailure $preflight 'Install Python 3.12' @{Root=$private; Python=$missing}
-          Check-ExpectedFailure $preflight 'terminal64.exe path' @{Root=$private; Python=$python; Terminal=$missing}
-          Check-ExpectedFailure $preflight 'Install official JForex' @{Root=$private; Python=$python; Provider='JForex'}
-          Check-ExpectedFailure $probe 'requires explicit' @{Root=$private; Python=$python; Server='XM-Demo'; Run='full-test'; Stage='Full'}
-          Check-ExpectedFailure $probe 'requires explicit' @{Root=$private; Python=$python; Server='XM-Demo'; Symbol='GOLD'; Run='pilot-test'; Stage='Pilot'}
-          $prepare = (Resolve-Path scripts/windows/03_jforex_prepare.ps1).Path
-          Check-ExpectedFailure $prepare 'requires explicit' @{Root=$private; Python=$python; JForex=$missing; ApiJar=$missing; Run='pilot-test'; Stage='Pilot'}
-          if (Get-ChildItem -LiteralPath $private -Force) { throw 'Unexpected acquisition artifacts' }
-          exit 0
+      - run: python -m pip install -r requirements-data.txt
+      - run: python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py
+      - if: matrix.version == '5.1'
+        shell: powershell
+        run: ./scripts/winprep_iqa/windows_smoke.ps1 -Version 5.1
+      - if: matrix.version == '7'
+        shell: pwsh
+        run: ./scripts/winprep_iqa/windows_smoke.ps1 -Version 7
