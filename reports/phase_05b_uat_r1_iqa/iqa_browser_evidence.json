@@ -1,0 +1,134 @@
+[
+  {
+    "browser": "158.0.8127.88"
+  },
+  {
+    "viewport": "desktop-1440x900",
+    "check": "UAT-01 immediate repaint",
+    "dom_on_hashchange": {
+      "hidden": false,
+      "header": "Snapshot 6,350 · Journal order · UTC",
+      "page": "Page 2",
+      "stamps": [
+        "26 Mar 2026, 02:45:00",
+        "26 Mar 2026, 03:00:00",
+        "26 Mar 2026, 03:15:00",
+        "26 Mar 2026, 03:30:00",
+        "26 Mar 2026, 03:45:00",
+        "26 Mar 2026, 04:00:00",
+        "26 Mar 2026, 04:15:00",
+        "26 Mar 2026, 04:30:00",
+        "26 Mar 2026, 04:45:00",
+        "26 Mar 2026, 05:00:00"
+      ]
+    }
+  },
+  {
+    "viewport": "desktop-1440x900",
+    "check": "delayed/out-of-order",
+    "note": "History reloaded on return because the in-flight request was cancelled on route change"
+  },
+  {
+    "viewport": "desktop-1440x900",
+    "check": "regular fixture passed",
+    "qualifications": [
+      "NOT_QUALIFIED"
+    ],
+    "chip": "Stale feed"
+  },
+  {
+    "viewport": "desktop-1440x900",
+    "check": "expired fixture blocked",
+    "health_status": 503,
+    "chip": "Stale feed",
+    "qualifications": [
+      "NOT_QUALIFIED"
+    ]
+  },
+  {
+    "viewport": "mobile-390x844",
+    "check": "UAT-01 immediate repaint",
+    "dom_on_hashchange": {
+      "hidden": false,
+      "header": "Snapshot 6,350 · Journal order · UTC",
+      "page": "Page 2",
+      "stamps": [
+        "26 Mar 2026, 02:45:00",
+        "26 Mar 2026, 03:00:00",
+        "26 Mar 2026, 03:15:00",
+        "26 Mar 2026, 03:30:00",
+        "26 Mar 2026, 03:45:00",
+        "26 Mar 2026, 04:00:00",
+        "26 Mar 2026, 04:15:00",
+        "26 Mar 2026, 04:30:00",
+        "26 Mar 2026, 04:45:00",
+        "26 Mar 2026, 05:00:00"
+      ]
+    }
+  },
+  {
+    "viewport": "mobile-390x844",
+    "check": "delayed/out-of-order",
+    "note": "History reloaded on return because the in-flight request was cancelled on route change"
+  },
+  {
+    "viewport": "mobile-390x844",
+    "check": "regular fixture passed",
+    "qualifications": [
+      "NOT_QUALIFIED"
+    ],
+    "chip": "Stale feed"
+  },
+  {
+    "viewport": "mobile-390x844",
+    "check": "expired fixture blocked",
+    "health_status": 503,
+    "chip": "Stale feed",
+    "qualifications": [
+      "NOT_QUALIFIED"
+    ]
+  },
+  {
+    "viewport": "mobile-360x800",
+    "check": "UAT-01 immediate repaint",
+    "dom_on_hashchange": {
+      "hidden": false,
+      "header": "Snapshot 6,350 · Journal order · UTC",
+      "page": "Page 2",
+      "stamps": [
+        "26 Mar 2026, 02:45:00",
+        "26 Mar 2026, 03:00:00",
+        "26 Mar 2026, 03:15:00",
+        "26 Mar 2026, 03:30:00",
+        "26 Mar 2026, 03:45:00",
+        "26 Mar 2026, 04:00:00",
+        "26 Mar 2026, 04:15:00",
+        "26 Mar 2026, 04:30:00",
+        "26 Mar 2026, 04:45:00",
+        "26 Mar 2026, 05:00:00"
+      ]
+    }
+  },
+  {
+    "viewport": "mobile-360x800",
+    "check": "delayed/out-of-order",
+    "note": "History reloaded on return because the in-flight request was cancelled on route change"
+  },
+  {
+    "viewport": "mobile-360x800",
+    "check": "regular fixture passed",
+    "qualifications": [
+      "NOT_QUALIFIED"
+    ],
+    "chip": "Stale feed"
+  },
+  {
+    "viewport": "mobile-360x800",
+    "check": "expired fixture blocked",
+    "health_status": 503,
+    "chip": "Stale feed",
+    "qualifications": [
+      "NOT_QUALIFIED"
+    ]
+  }
+]

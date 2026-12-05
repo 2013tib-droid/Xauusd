@@ -1,0 +1,12 @@
+    _record_soft_or_raise(
+  File "<scratch>/venv/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have text '26 Mar 2026, 02:45:00'
+Actual value: 26 Mar 2026, 09:45:00 
+Call log:
+  - Expect "to_have_text" with timeout 5000ms
+  - waiting for locator("#history-results tbody tr").first.locator("td").nth(2)
+    14 × locator resolved to <td>26 Mar 2026, 09:45:00</td>
+       - unexpected value "26 Mar 2026, 09:45:00"
+Aria snapshot:
+- cell "26 Mar 2026, 09:45:00"
