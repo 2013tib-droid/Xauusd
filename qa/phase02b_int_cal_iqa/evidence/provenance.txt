@@ -1,0 +1,60 @@
+## remote ref
+e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9	refs/heads/codex/phase-02b-int-cal
+## pins
+e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9
+3cc61372ad2097982098efc49cc8e47183faa08c
+9fa72eeb5464c85686dca3eea85b891381360189
+435023090abda275938d0d1e59dbe5491943dcb4
+355673b9dcbcc536d1f6853faa1a42bc56bd0f4b
+## candidate parents
+e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9 parents=3cc61372ad2097982098efc49cc8e47183faa08c author=Aziz <redacted> date=2026-12-05T13:16:24+00:00
+## ancestry
+B ancestor of C: yes
+E ancestor of C: yes
+commits B..C: 1
+merges B..C: 0
+## diff B..C name-status
+A	.github/workflows/phase02b-int-cal.yml
+A	reports/PHASE_02B_INT_CAL_ARCHITECTURE.md
+A	reports/PHASE_02B_INT_CAL_COMPATIBILITY_REPORT.md
+A	reports/PHASE_02B_INT_CAL_DATA_CONTRACT.md
+A	reports/PHASE_02B_INT_CAL_ENGINEERING_VERDICT.md
+A	reports/PHASE_02B_INT_CAL_QA_HANDOFF.md
+A	reports/PHASE_02B_INT_CAL_TEST_REPORT.md
+A	schemas/phase02b_int_cal/calendar.schema.json
+A	tests/phase02b_int_cal/engine_probe.mjs
+A	tests/phase02b_int_cal/test_calendar.py
+A	tools/phase02b_int_cal/__main__.py
+A	tools/phase02b_int_cal/adapter.py
+A	tools/phase02b_int_cal/calendar.py
+## numstat
+additions=1190 deletions=0
+## diff sha256 (git diff --binary B C)
+7d7fa0460c8923560de24b0aeb5ab8c85bfff5157eda73ce38db2050f70560be  -
+## blob sha256 of additions
+ca54421d5ee2c16986fca12f39dc44123186a9486f5baf580c773b7254094e92  .github/workflows/phase02b-int-cal.yml
+d9beafd1f7f2b4d793a72ac4dd5979ac26d60ddd1916376905484d2304ba3800  reports/PHASE_02B_INT_CAL_ARCHITECTURE.md
+f54718ae1d49a1f5e598659da4d9bd6aa52fc8c33cb37876fb14dd2bdda0d50a  reports/PHASE_02B_INT_CAL_COMPATIBILITY_REPORT.md
+c33180e037a4d635fb0fbe0f7185b4ab450df998e3627531c96c4edb94b987fa  reports/PHASE_02B_INT_CAL_DATA_CONTRACT.md
+c35a2af8db32a413697aa91e0894ab297da1ae92f6b90e38a97382c96aa6ab0b  reports/PHASE_02B_INT_CAL_ENGINEERING_VERDICT.md
+04cc59c7efb956ebfc1de00b35b4c3886e001bde8d792220db218bd43e93b785  reports/PHASE_02B_INT_CAL_QA_HANDOFF.md
+e87b5ac8030b833c5716a0b3c0baf5f1dc5397c29c09f933e0bd7fa1c9d883ff  reports/PHASE_02B_INT_CAL_TEST_REPORT.md
+6b4e5e41b594984ad130f3e2fd6f7ee2a21613a2179562cd1321848432f98a83  schemas/phase02b_int_cal/calendar.schema.json
+dee8439892a08717d9131c512d9b52c51b938172418029adba8d731d2ed21f67  tests/phase02b_int_cal/engine_probe.mjs
+16522f60bc32e0b42ab2b2c6ec8de826f30403ae3e64467005c6ea604a6b9262  tests/phase02b_int_cal/test_calendar.py
+5dc5d95052630d7b930430c1f6748f42cd1b7521ed60830e04b8501305e0a0e7  tools/phase02b_int_cal/__main__.py
+99c43d3aa2c73a2c4bd095e187839b5d62963a5622fad373ed39150791cf06c7  tools/phase02b_int_cal/adapter.py
+d5550d836140d349be11a634156c7b1992e82157514ef1aeb0a71594bfd5da99  tools/phase02b_int_cal/calendar.py
+## protected engine/strategy/web/test integrity: git diff --stat E C -- xauusd ':!xauusd/data_pipeline' web tests/test_engine.py
+exit=0 (empty = identical)
+## existing paths changed B..C (excluding the 13 additions):
+0
+## gates unchanged B..C
+(empty = unchanged)
+## main relation
+18f7510802f4fc8bde244564a787fe4e9377bdd9
+merge-base(main,C)=3cc61372ad2097982098efc49cc8e47183faa08c
+main ahead of B by 5 commits
+## other workflow runs on exact candidate SHA
+47524712298 Situs & Uji event=pull_request conclusion=failure path=.github/workflows/pages.yml
+47524119855 Phase 02B INT-CAL event=push conclusion=success path=.github/workflows/phase02b-int-cal.yml

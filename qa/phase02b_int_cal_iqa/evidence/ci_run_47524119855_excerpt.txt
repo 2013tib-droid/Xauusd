@@ -1,0 +1,34 @@
+2026-12-05T13:16:48.9064876Z Successfully set up CPython (3.12.16)
+2026-12-05T13:16:48.9416823Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:48.9420023Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T13:16:48.9423275Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:48.9426057Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:48.9428628Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:48.9431712Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T13:16:49.5746444Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:49.5746919Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T13:16:49.5747386Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:49.5747775Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:49.5748304Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:16:49.5748707Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T13:17:04.2178833Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2179286Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T13:17:04.2179721Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2180107Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2180491Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2180876Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T13:17:04.2641774Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2642215Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T13:17:04.2642661Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2643045Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2643430Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:04.2643818Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T13:17:10.7284332Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py:848: Pandas4Warning: Series.values ret
+2026-12-05T13:17:10.7287958Z 223 passed, 133 warnings in 5.89s
+2026-12-05T13:17:10.8142421Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:10.8142862Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T13:17:10.8143300Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:10.8143689Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:10.8144074Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T13:17:10.8144627Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T13:17:11.4622984Z ✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar

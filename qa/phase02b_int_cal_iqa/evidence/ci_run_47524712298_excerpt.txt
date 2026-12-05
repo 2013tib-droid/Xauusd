@@ -1,0 +1,13 @@
+2026-12-05T13:23:49.7939580Z tests/test_engine.py::test_only_one_position_open_at_a_time
+2026-12-05T13:23:49.7940080Z tests/test_engine.py::test_only_one_position_open_at_a_time
+2026-12-05T13:23:49.7941947Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py:848: Pandas4Warning: Series.values returning an ndarray that drops timezone information for DatetimeTZDtype is deprecated. In a future ver
+2026-12-05T13:23:49.7943887Z   See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+2026-12-05T13:23:49.7944441Z     warnings.warn(
+2026-12-05T13:23:49.7944681Z 
+2026-12-05T13:23:49.7945016Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-05T13:23:49.7945571Z =========================== short test summary info ============================
+2026-12-05T13:23:49.7946833Z FAILED tests/phase02b_int_cal/test_calendar.py::test_protected_baseline - subprocess.CalledProcessError: Command '['git', 'merge-base', '3cc61372ad2097982098efc49cc8e47183faa08c', 'HEAD']' returned non-zero exit status 128.
+2026-12-05T13:23:49.7947937Z 1 failed, 366 passed, 9 skipped, 3 xfailed, 139 warnings in 22.01s
+2026-12-05T13:23:49.9047182Z ##[error]Process completed with exit code 1.
+45:2026-12-05T13:23:07.7312483Z   fetch-depth: 1
+139:2026-12-05T13:23:08.7955039Z Successfully set up CPython (3.12.16)

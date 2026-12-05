@@ -1,0 +1,3 @@
+calendar validation, UTC key, 1y coverage: 0.25s
+calendar validation, UTC key, 5y coverage: 1.27s
+handoff 28d continuous M1 (40320 minutes): 5.20s, peak traced memory 87 MB

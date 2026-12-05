@@ -1,0 +1,144 @@
+{
+  "phase": "02B-INT-CAL",
+  "audit": "independent QA",
+  "candidate_branch": "codex/phase-02b-int-cal",
+  "candidate_sha": "e9b5ffb1b9b68fd96a0e67d9f8219fa092366ba9",
+  "baseline_sha": "3cc61372ad2097982098efc49cc8e47183faa08c",
+  "engine_reference_sha": "355673b9dcbcc536d1f6853faa1a42bc56bd0f4b",
+  "severity_scale": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"],
+  "findings": [
+    {
+      "id": "IQA-F01",
+      "severity": "HIGH",
+      "title": "Candidate test test_protected_baseline breaks the repository's required 'Situs & Uji' gate on the exact candidate SHA and on any merge into main",
+      "affected_code": "tests/phase02b_int_cal/test_calendar.py::test_protected_baseline (lines 405-420); interacts with .github/workflows/pages.yml (actions/checkout default fetch-depth 1, push to main deploys Pages)",
+      "evidence": [
+        "GitHub Actions run 47524712298 (workflow 'Situs & Uji', event pull_request, PR #11, head_sha e9b5ffb) concluded failure: 1 failed, 366 passed, 9 skipped, 3 xfailed; FAILED test_protected_baseline: git merge-base 3cc6137 HEAD exit 128 (shallow clone). The parity step of that gate was skipped.",
+        "qa/phase02b_int_cal_iqa/evidence/ci_simulation.txt A: depth-1 checkout of e9b5ffb -> 1 failed, 222 passed (same test).",
+        "qa/phase02b_int_cal_iqa/evidence/ci_simulation.txt B: e9b5ffb merged into origin/main 18f7510 (full history) -> 1 failed, 366 passed; assertion 'not git rev-list --merges BASE..HEAD' fails. Parity on the merged tree passes (9 cases, 420 trades, 30000 bars)."
+      ],
+      "impact": "PR #11 cannot pass the repository's standard CI gate. If merged, every subsequent main push fails 'uji', which blocks the GitHub Pages deploy job (needs: uji). The test asserts branch topology (no merges since BASE, only INT-CAL paths changed since BASE), so it is true only on the unmerged candidate branch with full history. Not a correctness defect of the adapter.",
+      "remediation": "Move the provenance/scope assertion out of the pytest suite into the dedicated INT-CAL workflow or a script that takes explicit SHAs (e.g. git diff --exit-code ENGINE CANDIDATE), or skip it when BASE is unreachable or HEAD is not the pinned candidate. Re-run both workflows on the new SHA and report every workflow run attached to it.",
+      "blocking": ["merge to main", "shared INT integration"]
+    },
+    {
+      "id": "IQA-F02",
+      "severity": "LOW",
+      "title": "Engineering evidence cites only the bespoke workflow and omits the failing required workflow on the same SHA",
+      "affected_code": "reports/PHASE_02B_INT_CAL_TEST_REPORT.md, reports/PHASE_02B_INT_CAL_QA_HANDOFF.md, reports/PHASE_02B_INT_CAL_ENGINEERING_VERDICT.md",
+      "evidence": [
+        "gh api repos/2013tib-droid/Xauusd/actions/runs?head_sha=e9b5ffb... lists two runs: 47524119855 'Phase 02B INT-CAL' success and 47524712298 'Situs & Uji' failure (qa/phase02b_int_cal_iqa/evidence/provenance.txt)."
+      ],
+      "impact": "A reviewer relying on the handoff would believe hosted CI is fully green.",
+      "remediation": "List every workflow run on the exact SHA with its conclusion in the test report."
+    },
+    {
+      "id": "IQA-F03",
+      "severity": "MEDIUM",
+      "title": "Closure legitimacy is entirely evidence-asserted: no plausibility check of closure reason, timing or duration",
+      "affected_code": "tools/phase02b_int_cal/calendar.py _validate (lines 126-144); tools/phase02b_int_cal/adapter.py _assemble (closed-span branch, lines 259-264)",
+      "evidence": [
+        "qa/phase02b_int_cal_iqa/test_iqa_calendar_evidence.py::test_closure_reason_plausibility_not_checked: a 15-minute 'weekend' closure on Wednesday 07:45 UTC that coincides with a data hole is admitted and classified synthetic_scheduled_closure."
+      ],
+      "impact": "Any open-market outage in a dataset can be converted into a 'scheduled' closure by an author-crafted calendar whose pin is chosen by the caller. Within the current synthetic research quarantine the impact is limited; for any future non-synthetic or production evidence path this is a blocker because the calendar is the sole authority for gap legitimacy.",
+      "remediation": "Before admitting non-synthetic evidence: bind spans to an independently pinned provider schedule source, validate reason/timing consistency in the declared timezone (weekend only across Fri-Sun, holiday/early_close tied to published dates), report closure counts and durations by reason, and require a trust anchor for the evidence pin."
+    },
+    {
+      "id": "IQA-F04",
+      "severity": "LOW",
+      "title": "Declared timezone does not constrain UTC spans (DST consistency is checked only for the transitions list)",
+      "affected_code": "tools/phase02b_int_cal/calendar.py lines 115-167",
+      "evidence": [
+        "test_iqa_calendar_evidence.py::test_timezone_does_not_constrain_utc_spans: an America/New_York-keyed calendar whose daily closure stays at 22:00 UTC across the 2024-03-10 DST change is admitted when the data agrees; the same calendar is rejected when the data follows the DST-shifted schedule."
+      ],
+      "impact": "DST errors in evidence are caught only when observations contradict them. Documented in the data contract ('Local wall-clock input is outside the contract').",
+      "remediation": "For a production contract, derive or validate UTC spans from local-time session rules for the declared zone, or drop the timezone field from v1 to avoid implying a guarantee."
+    },
+    {
+      "id": "IQA-F05",
+      "severity": "MEDIUM",
+      "title": "Calendar availability (source.available_at) is self-asserted yet blocks honest retrospective evidence for historical windows",
+      "affected_code": "tools/phase02b_int_cal/adapter.py line 319 (calendar.available_at > start)",
+      "evidence": [
+        "test_iqa_calendar_evidence.py::test_availability_is_self_asserted_and_any_backdate_is_admitted: available_at = 1970-01-01 is admitted.",
+        "test_iqa_calendar_evidence.py::test_calendar_availability_vs_window_start: available_at one minute after window start is rejected."
+      ],
+      "impact": "The check neither proves point-in-time availability (any backdate passes) nor allows a calendar honestly compiled today to qualify historical data (it is rejected). For Phase 04 historical validation this either forces backdating or blocks use.",
+      "remediation": "Separate schedule announcement time (attested by the pinned source) from evidence compilation time; bind availability to the source receipt; define an explicit policy for retrospective calendars of scheduled closures."
+    },
+    {
+      "id": "IQA-F06",
+      "severity": "LOW",
+      "title": "A whole sub-frame session at the window edge is dropped as an edge omission",
+      "affected_code": "tools/phase02b_int_cal/adapter.py lines 279-283 and 330-332",
+      "evidence": [
+        "test_iqa_gaps_aggregation.py::test_entire_short_leading_session_is_silently_an_edge_omission: a 10-minute session followed by a closure is omitted; only audit.omitted_open_m1 = 10 records it."
+      ],
+      "impact": "Tradable observed minutes can disappear from the engine stream without an error; consumers must read the audit.",
+      "remediation": "Classify whole-session omissions separately (or fail closed) and require consumers to assert omitted_open_m1 bounds."
+    },
+    {
+      "id": "IQA-F07",
+      "severity": "LOW",
+      "title": "Research-quarantine status does not travel with the engine CSV",
+      "affected_code": "tools/phase02b_int_cal/adapter.py lines 334-339; tools/phase02b_int_cal/__main__.py",
+      "evidence": [
+        "test_iqa_safety_integration.py::test_csv_bytes_carry_no_quarantine_marker: CSV header is the plain loader header with no synthetic/quarantine marker."
+      ],
+      "impact": "Once extracted from the JSON envelope, the CSV is accepted by python -m xauusd.run like any dataset; provenance survives only through csv_sha256 in the audit.",
+      "remediation": "Keep the CSV inside the envelope for consumers, or require a provenance sidecar/hash check at the loader boundary before any non-research use."
+    },
+    {
+      "id": "IQA-F08",
+      "severity": "LOW",
+      "title": "Candidate engine probes are narrow (long-only, one SL-at-reopen, one daily gate) and its suite misses several mutants",
+      "affected_code": "tests/phase02b_int_cal/test_calendar.py, tests/phase02b_int_cal/engine_probe.mjs",
+      "evidence": [
+        "Mutation results (reports/PHASE_02B_INT_CAL_IQA_MUTATION_REPORT.md): mutants surviving the candidate suite are listed there; all were killed by the IQA suite.",
+        "IQA engine suite adds short positions, TP at reopen, adverse/favorable gaps, weekly gate, pending time-stop and breakeven continuity, prefix invariance at 5 cutoffs x 3 seeds, and approved-strategy parity on gold-like calendar streams."
+      ],
+      "impact": "Regressions in those safeguards would pass the candidate's CI.",
+      "remediation": "Adopt the IQA adversarial cases (or equivalents) into the candidate suite."
+    },
+    {
+      "id": "IQA-F09",
+      "severity": "LOW",
+      "title": "In-memory processing limits scale (documented)",
+      "affected_code": "tools/phase02b_int_cal/adapter.py (tuple(ordered_m1(...))), calendar.py minute loop",
+      "evidence": [
+        "qa/phase02b_int_cal_iqa/evidence/perf_envelope.txt: 28 days continuous M1 (40,320 minutes) -> 5.2 s, 87 MB peak traced memory; calendar validation 5 years -> 1.3 s."
+      ],
+      "impact": "Multi-year M1 history in one pass is outside the tested envelope (engineering report states the same). Blocks full-history Phase 04 use, not synthetic research.",
+      "remediation": "Stream observations and validate partitions incrementally before any full-history run."
+    },
+    {
+      "id": "IQA-F10",
+      "severity": "INFO",
+      "title": "JSON schema is documentation-only",
+      "affected_code": "schemas/phase02b_int_cal/calendar.schema.json",
+      "evidence": ["No runtime or test reference to the schema (grep of tools/ and tests/)."],
+      "impact": "Schema and runtime can drift silently.",
+      "remediation": "Add a test validating accepted fixtures against the schema."
+    },
+    {
+      "id": "IQA-F11",
+      "severity": "INFO",
+      "title": "CLI surfaces a traceback for structurally invalid (re-pinned) M1 rows",
+      "affected_code": "tools/phase02b_int_cal/__main__.py line 374 (catches ValueError, KeyError, OSError only)",
+      "evidence": ["Re-pinned M1.jsonl row '[]' -> TypeError traceback, exit code 1, empty stdout (fail-closed)."],
+      "impact": "Cosmetic; no output is produced.",
+      "remediation": "Catch TypeError in the CLI or validate row type in ordered_m1."
+    },
+    {
+      "id": "IQA-F12",
+      "severity": "INFO",
+      "title": "Pre-existing engine rules become material for calendar-aware replay (out of INT-CAL scope)",
+      "affected_code": "xauusd/engine.py, web/js/engine.js (approved, unchanged)",
+      "evidence": [
+        "docs/TRADING_PLAN.md lines 59-61 forbid new positions on Friday after 21:00 WIB and advise waiting on Monday before 12:00 WIB; the engines do not enforce these. time_stop_bars counts observed bars, so a 12-bar stop can span a weekend. IQA tests confirm positions are carried across weekend closures in both engines."
+      ],
+      "impact": "Backtests on calendar-aware streams can include weekend-gap exposure the rulebook forbids. Must be reconciled before any Phase 04 result is interpreted.",
+      "remediation": "Engine-owner decision in a separately approved phase; not an INT-CAL defect."
+    }
+  ]
+}
