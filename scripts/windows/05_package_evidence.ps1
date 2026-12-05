@@ -1,4 +1,4 @@
-# Parameter reference: reports/PHASE_02B_HDR2_R1_WINPREP_OWNER_GUIDE.md
+# Parameter reference: reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md
 [CmdletBinding()]
 param([string]$Python = 'python.exe', [Parameter(Mandatory)][string]$Root, [ValidateSet('mt5','jforex')][Parameter(Mandatory)][string]$Source,
     [Parameter(Mandatory)][string]$InputFolder, [Parameter(Mandatory)][string]$Destination)

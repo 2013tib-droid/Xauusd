@@ -99,6 +99,10 @@ def capture(rows, scale, start, end, path):
 
 
 def probe(mt5, args, windows, out):
+    from scripts.mt5_history_export import authorize_history
+
+    for start, end in windows:
+        authorize_history("Pilot", getattr(args, "approval", None), start, end, allowed_days=WINDOWS)
     if not mt5.initialize(str(args.terminal), timeout=30_000):
         raise RuntimeError(f"MT5 initialization failed, code {mt5.last_error()[0]}")
     try:
@@ -112,6 +116,8 @@ def probe(mt5, args, windows, out):
         if not symbol or not symbol.visible or symbol.custom:
             raise RuntimeError("Select the exact broker instrument in Market Watch first")
         mode = {0: "DEMO", 1: "CONTEST", 2: "REAL"}.get(account.trade_mode, "UNKNOWN")
+        if mode != "DEMO":
+            raise RuntimeError("Use an authorized demo session")
         meta = {
             "provider": "XM/MT5",
             "server": account.server,
@@ -154,6 +160,7 @@ def probe(mt5, args, windows, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--approval", required=True)
     parser.add_argument("--terminal", required=True, type=Path)
     parser.add_argument("--server", required=True)
     parser.add_argument("--symbol", required=True)
@@ -170,12 +177,17 @@ def main():
     if args.start:
         if not TARGET_START <= args.start < args.end <= TARGET_END:
             parser.error("Range is outside the phase target")
-        if args.end - args.start > timedelta(hours=24):
-            parser.error("Limit a custom probe to 24 hours")
         windows = [(args.start, args.end)]
     else:
         starts = [timestamp(day + "T14:00:00Z") for day in WINDOWS]
         windows = [(start, start + timedelta(hours=1)) for start in starts]
+    from scripts.mt5_history_export import authorize_history
+
+    try:
+        for start, end in windows:
+            authorize_history("Pilot", args.approval, start, end, allowed_days=WINDOWS)
+    except ValueError as error:
+        parser.error(str(error))
     if sys.platform != "win32":
         parser.error("Run this probe on Windows with an already connected XM MT5 terminal")
     if not args.terminal.is_file():

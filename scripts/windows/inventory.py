@@ -164,7 +164,7 @@ def properties(path):
     return values
 
 
-def jforex_projection(root, audit):
+def jforex_projection(root, audit, recovery=False):
     session_path = root / "session.txt"
     session = properties(session_path)
     request = properties(root / "request.txt")
@@ -182,12 +182,17 @@ def jforex_projection(root, audit):
     if any(path.resolve() != path for path in root.glob("*.part")):
         raise ValueError("Linked staging files are unsupported.")
     lo, hi = mt5.epoch_ms(start), mt5.epoch_ms(end)
-    expected, files = set(), set()
+    expected, files, seals = set(), set(), set()
+    unfinished = False
+    journaled = "stage" in request
     for lower in range(lo, hi, 3_600_000):
         upper = min(lower + 3_600_000, hi)
         stem = f"{lower:013d}_{upper:013d}"
         marker, file = root / (stem + ".receipt"), root / (stem + ".csv")
         expected.add(marker)
+        seal = marker.with_suffix(".sealed")
+        if journaled and unfinished and (marker.exists() or seal.exists() or file.exists()):
+            raise ValueError("Missing earlier JForex receipt.")
         item = {"start_utc": mt5.utc_iso(lower), "end_exclusive_utc": mt5.utc_iso(upper),
                 "kind": "tick", "coverage_status": "UNATTEMPTED"}
         if marker.exists():
@@ -199,6 +204,26 @@ def jforex_projection(root, audit):
                 raise ValueError("JForex receipt does not match requested window.")
             item.update(coverage_status=state, api_errors=numeric(int(errors)),
                         excluded_rows=numeric(int(excluded)), prior_interruptions=numeric(int(interruptions)))
+            if journaled:
+                if seal.exists():
+                    if seal.is_symlink():
+                        raise ValueError("Linked JForex seal.")
+                    seals.add(seal)
+                    if state in JF_RAW:
+                        if marker.read_bytes() != seal.read_bytes():
+                            raise ValueError("JForex receipt fingerprint commitment mismatch.")
+                    elif recovery and state == "IN_PROGRESS":
+                        committed = seal.read_text(encoding="utf-8").strip().split(",")
+                        if len(committed) != 11 or tuple(map(int, committed[:2])) != (lower, upper) or committed[7] not in JF_RAW:
+                            raise ValueError("Invalid interrupted JForex seal.")
+                        payload = file if file.exists() else file.with_suffix(".csv.part")
+                        fingerprint(payload, committed[6], int(committed[5]))
+                        if file.exists():
+                            files.add(file)
+                    else:
+                        raise ValueError("Interrupted JForex evidence requires desktop recovery.")
+                elif state in JF_RAW:
+                    raise ValueError("Missing JForex receipt fingerprint commitment.")
             if state in JF_RAW:
                 files.add(file)
                 fingerprint(file, digest, int(size))
@@ -210,23 +235,19 @@ def jforex_projection(root, audit):
                     if (stats.get("owned_rows", 0), actual_first, actual_last) != (int(count), first, last):
                         raise ValueError("JForex receipt does not match raw rows.")
                     item["diagnostics"] = stats
+        unfinished |= item["coverage_status"] not in JF_RAW
         yield item
-    if set(root.glob("*.receipt")) - expected or set(root.glob("*.csv")) != files:
+    if (set(root.glob("*.receipt")) - expected or set(root.glob("*.csv")) != files
+            or (journaled and set(root.glob("*.sealed")) != seals)):
         raise ValueError("Unexpected JForex receipt or orphan raw CSV. Preserve the folder and use a new run.")
 
 
-def inventory(root, source, audit=True):
+def inventory(root, source, audit=True, recovery=False):
     if source == "jforex":
-        windows = list(jforex_projection(root, audit))
+        windows = list(jforex_projection(root, audit, recovery))
         files = [{key: row[key] for key in ("file", "sha256", "bytes")} for row in windows if "file" in row]
     else:
         windows = list(receipt_projection(root, audit))
-        files = []
-        for file in sorted((root / "raw").glob("*.csv")):
-            match = re.fullmatch(r"[0-9]{8}T[0-9]{4}Z_[0-9]{8}T[0-9]{4}Z_(?:m1|tick)\.([a-f0-9]{64})\.csv", file.name)
-            if not match:
-                raise ValueError("Unexpected raw filename.")
-            digest = match[1]
-            fingerprint(file, digest)
-            files.append({"file": "raw/" + file.name, "sha256": digest, "bytes": file.stat().st_size})
+        files = [{"file": "raw/" + file.name, "sha256": mt5.sha256(file), "bytes": file.stat().st_size}
+                 for file in mt5.verify_chain(root, mt5.read_json(root / "plan.json"))]
     return windows, files

@@ -26,8 +26,8 @@ from scripts.windows.inventory import inventory
 REPO = Path(__file__).resolve().parents[2]
 API_HASH = "bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2"
 API_VERSION = "2.13.99"
-PILOTS = ("2020-01-15", "2020-03-09", "2023-03-13", "2026-03-09", "2026-11-30")
-APPROVAL = "ACQUIRE-2020-01-TO-2026-11"
+PILOTS = mt5.PILOT_DAYS
+APPROVAL = mt5.APPROVALS["Full"]
 GIB = 1024**3
 EXPORTERS = {"mt5": "mt5_history_export.py", "jforex": "JForexHistoryExport.java"}
 
@@ -121,7 +121,6 @@ def preflight(args, root, free):
     if source == "mt5":
         details = {"terminal": str(terminal(args.terminal))}
         xm_dependencies()
-    else:
         details = jforex_prerequisites(args)
     if args.check_network:
         host = "www.xm.com" if source == "mt5" else "www.dukascopy.com"
@@ -145,6 +144,13 @@ def authorization(args):
         raise ValueError("Full authorization applies only to Stage Full.")
 
 
+def history_approval(args):
+    approval = args.authorize_full if args.stage == "Full" else getattr(args, "approve_history", None)
+    if approval != mt5.APPROVALS[args.stage] or (args.stage == "Full" and getattr(args, "approve_history", None)):
+        raise ValueError("Historical acquisition requires explicit stage approval.")
+    return approval
+
+
 def bounds(day, probe=False):
     if day not in PILOTS:
         raise ValueError("Select one of the five documented pilot dates.")
@@ -163,11 +169,19 @@ def plans(args):
 
 def bind_run(root, name, source, request, resume):
     path = child(root, name + "-operation")
-    if not resume:
+    if not path.exists() or not resume:
         path.mkdir()
-        write_new(path / "request.json", {"schema": 1, "run_id": str(uuid4()), "source": source,
+    manifest = path / "request.json"
+    with mt5.writer_lock(path):
+        if manifest.is_symlink():
+            raise ValueError("Linked operation records are unsupported.")
+        if not manifest.exists():
+            if {item.name for item in path.iterdir()} - {".capture.lock", "request.json.part", "interrupted"}:
+                raise ValueError("Uninitialized operation contains evidence. Preserve the folder.")
+            mt5.archive_partial(path / "request.json.part")
+            mt5.atomic_json(manifest, {"schema": 1, "run_id": str(uuid4()), "source": source,
                                           "created_utc": now(), **repository(source), "request": request})
-    record = mt5.read_json(path / "request.json")
+        record = mt5.read_json(manifest)
     if (record["source"], record["request"]) != (source, request) or any(
             record[key] != value for key, value in repository(source).items()):
         raise ValueError("Resume requires the identical operation, exporter and published commit.")
@@ -176,6 +190,10 @@ def bind_run(root, name, source, request, resume):
 
 def xm(args, root):
     ranges = plans(args)
+    approval = history_approval(args) if args.symbol else None
+    if not args.symbol and (getattr(args, "run", None) or args.stage != "Probe"
+                            or getattr(args, "approve_history", None) or getattr(args, "resume", False)):
+        raise ValueError("Discovery requires omitting Run, Symbol, Resume and historical approval.")
     xm_dependencies()
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9._ -]{1,79}", args.server):
         raise ValueError("Enter the exact XM demo server name shown in MT5.")
@@ -192,13 +210,14 @@ def xm(args, root):
         return 2
     if not args.run:
         raise ValueError("Specify a fresh -Run name to record historical probe evidence.")
+    common["approval"] = approval
     kinds = ["m1", "tick"] if args.ticks else ["m1"]
     required = (250 if args.ticks else 8) * GIB if args.stage == "Full" else GIB
     storage(root, required)
     identity = mt5.stable_identity(meta)
     evidence = mt5.load_evidence(mt5.private_root(Path(args.evidence)), identity) if args.evidence else {}
     targets = [(child(root, f"{args.run}-{start:%Y%m%d}"), start, end) for start, end in ranges]
-    request = {"stage": args.stage, "kinds": kinds, "identity": identity,
+    request = {"stage": args.stage, "terminal": common["terminal"], "kinds": kinds, "identity": identity,
                "ranges": [[start.isoformat(), end.isoformat()] for _, start, end in targets],
                "evidence_plan_sha256": mt5.plan_digest(evidence)}
     operation, _ = bind_run(root, args.run, "mt5", request, args.resume)
@@ -208,7 +227,8 @@ def xm(args, root):
             if not args.resume or not target.exists():
                 target.mkdir()
             plan = {"schema": mt5.SCHEMA, "action": "acquire", "start": start.isoformat(),
-                    "end": end.isoformat(), "chunk_minutes": 60 if args.ticks else 360,
+                    "end": end.isoformat(), "stage": args.stage, "chunk_minutes": 60 if args.ticks else 360,
+                    "destination": str(target), "terminal": common["terminal"],
                     "kinds": kinds, "identity": identity, "evidence": evidence}
 
             def checked_worker(message, timeout):
@@ -218,16 +238,10 @@ def xm(args, root):
                 return mt5.call_worker(message, timeout)
 
             with mt5.writer_lock(target):
-                if (target / "plan.json").exists():
-                    if not args.resume:
-                        raise ValueError("Use a new run or explicitly resume the existing run.")
-                    inventory(target, "mt5", audit=False)
-                elif set(p.name for p in target.iterdir()) != {".capture.lock"}:
-                    raise ValueError("Uninitialized raw folder contains files. Preserve it and use a fresh run.")
                 event = operation / (str(uuid4()) + ".json")
                 started = now()
                 write_new(event, {"window": start.isoformat(), "started_utc": started, "event": "STARTED"})
-                summary = mt5.acquire(target, plan, common, 60, 2, (target / "plan.json").exists(),
+                summary = mt5.acquire(target, plan, common, 60, 2, args.resume,
                                       meta, runner=checked_worker)
                 code = mt5.outcome(summary["statuses"])[1]
                 write_new(event.with_suffix(".result.json"), {"window": start.isoformat(),
@@ -240,8 +254,12 @@ def xm(args, root):
 
 
 def jforex(args, root):
-    api = jforex_prerequisites(args)
     ranges = plans(args)
+    approval = history_approval(args)
+    api = jforex_prerequisites(args)
+    build = getattr(args, "client_build", None)
+    if not build or not re.fullmatch(r"[0-9]{1,5}(\.[0-9]{1,5}){1,3}", build):
+        raise ValueError("Pass the exact numeric JForex About build with -ClientBuild.")
     if args.stage == "Full":
         storage(root, 250 * GIB)
         ranges = list(mt5.windows({"action": "acquire", "start": mt5.TARGET_START.isoformat(),
@@ -249,23 +267,84 @@ def jforex(args, root):
     windows = [{"folder": child(root, f"{args.run}-{start:%Y%m%d}").name,
                 "start_utc": start.isoformat(), "end_exclusive_utc": end.isoformat()}
                for start, end in ranges]
-    operation, record = bind_run(root, args.run, "jforex", {"stage": args.stage, "windows": windows}, args.resume)
+    request = {"stage": args.stage, "windows": windows, "root": str(root), "client_build": build}
+    if not args.resume and any(child(root, window["folder"]).exists() for window in windows):
+        raise ValueError("Use a fresh run name. An intended desktop folder already exists.")
+    operation, record = bind_run(root, args.run, "jforex", request, args.resume)
     with mt5.writer_lock(operation):
         config = operation / "desktop-plan.json"
-        if not args.resume:
-            if any(child(root, window["folder"]).exists() for window in windows):
-                raise ValueError("Use a fresh run name. An intended desktop folder already exists.")
-            write_new(config, [{**window, "session_id": str(uuid4())} for window in windows])
-        settings = mt5.read_json(config)
+        settings = desktop_settings(operation, record)
+        if config.exists() and mt5.read_json(config) != settings:
+            raise ValueError("Desktop settings differ from the approved operation.")
         for window in settings:
             target = child(root, window["folder"])
-            if target.exists():
+            path = Path(window["approval_file"])
+            expected = desktop_approval(record, window, approval)
+            if path.exists():
+                if path.is_symlink() or path.read_bytes() != expected:
+                    raise ValueError("Desktop approval differs from the approved operation.")
+            elif target.exists():
+                raise ValueError("Desktop approval is missing for an existing export.")
+            else:
+                staging = path.with_name(path.name + ".part")
+                mt5.archive_partial(staging)
+                with staging.open("xb") as stream:
+                    stream.write(expected)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.link(staging, path)
+                staging.unlink()
+            if target.exists() and (target / "request.txt").exists():
                 with mt5.writer_lock(target):
-                    # R1 can replace an orphan CSV left between publish and receipt commit.
-                    inventory(target, "jforex", audit=False)
+                    request_fields = desktop_request(target, record, window)
+                    if request_fields["approval_sha256"] != mt5.sha256(path):
+                        raise ValueError("Desktop request differs from its original approval.")
+                    # Java validates and completes journaled interruptions before requesting history.
+                    inventory(target, "jforex", audit=False, recovery=True)
+            elif target.exists() and any(item.suffix in {".csv", ".receipt", ".sealed"} for item in target.iterdir()):
+                raise ValueError("Orphan desktop evidence. Preserve the folder.")
+        if not config.exists():
+            mt5.archive_partial(config.with_name(config.name + ".part"))
+            mt5.atomic_json(config, settings)
     emit({**api, "run_id": record["run_id"], "environment": "DEMO", "instrument": "XAU/USD",
           "settings_file": str(config), "windows": settings})
     return 0
+
+
+def desktop_settings(operation, record):
+    request = record["request"]
+    return [{**window, "session_id": record["run_id"], "stage": request["stage"],
+             "client_build": request["client_build"],
+             "approval_file": str(operation / (window["folder"] + ".approval"))}
+            for window in request["windows"]]
+
+
+def desktop_approval(record, window, approval):
+    fields = {
+        "schema": 1, "source": "JForex", "symbol": "XAU/USD", "environment": "DEMO",
+        "stage": window["stage"], "approval": approval,
+        "root": record["request"]["root"], "folder": window["folder"],
+        "start_epoch_ms": mt5.epoch_ms(datetime.fromisoformat(window["start_utc"])),
+        "end_epoch_ms": mt5.epoch_ms(datetime.fromisoformat(window["end_exclusive_utc"])),
+        "chunk_ms": 3600000, "session_id": window["session_id"],
+        "client_build": window["client_build"], "api_version": API_VERSION,
+    }
+    if any("\n" in str(value) or "\r" in str(value) for value in fields.values()):
+        raise ValueError("Desktop approval fields must be single-line values.")
+    return "".join(f"{key}={value}\n" for key, value in fields.items()).encode("utf-8")
+
+
+def desktop_request(input_path, record, window):
+    from scripts.windows.inventory import properties
+    request = properties(input_path / "request.txt")
+    session = properties(input_path / "session.txt")
+    if (record["request"]["root"] != str(input_path.parent)
+            or request["stage"] != window["stage"] or request["session_id"] != window["session_id"]
+            or session["client_build"] != window["client_build"] or session["api_version"] != API_VERSION
+            or datetime.fromisoformat(request["start"]) != datetime.fromisoformat(window["start_utc"])
+            or datetime.fromisoformat(request["end_exclusive"]) != datetime.fromisoformat(window["end_exclusive_utc"])):
+        raise ValueError("Desktop receipt does not match the authorized window and session.")
+    return request
 
 
 def safe_identity(input_path, source):
@@ -307,20 +386,24 @@ def operation_provenance(root, input_path, source):
     if not re.fullmatch(r"[a-f0-9-]{36}", result["operation_id"]):
         raise ValueError("Invalid operation UUID.")
     if source == "jforex":
-        from scripts.windows.inventory import properties
-        request = properties(input_path / "request.txt")
-        session_id = request["session_id"]
-        config = mt5.read_json(operation / "desktop-plan.json")
-        if not any(window["folder"] == input_path.name and window["session_id"] == session_id
-                   and datetime.fromisoformat(window["start_utc"]) == datetime.fromisoformat(request["start"])
-                   and datetime.fromisoformat(window["end_exclusive_utc"]) == datetime.fromisoformat(request["end_exclusive"])
-                   for window in config):
-            raise ValueError("Desktop receipt does not match the authorized window and session.")
+        config = desktop_settings(operation, record)
+        if mt5.read_json(operation / "desktop-plan.json") != config:
+            raise ValueError("Desktop settings differ from the approved operation.")
+        window = next((entry for entry in config if entry["folder"] == input_path.name), None)
+        if window is None:
+            raise ValueError("Desktop folder is outside the approved operation.")
+        request = desktop_request(input_path, record, window)
+        approval_file = Path(window["approval_file"])
+        if (approval_file.is_symlink() or approval_file.read_bytes() !=
+                desktop_approval(record, window, mt5.APPROVALS[window["stage"]])
+                or request["approval_sha256"] != mt5.sha256(approval_file)):
+            raise ValueError("Desktop approval provenance mismatch.")
         result["acquisition_times"] = "UNVERIFIED_DESKTOP"
     else:
         plan = mt5.read_json(input_path / "plan.json")
         saved = record["request"]
-        if (plan["identity"] != saved["identity"] or plan["kinds"] != saved["kinds"]
+        if (plan["stage"] != saved["stage"] or plan["terminal"] != saved["terminal"]
+                or plan["destination"] != str(input_path) or plan["identity"] != saved["identity"] or plan["kinds"] != saved["kinds"]
                 or [plan["start"], plan["end"]] not in saved["ranges"]
                 or mt5.plan_digest(plan["evidence"]) != saved["evidence_plan_sha256"]):
             raise ValueError("MT5 capture plan differs from the authorized operation.")
@@ -419,6 +502,7 @@ def parser():
             command.add_argument("--resume", action="store_true")
             command.add_argument("--window", choices=PILOTS)
             command.add_argument("--authorize-full")
+            command.add_argument("--approve-history")
             choices = {"probe": ("Probe",), "acquire": ("Pilot", "Full"),
                        "jforex": ("Pilot", "Probe", "Full")}[name]
             command.add_argument("--stage", choices=choices, default=choices[0])
@@ -430,6 +514,8 @@ def parser():
             command.add_argument("--ticks", action="store_true" if name == "acquire" else "store_false",
                                  default=False, help=argparse.SUPPRESS if name == "probe" else None)
             command.add_argument("--evidence")
+        if name == "jforex":
+            command.add_argument("--client-build")
         if name in ("preflight", "jforex"):
             command.add_argument("--jforex")
             command.add_argument("--api-jar")

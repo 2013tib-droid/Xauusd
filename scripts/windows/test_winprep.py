@@ -87,8 +87,6 @@ def test_raw_integrity_and_invalid_manifest(tmp_path):
 
 def test_empty_partial_and_interrupted_resume(tmp_path):
     start, end = w.bounds("2026-03-09", probe=True)
-    (tmp_path / "raw").mkdir()
-    (tmp_path / "checkpoints").mkdir()
     plan = {"schema": 2, "action": "acquire", "start": start.isoformat(), "end": end.isoformat(),
             "chunk_minutes": 60, "kinds": ["m1"], "identity": {}, "evidence": {}}
     rows = np.array([(mt5.epoch_ms(start) // 1000, 2000, 2010, 1990, 2005, 1, 1, 0)],
@@ -98,9 +96,11 @@ def test_empty_partial_and_interrupted_resume(tmp_path):
     def partial(request, timeout):
         return mt5.save_rows(rows, "m1", start, end, Path(request["stage"]))
 
+    calls = []
+
     def empty_then_stop(request, timeout):
-        if not (tmp_path / "interrupted").exists():
-            (tmp_path / "interrupted").touch()
+        calls.append(request["start"])
+        if len(calls) == 1:
             return mt5.save_rows(rows[:0], "m1", start, end, Path(request["stage"]))
         raise KeyboardInterrupt
 
@@ -157,24 +157,31 @@ def test_package_projects_evidence_without_raw_or_credentials(tmp_path, monkeypa
 
     monkeypatch.setattr(w, "repository", lambda source: {"repository_sha": "a" * 40, "exporter_sha256": "b" * 64})
     source = tmp_path / "jf-20200115"
+    monkeypatch.setattr(w, "jforex_prerequisites", lambda args: {})
+    options = SimpleNamespace(stage="Pilot", window="2020-01-15", run="jf", resume=False,
+                              approve_history=mt5.APPROVALS["Pilot"], authorize_full=None,
+                              client_build="4.1.0")
+    assert w.jforex(options, tmp_path) == 0
+    window, = mt5.read_json(tmp_path / "jf-operation" / "desktop-plan.json")
     source.mkdir()
     start, end = w.bounds("2020-01-15")
     low, high = map(mt5.epoch_ms, (start, end))
-    window = {"folder": source.name, "start_utc": start.isoformat(), "end_exclusive_utc": end.isoformat()}
-    operation, _ = w.bind_run(tmp_path, "jf", "jforex", {"stage": "Pilot", "windows": [window]}, False)
-    uuid = "a9da441d-a1b4-483d-a953-130eb9acfecd"
-    w.write_new(operation / "desktop-plan.json", [{**window, "session_id": uuid}])
+    uuid = window["session_id"]
+    approval_hash = mt5.sha256(Path(window["approval_file"]))
     session = source / "session.txt"
     session.write_text(f"schema=2\nsource=Dukascopy/JForex\ninstrument=XAU/USD\nenvironment=DEMO\nsession_id={uuid}\n"
                        "client_build=4.1.0\napi_version=2.13.99\npassword=REDACTME\naccount_number=987654321\n")
     (source / "request.txt").write_text(
         f"schema=2\nsource=JForex\nsymbol=XAU/USD\nstart={start.isoformat()}\nend_exclusive={end.isoformat()}\n"
         f"chunk_ms=3600000\nsession_id={uuid}\nsession_sha256={mt5.sha256(session)}\n")
+    with (source / "request.txt").open("a") as stream:
+        stream.write(f"stage=Pilot\napproval_sha256={approval_hash}\n")
     assert properties(session)["password"] == "REDACTME"
     csv = source / f"{low}_{high}.csv"
     csv.write_text(f"epoch_ms,bid,ask,bid_volume,ask_volume\n{low},2000,2001,1,1\n")
     csv.with_suffix(".receipt").write_text(
         f"{low},{high},1,{low},{low},{csv.stat().st_size},{mt5.sha256(csv)},OBSERVED,0,0,0\n")
+    csv.with_suffix(".sealed").write_bytes(csv.with_suffix(".receipt").read_bytes())
     args = SimpleNamespace(command="package", source="jforex", input=source.name, destination="qa-test")
     assert w.evidence(args, tmp_path) in (0, 4)
     with ZipFile(tmp_path / "qa-test" / "evidence.zip") as archive:

@@ -22,16 +22,16 @@ import java.util.List;
 public class JForexHistoryProbe {
     private static final String SESSION = "f26dd7ef-34a0-4e38-8e0f-7a4b1669fcd3";
     private static final String OTHER_SESSION = "4e28c3a2-5209-4d93-bf9d-1a739ed595ec";
-    private static final long START = Instant.parse("2026-11-30T14:00:00Z").toEpochMilli();
+    private static final long START = Instant.parse("2026-11-01T00:00:00Z").toEpochMilli();
     private static final long HOUR = 3_600_000;
 
     public static void main(String[] args) throws Exception {
         Path root = Paths.get(args[0]);
         run(root, "errors", SESSION, "DEMO", "3.6.51", "error", 2, "HISTORY_API_ERROR");
         require(receipt(root, "errors", 1)[8].equals("1"), "API failure count");
-        run(root, "errors", OTHER_SESSION, "DEMO", "3.6.51", "clean", 0, "SESSION_OR_REQUEST_MISMATCH");
-        run(root, "errors", SESSION, "LIVE", "3.6.51", "clean", 0, "SESSION_OR_REQUEST_MISMATCH");
-        run(root, "errors", SESSION, "DEMO", "3.6.52", "clean", 0, "SESSION_OR_REQUEST_MISMATCH");
+        run(root, "errors", OTHER_SESSION, "DEMO", "3.6.51", "clean", 0, "AUTHORIZATION_REQUIRED");
+        run(root, "errors", SESSION, "LIVE", "3.6.51", "clean", 0, "AUTHORIZATION_REQUIRED");
+        run(root, "errors", SESSION, "DEMO", "3.6.52", "clean", 0, "AUTHORIZATION_REQUIRED");
         run(root, "errors", SESSION, "DEMO", "3.6.51", "clean", 1, "observed hourly chunks 2");
         String[] repaired = receipt(root, "errors", 1);
         require(repaired[7].equals("OBSERVED") && repaired[8].equals("1"), "Recovered error count");
@@ -66,14 +66,27 @@ public class JForexHistoryProbe {
     private static void run(Path root, String folder, String session, String environment, String build,
                             String scenario, int expectedCalls, String message) throws Exception {
         JForexHistoryExport export = new JForexHistoryExport();
-        export.startUtc = "2026-11-30T14:00:00Z";
-        export.endUtc = "2026-11-30T16:00:00Z";
+        export.startUtc = "2026-11-01T00:00:00Z";
+        export.endUtc = "2026-12-01T00:00:00Z";
         export.folder = folder;
         export.environment = environment;
         export.apiVersion = "2.13.99";
         export.clientBuild = build;
         export.sessionId = session;
+        export.stage = "Full";
+        Path approval = root.resolve(folder + ".approval");
+        if (!Files.exists(approval)) {
+            String data = "schema=1\nsource=JForex\nsymbol=XAU/USD\nenvironment=DEMO\nstage=Full"
+                    + "\napproval=ACQUIRE-2020-01-TO-2026-11\nroot=" + root.toRealPath()
+                    + "\nfolder=" + folder + "\nstart_epoch_ms=" + START
+                    + "\nend_epoch_ms=" + Instant.parse(export.endUtc).toEpochMilli()
+                    + "\nchunk_ms=3600000\nsession_id=" + session + "\nclient_build=" + build
+                    + "\napi_version=2.13.99\n";
+            Files.write(approval, data.getBytes(StandardCharsets.UTF_8));
+        }
+        export.approvalFile = approval.toAbsolutePath().toString();
         int[] calls = {0};
+        int[] chunks = {0};
         ByteArrayOutputStream log = new ByteArrayOutputStream();
         PrintStream stream = new PrintStream(log, true, "UTF-8");
         IHistory history = proxy(IHistory.class, (ignored, method, arguments) -> {
@@ -94,7 +107,7 @@ public class JForexHistoryProbe {
                 case "getFilesDir": return root.toFile();
                 case "getHistory": return history;
                 case "getConsole": return console;
-                case "isStopped": return false;
+                case "isStopped": return ++chunks[0] > 2;
                 case "stop": return null;
                 default: throw new AssertionError(method.getName());
             }

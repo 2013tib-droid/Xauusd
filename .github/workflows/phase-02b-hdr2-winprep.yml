@@ -1,7 +1,7 @@
 name: Phase 02B HDR2 Windows preparation
 on:
   push:
-    branches: [codex/phase-02b-hdr2-r1-winprep]
+    branches: [codex/phase-02b-hdr2-r1-winprep, codex/phase-02b-hdr2-r1-winprep-r1]
 permissions:
   contents: read
 jobs:
@@ -22,9 +22,17 @@ jobs:
       - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: python -m pip install -r requirements-data.txt
       - run: bash scripts/test_phase_02b_sq.sh
-      - run: python -m pytest -q scripts/test_phase_02b_alt2.py scripts/test_phase_02b_ev_r2.py scripts/test_phase_02b_hdr.py scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py scripts/windows/test_winprep.py
+      - run: python -m pytest -q tests scripts
       - run: |
-          git diff --check 7760a1c0cb155641b3e9a9c0a2d8b46e581ed6f8 HEAD
+          git diff --check 726a239400f540392a91b4b5b07ccae6987df2db HEAD
+          git diff --exit-code 726a239400f540392a91b4b5b07ccae6987df2db HEAD -- xauusd web tests configs data requirements.txt requirements-data.txt
+          git diff --exit-code 355673b9dcbcc536d1f6853faa1a42bc56bd0f4b HEAD -- xauusd ':(exclude)xauusd/data_pipeline' web
+          git diff --exit-code 726a239400f540392a91b4b5b07ccae6987df2db HEAD -- ':(glob)**/*05[bBcC]*'
+          if git diff --no-ext-diff -U0 726a239 HEAD | grep -E '^\+.*(-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[[:alnum:]]{36,}|AKIA[0-9A-Z]{16})' >/dev/null; then
+            echo 'Credential signature found in patch'
+            exit 1
+          fi
+          echo 'Protected paths and credential signature guard passed'
           for evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do
             (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1
           done
@@ -50,14 +58,25 @@ jobs:
           javac --release 8 -cp jforex-api.jar -d classes \
             "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java" \
             "$GITHUB_WORKSPACE/scripts/hdr2_r1_qa/JForexHistoryProbe.java"
-          mkdir probe
+          javac --release 11 -cp jforex-api.jar:classes -d classes \
+            "$GITHUB_WORKSPACE/scripts/winprep_iqa/DesktopProbe.java"
+          mkdir probe desktop legacy-classes
+          javac --release 8 -cp jforex-api.jar -d legacy-classes \
+            "$GITHUB_WORKSPACE/scripts/JForexHistoryProbe.java"
           java -cp jforex-api.jar:classes JForexHistoryProbe "$RUNNER_TEMP/probe"
+          java -cp jforex-api.jar:classes DesktopProbe "$RUNNER_TEMP/desktop"
   windows-launchers:
     runs-on: windows-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        shell: powershell
+    name: Windows launcher ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '5.1'
+            shell: powershell
+          - version: '7'
+            shell: pwsh
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,12 +84,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
+      - shell: ${{ matrix.shell }}
+        run: |
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { exit 1 }
           python -m pip install -r requirements-data.txt
-      - run: python -m pytest -q scripts/windows/test_winprep.py
-      - run: |
+      - shell: ${{ matrix.shell }}
+        run: python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py
+      - shell: ${{ matrix.shell }}
+        run: |
           $ErrorActionPreference = 'Stop'
+          $expected = '${{ matrix.version }}'
+          $observed = if ($expected -eq '5.1') { $PSVersionTable.PSVersion.ToString(2) } else { [string]$PSVersionTable.PSVersion.Major }
+          if ($observed -ne $expected) { throw "Expected PowerShell $expected, got $observed" }
+          Write-Host $PSVersionTable.PSVersion
+          & ./scripts/winprep_iqa/windows_smoke.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem scripts/windows/*.ps1 | ForEach-Object {
             $tokens = $null
             $errors = $null
@@ -96,5 +124,8 @@ jobs:
           Check-ExpectedFailure $preflight 'terminal64.exe path' @{Root=$private; Python=$python; Terminal=$missing}
           Check-ExpectedFailure $preflight 'Install official JForex' @{Root=$private; Python=$python; Provider='JForex'}
           Check-ExpectedFailure $probe 'requires explicit' @{Root=$private; Python=$python; Server='XM-Demo'; Run='full-test'; Stage='Full'}
-          if (Get-ChildItem -LiteralPath $private) { throw 'Unexpected acquisition artifacts' }
+          Check-ExpectedFailure $probe 'requires explicit' @{Root=$private; Python=$python; Server='XM-Demo'; Symbol='GOLD'; Run='pilot-test'; Stage='Pilot'}
+          $prepare = (Resolve-Path scripts/windows/03_jforex_prepare.ps1).Path
+          Check-ExpectedFailure $prepare 'requires explicit' @{Root=$private; Python=$python; JForex=$missing; ApiJar=$missing; Run='pilot-test'; Stage='Pilot'}
+          if (Get-ChildItem -LiteralPath $private -Force) { throw 'Unexpected acquisition artifacts' }
           exit 0

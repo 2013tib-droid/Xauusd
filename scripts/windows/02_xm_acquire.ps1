@@ -1,7 +1,7 @@
-# Parameter reference: reports/PHASE_02B_HDR2_R1_WINPREP_OWNER_GUIDE.md
+# Parameter reference: reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md
 [CmdletBinding()]
 param([string]$Python = 'python.exe', [Parameter(Mandatory)][string]$Root, [Parameter(Mandatory)][string]$Server, [string]$Terminal, [string]$Symbol, [Parameter(Mandatory)][string]$Run, [ValidateSet('Pilot','Full')][string]$Stage = 'Pilot',
-    [string]$Window, [switch]$Ticks, [switch]$Resume, [string]$AuthorizeFull, [string]$Evidence)
+    [string]$Window, [switch]$Ticks, [switch]$Resume, [string]$AuthorizeFull, [string]$Evidence, [string]$ApproveHistory)
 . "$PSScriptRoot/common.ps1"
 $arguments = @('acquire', "--root=$Root")
 $arguments += "--server=$Server"
@@ -13,4 +13,5 @@ if ($Ticks) { $arguments += '--ticks' }
 if ($Resume) { $arguments += '--resume' }
 if ($AuthorizeFull) { $arguments += "--authorize-full=$AuthorizeFull" }
 if ($Evidence) { $arguments += "--evidence=$Evidence" }
+if ($ApproveHistory) { $arguments += "--approve-history=$ApproveHistory" }
 Invoke-Winprep -Python $Python -Arguments $arguments

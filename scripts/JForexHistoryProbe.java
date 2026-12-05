@@ -20,19 +20,22 @@ public class JForexHistoryProbe implements IStrategy {
         "2024-11-04", "2025-03-10", "2026-03-09", "2026-11-30"
     };
 
-    @Configurable("Override UTC day YYYY-MM-DD (blank = eight fixed probes)")
+    @Configurable("Select a documented UTC day YYYY-MM-DD (blank = eight fixed probes)")
     public String day = "";
+
+    @Configurable("Approved bounded pilot acknowledgement")
+    public String approval = "";
+
+    @Configurable("Owner-attested demo environment")
+    public String environment = "";
 
     @Override
     public void onStart(IContext context) throws JFException {
         Path directory;
         try {
-            if (!day.isEmpty()) {
-                java.time.LocalDate date = java.time.LocalDate.parse(day);
-                if (date.isBefore(java.time.LocalDate.of(2020, 1, 1))
-                        || !date.isBefore(java.time.LocalDate.of(2026, 12, 1))) {
-                    throw new IllegalArgumentException("Day outside Phase 02B-ALT target");
-                }
+            if (!"ACQUIRE-BOUNDED-PILOT".equals(approval) || !"DEMO".equals(environment)
+                    || (!day.isEmpty() && !java.util.Arrays.asList(DAYS).contains(day))) {
+                throw new IllegalArgumentException("Explicit approval for a documented demo pilot is required");
             }
             if (!context.getSubscribedInstruments().contains(Instrument.XAUUSD)) {
                 throw new IllegalArgumentException("Activate XAU/USD in the terminal first");

@@ -1,4 +1,4 @@
-# Parameter reference: reports/PHASE_02B_HDR2_R1_WINPREP_OWNER_GUIDE.md
+# Parameter reference: reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md
 [CmdletBinding()]
 param([string]$Python = 'python.exe', [Parameter(Mandatory)][string]$Root, [ValidateSet('XM','JForex')][string]$Provider = 'XM', [string]$Terminal, [string]$JForex, [string]$ApiJar, [switch]$CheckNetwork)
 . "$PSScriptRoot/common.ps1"

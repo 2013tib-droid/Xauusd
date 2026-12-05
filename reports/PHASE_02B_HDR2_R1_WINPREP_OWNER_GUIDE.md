@@ -1,5 +1,8 @@
 # Panduan Windows untuk mengambil riwayat XAU/USD
 
+**Archived guide for the original WINPREP candidate.** For the remediation branch use the [current Windows owner runbook](PHASE_02B_HDR2_OWNER_RUNBOOK.md).
+
+
 Gunakan laptop Windows 10/11 x64, folder privat di luar Git dan sinkronisasi cloud, serta sesi demo resmi. Periksa izin pengambilan, penyimpanan, dan pengiriman data untuk entitas broker Anda. Lakukan pemeriksaan perangkat, probe, lalu pilot. Jalankan tahap penuh hanya setelah Anda memeriksa hasil pilot dan menyetujui pengambilan sendiri. Workflow ini hanya membaca riwayat harga.
 
 ## 1. Siapkan perangkat
