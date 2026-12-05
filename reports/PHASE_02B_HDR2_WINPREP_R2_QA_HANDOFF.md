@@ -1,10 +1,12 @@
 # Phase 02B HDR2 WINPREP R2 independent QA handoff
 
-Independent QA is pending. Use only synthetic fixtures and mocked providers. Keep broker software disconnected and use no real credentials. Use a detached worktree for the candidate and disposable worktrees for baseline reproduction and mutation testing.
+Independent QA is pending for implementation candidate `65ab0920492d1e26d9021d6920da52a74124e404`. Pin this commit for verification. Use only synthetic fixtures and mocked providers. Keep broker software disconnected and use no real credentials. Use a detached worktree for the candidate and disposable worktrees for baseline reproduction and mutation testing.
 
 ## Re-audit
 
-1. Fetch the three named refs. Confirm that the R1 implementation is `7ec01c10eb0942fb15b32d4912367aefd66f3ee8`, that the independent QA ref is `93d3c7ae56feb10cc61c013bfb568a3549fb2530`, and that both descend as recorded in the [remediation report](PHASE_02B_HDR2_WINPREP_R2_REMEDIATION.md). Use the candidate SHA in that report and confirm the checkout is clean. Inspect the imported source diff against the independent QA commit. The independent report remains available at the pinned QA SHA.
+The four hosted jobs passed on the exact implementation candidate. Verify the `headSha` from the run metadata. [Run 47528159500](https://github.com/2013tib-droid/Xauusd/actions/runs/47528159500)
+
+1. Fetch the three named refs. Confirm that the R1 implementation is `7ec01c10eb0942fb15b32d4912367aefd66f3ee8`, that the independent QA ref is `93d3c7ae56feb10cc61c013bfb568a3549fb2530`, and that both descend as recorded in the [remediation report](PHASE_02B_HDR2_WINPREP_R2_REMEDIATION.md). Check out the specified candidate and confirm the working tree is clean. A later report-only branch tip may have its own workflow run. Inspect the imported source diff against the independent QA commit. The independent report remains available at the pinned QA SHA.
 2. Create a baseline worktree and extract the original independent QA sources with `git archive 93d3c7ae scripts/winprep_r1_iqa | tar -x -C "$baseline"`. For the Java inventory Python characterization, pass `window=None` to the Full fixture and mock the 250 GiB disk prerequisite. Without this fixture correction the original JForex xfail exits before exercising tail verification. Run the four characterizations with `--runxfail` and check why each fails. Run the original Java independent probe and check O8 and C3. Compare the baseline runbook's policy, ACL and clock steps with R2.
 3. Install `requirements-data.txt` using Python 3.12. Download the official [JForex API 2.13.99](https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar) to scratch storage. Check SHA-256 `bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2`. Run with JDK 21 and the official JAR. The probe runner also has a stub mode for unit-only checks.
 
@@ -19,9 +21,13 @@ legacy=$(mktemp -d)
 javac --release 8 -cp "$jar" -d "$legacy" scripts/JForexHistoryProbe.java
 javac --release 11 -cp "$jar:$legacy" -d "$legacy" scripts/winprep_r2/LegacyDesktopRefusal.java
 java -cp "$jar:$legacy" LegacyDesktopRefusal 0
+paths=$(mktemp -d)
+javac --release 11 -cp "$jar" -d "$paths" scripts/JForexHistoryExport.java \
+  scripts/winprep_r1_iqa/IndependentDesktopProbe.java scripts/winprep_r2/ArchivePathProbe.java
+java -cp "$jar:$paths" ArchivePathProbe "$paths/output"
 ~~~
 
-4. Run both mutation runners. Check that each mutation compiles or loads, executes the indicated programs and is killed by at least one relevant expectation. The distinct Python suites overlap with the full regression run. The runners' per-suite output identifies protections that are validated by a different suite.
+4. Run both mutation runners. Check that each mutation compiles or loads, executes the indicated programs and is killed by at least one relevant expectation. The distinct Python suites overlap with the full regression run. The runners' per-suite output identifies protections that are validated by a different suite. M12 and M14 also require a paired check. In a disposable tree, apply the original mutation and remove only the call to `verify_retained(root, plan)` inside `verify_chain`. Require `test_middle_receipt_removed_is_refused_everywhere` to fail for M12 and `test_chain_anchor_removed_or_extra_receipt_is_refused` to fail for M14.
 
 ~~~bash
 scratch=$(mktemp -d)
