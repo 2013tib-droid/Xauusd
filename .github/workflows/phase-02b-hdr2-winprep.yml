@@ -1,7 +1,7 @@
 name: Phase 02B HDR2 Windows preparation
 on:
   push:
-    branches: [codex/phase-02b-hdr2-r1-winprep, codex/phase-02b-hdr2-r1-winprep-r1]
+    branches: [codex/phase-02b-hdr2-r1-winprep, codex/phase-02b-hdr2-r1-winprep-r1, codex/phase-02b-hdr2-r1-winprep-r2]
 permissions:
   contents: read
 jobs:
@@ -47,6 +47,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -66,8 +69,13 @@ jobs:
           mkdir probe desktop legacy-classes
           javac --release 8 -cp jforex-api.jar -d legacy-classes \
             "$GITHUB_WORKSPACE/scripts/JForexHistoryProbe.java"
+          javac --release 11 -cp jforex-api.jar:legacy-classes -d legacy-classes \
+            "$GITHUB_WORKSPACE/scripts/winprep_r2/LegacyDesktopRefusal.java"
+          java -cp jforex-api.jar:legacy-classes LegacyDesktopRefusal 0
           java -cp jforex-api.jar:classes JForexHistoryProbe "$RUNNER_TEMP/probe"
           java -cp jforex-api.jar:classes DesktopProbe "$RUNNER_TEMP/desktop"
+          bash "$GITHUB_WORKSPACE/scripts/winprep_r1_iqa/run_java_probes.sh" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/jforex-api.jar"
+          python "$GITHUB_WORKSPACE/scripts/winprep_r2/java_faults.py" "$RUNNER_TEMP/jforex-api.jar" "$GITHUB_WORKSPACE"
   windows-launchers:
     runs-on: windows-latest
     timeout-minutes: 10
@@ -85,6 +93,11 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-data.txt
       - run: python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py
+      - shell: pwsh
+        run: |
+          $jar = Join-Path $env:RUNNER_TEMP 'hdr2-api.jar'
+          Invoke-WebRequest -Uri 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar' -OutFile $jar
+          "HDR2_SMOKE_JAR=$jar" >> $env:GITHUB_ENV
       - if: matrix.version == '5.1'
         shell: powershell
         run: ./scripts/winprep_iqa/windows_smoke.ps1 -Version 5.1

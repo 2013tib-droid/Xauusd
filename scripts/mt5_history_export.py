@@ -1,7 +1,7 @@
 """Read-only XM MT5 capture through a locally authenticated Windows terminal."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import csv
 from datetime import UTC, datetime, timedelta
 import hashlib
@@ -15,6 +15,7 @@ import platform
 import struct
 import subprocess
 import sys
+import sqlite3
 import time
 
 from scripts.hdr2_evidence import clock_for, contains, interval, load_evidence, unique_object
@@ -413,6 +414,98 @@ def verify_snapshot(root, key, digest, size):
     return path
 
 
+def commitment_path(root):
+    return root.with_name(root.name + ".mt5-commitment.sqlite")
+
+
+@contextmanager
+def commitment(root, plan, initialize=False):
+    path = commitment_path(root)
+    if path.is_symlink() or path.resolve() != path.absolute() or (path.exists() and not path.is_file()):
+        raise ValueError("Invalid acquisition commitment path")
+    try:
+        mode = "rwc" if initialize else "rw"
+        with closing(sqlite3.connect(path.absolute().as_uri() + "?mode=" + mode, uri=True)) as db:
+            db.execute("PRAGMA synchronous=EXTRA")
+            if initialize:
+                with db:
+                    db.execute("BEGIN IMMEDIATE")
+                    db.execute("CREATE TABLE IF NOT EXISTS operation (scope TEXT NOT NULL)")
+                    db.execute("CREATE TABLE IF NOT EXISTS history (generation INTEGER PRIMARY KEY, "
+                               "window TEXT NOT NULL, receipt TEXT NOT NULL, head TEXT NOT NULL)")
+                    db.execute("CREATE INDEX IF NOT EXISTS history_window ON history(window, generation)")
+                    db.execute("CREATE TABLE IF NOT EXISTS pending (slot INTEGER PRIMARY KEY CHECK(slot=1), "
+                               "window TEXT NOT NULL, digest TEXT NOT NULL)")
+                    if not db.execute("SELECT scope FROM operation").fetchone():
+                        db.execute("INSERT INTO operation VALUES (?)", (plan_digest([str(root.absolute()), plan]),))
+            if db.execute("SELECT scope FROM operation").fetchall() != [(plan_digest([str(root.absolute()), plan]),)]:
+                raise ValueError("Acquisition commitment scope mismatch")
+            yield db
+    except sqlite3.Error as error:
+        raise ValueError("Missing or invalid acquisition commitment") from error
+
+
+def committed_receipts(db):
+    latest = {}
+    previous, = db.execute("SELECT scope FROM operation").fetchone()
+    for expected, (generation, key, payload, head) in enumerate(
+            db.execute("SELECT generation, window, receipt, head FROM history ORDER BY generation"), 1):
+        if generation != expected or head != plan_digest([generation, key, payload, previous]):
+            raise ValueError("Acquisition commitment generation or chain mismatch")
+        latest[key] = json.loads(payload, object_pairs_hook=unique_object)
+        previous = head
+    return latest
+
+
+def verify_retained(root, plan, recovery=False):
+    with commitment(root, plan) as db:
+        committed = committed_receipts(db)
+        intent = db.execute("SELECT window, digest FROM pending").fetchone()
+    if intent and not recovery:
+        raise ValueError("Snapshot chain has interrupted commitment publication")
+    known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
+    if committed.keys() - known.keys() or (intent and intent[0] not in known):
+        raise ValueError("Acquisition commitment contains an unknown window")
+    if intent:
+        key, digest = intent
+        pending = checkpoint(root, key).with_suffix(".pending")
+        if pending.is_symlink() or not pending.is_file() or plan_digest(read_json(pending)) != digest:
+            raise ValueError("Missing registered snapshot publication intent")
+    markers = {marker.stem: marker for marker in (root / "checkpoints").glob("*.json")}
+    if committed.keys() - markers.keys() or markers.keys() - (committed.keys() | ({intent[0]} if intent else set())):
+        raise ValueError("Snapshot chain differs from retained commitment: missing earlier checkpoint or committed tail, or unexpected receipt")
+    for key, entry in committed.items():
+        marker = markers[key]
+        if marker.is_symlink():
+            raise ValueError("Linked checkpoint is unsupported")
+        receipt = read_json(marker)
+        if recovery:
+            verify_checkpoint(root, key, entry, *known[key], plan.get("evidence", {}), plan_digest(plan))
+        if (receipt.get("kind"), receipt.get("start"), receipt.get("end")) != (
+                known[key][0], known[key][1].isoformat(), known[key][2].isoformat()):
+            raise ValueError("Checkpoint window mismatch")
+        actual = plan_digest(receipt)
+        expected = plan_digest(entry)
+        updating = intent and intent[0] == key
+        if actual != expected and (not updating or actual != intent[1]):
+            raise ValueError("Snapshot chain receipt commitment mismatch")
+        anchor = marker.with_suffix(".chain")
+        permitted = [{"sha256": expected}]
+        if updating:
+            permitted.append({"sha256": intent[1]})
+        if anchor.is_symlink() or not anchor.is_file() or read_json(anchor) not in permitted:
+            raise ValueError("Snapshot chain anchor commitment mismatch")
+
+
+def sync_directory(path):
+    if os.name != "nt":
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
 def verify_chain(root, plan):
     if any(path.is_symlink() for path in (root / "raw", root / "checkpoints", root / "plan.json")):
         raise ValueError("Linked acquisition paths are unsupported")
@@ -442,6 +535,7 @@ def verify_chain(root, plan):
         raise ValueError("Snapshot chain commitment mismatch")
     if list((root / "checkpoints").glob("*.pending")):
         raise ValueError("Interrupted snapshot publication requires resume")
+    verify_retained(root, plan)
     return sorted(chain)
 
 
@@ -464,6 +558,21 @@ def commit_attempt(root, key, entry):
     anchor = marker.with_suffix(".chain")
     if any(path.is_symlink() for path in (marker, pending, anchor, stage)):
         raise ValueError("Linked acquisition evidence is unsupported")
+    plan = read_json(root / "plan.json")
+    digest = plan_digest(entry)
+    sync_directory(pending.parent)
+    sync_directory(stage.parent)
+    with commitment(root, plan) as db, db:
+        intent = db.execute("SELECT window, digest FROM pending").fetchone()
+        if intent and intent != (key, digest):
+            raise ValueError("Snapshot publication conflicts with retained intent")
+        if not intent:
+            prior = db.execute("SELECT receipt FROM history WHERE window=? ORDER BY generation DESC LIMIT 1",
+                               (key,)).fetchone()
+            if prior and read_json(marker) == entry and json.loads(prior[0]) == entry:
+                pending.unlink()
+                return
+            db.execute("INSERT INTO pending VALUES (1, ?, ?)", (key, digest))
     if "file" in entry:
         snapshot = root / "raw" / entry["file"]
         if snapshot.exists():
@@ -480,14 +589,28 @@ def commit_attempt(root, key, entry):
     else:
         archive_partial(stage)
     atomic_json(marker, entry)
-    # A separate commitment detects reordered, truncated or removed receipts.
-    atomic_json(anchor, {"sha256": plan_digest(entry)})
+    atomic_json(anchor, {"sha256": digest})
+    sync_directory(stage.parent)
+    sync_directory(marker.parent)
+    verify_checkpoint(root, key, entry, entry["kind"], datetime.fromisoformat(entry["start"]),
+                      datetime.fromisoformat(entry["end"]), plan.get("evidence", {}), plan_digest(plan))
+    with commitment(root, plan) as db, db:
+        latest = db.execute("SELECT generation, head FROM history ORDER BY generation DESC LIMIT 1").fetchone()
+        generation, previous = latest or (0, db.execute("SELECT scope FROM operation").fetchone()[0])
+        payload = json.dumps(entry, sort_keys=True, allow_nan=False)
+        head = plan_digest([generation + 1, key, payload, previous])
+        db.execute("INSERT INTO history VALUES (?, ?, ?, ?)", (generation + 1, key, payload, head))
+        db.execute("DELETE FROM pending")
     pending.unlink()
 
 
 def recover_attempts(root, plan):
     known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
-    for pending in (root / "checkpoints").glob("*.pending"):
+    verify_retained(root, plan, recovery=True)
+    pendings = list((root / "checkpoints").glob("*.pending"))
+    if len(pendings) > 1:
+        raise ValueError("Multiple interrupted snapshot publications")
+    for pending in pendings:
         key = pending.stem
         kind, start, end = known[key]
         if pending.is_symlink():
@@ -646,12 +769,18 @@ def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runne
             atomic_json(intent, plan)
         if not (root / "preflight.json").exists():
             atomic_json(root / "preflight.json", preflight_meta)
+        with commitment(root, plan, initialize=True) as db:
+            if db.execute("SELECT 1 FROM history UNION ALL SELECT 1 FROM pending").fetchone():
+                raise ValueError("Acquisition plan is missing for retained committed or interrupted evidence")
+        sync_directory(root.parent)
         atomic_json(manifest, plan)
+        sync_directory(root)
     for folder in ("raw", "checkpoints"):
         directory = root / folder
         directory.mkdir(exist_ok=True)
         if directory.is_symlink():
             raise ValueError("Linked acquisition directories are unsupported")
+    sync_directory(root)
     recover_attempts(root, plan)
     verify_chain(root, plan)
     plan_hash = plan_digest(plan)

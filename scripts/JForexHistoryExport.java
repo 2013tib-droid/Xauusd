@@ -12,20 +12,27 @@ import com.dukascopy.api.Period;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.SecureDirectoryStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.LinkOption;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributeView;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
@@ -70,7 +77,9 @@ public class JForexHistoryExport implements IStrategy {
                     || !folder.matches("[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}")) {
                 throw new IllegalArgumentException("Invalid UTC window or folder");
             }
-            Path root = context.getFilesDir().toPath().toRealPath();
+            Path selectedRoot = context.getFilesDir().toPath().toAbsolutePath().normalize();
+            Path root = selectedRoot.toRealPath();
+            if (!root.equals(selectedRoot)) throw new IOException("OUTPUT_COLLISION");
             String approvalDigest = verifyApproval(root, start, end);
             if (!context.getSubscribedInstruments().contains(Instrument.XAUUSD)) {
                 throw new IllegalArgumentException("Subscribe to XAU/USD in the terminal");
@@ -78,12 +87,13 @@ public class JForexHistoryExport implements IStrategy {
             String session = sessionManifest();
             Path directory = root.resolve(folder);
             if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
-                if (Files.isSymbolicLink(directory) || !Files.isDirectory(directory)) {
+                if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS) || !directory.toRealPath().equals(directory)) {
                     throw new IOException("OUTPUT_COLLISION");
                 }
             } else {
                 Files.createDirectory(directory);
             }
+            checkDirectory(directory.resolve("interrupted"), false);
             if (Files.isSymbolicLink(directory.resolve(".capture.lock"))) throw new IOException("OUTPUT_COLLISION");
             try (FileChannel channel = FileChannel.open(directory.resolve(".capture.lock"),
                     StandardOpenOption.CREATE, StandardOpenOption.WRITE);
@@ -94,10 +104,16 @@ public class JForexHistoryExport implements IStrategy {
                 long observed = 0;
                 long empty = 0;
                 long excluded = 0;
+                long generation = 0;
+                String head = checksum(commitmentDirectory(directory).resolve("scope"));
                 for (long from = start.toEpochMilli(); from < end.toEpochMilli(); from += HOUR_MS) {
                     long to = Math.min(from + HOUR_MS, end.toEpochMilli());
                     if (context.isStopped()) break;
-                    String status = capture(context, directory, from, to);
+                    String status = capture(context, directory, from, to, generation + 1, head);
+                    if (isFinal(status)) {
+                        generation++;
+                        head = checksum(commitmentDirectory(directory).resolve(windowKey(from, to) + ".committed"));
+                    }
                     if ("OBSERVED".equals(status)) observed++;
                     else if ("EMPTY_UNCLASSIFIED".equals(status)) empty++;
                     else if ("UNEXPECTED_OUT_OF_WINDOW_ROWS".equals(status)) excluded++;
@@ -164,16 +180,39 @@ public class JForexHistoryExport implements IStrategy {
             throws IOException, NoSuchAlgorithmException {
         Set<String> allowed = new HashSet<>();
         boolean unfinished = false;
+        Path store = commitmentDirectory(directory);
+        Set<String> records = new HashSet<>();
+        long generation = 0;
+        String head = checksum(store.resolve("scope"));
         for (long from = start; from < end; from += HOUR_MS) {
             long to = Math.min(from + HOUR_MS, end);
-            String key = String.format(Locale.ROOT, "%013d_%013d", from, to);
+            String key = windowKey(from, to);
             Path marker = directory.resolve(key + ".receipt");
             Path seal = directory.resolve(key + ".sealed");
             Path csv = directory.resolve(key + ".csv");
             Path part = directory.resolve(key + ".csv.part");
+            Path retained = commitmentDirectory(directory).resolve(key + ".committed");
+            Path intent = commitmentDirectory(directory).resolve(key + ".prepared");
+            for (Path path : new Path[]{retained, intent}) {
+                if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+                    if (!regular(path)) throw new IOException("OUTPUT_COLLISION");
+                    records.add(path.getFileName().toString());
+                }
+            }
+            if (Files.exists(retained)) {
+                String record = regular(intent) ? commitmentRecord(generation + 1, key, head, checksum(intent)) : "";
+                if (unfinished || !regular(marker) || !regular(seal) || !regular(csv)
+                        || !read(retained).equals(record) || !checksum(intent).equals(checksum(marker))
+                        || !checksum(intent).equals(checksum(seal))) {
+                    throw new IOException("RECEIPT_MISMATCH");
+                }
+                generation++;
+                head = checksum(retained);
+            }
             for (Path path : new Path[]{marker, seal, csv, part}) {
                 if (Files.isSymbolicLink(path)) throw new IOException("OUTPUT_COLLISION");
             }
+            if (unfinished && Files.exists(intent)) throw new IOException("RECEIPT_MISMATCH");
             if (unfinished && (Files.exists(marker) || Files.exists(seal) || Files.exists(csv) || Files.exists(part))) {
                 throw new IOException("RECEIPT_MISMATCH");
             }
@@ -186,6 +225,8 @@ public class JForexHistoryExport implements IStrategy {
                 }
             }
             if (Files.exists(seal)) {
+                if (!regular(intent) || !checksum(intent).equals(checksum(seal)))
+                    throw new IOException("RECEIPT_MISMATCH");
                 if (!Files.exists(marker)) throw new IOException("RECEIPT_MISMATCH");
                 String[] sealed = receiptFields(seal, from, to);
                 String[] prior = receiptFields(marker, from, to);
@@ -201,7 +242,15 @@ public class JForexHistoryExport implements IStrategy {
                 }
                 allowed.add(seal.getFileName().toString());
                 allowed.add(csv.getFileName().toString());
+                if (!Files.exists(retained)) unfinished = true;
             } else {
+                if (Files.exists(intent)) {
+                    String[] prepared = receiptFields(intent, from, to);
+                    if (!regular(marker) || !regular(part) || !isFinal(prepared[7])
+                            || !"IN_PROGRESS".equals(receiptFields(marker, from, to)[7]))
+                        throw new IOException("RECEIPT_MISMATCH");
+                    verifyRaw(part, prepared);
+                }
                 unfinished = true;
                 if (Files.exists(csv)) throw new IOException("OUTPUT_COLLISION");
                 if (Files.exists(part)) {
@@ -210,7 +259,7 @@ public class JForexHistoryExport implements IStrategy {
                 }
             }
         }
-        try (java.nio.file.DirectoryStream<Path> paths = Files.newDirectoryStream(directory)) {
+        try (DirectoryStream<Path> paths = Files.newDirectoryStream(directory)) {
             for (Path path : paths) {
                 String name = path.getFileName().toString();
                 if ((name.endsWith(".csv") || name.endsWith(".csv.part") || name.endsWith(".receipt")
@@ -219,6 +268,21 @@ public class JForexHistoryExport implements IStrategy {
                 }
             }
         }
+        try (DirectoryStream<Path> paths = Files.newDirectoryStream(store)) {
+            for (Path path : paths) {
+                String name = path.getFileName().toString();
+                if (!name.equals("scope") && !name.equals("interrupted") && !records.contains(name))
+                    throw new IOException("RECEIPT_MISMATCH");
+            }
+        }
+    }
+
+    private static String windowKey(long from, long to) {
+        return String.format(Locale.ROOT, "%013d_%013d", from, to);
+    }
+
+    private static String commitmentRecord(long generation, String key, String previous, String receipt) {
+        return generation + " " + key + " " + previous + " " + receipt + "\n";
     }
 
     private static String[] receiptFields(Path marker, long from, long to) throws IOException {
@@ -271,7 +335,7 @@ public class JForexHistoryExport implements IStrategy {
                 + hex(MessageDigest.getInstance("SHA-256").digest(session.getBytes(StandardCharsets.UTF_8))) + "\n";
         if (Files.isSymbolicLink(plan) || Files.isSymbolicLink(manifest)) throw new IOException("OUTPUT_COLLISION");
         if (!Files.exists(plan)) {
-            try (java.nio.file.DirectoryStream<Path> paths = Files.newDirectoryStream(directory)) {
+            try (DirectoryStream<Path> paths = Files.newDirectoryStream(directory)) {
                 for (Path item : paths) {
                     String name = item.getFileName().toString();
                     if (!(name.equals(".capture.lock") || name.equals("session.txt") || name.equals("interrupted"))) {
@@ -282,6 +346,32 @@ public class JForexHistoryExport implements IStrategy {
         }
         if (Files.exists(plan) && !requested.equals(read(plan))) {
             throw new IOException("SESSION_OR_REQUEST_MISMATCH");
+        }
+        Path store = commitmentDirectory(directory);
+        Path scope = store.resolve("scope");
+        String binding = directory + "\n" + requested;
+        checkDirectory(store, Files.exists(plan));
+        if (!Files.exists(store)) Files.createDirectory(store);
+        if (!Files.exists(scope, LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.exists(plan)) throw new IOException("RECEIPT_MISMATCH");
+            try (DirectoryStream<Path> entries = Files.newDirectoryStream(store)) {
+                for (Path entry : entries) {
+                    if (!entry.getFileName().toString().equals("interrupted"))
+                        throw new IOException("RECEIPT_MISMATCH");
+                }
+            }
+            publish(scope, binding);
+            syncDirectory(store.getParent());
+        }
+        if (!regular(scope) || !binding.equals(read(scope))) throw new IOException("RECEIPT_MISMATCH");
+        if (!Files.exists(plan)) {
+            try (DirectoryStream<Path> entries = Files.newDirectoryStream(store)) {
+                for (Path entry : entries) {
+                    String name = entry.getFileName().toString();
+                    if (!name.equals("scope") && !name.equals("interrupted"))
+                        throw new IOException("RECEIPT_MISMATCH");
+                }
+            }
         }
         if (Files.exists(manifest)) {
             if (!session.equals(read(manifest))) throw new IOException("SESSION_OR_REQUEST_MISMATCH");
@@ -297,20 +387,123 @@ public class JForexHistoryExport implements IStrategy {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 
+    private static Path commitmentDirectory(Path directory) {
+        return directory.resolveSibling(directory.getFileName() + ".jforex-commitment");
+    }
+
+    private static boolean regular(Path path) throws IOException {
+        return Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) && path.toRealPath().equals(path);
+    }
+
+    private static void checkDirectory(Path path, boolean required) throws IOException {
+        if (!path.getParent().toRealPath().equals(path.getParent())
+                || (Files.exists(path, LinkOption.NOFOLLOW_LINKS)
+                    && (!Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS) || !path.toRealPath().equals(path)))) {
+            throw new IOException("OUTPUT_COLLISION");
+        }
+        if (required && !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS))
+            throw new IOException("RECEIPT_MISMATCH");
+    }
+
+    private static Path archiveDirectory(Path directory) throws IOException {
+        Path archive = directory.resolve("interrupted");
+        checkDirectory(archive, false);
+        if (!Files.exists(archive, LinkOption.NOFOLLOW_LINKS)) Files.createDirectory(archive);
+        checkDirectory(archive, true);
+        return archive;
+    }
+
+    private static void syncDirectory(Path directory) throws IOException {
+        if (!System.getProperty("os.name").startsWith("Windows")) {
+            try (FileChannel channel = FileChannel.open(directory, StandardOpenOption.READ)) {
+                channel.force(true);
+            }
+        }
+    }
+
+    private static DirectoryStream<Path> openDirectory(Path directory) throws IOException {
+        DirectoryStream<Path> stream = Files.newDirectoryStream(directory.getRoot());
+        if (!(stream instanceof SecureDirectoryStream)) {
+            stream.close();
+            if (!directory.toRealPath().equals(directory)) throw new IOException("OUTPUT_COLLISION");
+            return Files.newDirectoryStream(directory);
+        }
+        // Resolve every component relative to an open directory and refuse links.
+        for (Path component : directory) {
+            try (DirectoryStream<Path> parent = stream) {
+                stream = ((SecureDirectoryStream<Path>) parent).newDirectoryStream(component, LinkOption.NOFOLLOW_LINKS);
+            }
+        }
+        return stream;
+    }
+
+    private static void archiveStaging(Path source, String key) throws IOException {
+        Path directory = source.getParent();
+        Path archive = archiveDirectory(directory);
+        Path name = Paths.get(key + "." + UUID.randomUUID() + ".incomplete");
+        try (DirectoryStream<Path> parent = openDirectory(directory)) {
+            if (parent instanceof SecureDirectoryStream) {
+                SecureDirectoryStream<Path> handle = (SecureDirectoryStream<Path>) parent;
+                try (SecureDirectoryStream<Path> destination = handle.newDirectoryStream(
+                        archive.getFileName(), LinkOption.NOFOLLOW_LINKS)) {
+                    requireAbsent(destination, name);
+                    handle.move(source.getFileName(), destination, name);
+                }
+            } else {
+                // Windows has no SecureDirectoryStream. Require an exclusively controlled private tree.
+                checkDirectory(archive, true);
+                Files.move(source, archive.resolve(name));
+            }
+        }
+    }
+
+    private static void requireAbsent(SecureDirectoryStream<Path> directory, Path name)
+            throws IOException {
+        try {
+            directory.getFileAttributeView(name, BasicFileAttributeView.class,
+                    LinkOption.NOFOLLOW_LINKS).readAttributes();
+            throw new IOException("OUTPUT_COLLISION");
+        } catch (NoSuchFileException absent) {
+            // The UUID destination is unused.
+        }
+    }
+
     private static void publish(Path file, String contents) throws IOException {
-        Path archive = file.getParent().resolve("interrupted");
-        if (Files.isSymbolicLink(archive)) throw new IOException("OUTPUT_COLLISION");
-        Files.createDirectories(archive);
-        Path temporary = Files.createTempFile(archive, file.getFileName() + ".", ".incomplete");
-        Files.write(temporary, contents.getBytes(StandardCharsets.UTF_8));
-        try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
-            channel.force(true);
+        Path archive = archiveDirectory(file.getParent());
+        Path name = Paths.get(file.getFileName() + "." + UUID.randomUUID() + ".incomplete");
+        byte[] bytes = contents.getBytes(StandardCharsets.UTF_8);
+        boolean replace = file.toString().endsWith(".receipt");
+        try (DirectoryStream<Path> parent = openDirectory(file.getParent())) {
+            if (parent instanceof SecureDirectoryStream) {
+                SecureDirectoryStream<Path> handle = (SecureDirectoryStream<Path>) parent;
+                try (SecureDirectoryStream<Path> staging = handle.newDirectoryStream(
+                        archive.getFileName(), LinkOption.NOFOLLOW_LINKS)) {
+                    Set<StandardOpenOption> options = EnumSet.of(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+                    try (SeekableByteChannel channel = staging.newByteChannel(name, options)) {
+                        ByteBuffer buffer = ByteBuffer.wrap(bytes);
+                        while (buffer.hasRemaining()) channel.write(buffer);
+                        if (!(channel instanceof FileChannel)) throw new IOException("LOCAL_IO_FAILURE");
+                        ((FileChannel) channel).force(true);
+                    }
+                    if (!replace) requireAbsent(handle, file.getFileName());
+                    staging.move(name, handle, file.getFileName());
+                }
+            } else {
+                checkDirectory(archive, true);
+                Path temporary = archive.resolve(name);
+                Files.write(temporary, bytes, StandardOpenOption.CREATE_NEW);
+                try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
+                    channel.force(true);
+                }
+                checkDirectory(archive, true);
+                if (replace) {
+                    Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.move(temporary, file);
+                }
+            }
         }
-        if (file.toString().endsWith(".receipt")) {
-            Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } else {
-            Files.move(temporary, file);
-        }
+        syncDirectory(file.getParent());
     }
 
     private static String receipt(long from, long to, long count, String first, String last,
@@ -320,13 +513,23 @@ public class JForexHistoryExport implements IStrategy {
                 + "," + state + "," + errors + "," + excluded + "," + interruptions + "\n";
     }
 
-    private static String capture(IContext context, Path directory, long from, long to)
+    private static String capture(IContext context, Path directory, long from, long to,
+                                  long generation, String head)
             throws IOException, NoSuchAlgorithmException {
-        String key = String.format(Locale.ROOT, "%013d_%013d", from, to);
+        String key = windowKey(from, to);
         Path marker = directory.resolve(key + ".receipt");
         Path csv = directory.resolve(key + ".csv");
         Path temporary = directory.resolve(key + ".csv.part");
         Path seal = directory.resolve(key + ".sealed");
+        Path store = commitmentDirectory(directory);
+        Path intent = store.resolve(key + ".prepared");
+        Path committed = store.resolve(key + ".committed");
+        if (Files.exists(intent) && !Files.exists(seal)) {
+            String[] prepared = receiptFields(intent, from, to);
+            if (!isFinal(prepared[7])) throw new IOException("RECEIPT_MISMATCH");
+            verifyRaw(temporary, prepared);
+            publish(seal, read(intent));
+        }
         long errors = 0;
         long interruptions = 0;
         if (Files.exists(seal)) {
@@ -334,6 +537,7 @@ public class JForexHistoryExport implements IStrategy {
             if (!Files.exists(csv)) Files.move(temporary, csv);
             verifyRaw(csv, sealed);
             if (!read(marker).equals(read(seal))) publish(marker, read(seal));
+            if (!Files.exists(committed)) publish(committed, commitmentRecord(generation, key, head, checksum(seal)));
             return sealed[7];
         }
         if (Files.exists(marker)) {
@@ -343,7 +547,7 @@ public class JForexHistoryExport implements IStrategy {
             if ("IN_PROGRESS".equals(prior[7])) interruptions++;
         }
         if (Files.exists(temporary)) {
-            Files.move(temporary, directory.resolve("interrupted").resolve(key + "." + UUID.randomUUID() + ".incomplete"));
+            archiveStaging(temporary, key);
         }
         publish(marker, receipt(from, to, 0, "", "", 0, "", "IN_PROGRESS", errors, 0, interruptions));
         List<ITick> ticks;
@@ -381,9 +585,12 @@ public class JForexHistoryExport implements IStrategy {
         try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE)) {
             channel.force(true);
         }
+        syncDirectory(directory);
+        publish(intent, row);
         publish(seal, row);
         Files.move(temporary, csv);
         publish(marker, row);
+        publish(committed, commitmentRecord(generation, key, head, checksum(seal)));
         return status;
     }
 

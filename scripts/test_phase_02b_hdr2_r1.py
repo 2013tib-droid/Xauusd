@@ -264,7 +264,7 @@ def test_p8_validator_tamper(tmp_path):
     with pytest.raises(ValueError, match="commitment"):
         replay(tmp_path, root, "seal-tamper")
     export.atomic_json(cp.with_suffix(".chain"), {"sha256": export.plan_digest(d)})
-    with pytest.raises(ValueError, match="count or extent"):
+    with pytest.raises(ValueError, match="commitment"):
         replay(tmp_path, root, "t1")
     d["row_count"] -= 1
     export.atomic_json(cp, d)

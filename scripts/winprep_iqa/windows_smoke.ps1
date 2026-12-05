@@ -59,6 +59,27 @@ try {
         ApiJar=(Join-Path $private 'missing.jar'); Run='iqa'; Stage='Pilot'
     }
     if (Get-ChildItem -LiteralPath $private -Force) { throw 'Unexpected artifacts' }
+    if ($env:HDR2_SMOKE_JAR) {
+        $client = Join-Path $private 'Synthetic JForex.exe'
+        New-Item -ItemType File -Path $client | Out-Null
+        $parameters = @{ Root=$private; Python=$python; JForex=$client; ApiJar=$env:HDR2_SMOKE_JAR }
+        $output = & $preflight @parameters -Provider JForex
+        if ($LASTEXITCODE -ne 0) { throw "Synthetic JForex preflight failed: $output" }
+        $payload = ($output -join "`n") | ConvertFrom-Json
+        if ($payload.status -ne 'PREPARATION_OK' -or $payload.desktop_connectivity -ne 'NOT VERIFIED') {
+            throw "Unexpected preflight output: $output"
+        }
+        $output = & $prepare @parameters -Run synthetic -Window 2020-01-15 -Stage Pilot `
+            -ClientBuild 4.1.0 -ApproveHistory ACQUIRE-BOUNDED-PILOT
+        if ($LASTEXITCODE -ne 0) { throw "Synthetic JForex preparation failed: $output" }
+        $payload = ($output -join "`n") | ConvertFrom-Json
+        if (-not (Test-Path -LiteralPath $payload.settings_file) -or
+            -not (Test-Path -LiteralPath $payload.windows[0].approval_file) -or
+            (Test-Path -LiteralPath (Join-Path $private $payload.windows[0].folder))) {
+            throw "Unexpected preparation artifacts: $output"
+        }
+        Remove-Item -LiteralPath $client, (Join-Path $private 'synthetic-operation') -Recurse -Force
+    }
     if ((Get-Location).Path -ne $private) { throw 'Launcher changed working directory' }
 } finally {
     Pop-Location

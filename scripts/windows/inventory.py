@@ -184,13 +184,51 @@ def jforex_projection(root, audit, recovery=False):
     lo, hi = mt5.epoch_ms(start), mt5.epoch_ms(end)
     expected, files, seals = set(), set(), set()
     unfinished = False
-    journaled = "stage" in request
+    store = root.with_name(root.name + ".jforex-commitment")
+    journaled = "stage" in request or store.exists() or store.is_symlink()
+    retained = set()
+    if journaled:
+        scope = store / "scope"
+        if (scope.resolve() != scope or not scope.is_file()
+                or scope.read_bytes() != (str(root) + "\n").encode() + (root / "request.txt").read_bytes()):
+            raise ValueError("Missing or inconsistent JForex commitment scope.")
+        generation, head = 0, mt5.sha256(scope)
     for lower in range(lo, hi, 3_600_000):
         upper = min(lower + 3_600_000, hi)
         stem = f"{lower:013d}_{upper:013d}"
         marker, file = root / (stem + ".receipt"), root / (stem + ".csv")
         expected.add(marker)
         seal = marker.with_suffix(".sealed")
+        if journaled:
+            intent = store / (stem + ".prepared")
+            committed = store / (stem + ".committed")
+            for record in (intent, committed):
+                if record.resolve() != record:
+                    raise ValueError("Linked JForex commitment record.")
+                if record.exists():
+                    retained.add(record)
+            if committed.exists():
+                generation += 1
+                if not intent.is_file():
+                    raise ValueError("Missing JForex publication intent.")
+                record = f"{generation} {stem} {head} {mt5.sha256(intent)}\n".encode()
+                if (not all(path.is_file() for path in (marker, seal, file))
+                        or committed.read_bytes() != record
+                        or intent.read_bytes() != marker.read_bytes() or intent.read_bytes() != seal.read_bytes()):
+                    raise ValueError("JForex receipt differs from retained commitment.")
+                head = mt5.sha256(committed)
+            elif intent.exists():
+                if not recovery or not marker.is_file():
+                    raise ValueError("Interrupted JForex commitment requires desktop recovery.")
+                prepared = intent.read_text(encoding="utf-8").strip().split(",")
+                if (len(prepared) != 11 or tuple(map(int, prepared[:2])) != (lower, upper)
+                        or prepared[7] not in JF_RAW):
+                    raise ValueError("Invalid JForex publication intent.")
+                fingerprint(file if file.exists() else file.with_suffix(".csv.part"), prepared[6], int(prepared[5]))
+                if seal.exists() and seal.read_bytes() != intent.read_bytes():
+                    raise ValueError("JForex seal differs from retained intent.")
+            elif seal.exists():
+                raise ValueError("Missing retained JForex publication intent.")
         if journaled and unfinished and (marker.exists() or seal.exists() or file.exists()):
             raise ValueError("Missing earlier JForex receipt.")
         item = {"start_utc": mt5.utc_iso(lower), "end_exclusive_utc": mt5.utc_iso(upper),
@@ -235,8 +273,10 @@ def jforex_projection(root, audit, recovery=False):
                     if (stats.get("owned_rows", 0), actual_first, actual_last) != (int(count), first, last):
                         raise ValueError("JForex receipt does not match raw rows.")
                     item["diagnostics"] = stats
-        unfinished |= item["coverage_status"] not in JF_RAW
+        unfinished |= item["coverage_status"] not in JF_RAW or (journaled and not committed.exists())
         yield item
+    if journaled and set(store.iterdir()) - {store / "scope", store / "interrupted"} != retained:
+        raise ValueError("Unexpected JForex commitment records.")
     if (set(root.glob("*.receipt")) - expected or set(root.glob("*.csv")) != files
             or (journaled and set(root.glob("*.sealed")) != seals)):
         raise ValueError("Unexpected JForex receipt or orphan raw CSV. Preserve the folder and use a new run.")

@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 from scripts import mt5_history_export as mt
+from scripts.windows.jforex_fixture import desktop_commit, desktop_scope
 from scripts.windows import winprep as w
 
 SESSION = "f26dd7ef-34a0-4e38-8e0f-7a4b1669fcd3"
@@ -248,6 +249,8 @@ def write_desktop(path, start, end, session=SESSION, approval=None):
         f"end_exclusive={end.isoformat()}\nchunk_ms=3600000\nsession_id={session}\n"
         f"session_sha256={mt.sha256(manifest)}\n" +
         (f"stage=Pilot\napproval_sha256={mt.sha256(approval)}\n" if approval else ""))
+    if approval:
+        desktop_scope(path)
 
 
 def test_desktop_orphan_refused_by_actual_prepare_resume(tmp_path, monkeypatch):
@@ -290,6 +293,7 @@ def test_package_checksums_and_unrelated_files(tmp_path, monkeypatch):
     raw.write_text(f"epoch_ms,bid,ask,bid_volume,ask_volume\n{lo},2000,2001,1,1\n")
     raw.with_suffix(".receipt").write_text(f"{lo},{hi},1,{lo},{lo},{raw.stat().st_size},{mt.sha256(raw)},OBSERVED,0,0,0\n")
     raw.with_suffix(".sealed").write_bytes(raw.with_suffix(".receipt").read_bytes())
+    desktop_commit(raw)
     assert w.evidence(NS(command="package", destination="review", source="jforex", input=folder), tmp_path) == 0
     package = tmp_path / "review" / "evidence.zip"
     assert package.with_suffix(".zip.sha256").read_text().split()[0] == mt.sha256(package)

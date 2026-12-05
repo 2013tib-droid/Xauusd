@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from scripts import mt5_history_export as mt5
+from scripts.windows.jforex_fixture import desktop_commit, desktop_scope
 from scripts.windows import winprep as w
 from scripts.windows.inventory import fingerprint, inventory, observed
 
@@ -191,12 +192,14 @@ def test_package_projects_evidence_without_raw_or_credentials(tmp_path, monkeypa
         f"chunk_ms=3600000\nsession_id={uuid}\nsession_sha256={mt5.sha256(session)}\n")
     with (source / "request.txt").open("a") as stream:
         stream.write(f"stage=Pilot\napproval_sha256={approval_hash}\n")
+    desktop_scope(source)
     assert properties(session)["password"] == "REDACTME"
     csv = source / f"{low}_{high}.csv"
     csv.write_text(f"epoch_ms,bid,ask,bid_volume,ask_volume\n{low},2000,2001,1,1\n")
     csv.with_suffix(".receipt").write_text(
         f"{low},{high},1,{low},{low},{csv.stat().st_size},{mt5.sha256(csv)},OBSERVED,0,0,0\n")
     csv.with_suffix(".sealed").write_bytes(csv.with_suffix(".receipt").read_bytes())
+    desktop_commit(csv)
     args = SimpleNamespace(command="package", source="jforex", input=source.name, destination="qa-test")
     assert w.evidence(args, tmp_path) in (0, 4)
     with ZipFile(tmp_path / "qa-test" / "evidence.zip") as archive:

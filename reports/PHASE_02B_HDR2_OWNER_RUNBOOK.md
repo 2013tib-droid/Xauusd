@@ -4,12 +4,26 @@ Bounded historical pilot **NO-GO**. Full acquisition **NOT AUTHORIZED**. Provide
 
 ## Pin the checkout and prepare the host
 
-Use Windows 10 or 11 x64 with administrator-approved Windows PowerShell 5.1 or PowerShell 7. Install Git and Python 3.12 x64. Use official demo terminals and leave automated trading disabled. Keep raw data, receipts, approvals, evidence artifacts and credentials outside Git and sync folders on private local NTFS storage. Check the ACL and Windows Time status. Confirm the broker's retrieval and storage terms. Stop if the exact SHA, ACL, interpreter, disk reserve, tool versions, time synchronization or demo feed cannot be confirmed.
+Use Windows 10 or 11 x64 with administrator-approved Windows PowerShell 5.1 (Desktop) or a supported PowerShell 7.x release (Core), in an x64 shell. The hosted jobs exercise the 5.1 and 7.x runtimes installed on the runner and log their exact versions. Install Git and Python 3.12 x64. Use official demo terminals and leave automated trading disabled. Keep raw data, receipts, approvals, evidence artifacts and credentials outside Git and sync folders on private local NTFS storage. Check the ACL and Windows Time status. Confirm the broker's retrieval and storage terms. Stop if the exact SHA, ACL, interpreter, disk reserve, tool versions, time synchronization or demo feed cannot be confirmed.
+
+Open a standard-user PowerShell session. Check the runtime and effective execution policy before invoking any launcher.
 
 ~~~powershell
-git clone --single-branch --branch codex/phase-02b-hdr2-r1-winprep-r1 https://github.com/2013tib-droid/Xauusd.git Xauusd-WINPREP-R1
+$PSVersionTable.PSVersion.ToString()
+$PSVersionTable.PSEdition
+[Environment]::Is64BitProcess
+Get-ExecutionPolicy -List
+Get-ExecutionPolicy
+~~~
+
+Expect `5.1.*` and `Desktop`, or `7.*` and `Core`, with `True` for process bitness. `MachinePolicy` and `UserPolicy` take precedence. If Group Policy blocks a launcher, stop and ask the administrator for the approved signed or otherwise permitted distribution. If both Group Policy scopes are `Undefined`, the workstation policy permits it, and the effective policy blocks locally cloned scripts, use `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` in this standard-user session, then confirm with `Get-ExecutionPolicy`. Stop if policy still blocks execution or an administrator requires a signed script. Close the session when finished to discard the process setting.
+
+Use the python.org Python 3.12 x64 installation with its `py.exe` launcher. `Get-Command py.exe -CommandType Application` must resolve to the official launcher. If it is absent, use the verified absolute Python 3.12 x64 executable with `-m venv` in place of `py -3.12 -m venv`.
+
+~~~powershell
+git clone --single-branch --branch codex/phase-02b-hdr2-r1-winprep-r2 https://github.com/2013tib-droid/Xauusd.git Xauusd-WINPREP-R2
 if ($LASTEXITCODE -ne 0) { throw 'Clone failed' }
-Set-Location Xauusd-WINPREP-R1
+Set-Location Xauusd-WINPREP-R2
 $approvedSha = Read-Host 'Enter the full SHA from the independent re-audit handoff'
 if ($approvedSha -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full lowercase Git SHA' }
 git switch --detach $approvedSha
@@ -23,14 +37,27 @@ $python = "$env:LOCALAPPDATA\Hdr2Venv\Scripts\python.exe"
 if ($LASTEXITCODE -ne 0) { throw 'Expected Python 3.12 x64' }
 $root = "$env:LOCALAPPDATA\Hdr2 Private"
 New-Item -ItemType Directory -Force -Path $root -ErrorAction Stop | Out-Null
-icacls $root
-w32tm /query /status
+whoami
+icacls "$root"
+if ($LASTEXITCODE -ne 0) { throw 'Could not inspect private-root ACL' }
+icacls "$root" /verify
+if ($LASTEXITCODE -ne 0) { throw 'Invalid private-root ACL' }
+w32tm /query /status /verbose
+if ($LASTEXITCODE -ne 0) { throw 'Windows time status unavailable' }
+w32tm /query /source
+if ($LASTEXITCODE -ne 0) { throw 'Windows time source unavailable' }
 $common = @{ Python=$python; Root=$root }
 ~~~
 
+Expect `icacls` to report one successfully processed file and zero failures in an English installation. Verify the account shown by `whoami` has inherited or explicit Modify or Full Control for child files and folders. The intended service or administrator principals may have their managed access. Stop if other ordinary users, Everyone, Authenticated Users, or broad groups can read or change the root or its children. Stop if the root or an ancestor is a junction, symlink, sync path or network share. Have the administrator review ambiguous inherited entries and remove inappropriate access through the approved configuration.
+
+For `w32tm`, expect an organization-approved time source, leap indicator 0, a valid synchronized stratum from 1 through 15, and a recent successful sync within twice the configured poll interval. Stop on free-running or local CMOS clock, no successful sync, leap indicator 3, an unavailable service, or an unapproved source. If the time source supports an authorized NTP query, confirm a maximum absolute offset of one second with `w32tm /stripchart /computer:<approved-NTP-host> /samples:5 /dataonly`, substituting the approved host. Stop for failed or out-of-tolerance samples. This checks the workstation clock. Provider historical UTC requires separate evidence.
+
+Hosted Windows smoke exercises the launchers, synthetic preflight, and mocked or local preparation with temporary fixtures. It cannot verify the owner's executable, desktop strategy sandbox, ACLs, time service, broker account, connection, or historical data.
+
 ## Local preflight and connectivity-only checks
 
-For XM, install the pinned packages in the selected virtual environment. Use the exact official executable and demo server from the terminal UI. For JForex, confirm the official client build in About and the API version 2.13.99. Verify the vendor JAR hash and set the desktop strategy files directory to the same absolute private root. Leave JForex strategy **Full access** disabled. Each preflight must emit **PREPARATION_OK** and exit 0. Stop at the first failure and review the local diagnostic. The default preflight performs local checks. See the pinned [vendor API JAR](https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar).
+For XM, install the pinned packages in the selected virtual environment. Use the exact official executable and demo server from the terminal UI. For JForex, confirm the official client build in About and the API version 2.13.99. Verify the vendor JAR hash and set the desktop strategy files directory to the same absolute private root. Leave JForex strategy **Full access** disabled. Each preflight must exit 0 and emit a JSON object with `status` equal to `PREPARATION_OK`, the pinned `repository_sha`, expected `python_executable`, `powershell`, `writable_root`, positive `free_bytes` meeting the selected stage reserve, and an ISO UTC `utc_now`. XM must report the selected `terminal`. JForex must report `api_version` 2.13.99, the pinned `api_sha256`, and `desktop_connectivity` equal to `NOT VERIFIED`. Stop at the first failure and review the local diagnostic. The default preflight performs local checks. See the pinned [vendor API JAR](https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar).
 
 ~~~powershell
 & $python -m pip install 'MetaTrader5==5.0.6231' 'numpy==2.5.5'
@@ -100,7 +127,9 @@ After successful preparation and only under the written approval, import and com
 
 ## Interruption, integrity failure and evidence review
 
-Stop XM with Ctrl+C and use **Stop** in the JForex editor. Keep all files including **interrupted** archives and record the exit or console message privately. For XM, repeat the precise original launcher command and add **-Resume**. Keep the same commit, terminal, feed, products, destination, bounds and evidence revision. For JForex, repeat the exact prepare command with **-Resume**. If it succeeds and the same desktop session remains in use, restart with identical settings. A committed interruption resumes from verified bytes. An uncommitted staging write is archived and may be retried. An orphan CSV without a matching publication record, edited approval, missing snapshot, invalid chain, changed desktop session or uncertain identity requires stopping and preserving the whole operation. Ask QA to review it before starting a fresh approved run. Leave existing files in place. Keep at least the applicable disk reserve.
+Stop XM with Ctrl+C and use **Stop** in the JForex editor. Keep all files including **interrupted** archives and record the exit or console message privately. For XM, repeat the precise original launcher command and add **-Resume**. Keep the same commit, terminal, feed, products, destination, bounds and evidence revision. For JForex, repeat the exact prepare command with **-Resume**. If it succeeds and the same desktop session remains in use, restart with identical settings. Keep each export's sibling `<folder>.mt5-commitment.sqlite` or `<folder>.jforex-commitment` with its original private path. Retain versioned custody separately from raw export copies and review packages. Stop on a missing store, unexpected generation, missing evidence, or mismatch. Leave pre-R2 evidence in place for separate review. R2 does not adopt it into a new commitment. The legacy historical entry points are disabled. Use the launchers below the appropriate approval gate; XM discovery remains available without historical authorization.
+
+A committed interruption resumes from verified bytes. An uncommitted staging write is archived and may be retried. An orphan CSV without a matching publication record, edited approval, missing snapshot, invalid chain, changed desktop session or uncertain identity requires stopping and preserving the whole operation. Ask QA to review it before starting a fresh approved run. Leave existing files in place. Keep at least the applicable disk reserve.
 
 | Exit | Action |
 |---|---|

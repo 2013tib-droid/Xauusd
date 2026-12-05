@@ -279,6 +279,9 @@ def jforex(args, root):
             raise ValueError("Desktop settings differ from the approved operation.")
         for window in settings:
             target = child(root, window["folder"])
+            store = target.with_name(target.name + ".jforex-commitment")
+            if (store.exists() or store.is_symlink()) and (not target.exists() or not args.resume):
+                raise ValueError("Retained desktop commitment has no matching export. Preserve both paths.")
             path = Path(window["approval_file"])
             expected = desktop_approval(record, window, approval)
             if path.exists():

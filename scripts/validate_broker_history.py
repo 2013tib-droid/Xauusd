@@ -74,7 +74,8 @@ def mt5_sources(root, kind, stats):
 def jforex_sources(root, stats):
     request = dict(line.split("=", 1) for line in (root / "request.txt").read_text(
         encoding="utf-8").splitlines())
-    if "stage" in request:
+    store = root.with_name(root.name + ".jforex-commitment")
+    if "stage" in request or store.exists() or store.is_symlink():
         from scripts.windows.inventory import inventory
         inventory(root, "jforex", audit=False)
     manifest = root / "session.txt"

@@ -58,6 +58,8 @@ public class DesktopProbe {
 
         Path committed = staged.resolveSibling(stem + ".csv");
         byte[] original = Files.readAllBytes(committed);
+        // Simulate a cut after the CSV move and before the final receipt and commitment.
+        Files.delete(root.resolve("staging.jforex-commitment").resolve(stem + ".committed"));
         Files.move(committed, staged);
         Files.writeString(staged.resolveSibling(stem + ".receipt"), stem.replace('_', ',')
                 + ",0,,,0,,IN_PROGRESS,0,0,1\n");
