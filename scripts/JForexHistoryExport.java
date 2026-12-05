@@ -27,6 +27,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributeView;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
@@ -80,6 +81,7 @@ public class JForexHistoryExport implements IStrategy {
             Path selectedRoot = context.getFilesDir().toPath().toAbsolutePath().normalize();
             Path root = selectedRoot.toRealPath();
             if (!root.equals(selectedRoot)) throw new IOException("OUTPUT_COLLISION");
+            checkDirectory(root, true);
             String approvalDigest = verifyApproval(root, start, end);
             if (!context.getSubscribedInstruments().contains(Instrument.XAUUSD)) {
                 throw new IllegalArgumentException("Subscribe to XAU/USD in the terminal");
@@ -87,9 +89,7 @@ public class JForexHistoryExport implements IStrategy {
             String session = sessionManifest();
             Path directory = root.resolve(folder);
             if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
-                if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS) || !directory.toRealPath().equals(directory)) {
-                    throw new IOException("OUTPUT_COLLISION");
-                }
+                checkDirectory(directory, true);
             } else {
                 Files.createDirectory(directory);
             }
@@ -392,17 +392,26 @@ public class JForexHistoryExport implements IStrategy {
     }
 
     private static boolean regular(Path path) throws IOException {
-        return Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) && path.toRealPath().equals(path);
+        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) return false;
+        BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        return !attributes.isOther() && path.toRealPath().equals(path);
     }
 
     private static void checkDirectory(Path path, boolean required) throws IOException {
-        if (!path.getParent().toRealPath().equals(path.getParent())
-                || (Files.exists(path, LinkOption.NOFOLLOW_LINKS)
-                    && (!Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS) || !path.toRealPath().equals(path)))) {
+        if (path.getParent() != null && !path.getParent().toRealPath().equals(path.getParent()))
             throw new IOException("OUTPUT_COLLISION");
-        }
-        if (required && !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS))
+        if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+            requirePlainDirectory(path);
+        } else if (required) {
             throw new IOException("RECEIPT_MISMATCH");
+        }
+    }
+
+    private static void requirePlainDirectory(Path path) throws IOException {
+        BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!attributes.isDirectory() || attributes.isSymbolicLink() || attributes.isOther()
+                || !path.toRealPath().equals(path))
+            throw new IOException("OUTPUT_COLLISION");
     }
 
     private static Path archiveDirectory(Path directory) throws IOException {
@@ -425,7 +434,8 @@ public class JForexHistoryExport implements IStrategy {
         DirectoryStream<Path> stream = Files.newDirectoryStream(directory.getRoot());
         if (!(stream instanceof SecureDirectoryStream)) {
             stream.close();
-            if (!directory.toRealPath().equals(directory)) throw new IOException("OUTPUT_COLLISION");
+            for (Path ancestor = directory; ancestor != null; ancestor = ancestor.getParent())
+                requirePlainDirectory(ancestor);
             return Files.newDirectoryStream(directory);
         }
         // Resolve every component relative to an open directory and refuse links.

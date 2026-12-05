@@ -138,3 +138,30 @@ def test_mt5_durable_database_boundaries(tmp_path, monkeypatch, mutation, timing
     qa.mt.acquire(tmp_path, plan, {}, 60, 2, True, {}, runner=feed)
     assert before <= qa.all_bytes(tmp_path)
     assert qa.inv.inventory(tmp_path, "mt5")[1]
+
+
+def test_recovery_with_registered_intent_refuses_missing_earlier_snapshot(tmp_path, monkeypatch):
+    plan = qa.m1_plan(1)
+    first, second, *_ = qa.keys(plan)
+    write = qa.mt.atomic_json
+    marker = qa.mt.checkpoint(tmp_path, second)
+
+    def cut(path, value):
+        if path == marker:
+            raise KeyboardInterrupt("registered")
+        write(path, value)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(qa.mt, "atomic_json", cut)
+        with pytest.raises(KeyboardInterrupt, match="registered"):
+            qa.mt.acquire(tmp_path, plan, {}, 60, 2, False, {}, runner=qa.Feed())
+    with qa.mt.commitment(tmp_path, plan) as database:
+        assert database.execute("SELECT window FROM pending").fetchone() == (second,)
+        history = database.execute("SELECT * FROM history").fetchall()
+    next((tmp_path / "raw").glob(first + ".*.csv")).unlink()
+    with pytest.raises(ValueError, match="Snapshot fingerprint"):
+        qa.mt.acquire(tmp_path, plan, {}, 60, 2, True, {}, runner=qa.forbid)
+    with qa.mt.commitment(tmp_path, plan) as database:
+        assert database.execute("SELECT window FROM pending").fetchone() == (second,)
+        assert database.execute("SELECT * FROM history").fetchall() == history
+    assert not marker.exists()
