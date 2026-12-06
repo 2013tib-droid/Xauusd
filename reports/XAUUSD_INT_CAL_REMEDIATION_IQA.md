@@ -97,7 +97,33 @@ The relocation itself is correct: topology checks belong to the standalone ref. 
 
 ### 5.1 Mutation replay (archived harness `cfa845d:qa/phase02b_int_cal_iqa/mutate.py`, unmodified, against `e601b10`)
 
-MUTATION_TABLE_PLACEHOLDER
+| Mutant | Description | Candidate suite on e9b5ffb (32 tests) | Candidate suite on e601b10 (35 tests) | IQA suite on e601b10 (234) |
+|---|---|---|---|---|
+| M01 | Accept unknown gaps (skip missing open minutes) | killed (2) | killed (2) | killed (16) |
+| M02a | Accept incomplete closure evidence (hole between spans) | killed (1) | killed (1) | killed (1) |
+| M02b **←F08** | Accept incomplete closure evidence (partition ends early) | survived | killed (1) | killed (1) |
+| M03 | Accept mismatched evidence identity | killed (1) | killed (1) | killed (2) |
+| M04a | Accept synthetic evidence in production mode | killed (1) | killed (1) | killed (1) |
+| M04b | Accept self-asserted 'verified' calendar status | killed (1) | killed (1) | killed (2) |
+| M04c **←F08** | Accept non-synthetic / non-quarantine publication | survived | killed (2) | killed (1) |
+| M05a | Permit internal partial frames | killed (4) | killed (4) | killed (5) |
+| M05b | Emit partial candles instead of omitting them | killed (4) | killed (4) | killed (13) |
+| M06a | Split continuous replay into separate sessions (candidate JS probe) | killed (3) | killed (3) | survived (n/a: candidate harness) |
+| M06b | Split continuous replay into separate sessions (IQA JS runner) | survived | survived (n/a: IQA harness) | killed (86) |
+| M07 | Accept observations inside a declared closure | killed (1) | killed (1) | killed (6) |
+| M08 | Accept calendar published after the window start | killed (1) | killed (1) | killed (2) |
+| M09 | Accept DST transitions that disagree with pinned rules | killed (2) | killed (2) | killed (2) |
+| M10 | Accept calendar evidence hash mismatch | killed (1) | killed (1) | killed (7) |
+| M11 | Accept calendar source bytes mismatch | killed (1) | killed (1) | killed (2) |
+| M12 | Aggregation: candle open taken from first minute's close | killed (5) | killed (5) | killed (7) |
+| M13 | Forward-fill missing open minutes with the previous price | killed (2) | killed (2) | killed (11) |
+| M14 | Remove duplicate-timestamp check | killed (1) | killed (1) | killed (2) |
+| M15 | Look-ahead: label candles one frame early | killed (13) | killed (13) | killed (190) |
+| M16 | Remove timestamp ordering check | killed (1) | killed (1) | killed (1) |
+
+Relevant mutants killed on e601b10: candidate suite **20/20**, IQA suite **20/20**.
+
+The kill pattern is identical to the archived run on `e9b5ffb` (`cfa845d:qa/phase02b_int_cal_iqa/evidence/mutation_log.txt`) except for M02b and M04c. The candidate suite grew from 32 to 35 tests and now kills both (18/20 → **20/20**). M06a and M06b mutate each suite's own replay harness and are n/a for the other suite, as in the original report. Each mutant ran in a throw-away worktree. Afterwards the source clone showed a clean `git status` and no leftover worktrees (checked independently, because the harness only states this in its docstring).
 
 ### 5.2 Partition, quarantine and malformed rows
 
