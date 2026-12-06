@@ -1,0 +1,8 @@
+....                                                                     [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_dqa_research_delta.py::test_dense_floor_decides_distinct_score_winner[29-S05-M5]
+PASSED test_dqa_research_delta.py::test_dense_floor_decides_distinct_score_winner[30-S01-M5]
+PASSED test_dqa_research_delta.py::test_dense_floor_decides_distinct_score_winner[31-S01-M5]
+PASSED test_dqa_research_delta.py::test_dense_censored_tail_with_competing_eligible_candidate
+4 passed, 33 deselected in 380.78s (0:06:20)

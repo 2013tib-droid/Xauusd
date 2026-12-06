@@ -1,0 +1,460 @@
+........................................................................ [ 51%]
+...................F.........FFFFFFFFF.....................F.FFFxFFFF    [100%]
+=================================== FAILURES ===================================
+__________________ test_holdout_flag_and_holdout_rows_blocked __________________
+
+    def test_holdout_flag_and_holdout_rows_blocked():
+        with pytest.raises(P.Blocked, match="FINAL_HOLDOUT_LOCKED"):
+            run_fold(FOLDS[0], {15: []}, source="synthetic", manifest=manifest(), holdout=True)
+        late = block(1, P.HOLDOUT_START - timedelta(hours=1), 1)
+>       with pytest.raises(P.Blocked, match="FINAL_HOLDOUT_LOCKED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'FINAL_HOLDOUT_LOCKED'
+E         Actual message: 'SYNTHETIC_RECIPE_REQUIRED'
+
+test_iqa_03c_research.py:133: AssertionError
+____________________ test_duplicate_event_identity_rejected ____________________
+
+    def test_duplicate_event_identity_rejected():
+        rows = list(fold_rows()[0][:50])
+        with pytest.raises(ValueError, match="duplicate"):
+>           run_fold(FOLDS[0], {15: rows + [rows[10]]}, source="synthetic", manifest=manifest())
+
+test_iqa_03c_research.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+__________________ test_outcome_before_availability_rejected ___________________
+
+    def test_outcome_before_availability_rejected():
+        r = fold_rows()[0][5]
+        with pytest.raises(ValueError):
+>           run_fold(FOLDS[0], {15: [Input(r.event, r.available_at - timedelta(seconds=1))]}, source="synthetic",
+                     manifest=manifest())
+
+test_iqa_03c_research.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 1, 15, tzinfo=datetime.timezone.utc), closes_at=dateti....51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 29, 59, tzinfo=datetime.timezone.utc), sequence=0)]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+___________________________ test_fixture_is_material ___________________________
+
+    def test_fixture_is_material():
+>       b = base()
+            ^^^^^^
+
+test_iqa_03c_research.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_iqa_03c_research.py:63: in base
+    return run(k)
+           ^^^^^^
+test_iqa_03c_research.py:58: in run
+    return run_fold(FOLDS[k], {15: list(rows)}, source="synthetic", manifest=man or manifest())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+______ test_test_period_perturbation_cannot_change_training_or_selection _______
+
+    def test_test_period_perturbation_cannot_change_training_or_selection():
+        train, warm, test = fold_rows()
+        cut = FOLDS[0].test_start - FOLDS[0].embargo
+        moved = [shift_prices(r, 40) if r.available_at >= cut else r for r in warm + test]
+>       out = run(rows=train + tuple(moved))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_iqa_03c_research.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_iqa_03c_research.py:58: in run
+    return run_fold(FOLDS[k], {15: list(rows)}, source="synthetic", manifest=man or manifest())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+______ test_old_training_perturbation_cannot_change_test_when_winner_same ______
+
+    def test_old_training_perturbation_cannot_change_test_when_winner_same():
+        train, warm, test = fold_rows()
+>       out = run(rows=tuple(shift_prices(r, -25) for r in train) + warm + test)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_iqa_03c_research.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_iqa_03c_research.py:58: in run
+    return run_fold(FOLDS[k], {15: list(rows)}, source="synthetic", manifest=man or manifest())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+_______________ test_warmup_feeds_features_only_and_starts_flat ________________
+
+    def test_warmup_feeds_features_only_and_starts_flat():
+>       t = base()["test"]
+            ^^^^^^
+
+test_iqa_03c_research.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_iqa_03c_research.py:63: in base
+    return run(k)
+           ^^^^^^
+test_iqa_03c_research.py:58: in run
+    return run_fold(FOLDS[k], {15: list(rows)}, source="synthetic", manifest=man or manifest())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+_____________ test_fold_runs_are_order_independent_and_repeatable ______________
+
+    def test_fold_runs_are_order_independent_and_repeatable():
+>       a = run(1)
+            ^^^^^^
+
+test_iqa_03c_research.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_iqa_03c_research.py:58: in run
+    return run_fold(FOLDS[k], {15: list(rows)}, source="synthetic", manifest=man or manifest())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 7, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 9, 4, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 9, 4, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+_____________ test_candidate_attempts_are_isolated_from_each_other _____________
+
+    def test_candidate_attempts_are_isolated_from_each_other():
+>       solo = {c: run(man=manifest((c,)))["training"][0] for c in ("S01", "S04", "S05")}
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_iqa_03c_research.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_iqa_03c_research.py:58: in run
+    return run_fold(FOLDS[k], {15: list(rows)}, source="synthetic", manifest=man or manifest())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...95311ec01db1c4b4584150a6eb5772f7'),), manifest_hash='788238f1ccdba33311a71841fbf344477ceb27aab4079bead8b1306318773b10')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+_________________ test_output_digest_independent_of_hash_seed __________________
+
+    def test_output_digest_independent_of_hash_seed():
+        env = dict(os.environ, IQA_DIR=str(Path(__file__).parent))
+>       outs = {subprocess.run([sys.executable, "-c", SCRIPT], env=dict(env, PYTHONHASHSEED=s), capture_output=True,
+                               text=True, check=True, cwd=str(Path(__file__).parent)).stdout.strip().splitlines()[-1]
+                for s in ("1", "2", "4242")}
+
+test_iqa_03c_research.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['/tmp/claude-0/s/890805059681/scratchpad/venv/bin/python', '-c', "\nimport os,sys,json\nsys.path.insert(0,os.environ...from xauusd.research.phase03c.protocol import digest\nprint(digest(json.loads(json.dumps(T.run(), default=str))))\n"],)
+kwargs = {'env': {'IQA_CANDIDATE_ROOT': '/tmp/claude-0/s/890805059681/scratchpad/wt/prevint', 'IS_SANDBOX': '1', 'SHELL': '/bin....}, 'text': True, 'cwd': '/tmp/claude-0/s/890805059681/scratchpad/wt/iqa03bc/scripts/phase03bc_iqa', 'stdout': -1, ...}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/tmp/claude-0/s/890805059681/scratchpad/venv/bin/python', '-c', "\nimport os,sys,json\nsys.path.insert(0,os.environ['IQA_CANDIDATE_ROOT']); sys.path.insert(1,os.environ['IQA_DIR'])\nimport test_iqa_03c_research as T\nfrom xauusd.research.phase03c.protocol import digest\nprint(digest(json.loads(json.dumps(T.run(), default=str))))\n"]' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+__________________ test_selection_known_answer_and_tie_break ___________________
+
+    def test_selection_known_answer_and_tie_break():
+        assert P.select({"b": 1.0, "a": 1.0, "c": 0.5, "d": float("nan"), "e": None, "f": float("inf")}) == "a"
+        assert P.select({"x": -2.0, "y": -1.0}) == "y" and P.select({}) is None and P.select({"z": None}) is None
+>       b = base()
+            ^^^^^^
+
+test_iqa_03c_research.py:465: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_iqa_03c_research.py:63: in base
+    return run(k)
+           ^^^^^^
+test_iqa_03c_research.py:58: in run
+    return run_fold(FOLDS[k], {15: list(rows)}, source="synthetic", manifest=man or manifest())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {15: [Input(event=Candle(opens_at=datetime.datetime(2022, 6, 6, 0, 0, tzinfo=datetime.timezone.utc), closes_at=datetim...51), complete=True), outcome_end=datetime.datetime(2022, 6, 6, 1, 30, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='cccccccccccccccccccccccccccccccccccccccc', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='1d84b12350096ef02c7cad3273245fd222180e35280aa49fa56e4668ab60fc4b')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+___________ test_03bc_01_legacy_observed_stop_breach_is_not_ignored ____________
+[XPASS(strict)] IQA-03BC-01: 03B ignores an observed SL breach after a late open quote
+_____________ test_03bc_01_m1_observed_stop_breach_is_not_ignored ______________
+[XPASS(strict)] IQA-03BC-01: 03C M1 ignores an observed SL breach after a late open quote
+___________ test_03bc_02_open_trade_at_cut_does_not_change_selection ___________
+
+    @needs_03c
+    @pytest.mark.xfail(strict=True, raises=AssertionError, reason="IQA-03BC-02: one open trade at the training cut voids the whole candidate")
+    def test_03bc_02_open_trade_at_cut_does_not_change_selection():
+        from xauusd.research.phase03c.walk_forward_registry import scenario_inputs
+        fold = next(P.folds(P.load_config()))
+        man = _scenario_manifest()
+        winners = []
+        for complete in (True, False):
+            rows = {tf: scenario_inputs(fold.train_start, tf, scenario="donchian_expansion")
+                    + scenario_inputs(fold.train_start + timedelta(weeks=8), tf, scenario="london_only", complete=complete)
+                    for tf in TIMEFRAMES}
+>           winners.append(run_fold(fold, rows, source="synthetic", manifest=man)["winner"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_iqa_findings.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fold = Fold(train_start=datetime.datetime(2022, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), test_start=datetime.datetime(2023,...2023, 4, 1, 0, 0, tzinfo=datetime.timezone.utc), embargo=datetime.timedelta(days=1), warmup=datetime.timedelta(days=7))
+inputs_by_timeframe = {5: [Input(event=Quote(timestamp=datetime.datetime(2022, 1, 6, 0, 0, tzinfo=datetime.timezone.utc), bid=2000, ask=2000..., available_at=None), outcome_end=datetime.datetime(2022, 1, 6, 0, 3, tzinfo=datetime.timezone.utc), sequence=0), ...]}
+source = 'synthetic'
+manifest = CandidateManifest(source_sha='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', candidates=(Candidate(candidate_id='S01-M15',...795311ec01db1c4b4584150a6eb5772f7')), manifest_hash='be014360089cbd0b3bb55195917255e8ab282579f67cfae55e6dc2ef08f77f69')
+dataset = None, news = None, holdout = False
+
+    def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=None, holdout=False):
+        """Evaluate the entire frozen manifest, then replay only its training winner."""
+        qualification_gate(source, holdout=holdout)
+        guard_fold(fold, source)
+        if type(manifest) is not CandidateManifest:
+            raise ValueError("expected frozen candidate manifest")
+        manifest.validate()
+        if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
+>           raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+E           xauusd.research.phase03c.protocol.Blocked: SYNTHETIC_RECIPE_REQUIRED
+
+../../../prevint/xauusd/research/phase03c/walk_forward.py:213: Blocked
+_________________ test_03bc_03_unprovenanced_rows_are_refused __________________
+[XPASS(strict)] IQA-03BC-03: quarantine is a string label, not dataset provenance
+_____________ test_03bc_04_walk_forward_accepts_point_in_time_news _____________
+[XPASS(strict)] IQA-03BC-04: walk-forward hard-codes CONSTANT_CLEAR news; rulebook §7 blackout absent
+__________ test_03bc_05_manifest_rejects_unregistered_parameter_grid ___________
+[XPASS(strict)] IQA-03BC-05: candidate enumeration unbounded and not bound to the frozen v1 config
+______________ test_03bc_05_statistics_configuration_is_consumed _______________
+[XPASS(strict)] IQA-03BC-05: statistics block (seed, bootstrap, PBO) is never read by any runner
+=========================== short test summary info ============================
+FAILED test_iqa_03c_research.py::test_holdout_flag_and_holdout_rows_blocked
+FAILED test_iqa_03c_research.py::test_duplicate_event_identity_rejected - xau...
+FAILED test_iqa_03c_research.py::test_outcome_before_availability_rejected - ...
+FAILED test_iqa_03c_research.py::test_fixture_is_material - xauusd.research.p...
+FAILED test_iqa_03c_research.py::test_test_period_perturbation_cannot_change_training_or_selection
+FAILED test_iqa_03c_research.py::test_old_training_perturbation_cannot_change_test_when_winner_same
+FAILED test_iqa_03c_research.py::test_warmup_feeds_features_only_and_starts_flat
+FAILED test_iqa_03c_research.py::test_fold_runs_are_order_independent_and_repeatable
+FAILED test_iqa_03c_research.py::test_candidate_attempts_are_isolated_from_each_other
+FAILED test_iqa_03c_research.py::test_output_digest_independent_of_hash_seed
+FAILED test_iqa_03c_research.py::test_selection_known_answer_and_tie_break - ...
+FAILED test_iqa_findings.py::test_03bc_01_legacy_observed_stop_breach_is_not_ignored
+FAILED test_iqa_findings.py::test_03bc_01_m1_observed_stop_breach_is_not_ignored
+FAILED test_iqa_findings.py::test_03bc_02_open_trade_at_cut_does_not_change_selection
+FAILED test_iqa_findings.py::test_03bc_03_unprovenanced_rows_are_refused - [X...
+FAILED test_iqa_findings.py::test_03bc_04_walk_forward_accepts_point_in_time_news
+FAILED test_iqa_findings.py::test_03bc_05_manifest_rejects_unregistered_parameter_grid
+FAILED test_iqa_findings.py::test_03bc_05_statistics_configuration_is_consumed
+XFAIL test_iqa_findings.py::test_03bc_02_fold8_outcome_crossing_holdout_is_censored_not_fatal - IQA-03BC-02 / F-08: fold 8 aborts instead of censoring at the holdout boundary
+18 failed, 122 passed, 1 xfailed in 12.50s

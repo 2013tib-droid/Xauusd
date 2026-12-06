@@ -1,0 +1,54 @@
+== base03
+03B {'case': 'long_late', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'short_late', 'sl': 2003.0, 'tp': 1994.0, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 1997.2, None)]}
+03B {'case': 'long_late_gap', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'short_late_gap', 'sl': 2003.0, 'tp': 1994.0, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 1997.2, None)]}
+03B {'case': 'long_late_ambig', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'long_timely_ambig', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 1997.2, None)]}
+03B {'case': 'long_late_target_only', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'long_missing_quote', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'long_late_mismatch', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03C-M1 {'case': 'long_late', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'short_late', 'sl': 2003.0, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'long_late_gap', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'short_late_gap', 'sl': 2003.0, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'long_late_ambig', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'long_missing_quote', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'long_late_mismatch', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-tick {'case': 'late_breach_then_recovery', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reasons': ['LATE_QUOTE', 'DATA_GAP'], 'open': False}
+== research
+03B {'case': 'long_late', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 1997.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'short_late', 'sl': 2003.0, 'tp': 1994.0, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 2003.0, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_late_gap', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -41.6, 'exit': [('STOP', 1995.0, 'OHLC_STOP_MODEL')]}
+03B {'case': 'short_late_gap', 'sl': 2003.0, 'tp': 1994.0, 'planned': 24.0, 'pnl': -41.6, 'exit': [('STOP', 2005.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_late_ambig', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 1997.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_timely_ambig', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 1997.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_late_target_only', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'long_missing_quote', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'long_late_mismatch', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03C-M1 {'case': 'long_late', 'sl': 1997.2, 'planned': 24.0, 'net': -24.0, 'reason': ['STOP']}
+03C-M1 {'case': 'short_late', 'sl': 2003.0, 'planned': 24.0, 'net': -24.0, 'reason': ['STOP']}
+03C-M1 {'case': 'long_late_gap', 'sl': 1997.2, 'planned': 24.0, 'net': -41.6, 'reason': ['STOP']}
+03C-M1 {'case': 'short_late_gap', 'sl': 2003.0, 'planned': 24.0, 'net': -41.6, 'reason': ['STOP']}
+03C-M1 {'case': 'long_late_ambig', 'sl': 1997.2, 'planned': 24.0, 'net': -24.0, 'reason': ['STOP']}
+03C-M1 {'case': 'long_missing_quote', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'long_late_mismatch', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-tick {'case': 'late_breach_then_recovery', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reasons': ['LATE_QUOTE', 'DATA_GAP'], 'open': False}
+== integ
+03B {'case': 'long_late', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 1997.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'short_late', 'sl': 2003.0, 'tp': 1994.0, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 2003.0, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_late_gap', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -41.6, 'exit': [('STOP', 1995.0, 'OHLC_STOP_MODEL')]}
+03B {'case': 'short_late_gap', 'sl': 2003.0, 'tp': 1994.0, 'planned': 24.0, 'pnl': -41.6, 'exit': [('STOP', 2005.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_late_ambig', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 1997.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_timely_ambig', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': -24.0, 'exit': [('STOP', 1997.2, 'OHLC_STOP_MODEL')]}
+03B {'case': 'long_late_target_only', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'long_missing_quote', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03B {'case': 'long_late_mismatch', 'sl': 1997.2, 'tp': 2006.2, 'planned': 24.0, 'pnl': 22.4, 'exit': [('DATA_GAP', 2003.0, None)]}
+03C-M1 {'case': 'long_late', 'sl': 1997.2, 'planned': 24.0, 'net': -24.0, 'reason': ['STOP']}
+03C-M1 {'case': 'short_late', 'sl': 2003.0, 'planned': 24.0, 'net': -24.0, 'reason': ['STOP']}
+03C-M1 {'case': 'long_late_gap', 'sl': 1997.2, 'planned': 24.0, 'net': -41.6, 'reason': ['STOP']}
+03C-M1 {'case': 'short_late_gap', 'sl': 2003.0, 'planned': 24.0, 'net': -41.6, 'reason': ['STOP']}
+03C-M1 {'case': 'long_late_ambig', 'sl': 1997.2, 'planned': 24.0, 'net': -24.0, 'reason': ['STOP']}
+03C-M1 {'case': 'long_missing_quote', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-M1 {'case': 'long_late_mismatch', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reason': ['DATA_GAP']}
+03C-tick {'case': 'late_breach_then_recovery', 'sl': 1997.2, 'planned': 24.0, 'net': 22.4, 'reasons': ['LATE_QUOTE', 'DATA_GAP'], 'open': False}

@@ -1,0 +1,30 @@
+........................................................................ [ 13%]
+.........x......x....................................................... [ 26%]
+....................................................................x... [ 39%]
+........................................................................ [ 52%]
+........................................................................ [ 65%]
+........................................................................ [ 78%]
+........................................................................ [ 91%]
+.................................................                        [100%]
+=============================== warnings summary ===============================
+tests/data_pipeline/test_qa_resolution.py: 16 warnings
+tests/phase02b_int_iqa/test_iqa_engine_parity.py: 6 warnings
+tests/test_brief.py: 17 warnings
+tests/test_engine.py: 20 warnings
+tests/test_phase_02a.py: 48 warnings
+  /tmp/claude-0/s/890805059681/scratchpad/wt/research/xauusd/data.py:172: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    session[df.index.dayofweek >= 5] = "off"  # weekend
+
+tests/test_brief.py: 19 warnings
+tests/test_engine.py: 5 warnings
+  /tmp/claude-0/s/890805059681/scratchpad/wt/research/xauusd/data.py:135: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    vol[idx.dayofweek >= 5] = 0.15
+
+tests/test_engine.py::test_only_one_position_open_at_a_time
+tests/test_engine.py::test_only_one_position_open_at_a_time
+  /tmp/claude-0/s/890805059681/scratchpad/venv/lib/python3.13/site-packages/pandas/core/series.py:848: Pandas4Warning: Series.values returning an ndarray that drops timezone information for DatetimeTZDtype is deprecated. In a future version, this will return the underlying DatetimeArray instead. Use 'Series.dt.tz_convert(None).to_numpy()' to get a NumPy array of UTC values, or 'Series.array' to get the ExtensionArray.
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+550 passed, 3 xfailed, 133 warnings in 183.52s (0:03:03)

@@ -1,0 +1,305 @@
+......................................F..................F......F.....   [100%]
+=================================== FAILURES ===================================
+___________ test_ack_lock_contention_escapes_collector_without_fault ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-12/test_ack_lock_contention_escap0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f905e033980>
+
+    def test_ack_lock_contention_escapes_collector_without_fault(tmp_path, monkeypatch):
+        """Finding IQA-01: the collector propagates a raw OperationalError, records
+        no FAULT, and leaves a timely batch permanently quarantined."""
+        holders = []
+    
+        def competing_writer(path):
+            holder = sqlite3.connect(path, timeout=0, isolation_level=None)
+            holder.execute("BEGIN IMMEDIATE")
+            holders.append(holder)
+    
+        try:
+>           with pytest.raises(sqlite3.OperationalError, match="locked"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE OperationalError
+
+qa/phase_05c_r5_1_iqa/test_iqa_collector.py:122: Failed
+------------------------------ Captured log call -------------------------------
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:191 capture_degraded=cursor_lag lag_ms=47000
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:191 capture_degraded=cursor_lag lag_ms=18000
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=CAPTURE_ACK_FAILED
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:112 publication_fault_not_recorded reason=CAPTURE_ACK_FAILED
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/xauusd/realtime/market_data/tick_journal.py", line 330, in append
+    self.db.execute("BEGIN IMMEDIATE")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/xauusd/realtime/market_data/tick_capture.py", line 214, in _collect
+    journal.ingest(pages, available, checkpoint, deadline_ns=capture_deadline(),
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   timer_ns=timer_ns)
+                   ^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/qa/phase_05c_r5_1_iqa/test_iqa_collector.py", line 49, in ingest
+    result = original(journal, pages, at_ms, checkpoint, **kwargs)
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/xauusd/realtime/market_data/tick_journal.py", line 348, in ingest
+    self.append("BATCH", at_ms, self._encode_pages(pages), expected=checkpoint, **timing)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/xauusd/realtime/market_data/tick_journal.py", line 335, in append
+    raise CaptureAckFailed("CAPTURE_ACK_FAILED") from error
+xauusd.realtime.market_data.tick_journal.CaptureAckFailed: CAPTURE_ACK_FAILED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/xauusd/realtime/market_data/tick_capture.py", line 110, in stop_publication
+    return safe_stop(str(error), now, window=window, expected=expected)
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/xauusd/realtime/market_data/tick_capture.py", line 104, in safe_stop
+    journal.append("FAULT", now, {"reason": reason, "window": window},
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   expected=journal.checkpoint() if expected is None else expected)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/890805059681/scratchpad/wt/collector/xauusd/realtime/market_data/tick_journal.py", line 267, in append
+    self.db.execute("BEGIN IMMEDIATE")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+________ test_ack_write_lock_contention_leaves_timely_batch_quarantined ________
+
+self = <xauusd.realtime.market_data.tick_journal.TickJournal object at 0x7f905dd13b60>
+kind = 'BATCH', at_ms = 1900000097000
+payload = [{'start': 1900000035000, 'end': 1900000036000, 'received': 1900000097000, 'retrieval_ns': 0, ...}, {'start': 19000000...l_ns': 0, ...}, {'start': 1900000040000, 'end': 1900000041000, 'received': 1900000097000, 'retrieval_ns': 0, ...}, ...]
+expected = (1900000050000, 1900000020000, 0, 1900000052000, 1), _replay = False
+_attesting = False, deadline_ns = 1000000000000
+timer_ns = <iqa_harness.Script object at 0x7f905dd13cb0>
+
+    def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False,
+               deadline_ns=None, timer_ns=None):
+        claimed_epoch = None
+        with self.db:
+            check_capture_deadline(deadline_ns, timer_ns)
+            try:
+                self.db.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as error:
+                if getattr(error, "sqlite_errorcode", None) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    check_capture_deadline(deadline_ns, timer_ns)
+                raise
+            check_capture_deadline(deadline_ns, timer_ns)
+            checkpoint = self.checkpoint()
+            if expected is not None and expected != checkpoint:
+                raise RuntimeError("Concurrent batch collector")
+            required = self.db.execute("SELECT 1 FROM pilot_clock_policy").fetchone() is not None
+            epoch = self.db.execute("SELECT epoch FROM pilot_writer_epoch WHERE singleton=1").fetchone()
+            owner = epoch is not None and epoch[0] == self.writer_epoch
+            if required and _replay:
+                raise ValueError("Replay requires a separate staging journal")
+            if required and kind == "CLOCK_ATTESTED" and not _attesting:
+                raise ValueError("CLOCK_ATTESTATION_REQUIRED")
+            if kind in ("BATCH", "RECOVERY", "NATIVE") and (self.clock_untrusted() or (required and not owner)):
+                raise ValueError("CLOCK_UNTRUSTED")
+            if required and epoch is not None and not (owner or _attesting):
+                raise RuntimeError("Stale batch collector")
+            input_id = self.db.execute("INSERT INTO inputs(kind, at_ms, payload) VALUES (?, ?, ?)",
+                                       (kind, at_ms, encode(payload))).lastrowid
+            if kind == "BATCH":
+                self._apply(input_id, at_ms, payload, checkpoint)
+            elif kind == "RECOVERY":
+                self._apply_recovery(input_id, at_ms, payload, checkpoint, recorded=_replay)
+            elif kind in ("RECONNECT", "FAULT"):
+                if kind == "FAULT":
+                    self._record_fault(input_id, at_ms, payload,
+                                       schedule=not (isinstance(payload, dict) and payload.get("global_recovery")))
+                    if isinstance(payload, dict) and payload.get("clock_latch"):
+                        self._clock_state("UNTRUSTED", at_ms, payload)
+                self.db.execute("UPDATE state SET recovery_until_ms = max(recovery_until_ms, ?)",
+                                (checkpoint[3] if kind == "FAULT" and isinstance(payload, dict)
+                                 and str(payload.get("reason")).startswith("CLOCK_") else at_ms,))
+            elif kind == "CLOCK_ATTESTED":
+                if not isinstance(payload, dict) or not str(payload.get("source", "")).strip():
+                    raise ValueError("Clock attestation requires an evidence source")
+                if at_ms < checkpoint[3]:
+                    raise ValueError("Clock attestation precedes accepted journal time")
+                if _attesting:
+                    try:
+                        self.db.execute("INSERT INTO pilot_utc_challenges VALUES (?)", (payload["challenge"],))
+                    except sqlite3.IntegrityError:
+                        raise ClockAnomaly("CLOCK_ATTESTATION_REPLAY") from None
+                    claimed_epoch = 1 if epoch is None else epoch[0] + 1
+                    self.db.execute("INSERT OR REPLACE INTO pilot_writer_epoch VALUES (1, ?)", (claimed_epoch,))
+                self._clock_state("TRUSTED", at_ms, payload)
+                self.db.execute("UPDATE state SET recovery_until_ms=max(recovery_until_ms, ?)", (at_ms,))
+            elif kind == "NATIVE":
+                self._reconcile(input_id, at_ms, payload)
+            else:
+                raise ValueError("Unknown journal input")
+            if deadline_ns is not None:
+                self.db.execute("INSERT INTO capture_publication_pending VALUES (?)", (input_id,))
+                self.db.execute("UPDATE settings SET value=?", (self.pending_config,))
+                check_capture_deadline(deadline_ns, timer_ns)
+                self.db.commit()
+                if timer_ns() >= deadline_ns:
+                    raise CaptureDeadlineExpired(committed=True)
+                # A durable payload commit was observed within the deadline.
+                # Until this acknowledgement commits, readers fail closed.
+                try:
+>                   self.db.execute("BEGIN IMMEDIATE")
+E                   sqlite3.OperationalError: database is locked
+
+xauusd/realtime/market_data/tick_journal.py:330: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-12/test_ack_write_lock_contention0')
+
+    def test_ack_write_lock_contention_leaves_timely_batch_quarantined(tmp_path):
+        """A timely payload COMMIT whose acknowledgement cannot get the write lock.
+    
+        The payload committed before the deadline, so the contract says it should
+        become eligible. A competing writer takes the lock between the two
+        transactions; the acknowledgement fails with a plain OperationalError, not
+        CaptureDeadlineExpired, and the marker stays. Fail-closed, but the batch is
+        permanently quarantined with no clearance path.
+        """
+        path = tmp_path / "j.db"
+        holder = sqlite3.connect(path, timeout=0, isolation_level=None)
+    
+        def competing_writer():
+            holder.execute("BEGIN IMMEDIATE")
+    
+        try:
+            with closing(seeded(path)) as journal:
+                with pytest.raises(sqlite3.OperationalError, match="locked"):
+>                   second(journal, Script(0, hooks={3: competing_writer}))
+
+qa/phase_05c_r5_1_iqa/test_iqa_publication.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+qa/phase_05c_r5_1_iqa/test_iqa_publication.py:39: in second
+    journal.ingest(pages, at, journal.checkpoint(), deadline_ns=DEADLINE, timer_ns=script)
+xauusd/realtime/market_data/tick_journal.py:348: in ingest
+    self.append("BATCH", at_ms, self._encode_pages(pages), expected=checkpoint, **timing)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <xauusd.realtime.market_data.tick_journal.TickJournal object at 0x7f905dd13b60>
+kind = 'BATCH', at_ms = 1900000097000
+payload = [{'start': 1900000035000, 'end': 1900000036000, 'received': 1900000097000, 'retrieval_ns': 0, ...}, {'start': 19000000...l_ns': 0, ...}, {'start': 1900000040000, 'end': 1900000041000, 'received': 1900000097000, 'retrieval_ns': 0, ...}, ...]
+expected = (1900000050000, 1900000020000, 0, 1900000052000, 1), _replay = False
+_attesting = False, deadline_ns = 1000000000000
+timer_ns = <iqa_harness.Script object at 0x7f905dd13cb0>
+
+    def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False,
+               deadline_ns=None, timer_ns=None):
+        claimed_epoch = None
+        with self.db:
+            check_capture_deadline(deadline_ns, timer_ns)
+            try:
+                self.db.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as error:
+                if getattr(error, "sqlite_errorcode", None) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    check_capture_deadline(deadline_ns, timer_ns)
+                raise
+            check_capture_deadline(deadline_ns, timer_ns)
+            checkpoint = self.checkpoint()
+            if expected is not None and expected != checkpoint:
+                raise RuntimeError("Concurrent batch collector")
+            required = self.db.execute("SELECT 1 FROM pilot_clock_policy").fetchone() is not None
+            epoch = self.db.execute("SELECT epoch FROM pilot_writer_epoch WHERE singleton=1").fetchone()
+            owner = epoch is not None and epoch[0] == self.writer_epoch
+            if required and _replay:
+                raise ValueError("Replay requires a separate staging journal")
+            if required and kind == "CLOCK_ATTESTED" and not _attesting:
+                raise ValueError("CLOCK_ATTESTATION_REQUIRED")
+            if kind in ("BATCH", "RECOVERY", "NATIVE") and (self.clock_untrusted() or (required and not owner)):
+                raise ValueError("CLOCK_UNTRUSTED")
+            if required and epoch is not None and not (owner or _attesting):
+                raise RuntimeError("Stale batch collector")
+            input_id = self.db.execute("INSERT INTO inputs(kind, at_ms, payload) VALUES (?, ?, ?)",
+                                       (kind, at_ms, encode(payload))).lastrowid
+            if kind == "BATCH":
+                self._apply(input_id, at_ms, payload, checkpoint)
+            elif kind == "RECOVERY":
+                self._apply_recovery(input_id, at_ms, payload, checkpoint, recorded=_replay)
+            elif kind in ("RECONNECT", "FAULT"):
+                if kind == "FAULT":
+                    self._record_fault(input_id, at_ms, payload,
+                                       schedule=not (isinstance(payload, dict) and payload.get("global_recovery")))
+                    if isinstance(payload, dict) and payload.get("clock_latch"):
+                        self._clock_state("UNTRUSTED", at_ms, payload)
+                self.db.execute("UPDATE state SET recovery_until_ms = max(recovery_until_ms, ?)",
+                                (checkpoint[3] if kind == "FAULT" and isinstance(payload, dict)
+                                 and str(payload.get("reason")).startswith("CLOCK_") else at_ms,))
+            elif kind == "CLOCK_ATTESTED":
+                if not isinstance(payload, dict) or not str(payload.get("source", "")).strip():
+                    raise ValueError("Clock attestation requires an evidence source")
+                if at_ms < checkpoint[3]:
+                    raise ValueError("Clock attestation precedes accepted journal time")
+                if _attesting:
+                    try:
+                        self.db.execute("INSERT INTO pilot_utc_challenges VALUES (?)", (payload["challenge"],))
+                    except sqlite3.IntegrityError:
+                        raise ClockAnomaly("CLOCK_ATTESTATION_REPLAY") from None
+                    claimed_epoch = 1 if epoch is None else epoch[0] + 1
+                    self.db.execute("INSERT OR REPLACE INTO pilot_writer_epoch VALUES (1, ?)", (claimed_epoch,))
+                self._clock_state("TRUSTED", at_ms, payload)
+                self.db.execute("UPDATE state SET recovery_until_ms=max(recovery_until_ms, ?)", (at_ms,))
+            elif kind == "NATIVE":
+                self._reconcile(input_id, at_ms, payload)
+            else:
+                raise ValueError("Unknown journal input")
+            if deadline_ns is not None:
+                self.db.execute("INSERT INTO capture_publication_pending VALUES (?)", (input_id,))
+                self.db.execute("UPDATE settings SET value=?", (self.pending_config,))
+                check_capture_deadline(deadline_ns, timer_ns)
+                self.db.commit()
+                if timer_ns() >= deadline_ns:
+                    raise CaptureDeadlineExpired(committed=True)
+                # A durable payload commit was observed within the deadline.
+                # Until this acknowledgement commits, readers fail closed.
+                try:
+                    self.db.execute("BEGIN IMMEDIATE")
+                    self.db.execute("DELETE FROM capture_publication_pending WHERE input_id=?", (input_id,))
+                    self.db.execute("UPDATE settings SET value=?", (self.config,))
+                    self.db.commit()
+                except sqlite3.Error as error:
+>                   raise CaptureAckFailed("CAPTURE_ACK_FAILED") from error
+E                   xauusd.realtime.market_data.tick_journal.CaptureAckFailed: CAPTURE_ACK_FAILED
+
+xauusd/realtime/market_data/tick_journal.py:335: CaptureAckFailed
+_______________ test_pre_r51_replay_exports_quarantined_journal ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-12/test_pre_r51_replay_exports_qu0')
+
+    @pytest.mark.skipif(sys.platform == "win32", reason="uses tar")
+    def test_pre_r51_replay_exports_quarantined_journal(tmp_path):
+        path = tmp_path / "j.db"
+        with closing(seeded(path)) as journal:
+            with pytest.raises(CaptureDeadlineExpired):
+                second(journal, Script(0, {3: DEADLINE}))
+        tree = _r5_tree(tmp_path)
+        code = ("import sys; from xauusd.realtime.market_data.tick_journal import replay_ticks; "
+                "replay_ticks(sys.argv[1], sys.argv[2])")
+        env = dict(os.environ, PYTHONPATH=str(tree))
+        out = tmp_path / "r5-replay.db"
+        # The tree is the audit's own `git archive` of the pinned R5 commit.
+        result = subprocess.run([sys.executable, "-c", code, str(path), str(out)],
+                                capture_output=True, text=True, cwd=tree, env=env, timeout=60)
+        assert "/r5/xauusd" in subprocess.run(
+            [sys.executable, "-c", "import xauusd.realtime.market_data.tick_journal as m; print(m.__file__)"],
+            capture_output=True, text=True, cwd=tree, env=env).stdout
+        # Characterization: the R5 replay has no marker check and exports the late batch.
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys; from xauusd.realtime.market_data.tick_journal import replay_ticks; replay_ticks(sys.argv[1], sys.argv[2])
+E                                                                                            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/tmp/pytest-of-root/pytest-12/test_pre_r51_replay_exports_qu0/r5/xauusd/realtime/market_data/tick_journal.py", line 670, in replay_ticks
+E             journal = TickJournal(staged, **config)
+E         TypeError: TickJournal.__init__() got an unexpected keyword argument 'publication_unconfirmed'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/claude-0/s/890805059681/scratchpad/venv/bin/python', '-c', 'import sys; from xauusd.realt...staged, **config)\nTypeError: TickJournal.__init__() got an unexpected keyword argument \'publication_unconfirmed\'\n').returncode
+
+qa/phase_05c_r5_1_iqa/test_iqa_publication.py:307: AssertionError
+=========================== short test summary info ============================
+FAILED qa/phase_05c_r5_1_iqa/test_iqa_collector.py::test_ack_lock_contention_escapes_collector_without_fault
+FAILED qa/phase_05c_r5_1_iqa/test_iqa_publication.py::test_ack_write_lock_contention_leaves_timely_batch_quarantined
+FAILED qa/phase_05c_r5_1_iqa/test_iqa_publication.py::test_pre_r51_replay_exports_quarantined_journal
+3 failed, 67 passed in 9.94s

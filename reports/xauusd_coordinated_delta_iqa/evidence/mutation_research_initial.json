@@ -1,0 +1,190 @@
+{
+  "summary": {
+    "implementer": 14,
+    "independent": 11,
+    "either": 16,
+    "total": 18
+  },
+  "results": [
+    {
+      "name": "S01 03B gap fill at SL instead of executable open",
+      "file": "xauusd/research/replay.py",
+      "implementer": "KILLED",
+      "implementer_secs": 141.9,
+      "implementer_tail": "1 failed, 13 passed in 141.66s (0:02:21)",
+      "independent": "KILLED",
+      "independent_secs": 0.6,
+      "independent_tail": "1 failed, 7 passed in 0.08s"
+    },
+    {
+      "name": "S02 03B late open quote never captured",
+      "file": "xauusd/research/replay.py",
+      "implementer": "KILLED",
+      "implementer_secs": 144.1,
+      "implementer_tail": "1 failed, 9 passed in 143.86s (0:02:23)",
+      "independent": "KILLED",
+      "independent_secs": 0.6,
+      "independent_tail": "1 failed in 0.08s"
+    },
+    {
+      "name": "S03 03B target credited on unverified (late) bar",
+      "file": "xauusd/research/replay.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 141.5,
+      "implementer_tail": "23 passed in 141.22s (0:02:21)",
+      "independent": "KILLED",
+      "independent_secs": 0.7,
+      "independent_tail": "1 failed, 13 passed, 5 xfailed in 0.13s"
+    },
+    {
+      "name": "S04 03C M1 gap fill at SL",
+      "file": "xauusd/research/phase03c/execution.py",
+      "implementer": "KILLED",
+      "implementer_secs": 141.4,
+      "implementer_tail": "1 failed, 12 passed in 141.10s (0:02:21)",
+      "independent": "SURVIVED",
+      "independent_secs": 9.9,
+      "independent_tail": "28 passed, 4 skipped, 5 xfailed in 9.33s"
+    },
+    {
+      "name": "S05 03C M1 target credited on late bar",
+      "file": "xauusd/research/phase03c/execution.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 131.7,
+      "implementer_tail": "23 passed in 131.34s (0:02:11)",
+      "independent": "SURVIVED",
+      "independent_secs": 10.0,
+      "independent_tail": "28 passed, 4 skipped, 5 xfailed in 9.31s"
+    },
+    {
+      "name": "S06 03C M1 late open not captured",
+      "file": "xauusd/research/phase03c/execution.py",
+      "implementer": "KILLED",
+      "implementer_secs": 130.2,
+      "implementer_tail": "1 failed, 8 passed in 129.94s (0:02:09)",
+      "independent": "KILLED",
+      "independent_secs": 0.7,
+      "independent_tail": "1 failed, 8 passed, 2 xfailed in 0.10s"
+    },
+    {
+      "name": "S07 floor 30 -> 31 (>= becomes >)",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 35.0,
+      "implementer_tail": "1 failed in 34.73s",
+      "independent": "SURVIVED",
+      "independent_secs": 9.3,
+      "independent_tail": "28 passed, 4 skipped, 5 xfailed in 8.77s"
+    },
+    {
+      "name": "S08 floor removed",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 57.6,
+      "implementer_tail": "1 failed in 57.32s",
+      "independent": "SURVIVED",
+      "independent_secs": 8.8,
+      "independent_tail": "28 passed, 4 skipped, 5 xfailed in 8.24s"
+    },
+    {
+      "name": "S09 fold-8 discard widened to any pre-cut candle",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 124.7,
+      "implementer_tail": "23 passed in 124.37s (0:02:04)",
+      "independent": "KILLED",
+      "independent_secs": 4.1,
+      "independent_tail": "1 failed, 16 passed, 5 xfailed in 3.47s"
+    },
+    {
+      "name": "S10 synthetic content check removed",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 118.0,
+      "implementer_tail": "1 failed, 3 passed in 117.73s (0:01:57)",
+      "independent": "KILLED",
+      "independent_secs": 1.4,
+      "independent_tail": "1 failed, 15 passed, 5 xfailed in 0.84s"
+    },
+    {
+      "name": "S11 news fixture identity not enforced",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 124.1,
+      "implementer_tail": "1 failed, 6 passed in 123.75s (0:02:03)",
+      "independent": "KILLED",
+      "independent_secs": 1.7,
+      "independent_tail": "1 failed, 15 passed, 5 xfailed in 1.21s"
+    },
+    {
+      "name": "S12 news known before publication (lookahead)",
+      "file": "xauusd/research/phase03c/inputs.py",
+      "implementer": "KILLED",
+      "implementer_secs": 123.3,
+      "implementer_tail": "1 failed, 6 passed in 123.04s (0:02:03)",
+      "independent": "KILLED",
+      "independent_secs": 4.7,
+      "independent_tail": "1 failed, 17 passed, 5 xfailed in 4.20s"
+    },
+    {
+      "name": "S13 frozen family check removed",
+      "file": "xauusd/research/phase03c/manifest.py",
+      "implementer": "KILLED",
+      "implementer_secs": 125.7,
+      "implementer_tail": "1 failed, 18 passed in 125.42s (0:02:05)",
+      "independent": "KILLED",
+      "independent_secs": 0.6,
+      "independent_tail": "1 failed, 14 passed, 5 xfailed in 0.13s"
+    },
+    {
+      "name": "S14 tie-break descending ID",
+      "file": "xauusd/research/phase03c/protocol.py",
+      "implementer": "KILLED",
+      "implementer_secs": 35.5,
+      "implementer_tail": "1 failed in 35.22s",
+      "independent": "KILLED",
+      "independent_secs": 9.3,
+      "independent_tail": "1 failed, 27 passed, 5 xfailed in 8.84s"
+    },
+    {
+      "name": "S15 open position voids training score (03BC-02 regression)",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 128.3,
+      "implementer_tail": "1 failed, 5 passed in 128.01s (0:02:08)",
+      "independent": "SURVIVED",
+      "independent_secs": 10.0,
+      "independent_tail": "28 passed, 4 skipped, 5 xfailed in 9.43s"
+    },
+    {
+      "name": "S16 bootstrap seed not consumed",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 137.2,
+      "implementer_tail": "23 passed in 136.90s (0:02:16)",
+      "independent": "SURVIVED",
+      "independent_secs": 10.0,
+      "independent_tail": "28 passed, 4 skipped, 5 xfailed in 9.38s"
+    },
+    {
+      "name": "S17 duplicate identity check removed",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 124.5,
+      "implementer_tail": "1 failed, 3 passed in 124.19s (0:02:04)",
+      "independent": "SURVIVED",
+      "independent_secs": 9.8,
+      "independent_tail": "28 passed, 4 skipped, 5 xfailed in 9.32s"
+    },
+    {
+      "name": "S18 holdout gate on rows removed",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 124.7,
+      "implementer_tail": "1 failed, 4 passed in 124.43s (0:02:04)",
+      "independent": "KILLED",
+      "independent_secs": 3.3,
+      "independent_tail": "1 failed, 16 passed, 5 xfailed in 2.66s"
+    }
+  ]
+}

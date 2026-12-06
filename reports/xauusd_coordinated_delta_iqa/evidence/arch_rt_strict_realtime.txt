@@ -1,0 +1,17 @@
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+........................................................................ [ 73%]
+................................................F....................... [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_api_rejects_tampered_checkpoint_eligibility _______________
+[XPASS(strict)] RT2-IQA-03: read-only API trusts the mutable checkpoint projection
+=============================== warnings summary ===============================
+../../venv/lib/python3.13/site-packages/starlette/testclient.py:45
+  /tmp/claude-0/s/890805059681/scratchpad/venv/lib/python3.13/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../iqart/reports/phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_api_rejects_tampered_checkpoint_eligibility
+1 failed, 291 passed, 1 warning in 118.54s (0:01:58)

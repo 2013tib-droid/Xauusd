@@ -1,0 +1,21 @@
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+........................................................................ [ 73%]
+................................................F....................... [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_api_rejects_tampered_checkpoint_eligibility _______________
+[XPASS(strict)] RT2-IQA-03: read-only API trusts the mutable checkpoint projection
+=============================== warnings summary ===============================
+../../venv/lib/python3.13/site-packages/starlette/testclient.py:45
+  /tmp/claude-0/s/890805059681/scratchpad/venv/lib/python3.13/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+iqart/reports/phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_concurrent_readers_never_see_actionable_after_deadline
+  /tmp/claude-0/s/890805059681/scratchpad/venv/lib/python3.13/site-packages/pydantic/_internal/_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'after' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../iqart/reports/phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_api_rejects_tampered_checkpoint_eligibility
+1 failed, 291 passed, 2 warnings in 120.59s (0:02:00)

@@ -1,0 +1,99 @@
+{
+ "complete30": {
+  "winner": "S01-M5",
+  "reason": "HIGHEST_TRAINING_SCORE",
+  "training": [
+   {
+    "id": "S01-M5",
+    "closed": 30,
+    "score": 0.9599999999991269,
+    "status": "SCORE_AVAILABLE",
+    "censored_open": 0,
+    "trace": "fb27980bcfd629c3"
+   },
+   {
+    "id": "S02-M5",
+    "closed": 20,
+    "score": -0.25999999999976353,
+    "status": "INSUFFICIENT_CLOSED_TRADES",
+    "censored_open": 0,
+    "trace": "441efe6ff1e138f2"
+   },
+   {
+    "id": "S05-M5",
+    "closed": 50,
+    "score": 0.4719999999995707,
+    "status": "SCORE_AVAILABLE",
+    "censored_open": 0,
+    "trace": "3185c06490111a27"
+   }
+  ],
+  "test": {
+   "id": "S01-M5",
+   "closed": 1,
+   "score": 0.9599999999991269,
+   "trace": "9e1ad21e31c27260",
+   "warmup": 0
+  },
+  "pbo": "NOT COMPUTABLE",
+  "dsr": {
+   "S01-M5": "NOT COMPUTABLE",
+   "S02-M5": "NOT COMPUTABLE",
+   "S05-M5": "NOT COMPUTABLE"
+  },
+  "ci_status": {
+   "S01-M5": "AVAILABLE",
+   "S02-M5": "INSUFFICIENT_SAMPLE",
+   "S05-M5": "AVAILABLE"
+  }
+ },
+ "tail30plus1": {
+  "winner": "S01-M5",
+  "reason": "HIGHEST_TRAINING_SCORE",
+  "training": [
+   {
+    "id": "S01-M5",
+    "closed": 30,
+    "score": 0.9599999999991269,
+    "status": "SCORE_AVAILABLE",
+    "censored_open": 1,
+    "trace": "8211c9d104147b76"
+   },
+   {
+    "id": "S02-M5",
+    "closed": 20,
+    "score": -0.25999999999976353,
+    "status": "INSUFFICIENT_CLOSED_TRADES",
+    "censored_open": 0,
+    "trace": "441efe6ff1e138f2"
+   },
+   {
+    "id": "S05-M5",
+    "closed": 50,
+    "score": 0.4719999999995707,
+    "status": "SCORE_AVAILABLE",
+    "censored_open": 1,
+    "trace": "b751f101f9f280f1"
+   }
+  ],
+  "test": {
+   "id": "S01-M5",
+   "closed": 1,
+   "score": 0.9599999999991269,
+   "trace": "9e1ad21e31c27260",
+   "warmup": 0
+  },
+  "pbo": "NOT COMPUTABLE",
+  "dsr": {
+   "S01-M5": "NOT COMPUTABLE",
+   "S02-M5": "NOT COMPUTABLE",
+   "S05-M5": "NOT COMPUTABLE"
+  },
+  "ci_status": {
+   "S01-M5": "AVAILABLE",
+   "S02-M5": "INSUFFICIENT_SAMPLE",
+   "S05-M5": "AVAILABLE"
+  }
+ },
+ "secs": 197.2
+}
