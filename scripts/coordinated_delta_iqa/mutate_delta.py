@@ -11,6 +11,7 @@ from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -153,7 +154,10 @@ def one(args, mutant):
             env = dict(os.environ, PYTHONTZPATH="", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTHONDONTWRITEBYTECODE="1", **extra)
             t = time.time()
             code, tail = run(cmd, cwd, env)
-            out[label] = {0: "SURVIVED", 1: "KILLED"}.get(code, "ERROR")
+            result = "SURVIVED" if code == 0 else "ERROR"
+            if code == 1 and re.search(r"\b[1-9]\d* failed\b", tail):
+                result = "KILLED"
+            out[label] = result
             out[label + "_secs"] = round(time.time() - t, 1)
             out[label + "_tail"] = tail.strip().splitlines()[-1] if tail.strip() else ""
         return out

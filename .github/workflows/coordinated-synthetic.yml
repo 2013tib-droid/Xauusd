@@ -32,8 +32,16 @@ jobs:
       - run: |
           python scripts/check_dataset_commit.py
           sha256sum -c reports/phase04_refreeze/SHA256SUMS
-          python -m xauusd.research.phase03c.walk_forward_registry --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 --output "$RUNNER_TEMP/registry.json"
-          cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.v2.json
+          if test "$GITHUB_REF_NAME" = codex/targeted-final-research; then
+            sha256sum -c reports/phase04_refreeze/targeted-SHA256SUMS
+            for seed in 0 4242 99; do
+              PYTHONHASHSEED="$seed" python -m xauusd.research.phase03c.walk_forward_registry --source-sha 61447138434387b8977d4cb8f6cbe6d704ccb6ae --output "$RUNNER_TEMP/registry.json"
+              cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.targeted.json
+            done
+          else
+            python -m xauusd.research.phase03c.walk_forward_registry --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 --output "$RUNNER_TEMP/registry.json"
+            cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.v2.json
+          fi
           git diff --exit-code 0875b37609a9d770d619d1d0e9b838f47834e63d -- xauusd/engine.py web/tests web/engine.js
           python -m pytest -q tests/
           node web/tests/parity.mjs

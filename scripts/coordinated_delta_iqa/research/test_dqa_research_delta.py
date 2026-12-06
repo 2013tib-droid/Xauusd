@@ -414,7 +414,7 @@ def test_dense_order_test_perturbation_and_warmup_isolation():
     recipes = _mixed(f, 30)
     m = manifest("S05", "S02", "S01")
     ordered = run(f, recipes, m)
-    assert ordered == run(f, recipes[::-1], manifest("S01", "S02", "S05"))
+    assert ordered == run(f, recipes, manifest("S01", "S02", "S05"), events=rows(recipes)[::-1])
     changed_test = run(f, recipes[:-1] + (replace(recipes[-1], name="bearish_reclaim"),), m)
     assert ordered["training"] == changed_test["training"]
     assert ordered["winner"] == changed_test["winner"] and ordered["test"] != changed_test["test"]
