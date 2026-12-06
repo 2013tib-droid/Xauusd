@@ -1,22 +1,27 @@
 name: Synthetic realtime v2 delta
 on:
   push:
-    branches: [codex/coordinated-realtime]
+    branches: [codex/coordinated-realtime, codex/coordinated-completion-realtime]
 permissions:
   contents: read
 jobs:
   realtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
       PYTHONTZPATH: ""
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -m pip install -r requirements-data.txt -r requirements-realtime.txt httpx==0.28.1
-          python -m pytest -q tests/independent/phase05a_v2 tests/realtime/test_phase_05a_timing_v2.py
+          python -m pytest -q tests/independent/phase05a_v2 tests/realtime/test_phase_05a_timing_v2.py tests/realtime/test_phase_05a_writer_integration.py tests/realtime/test_collector_v2_handoff.py
+          git archive 0f7d2cc548ce4ecc4fd751f5523ee3504c303f70 reports/phase_05a_v2_iqa/tests | tar -x -C "$RUNNER_TEMP"
+          python -m pytest -q --runxfail "$RUNNER_TEMP/reports/phase_05a_v2_iqa/tests"
