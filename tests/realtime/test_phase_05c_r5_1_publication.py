@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from inspect import signature
+import json
 import sqlite3
 from threading import Event, Thread
 from time import monotonic, sleep
@@ -268,7 +269,6 @@ def test_recovery_publication_obeys_capture_deadline(tmp_path, monkeypatch, late
             assert query(path, "SELECT * FROM batch_health") == []
             # R5 passes source settings verbatim as constructor arguments.
             # Even before reading an input, its unversioned signature refuses.
-            import json
             config = json.loads(query(path, "SELECT value FROM settings")[0][0])
             with pytest.raises(TypeError, match="publication_unconfirmed"):
                 TickJournal(output, **config)
@@ -279,3 +279,18 @@ def test_recovery_publication_obeys_capture_deadline(tmp_path, monkeypatch, late
     else:
         replay_ticks(path, output)
         assert bounds(output) == before[:2]
+
+
+def test_reopen_upgrades_an_existing_quarantine_without_publishing(tmp_path):
+    path = tmp_path / "capture.db"
+    with closing(TickJournal(path, BINDING, START)) as journal, journal.db:
+        # An R5.1 quarantine has the marker and the original settings shape.
+        journal.db.execute("INSERT INTO capture_publication_pending VALUES (1)")
+        assert "publication_unconfirmed" not in json.loads(journal.config)
+    with closing(TickJournal(path, BINDING, START)):
+        stored = query(path, "SELECT value FROM settings")[0][0]
+        assert json.loads(stored)["publication_unconfirmed"] is True
+        assert query(path, "SELECT * FROM capture_publication_pending") == [(1,)]
+        assert query(path, "SELECT * FROM batch_health") == []
+    with pytest.raises(ValueError, match="CAPTURE_PUBLICATION_UNCONFIRMED"):
+        replay_ticks(path, tmp_path / "refused.db")

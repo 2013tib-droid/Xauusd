@@ -38,7 +38,7 @@ condition() (
       pids+=("$!")
       ;;
     mixed2)
-      for test in tests/test_engine.py tests/realtime/test_phase_05c_r5_1_publication.py; do
+      for test in tests/test_engine.py tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline; do
         setsid bash -c 'while true; do
             "$1" -m pytest -q -p no:cacheprovider "$2" >/dev/null 2>&1 || exit
             node web/tests/parity.mjs >/dev/null 2>&1 || exit

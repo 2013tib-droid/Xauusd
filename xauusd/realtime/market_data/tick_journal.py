@@ -203,6 +203,9 @@ class TickJournal:
                 ):
                     raise RuntimeError("Batch journal binding or configuration changed")
                 self._install_publication_guard()
+                if stored is not None and stored[0] == self.config and _publication_pending(self.db):
+                    # Upgrade existing R5.1 quarantines without clearing the marker.
+                    self.db.execute("UPDATE settings SET value=?", (self.pending_config,))
                 self.db.execute("DROP INDEX IF EXISTS coverage_due")
                 if not self.db.execute("SELECT 1 FROM coverage_schema").fetchone():
                     self._restore_coverage(minute(origin_ms))
