@@ -403,6 +403,14 @@ def test_risk_state_continuity_and_prefix(tmp_path):
     assert control_prefix["trades"][0] == control["trades"][0]
 
 
+def test_calendar_rejects_partition_ending_before_declared_coverage():
+    doc = standard()
+    doc["coverage"]["end"] += MINUTE
+    evidence = json_bytes(doc)
+    with pytest.raises(CalendarError, match="calendar ends before its effective range"):
+        load_calendar(evidence, SOURCE, expected_sha256=sha256(evidence), mode="research")
+
+
 @pytest.mark.parametrize("field, value", [("namespace", "production"), ("synthetic", False)])
 def test_handoff_rejects_publications_outside_synthetic_quarantine(tmp_path, monkeypatch, field, value):
     from tools.phase02b_int_cal import adapter
