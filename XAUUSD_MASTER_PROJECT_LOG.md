@@ -1,12 +1,12 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.6 | Updated: 6 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.7 | Updated: 6 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
-Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; research correctness remediation and protocol re-freeze required. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, remediation delta review and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; real data qualification and operational verification are the critical path. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
+Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; coordinated remediation published, protocol v2 reproduced; 13 archived independent research failures require disposition. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, remediation delta review and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; real data qualification and operational verification are the critical path. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
 
 ## 3. Phase register
 | Phase | Scope | Current reported status | Remaining gate |
@@ -17,7 +17,7 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 | 03B | Strategy framework | Independent QA PASS WITH LIMITATIONS | 03BC remediation and delta IQA |
 | 03C | Quant research framework | Independent QA PASS WITH LIMITATIONS; synthetic quarantine only | 03BC remediation, registry re-freeze and delta IQA |
 | 04 | Historical strategy validation | BLOCKED / NOT AUTHORIZED | 03BC-01–05 remediation, protocol re-freeze 02/05/07/10, qualified data/calendar/news, reviewed loader/handoff, explicit authorization |
-| 05A | Realtime infrastructure | Independent v2 QA PASS WITH LIMITATIONS (synthetic) | RT2-IQA-01/02/03, native timing/clock, real feed and actionable signal gates |
+| 05A | Realtime infrastructure | Independent v2 QA PASS WITH LIMITATIONS (synthetic) | Writer deadline/clock prototype wiring, checkpoint delta IQA, native timing/clock, real feed and actionable signal gates |
 | 05B | Dashboard | Integration PASS WITH LIMITATIONS (Linux/Chromium) | Windows delta UAT, ancestry and release |
 | 05C | Live market data | R5.1 PASS WITH LIMITATIONS; DC-IQA-01 open | R51-IQA-01/02/03 engineering fixes pending IQA; timing availability open; native verification and separate pilot authorization |
 
@@ -126,9 +126,19 @@ Source: owner-supplied Claude independent QA; GPT has not rerun tests. QA branch
 - Reports: PHASE_05A_REALTIME_V2_INDEPENDENT_QA.md, PHASE_05A_REALTIME_V2_LATENCY_EVIDENCE.md, PHASE_05A_REALTIME_V2_SAFETY_GATE_REVIEW.md, PHASE_05A_REALTIME_V2_IQA_HANDOFF.md under reports/ at QA SHA; evidence reports/phase_05a_v2_iqa/.
 - No implementation change, merge, PR, demo, pilot, historical execution, signals or trading authorization.
 
+### 6 December 2026 — Coordinated research/realtime remediation
+Source: owner-supplied Codex report; GPT has not rerun tests. Reports SHA e6fc0c64de8e9d7f94fcf8a20edb61d21f9aa256.
+- Research 529f2818ba34b7d01500fe2d60ab442a5abaa90d: hosted 47657101699, 542 passed/3 inherited strict xfails. Both late-stop fixtures corrected from +USD22.40 to modeled -USD24.00. Original 49-composition probe reproduced 18 selection changes; 120 censored attempts retain closed-trade scores, no winners under 30-trade floor. Archived independent suite 128 passed/13 failed; each failure requires explicit contract-change or regression disposition. Protocol v2 and registry hashes reproduced; historical holdout confirmatory only.
+- Realtime 8da0f181543daebaf5b15eb06cdb6322d6db2704: hosted 47657539225, 302 passed. Checkpoint tampering regression now passes; 76/162 matrix and 18 extra boundaries pass. Monotonic deadline and clock-confidence tests cover staged prototype only; actual writer wiring, bounded recovery, native clock/feed remain open.
+- Collector contract a417d0cb0945ba11b04ba76b96ef78ad89a9e318: hosted 47657538542, 8 passed. DC-IQA-01 open pending comparable same-host evidence; 150 ms fail-closed session stop preserved.
+- Integrated 12db284f8eba792929820ce413bb7644b0f440f8: hosted 47657539705, 1157 passed/3 inherited strict xfails; engine parity and synthetic dashboard browser checks pass.
+- PR #11 remains open with green checks on pinned head; reported base differs from current main; protection unapplied. No implementation merge or operational authorization.
+- Next: classify and resolve all 13 archived research failures without weakening safety assertions; wire trusted deadline and clock-confidence checks into actual v2 writer; verify commit/publication and checkpoint integrity end-to-end; publish new exact pins and hosted evidence; independently audit delta, collector residuals and integration. Do not infer closure of unreported findings.
+- Reports: XAUUSD_03BC_REMEDIATION.md, XAUUSD_PHASE04_PROTOCOL_REFREEZE.md, XAUUSD_REALTIME_V2_REMEDIATION.md, XAUUSD_RESEARCH_REALTIME_INTEGRATION_VERIFICATION.md, XAUUSD_COORDINATED_REMEDIATION_IQA_HANDOFF.md under reports/ at report SHA.
+
 ## 5. Next actions — ordered gates
 1. Review CI drafts and PR #11 topology; bootstrap provenance on unrelated hosted PR before requiring it; owner applies protection and verify via API. Collector requires controlled same-host comparison and independent R51 closure. Retain Phase 04 protocol/holdout and demo-only runbook blockers.
-2. Codex: coordinated 03BC remediation and protocol re-freeze, RT2-IQA-01/02/03 and regression coverage; rerun v2 on re-frozen research baseline. Separately authored delta IQA and integrated gate review. Native bridge/recovery requirements remain explicit before native use. Do not repeat closed HDR2 or unchanged 03BC/05A audits absent material evidence.
+2. Codex: complete writer wiring and classify/resolve 13 archived research failures; publish corrected pins and hosted evidence. Separately authored delta IQA and integrated gate review. Native bridge/recovery requirements remain explicit before native use. Do not repeat closed HDR2 or unchanged 03BC/05A audits absent material evidence.
 3. Owner track: reconcile existing Windows/demo/UAT evidence first; produce delta-only checklist, independently review native evidence and qualify UTC/recovery. Do not repeat proven checks without justification.
 4. Resolve R5.1 residual findings; separate written demo-check authorization and pilot authorization, real tick density/storage sizing, bounded diagnostic pilot and independent disposition.
 5. Historical provider pilot and full acquisition require separate authorization, qualified tick bid/ask data and verified calendar.
@@ -155,6 +165,8 @@ Use this file as the canonical project log. On each new audit or engineering rep
 
 | 1.6 | 2026-12-06 | Independent 05A v2 QA; synthetic HOLD lifted; clock wording corrected and realtime blockers recorded. |
 
+| 1.7 | 2026-12-06 | Coordinated remediation candidates and hosted CI recorded; research regressions and writer integration remain open. |
+
 ## 8. Reference links
 - https://github.com/2013tib-droid/Xauusd
 - https://github.com/2013tib-droid/Xauusd/blob/3f87c03a215c0fb8a3a45325b54e74b67a545b0b/reports/PHASE_02B_HDR2_WINPREP_R3_INDEPENDENT_QA.md
@@ -170,6 +182,8 @@ Use this file as the canonical project log. On each new audit or engineering rep
 - https://github.com/2013tib-droid/Xauusd/tree/120ffc4718617df520a74644a36e7c0c97fda498/reports
 
 - https://github.com/2013tib-droid/Xauusd/tree/0f7d2cc548ce4ecc4fd751f5523ee3504c303f70/reports
+
+- https://github.com/2013tib-droid/Xauusd/tree/e6fc0c64de8e9d7f94fcf8a20edb61d21f9aa256/reports
 
 ## 9. Owner directive — Small Capital & Adaptive Risk Research (2026-12-06)
 
