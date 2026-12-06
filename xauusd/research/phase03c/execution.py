@@ -45,7 +45,6 @@ class Replay:
         self.tick_gap = tick_gap
         self.balance = initial_equity
         self.position = self.pending = self.clock = self.opening = None
-        self.late_open = None
         self.events = []
         self.trades = []
         self.signals = []
@@ -138,9 +137,17 @@ class Replay:
     def _quote(self, q):
         now = q.observed_at
         if now != q.timestamp or not q.valid():
-            if (self.resolution == "M1" and q.valid() and self.position is not None
-                    and self.position.covered == q.timestamp):
-                self.late_open = q
+            p = self.position
+            if (self.resolution == "tick" and p is not None and q.valid()
+                    and p.quote.timestamp <= q.timestamp < now
+                    and not self.calendar.overlaps(q.timestamp, q.timestamp + timedelta(microseconds=1), now)):
+                price = q.bid if p.side == 1 else q.ask
+                if p.side * (price - p.plan.sl) <= 0:
+                    # The historical side price bounds the model; no receipt-time fill is known.
+                    self._mark(price)
+                    self._exit(price, "STOP", slip=self.cfg.slippage,
+                               fallback="LATE_TICK_STOP_MODEL")
+                    return
             self._record("QUOTE_IGNORED", reason="LATE_QUOTE" if now != q.timestamp else "INVALID_QUOTE")
             return
         if self.calendar.overlaps(now, now + timedelta(microseconds=1), now):
@@ -203,13 +210,11 @@ class Replay:
         p, q = self.position, self.opening
         if not p:
             return
-        timely = q is not None and q.timestamp == bar.opens_at
-        if not timely:
-            q = self.late_open
+        timely = (q is not None and q.timestamp == bar.opens_at
+                  and (q.bid, q.ask) == (bar.bid.open, bar.ask.open))
         if (not bar.valid(1) or bar.available_at != bar.closes_at
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)
-                or p.covered != bar.opens_at or q is None or q.timestamp != bar.opens_at
-                or (q.bid, q.ask) != (bar.bid.open, bar.ask.open)
+                or p.covered != bar.opens_at
                 or bar.closes_at > p.quote.timestamp + timedelta(minutes=self.cfg.max_hold_minutes)):
             self._record("MINUTE_IGNORED", reason="M1_COVERAGE_UNVERIFIED", resolution="M1")
             return
@@ -228,7 +233,7 @@ class Replay:
             stop_model = series.open if p.side * (series.open - p.plan.sl) < 0 else p.plan.sl
             self._exit(stop_model if stop else p.plan.tp, "STOP" if stop else "TARGET",
                        slip=self.cfg.slippage if stop else 0, ambiguous=stop and target,
-                       fallback="TICK_ORDER_UNAVAILABLE")
+                       fallback="TICK_ORDER_UNAVAILABLE" if timely else "OHLC_STOP_MODEL")
         else:
             p.covered = bar.closes_at
             self.valuation = (bar.bid.close, bar.ask.close)

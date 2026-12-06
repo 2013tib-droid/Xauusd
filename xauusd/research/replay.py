@@ -35,7 +35,6 @@ class Execution:
         self.positions = []
         self.events = []
         self.last_open = None
-        self.late_open = None
         self.next_id = 1
 
     def equity(self, bid, ask):
@@ -65,13 +64,8 @@ class Execution:
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)):
             return
         q = self.last_open
-        def matches(quote):
-            return (quote is not None and quote.valid() and quote.timestamp == bar.opens_at
-                    and (quote.bid, quote.ask) == (bar.bid.open, bar.ask.open))
-
-        timely = matches(q)
-        if not timely and (q is not None and q.timestamp == bar.opens_at or not matches(self.late_open)):
-            return
+        timely = (q is not None and q.valid() and q.timestamp == bar.opens_at
+                  and (q.bid, q.ask) == (bar.bid.open, bar.ask.open))
         for position in self.positions[:]:
             if position.covered_until != bar.opens_at or bar.opens_at >= position.deadline:
                 continue
@@ -89,17 +83,12 @@ class Execution:
             else:
                 position.covered_until = bar.closes_at
 
-    def observe_late_open(self, quote):
-        if quote.valid() and any(p.covered_until == quote.timestamp for p in self.positions):
-            self.late_open = quote
-
     def on_quote(self, quote, signal):
         cfg = self.cfg
         if grid_floor(quote.timestamp, self.timeframe) != quote.timestamp:
             raise ValueError("entry and exit quotes must be on timeframe boundaries")
         stamp = quote.timestamp
         if quote.observed_at != stamp:
-            self.observe_late_open(quote)
             return
         actionable = (signal is not None and signal.entry_at == stamp and signal.timestamp <= stamp
                       and signal.direction in ("LONG", "SHORT"))
@@ -196,15 +185,13 @@ class Replay:
             if event.observed_at == event.timestamp:
                 self.execution.on_quote(event, self.pending)
                 self.pending = None
-            else:
-                self.execution.observe_late_open(event)
             return
+        self.execution.on_candle(event)
         opening = self.execution.last_open
         if (event.valid(self.execution.timeframe) and opening is not None
                 and opening.timestamp == event.opens_at
                 and (not opening.valid() or (opening.bid, opening.ask) != (event.bid.open, event.ask.open))):
             event = replace(event, complete=False)
-        self.execution.on_candle(event)
         equity = (self.execution.equity(event.bid.close, event.ask.close)
                   if event.valid(self.execution.timeframe) else self.execution.balance)
         signal = self.signal_engine.on_candle(event, equity=equity, positions=len(self.execution.positions))

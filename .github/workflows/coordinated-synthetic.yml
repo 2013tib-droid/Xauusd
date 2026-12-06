@@ -1,7 +1,7 @@
 name: Coordinated synthetic verification
 on:
   push:
-    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research]
+    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research, codex/targeted-final-research]
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,3 +37,25 @@ jobs:
           git diff --exit-code 0875b37609a9d770d619d1d0e9b838f47834e63d -- xauusd/engine.py web/tests web/engine.js
           python -m pytest -q tests/
           node web/tests/parity.mjs
+      - if: startsWith(github.ref_name, 'codex/targeted-final-')
+        run: IQA_CANDIDATE_ROOT="$PWD" python -m pytest -q --dense scripts/coordinated_delta_iqa/research
+  research-mutations:
+    if: startsWith(github.ref_name, 'codex/targeted-final-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mutants: [S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,S13,S14,S15,S16,S17,S18]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-data.txt jsonschema==4.26.0
+      - run: |
+          flags=()
+          case "${{ matrix.mutants }}" in S07|S08|S15) flags+=(--dense);; esac
+          python scripts/coordinated_delta_iqa/mutate_delta.py --candidate "$PWD" --python "$(command -v python)" --group research --only "${{ matrix.mutants }}" --out "$RUNNER_TEMP/mutant.json" "${flags[@]}"
