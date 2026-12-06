@@ -1,6 +1,6 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.3 | Updated: 6 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.4 | Updated: 6 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
@@ -127,6 +127,8 @@ Use this file as the canonical project log. On each new audit or engineering rep
 
 | 1.3 | 2026-12-06 | Final engineering remediation; hosted CI and PR #11 pass; protection and collector availability remain open. |
 
+| 1.4 | 2026-12-06 | Owner small-capital and adaptive-risk research directive; no execution authorization. |
+
 ## 8. Reference links
 - https://github.com/2013tib-droid/Xauusd
 - https://github.com/2013tib-droid/Xauusd/blob/3f87c03a215c0fb8a3a45325b54e74b67a545b0b/reports/PHASE_02B_HDR2_WINPREP_R3_INDEPENDENT_QA.md
@@ -138,3 +140,10 @@ Use this file as the canonical project log. On each new audit or engineering rep
 - https://github.com/2013tib-droid/Xauusd/tree/7428e8467bc20074aa76d17fb9c7afaa684e6bdf/reports
 
 - https://github.com/2013tib-droid/Xauusd/tree/d9eb9f62e283f27d42312305cae68b0e4481f1e1/reports
+
+## 9. Owner directive — Small Capital & Adaptive Risk Research (2026-12-06)
+
+Status: OWNER REQUIREMENT RECORDED — RESEARCH EXECUTION BLOCKED. Target initial equity USD 100. Evaluate per-trade risk of 0.5%, 1%, 2%, 3%, 5%, and 7%; compare fixed fractional risk with equity-based adaptive risk. Model compounding, minimum lot, spread, commission, slippage, margin and stop-out. Evaluate maximum drawdown, risk of ruin, losing streak, probability of losing 50% of capital, and probability of capital growth. Use Monte Carlo and stress testing only after data and strategy validation requirements are met and applicable execution authorization is granted. Retain target win rate >60% and positive expectancy, without relaxing existing acceptance thresholds. Report growth versus capital-loss trade-offs; do not select solely by highest profit. Risk of 5–7% is a research scenario only, not live approval.
+
+All existing authorization gates and fail-closed policy remain unchanged. No trading engine changes, historical execution, pilot or live trading without separate approval. No research results or profitability are claimed.
+
