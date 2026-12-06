@@ -101,7 +101,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.1, 6 Desember 2026.</p>
+  <p class="hint">Per log versi 1.4, 6 Desember 2026.</p>
 
   <div class="summary">
     <div class="tile">
@@ -144,6 +144,16 @@
   </div>
 </div>
 
+<div class="card">
+  <h2>Owner Directive — Riset modal kecil &amp; risiko adaptif</h2>
+  <p><span class="tag lock">Riset belum diizinkan berjalan</span> · 6 Desember 2026</p>
+  <p><strong>Modal awal USD 100</strong> · Target win rate &gt;60% dan expectancy positif; ambang validasi yang ada tetap berlaku.</p>
+  <p>Bandingkan fixed fractional dan adaptive risk berdasarkan ekuitas pada risiko 0,5%, 1%, 2%, 3%, 5%, dan 7% per transaksi.</p>
+  <p>Simulasikan compounding, minimum lot, spread, komisi, slippage, margin dan stop-out. Ukur maximum drawdown, risk of ruin, losing streak, peluang kehilangan 50% modal dan peluang pertumbuhan modal.</p>
+  <p>Monte Carlo dan stress testing hanya setelah validasi data dan strategi serta izin eksekusi terpenuhi. Laporkan trade-off pertumbuhan dan kehilangan modal; jangan memilih hanya berdasarkan profit tertinggi.</p>
+  <div class="note warn"><strong>Risiko 5–7% hanya skenario riset.</strong> Bukan izin live. Semua authorization gate dan fail-closed tetap berlaku; tidak ada perubahan engine, historical execution, pilot atau live trading tanpa persetujuan terpisah.</div>
+</div>
+
 <!-- ============================================================ PETA -->
 <div class="card">
   <h2>Peta perjalanan: 11 tahap sampai akhir</h2>
@@ -182,7 +192,7 @@
       <span class="dot">✓</span>
       <div class="step-head"><h3>5 · Audit kesiapan gabungan</h3><span class="code">Consolidated IQA · 690457a</span><span class="tag cond">Dokumen: lulus bersyarat</span><span class="tag no">Integrasi: NO-GO</span></div>
       <p>Semua bagian dicek bersama: 1.104 tes lulus, 19/19 run CI dan 29 SHA terverifikasi. Ketemu 24 blocker; baru 1 yang tertutup (audit HDR2).</p>
-      <p class="left">23 blocker, yang terberat F-01: CI di <code>main</code> belum memasang jsonschema, FastAPI, dan build dashboard.</p>
+      <p class="left">Pembaruan log v1.3: perbaikan CI dan dua pemeriksaan engineering PR #11 lulus hosted; adopsi main, enforcement provenance, protection, review independen dan availability collector masih terbuka.</p>
     </li>
   </ol>
 
@@ -198,7 +208,7 @@
       <span class="dot">6</span>
       <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">Berikutnya</span></div>
       <p>Codex membereskan CI <code>main</code> dan bug INT-CAL F01, merapikan dokumen, tata kelola repo, dan protokol Phase 04. Claude mengaudit 03B, 03C, dan 05A v2 secara independen. Tidak ada merge sebelum direview.</p>
-      <p>Butuh dari kamu: persetujuan untuk perubahan tata kelola repo (branch protection, required checks).</p>
+      <p>Owner sudah menyetujui perbaikan CI, refresh PR #11 tanpa merge dan branch protection; penerapan protection masih tertunda.</p>
     </li>
     <li class="now">
       <span class="dot">7</span>
@@ -367,7 +377,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.1.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.4.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -376,7 +386,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.1 · diperbarui 6 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.4 · diperbarui 6 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
