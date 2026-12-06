@@ -1,12 +1,12 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.8 | Updated: 6 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.9 | Updated: 6 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
-Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; coordinated remediation published, protocol v2 reproduced; 13 archived independent research failures dispositioned by engineering; independent acceptance pending. Actual realtime writer integration reported complete; delta IQA pending. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, remediation delta review and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; real data qualification and operational verification are the critical path. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
+Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; coordinated remediation published, protocol v2 reproduced; 13 archived independent research failures dispositioned by engineering; independent acceptance pending. Actual realtime writer integration reported complete; delta IQA pending. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, remediation delta review and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; six parallel readiness plans published; real data qualification and operational verification are the critical path. Native realtime qualification is a separate path from Phase 04. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
 
 ## 3. Phase register
 | Phase | Scope | Current reported status | Remaining gate |
@@ -146,10 +146,20 @@ Source: owner-supplied Codex report; GPT has not independently rerun tests. Repo
 - Reports: XAUUSD_COORDINATED_REMEDIATION_COMPLETION.md, XAUUSD_03BC_INDEPENDENT_FAILURE_DISPOSITION.md, XAUUSD_REALTIME_WRITER_INTEGRATION_VERIFICATION.md, XAUUSD_COORDINATED_DELTA_IQA_HANDOFF.md at report SHA.
 - Next: independent delta IQA on exact pins, including original invariants behind all 13 failures, dense selection and actual durable writer/API timing, checkpoint/restart/fault behavior, integration equivalence and remaining gates. No historical execution, optimization, pilot, broker connection, actionable signals or trading.
 
+### 6 December 2026 — Parallel data and operational readiness preparation
+Source: owner-supplied Codex documentation report; branch docs/xauusd-parallel-readiness, commit d36d09cd226aab84a2082cccb22e3b67bfda8f1d; reported docs-only diff of six Markdown files against cde6a1bc785d5fabb6607f8dabf58505774ed855. GPT has not independently verified the branch diff.
+- Historical acquisition plan: Dukascopy JForex preferred paired-tick source subject to rights/network; XM MT5 practical first probe and conditional fallback. Neither qualified. Planning estimates 300 GiB free, 3–14 days acquisition, 4–24 hours processing, subject to pilot measurements.
+- Native delta runbook reconciles prior Jalur C/UAT; Windows timezone retest, trusted UTC, native recovery latency and completeness/writer bridge remain open. Proposed 80 matched timing pairs retain 150ms cutoff and fail-closed stop; real-feed timing requires reviewed bounded harness.
+- Governance: PR #11 green hosted merge first parent a3d19acd differs from observed main cde6a1bc; current-base checks, CI/provenance adoption and effective protection open; protection not independently verifiable through connector. Main pushes may trigger Pages deployment; account for this before merge authorization.
+- Research: USD100 directive and frozen protocol retained, >60% win-rate target and positive expectancy unchanged; adaptive-risk rule and Monte Carlo settings are proposals for preregistration, not approved parameters. 5–7% research only.
+- Critical path: provider rights, calendar/news evidence and separately authorized HDR2 acquisition stages can progress alongside independent delta QA and reviewed governance work. Phase 04 requires approved research handoff, qualified historical inputs, signed manifests and explicit owner authorization. Native realtime qualification separate.
+- Reports at readiness SHA: XAUUSD_DATA_ACQUISITION_EXECUTION_PLAN.md, XAUUSD_NATIVE_DELTA_READINESS_RUNBOOK.md, XAUUSD_COLLECTOR_TARGET_HOST_TIMING_PROTOCOL.md, XAUUSD_SMALL_CAPITAL_RESEARCH_EXECUTION_PLAN.md, XAUUSD_ENGINEERING_RELEASE_SEQUENCE.md, XAUUSD_CRITICAL_PATH_AND_OWNER_ACTIONS.md.
+- No acquisition, broker connection, timing trial, pilot, simulation, PR refresh, merge, settings change or deployment reported. Audit candidates unchanged; delta QA pending.
+
 ## 5. Next actions — ordered gates
 1. Review CI drafts and PR #11 topology; bootstrap provenance on unrelated hosted PR before requiring it; owner applies protection and verify via API. Collector requires controlled same-host comparison and independent R51 closure. Retain Phase 04 protocol/holdout and demo-only runbook blockers.
 2. Claude: independently audit the completed writer integration, all 13 research failure dispositions and replacement acceptance, and integrated candidate; verify collector residuals separately where evidence permits. Codex fixes only confirmed remaining defects. Native bridge/recovery requirements remain explicit before native use. Do not repeat closed HDR2 or unchanged 03BC/05A audits absent material evidence.
-3. Owner track: reconcile existing Windows/demo/UAT evidence first; produce delta-only checklist, independently review native evidence and qualify UTC/recovery. Do not repeat proven checks without justification.
+3. Owner track: use published native delta runbook; check storage and environment, provider rights and calendar/news evidence; independently review native evidence and qualify UTC/recovery only under applicable authorization. Do not repeat proven checks without justification.
 4. Resolve R5.1 residual findings; separate written demo-check authorization and pilot authorization, real tick density/storage sizing, bounded diagnostic pilot and independent disposition.
 5. Historical provider pilot and full acquisition require separate authorization, qualified tick bid/ask data and verified calendar.
 6. Phase 04 requires reviewed handoff, corrected frozen protocol and explicit authorization; no claim of pristine holdout without evidence.
@@ -179,6 +189,8 @@ Use this file as the canonical project log. On each new audit or engineering rep
 
 | 1.8 | 2026-12-06 | Coordinated engineering completion; independent delta approval pending. |
 
+| 1.9 | 2026-12-06 | Six parallel readiness plans recorded; separate historical/native critical paths and owner gates clarified. |
+
 ## 8. Reference links
 - https://github.com/2013tib-droid/Xauusd
 - https://github.com/2013tib-droid/Xauusd/blob/3f87c03a215c0fb8a3a45325b54e74b67a545b0b/reports/PHASE_02B_HDR2_WINPREP_R3_INDEPENDENT_QA.md
@@ -198,6 +210,8 @@ Use this file as the canonical project log. On each new audit or engineering rep
 - https://github.com/2013tib-droid/Xauusd/tree/e6fc0c64de8e9d7f94fcf8a20edb61d21f9aa256/reports
 
 - https://github.com/2013tib-droid/Xauusd/tree/f699000df06e16721bd7377c78e9f94cdc6aa0db/reports
+
+- https://github.com/2013tib-droid/Xauusd/tree/d36d09cd226aab84a2082cccb22e3b67bfda8f1d/reports
 
 ## 9. Owner directive — Small Capital & Adaptive Risk Research (2026-12-06)
 
