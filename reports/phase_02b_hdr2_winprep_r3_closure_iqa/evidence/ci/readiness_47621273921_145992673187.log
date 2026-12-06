@@ -1,0 +1,798 @@
+﻿2026-12-06T07:07:29.6209925Z Current runner version: '2.338.2'
+2026-12-06T07:07:29.6229195Z ##[group]Runner Image Provisioner
+2026-12-06T07:07:29.6229948Z Hosted Compute Agent
+2026-12-06T07:07:29.6230395Z Version: 20261111.635
+2026-12-06T07:07:29.6230837Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T07:07:29.6231397Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T07:07:29.6231902Z Worker ID: {283dbe80-bbf8-415f-9553-23d209f76cc7}
+2026-12-06T07:07:29.6232419Z Region: us-east-1
+2026-12-06T07:07:29.6232825Z Cloud: AWS
+2026-12-06T07:07:29.6233250Z ##[endgroup]
+2026-12-06T07:07:29.6234682Z ##[group]Operating System
+2026-12-06T07:07:29.6235137Z Ubuntu
+2026-12-06T07:07:29.6235931Z 26.04.1
+2026-12-06T07:07:29.6236306Z LTS
+2026-12-06T07:07:29.6236696Z ##[endgroup]
+2026-12-06T07:07:29.6237174Z ##[group]Runner Image
+2026-12-06T07:07:29.6237638Z Image: ubuntu-26.04
+2026-12-06T07:07:29.6238052Z Version: 20261129.15.1
+2026-12-06T07:07:29.6239014Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-06T07:07:29.6240136Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-06T07:07:29.6240842Z ##[endgroup]
+2026-12-06T07:07:29.6241672Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T07:07:29.6243592Z Contents: read
+2026-12-06T07:07:29.6244214Z Metadata: read
+2026-12-06T07:07:29.6244665Z ##[endgroup]
+2026-12-06T07:07:29.6246748Z Secret source: Actions
+2026-12-06T07:07:29.6247445Z Cache mode: write
+2026-12-06T07:07:29.6248011Z Prepare workflow directory
+2026-12-06T07:07:29.6476541Z Prepare all required actions
+2026-12-06T07:07:29.6528212Z Getting action download info
+2026-12-06T07:07:29.8186743Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-06T07:07:31.6630010Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-06T07:07:31.8050412Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-12-06T07:07:32.0940939Z Complete job name: jforex-compile
+2026-12-06T07:07:32.1696659Z ##[group]Run actions/checkout@v4
+2026-12-06T07:07:32.1697915Z with:
+2026-12-06T07:07:32.1698673Z   persist-credentials: false
+2026-12-06T07:07:32.1699662Z   repository: 2013tib-droid/Xauusd
+2026-12-06T07:07:32.1706162Z   token: ***
+2026-12-06T07:07:32.1706957Z   ssh-strict: true
+2026-12-06T07:07:32.1707758Z   ssh-user: git
+2026-12-06T07:07:32.1708507Z   clean: true
+2026-12-06T07:07:32.1709332Z   sparse-checkout-cone-mode: true
+2026-12-06T07:07:32.1710239Z   fetch-depth: 1
+2026-12-06T07:07:32.1711019Z   fetch-tags: false
+2026-12-06T07:07:32.1711823Z   show-progress: true
+2026-12-06T07:07:32.1712632Z   lfs: false
+2026-12-06T07:07:32.1713404Z   submodules: false
+2026-12-06T07:07:32.1714272Z   set-safe-directory: true
+2026-12-06T07:07:32.1715424Z   allow-unsafe-pr-checkout: false
+2026-12-06T07:07:32.1716595Z ##[endgroup]
+2026-12-06T07:07:35.2531652Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-06T07:07:35.2533181Z ##[group]Getting Git version info
+2026-12-06T07:07:35.2533731Z Working directory is '/home/runner/work/Xauusd/Xauusd'
+2026-12-06T07:07:35.2534475Z [command]/usr/bin/git version
+2026-12-06T07:07:35.2534754Z git version 2.56.1
+2026-12-06T07:07:35.2547018Z ##[endgroup]
+2026-12-06T07:07:35.2556938Z Temporarily overriding HOME='/home/runner/work/_temp/4c8a14f3-bc65-476b-a5fc-fae190e55d2e' before making global git config changes
+2026-12-06T07:07:35.2557843Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:07:35.2560291Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd
+2026-12-06T07:07:35.2950091Z Deleting the contents of '/home/runner/work/Xauusd/Xauusd'
+2026-12-06T07:07:35.2962449Z ##[group]Initializing the repository
+2026-12-06T07:07:35.2963064Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd
+2026-12-06T07:07:35.3796352Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T07:07:35.3797396Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T07:07:35.3798462Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T07:07:35.3798906Z hint: call:
+2026-12-06T07:07:35.3799136Z hint:
+2026-12-06T07:07:35.3799522Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T07:07:35.3799860Z hint:
+2026-12-06T07:07:35.3800184Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T07:07:35.3800776Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T07:07:35.3801230Z hint:
+2026-12-06T07:07:35.3801533Z hint: 	git branch -m <name>
+2026-12-06T07:07:35.3801819Z hint:
+2026-12-06T07:07:35.3802179Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T07:07:35.3821973Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/.git/
+2026-12-06T07:07:35.3830990Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:07:35.3900772Z ##[endgroup]
+2026-12-06T07:07:35.3901259Z ##[group]Disabling automatic garbage collection
+2026-12-06T07:07:35.3903391Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T07:07:35.3925223Z ##[endgroup]
+2026-12-06T07:07:35.3925966Z ##[group]Setting up auth
+2026-12-06T07:07:35.3930639Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:07:35.3954375Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:07:35.8370031Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:07:35.8395194Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:07:35.8575905Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:07:35.8598216Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:07:35.8773233Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T07:07:35.8799913Z ##[endgroup]
+2026-12-06T07:07:35.8800351Z ##[group]Fetching the repository
+2026-12-06T07:07:35.8806074Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +264b79485c37a28dde30b39a49cecabf5c950346:refs/remotes/origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:36.3178054Z From https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:07:36.3178690Z  * [new ref]         264b79485c37a28dde30b39a49cecabf5c950346 -> origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:36.3184830Z ##[endgroup]
+2026-12-06T07:07:36.3185772Z ##[group]Determining the checkout info
+2026-12-06T07:07:36.3186326Z ##[endgroup]
+2026-12-06T07:07:36.3188978Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T07:07:36.3266314Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T07:07:36.3267672Z ##[group]Checking out the ref
+2026-12-06T07:07:36.3268492Z [command]/usr/bin/git checkout --progress --force -B codex/phase-02b-hdr2-operational-readiness refs/remotes/origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:36.3503352Z Switched to a new branch 'codex/phase-02b-hdr2-operational-readiness'
+2026-12-06T07:07:36.3512859Z branch 'codex/phase-02b-hdr2-operational-readiness' set up to track 'origin/codex/phase-02b-hdr2-operational-readiness'.
+2026-12-06T07:07:36.3519223Z ##[endgroup]
+2026-12-06T07:07:36.3577036Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T07:07:36.3593822Z 264b79485c37a28dde30b39a49cecabf5c950346
+2026-12-06T07:07:36.3602760Z ##[group]Removing auth
+2026-12-06T07:07:36.3603697Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:07:36.3623991Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:07:36.3809273Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:07:36.3824318Z http.https://github.com/.extraheader
+2026-12-06T07:07:36.3829801Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-06T07:07:36.3850511Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:07:36.4021513Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:07:36.4041090Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:07:36.4209968Z ##[endgroup]
+2026-12-06T07:07:36.4399922Z ##[group]Run actions/setup-python@v5
+2026-12-06T07:07:36.4400219Z with:
+2026-12-06T07:07:36.4400451Z   python-version: 3.12
+2026-12-06T07:07:36.4400718Z   check-latest: false
+2026-12-06T07:07:36.4402524Z   token: ***
+2026-12-06T07:07:36.4402758Z   update-environment: true
+2026-12-06T07:07:36.4403022Z   allow-prereleases: false
+2026-12-06T07:07:36.4403261Z   freethreaded: false
+2026-12-06T07:07:36.4403477Z ##[endgroup]
+2026-12-06T07:07:36.5446205Z ##[group]Installed versions
+2026-12-06T07:07:36.8746221Z (node:2439) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:07:36.8747039Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:07:36.8747407Z Successfully set up CPython (3.12.16)
+2026-12-06T07:07:36.8748004Z ##[endgroup]
+2026-12-06T07:07:36.8920101Z ##[group]Run actions/setup-java@v4
+2026-12-06T07:07:36.8920362Z with:
+2026-12-06T07:07:36.8920605Z   distribution: temurin
+2026-12-06T07:07:36.8920840Z   java-version: 21
+2026-12-06T07:07:36.8921059Z   java-package: jdk
+2026-12-06T07:07:36.8921288Z   check-latest: false
+2026-12-06T07:07:36.8921530Z   server-id: github
+2026-12-06T07:07:36.8921775Z   server-username: GITHUB_ACTOR
+2026-12-06T07:07:36.8922059Z   server-password: GITHUB_TOKEN
+2026-12-06T07:07:36.8922313Z   overwrite-settings: true
+2026-12-06T07:07:36.8922576Z   job-status: success
+2026-12-06T07:07:36.8924383Z   token: ***
+2026-12-06T07:07:36.8924614Z env:
+2026-12-06T07:07:36.8924869Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:36.8925471Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:07:36.8925883Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:36.8926230Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:36.8926699Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:36.8927045Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:07:36.8927349Z ##[endgroup]
+2026-12-06T07:07:37.0648686Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-12-06T07:07:37.0653915Z ##[group]Installed distributions
+2026-12-06T07:07:37.0683923Z Resolved Java 21.0.13+2 from tool-cache
+2026-12-06T07:07:37.0684255Z Setting Java 21.0.13+2 as the default
+2026-12-06T07:07:37.0691079Z (node:2447) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:07:37.0691945Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:07:37.0693152Z Creating toolchains.xml for JDK version 21 from temurin
+2026-12-06T07:07:37.0743078Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-06T07:07:37.0743465Z 
+2026-12-06T07:07:37.0743829Z Java configuration:
+2026-12-06T07:07:37.0744449Z   Distribution: temurin
+2026-12-06T07:07:37.0744886Z   Version: 21.0.13+2
+2026-12-06T07:07:37.0745548Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T07:07:37.0745903Z 
+2026-12-06T07:07:37.0746342Z ##[endgroup]
+2026-12-06T07:07:37.0759843Z Creating settings.xml with server-id: github
+2026-12-06T07:07:37.0776411Z Writing to /home/runner/.m2/settings.xml
+2026-12-06T07:07:37.0890419Z ##[group]Run set -euo pipefail
+2026-12-06T07:07:37.0890834Z [36;1mset -euo pipefail[0m
+2026-12-06T07:07:37.0891223Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-06T07:07:37.0891511Z [36;1mcd "$RUNNER_TEMP"[0m
+2026-12-06T07:07:37.0892095Z [36;1mcurl -fsSL --max-time 45 -o jforex-api.jar 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar'[0m
+2026-12-06T07:07:37.0892832Z [36;1mecho 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  jforex-api.jar' | sha256sum -c[0m
+2026-12-06T07:07:37.0893289Z [36;1mmkdir classes[0m
+2026-12-06T07:07:37.0893595Z [36;1mjavac --release 8 -cp jforex-api.jar -d classes \[0m
+2026-12-06T07:07:37.0893948Z [36;1m  "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java" \[0m
+2026-12-06T07:07:37.0894361Z [36;1m  "$GITHUB_WORKSPACE/scripts/hdr2_r1_qa/JForexHistoryProbe.java"[0m
+2026-12-06T07:07:37.0894836Z [36;1mjavac --release 11 -cp jforex-api.jar:classes -d classes \[0m
+2026-12-06T07:07:37.0895223Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_iqa/DesktopProbe.java"[0m
+2026-12-06T07:07:37.0896279Z [36;1mmkdir probe desktop legacy-classes[0m
+2026-12-06T07:07:37.0896604Z [36;1mjavac --release 8 -cp jforex-api.jar -d legacy-classes \[0m
+2026-12-06T07:07:37.0896975Z [36;1m  "$GITHUB_WORKSPACE/scripts/JForexHistoryProbe.java"[0m
+2026-12-06T07:07:37.0897365Z [36;1mjavac --release 11 -cp jforex-api.jar:legacy-classes -d legacy-classes \[0m
+2026-12-06T07:07:37.0897776Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_r2/LegacyDesktopRefusal.java"[0m
+2026-12-06T07:07:37.0898242Z [36;1mjava -cp jforex-api.jar:legacy-classes LegacyDesktopRefusal 0[0m
+2026-12-06T07:07:37.0898650Z [36;1mjava -cp jforex-api.jar:classes JForexHistoryProbe "$RUNNER_TEMP/probe"[0m
+2026-12-06T07:07:37.0899074Z [36;1mjava -cp jforex-api.jar:classes DesktopProbe "$RUNNER_TEMP/desktop"[0m
+2026-12-06T07:07:37.0899583Z [36;1mbash "$GITHUB_WORKSPACE/scripts/winprep_r1_iqa/run_java_probes.sh" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/jforex-api.jar"[0m
+2026-12-06T07:07:37.0900083Z [36;1mjavac --release 11 -cp jforex-api.jar:classes -d classes \[0m
+2026-12-06T07:07:37.0900506Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_r1_iqa/IndependentDesktopProbe.java" \[0m
+2026-12-06T07:07:37.0900952Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_r2/ArchivePathProbe.java"[0m
+2026-12-06T07:07:37.0901391Z [36;1mjava -cp jforex-api.jar:classes ArchivePathProbe "$RUNNER_TEMP/archive-path-probe"[0m
+2026-12-06T07:07:37.0901919Z [36;1mpython "$GITHUB_WORKSPACE/scripts/winprep_r2/java_faults.py" "$RUNNER_TEMP/jforex-api.jar" "$GITHUB_WORKSPACE"[0m
+2026-12-06T07:07:37.0902512Z [36;1mpython "$GITHUB_WORKSPACE/scripts/winprep_r2_iqa/run_r2_probes.py" "$RUNNER_TEMP/jforex-api.jar" "$GITHUB_WORKSPACE"[0m
+2026-12-06T07:07:37.1307445Z shell: /usr/bin/bash -e {0}
+2026-12-06T07:07:37.1307722Z env:
+2026-12-06T07:07:37.1307981Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:37.1308414Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:07:37.1308806Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:37.1309150Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:37.1309532Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:37.1309862Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:07:37.1310259Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T07:07:37.1310676Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T07:07:37.1311144Z ##[endgroup]
+2026-12-06T07:07:37.1939647Z jforex-api.jar: OK
+2026-12-06T07:07:38.8490610Z warning: [options] source value 8 is obsolete and will be removed in a future release
+2026-12-06T07:07:38.8491281Z warning: [options] target value 8 is obsolete and will be removed in a future release
+2026-12-06T07:07:38.8511650Z warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+2026-12-06T07:07:39.5860668Z 3 warnings
+2026-12-06T07:07:40.4411072Z warning: [options] source value 8 is obsolete and will be removed in a future release
+2026-12-06T07:07:40.4412126Z warning: [options] target value 8 is obsolete and will be removed in a future release
+2026-12-06T07:07:40.4434444Z warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+2026-12-06T07:07:40.6446726Z 3 warnings
+2026-12-06T07:07:41.3418807Z Direct legacy strategy, blank date plus older date: mocked requests=0
+2026-12-06T07:07:41.7274923Z JForex synthetic resume, exclusions, errors, interruption and tamper checks passed
+2026-12-06T07:07:41.9309095Z JF-REJECT passed: wrong instrument, invalid bounds and null history handled
+2026-12-06T07:07:41.9506789Z API: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  /home/runner/work/_temp/jforex-api.jar
+2026-12-06T07:07:42.7774664Z == candidate developer probes
+2026-12-06T07:07:43.2677372Z JForex synthetic resume, exclusions, errors, interruption and tamper checks passed
+2026-12-06T07:07:43.4894450Z JF-REJECT passed: wrong instrument, invalid bounds and null history handled
+2026-12-06T07:07:44.3285765Z == candidate independent probe
+2026-12-06T07:07:44.4354072Z CASE A1 Pilot extended to 2h with self-consistent Pilot approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4368032Z CASE A2 Pilot widened to full target, Pilot token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4418438Z CASE A3 Full stage full target with Pilot token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4425989Z CASE A4 Full stage arbitrary 3-month range with Full token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4427107Z CASE A5 Full stage mid-month month-length range | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4427999Z CASE A6 Stage name case variant | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4446609Z CASE A7 Settings modified after approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4464501Z CASE A8 Session differs from approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4468038Z CASE A9 Destination folder substituted after approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4477524Z CASE A10 Approval bound to a different strategy-files root | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4478931Z CASE A11 LIVE environment with otherwise valid approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4482194Z CASE A12 Approval file stored inside output folder | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4484431Z CASE A13 Relative approval path | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4485044Z CASE A14 Symlinked approval file | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.4485896Z CASE A15 Approval with trailing bytes | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-06T07:07:44.5703946Z CASE A16 CONTROL Full stage single calendar month with Full token | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:44.5783693Z CASE A17 CONTROL exact Pilot window | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:44.5806759Z CASE A18 Completed folder re-run under a new session/approval | expected calls=0 refused | actual calls=0 status=SESSION_OR_REQUEST_MISMATCH | PASS
+2026-12-06T07:07:44.5854365Z CASE A19 Restart of completed folder is idempotent (no new request) | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:44.5983846Z CASE O o-unknown-csv unrecognized artifact '1579100400000_1579104000000.csv' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-06T07:07:44.6014176Z CHECK O o-unknown-csv all bytes preserved | PASS
+2026-12-06T07:07:44.6056413Z CASE O o-unjournaled-csv unrecognized artifact '1579096800000_1579100400000.csv' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-06T07:07:44.6058025Z CHECK O o-unjournaled-csv all bytes preserved | PASS
+2026-12-06T07:07:44.6127081Z CASE O o-seal-only unrecognized artifact '1579096800000_1579100400000.sealed' | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:44.6129956Z CHECK O o-seal-only all bytes preserved | PASS
+2026-12-06T07:07:44.6192393Z CASE O o-random-receipt unrecognized artifact '0000000000001_0000000000002.receipt' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-06T07:07:44.6195394Z CHECK O o-random-receipt all bytes preserved | PASS
+2026-12-06T07:07:44.6270499Z CASE O5 CONTROL capture for tamper case | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:44.6297118Z CASE O6 Sealed CSV tampered, restart | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-06T07:07:44.6297660Z CHECK O6b tampered CSV bytes preserved | PASS
+2026-12-06T07:07:44.6396356Z CASE O7 Seal disagrees with final receipt | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:44.6506210Z OBSERVED O8 Symlinked 'interrupted' archive: history calls=0, staging moved through link=false, status=OUTPUT_COLLISION
+2026-12-06T07:07:44.6521638Z CHECK O8 Refusal preserves staging and leaves link target untouched | PASS
+2026-12-06T07:07:44.6986841Z CASE C1 CONTROL Full month, two hourly chunks then stop | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:44.6989118Z CASE C2 Earlier hour removed while later hour remains | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:44.7452372Z CASE C3 CONTROL capture before tail truncation | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:44.7500610Z OBSERVED C3 NEW-01 final hour removed (receipt+seal+csv): restart history calls=0 (0 would mean detected), status=RECEIPT_MISMATCH
+2026-12-06T07:07:44.7501917Z CASE C3 Missing committed tail refuses restart | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:44.7502833Z INDEPENDENT-JF: all expectations met
+2026-12-06T07:07:45.6202311Z CASE Occupied archive path | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-06T07:07:45.6236280Z CHECK Occupied path and staging preserved | PASS
+2026-12-06T07:07:45.6237221Z CASE Symlinked ancestor | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-06T07:07:45.6238276Z CASE Redirected archive | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-06T07:07:45.6239068Z CHECK Redirect leaves outside empty and staging intact | PASS
+2026-12-06T07:07:45.6243327Z CASE Traversal in folder setting | expected calls=0 refused | actual calls=0 status=HDR2 capture stopped (IllegalArgumentException) | PASS
+2026-12-06T07:07:47.9486901Z CASE Recovery scope-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:47.9546574Z CASE Idempotent scope-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:47.9665006Z CASE Recovery scope-after | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:47.9703674Z CASE Idempotent scope-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:47.9856384Z CASE Recovery session-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:47.9891427Z CASE Idempotent session-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0011067Z CASE Recovery session-after | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:48.0038056Z CASE Idempotent session-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0117839Z CASE Recovery request-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:48.0186260Z CASE Idempotent request-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0290123Z CASE Recovery request-after | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:48.0309593Z CASE Idempotent request-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0417049Z CASE Recovery prepared-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:48.0449865Z CASE Idempotent prepared-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0543503Z CASE Recovery prepared-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0586238Z CASE Idempotent prepared-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0718618Z CASE Recovery seal-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0736168Z CASE Idempotent seal-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0809611Z CASE Recovery seal-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0836157Z CASE Idempotent seal-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0926283Z CASE Recovery receipt-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.0928717Z CASE Idempotent receipt-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.1000726Z CASE Recovery receipt-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.1015939Z CASE Idempotent receipt-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.1106588Z CASE Recovery committed-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.1107718Z CASE Idempotent committed-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.1177916Z CASE Recovery committed-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.1202371Z CASE Idempotent committed-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-06T07:07:48.1653348Z $ javac --release 11 -cp /home/runner/work/_temp/jforex-api.jar -d /tmp/tmpc8ysjiql/plain /home/runner/work/Xauusd/Xauusd/scripts/JForexHistoryExport.java /home/runner/work/Xauusd/Xauusd/scripts/winprep_r2_iqa/IndependentR2Probe.java
+2026-12-06T07:07:49.0514802Z $ java -cp /home/runner/work/_temp/jforex-api.jar:/tmp/tmpc8ysjiql/plain IndependentR2Probe /tmp/tmpc8ysjiql/tamper tamper
+2026-12-06T07:07:49.2907109Z CASE SETUP control captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.3368962Z CASE SETUP tail-1 captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.3761357Z CASE SETUP tail-2 captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.4163137Z CASE SETUP tail-all captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.4229670Z CASE SETUP pilot-receipts completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.4339774Z CASE SETUP pilot-folder completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.4487682Z CASE SETUP pilot-store completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.4566590Z CASE SETUP pilot-scope completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.4658902Z CASE SETUP pilot-store-request completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.4981957Z CASE SETUP committed-last captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.5283346Z CASE SETUP committed-prepared-last captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.5579762Z CASE SETUP prepared-last captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.5940731Z CASE SETUP committed-prepared-middle captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.6218124Z CASE SETUP stale-store captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:49.6498599Z CASE SETUP stale-store third hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.6832814Z CASE SETUP stale-artifacts captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:49.7050200Z CASE SETUP stale-artifacts third hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.7337125Z CASE SETUP rollback-both captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:49.7586312Z CASE SETUP rollback-both third hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:49.7917705Z CASE SETUP rewrite-receipt captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.7921848Z CHECK SETUP rewrite-receipt altered CSV bytes | PASS
+2026-12-06T07:07:49.8223479Z CASE SETUP substituted-head captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.8526213Z CASE SETUP swapped-records captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+2026-12-06T07:07:49.8786751Z CASE SETUP extra-record captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:49.9057055Z CASE SETUP foreign-store-file captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:49.9323588Z CASE SETUP out-of-range-record captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:49.9614553Z CASE SETUP request-edited captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:49.9619160Z CHECK SETUP request-edited changed request bytes | PASS
+2026-12-06T07:07:49.9636160Z TAMPER phase prepared 21 Python cross-check folders
+2026-12-06T07:07:49.9637054Z IQA-R2-JF: all expectations met
+2026-12-06T07:07:51.0011090Z PY control [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:51.0011498Z PY control [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:51.0011922Z PY tail-1 [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0012471Z PY tail-1 [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0013128Z PY tail-2 [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0013692Z PY tail-2 [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0014557Z PY tail-all [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0015093Z PY tail-all [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0016133Z PY pilot-receipts [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0016705Z PY pilot-receipts [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0017274Z PY pilot-store [normal] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+2026-12-06T07:07:51.0017838Z PY pilot-store [recovery] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+2026-12-06T07:07:51.0018383Z PY pilot-scope [normal] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+2026-12-06T07:07:51.0018925Z PY pilot-scope [recovery] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+2026-12-06T07:07:51.0019499Z PY committed-last [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:51.0019965Z PY committed-last [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:51.0020417Z PY committed-prepared-last [normal] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+2026-12-06T07:07:51.0021018Z PY committed-prepared-last [recovery] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+2026-12-06T07:07:51.0021550Z PY prepared-last [normal] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+2026-12-06T07:07:51.0022037Z PY prepared-last [recovery] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+2026-12-06T07:07:51.0022581Z PY committed-prepared-middle [normal] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+2026-12-06T07:07:51.0023185Z PY committed-prepared-middle [recovery] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+2026-12-06T07:07:51.0023747Z PY stale-store [normal] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+2026-12-06T07:07:51.0024265Z PY stale-store [recovery] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+2026-12-06T07:07:51.0024812Z PY stale-artifacts [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0025512Z PY stale-artifacts [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0026016Z PY rollback-both [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:51.0026328Z PY rollback-both [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:51.0026764Z PY rewrite-receipt [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0027339Z PY rewrite-receipt [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0027911Z PY substituted-head [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0028479Z PY substituted-head [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0029046Z PY swapped-records [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0029667Z PY swapped-records [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:51.0030195Z PY extra-record [normal] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+2026-12-06T07:07:51.0030674Z PY extra-record [recovery] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+2026-12-06T07:07:51.0031228Z PY foreign-store-file [normal] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+2026-12-06T07:07:51.0031751Z PY foreign-store-file [recovery] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+2026-12-06T07:07:51.0032287Z PY out-of-range-record [normal] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+2026-12-06T07:07:51.0032820Z PY out-of-range-record [recovery] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+2026-12-06T07:07:51.0033355Z PY request-edited [normal] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+2026-12-06T07:07:51.0033922Z PY request-edited [recovery] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+2026-12-06T07:07:51.0034583Z $ java -cp /home/runner/work/_temp/jforex-api.jar:/tmp/tmpc8ysjiql/plain IndependentR2Probe /tmp/tmpc8ysjiql/tamper resume
+2026-12-06T07:07:51.2467326Z CASE R-control resumes at the fourth hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:51.2481529Z CHECK R-control requested only the next uncommitted hour | PASS
+2026-12-06T07:07:51.2577605Z CASE R-tail-1 final committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.2586165Z CHECK R-tail-1 final committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2637086Z CASE R-tail-2 two trailing committed hours deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.2659517Z CHECK R-tail-2 two trailing committed hours deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2691632Z CASE R-tail-all every committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.2707013Z CHECK R-tail-all every committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2731815Z CASE R-pilot-receipts completed Pilot, all receipts deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.2742690Z CHECK R-pilot-receipts completed Pilot, all receipts deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2766224Z CASE R-pilot-folder completed Pilot, export folder deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.2767400Z CHECK R-pilot-folder completed Pilot, export folder deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2770367Z CHECK R-pilot-folder no export folder was recreated | PASS
+2026-12-06T07:07:51.2796333Z CASE R-pilot-store completed Pilot, retained store deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.2826195Z CHECK R-pilot-store completed Pilot, retained store deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2848569Z CHECK R-pilot-store store was not silently re-initialized | PASS
+2026-12-06T07:07:51.2849496Z CASE R-pilot-scope retained scope deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.2850346Z CHECK R-pilot-scope retained scope deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2851253Z CASE R-pilot-store-request retained store and request deleted | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-06T07:07:51.2852342Z CHECK R-pilot-store-request retained store and request deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.2853624Z CHECK R-pilot-store-request store was not re-initialized from receipts | PASS
+2026-12-06T07:07:51.3201484Z CASE R-committed-last exact prepared receipt completes commitment without a request | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-06T07:07:51.3216761Z CHECK R-committed-last next request is the fourth hour, not a reacquisition | PASS
+2026-12-06T07:07:51.3230531Z CHECK R-committed-last committed artifacts unchanged | PASS
+2026-12-06T07:07:51.3251963Z CHECK R-committed-last record restored | PASS
+2026-12-06T07:07:51.3279324Z CASE R-committed-prepared-last final retained records deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3300863Z CHECK R-committed-prepared-last final retained records deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3356350Z CASE R-prepared-last final retained intent deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3378235Z CHECK R-prepared-last final retained intent deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3389156Z CASE R-committed-prepared-middle middle retained records deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3415919Z CHECK R-committed-prepared-middle middle retained records deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3447034Z CASE R-stale-store earlier store generation restored | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3471038Z CHECK R-stale-store earlier store generation restored leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3516401Z CASE R-stale-artifacts earlier artifact generation restored | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3523724Z CHECK R-stale-artifacts earlier artifact generation restored leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3843025Z OBSERVED R-rollback-both coordinated rollback of artifacts AND retained store: calls=1 status=OK (undetectable by design; documented residual limitation, not a single-store defect)
+2026-12-06T07:07:51.3866014Z CASE R-rewrite-receipt receipt/seal/CSV rewritten with recomputed checksums | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3878611Z CHECK R-rewrite-receipt receipt/seal/CSV rewritten with recomputed checksums leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3920602Z CASE R-substituted-head substituted chain head | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3949013Z CHECK R-substituted-head substituted chain head leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3968722Z CASE R-swapped-records committed records swapped | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3974986Z CHECK R-swapped-records committed records swapped leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.3979905Z CASE R-extra-record unknown retained record | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.3990773Z CHECK R-extra-record unknown retained record leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.4206647Z CASE R-foreign-store-file foreign file in retained store | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.4226384Z CHECK R-foreign-store-file foreign file in retained store leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.4435483Z CASE R-out-of-range-record record outside the request window | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:51.4442584Z CHECK R-out-of-range-record record outside the request window leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.4456731Z CASE R-request-edited request bytes differ from retained scope | expected calls=0 refused | actual calls=0 status=SESSION_OR_REQUEST_MISMATCH | PASS
+2026-12-06T07:07:51.4476349Z CHECK R-request-edited request bytes differ from retained scope leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:51.4477030Z IQA-R2-JF: all expectations met
+2026-12-06T07:07:51.4653625Z $ javac --release 11 -cp /home/runner/work/_temp/jforex-api.jar -d /tmp/tmpc8ysjiql/cut /tmp/tmpc8ysjiql/cut/JForexHistoryExport.java /home/runner/work/Xauusd/Xauusd/scripts/winprep_r2_iqa/IndependentR2Probe.java
+2026-12-06T07:07:52.3303966Z $ java -cp /home/runner/work/_temp/jforex-api.jar:/tmp/tmpc8ysjiql/cut IndependentR2Probe /tmp/tmpc8ysjiql/cuts cuts scope session request inprogress prepared seal csvmove receipt committed reseal recommit
+2026-12-06T07:07:52.4726114Z CHECK CUT scope-before fired | PASS
+2026-12-06T07:07:52.5693585Z CHECK CUT scope-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:52.5725133Z CHECK CUT scope-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:52.6066842Z CHECK CUT scope-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:52.6080711Z CHECK CUT scope-after fired | PASS
+2026-12-06T07:07:52.6428662Z CHECK CUT scope-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:52.6454143Z CHECK CUT scope-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:52.6766343Z CHECK CUT scope-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:52.6826227Z CHECK CUT session-before fired | PASS
+2026-12-06T07:07:52.7126207Z CHECK CUT session-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:52.7148823Z CHECK CUT session-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:52.7397502Z CHECK CUT session-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:52.7426186Z CHECK CUT session-after fired | PASS
+2026-12-06T07:07:52.7683847Z CHECK CUT session-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:52.7697252Z CHECK CUT session-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:52.7914365Z CHECK CUT session-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:52.7941300Z CHECK CUT request-before fired | PASS
+2026-12-06T07:07:52.8201155Z CHECK CUT request-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:52.8214955Z CHECK CUT request-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:52.8400260Z CHECK CUT request-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:52.8431641Z CHECK CUT request-after fired | PASS
+2026-12-06T07:07:52.8670674Z CHECK CUT request-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:52.8683604Z CHECK CUT request-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:52.8866445Z CHECK CUT request-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:52.9186717Z CASE SETUP cut-inprogress-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:52.9420207Z CHECK CUT inprogress-before fired | PASS
+2026-12-06T07:07:52.9657352Z CHECK CUT inprogress-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:52.9658761Z CHECK CUT inprogress-before first request after recovery is the cut hour | PASS
+2026-12-06T07:07:52.9681920Z CHECK CUT inprogress-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:52.9888071Z CHECK CUT inprogress-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:53.0170628Z CASE SETUP cutloss-inprogress-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.0362422Z CHECK CUT inprogress-before fired (loss) | PASS
+2026-12-06T07:07:53.0380335Z CASE CUT inprogress-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.0389244Z CHECK CUT inprogress-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.0671806Z CASE SETUP cuttail-inprogress-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.0856438Z CHECK CUT inprogress-before fired (tail) | PASS
+2026-12-06T07:07:53.0873620Z CASE CUT inprogress-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.0881426Z CHECK CUT inprogress-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.1163195Z CASE SETUP cut-inprogress-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.1343427Z CHECK CUT inprogress-after fired | PASS
+2026-12-06T07:07:53.1583953Z CHECK CUT inprogress-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:53.1585000Z CHECK CUT inprogress-after first request after recovery is the cut hour | PASS
+2026-12-06T07:07:53.1631536Z CHECK CUT inprogress-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:53.1786184Z CHECK CUT inprogress-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:53.2090579Z CASE SETUP cutloss-inprogress-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.2319862Z CHECK CUT inprogress-after fired (loss) | PASS
+2026-12-06T07:07:53.2356664Z CASE CUT inprogress-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.2357901Z CHECK CUT inprogress-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.2667564Z CASE SETUP cuttail-inprogress-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.2919531Z CHECK CUT inprogress-after fired (tail) | PASS
+2026-12-06T07:07:53.2941252Z CASE CUT inprogress-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.2943770Z CHECK CUT inprogress-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.3184755Z CASE SETUP cut-prepared-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.3400534Z CHECK CUT prepared-before fired | PASS
+2026-12-06T07:07:53.3625704Z CHECK CUT prepared-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:53.3626946Z CHECK CUT prepared-before first request after recovery is the cut hour | PASS
+2026-12-06T07:07:53.3648951Z CHECK CUT prepared-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:53.3793484Z CHECK CUT prepared-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:53.4077309Z CASE SETUP cutloss-prepared-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.4236082Z CHECK CUT prepared-before fired (loss) | PASS
+2026-12-06T07:07:53.4266552Z CASE CUT prepared-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.4267676Z CHECK CUT prepared-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.4486465Z CASE SETUP cuttail-prepared-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.4648135Z CHECK CUT prepared-before fired (tail) | PASS
+2026-12-06T07:07:53.4681197Z CASE CUT prepared-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.4682130Z CHECK CUT prepared-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.4907443Z CASE SETUP cut-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.5126994Z CHECK CUT prepared-after fired | PASS
+2026-12-06T07:07:53.5353151Z CHECK CUT prepared-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:53.5354035Z CHECK CUT prepared-after first request after recovery is the next hour | PASS
+2026-12-06T07:07:53.5365820Z CHECK CUT prepared-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:53.5530997Z CHECK CUT prepared-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:53.5754111Z CASE SETUP cutloss-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.5939047Z CHECK CUT prepared-after fired (loss) | PASS
+2026-12-06T07:07:53.5950063Z CASE CUT prepared-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.5955721Z CHECK CUT prepared-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.6227915Z CASE SETUP cuttail-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.6390725Z CHECK CUT prepared-after fired (tail) | PASS
+2026-12-06T07:07:53.6403972Z CASE CUT prepared-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.6424298Z CHECK CUT prepared-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.6676361Z CASE SETUP cutpayload-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.6867449Z CHECK CUT prepared-after fired (payload) | PASS
+2026-12-06T07:07:53.6882519Z CASE CUT prepared-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.6886518Z CHECK CUT prepared-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.7174170Z CASE SETUP cut-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.7338099Z CHECK CUT seal-before fired | PASS
+2026-12-06T07:07:53.7545231Z CHECK CUT seal-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:53.7546266Z CHECK CUT seal-before first request after recovery is the next hour | PASS
+2026-12-06T07:07:53.7561799Z CHECK CUT seal-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:53.7718832Z CHECK CUT seal-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:53.7944856Z CASE SETUP cutloss-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.8111611Z CHECK CUT seal-before fired (loss) | PASS
+2026-12-06T07:07:53.8121904Z CASE CUT seal-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.8125114Z CHECK CUT seal-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.8355638Z CASE SETUP cuttail-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.8521657Z CHECK CUT seal-before fired (tail) | PASS
+2026-12-06T07:07:53.8540240Z CASE CUT seal-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.8544056Z CHECK CUT seal-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.8776541Z CASE SETUP cutpayload-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.8942005Z CHECK CUT seal-before fired (payload) | PASS
+2026-12-06T07:07:53.8960422Z CASE CUT seal-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:53.8964100Z CHECK CUT seal-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:53.9264002Z CASE SETUP cut-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:53.9490402Z CHECK CUT seal-after fired | PASS
+2026-12-06T07:07:53.9701736Z CHECK CUT seal-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:53.9702595Z CHECK CUT seal-after first request after recovery is the next hour | PASS
+2026-12-06T07:07:53.9736140Z CHECK CUT seal-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:53.9891616Z CHECK CUT seal-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:54.0213198Z CASE SETUP cutloss-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.0380776Z CHECK CUT seal-after fired (loss) | PASS
+2026-12-06T07:07:54.0392722Z CASE CUT seal-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.0398165Z CHECK CUT seal-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.0641748Z CASE SETUP cuttail-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.0813432Z CHECK CUT seal-after fired (tail) | PASS
+2026-12-06T07:07:54.0838637Z CASE CUT seal-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.0843191Z CHECK CUT seal-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.1064150Z CASE SETUP cutpayload-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.1225972Z CHECK CUT seal-after fired (payload) | PASS
+2026-12-06T07:07:54.1241158Z CASE CUT seal-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-06T07:07:54.1244848Z CHECK CUT seal-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.1513622Z CASE SETUP cut-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.1682449Z CHECK CUT csvmove-before fired | PASS
+2026-12-06T07:07:54.1896726Z CHECK CUT csvmove-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:54.1897378Z CHECK CUT csvmove-before first request after recovery is the next hour | PASS
+2026-12-06T07:07:54.1897962Z CHECK CUT csvmove-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:54.2030339Z CHECK CUT csvmove-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:54.2255013Z CASE SETUP cutloss-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.2420190Z CHECK CUT csvmove-before fired (loss) | PASS
+2026-12-06T07:07:54.2431681Z CASE CUT csvmove-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.2437360Z CHECK CUT csvmove-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.2664630Z CASE SETUP cuttail-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.2834188Z CHECK CUT csvmove-before fired (tail) | PASS
+2026-12-06T07:07:54.2844607Z CASE CUT csvmove-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.2848135Z CHECK CUT csvmove-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.3068270Z CASE SETUP cutpayload-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.3231489Z CHECK CUT csvmove-before fired (payload) | PASS
+2026-12-06T07:07:54.3243624Z CASE CUT csvmove-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-06T07:07:54.3247071Z CHECK CUT csvmove-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.3474688Z CASE SETUP cut-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.3637506Z CHECK CUT csvmove-after fired | PASS
+2026-12-06T07:07:54.3840351Z CHECK CUT csvmove-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:54.3841247Z CHECK CUT csvmove-after first request after recovery is the next hour | PASS
+2026-12-06T07:07:54.3850942Z CHECK CUT csvmove-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:54.4001084Z CHECK CUT csvmove-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:54.4223784Z CASE SETUP cutloss-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.4386878Z CHECK CUT csvmove-after fired (loss) | PASS
+2026-12-06T07:07:54.4395981Z CASE CUT csvmove-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.4400117Z CHECK CUT csvmove-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.4620748Z CASE SETUP cuttail-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.4783876Z CHECK CUT csvmove-after fired (tail) | PASS
+2026-12-06T07:07:54.4793591Z CASE CUT csvmove-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.4797657Z CHECK CUT csvmove-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.5071152Z CASE SETUP cutpayload-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.5233567Z CHECK CUT csvmove-after fired (payload) | PASS
+2026-12-06T07:07:54.5245114Z CASE CUT csvmove-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-06T07:07:54.5248689Z CHECK CUT csvmove-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.5467331Z CASE SETUP cut-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.5630974Z CHECK CUT receipt-before fired | PASS
+2026-12-06T07:07:54.5812674Z CHECK CUT receipt-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:54.5813486Z CHECK CUT receipt-before first request after recovery is the next hour | PASS
+2026-12-06T07:07:54.5820685Z CHECK CUT receipt-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:54.5969731Z CHECK CUT receipt-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:54.6254688Z CASE SETUP cutloss-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.6499297Z CHECK CUT receipt-before fired (loss) | PASS
+2026-12-06T07:07:54.6507802Z CASE CUT receipt-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.6510598Z CHECK CUT receipt-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.6729322Z CASE SETUP cuttail-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.6893824Z CHECK CUT receipt-before fired (tail) | PASS
+2026-12-06T07:07:54.6902965Z CASE CUT receipt-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.6906357Z CHECK CUT receipt-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.7126514Z CASE SETUP cutpayload-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.7280924Z CHECK CUT receipt-before fired (payload) | PASS
+2026-12-06T07:07:54.7293968Z CASE CUT receipt-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-06T07:07:54.7299374Z CHECK CUT receipt-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.7574288Z CASE SETUP cut-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.7749711Z CHECK CUT receipt-after fired | PASS
+2026-12-06T07:07:54.7921762Z CHECK CUT receipt-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:54.7922198Z CHECK CUT receipt-after first request after recovery is the next hour | PASS
+2026-12-06T07:07:54.7928816Z CHECK CUT receipt-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:54.8073497Z CHECK CUT receipt-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:54.8297445Z CASE SETUP cutloss-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.8468589Z CHECK CUT receipt-after fired (loss) | PASS
+2026-12-06T07:07:54.8476533Z CASE CUT receipt-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.8479942Z CHECK CUT receipt-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.8700109Z CASE SETUP cuttail-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.8864722Z CHECK CUT receipt-after fired (tail) | PASS
+2026-12-06T07:07:54.8876972Z CASE CUT receipt-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:54.8880180Z CHECK CUT receipt-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.9094549Z CASE SETUP cutpayload-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.9258816Z CHECK CUT receipt-after fired (payload) | PASS
+2026-12-06T07:07:54.9283973Z CASE CUT receipt-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-06T07:07:54.9284683Z CHECK CUT receipt-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:54.9494093Z CASE SETUP cut-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:54.9655604Z CHECK CUT committed-before fired | PASS
+2026-12-06T07:07:54.9829129Z CHECK CUT committed-before recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:54.9829660Z CHECK CUT committed-before first request after recovery is the next hour | PASS
+2026-12-06T07:07:54.9835986Z CHECK CUT committed-before previously committed bytes unchanged | PASS
+2026-12-06T07:07:54.9977675Z CHECK CUT committed-before restart idempotent (calls=0) | PASS
+2026-12-06T07:07:55.0199251Z CASE SETUP cutloss-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.0372475Z CHECK CUT committed-before fired (loss) | PASS
+2026-12-06T07:07:55.0380302Z CASE CUT committed-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:55.0383191Z CHECK CUT committed-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:55.0602651Z CASE SETUP cuttail-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.0768172Z CHECK CUT committed-before fired (tail) | PASS
+2026-12-06T07:07:55.0777095Z CASE CUT committed-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:55.0779963Z CHECK CUT committed-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:55.0998133Z CASE SETUP cutpayload-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.1175613Z CHECK CUT committed-before fired (payload) | PASS
+2026-12-06T07:07:55.1185632Z CASE CUT committed-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-06T07:07:55.1188883Z CHECK CUT committed-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:55.1405063Z CASE SETUP cut-committed-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.1611682Z CHECK CUT committed-after fired | PASS
+2026-12-06T07:07:55.1796909Z CHECK CUT committed-after recovery accepted with one request (calls=1, status=OK) | PASS
+2026-12-06T07:07:55.1797835Z CHECK CUT committed-after first request after recovery is the next hour | PASS
+2026-12-06T07:07:55.1803805Z CHECK CUT committed-after previously committed bytes unchanged | PASS
+2026-12-06T07:07:55.1952131Z CHECK CUT committed-after restart idempotent (calls=0) | PASS
+2026-12-06T07:07:55.2170064Z CASE SETUP cutloss-committed-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.2337738Z CHECK CUT committed-after fired (loss) | PASS
+2026-12-06T07:07:55.2345566Z CASE CUT committed-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:55.2348880Z CHECK CUT committed-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:55.2563514Z CASE SETUP cuttail-committed-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.2727017Z CHECK CUT committed-after fired (tail) | PASS
+2026-12-06T07:07:55.2736571Z CASE CUT committed-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-06T07:07:55.2739389Z CHECK CUT committed-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+2026-12-06T07:07:55.2951837Z CASE SETUP dcut-reseal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.3110797Z CHECK CUT prepared-after fired before reseal-before | PASS
+2026-12-06T07:07:55.3256170Z CHECK CUT reseal-before fired during recovery | PASS
+2026-12-06T07:07:55.3448907Z CHECK CUT reseal-before second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+2026-12-06T07:07:55.3594936Z CHECK CUT reseal-before restart idempotent | PASS
+2026-12-06T07:07:55.3811830Z CASE SETUP dcut-reseal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.3969343Z CHECK CUT prepared-after fired before reseal-after | PASS
+2026-12-06T07:07:55.4125519Z CHECK CUT reseal-after fired during recovery | PASS
+2026-12-06T07:07:55.4308216Z CHECK CUT reseal-after second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+2026-12-06T07:07:55.4467078Z CHECK CUT reseal-after restart idempotent | PASS
+2026-12-06T07:07:55.4708693Z CASE SETUP dcut-recommit-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.4866192Z CHECK CUT receipt-before fired before recommit-before | PASS
+2026-12-06T07:07:55.5016311Z CHECK CUT recommit-before fired during recovery | PASS
+2026-12-06T07:07:55.5179403Z CHECK CUT recommit-before second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+2026-12-06T07:07:55.5331550Z CHECK CUT recommit-before restart idempotent | PASS
+2026-12-06T07:07:55.5554401Z CASE SETUP dcut-recommit-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-06T07:07:55.5718152Z CHECK CUT receipt-before fired before recommit-after | PASS
+2026-12-06T07:07:55.5870136Z CHECK CUT recommit-after fired during recovery | PASS
+2026-12-06T07:07:55.6107989Z CHECK CUT recommit-after second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+2026-12-06T07:07:55.6256573Z CHECK CUT recommit-after restart idempotent | PASS
+2026-12-06T07:07:55.6256930Z IQA-R2-JF: all expectations met
+2026-12-06T07:07:57.2593549Z PY cut-scope-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2594170Z PY cut-scope-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2594669Z PY cut-scope-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2595154Z PY cut-scope-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2595880Z PY cut-session-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2596372Z PY cut-session-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2597487Z PY cut-session-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2597968Z PY cut-session-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2598476Z PY cut-request-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2598986Z PY cut-request-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2599583Z PY cut-request-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2600051Z PY cut-request-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2600566Z PY cut-inprogress-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2601095Z PY cut-inprogress-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2601860Z PY cutloss-inprogress-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2602860Z PY cutloss-inprogress-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2603845Z PY cuttail-inprogress-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2604836Z PY cuttail-inprogress-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2605807Z PY cut-inprogress-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2606321Z PY cut-inprogress-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2607071Z PY cutloss-inprogress-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2608045Z PY cutloss-inprogress-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2609047Z PY cuttail-inprogress-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2610012Z PY cuttail-inprogress-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2610761Z PY cut-prepared-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2611290Z PY cut-prepared-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2612041Z PY cutloss-prepared-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2613018Z PY cutloss-prepared-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2614009Z PY cuttail-prepared-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2614945Z PY cuttail-prepared-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2615853Z PY cut-prepared-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2616360Z PY cut-prepared-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2617111Z PY cutloss-prepared-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2618067Z PY cutloss-prepared-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2619034Z PY cuttail-prepared-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2619975Z PY cuttail-prepared-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2620989Z PY cutpayload-prepared-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:57.2622170Z PY cutpayload-prepared-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:57.2622881Z PY cut-seal-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2623378Z PY cut-seal-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2624161Z PY cutloss-seal-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2625088Z PY cutloss-seal-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2626162Z PY cuttail-seal-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2627099Z PY cuttail-seal-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2628082Z PY cutpayload-seal-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:57.2629049Z PY cutpayload-seal-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:57.2629745Z PY cut-seal-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2630229Z PY cut-seal-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2630932Z PY cutloss-seal-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2631865Z PY cutloss-seal-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2632803Z PY cuttail-seal-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2633745Z PY cuttail-seal-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2634731Z PY cutpayload-seal-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:57.2635895Z PY cutpayload-seal-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:57.2636698Z PY cut-csvmove-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2637250Z PY cut-csvmove-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2638022Z PY cutloss-csvmove-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2639044Z PY cutloss-csvmove-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2640061Z PY cuttail-csvmove-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2641081Z PY cuttail-csvmove-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2642153Z PY cutpayload-csvmove-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:57.2643207Z PY cutpayload-csvmove-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:57.2643975Z PY cut-csvmove-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2644504Z PY cut-csvmove-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2645399Z PY cutloss-csvmove-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2646941Z PY cutloss-csvmove-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2647948Z PY cuttail-csvmove-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2649016Z PY cuttail-csvmove-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2650072Z PY cutpayload-csvmove-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:57.2651114Z PY cutpayload-csvmove-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:57.2651888Z PY cut-receipt-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2652426Z PY cut-receipt-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:57.2653199Z PY cutloss-receipt-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2654207Z PY cutloss-receipt-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:57.2655213Z PY cuttail-receipt-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1506699Z PY cuttail-receipt-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1507697Z PY cutpayload-receipt-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:58.1508560Z PY cutpayload-receipt-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:58.1509199Z PY cut-receipt-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1509698Z PY cut-receipt-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1510337Z PY cutloss-receipt-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1511180Z PY cutloss-receipt-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1512020Z PY cuttail-receipt-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1512799Z PY cuttail-receipt-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1513471Z PY cutpayload-receipt-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:58.1514126Z PY cutpayload-receipt-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:58.1514622Z PY cut-committed-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1514999Z PY cut-committed-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1515709Z PY cutloss-committed-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1516430Z PY cutloss-committed-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1517102Z PY cuttail-committed-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1517752Z PY cuttail-committed-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1518565Z PY cutpayload-committed-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+2026-12-06T07:07:58.1519788Z PY cutpayload-committed-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+2026-12-06T07:07:58.1520442Z PY cut-committed-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1520975Z PY cut-committed-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1521576Z PY cutloss-committed-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1522181Z PY cutloss-committed-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1522781Z PY cuttail-committed-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1523379Z PY cuttail-committed-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+2026-12-06T07:07:58.1523848Z PY dcut-reseal-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1524174Z PY dcut-reseal-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1524503Z PY dcut-reseal-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1524817Z PY dcut-reseal-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1525147Z PY dcut-recommit-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1525650Z PY dcut-recommit-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1525982Z PY dcut-recommit-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1526310Z PY dcut-recommit-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+2026-12-06T07:07:58.1526598Z IQA-R2 PYTHON CROSS-CHECK: all expectations met
+2026-12-06T07:07:58.1660022Z Post job cleanup.
+2026-12-06T07:07:58.2692467Z (node:2928) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:07:58.2692999Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:07:58.2813693Z Post job cleanup.
+2026-12-06T07:07:58.3771240Z (node:2936) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:07:58.3771767Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:07:58.3885477Z Post job cleanup.
+2026-12-06T07:07:58.4573984Z [command]/usr/bin/git version
+2026-12-06T07:07:58.4605565Z git version 2.56.1
+2026-12-06T07:07:58.4676561Z Temporarily overriding HOME='/home/runner/work/_temp/642484d2-04be-401a-9d29-9c6376c91bea' before making global git config changes
+2026-12-06T07:07:58.4686279Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:07:58.4697749Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd
+2026-12-06T07:07:58.4746007Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:07:58.4782449Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:07:58.5156511Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:07:58.5168220Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:07:58.5414973Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:07:58.5440353Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:07:58.5727304Z Cleaning up orphan processes
+2026-12-06T07:07:58.5968464Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

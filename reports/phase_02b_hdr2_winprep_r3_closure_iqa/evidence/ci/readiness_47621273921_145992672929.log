@@ -1,0 +1,450 @@
+﻿2026-12-06T07:07:29.8919267Z Current runner version: '2.338.2'
+2026-12-06T07:07:29.8941466Z ##[group]Runner Image Provisioner
+2026-12-06T07:07:29.8942178Z Hosted Compute Agent
+2026-12-06T07:07:29.8942989Z Version: 20261111.635
+2026-12-06T07:07:29.8943580Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T07:07:29.8944180Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T07:07:29.8944785Z Worker ID: {bea56d37-50df-4aff-a1a2-4920a888f5d7}
+2026-12-06T07:07:29.8945371Z Region: westus2
+2026-12-06T07:07:29.8945815Z Cloud: Azure
+2026-12-06T07:07:29.8946337Z ##[endgroup]
+2026-12-06T07:07:29.8947513Z ##[group]Operating System
+2026-12-06T07:07:29.8948067Z Ubuntu
+2026-12-06T07:07:29.8948520Z 26.04.1
+2026-12-06T07:07:29.8948993Z LTS
+2026-12-06T07:07:29.8949497Z ##[endgroup]
+2026-12-06T07:07:29.8949955Z ##[group]Runner Image
+2026-12-06T07:07:29.8950477Z Image: ubuntu-26.04
+2026-12-06T07:07:29.8950955Z Version: 20261129.15.1
+2026-12-06T07:07:29.8952075Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-06T07:07:29.8953598Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-06T07:07:29.8954426Z ##[endgroup]
+2026-12-06T07:07:29.8955362Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T07:07:29.8957324Z Contents: read
+2026-12-06T07:07:29.8957871Z Metadata: read
+2026-12-06T07:07:29.8958336Z ##[endgroup]
+2026-12-06T07:07:29.8960406Z Secret source: Actions
+2026-12-06T07:07:29.8961199Z Cache mode: write
+2026-12-06T07:07:29.8961866Z Prepare workflow directory
+2026-12-06T07:07:29.9498503Z Prepare all required actions
+2026-12-06T07:07:29.9554408Z Getting action download info
+2026-12-06T07:07:30.2587338Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-06T07:07:30.3385370Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-06T07:07:30.4554923Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-06T07:07:30.6423018Z Complete job name: regression
+2026-12-06T07:07:30.7220808Z ##[group]Run actions/checkout@v4
+2026-12-06T07:07:30.7221587Z with:
+2026-12-06T07:07:30.7221977Z   fetch-depth: 0
+2026-12-06T07:07:30.7222394Z   persist-credentials: false
+2026-12-06T07:07:30.7223149Z   repository: 2013tib-droid/Xauusd
+2026-12-06T07:07:30.7226586Z   token: ***
+2026-12-06T07:07:30.7226976Z   ssh-strict: true
+2026-12-06T07:07:30.7227365Z   ssh-user: git
+2026-12-06T07:07:30.7227750Z   clean: true
+2026-12-06T07:07:30.7228144Z   sparse-checkout-cone-mode: true
+2026-12-06T07:07:30.7228618Z   fetch-tags: false
+2026-12-06T07:07:30.7229030Z   show-progress: true
+2026-12-06T07:07:30.7229420Z   lfs: false
+2026-12-06T07:07:30.7229806Z   submodules: false
+2026-12-06T07:07:30.7230302Z   set-safe-directory: true
+2026-12-06T07:07:30.7230746Z   allow-unsafe-pr-checkout: false
+2026-12-06T07:07:30.7231419Z ##[endgroup]
+2026-12-06T07:07:30.9831391Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-06T07:07:30.9834589Z ##[group]Getting Git version info
+2026-12-06T07:07:30.9835960Z Working directory is '/home/runner/work/Xauusd/Xauusd'
+2026-12-06T07:07:30.9837830Z [command]/usr/bin/git version
+2026-12-06T07:07:30.9844547Z git version 2.56.1
+2026-12-06T07:07:30.9862139Z ##[endgroup]
+2026-12-06T07:07:30.9877707Z Temporarily overriding HOME='/home/runner/work/_temp/185da141-1a0a-437b-8053-b6ec16837765' before making global git config changes
+2026-12-06T07:07:30.9880879Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:07:30.9893436Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd
+2026-12-06T07:07:30.9962543Z Deleting the contents of '/home/runner/work/Xauusd/Xauusd'
+2026-12-06T07:07:30.9975769Z ##[group]Initializing the repository
+2026-12-06T07:07:30.9986672Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd
+2026-12-06T07:07:31.0897515Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T07:07:31.0899659Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T07:07:31.0901144Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T07:07:31.0902350Z hint: call:
+2026-12-06T07:07:31.0902982Z hint:
+2026-12-06T07:07:31.0903720Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T07:07:31.0904864Z hint:
+2026-12-06T07:07:31.0905854Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T07:07:31.0907772Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T07:07:31.0909018Z hint:
+2026-12-06T07:07:31.0909553Z hint: 	git branch -m <name>
+2026-12-06T07:07:31.0910412Z hint:
+2026-12-06T07:07:31.0911612Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T07:07:31.0913663Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/.git/
+2026-12-06T07:07:31.0918067Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:07:31.0969612Z ##[endgroup]
+2026-12-06T07:07:31.0970591Z ##[group]Disabling automatic garbage collection
+2026-12-06T07:07:31.0972271Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T07:07:31.1006661Z ##[endgroup]
+2026-12-06T07:07:31.1007513Z ##[group]Setting up auth
+2026-12-06T07:07:31.1012896Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:07:31.1046912Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:07:31.1443986Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:07:31.1479301Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:07:31.1731513Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:07:31.1770915Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:07:31.2031066Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T07:07:31.2069218Z ##[endgroup]
+2026-12-06T07:07:31.2070115Z ##[group]Fetching the repository
+2026-12-06T07:07:31.2078550Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-06T07:07:31.9921010Z From https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:07:31.9923772Z  * [new branch]      claude/admiring-edison-igjrai -> origin/claude/admiring-edison-igjrai
+2026-12-06T07:07:31.9925964Z  * [new branch]      claude/affectionate-tesla-4chd7n -> origin/claude/affectionate-tesla-4chd7n
+2026-12-06T07:07:31.9928274Z  * [new branch]      claude/compassionate-hypatia-n4uu6z -> origin/claude/compassionate-hypatia-n4uu6z
+2026-12-06T07:07:31.9930420Z  * [new branch]      claude/convert-github-web-qpbtje -> origin/claude/convert-github-web-qpbtje
+2026-12-06T07:07:31.9933369Z  * [new branch]      claude/fed-warsh-gold-impact-f0km0x -> origin/claude/fed-warsh-gold-impact-f0km0x
+2026-12-06T07:07:31.9935796Z  * [new branch]      claude/output-eksekusi-ivaz45 -> origin/claude/output-eksekusi-ivaz45
+2026-12-06T07:07:31.9937811Z  * [new branch]      claude/phase-02b-hdr2-winprep-r1-iqa -> origin/claude/phase-02b-hdr2-winprep-r1-iqa
+2026-12-06T07:07:31.9940104Z  * [new branch]      claude/phase-02b-hdr2-winprep-r2-iqa -> origin/claude/phase-02b-hdr2-winprep-r2-iqa
+2026-12-06T07:07:31.9942513Z  * [new branch]      claude/phase-02b-hdr2-winprep-remediation-iqa -> origin/claude/phase-02b-hdr2-winprep-remediation-iqa
+2026-12-06T07:07:31.9945363Z  * [new branch]      claude/phase-02b-int-cal-iqa-0md32w -> origin/claude/phase-02b-int-cal-iqa-0md32w
+2026-12-06T07:07:31.9947801Z  * [new branch]      claude/phase-02b-int-iqa-r7c4y0 -> origin/claude/phase-02b-int-iqa-r7c4y0
+2026-12-06T07:07:31.9949841Z  * [new branch]      claude/phase-05b-uat-r1-iqa-y5v1rt -> origin/claude/phase-05b-uat-r1-iqa-y5v1rt
+2026-12-06T07:07:31.9952011Z  * [new branch]      claude/phase-05c-r2-independent-qa -> origin/claude/phase-05c-r2-independent-qa
+2026-12-06T07:07:31.9954713Z  * [new branch]      claude/phase-05c-r3-independent-qa-i5w6t5 -> origin/claude/phase-05c-r3-independent-qa-i5w6t5
+2026-12-06T07:07:31.9957114Z  * [new branch]      claude/phase-05c-r5-1-iqa-it81f4 -> origin/claude/phase-05c-r5-1-iqa-it81f4
+2026-12-06T07:07:31.9959135Z  * [new branch]      claude/phase-05c-r5-1-iqa-report -> origin/claude/phase-05c-r5-1-iqa-report
+2026-12-06T07:07:31.9961256Z  * [new branch]      claude/xauusd-15min-trading-rx8mrl -> origin/claude/xauusd-15min-trading-rx8mrl
+2026-12-06T07:07:31.9963618Z  * [new branch]      claude/xauusd-pr-review-a7acfu -> origin/claude/xauusd-pr-review-a7acfu
+2026-12-06T07:07:31.9966093Z  * [new branch]      claude/zealous-johnson-ahv0f1 -> origin/claude/zealous-johnson-ahv0f1
+2026-12-06T07:07:31.9968902Z  * [new branch]      codex/phase-02b-alt-source-qualification -> origin/codex/phase-02b-alt-source-qualification
+2026-12-06T07:07:31.9971693Z  * [new branch]      codex/phase-02b-alt2-public-datasets -> origin/codex/phase-02b-alt2-public-datasets
+2026-12-06T07:07:31.9974968Z  * [new branch]      codex/phase-02b-alt2-qualification -> origin/codex/phase-02b-alt2-qualification
+2026-12-06T07:07:31.9977474Z  * [new branch]      codex/phase-02b-hdr2-direct-broker -> origin/codex/phase-02b-hdr2-direct-broker
+2026-12-06T07:07:31.9980348Z  * [new branch]      codex/phase-02b-hdr2-operational-readiness -> origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:31.9983048Z  * [new branch]      codex/phase-02b-hdr2-ops -> origin/codex/phase-02b-hdr2-ops
+2026-12-06T07:07:31.9985064Z  * [new branch]      codex/phase-02b-hdr2-r1 -> origin/codex/phase-02b-hdr2-r1
+2026-12-06T07:07:31.9987483Z  * [new branch]      codex/phase-02b-hdr2-r1-winprep -> origin/codex/phase-02b-hdr2-r1-winprep
+2026-12-06T07:07:31.9989999Z  * [new branch]      codex/phase-02b-hdr2-r1-winprep-iqa -> origin/codex/phase-02b-hdr2-r1-winprep-iqa
+2026-12-06T07:07:31.9992578Z  * [new branch]      codex/phase-02b-hdr2-r1-winprep-r1 -> origin/codex/phase-02b-hdr2-r1-winprep-r1
+2026-12-06T07:07:31.9995538Z  * [new branch]      codex/phase-02b-hdr2-r1-winprep-r2 -> origin/codex/phase-02b-hdr2-r1-winprep-r2
+2026-12-06T07:07:31.9998321Z  * [new branch]      codex/phase-02b-hdr2-r1-winprep-r3 -> origin/codex/phase-02b-hdr2-r1-winprep-r3
+2026-12-06T07:07:32.0001136Z  * [new branch]      codex/phase-02b-historical-data -> origin/codex/phase-02b-historical-data
+2026-12-06T07:07:32.0004401Z  * [new branch]      codex/phase-02b-historical-data-recovery -> origin/codex/phase-02b-historical-data-recovery
+2026-12-06T07:07:32.0006917Z  * [new branch]      codex/phase-02b-int-cal -> origin/codex/phase-02b-int-cal
+2026-12-06T07:07:32.0009337Z  * [new branch]      codex/phase-02b-int-readiness -> origin/codex/phase-02b-int-readiness
+2026-12-06T07:07:32.0011461Z  * [new branch]      codex/phase-02b-sq-r    -> origin/codex/phase-02b-sq-r
+2026-12-06T07:07:32.0013476Z  * [new branch]      codex/phase-03b-iqa     -> origin/codex/phase-03b-iqa
+2026-12-06T07:07:32.0015803Z  * [new branch]      codex/phase-03b-strategy-framework -> origin/codex/phase-03b-strategy-framework
+2026-12-06T07:07:32.0017986Z  * [new branch]      codex/phase-03c-iqa     -> origin/codex/phase-03c-iqa
+2026-12-06T07:07:32.0020181Z  * [new branch]      codex/phase-03c-research-evaluation -> origin/codex/phase-03c-research-evaluation
+2026-12-06T07:07:32.0022390Z  * [new branch]      codex/phase-05a-iqa     -> origin/codex/phase-05a-iqa
+2026-12-06T07:07:32.0024872Z  * [new branch]      codex/phase-05a-latency-v2 -> origin/codex/phase-05a-latency-v2
+2026-12-06T07:07:32.0027850Z  * [new branch]      codex/phase-05a-realtime-infrastructure -> origin/codex/phase-05a-realtime-infrastructure
+2026-12-06T07:07:32.0031541Z  * [new branch]      codex/phase-05b-dashboard -> origin/codex/phase-05b-dashboard
+2026-12-06T07:07:32.0034237Z  * [new branch]      codex/phase-05b-uat     -> origin/codex/phase-05b-uat
+2026-12-06T07:07:32.0036086Z  * [new branch]      codex/phase-05b-uat-r1  -> origin/codex/phase-05b-uat-r1
+2026-12-06T07:07:32.0038193Z  * [new branch]      codex/phase-05c-live-market-data -> origin/codex/phase-05c-live-market-data
+2026-12-06T07:07:32.0040515Z  * [new branch]      codex/phase-05c-r-independent-qa -> origin/codex/phase-05c-r-independent-qa
+2026-12-06T07:07:32.0043276Z  * [new branch]      codex/phase-05c-r-market-data-reliability -> origin/codex/phase-05c-r-market-data-reliability
+2026-12-06T07:07:32.0046066Z  * [new branch]      codex/phase-05c-r2-market-data-integrity -> origin/codex/phase-05c-r2-market-data-integrity
+2026-12-06T07:07:32.0048862Z  * [new branch]      codex/phase-05c-r3-operational-reliability -> origin/codex/phase-05c-r3-operational-reliability
+2026-12-06T07:07:32.0051797Z  * [new branch]      codex/phase-05c-r4-operational-hardening -> origin/codex/phase-05c-r4-operational-hardening
+2026-12-06T07:07:32.0055021Z  * [new branch]      codex/phase-05c-r5-1-atomic-publication -> origin/codex/phase-05c-r5-1-atomic-publication
+2026-12-06T07:07:32.0058150Z  * [new branch]      codex/phase-05c-r5-capture-isolation -> origin/codex/phase-05c-r5-capture-isolation
+2026-12-06T07:07:32.0060936Z  * [new branch]      codex/phase-05c-r5-independent-delta-qa -> origin/codex/phase-05c-r5-independent-delta-qa
+2026-12-06T07:07:32.0064348Z  * [new branch]      feature/quantlab-phase-02a-engine -> origin/feature/quantlab-phase-02a-engine
+2026-12-06T07:07:32.0066181Z  * [new branch]      main                    -> origin/main
+2026-12-06T07:07:32.0067837Z  * [new branch]      phase-05c-r4            -> origin/phase-05c-r4
+2026-12-06T07:07:32.0071528Z [command]/usr/bin/git branch --list --remote origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:32.0073918Z   origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:32.0077584Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:32.0079523Z 264b79485c37a28dde30b39a49cecabf5c950346
+2026-12-06T07:07:32.0082250Z ##[endgroup]
+2026-12-06T07:07:32.0083855Z ##[group]Determining the checkout info
+2026-12-06T07:07:32.0085475Z ##[endgroup]
+2026-12-06T07:07:32.0086413Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T07:07:32.0089101Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T07:07:32.0092832Z ##[group]Checking out the ref
+2026-12-06T07:07:32.0096049Z [command]/usr/bin/git checkout --progress --force -B codex/phase-02b-hdr2-operational-readiness refs/remotes/origin/codex/phase-02b-hdr2-operational-readiness
+2026-12-06T07:07:32.0374692Z Switched to a new branch 'codex/phase-02b-hdr2-operational-readiness'
+2026-12-06T07:07:32.0435197Z branch 'codex/phase-02b-hdr2-operational-readiness' set up to track 'origin/codex/phase-02b-hdr2-operational-readiness'.
+2026-12-06T07:07:32.0443597Z ##[endgroup]
+2026-12-06T07:07:32.0489896Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T07:07:32.0515963Z 264b79485c37a28dde30b39a49cecabf5c950346
+2026-12-06T07:07:32.0524561Z ##[group]Removing auth
+2026-12-06T07:07:32.0527666Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:07:32.0557502Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:07:32.0809885Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:07:32.0834201Z http.https://github.com/.extraheader
+2026-12-06T07:07:32.0840405Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-06T07:07:32.0873245Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:07:32.1117750Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:07:32.1146025Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:07:32.1482205Z ##[endgroup]
+2026-12-06T07:07:32.1717491Z ##[group]Run actions/setup-python@v5
+2026-12-06T07:07:32.1718618Z with:
+2026-12-06T07:07:32.1719352Z   python-version: 3.12
+2026-12-06T07:07:32.1720181Z   check-latest: false
+2026-12-06T07:07:32.1727582Z   token: ***
+2026-12-06T07:07:32.1728353Z   update-environment: true
+2026-12-06T07:07:32.1729225Z   allow-prereleases: false
+2026-12-06T07:07:32.1730083Z   freethreaded: false
+2026-12-06T07:07:32.1730870Z ##[endgroup]
+2026-12-06T07:07:32.2989080Z ##[group]Installed versions
+2026-12-06T07:07:32.3096968Z (node:2267) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:07:32.3099760Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:07:32.3101577Z Successfully set up CPython (3.12.16)
+2026-12-06T07:07:32.3103796Z ##[endgroup]
+2026-12-06T07:07:32.3318990Z ##[group]Run actions/setup-node@v4
+2026-12-06T07:07:32.3320159Z with:
+2026-12-06T07:07:32.3320864Z   node-version: 22
+2026-12-06T07:07:32.3321643Z   always-auth: false
+2026-12-06T07:07:32.3322489Z   check-latest: false
+2026-12-06T07:07:32.3333803Z   token: ***
+2026-12-06T07:07:32.3334554Z env:
+2026-12-06T07:07:32.3335436Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.3336936Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:07:32.3338819Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.3340735Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.3342846Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.3344807Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:07:32.3346245Z ##[endgroup]
+2026-12-06T07:07:32.5198144Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-06T07:07:32.5201227Z (node:2275) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:07:32.5204503Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:07:32.5207188Z ##[group]Environment details
+2026-12-06T07:07:32.9261599Z node: v22.23.5
+2026-12-06T07:07:32.9263079Z npm: 10.9.9
+2026-12-06T07:07:32.9264022Z yarn: 1.22.22
+2026-12-06T07:07:32.9265825Z ##[endgroup]
+2026-12-06T07:07:32.9426253Z ##[group]Run test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+2026-12-06T07:07:32.9427541Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-06T07:07:32.9473736Z shell: /usr/bin/bash -e {0}
+2026-12-06T07:07:32.9474573Z env:
+2026-12-06T07:07:32.9475409Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9476743Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:07:32.9478081Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9479280Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9480498Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9481737Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:07:32.9482976Z ##[endgroup]
+2026-12-06T07:07:32.9646780Z ##[group]Run python -m pip install -r requirements-data.txt
+2026-12-06T07:07:32.9648082Z [36;1mpython -m pip install -r requirements-data.txt[0m
+2026-12-06T07:07:32.9681585Z shell: /usr/bin/bash -e {0}
+2026-12-06T07:07:32.9682373Z env:
+2026-12-06T07:07:32.9683408Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9684742Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:07:32.9686279Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9687499Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9688714Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:32.9689929Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:07:32.9690977Z ##[endgroup]
+2026-12-06T07:07:33.9842239Z Collecting numpy==2.5.5 (from -r requirements-data.txt (line 2))
+2026-12-06T07:07:34.0200017Z   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+2026-12-06T07:07:34.1163189Z Collecting pandas==3.1.2 (from -r requirements-data.txt (line 3))
+2026-12-06T07:07:34.1237054Z   Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+2026-12-06T07:07:34.1435155Z Collecting python-dateutil==4.0.0 (from -r requirements-data.txt (line 4))
+2026-12-06T07:07:34.1510575Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-06T07:07:34.1743198Z Collecting pytest==9.2.0 (from -r requirements-data.txt (line 5))
+2026-12-06T07:07:34.1822513Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-06T07:07:34.1988090Z Collecting iniconfig==2.3.1 (from -r requirements-data.txt (line 6))
+2026-12-06T07:07:34.2068891Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-06T07:07:34.2381909Z Collecting packaging==26.4 (from -r requirements-data.txt (line 7))
+2026-12-06T07:07:34.2470834Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-06T07:07:34.2617797Z Collecting pluggy==1.7.0 (from -r requirements-data.txt (line 8))
+2026-12-06T07:07:34.2692805Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-06T07:07:34.2880861Z Collecting Pygments==2.21.0 (from -r requirements-data.txt (line 9))
+2026-12-06T07:07:34.2955199Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-06T07:07:34.3208548Z Collecting tzdata==2026.6 (from -r requirements-data.txt (line 10))
+2026-12-06T07:07:34.3280904Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-06T07:07:34.3611984Z Collecting PyYAML==6.0.3 (from -r requirements-data.txt (line 11))
+2026-12-06T07:07:34.3698775Z   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-06T07:07:34.4363243Z Collecting pyarrow==21.0.0 (from -r requirements-data.txt (line 12))
+2026-12-06T07:07:34.4453641Z   Downloading pyarrow-21.0.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-06T07:07:34.6349114Z Collecting duckdb==1.4.3 (from -r requirements-data.txt (line 13))
+2026-12-06T07:07:34.6424947Z   Downloading duckdb-1.4.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.3 kB)
+2026-12-06T07:07:34.6584094Z Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+2026-12-06T07:07:34.8059519Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 116.2 MB/s  0:00:00
+2026-12-06T07:07:34.8145264Z Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+2026-12-06T07:07:34.9332058Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 102.1 MB/s  0:00:00
+2026-12-06T07:07:34.9424715Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-06T07:07:34.9599604Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-06T07:07:34.9725294Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-06T07:07:34.9829020Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-06T07:07:34.9923431Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-06T07:07:35.0019843Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-06T07:07:35.0076930Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 266.3 MB/s  0:00:00
+2026-12-06T07:07:35.0150248Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-06T07:07:35.0247628Z Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+2026-12-06T07:07:35.0298282Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 175.8 MB/s  0:00:00
+2026-12-06T07:07:35.0412978Z Downloading pyarrow-21.0.0-cp312-cp312-manylinux_2_28_x86_64.whl (42.8 MB)
+2026-12-06T07:07:35.5557676Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.8/42.8 MB 83.1 MB/s  0:00:00
+2026-12-06T07:07:35.5736485Z Downloading duckdb-1.4.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (20.5 MB)
+2026-12-06T07:07:36.1028886Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 20.5/20.5 MB 38.4 MB/s  0:00:00
+2026-12-06T07:07:36.3427998Z Installing collected packages: tzdata, PyYAML, Pygments, pyarrow, pluggy, packaging, numpy, iniconfig, duckdb, python-dateutil, pytest, pandas
+2026-12-06T07:07:45.3819777Z 
+2026-12-06T07:07:45.3834323Z Successfully installed PyYAML-6.0.3 Pygments-2.21.0 duckdb-1.4.3 iniconfig-2.3.1 numpy-2.5.5 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 pyarrow-21.0.0 pytest-9.2.0 python-dateutil-4.0.0 tzdata-2026.6
+2026-12-06T07:07:45.4833537Z ##[group]Run bash scripts/test_phase_02b_sq.sh
+2026-12-06T07:07:45.4833853Z [36;1mbash scripts/test_phase_02b_sq.sh[0m
+2026-12-06T07:07:45.4862811Z shell: /usr/bin/bash -e {0}
+2026-12-06T07:07:45.4863052Z env:
+2026-12-06T07:07:45.4863285Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:45.4863635Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:07:45.4863982Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:45.4864297Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:45.4864602Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:45.4864906Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:07:45.4865174Z ##[endgroup]
+2026-12-06T07:07:45.4963974Z Tested head 264b79485c37a28dde30b39a49cecabf5c950346
+2026-12-06T07:07:45.4966091Z Runtime candidate 6410c619bb7219bf0172dfec108078dfc139a9c1
+2026-12-06T07:07:45.4998825Z Python 3.12.16
+2026-12-06T07:07:45.5032209Z v22.23.5
+2026-12-06T07:07:45.6705402Z No broken requirements found.
+2026-12-06T07:07:45.7300601Z Dataset commit guard PASS
+2026-12-06T07:07:49.3597316Z ........................................................................ [ 44%]
+2026-12-06T07:07:49.9395829Z ........................................................................ [ 89%]
+2026-12-06T07:07:50.0407306Z .................                                                        [100%]
+2026-12-06T07:07:50.0408249Z =============================== warnings summary ===============================
+2026-12-06T07:07:50.0408656Z tests/data_pipeline/test_qa_resolution.py: 16 warnings
+2026-12-06T07:07:50.0409148Z tests/test_brief.py: 17 warnings
+2026-12-06T07:07:50.0409506Z tests/test_engine.py: 20 warnings
+2026-12-06T07:07:50.0409887Z tests/test_phase_02a.py: 48 warnings
+2026-12-06T07:07:50.0411018Z   /home/runner/work/Xauusd/Xauusd/xauusd/data.py:172: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+2026-12-06T07:07:50.0430836Z     session[df.index.dayofweek >= 5] = "off"  # weekend
+2026-12-06T07:07:50.0431116Z 
+2026-12-06T07:07:50.0431286Z tests/test_brief.py: 19 warnings
+2026-12-06T07:07:50.0431567Z tests/test_engine.py: 5 warnings
+2026-12-06T07:07:50.0432246Z   /home/runner/work/Xauusd/Xauusd/xauusd/data.py:135: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+2026-12-06T07:07:50.0433043Z     vol[idx.dayofweek >= 5] = 0.15
+2026-12-06T07:07:50.0433200Z 
+2026-12-06T07:07:50.0433512Z tests/test_engine.py::test_only_one_position_open_at_a_time
+2026-12-06T07:07:50.0433894Z tests/test_engine.py::test_only_one_position_open_at_a_time
+2026-12-06T07:07:50.0435264Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py:848: Pandas4Warning: Series.values returning an ndarray that drops timezone information for DatetimeTZDtype is deprecated. In a future version, this will return the underlying DatetimeArray instead. Use 'Series.dt.tz_convert(None).to_numpy()' to get a NumPy array of UTC values, or 'Series.array' to get the ExtensionArray.
+2026-12-06T07:07:50.0437015Z   See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+2026-12-06T07:07:50.0437515Z     warnings.warn(
+2026-12-06T07:07:50.0437632Z 
+2026-12-06T07:07:50.0437866Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-06T07:07:50.0438222Z 161 passed, 127 warnings in 4.02s
+2026-12-06T07:07:50.2222885Z ✓ 48 manual execution, 14 invalid config, 2 annualization cases
+2026-12-06T07:07:50.2239634Z ✓ 4 pass/fail precision boundary cases
+2026-12-06T07:07:50.7825669Z ✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+2026-12-06T07:07:50.8320664Z Verified fixture totals: 9 cases, 420 trades, 487 fills, 30000 bars
+2026-12-06T07:07:53.6398942Z fixture.csv  : 30000 bar M15
+2026-12-06T07:07:53.6399737Z expected.json: 9 kasus, 420 trade
+2026-12-06T07:07:53.7256020Z Golden fixture regeneration PASS (byte-identical)
+2026-12-06T07:07:53.7397729Z Situs siap di /home/runner/work/Xauusd/Xauusd/_site
+2026-12-06T07:07:53.7398810Z Static Pages build PASS
+2026-12-06T07:07:55.2014396Z ............                                                             [100%]
+2026-12-06T07:07:55.2014844Z 12 passed, 26 deselected in 1.25s
+2026-12-06T07:07:56.0829224Z ......                                                                   [100%]
+2026-12-06T07:07:56.0829619Z 6 passed, 32 deselected in 0.58s
+2026-12-06T07:07:57.7427778Z ..............                                                           [100%]
+2026-12-06T07:07:57.7428314Z =============================== warnings summary ===============================
+2026-12-06T07:07:57.7428712Z tests/data_pipeline/test_qa_resolution.py: 16 warnings
+2026-12-06T07:07:57.7429510Z   /home/runner/work/Xauusd/Xauusd/xauusd/data.py:172: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+2026-12-06T07:07:57.7430158Z     session[df.index.dayofweek >= 5] = "off"  # weekend
+2026-12-06T07:07:57.7430350Z 
+2026-12-06T07:07:57.7430576Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-06T07:07:57.7430927Z 14 passed, 16 warnings in 1.34s
+2026-12-06T07:07:57.8733330Z ##[group]Run python -m pytest -q scripts
+2026-12-06T07:07:57.8733672Z [36;1mpython -m pytest -q scripts[0m
+2026-12-06T07:07:57.8764323Z shell: /usr/bin/bash -e {0}
+2026-12-06T07:07:57.8764553Z env:
+2026-12-06T07:07:57.8764793Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:57.8765166Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:07:57.8765508Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:57.8765826Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:57.8766159Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:07:57.8766479Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:07:57.8766743Z ##[endgroup]
+2026-12-06T07:08:01.4501818Z ........................................................................ [ 27%]
+2026-12-06T07:08:12.4789519Z ........................................................................ [ 54%]
+2026-12-06T07:08:12.9267785Z ........................................................................ [ 82%]
+2026-12-06T07:08:17.9334271Z ...............................................                          [100%]
+2026-12-06T07:08:17.9334661Z 263 passed in 19.83s
+2026-12-06T07:08:18.0801606Z ##[group]Run git diff --check 726a239400f540392a91b4b5b07ccae6987df2db HEAD
+2026-12-06T07:08:18.0802059Z [36;1mgit diff --check 726a239400f540392a91b4b5b07ccae6987df2db HEAD[0m
+2026-12-06T07:08:18.0803379Z [36;1mgit diff --exit-code 726a239400f540392a91b4b5b07ccae6987df2db HEAD -- xauusd web tests configs data requirements.txt requirements-data.txt[0m
+2026-12-06T07:08:18.0804286Z [36;1mgit diff --exit-code 355673b9dcbcc536d1f6853faa1a42bc56bd0f4b HEAD -- xauusd ':(exclude)xauusd/data_pipeline' web[0m
+2026-12-06T07:08:18.0804846Z [36;1mgit diff --exit-code 726a239400f540392a91b4b5b07ccae6987df2db HEAD -- ':(glob)**/*05[bBcC]*'[0m
+2026-12-06T07:08:18.0805528Z [36;1mif git diff --no-ext-diff -U0 726a239 HEAD | grep -E '^\+.*(-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[[:alnum:]]{36,}|AKIA[0-9A-Z]{16})' >/dev/null; then[0m
+2026-12-06T07:08:18.0806057Z [36;1m  echo 'Credential signature found in patch'[0m
+2026-12-06T07:08:18.0806315Z [36;1m  exit 1[0m
+2026-12-06T07:08:18.0806516Z [36;1mfi[0m
+2026-12-06T07:08:18.0806771Z [36;1mecho 'Protected paths and credential signature guard passed'[0m
+2026-12-06T07:08:18.0807168Z [36;1mfor evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do[0m
+2026-12-06T07:08:18.0807564Z [36;1m  (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1[0m
+2026-12-06T07:08:18.0807836Z [36;1mdone[0m
+2026-12-06T07:08:18.0808077Z [36;1mgit diff --exit-code 726a239 HEAD -- reports/phase_02b_hdr2_r1[0m
+2026-12-06T07:08:18.0808372Z [36;1marchived=$(mktemp -d)[0m
+2026-12-06T07:08:18.0808690Z [36;1mgit archive 726a239400f540392a91b4b5b07ccae6987df2db | tar -x -C "$archived"[0m
+2026-12-06T07:08:18.0809099Z [36;1m(cd "$archived" && sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS)[0m
+2026-12-06T07:08:18.0838910Z shell: /usr/bin/bash -e {0}
+2026-12-06T07:08:18.0839125Z env:
+2026-12-06T07:08:18.0839361Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:08:18.0839726Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:08:18.0840074Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:08:18.0840377Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:08:18.0840675Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:08:18.0840994Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:08:18.0841254Z ##[endgroup]
+2026-12-06T07:08:18.1084923Z Protected paths and credential signature guard passed
+2026-12-06T07:08:18.1114497Z gap_classification.jsonl: OK
+2026-12-06T07:08:18.1114951Z extreme_returns.json: OK
+2026-12-06T07:08:18.1115309Z diagnostic_summary.json: OK
+2026-12-06T07:08:18.1115623Z evidence.md: OK
+2026-12-06T07:08:18.1143559Z diagnostic_summary.json: OK
+2026-12-06T07:08:18.1143937Z evidence.md: OK
+2026-12-06T07:08:18.1144330Z ../PHASE_02B_EV_R2_AUDIT_REPORT.md: OK
+2026-12-06T07:08:18.1144791Z ../PHASE_02B_EV_R2_CALENDAR_REPORT.md: OK
+2026-12-06T07:08:18.1145293Z ../PHASE_02B_EV_R2_CROSS_SOURCE_REPORT.md: OK
+2026-12-06T07:08:18.1145736Z ../PHASE_02B_EV_R2_LICENSE_REPORT.md: OK
+2026-12-06T07:08:18.1146155Z ../PHASE_02B_EV_R2_TEST_REPORT.md: OK
+2026-12-06T07:08:18.1146590Z ../PHASE_02B_EV_R2_TICK_VALIDATION_REPORT.md: OK
+2026-12-06T07:08:18.1174582Z acquisition_manifest.json: OK
+2026-12-06T07:08:18.1175032Z cross_source.json: OK
+2026-12-06T07:08:18.1175351Z data_quality.json: OK
+2026-12-06T07:08:18.1175704Z environment_and_tests.json: OK
+2026-12-06T07:08:18.1183014Z gap_classifications.json: OK
+2026-12-06T07:08:18.1183452Z monthly_coverage.json: OK
+2026-12-06T07:08:18.1183734Z november_prefix.json: OK
+2026-12-06T07:08:18.1183950Z output_hashes.json: OK
+2026-12-06T07:08:18.1184168Z provider_comparison.json: OK
+2026-12-06T07:08:18.1184410Z qualification_gates.json: OK
+2026-12-06T07:08:18.1184629Z repository_state.json: OK
+2026-12-06T07:08:18.1209878Z acquisition_attempts.json: OK
+2026-12-06T07:08:18.1210192Z coverage_probes.json: OK
+2026-12-06T07:08:18.1211128Z dataset_fingerprints.json: OK
+2026-12-06T07:08:18.1211415Z environment_preflight.json: OK
+2026-12-06T07:08:18.1211659Z outstanding_blockers.json: OK
+2026-12-06T07:08:18.1211895Z provider_capabilities.json: OK
+2026-12-06T07:08:18.1212126Z qualification_gates.json: OK
+2026-12-06T07:08:18.1212497Z repository_state.json: OK
+2026-12-06T07:08:18.1212866Z test_results.json: OK
+2026-12-06T07:08:18.1479678Z .github/workflows/phase-02b-hdr2.yml: OK
+2026-12-06T07:08:18.1480178Z scripts/hdr2_evidence.py: OK
+2026-12-06T07:08:18.1480574Z scripts/mt5_history_export.py: OK
+2026-12-06T07:08:18.1481010Z scripts/validate_broker_history.py: OK
+2026-12-06T07:08:18.1481450Z scripts/JForexHistoryExport.java: OK
+2026-12-06T07:08:18.1481852Z scripts/test_phase_02b_hdr2.py: OK
+2026-12-06T07:08:18.1482254Z scripts/test_phase_02b_hdr2_r1.py: OK
+2026-12-06T07:08:18.1482823Z scripts/hdr2_r1_qa/JForexHistoryProbe.java: OK
+2026-12-06T07:08:18.1483280Z reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md: OK
+2026-12-06T07:08:18.1483756Z reports/PHASE_02B_HDR2_R1_QA_HANDOFF.md: OK
+2026-12-06T07:08:18.1485673Z reports/phase_02b_hdr2_r1/closure.json: OK
+2026-12-06T07:08:18.1486131Z reports/phase_02b_hdr2_r1/test_results.json: OK
+2026-12-06T07:08:18.1572986Z Post job cleanup.
+2026-12-06T07:08:18.2729697Z (node:2519) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:08:18.2730762Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:08:18.2876370Z Post job cleanup.
+2026-12-06T07:08:18.4121923Z (node:2527) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:08:18.4123111Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:08:18.4333896Z Post job cleanup.
+2026-12-06T07:08:18.5130882Z [command]/usr/bin/git version
+2026-12-06T07:08:18.5171168Z git version 2.56.1
+2026-12-06T07:08:18.5206395Z Temporarily overriding HOME='/home/runner/work/_temp/f915c97a-5778-4c77-beac-b4ef717d651d' before making global git config changes
+2026-12-06T07:08:18.5207460Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:08:18.5211067Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd
+2026-12-06T07:08:18.5255965Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:08:18.5310987Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:08:18.5620228Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:08:18.5654958Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:08:18.5956451Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:08:18.6001727Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:08:18.6415890Z Cleaning up orphan processes
+2026-12-06T07:08:18.6752824Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

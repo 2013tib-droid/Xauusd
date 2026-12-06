@@ -1,0 +1,616 @@
+﻿2026-12-06T07:37:10.6672143Z Current runner version: '2.338.2'
+2026-12-06T07:37:10.6697172Z ##[group]Runner Image Provisioner
+2026-12-06T07:37:10.6698078Z Hosted Compute Agent
+2026-12-06T07:37:10.6698773Z Version: 20261111.635
+2026-12-06T07:37:10.6699394Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T07:37:10.6700171Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T07:37:10.6700851Z Worker ID: {09cc24b4-abbb-46db-ac5a-15ab426d9178}
+2026-12-06T07:37:10.6701568Z Region: southcentralus
+2026-12-06T07:37:10.6702614Z Cloud: Azure
+2026-12-06T07:37:10.6703157Z ##[endgroup]
+2026-12-06T07:37:10.6704853Z ##[group]Operating System
+2026-12-06T07:37:10.6705509Z Ubuntu
+2026-12-06T07:37:10.6706023Z 26.04.1
+2026-12-06T07:37:10.6706835Z LTS
+2026-12-06T07:37:10.6707584Z ##[endgroup]
+2026-12-06T07:37:10.6708163Z ##[group]Runner Image
+2026-12-06T07:37:10.6708785Z Image: ubuntu-26.04
+2026-12-06T07:37:10.6709342Z Version: 20261129.15.1
+2026-12-06T07:37:10.6710622Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-06T07:37:10.6712089Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-06T07:37:10.6713059Z ##[endgroup]
+2026-12-06T07:37:10.6714151Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T07:37:10.6716821Z Contents: read
+2026-12-06T07:37:10.6717430Z Metadata: read
+2026-12-06T07:37:10.6718001Z ##[endgroup]
+2026-12-06T07:37:10.6720188Z Secret source: Actions
+2026-12-06T07:37:10.6721155Z Cache mode: write
+2026-12-06T07:37:10.6721837Z Prepare workflow directory
+2026-12-06T07:37:10.7113368Z Prepare all required actions
+2026-12-06T07:37:10.7184805Z Getting action download info
+2026-12-06T07:37:11.0026687Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-06T07:37:11.0906348Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-06T07:37:11.2615569Z Complete job name: independent R3 (ubuntu-latest)
+2026-12-06T07:37:11.3439480Z ##[group]Run actions/checkout@v4
+2026-12-06T07:37:11.3440354Z with:
+2026-12-06T07:37:11.3440824Z   path: qa
+2026-12-06T07:37:11.3441381Z   persist-credentials: false
+2026-12-06T07:37:11.3441975Z   repository: 2013tib-droid/Xauusd
+2026-12-06T07:37:11.3445736Z   token: ***
+2026-12-06T07:37:11.3446259Z   ssh-strict: true
+2026-12-06T07:37:11.3446955Z   ssh-user: git
+2026-12-06T07:37:11.3447499Z   clean: true
+2026-12-06T07:37:11.3448016Z   sparse-checkout-cone-mode: true
+2026-12-06T07:37:11.3448610Z   fetch-depth: 1
+2026-12-06T07:37:11.3449145Z   fetch-tags: false
+2026-12-06T07:37:11.3449676Z   show-progress: true
+2026-12-06T07:37:11.3450217Z   lfs: false
+2026-12-06T07:37:11.3450700Z   submodules: false
+2026-12-06T07:37:11.3451571Z   set-safe-directory: true
+2026-12-06T07:37:11.3452419Z   allow-unsafe-pr-checkout: false
+2026-12-06T07:37:11.3453247Z env:
+2026-12-06T07:37:11.3453813Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:11.3454669Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:11.3455377Z ##[endgroup]
+2026-12-06T07:37:11.6203528Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-06T07:37:11.6205540Z ##[group]Getting Git version info
+2026-12-06T07:37:11.6206680Z Working directory is '/home/runner/work/Xauusd/Xauusd/qa'
+2026-12-06T07:37:11.6274263Z [command]/usr/bin/git version
+2026-12-06T07:37:11.6403593Z git version 2.56.1
+2026-12-06T07:37:11.6424897Z ##[endgroup]
+2026-12-06T07:37:11.6444469Z Temporarily overriding HOME='/home/runner/work/_temp/498ac913-1ca1-4a0f-8d4d-a86b58803bf5' before making global git config changes
+2026-12-06T07:37:11.6446758Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:37:11.6448769Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/qa
+2026-12-06T07:37:11.6511503Z ##[group]Initializing the repository
+2026-12-06T07:37:11.6515551Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd/qa
+2026-12-06T07:37:11.6614976Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T07:37:11.6616902Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T07:37:11.6618189Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T07:37:11.6619233Z hint: call:
+2026-12-06T07:37:11.6619816Z hint:
+2026-12-06T07:37:11.6620403Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T07:37:11.6621081Z hint:
+2026-12-06T07:37:11.6622062Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T07:37:11.6623047Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T07:37:11.6623977Z hint:
+2026-12-06T07:37:11.6624732Z hint: 	git branch -m <name>
+2026-12-06T07:37:11.6625491Z hint:
+2026-12-06T07:37:11.6626551Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T07:37:11.6628150Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/qa/.git/
+2026-12-06T07:37:11.6651508Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:37:11.6698796Z ##[endgroup]
+2026-12-06T07:37:11.6699705Z ##[group]Disabling automatic garbage collection
+2026-12-06T07:37:11.6703220Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T07:37:11.6740632Z ##[endgroup]
+2026-12-06T07:37:11.6741561Z ##[group]Setting up auth
+2026-12-06T07:37:11.6748727Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:37:11.6784494Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:37:11.7307400Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:37:11.7355221Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:37:11.7696044Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:37:11.7730797Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:37:11.7960982Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T07:37:11.8001822Z ##[endgroup]
+2026-12-06T07:37:11.8003467Z ##[group]Fetching the repository
+2026-12-06T07:37:11.8011206Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9ddb9db29b8b7e6b46da923edb3ea31a85deaee9:refs/remotes/origin/claude/phase-02b-hdr2-r3-iqa-tnf9vp
+2026-12-06T07:37:12.4680887Z From https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:37:12.4682769Z  * [new ref]         9ddb9db29b8b7e6b46da923edb3ea31a85deaee9 -> origin/claude/phase-02b-hdr2-r3-iqa-tnf9vp
+2026-12-06T07:37:12.4687349Z ##[endgroup]
+2026-12-06T07:37:12.4689140Z ##[group]Determining the checkout info
+2026-12-06T07:37:12.4690678Z ##[endgroup]
+2026-12-06T07:37:12.4708617Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T07:37:12.4840393Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T07:37:12.4886025Z ##[group]Checking out the ref
+2026-12-06T07:37:12.4889462Z [command]/usr/bin/git checkout --progress --force -B claude/phase-02b-hdr2-r3-iqa-tnf9vp refs/remotes/origin/claude/phase-02b-hdr2-r3-iqa-tnf9vp
+2026-12-06T07:37:12.5179415Z Switched to a new branch 'claude/phase-02b-hdr2-r3-iqa-tnf9vp'
+2026-12-06T07:37:12.5182678Z branch 'claude/phase-02b-hdr2-r3-iqa-tnf9vp' set up to track 'origin/claude/phase-02b-hdr2-r3-iqa-tnf9vp'.
+2026-12-06T07:37:12.5190420Z ##[endgroup]
+2026-12-06T07:37:12.5236796Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T07:37:12.5260339Z 9ddb9db29b8b7e6b46da923edb3ea31a85deaee9
+2026-12-06T07:37:12.5269783Z ##[group]Removing auth
+2026-12-06T07:37:12.5273628Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:37:12.5302899Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:37:12.5540890Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:37:12.5562389Z http.https://github.com/.extraheader
+2026-12-06T07:37:12.5568590Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-06T07:37:12.5601161Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:37:12.5828912Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:37:12.5857565Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:37:12.6080373Z ##[endgroup]
+2026-12-06T07:37:12.6471375Z ##[group]Run actions/checkout@v4
+2026-12-06T07:37:12.6472453Z with:
+2026-12-06T07:37:12.6473327Z   ref: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:12.6474468Z   path: cand
+2026-12-06T07:37:12.6475329Z   persist-credentials: false
+2026-12-06T07:37:12.6476371Z   repository: 2013tib-droid/Xauusd
+2026-12-06T07:37:12.6485602Z   token: ***
+2026-12-06T07:37:12.6486562Z   ssh-strict: true
+2026-12-06T07:37:12.6487404Z   ssh-user: git
+2026-12-06T07:37:12.6488229Z   clean: true
+2026-12-06T07:37:12.6489070Z   sparse-checkout-cone-mode: true
+2026-12-06T07:37:12.6490079Z   fetch-depth: 1
+2026-12-06T07:37:12.6490948Z   fetch-tags: false
+2026-12-06T07:37:12.6491791Z   show-progress: true
+2026-12-06T07:37:12.6492696Z   lfs: false
+2026-12-06T07:37:12.6493486Z   submodules: false
+2026-12-06T07:37:12.6494347Z   set-safe-directory: true
+2026-12-06T07:37:12.6495399Z   allow-unsafe-pr-checkout: false
+2026-12-06T07:37:12.6496402Z env:
+2026-12-06T07:37:12.6497556Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:12.6498873Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:12.6500060Z ##[endgroup]
+2026-12-06T07:37:12.7393639Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-06T07:37:12.7411668Z ##[group]Getting Git version info
+2026-12-06T07:37:12.7413726Z Working directory is '/home/runner/work/Xauusd/Xauusd/cand'
+2026-12-06T07:37:12.7438085Z [command]/usr/bin/git version
+2026-12-06T07:37:12.7480401Z git version 2.56.1
+2026-12-06T07:37:12.7500249Z ##[endgroup]
+2026-12-06T07:37:12.7513429Z Temporarily overriding HOME='/home/runner/work/_temp/a5c9d6b0-ab0d-4542-8bb5-298e1ade6562' before making global git config changes
+2026-12-06T07:37:12.7518369Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:37:12.7521630Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/cand
+2026-12-06T07:37:12.7557667Z ##[group]Initializing the repository
+2026-12-06T07:37:12.7567556Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd/cand
+2026-12-06T07:37:12.7598743Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T07:37:12.7601877Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T07:37:12.7604753Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T07:37:12.7607363Z hint: call:
+2026-12-06T07:37:12.7608695Z hint:
+2026-12-06T07:37:12.7610212Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T07:37:12.7612459Z hint:
+2026-12-06T07:37:12.7614748Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T07:37:12.7618006Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T07:37:12.7620425Z hint:
+2026-12-06T07:37:12.7621652Z hint: 	git branch -m <name>
+2026-12-06T07:37:12.7623548Z hint:
+2026-12-06T07:37:12.7625393Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T07:37:12.7628817Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/cand/.git/
+2026-12-06T07:37:12.7634004Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:37:12.7649444Z ##[endgroup]
+2026-12-06T07:37:12.7651534Z ##[group]Disabling automatic garbage collection
+2026-12-06T07:37:12.7652982Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T07:37:12.7688024Z ##[endgroup]
+2026-12-06T07:37:12.7689360Z ##[group]Setting up auth
+2026-12-06T07:37:12.7697080Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:37:12.7731954Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:37:12.8059818Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:37:12.8095653Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:37:12.8458711Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:37:12.8512738Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:37:12.8762734Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T07:37:12.8810638Z ##[endgroup]
+2026-12-06T07:37:12.8815277Z ##[group]Fetching the repository
+2026-12-06T07:37:12.8821975Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:13.5031277Z From https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:37:13.5034398Z  * branch            3eb7bd9a3f6eb6c228287c0b916f04819af2755b -> FETCH_HEAD
+2026-12-06T07:37:13.5040428Z ##[endgroup]
+2026-12-06T07:37:13.5043209Z ##[group]Determining the checkout info
+2026-12-06T07:37:13.5045991Z ##[endgroup]
+2026-12-06T07:37:13.5048593Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T07:37:13.5210843Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T07:37:13.5244098Z ##[group]Checking out the ref
+2026-12-06T07:37:13.5284096Z [command]/usr/bin/git checkout --progress --force 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:13.5533673Z Note: switching to '3eb7bd9a3f6eb6c228287c0b916f04819af2755b'.
+2026-12-06T07:37:13.5534857Z 
+2026-12-06T07:37:13.5535915Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-06T07:37:13.5538594Z changes and commit them, and you can discard any commits you make in this
+2026-12-06T07:37:13.5540915Z state without impacting any branches by switching back to a branch.
+2026-12-06T07:37:13.5542363Z 
+2026-12-06T07:37:13.5543991Z If you want to create a new branch to retain commits you create, you may
+2026-12-06T07:37:13.5545615Z do so (now or later) by using -c with the switch command. Example:
+2026-12-06T07:37:13.5546343Z 
+2026-12-06T07:37:13.5547239Z   git switch -c <new-branch-name>
+2026-12-06T07:37:13.5547905Z 
+2026-12-06T07:37:13.5548416Z Or undo this operation with:
+2026-12-06T07:37:13.5549056Z 
+2026-12-06T07:37:13.5549568Z   git switch -
+2026-12-06T07:37:13.5550180Z 
+2026-12-06T07:37:13.5550927Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-06T07:37:13.5551658Z 
+2026-12-06T07:37:13.5552370Z HEAD is now at 3eb7bd9 Require registered MT5 acquisition recovery
+2026-12-06T07:37:13.5555770Z ##[endgroup]
+2026-12-06T07:37:13.5580274Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T07:37:13.5603117Z 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:13.5615764Z ##[group]Removing auth
+2026-12-06T07:37:13.5617267Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:37:13.5643540Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:37:13.5876950Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:37:13.5897189Z http.https://github.com/.extraheader
+2026-12-06T07:37:13.5903288Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-06T07:37:13.5936856Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:37:13.6162427Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:37:13.6190998Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:37:13.6413561Z ##[endgroup]
+2026-12-06T07:37:13.6688268Z ##[group]Run actions/checkout@v4
+2026-12-06T07:37:13.6689290Z with:
+2026-12-06T07:37:13.6690176Z   ref: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:13.6691176Z   path: base
+2026-12-06T07:37:13.6692038Z   persist-credentials: false
+2026-12-06T07:37:13.6692948Z   repository: 2013tib-droid/Xauusd
+2026-12-06T07:37:13.6696657Z   token: ***
+2026-12-06T07:37:13.6697523Z   ssh-strict: true
+2026-12-06T07:37:13.6698439Z   ssh-user: git
+2026-12-06T07:37:13.6699272Z   clean: true
+2026-12-06T07:37:13.6700123Z   sparse-checkout-cone-mode: true
+2026-12-06T07:37:13.6701100Z   fetch-depth: 1
+2026-12-06T07:37:13.6701956Z   fetch-tags: false
+2026-12-06T07:37:13.6702821Z   show-progress: true
+2026-12-06T07:37:13.6703745Z   lfs: false
+2026-12-06T07:37:13.6704587Z   submodules: false
+2026-12-06T07:37:13.6705532Z   set-safe-directory: true
+2026-12-06T07:37:13.6706581Z   allow-unsafe-pr-checkout: false
+2026-12-06T07:37:13.6707647Z env:
+2026-12-06T07:37:13.6708668Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:13.6709800Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:13.6710760Z ##[endgroup]
+2026-12-06T07:37:13.7641199Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-06T07:37:13.7669073Z ##[group]Getting Git version info
+2026-12-06T07:37:13.7670901Z Working directory is '/home/runner/work/Xauusd/Xauusd/base'
+2026-12-06T07:37:13.7712064Z [command]/usr/bin/git version
+2026-12-06T07:37:13.7751307Z git version 2.56.1
+2026-12-06T07:37:13.7771364Z ##[endgroup]
+2026-12-06T07:37:13.7785323Z Temporarily overriding HOME='/home/runner/work/_temp/1d206daa-cea8-4970-8fbd-b560d689f13b' before making global git config changes
+2026-12-06T07:37:13.7788701Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:37:13.7792067Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/base
+2026-12-06T07:37:13.7829781Z ##[group]Initializing the repository
+2026-12-06T07:37:13.7833369Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd/base
+2026-12-06T07:37:13.7884877Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T07:37:13.7887409Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T07:37:13.7889779Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T07:37:13.7891764Z hint: call:
+2026-12-06T07:37:13.7893238Z hint:
+2026-12-06T07:37:13.7895033Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T07:37:13.7896802Z hint:
+2026-12-06T07:37:13.7898559Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T07:37:13.7900539Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T07:37:13.7902866Z hint:
+2026-12-06T07:37:13.7906736Z hint: 	git branch -m <name>
+2026-12-06T07:37:13.7908214Z hint:
+2026-12-06T07:37:13.7909952Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T07:37:13.7912968Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/base/.git/
+2026-12-06T07:37:13.7918992Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:37:13.7942243Z ##[endgroup]
+2026-12-06T07:37:13.7943830Z ##[group]Disabling automatic garbage collection
+2026-12-06T07:37:13.7946216Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T07:37:13.7983822Z ##[endgroup]
+2026-12-06T07:37:13.7985520Z ##[group]Setting up auth
+2026-12-06T07:37:13.7990415Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:37:13.8022551Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:37:13.8292321Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:37:13.8326932Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:37:13.8599316Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:37:13.8649667Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:37:13.8881486Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T07:37:13.8922957Z ##[endgroup]
+2026-12-06T07:37:13.8925089Z ##[group]Fetching the repository
+2026-12-06T07:37:13.8931246Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:14.4802600Z From https://github.com/2013tib-droid/Xauusd
+2026-12-06T07:37:14.4803390Z  * branch            65ab0920492d1e26d9021d6920da52a74124e404 -> FETCH_HEAD
+2026-12-06T07:37:14.4817728Z ##[endgroup]
+2026-12-06T07:37:14.4818791Z ##[group]Determining the checkout info
+2026-12-06T07:37:14.4819476Z ##[endgroup]
+2026-12-06T07:37:14.4820057Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T07:37:14.4863982Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T07:37:14.4895910Z ##[group]Checking out the ref
+2026-12-06T07:37:14.4900480Z [command]/usr/bin/git checkout --progress --force 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:14.5151668Z Note: switching to '65ab0920492d1e26d9021d6920da52a74124e404'.
+2026-12-06T07:37:14.5152083Z 
+2026-12-06T07:37:14.5152350Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-06T07:37:14.5153003Z changes and commit them, and you can discard any commits you make in this
+2026-12-06T07:37:14.5153928Z state without impacting any branches by switching back to a branch.
+2026-12-06T07:37:14.5154370Z 
+2026-12-06T07:37:14.5154725Z If you want to create a new branch to retain commits you create, you may
+2026-12-06T07:37:14.5155463Z do so (now or later) by using -c with the switch command. Example:
+2026-12-06T07:37:14.5155867Z 
+2026-12-06T07:37:14.5156082Z   git switch -c <new-branch-name>
+2026-12-06T07:37:14.5156379Z 
+2026-12-06T07:37:14.5156710Z Or undo this operation with:
+2026-12-06T07:37:14.5157012Z 
+2026-12-06T07:37:14.5157224Z   git switch -
+2026-12-06T07:37:14.5157458Z 
+2026-12-06T07:37:14.5157817Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-06T07:37:14.5158343Z 
+2026-12-06T07:37:14.5158730Z HEAD is now at 65ab092 Match vendor session bytes in Windows synthetic fixture
+2026-12-06T07:37:14.5160286Z ##[endgroup]
+2026-12-06T07:37:14.5194613Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T07:37:14.5216940Z 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:14.5228250Z ##[group]Removing auth
+2026-12-06T07:37:14.5229060Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:37:14.5254247Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:37:14.5481475Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:37:14.5502129Z http.https://github.com/.extraheader
+2026-12-06T07:37:14.5508117Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-06T07:37:14.5540124Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:37:14.5770190Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:37:14.5797063Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:37:14.6020167Z ##[endgroup]
+2026-12-06T07:37:14.6191049Z ##[group]Run actions/setup-python@v5
+2026-12-06T07:37:14.6191474Z with:
+2026-12-06T07:37:14.6191816Z   python-version: 3.12
+2026-12-06T07:37:14.6192146Z   check-latest: false
+2026-12-06T07:37:14.6194442Z   token: ***
+2026-12-06T07:37:14.6194768Z   update-environment: true
+2026-12-06T07:37:14.6195143Z   allow-prereleases: false
+2026-12-06T07:37:14.6195540Z   freethreaded: false
+2026-12-06T07:37:14.6195845Z env:
+2026-12-06T07:37:14.6196190Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:14.6196757Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:14.6197171Z ##[endgroup]
+2026-12-06T07:37:14.7542219Z ##[group]Installed versions
+2026-12-06T07:37:14.7733093Z (node:2858) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:37:14.7734316Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:37:14.7735158Z Successfully set up CPython (3.12.16)
+2026-12-06T07:37:14.7735997Z ##[endgroup]
+2026-12-06T07:37:14.7921452Z ##[group]Run python -m pip install -r cand/requirements-data.txt
+2026-12-06T07:37:14.7922378Z [36;1mpython -m pip install -r cand/requirements-data.txt[0m
+2026-12-06T07:37:14.7982053Z shell: /usr/bin/bash -e {0}
+2026-12-06T07:37:14.7982572Z env:
+2026-12-06T07:37:14.7983152Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:14.7983805Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:14.7984510Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:14.7985312Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:37:14.7986067Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:14.7987029Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:14.7987753Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:14.7988619Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:37:14.7989432Z ##[endgroup]
+2026-12-06T07:37:15.7811592Z Collecting numpy==2.5.5 (from -r cand/requirements-data.txt (line 2))
+2026-12-06T07:37:15.8571704Z   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+2026-12-06T07:37:16.0292933Z Collecting pandas==3.1.2 (from -r cand/requirements-data.txt (line 3))
+2026-12-06T07:37:16.0436012Z   Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+2026-12-06T07:37:16.0721654Z Collecting python-dateutil==4.0.0 (from -r cand/requirements-data.txt (line 4))
+2026-12-06T07:37:16.0862402Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-06T07:37:16.1174622Z Collecting pytest==9.2.0 (from -r cand/requirements-data.txt (line 5))
+2026-12-06T07:37:16.1317880Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-06T07:37:16.1539987Z Collecting iniconfig==2.3.1 (from -r cand/requirements-data.txt (line 6))
+2026-12-06T07:37:16.1679846Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-06T07:37:16.1913211Z Collecting packaging==26.4 (from -r cand/requirements-data.txt (line 7))
+2026-12-06T07:37:16.2054937Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-06T07:37:16.2269677Z Collecting pluggy==1.7.0 (from -r cand/requirements-data.txt (line 8))
+2026-12-06T07:37:16.2406734Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-06T07:37:16.2655703Z Collecting Pygments==2.21.0 (from -r cand/requirements-data.txt (line 9))
+2026-12-06T07:37:16.2795227Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-06T07:37:16.3025294Z Collecting tzdata==2026.6 (from -r cand/requirements-data.txt (line 10))
+2026-12-06T07:37:16.3162967Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-06T07:37:16.3612081Z Collecting PyYAML==6.0.3 (from -r cand/requirements-data.txt (line 11))
+2026-12-06T07:37:16.3753201Z   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-06T07:37:16.4530884Z Collecting pyarrow==21.0.0 (from -r cand/requirements-data.txt (line 12))
+2026-12-06T07:37:16.4682202Z   Downloading pyarrow-21.0.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-06T07:37:16.6775675Z Collecting duckdb==1.4.3 (from -r cand/requirements-data.txt (line 13))
+2026-12-06T07:37:16.6925522Z   Downloading duckdb-1.4.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.3 kB)
+2026-12-06T07:37:16.7170582Z Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+2026-12-06T07:37:16.9127932Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 95.2 MB/s  0:00:00
+2026-12-06T07:37:16.9273379Z Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+2026-12-06T07:37:17.0321593Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 114.8 MB/s  0:00:00
+2026-12-06T07:37:17.0463523Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-06T07:37:17.0632849Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-06T07:37:17.0810949Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-06T07:37:17.0975063Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-06T07:37:17.1136113Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-06T07:37:17.1309917Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-06T07:37:17.1378368Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 205.8 MB/s  0:00:00
+2026-12-06T07:37:17.1519239Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-06T07:37:17.1695968Z Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+2026-12-06T07:37:17.1756329Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 135.7 MB/s  0:00:00
+2026-12-06T07:37:17.1910605Z Downloading pyarrow-21.0.0-cp312-cp312-manylinux_2_28_x86_64.whl (42.8 MB)
+2026-12-06T07:37:17.6124106Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.8/42.8 MB 101.6 MB/s  0:00:00
+2026-12-06T07:37:17.6272261Z Downloading duckdb-1.4.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (20.5 MB)
+2026-12-06T07:37:17.8025739Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 20.5/20.5 MB 117.1 MB/s  0:00:00
+2026-12-06T07:37:18.0460433Z Installing collected packages: tzdata, PyYAML, Pygments, pyarrow, pluggy, packaging, numpy, iniconfig, duckdb, python-dateutil, pytest, pandas
+2026-12-06T07:37:27.0623038Z 
+2026-12-06T07:37:27.0640885Z Successfully installed PyYAML-6.0.3 Pygments-2.21.0 duckdb-1.4.3 iniconfig-2.3.1 numpy-2.5.5 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 pyarrow-21.0.0 pytest-9.2.0 python-dateutil-4.0.0 tzdata-2026.6
+2026-12-06T07:37:27.1720691Z ##[group]Run test "$(git -C cand rev-parse HEAD)" = "$CANDIDATE"
+2026-12-06T07:37:27.1721259Z [36;1mtest "$(git -C cand rev-parse HEAD)" = "$CANDIDATE"[0m
+2026-12-06T07:37:27.1721768Z [36;1mtest "$(git -C base rev-parse HEAD)" = "$BASELINE"[0m
+2026-12-06T07:37:27.1722432Z [36;1mecho "candidate=$(git -C cand rev-parse HEAD) baseline=$(git -C base rev-parse HEAD) qa=$(git -C qa rev-parse HEAD)"[0m
+2026-12-06T07:37:27.1723192Z [36;1mpython -c "import sys, platform; print(sys.version); print(platform.platform())"[0m
+2026-12-06T07:37:27.1723754Z [36;1mcp -r qa/scripts/winprep_r3_iqa cand/scripts/[0m
+2026-12-06T07:37:27.1749787Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T07:37:27.1750325Z env:
+2026-12-06T07:37:27.1750695Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:27.1751164Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:27.1751702Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.1752349Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:37:27.1752910Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.1753389Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.1753874Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.1754384Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:37:27.1754797Z ##[endgroup]
+2026-12-06T07:37:27.1878272Z candidate=3eb7bd9a3f6eb6c228287c0b916f04819af2755b baseline=65ab0920492d1e26d9021d6920da52a74124e404 qa=9ddb9db29b8b7e6b46da923edb3ea31a85deaee9
+2026-12-06T07:37:27.2124721Z 3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]
+2026-12-06T07:37:27.2125550Z Linux-7.0.0-1020-azure-x86_64-with-glibc2.43
+2026-12-06T07:37:27.2250186Z ##[group]Run python -m pytest -v -rs -p no:cacheprovider scripts/winprep_r3_iqa
+2026-12-06T07:37:27.2250922Z [36;1mpython -m pytest -v -rs -p no:cacheprovider scripts/winprep_r3_iqa[0m
+2026-12-06T07:37:27.2274717Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T07:37:27.2275143Z env:
+2026-12-06T07:37:27.2275558Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:37:27.2276017Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:37:27.2276630Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.2277239Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:37:27.2277888Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.2278357Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.2278859Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:37:27.2279449Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:37:27.2279999Z   IQA_R2_EXPORTER: /home/runner/work/Xauusd/Xauusd/base/scripts/mt5_history_export.py
+2026-12-06T07:37:27.2280496Z ##[endgroup]
+2026-12-06T07:37:27.4860988Z ============================= test session starts ==============================
+2026-12-06T07:37:27.4862508Z platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-06T07:37:27.4863530Z rootdir: /home/runner/work/Xauusd/Xauusd/cand
+2026-12-06T07:37:27.6817350Z collecting ... collected 90 items
+2026-12-06T07:37:27.6837254Z 
+2026-12-06T07:37:27.7884666Z scripts/winprep_r3_iqa/test_independent_r3.py::test_control_clean_acquisition_is_accepted_everywhere PASSED [  1%]
+2026-12-06T07:37:27.9011810Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[append-empty] PASSED [  2%]
+2026-12-06T07:37:28.0044548Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[append-drift] PASSED [  3%]
+2026-12-06T07:37:28.1329653Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[replace-with-empty] PASSED [  4%]
+2026-12-06T07:37:28.2414570Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[exact-copy-plus-flag] PASSED [  5%]
+2026-12-06T07:37:28.3576150Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_exact_leftover_is_removed_without_new_generation_or_request PASSED [  6%]
+2026-12-06T07:37:28.4162679Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_leftover_equal_to_an_older_generation_is_refused PASSED [  7%]
+2026-12-06T07:37:28.4862588Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_registered_intent_that_reopens_final_window_is_refused PASSED [  8%]
+2026-12-06T07:37:28.5292982Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[plan-only] PASSED [ 10%]
+2026-12-06T07:37:28.5587010Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[ledger-only] PASSED [ 11%]
+2026-12-06T07:37:28.5886348Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-and-ledger] PASSED [ 12%]
+2026-12-06T07:37:28.6254492Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-only] PASSED [ 13%]
+2026-12-06T07:37:28.6567833Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-plan-and-ledger-renamed] PASSED [ 14%]
+2026-12-06T07:37:28.7290385Z scripts/winprep_r3_iqa/test_independent_r3.py::test_characterize_launcher_started_but_unfinished_window_with_both_stores_lost_is_requested PASSED [ 15%]
+2026-12-06T07:37:28.7923394Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[single-legit-looking-empty] PASSED [ 16%]
+2026-12-06T07:37:28.8450847Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[two-empty-reads] PASSED [ 17%]
+2026-12-06T07:37:28.8985475Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[fabricated-stable-rows] PASSED [ 18%]
+2026-12-06T07:37:28.9697423Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[fabricated-observed-claim] PASSED [ 20%]
+2026-12-06T07:37:29.0226941Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[out-of-order-window-3] PASSED [ 21%]
+2026-12-06T07:37:29.0796037Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[calendar-closed-claim] PASSED [ 22%]
+2026-12-06T07:37:29.1482802Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[wrong-plan-fingerprint] PASSED [ 23%]
+2026-12-06T07:37:29.3085395Z scripts/winprep_r3_iqa/test_independent_r3.py::test_characterize_null_pending_for_uncommitted_window_is_deleted_without_review PASSED [ 24%]
+2026-12-06T07:37:29.3722271Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_committed_nonfinal_window_is_refused[extends-committed-by-one] PASSED [ 25%]
+2026-12-06T07:37:29.4232423Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_committed_nonfinal_window_is_refused[rewrites-earlier-attempt] PASSED [ 26%]
+2026-12-06T07:37:29.4728917Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_committed_nonfinal_window_is_refused[drops-attempt] PASSED [ 27%]
+2026-12-06T07:37:29.5267793Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[out-of-order-earlier checkpoint] PASSED [ 28%]
+2026-12-06T07:37:29.5906094Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[two-attempts-first-publication-acquisition history] PASSED [ 30%]
+2026-12-06T07:37:29.6392937Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[first-attempt-claims-stable-acquisition history] PASSED [ 31%]
+2026-12-06T07:37:29.6878483Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[window-identity-swapped-window mismatch] PASSED [ 32%]
+2026-12-06T07:37:29.7343120Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[wrong-plan-fingerprint-plan fingerprint] PASSED [ 33%]
+2026-12-06T07:37:29.8016249Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[status-differs-from-last-attempt-last attempt] PASSED [ 34%]
+2026-12-06T07:37:29.8523412Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[observed-without-coverage-coverage evidence] PASSED [ 35%]
+2026-12-06T07:37:29.9022395Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[closure-without-evidence-closure evidence] PASSED [ 36%]
+2026-12-06T07:37:29.9516294Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[fabricated-stability-single-read-stability] PASSED [ 37%]
+2026-12-06T07:37:30.0172984Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[digest-mismatch-fingerprint mismatch] PASSED [ 38%]
+2026-12-06T07:37:30.0665149Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[prepared-digest-mismatch-fingerprint mismatch] PASSED [ 40%]
+2026-12-06T07:37:30.1075093Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_extension_of_committed_window_must_append_exactly_one PASSED [ 41%]
+2026-12-06T07:37:30.2293338Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[pending-for-other-window] PASSED [ 42%]
+2026-12-06T07:37:30.3325324Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[two-pendings] PASSED [ 43%]
+2026-12-06T07:37:30.4548448Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[intent-files-both-missing] PASSED [ 44%]
+2026-12-06T07:37:30.5591972Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[intent-row-deleted-after-registration] PASSED [ 45%]
+2026-12-06T07:37:32.0900599Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[stage-missing] PASSED [ 46%]
+2026-12-06T07:37:32.2034259Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[earlier-snapshot-missing] PASSED [ 47%]
+2026-12-06T07:37:32.3365194Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_r2_style_pending_with_retained_intent_is_recovered PASSED [ 48%]
+2026-12-06T07:37:32.3871908Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_r2_style_pending_without_registration_requires_manual_review PASSED [ 50%]
+2026-12-06T07:37:32.5292890Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_staging_receipt_is_ignored_by_consumers_and_archived_by_recovery PASSED [ 51%]
+2026-12-06T07:37:32.6460738Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_empty_read_cap_counts_only_registered_reads PASSED [ 52%]
+2026-12-06T07:37:43.6498427Z scripts/winprep_r3_iqa/test_independent_r3.py::test_fault_injection_every_boundary_recovers_or_resumes_consistently[observed-and-closure] PASSED [ 53%]
+2026-12-06T07:38:07.4463107Z scripts/winprep_r3_iqa/test_independent_r3.py::test_fault_injection_every_boundary_recovers_or_resumes_consistently[unstable-empty] PASSED [ 54%]
+2026-12-06T07:38:19.4905240Z scripts/winprep_r3_iqa/test_independent_r3.py::test_fault_injection_crash_during_recovery_itself PASSED [ 55%]
+2026-12-06T07:38:19.5819962Z scripts/winprep_r3_iqa/test_independent_r3.py::test_r2_completed_acquisition_remains_accepted_by_r3 PASSED [ 56%]
+2026-12-06T07:38:29.5075469Z scripts/winprep_r3_iqa/test_independent_r3.py::test_r2_genuine_crash_states_under_r3 PASSED [ 57%]
+2026-12-06T07:38:29.5327262Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[root/interrupted-symlink] PASSED [ 58%]
+2026-12-06T07:38:29.5580814Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[root/interrupted-junction] PASSED [ 60%]
+2026-12-06T07:38:29.6085998Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[root/interrupted-opaque] PASSED [ 61%]
+2026-12-06T07:38:29.6337039Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-symlink] PASSED [ 62%]
+2026-12-06T07:38:29.6590014Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-junction] PASSED [ 63%]
+2026-12-06T07:38:29.6839569Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-opaque] PASSED [ 64%]
+2026-12-06T07:38:29.7085979Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-symlink] PASSED [ 65%]
+2026-12-06T07:38:29.7349917Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-junction] PASSED [ 66%]
+2026-12-06T07:38:29.7606604Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-opaque] PASSED [ 67%]
+2026-12-06T07:38:29.7858534Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw-symlink] PASSED [ 68%]
+2026-12-06T07:38:29.8267526Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw-junction] PASSED [ 70%]
+2026-12-06T07:38:29.8520610Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw-opaque] PASSED [ 71%]
+2026-12-06T07:38:29.8765365Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints-symlink] PASSED [ 72%]
+2026-12-06T07:38:29.9014318Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints-junction] PASSED [ 73%]
+2026-12-06T07:38:29.9256288Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints-opaque] PASSED [ 74%]
+2026-12-06T07:38:29.9270758Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_redirected_parent_directory_is_refused[symlink] PASSED [ 75%]
+2026-12-06T07:38:29.9283922Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_redirected_parent_directory_is_refused[junction] PASSED [ 76%]
+2026-12-06T07:38:29.9297889Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_redirected_parent_directory_is_refused[opaque] PASSED [ 77%]
+2026-12-06T07:38:29.9590056Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_nested_redirect_below_a_real_staging_directory_is_refused[symlink] PASSED [ 78%]
+2026-12-06T07:38:29.9842231Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_nested_redirect_below_a_real_staging_directory_is_refused[junction] PASSED [ 80%]
+2026-12-06T07:38:30.0331391Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_nested_redirect_below_a_real_staging_directory_is_refused[opaque] PASSED [ 81%]
+2026-12-06T07:38:30.0581794Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_linked_partial_file_is_refused_and_target_untouched PASSED [ 82%]
+2026-12-06T07:38:30.0836806Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_existing_archive_destination[archive-is-file] PASSED [ 83%]
+2026-12-06T07:38:30.1447020Z scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_existing_archive_destination[archive-has-prior-content] PASSED [ 84%]
+2026-12-06T07:38:30.2063690Z scripts/winprep_r3_iqa/test_independent_r3.py::test_characterize_archive_swap_after_check_is_a_documented_race PASSED [ 85%]
+2026-12-06T07:38:30.2764459Z scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_already_contaminated_by_r2_new08_is_refused_everywhere[two-empty-reads-first-publication] PASSED [ 86%]
+2026-12-06T07:38:30.3281143Z scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_already_contaminated_by_r2_new08_is_refused_everywhere[first-read-claims-stable] PASSED [ 87%]
+2026-12-06T07:38:30.3760163Z scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_already_contaminated_by_r2_new08_is_refused_everywhere[out-of-order-first-publication] PASSED [ 88%]
+2026-12-06T07:38:30.4427077Z scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_older_generation_with_wrong_identity_is_refused[window] PASSED [ 90%]
+2026-12-06T07:38:30.5007361Z scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_older_generation_with_wrong_identity_is_refused[plan] PASSED [ 91%]
+2026-12-06T07:38:30.5461601Z scripts/winprep_r3_iqa/test_independent_r3.py::test_closure_intent_carrying_attempts_is_refused PASSED [ 92%]
+2026-12-06T07:38:30.6056139Z scripts/winprep_r3_iqa/test_independent_r3.py::test_tampered_uncommitted_receipt_under_registered_intent_is_refused PASSED [ 93%]
+2026-12-06T07:38:30.6691297Z scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-symlink] PASSED [ 94%]
+2026-12-06T07:38:30.7201999Z scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-junction] PASSED [ 95%]
+2026-12-06T07:38:30.7664564Z scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-opaque] PASSED [ 96%]
+2026-12-06T07:38:30.8124515Z scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-symlink] PASSED [ 97%]
+2026-12-06T07:38:30.8784712Z scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-junction] PASSED [ 98%]
+2026-12-06T07:38:30.9464502Z scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-opaque] PASSED [100%]
+2026-12-06T07:38:30.9465083Z 
+2026-12-06T07:38:30.9465317Z ======================== 90 passed in 63.45s (0:01:03) =========================
+2026-12-06T07:38:30.9845268Z ##[group]Run python -m pytest -q -rs -p no:cacheprovider scripts/winprep_r3
+2026-12-06T07:38:30.9845947Z [36;1mpython -m pytest -q -rs -p no:cacheprovider scripts/winprep_r3[0m
+2026-12-06T07:38:30.9868951Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T07:38:30.9869476Z env:
+2026-12-06T07:38:30.9869830Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:38:30.9870275Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:38:30.9870763Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:30.9871284Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:38:30.9871819Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:30.9872279Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:30.9872734Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:30.9873330Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:38:30.9873739Z ##[endgroup]
+2026-12-06T07:38:31.5377598Z ..............                                                           [100%]
+2026-12-06T07:38:31.5378338Z 14 passed in 0.38s
+2026-12-06T07:38:31.5722916Z ##[group]Run cp -r qa/scripts/winprep_r3_iqa base/scripts/
+2026-12-06T07:38:31.5723587Z [36;1mcp -r qa/scripts/winprep_r3_iqa base/scripts/[0m
+2026-12-06T07:38:31.5724184Z [36;1mecho "--- baseline $BASELINE"; (cd base && python -m scripts.winprep_r3_iqa.reproduce)[0m
+2026-12-06T07:38:31.5724875Z [36;1mecho "--- candidate $CANDIDATE"; (cd cand && python -m scripts.winprep_r3_iqa.reproduce)[0m
+2026-12-06T07:38:31.5748501Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T07:38:31.5748940Z env:
+2026-12-06T07:38:31.5749321Z   CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:38:31.5749796Z   BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:38:31.5750261Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:31.5750832Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T07:38:31.5751344Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:31.5751951Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:31.5752422Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T07:38:31.5752875Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T07:38:31.5753313Z ##[endgroup]
+2026-12-06T07:38:31.5815289Z --- baseline 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T07:38:32.2879344Z {"final_status": "OBSERVED", "ledger_generations_added": 3, "probe": "NEW-06 forged pending appended to a FINAL window", "refused": null, "requests_for_final_window": 2}
+2026-12-06T07:38:32.2881152Z {"forged_generation_in_ledger": true, "probe": "NEW-08 forged two empty reads for a never-requested window", "refused": null, "requests_for_forged_window": 0, "requests_for_neighbour_window": 2}
+2026-12-06T07:38:32.2882390Z {"forged_window_requests": 0, "probe": "NEW-08 fabricated rows claimed VERIFIED_STABLE for a never-requested window", "refused": null, "replay_error": null, "replay_yields_fabricated_rows": true}
+2026-12-06T07:38:32.2883640Z {"out_of_order_window_in_ledger": true, "probe": "NEW-08 out-of-order first-attempt pending (window 3 while window 2 is uncommitted)", "refused": "Snapshot chain is missing an earlier checkpoint"}
+2026-12-06T07:38:32.2884904Z {"probe": "NEW-07 emulated junction at raw/interrupted (Linux emulation)", "refused": null, "staging_bytes_outside_private_folder": true, "staging_left_in_place": false}
+2026-12-06T07:38:32.2886013Z {"probe": "NEW-07 emulated junction at checkpoints/interrupted (Linux emulation)", "refused": null, "staging_bytes_outside_private_folder": true, "staging_left_in_place": false}
+2026-12-06T07:38:32.3201655Z --- candidate 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+2026-12-06T07:38:32.8006171Z {"final_status": "OBSERVED", "ledger_generations_added": 0, "probe": "NEW-06 forged pending appended to a FINAL window", "refused": "Unregistered snapshot publication. Preserve evidence for manual review.", "requests_for_final_window": 0}
+2026-12-06T07:38:32.8010537Z {"forged_generation_in_ledger": false, "probe": "NEW-08 forged two empty reads for a never-requested window", "refused": "Unregistered snapshot publication. Preserve evidence for manual review.", "requests_for_forged_window": 0, "requests_for_neighbour_window": 0}
+2026-12-06T07:38:32.8015260Z {"forged_window_requests": 0, "probe": "NEW-08 fabricated rows claimed VERIFIED_STABLE for a never-requested window", "refused": "Unregistered snapshot publication. Preserve evidence for manual review.", "replay_error": "Snapshot chain has unexpected receipts or orphan raw evidence", "replay_yields_fabricated_rows": false}
+2026-12-06T07:38:32.8019566Z {"out_of_order_window_in_ledger": false, "probe": "NEW-08 out-of-order first-attempt pending (window 3 while window 2 is uncommitted)", "refused": "Unregistered snapshot publication. Preserve evidence for manual review."}
+2026-12-06T07:38:32.8022177Z {"probe": "NEW-07 emulated junction at raw/interrupted (Linux emulation)", "refused": "Linked interruption archive is unsupported", "staging_bytes_outside_private_folder": false, "staging_left_in_place": true}
+2026-12-06T07:38:32.8024228Z {"probe": "NEW-07 emulated junction at checkpoints/interrupted (Linux emulation)", "refused": "Linked interruption archive is unsupported", "staging_bytes_outside_private_folder": false, "staging_left_in_place": true}
+2026-12-06T07:38:32.8416812Z Post job cleanup.
+2026-12-06T07:38:32.9582986Z (node:2949) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T07:38:32.9584129Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T07:38:32.9729489Z Post job cleanup.
+2026-12-06T07:38:33.0614831Z [command]/usr/bin/git version
+2026-12-06T07:38:33.0655869Z git version 2.56.1
+2026-12-06T07:38:33.0691825Z Temporarily overriding HOME='/home/runner/work/_temp/de6c61c7-609f-4cf1-aade-fcc66d043119' before making global git config changes
+2026-12-06T07:38:33.0693247Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:38:33.0697863Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/base
+2026-12-06T07:38:33.0736983Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:38:33.0771921Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:38:33.1044497Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:38:33.1090317Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:38:33.1381772Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:38:33.1421265Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:38:33.1939518Z Post job cleanup.
+2026-12-06T07:38:33.2798243Z [command]/usr/bin/git version
+2026-12-06T07:38:33.2837274Z git version 2.56.1
+2026-12-06T07:38:33.2871513Z Temporarily overriding HOME='/home/runner/work/_temp/34688f42-f53f-4a1b-a6b1-5b9d2e37e98b' before making global git config changes
+2026-12-06T07:38:33.2873096Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:38:33.2877399Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/cand
+2026-12-06T07:38:33.2915890Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:38:33.2950301Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:38:33.3208644Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:38:33.3241174Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:38:33.3532803Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:38:33.3580894Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:38:33.4007134Z Post job cleanup.
+2026-12-06T07:38:33.4902133Z [command]/usr/bin/git version
+2026-12-06T07:38:33.4941112Z git version 2.56.1
+2026-12-06T07:38:33.4977819Z Temporarily overriding HOME='/home/runner/work/_temp/45e8c350-c527-4755-8728-d346c6f8ef7e' before making global git config changes
+2026-12-06T07:38:33.4979557Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T07:38:33.4983351Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/qa
+2026-12-06T07:38:33.5186182Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T07:38:33.5187763Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T07:38:33.5380481Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T07:38:33.5434008Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T07:38:33.5700589Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T07:38:33.5729864Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T07:38:33.6112801Z Cleaning up orphan processes
+2026-12-06T07:38:33.6412371Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

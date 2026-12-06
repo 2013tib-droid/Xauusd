@@ -1,0 +1,305 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/claude-0/s/762948195041/scratchpad/wt/r3b
+collected 90 items
+
+scripts/winprep_r3_iqa/test_independent_r3.py .......................... [ 28%]
+................................................................         [100%]
+
+==================================== PASSES ====================================
+_ test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[plan-only] _
+----------------------------- Captured stdout call -----------------------------
+{
+  "window": "2020-01-15T14:00:00+00:00",
+  "schema": 2,
+  "outcome": "EVIDENCE_REQUIRED",
+  "statuses": {
+    "CLOCK_UNVERIFIED": 1
+  },
+  "products": {
+    "m1": {
+      "rows": 1,
+      "returned_rows": 1,
+      "excluded_rows": 0,
+      "unexpected_excluded_rows": 0,
+      "inclusive_upper_bound_rows": 0
+    }
+  },
+  "evidence_revision": null,
+  "monthly_window_statuses": {
+    "2020-01": {
+      "m1": {
+        "CLOCK_UNVERIFIED": 1
+      }
+    }
+  },
+  "missing_ratio": null,
+  "coverage_verified": false
+}
+_ test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[ledger-only] _
+----------------------------- Captured stdout call -----------------------------
+{
+  "window": "2020-01-15T14:00:00+00:00",
+  "schema": 2,
+  "outcome": "EVIDENCE_REQUIRED",
+  "statuses": {
+    "CLOCK_UNVERIFIED": 1
+  },
+  "products": {
+    "m1": {
+      "rows": 1,
+      "returned_rows": 1,
+      "excluded_rows": 0,
+      "unexpected_excluded_rows": 0,
+      "inclusive_upper_bound_rows": 0
+    }
+  },
+  "evidence_revision": null,
+  "monthly_window_statuses": {
+    "2020-01": {
+      "m1": {
+        "CLOCK_UNVERIFIED": 1
+      }
+    }
+  },
+  "missing_ratio": null,
+  "coverage_verified": false
+}
+_ test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-and-ledger] _
+----------------------------- Captured stdout call -----------------------------
+{
+  "window": "2020-01-15T14:00:00+00:00",
+  "schema": 2,
+  "outcome": "EVIDENCE_REQUIRED",
+  "statuses": {
+    "CLOCK_UNVERIFIED": 1
+  },
+  "products": {
+    "m1": {
+      "rows": 1,
+      "returned_rows": 1,
+      "excluded_rows": 0,
+      "unexpected_excluded_rows": 0,
+      "inclusive_upper_bound_rows": 0
+    }
+  },
+  "evidence_revision": null,
+  "monthly_window_statuses": {
+    "2020-01": {
+      "m1": {
+        "CLOCK_UNVERIFIED": 1
+      }
+    }
+  },
+  "missing_ratio": null,
+  "coverage_verified": false
+}
+_ test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-only] _
+----------------------------- Captured stdout call -----------------------------
+{
+  "window": "2020-01-15T14:00:00+00:00",
+  "schema": 2,
+  "outcome": "EVIDENCE_REQUIRED",
+  "statuses": {
+    "CLOCK_UNVERIFIED": 1
+  },
+  "products": {
+    "m1": {
+      "rows": 1,
+      "returned_rows": 1,
+      "excluded_rows": 0,
+      "unexpected_excluded_rows": 0,
+      "inclusive_upper_bound_rows": 0
+    }
+  },
+  "evidence_revision": null,
+  "monthly_window_statuses": {
+    "2020-01": {
+      "m1": {
+        "CLOCK_UNVERIFIED": 1
+      }
+    }
+  },
+  "missing_ratio": null,
+  "coverage_verified": false
+}
+_ test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-plan-and-ledger-renamed] _
+----------------------------- Captured stdout call -----------------------------
+{
+  "window": "2020-01-15T14:00:00+00:00",
+  "schema": 2,
+  "outcome": "EVIDENCE_REQUIRED",
+  "statuses": {
+    "CLOCK_UNVERIFIED": 1
+  },
+  "products": {
+    "m1": {
+      "rows": 1,
+      "returned_rows": 1,
+      "excluded_rows": 0,
+      "unexpected_excluded_rows": 0,
+      "inclusive_upper_bound_rows": 0
+    }
+  },
+  "evidence_revision": null,
+  "monthly_window_statuses": {
+    "2020-01": {
+      "m1": {
+        "CLOCK_UNVERIFIED": 1
+      }
+    }
+  },
+  "missing_ratio": null,
+  "coverage_verified": false
+}
+_ test_characterize_launcher_started_but_unfinished_window_with_both_stores_lost_is_requested _
+----------------------------- Captured stdout call -----------------------------
+{
+  "window": "2020-01-15T14:00:00+00:00",
+  "schema": 2,
+  "outcome": "EVIDENCE_REQUIRED",
+  "statuses": {
+    "CLOCK_UNVERIFIED": 1
+  },
+  "products": {
+    "m1": {
+      "rows": 1,
+      "returned_rows": 1,
+      "excluded_rows": 0,
+      "unexpected_excluded_rows": 0,
+      "inclusive_upper_bound_rows": 0
+    }
+  },
+  "evidence_revision": null,
+  "monthly_window_statuses": {
+    "2020-01": {
+      "m1": {
+        "CLOCK_UNVERIFIED": 1
+      }
+    }
+  },
+  "missing_ratio": null,
+  "coverage_verified": false
+}
+{
+  "window": "2020-01-15T14:00:00+00:00",
+  "schema": 2,
+  "outcome": "EVIDENCE_REQUIRED",
+  "statuses": {
+    "CLOCK_UNVERIFIED": 1
+  },
+  "products": {
+    "m1": {
+      "rows": 1,
+      "returned_rows": 1,
+      "excluded_rows": 0,
+      "unexpected_excluded_rows": 0,
+      "inclusive_upper_bound_rows": 0
+    }
+  },
+  "evidence_revision": null,
+  "monthly_window_statuses": {
+    "2020-01": {
+      "m1": {
+        "CLOCK_UNVERIFIED": 1
+      }
+    }
+  },
+  "missing_ratio": null,
+  "coverage_verified": false
+}
+____________________ test_r2_genuine_crash_states_under_r3 _____________________
+----------------------------- Captured stdout call -----------------------------
+{'retried': 35, 'unregistered-pending-manual-review': 18, 'registered-recovered': 57, 'leftover-removed': 12}
+=========================== short test summary info ============================
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_control_clean_acquisition_is_accepted_everywhere
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[append-empty]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[append-drift]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[replace-with-empty]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_unregistered_pending_cannot_reopen_final_window[exact-copy-plus-flag]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_exact_leftover_is_removed_without_new_generation_or_request
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_leftover_equal_to_an_older_generation_is_refused
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_registered_intent_that_reopens_final_window_is_refused
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[plan-only]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[ledger-only]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-and-ledger]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-only]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-plan-and-ledger-renamed]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_characterize_launcher_started_but_unfinished_window_with_both_stores_lost_is_requested
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[single-legit-looking-empty]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[two-empty-reads]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[fabricated-stable-rows]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[fabricated-observed-claim]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[out-of-order-window-3]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[calendar-closed-claim]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[wrong-plan-fingerprint]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_characterize_null_pending_for_uncommitted_window_is_deleted_without_review
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_committed_nonfinal_window_is_refused[extends-committed-by-one]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_committed_nonfinal_window_is_refused[rewrites-earlier-attempt]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_pending_for_committed_nonfinal_window_is_refused[drops-attempt]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[out-of-order-earlier checkpoint]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[two-attempts-first-publication-acquisition history]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[first-attempt-claims-stable-acquisition history]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[window-identity-swapped-window mismatch]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[wrong-plan-fingerprint-plan fingerprint]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[status-differs-from-last-attempt-last attempt]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[observed-without-coverage-coverage evidence]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[closure-without-evidence-closure evidence]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[fabricated-stability-single-read-stability]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[digest-mismatch-fingerprint mismatch]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_intent_is_validated_before_commit[prepared-digest-mismatch-fingerprint mismatch]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_registered_extension_of_committed_window_must_append_exactly_one
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[pending-for-other-window]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[two-pendings]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[intent-files-both-missing]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[intent-row-deleted-after-registration]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[stage-missing]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[earlier-snapshot-missing]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_r2_style_pending_with_retained_intent_is_recovered
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_r2_style_pending_without_registration_requires_manual_review
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_unregistered_staging_receipt_is_ignored_by_consumers_and_archived_by_recovery
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new08_empty_read_cap_counts_only_registered_reads
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_fault_injection_every_boundary_recovers_or_resumes_consistently[observed-and-closure]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_fault_injection_every_boundary_recovers_or_resumes_consistently[unstable-empty]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_fault_injection_crash_during_recovery_itself
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_r2_completed_acquisition_remains_accepted_by_r3
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_r2_genuine_crash_states_under_r3
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[root/interrupted-symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[root/interrupted-junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[root/interrupted-opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw-symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw-junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[raw-opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints-symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints-junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_interruption_paths_cannot_be_redirected[checkpoints-opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_redirected_parent_directory_is_refused[symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_redirected_parent_directory_is_refused[junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_redirected_parent_directory_is_refused[opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_nested_redirect_below_a_real_staging_directory_is_refused[symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_nested_redirect_below_a_real_staging_directory_is_refused[junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_nested_redirect_below_a_real_staging_directory_is_refused[opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_linked_partial_file_is_refused_and_target_untouched
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_existing_archive_destination[archive-is-file]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_new07_existing_archive_destination[archive-has-prior-content]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_characterize_archive_swap_after_check_is_a_documented_race
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_already_contaminated_by_r2_new08_is_refused_everywhere[two-empty-reads-first-publication]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_already_contaminated_by_r2_new08_is_refused_everywhere[first-read-claims-stable]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_already_contaminated_by_r2_new08_is_refused_everywhere[out-of-order-first-publication]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_older_generation_with_wrong_identity_is_refused[window]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_ledger_older_generation_with_wrong_identity_is_refused[plan]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_closure_intent_carrying_attempts_is_refused
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_tampered_uncommitted_receipt_under_registered_intent_is_refused
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-opaque]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-symlink]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-junction]
+PASSED scripts/winprep_r3_iqa/test_independent_r3.py::test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-opaque]
+======================== 90 passed in 67.99s (0:01:07) =========================

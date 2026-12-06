@@ -1,0 +1,20 @@
+=== r3a cut 44
+cut 44 interrupted at event: unlink
+intent window: 20200115T1400Z_20200115T1402Z_m1 == first committed window: True
+pending attempt n = 2 status CLOCK_UNVERIFIED
+published link exists: True staging exists: True same inode: True staging sha == registered entry sha: True
+committed receipt file != pending file: True
+resume with live mock: calls ['2020-01-15T14:00:00+00:00', '2020-01-15T14:00:00+00:00', '2020-01-15T14:02:00+00:00', '2020-01-15T14:02:00+00:00', '2020-01-15T14:04:00+00:00', '2020-01-15T14:04:00+00:00'] statuses {'CLOCK_UNVERIFIED': 3}
+restored link present: True sha ok: True
+pending attempt committed into ledger: True
+verify_chain + inventory accepted after recovery
+=== r2a cut 38
+cut 38 interrupted at event: unlink
+intent window: 20200115T1400Z_20200115T1402Z_m1 == first committed window: True
+pending attempt n = 2 status CLOCK_UNVERIFIED
+published link exists: True staging exists: True same inode: True staging sha == registered entry sha: True
+committed receipt file != pending file: True
+resume with live mock: calls ['2020-01-15T14:00:00+00:00', '2020-01-15T14:00:00+00:00', '2020-01-15T14:02:00+00:00', '2020-01-15T14:02:00+00:00', '2020-01-15T14:04:00+00:00', '2020-01-15T14:04:00+00:00'] statuses {'CLOCK_UNVERIFIED': 3}
+restored link present: True sha ok: True
+pending attempt committed into ledger: True
+verify_chain + inventory accepted after recovery

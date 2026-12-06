@@ -1,0 +1,16 @@
+== R3 3eb7bd9a: durable events=139 loss cases=205 (multi-candidate 192)
+   109 x COMMITTED | REFUSED | state unchanged
+   88 x OTHER | REFUSED | state unchanged
+   1 x PENDING | HISTORY_CALLBACK_REACHED | STATE CHANGED
+   7 x PENDING | REFUSED | state unchanged
+   non-refusal: {'cut': 44, 'kind': 'PENDING', 'glob_first': False, 'pending_intent': True, 'victim_bytes_in_staging': True, 'outcome': 'HISTORY_CALLBACK_REACHED', 'calls': ['2020-01-15T14:00:00+00:00'], 'victim_restored': True}
+   same cut, committed victim: {'cut': 38, 'outcome': 'REFUSED: Snapshot fingerprint mismatch for 20200115T1400Z_20200115T1402Z_m1', 'calls': [], 'state_unchanged': True}
+   same cut, committed victim: {'cut': 44, 'outcome': 'REFUSED: Snapshot fingerprint mismatch for 20200115T1400Z_20200115T1402Z_m1', 'calls': [], 'state_unchanged': True}
+== R2 65ab0920: durable events=121 loss cases=178 (multi-candidate 168)
+   94 x COMMITTED | REFUSED | state unchanged
+   76 x OTHER | REFUSED | state unchanged
+   1 x PENDING | HISTORY_CALLBACK_REACHED | STATE CHANGED
+   7 x PENDING | REFUSED | state unchanged
+   non-refusal: {'cut': 38, 'kind': 'PENDING', 'glob_first': False, 'pending_intent': True, 'victim_bytes_in_staging': True, 'outcome': 'HISTORY_CALLBACK_REACHED', 'calls': ['2020-01-15T14:00:00+00:00'], 'victim_restored': True}
+   same cut, committed victim: {'cut': 38, 'outcome': 'REFUSED: Snapshot fingerprint mismatch for 20200115T1400Z_20200115T1402Z_m1', 'calls': [], 'state_unchanged': True}
+   same cut, committed victim: {'cut': 44, 'outcome': 'REFUSED: Snapshot fingerprint mismatch for 20200115T1400Z_20200115T1402Z_m1', 'calls': [], 'state_unchanged': True}

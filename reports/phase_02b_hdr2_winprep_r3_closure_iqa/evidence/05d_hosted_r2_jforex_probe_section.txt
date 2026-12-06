@@ -1,0 +1,482 @@
+$ javac --release 11 -cp /home/runner/work/_temp/jforex-api.jar -d /tmp/tmpc8ysjiql/plain /home/runner/work/Xauusd/Xauusd/scripts/JForexHistoryExport.java /home/runner/work/Xauusd/Xauusd/scripts/winprep_r2_iqa/IndependentR2Probe.java
+$ java -cp /home/runner/work/_temp/jforex-api.jar:/tmp/tmpc8ysjiql/plain IndependentR2Probe /tmp/tmpc8ysjiql/tamper tamper
+CASE SETUP control captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP tail-1 captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP tail-2 captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP tail-all captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP pilot-receipts completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP pilot-folder completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP pilot-store completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP pilot-scope completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP pilot-store-request completes | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP committed-last captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP committed-prepared-last captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP prepared-last captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP committed-prepared-middle captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP stale-store captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CASE SETUP stale-store third hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP stale-artifacts captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CASE SETUP stale-artifacts third hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP rollback-both captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CASE SETUP rollback-both third hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE SETUP rewrite-receipt captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CHECK SETUP rewrite-receipt altered CSV bytes | PASS
+CASE SETUP substituted-head captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP swapped-records captures 3 committed hours | expected calls=3 accepted | actual calls=3 status=OK | PASS
+CASE SETUP extra-record captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CASE SETUP foreign-store-file captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CASE SETUP out-of-range-record captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CASE SETUP request-edited captures 2 committed hours | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK SETUP request-edited changed request bytes | PASS
+TAMPER phase prepared 21 Python cross-check folders
+IQA-R2-JF: all expectations met
+PY control [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY control [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY tail-1 [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY tail-1 [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY tail-2 [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY tail-2 [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY tail-all [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY tail-all [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY pilot-receipts [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY pilot-receipts [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY pilot-store [normal] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+PY pilot-store [recovery] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+PY pilot-scope [normal] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+PY pilot-scope [recovery] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+PY committed-last [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY committed-last [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY committed-prepared-last [normal] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+PY committed-prepared-last [recovery] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+PY prepared-last [normal] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+PY prepared-last [recovery] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+PY committed-prepared-middle [normal] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+PY committed-prepared-middle [recovery] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+PY stale-store [normal] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+PY stale-store [recovery] expected=REFUSE actual=REFUSE ValueError: Missing retained JForex publication intent. | PASS
+PY stale-artifacts [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY stale-artifacts [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY rollback-both [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY rollback-both [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY rewrite-receipt [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY rewrite-receipt [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY substituted-head [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY substituted-head [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY swapped-records [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY swapped-records [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY extra-record [normal] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+PY extra-record [recovery] expected=REFUSE actual=REFUSE ValueError: Missing JForex publication intent. | PASS
+PY foreign-store-file [normal] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+PY foreign-store-file [recovery] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+PY out-of-range-record [normal] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+PY out-of-range-record [recovery] expected=REFUSE actual=REFUSE ValueError: Unexpected JForex commitment records. | PASS
+PY request-edited [normal] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+PY request-edited [recovery] expected=REFUSE actual=REFUSE ValueError: Missing or inconsistent JForex commitment scope. | PASS
+$ java -cp /home/runner/work/_temp/jforex-api.jar:/tmp/tmpc8ysjiql/plain IndependentR2Probe /tmp/tmpc8ysjiql/tamper resume
+CASE R-control resumes at the fourth hour | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CHECK R-control requested only the next uncommitted hour | PASS
+CASE R-tail-1 final committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-tail-1 final committed hour deleted leaves every surviving byte unchanged | PASS
+CASE R-tail-2 two trailing committed hours deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-tail-2 two trailing committed hours deleted leaves every surviving byte unchanged | PASS
+CASE R-tail-all every committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-tail-all every committed hour deleted leaves every surviving byte unchanged | PASS
+CASE R-pilot-receipts completed Pilot, all receipts deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-pilot-receipts completed Pilot, all receipts deleted leaves every surviving byte unchanged | PASS
+CASE R-pilot-folder completed Pilot, export folder deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-pilot-folder completed Pilot, export folder deleted leaves every surviving byte unchanged | PASS
+CHECK R-pilot-folder no export folder was recreated | PASS
+CASE R-pilot-store completed Pilot, retained store deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-pilot-store completed Pilot, retained store deleted leaves every surviving byte unchanged | PASS
+CHECK R-pilot-store store was not silently re-initialized | PASS
+CASE R-pilot-scope retained scope deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-pilot-scope retained scope deleted leaves every surviving byte unchanged | PASS
+CASE R-pilot-store-request retained store and request deleted | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+CHECK R-pilot-store-request retained store and request deleted leaves every surviving byte unchanged | PASS
+CHECK R-pilot-store-request store was not re-initialized from receipts | PASS
+CASE R-committed-last exact prepared receipt completes commitment without a request | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CHECK R-committed-last next request is the fourth hour, not a reacquisition | PASS
+CHECK R-committed-last committed artifacts unchanged | PASS
+CHECK R-committed-last record restored | PASS
+CASE R-committed-prepared-last final retained records deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-committed-prepared-last final retained records deleted leaves every surviving byte unchanged | PASS
+CASE R-prepared-last final retained intent deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-prepared-last final retained intent deleted leaves every surviving byte unchanged | PASS
+CASE R-committed-prepared-middle middle retained records deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-committed-prepared-middle middle retained records deleted leaves every surviving byte unchanged | PASS
+CASE R-stale-store earlier store generation restored | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-stale-store earlier store generation restored leaves every surviving byte unchanged | PASS
+CASE R-stale-artifacts earlier artifact generation restored | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-stale-artifacts earlier artifact generation restored leaves every surviving byte unchanged | PASS
+OBSERVED R-rollback-both coordinated rollback of artifacts AND retained store: calls=1 status=OK (undetectable by design; documented residual limitation, not a single-store defect)
+CASE R-rewrite-receipt receipt/seal/CSV rewritten with recomputed checksums | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-rewrite-receipt receipt/seal/CSV rewritten with recomputed checksums leaves every surviving byte unchanged | PASS
+CASE R-substituted-head substituted chain head | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-substituted-head substituted chain head leaves every surviving byte unchanged | PASS
+CASE R-swapped-records committed records swapped | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-swapped-records committed records swapped leaves every surviving byte unchanged | PASS
+CASE R-extra-record unknown retained record | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-extra-record unknown retained record leaves every surviving byte unchanged | PASS
+CASE R-foreign-store-file foreign file in retained store | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-foreign-store-file foreign file in retained store leaves every surviving byte unchanged | PASS
+CASE R-out-of-range-record record outside the request window | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK R-out-of-range-record record outside the request window leaves every surviving byte unchanged | PASS
+CASE R-request-edited request bytes differ from retained scope | expected calls=0 refused | actual calls=0 status=SESSION_OR_REQUEST_MISMATCH | PASS
+CHECK R-request-edited request bytes differ from retained scope leaves every surviving byte unchanged | PASS
+IQA-R2-JF: all expectations met
+$ javac --release 11 -cp /home/runner/work/_temp/jforex-api.jar -d /tmp/tmpc8ysjiql/cut /tmp/tmpc8ysjiql/cut/JForexHistoryExport.java /home/runner/work/Xauusd/Xauusd/scripts/winprep_r2_iqa/IndependentR2Probe.java
+$ java -cp /home/runner/work/_temp/jforex-api.jar:/tmp/tmpc8ysjiql/cut IndependentR2Probe /tmp/tmpc8ysjiql/cuts cuts scope session request inprogress prepared seal csvmove receipt committed reseal recommit
+CHECK CUT scope-before fired | PASS
+CHECK CUT scope-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT scope-before previously committed bytes unchanged | PASS
+CHECK CUT scope-before restart idempotent (calls=0) | PASS
+CHECK CUT scope-after fired | PASS
+CHECK CUT scope-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT scope-after previously committed bytes unchanged | PASS
+CHECK CUT scope-after restart idempotent (calls=0) | PASS
+CHECK CUT session-before fired | PASS
+CHECK CUT session-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT session-before previously committed bytes unchanged | PASS
+CHECK CUT session-before restart idempotent (calls=0) | PASS
+CHECK CUT session-after fired | PASS
+CHECK CUT session-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT session-after previously committed bytes unchanged | PASS
+CHECK CUT session-after restart idempotent (calls=0) | PASS
+CHECK CUT request-before fired | PASS
+CHECK CUT request-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT request-before previously committed bytes unchanged | PASS
+CHECK CUT request-before restart idempotent (calls=0) | PASS
+CHECK CUT request-after fired | PASS
+CHECK CUT request-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT request-after previously committed bytes unchanged | PASS
+CHECK CUT request-after restart idempotent (calls=0) | PASS
+CASE SETUP cut-inprogress-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT inprogress-before fired | PASS
+CHECK CUT inprogress-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT inprogress-before first request after recovery is the cut hour | PASS
+CHECK CUT inprogress-before previously committed bytes unchanged | PASS
+CHECK CUT inprogress-before restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-inprogress-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT inprogress-before fired (loss) | PASS
+CASE CUT inprogress-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT inprogress-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-inprogress-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT inprogress-before fired (tail) | PASS
+CASE CUT inprogress-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT inprogress-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-inprogress-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT inprogress-after fired | PASS
+CHECK CUT inprogress-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT inprogress-after first request after recovery is the cut hour | PASS
+CHECK CUT inprogress-after previously committed bytes unchanged | PASS
+CHECK CUT inprogress-after restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-inprogress-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT inprogress-after fired (loss) | PASS
+CASE CUT inprogress-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT inprogress-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-inprogress-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT inprogress-after fired (tail) | PASS
+CASE CUT inprogress-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT inprogress-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-prepared-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-before fired | PASS
+CHECK CUT prepared-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT prepared-before first request after recovery is the cut hour | PASS
+CHECK CUT prepared-before previously committed bytes unchanged | PASS
+CHECK CUT prepared-before restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-prepared-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-before fired (loss) | PASS
+CASE CUT prepared-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT prepared-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-prepared-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-before fired (tail) | PASS
+CASE CUT prepared-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT prepared-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-after fired | PASS
+CHECK CUT prepared-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT prepared-after first request after recovery is the next hour | PASS
+CHECK CUT prepared-after previously committed bytes unchanged | PASS
+CHECK CUT prepared-after restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-after fired (loss) | PASS
+CASE CUT prepared-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT prepared-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-after fired (tail) | PASS
+CASE CUT prepared-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT prepared-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-prepared-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-after fired (payload) | PASS
+CASE CUT prepared-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT prepared-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-before fired | PASS
+CHECK CUT seal-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT seal-before first request after recovery is the next hour | PASS
+CHECK CUT seal-before previously committed bytes unchanged | PASS
+CHECK CUT seal-before restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-before fired (loss) | PASS
+CASE CUT seal-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT seal-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-before fired (tail) | PASS
+CASE CUT seal-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT seal-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-seal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-before fired (payload) | PASS
+CASE CUT seal-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT seal-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-after fired | PASS
+CHECK CUT seal-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT seal-after first request after recovery is the next hour | PASS
+CHECK CUT seal-after previously committed bytes unchanged | PASS
+CHECK CUT seal-after restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-after fired (loss) | PASS
+CASE CUT seal-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT seal-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-after fired (tail) | PASS
+CASE CUT seal-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT seal-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-seal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT seal-after fired (payload) | PASS
+CASE CUT seal-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK CUT seal-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-before fired | PASS
+CHECK CUT csvmove-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT csvmove-before first request after recovery is the next hour | PASS
+CHECK CUT csvmove-before previously committed bytes unchanged | PASS
+CHECK CUT csvmove-before restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-before fired (loss) | PASS
+CASE CUT csvmove-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT csvmove-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-before fired (tail) | PASS
+CASE CUT csvmove-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT csvmove-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-csvmove-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-before fired (payload) | PASS
+CASE CUT csvmove-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK CUT csvmove-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-after fired | PASS
+CHECK CUT csvmove-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT csvmove-after first request after recovery is the next hour | PASS
+CHECK CUT csvmove-after previously committed bytes unchanged | PASS
+CHECK CUT csvmove-after restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-after fired (loss) | PASS
+CASE CUT csvmove-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT csvmove-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-after fired (tail) | PASS
+CASE CUT csvmove-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT csvmove-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-csvmove-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT csvmove-after fired (payload) | PASS
+CASE CUT csvmove-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK CUT csvmove-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-before fired | PASS
+CHECK CUT receipt-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT receipt-before first request after recovery is the next hour | PASS
+CHECK CUT receipt-before previously committed bytes unchanged | PASS
+CHECK CUT receipt-before restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-before fired (loss) | PASS
+CASE CUT receipt-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT receipt-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-before fired (tail) | PASS
+CASE CUT receipt-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT receipt-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-receipt-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-before fired (payload) | PASS
+CASE CUT receipt-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK CUT receipt-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-after fired | PASS
+CHECK CUT receipt-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT receipt-after first request after recovery is the next hour | PASS
+CHECK CUT receipt-after previously committed bytes unchanged | PASS
+CHECK CUT receipt-after restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-after fired (loss) | PASS
+CASE CUT receipt-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT receipt-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-after fired (tail) | PASS
+CASE CUT receipt-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT receipt-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-receipt-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-after fired (payload) | PASS
+CASE CUT receipt-after + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK CUT receipt-after + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT committed-before fired | PASS
+CHECK CUT committed-before recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT committed-before first request after recovery is the next hour | PASS
+CHECK CUT committed-before previously committed bytes unchanged | PASS
+CHECK CUT committed-before restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT committed-before fired (loss) | PASS
+CASE CUT committed-before + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT committed-before + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT committed-before fired (tail) | PASS
+CASE CUT committed-before + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT committed-before + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cutpayload-committed-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT committed-before fired (payload) | PASS
+CASE CUT committed-before + interrupted hour payload deleted | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK CUT committed-before + interrupted hour payload deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cut-committed-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT committed-after fired | PASS
+CHECK CUT committed-after recovery accepted with one request (calls=1, status=OK) | PASS
+CHECK CUT committed-after first request after recovery is the next hour | PASS
+CHECK CUT committed-after previously committed bytes unchanged | PASS
+CHECK CUT committed-after restart idempotent (calls=0) | PASS
+CASE SETUP cutloss-committed-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT committed-after fired (loss) | PASS
+CASE CUT committed-after + first committed CSV deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT committed-after + first committed CSV deleted leaves every surviving byte unchanged | PASS
+CASE SETUP cuttail-committed-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT committed-after fired (tail) | PASS
+CASE CUT committed-after + last committed hour deleted | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+CHECK CUT committed-after + last committed hour deleted leaves every surviving byte unchanged | PASS
+CASE SETUP dcut-reseal-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-after fired before reseal-before | PASS
+CHECK CUT reseal-before fired during recovery | PASS
+CHECK CUT reseal-before second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+CHECK CUT reseal-before restart idempotent | PASS
+CASE SETUP dcut-reseal-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT prepared-after fired before reseal-after | PASS
+CHECK CUT reseal-after fired during recovery | PASS
+CHECK CUT reseal-after second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+CHECK CUT reseal-after restart idempotent | PASS
+CASE SETUP dcut-recommit-before | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-before fired before recommit-before | PASS
+CHECK CUT recommit-before fired during recovery | PASS
+CHECK CUT recommit-before second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+CHECK CUT recommit-before restart idempotent | PASS
+CASE SETUP dcut-recommit-after | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CHECK CUT receipt-before fired before recommit-after | PASS
+CHECK CUT recommit-after fired during recovery | PASS
+CHECK CUT recommit-after second recovery completes the hour without reacquisition (calls=[1580526000000], status=OK) | PASS
+CHECK CUT recommit-after restart idempotent | PASS
+IQA-R2-JF: all expectations met
+PY cut-scope-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-scope-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-scope-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-scope-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-session-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-session-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-session-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-session-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-request-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-request-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-request-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-request-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-inprogress-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-inprogress-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-inprogress-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-inprogress-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-inprogress-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-inprogress-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cut-inprogress-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-inprogress-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-inprogress-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-inprogress-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-inprogress-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-inprogress-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cut-prepared-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-prepared-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-prepared-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-prepared-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-prepared-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-prepared-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cut-prepared-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-prepared-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-prepared-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-prepared-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-prepared-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-prepared-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-prepared-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-prepared-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-seal-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-seal-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-seal-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-seal-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-seal-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-seal-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-seal-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-seal-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-seal-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-seal-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-seal-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-seal-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-seal-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-seal-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-seal-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-seal-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-csvmove-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-csvmove-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-csvmove-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-csvmove-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-csvmove-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-csvmove-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-csvmove-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-csvmove-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-csvmove-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-csvmove-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-csvmove-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-csvmove-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-csvmove-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-csvmove-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-csvmove-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-csvmove-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-receipt-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-receipt-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-receipt-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-receipt-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-receipt-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-receipt-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-receipt-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-receipt-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-receipt-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-receipt-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-receipt-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-receipt-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-receipt-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-receipt-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-receipt-after [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-receipt-after [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-committed-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-committed-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-committed-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-committed-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-committed-before [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-committed-before [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutpayload-committed-before [normal] expected=REFUSE actual=REFUSE ValueError: Interrupted JForex commitment requires desktop recovery. | PASS
+PY cutpayload-committed-before [recovery] expected=REFUSE actual=REFUSE ValueError: Raw checksum, file path or size mismatch. | PASS
+PY cut-committed-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY cut-committed-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY cutloss-committed-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cutloss-committed-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-committed-after [normal] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY cuttail-committed-after [recovery] expected=REFUSE actual=REFUSE ValueError: JForex receipt differs from retained commitment. | PASS
+PY dcut-reseal-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY dcut-reseal-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY dcut-reseal-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY dcut-reseal-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY dcut-recommit-before [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY dcut-recommit-before [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+PY dcut-recommit-after [normal] expected=ACCEPT actual=ACCEPT  | PASS
+PY dcut-recommit-after [recovery] expected=ACCEPT actual=ACCEPT  | PASS
+IQA-R2 PYTHON CROSS-CHECK: all expectations met

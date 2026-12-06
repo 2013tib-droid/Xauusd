@@ -1,0 +1,293 @@
+...................FF......FFFFF.....FF.F...                             [100%]
+=================================== FAILURES ===================================
+__________ test_forged_pending_cannot_reopen_a_final_committed_window __________
+[XPASS(strict)] NEW-06: an artifact-only .pending that appends a forged attempt to a FINAL committed MT5 window is committed during recovery and the window is re-requested from the provider
+___ test_new06_impact_bound_final_evidence_survives_and_forgery_is_recorded ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_new06_impact_bound_final_0')
+
+    def test_new06_impact_bound_final_evidence_survives_and_forgery_is_recorded(tmp_path):
+        """Characterizes NEW-06: nothing committed is lost and the forged generation stays in the ledger."""
+        root, plan, key = observed_capture(tmp_path)
+        marker = mt.checkpoint(root, key)
+        final = mt.read_json(marker)
+        forged = {k: v for k, v in final.items() if k != "file"}
+        forged.update(status="TIMEOUT", attempts=final["attempts"] + [
+            {"read_status": "TIMEOUT", "status": "TIMEOUT", "history_sync": "UNKNOWN"}])
+        marker.with_suffix(".pending").write_text(json.dumps(forged))
+>       mt.acquire(root, plan, {}, 60, 2, True, {}, runner=Provider(stable=True))
+
+scripts/winprep_r2_iqa/test_independent_r2.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/mt5_history_export.py:836: in acquire
+    recover_attempts(root, plan)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-0/test_new06_impact_bound_final_0/capture')
+plan = {'schema': 2, 'action': 'acquire', 'start': '2020-01-15T14:00:00+00:00', 'end': '2020-01-15T14:05:00+00:00', ...}
+
+    def recover_attempts(root, plan):
+        known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
+        committed, intent = verify_retained(root, plan, recovery=True)
+        pendings = list((root / "checkpoints").glob("*.pending"))
+        if len(pendings) > 1:
+            raise ValueError("Multiple interrupted snapshot publications")
+        for pending in pendings:
+            if pending.is_symlink() or pending.stem not in known:
+                raise ValueError("Invalid interrupted receipt")
+            if not intent:
+                # A crash after the ledger commit can leave its exact published receipt behind.
+                if read_json(pending) != committed.get(pending.stem):
+>                   raise ValueError("Unregistered snapshot publication. Preserve evidence for manual review.")
+E                   ValueError: Unregistered snapshot publication. Preserve evidence for manual review.
+
+scripts/mt5_history_export.py:664: ValueError
+__ test_forged_empty_reads_for_uncommitted_window_do_not_suppress_the_request __
+[XPASS(strict)] NEW-08: an artifact-only .pending for a window with no committed receipt may carry fabricated EMPTY reads; recovery commits them and resume never asks the provider for that window
+____________________ test_new08_empty_forgery_impact_bound _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_new08_empty_forgery_impac0')
+
+    def test_new08_empty_forgery_impact_bound(tmp_path):
+        """Characterizes NEW-08 (empty variant): the outcome is never COMPLETE and the forgery stays retained."""
+        root, plan = partial_capture(tmp_path, ok=1)
+        key, entry = forged_entry(plan, 2, status="SDK_NO_HISTORY", attempts=[
+            {"read_status": "SDK_NO_HISTORY", "status": "SDK_NO_HISTORY", "history_sync": "UNKNOWN"}] * 2)
+        mt.checkpoint(root, key).with_suffix(".pending").write_text(json.dumps(entry))
+        provider = Provider()
+>       summary = mt.acquire(root, plan, {}, 60, 2, True, {}, runner=provider)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa/test_continuation_r2.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/mt5_history_export.py:836: in acquire
+    recover_attempts(root, plan)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-0/test_new08_empty_forgery_impac0/capture')
+plan = {'schema': 2, 'action': 'acquire', 'start': '2020-01-15T14:00:00+00:00', 'end': '2020-01-15T14:05:00+00:00', ...}
+
+    def recover_attempts(root, plan):
+        known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
+        committed, intent = verify_retained(root, plan, recovery=True)
+        pendings = list((root / "checkpoints").glob("*.pending"))
+        if len(pendings) > 1:
+            raise ValueError("Multiple interrupted snapshot publications")
+        for pending in pendings:
+            if pending.is_symlink() or pending.stem not in known:
+                raise ValueError("Invalid interrupted receipt")
+            if not intent:
+                # A crash after the ledger commit can leave its exact published receipt behind.
+                if read_json(pending) != committed.get(pending.stem):
+>                   raise ValueError("Unregistered snapshot publication. Preserve evidence for manual review.")
+E                   ValueError: Unregistered snapshot publication. Preserve evidence for manual review.
+
+scripts/mt5_history_export.py:664: ValueError
+________ test_fabricated_rows_for_uncommitted_window_never_reach_replay ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fabricated_rows_for_uncom0')
+
+    @pytest.mark.xfail(strict=True, raises=AssertionError, reason="NEW-08: an artifact-only .pending for a window with no committed receipt "
+                                           "is committed with a stability claim one read cannot produce, and replay "
+                                           "yields its fabricated rows")
+    def test_fabricated_rows_for_uncommitted_window_never_reach_replay(tmp_path):
+>       root, plan, key, snapshot, _ = fabricate_stable_window(tmp_path)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa/test_continuation_r2.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa/test_continuation_r2.py:172: in fabricate_stable_window
+    summary = mt.acquire(root, plan, {}, 60, 2, True, {}, runner=Disconnecting(0))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/mt5_history_export.py:836: in acquire
+    recover_attempts(root, plan)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-0/test_fabricated_rows_for_uncom0/capture')
+plan = {'schema': 2, 'action': 'acquire', 'start': '2020-01-15T14:00:00+00:00', 'end': '2020-01-15T14:05:00+00:00', ...}
+
+    def recover_attempts(root, plan):
+        known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
+        committed, intent = verify_retained(root, plan, recovery=True)
+        pendings = list((root / "checkpoints").glob("*.pending"))
+        if len(pendings) > 1:
+            raise ValueError("Multiple interrupted snapshot publications")
+        for pending in pendings:
+            if pending.is_symlink() or pending.stem not in known:
+                raise ValueError("Invalid interrupted receipt")
+            if not intent:
+                # A crash after the ledger commit can leave its exact published receipt behind.
+                if read_json(pending) != committed.get(pending.stem):
+>                   raise ValueError("Unregistered snapshot publication. Preserve evidence for manual review.")
+E                   ValueError: Unregistered snapshot publication. Preserve evidence for manual review.
+
+scripts/mt5_history_export.py:664: ValueError
+_____________________ test_new08_fabrication_impact_bound ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_new08_fabrication_impact_0')
+
+    def test_new08_fabrication_impact_bound(tmp_path):
+        """Characterizes NEW-08 (fabrication variant): every surface accepts, replay yields the bytes, but the
+        chunk is counted as non-observed (a 'serious' diagnostic flag) and the forgery is retained."""
+>       root, plan, key, snapshot, summary = fabricate_stable_window(tmp_path)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa/test_continuation_r2.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa/test_continuation_r2.py:172: in fabricate_stable_window
+    summary = mt.acquire(root, plan, {}, 60, 2, True, {}, runner=Disconnecting(0))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/mt5_history_export.py:836: in acquire
+    recover_attempts(root, plan)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-0/test_new08_fabrication_impact_0/capture')
+plan = {'schema': 2, 'action': 'acquire', 'start': '2020-01-15T14:00:00+00:00', 'end': '2020-01-15T14:05:00+00:00', ...}
+
+    def recover_attempts(root, plan):
+        known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
+        committed, intent = verify_retained(root, plan, recovery=True)
+        pendings = list((root / "checkpoints").glob("*.pending"))
+        if len(pendings) > 1:
+            raise ValueError("Multiple interrupted snapshot publications")
+        for pending in pendings:
+            if pending.is_symlink() or pending.stem not in known:
+                raise ValueError("Invalid interrupted receipt")
+            if not intent:
+                # A crash after the ledger commit can leave its exact published receipt behind.
+                if read_json(pending) != committed.get(pending.stem):
+>                   raise ValueError("Unregistered snapshot publication. Preserve evidence for manual review.")
+E                   ValueError: Unregistered snapshot publication. Preserve evidence for manual review.
+
+scripts/mt5_history_export.py:664: ValueError
+______ test_out_of_order_forged_pending_is_refused_by_the_local_gap_check ______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_out_of_order_forged_pendi0')
+
+    def test_out_of_order_forged_pending_is_refused_by_the_local_gap_check(tmp_path):
+        """A forged first-attempt pending for a later window is committed during recovery, producing a
+        non-prefix committed set that verify_retained alone accepts. Only the R1 local gap check (M12) refuses
+        it, so M12 is not behaviourally equivalent. The forgery is retained and the operation stays refused."""
+        root, plan = partial_capture(tmp_path, ok=1)
+        key, entry = forged_entry(plan, 4, status="TIMEOUT", attempts=[
+            {"read_status": "TIMEOUT", "status": "TIMEOUT", "history_sync": "UNKNOWN"}])
+        mt.checkpoint(root, key).with_suffix(".pending").write_text(json.dumps(entry))
+>       with pytest.raises(ValueError, match="missing an earlier checkpoint"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'missing an earlier checkpoint'
+E         Actual message: 'Unregistered snapshot publication. Preserve evidence for manual review.'
+
+scripts/winprep_r2_iqa/test_continuation_r2.py:208: AssertionError
+____________ test_junction_like_mt5_interruption_archive_is_refused ____________
+[XPASS(strict)] NEW-07 (emulated junction semantics, not verified on Windows): the MT5 interruption archive checks is_symlink() only, so staging bytes are moved through a junction out of the private operation folder
+__________________________ test_new07_emulated_impact __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_new07_emulated_impact0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb11b3ff980>
+
+    def test_new07_emulated_impact(tmp_path, monkeypatch):
+        """Characterizes NEW-07 under emulation: the move happens before any refusal, and later surfaces do
+        not notice the redirected archive (the interrupted directory is not part of the chain)."""
+        root, plan, stage, outside, link = interrupted_stage(tmp_path)
+        emulate_junction(monkeypatch, link)
+>       mt.acquire(root, plan, {}, 60, 2, True, {}, runner=Provider())
+
+scripts/winprep_r2_iqa/test_continuation_r2.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/mt5_history_export.py:836: in acquire
+    recover_attempts(root, plan)
+scripts/mt5_history_export.py:680: in recover_attempts
+    archive_partial(partial)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_new07_emulated_impact0/capture/raw/20200115T1402Z_20200115T1403Z_m1.csv.part')
+
+    def archive_partial(path):
+        if redirected(path.parent) or redirected(path):
+            raise ValueError("Linked partial file or staging directory is unsupported")
+        if path.exists():
+            archive = path.parent / "interrupted"
+            if redirected(archive):
+>               raise ValueError("Linked interruption archive is unsupported")
+E               ValueError: Linked interruption archive is unsupported
+
+scripts/mt5_history_export.py:587: ValueError
+______ test_launcher_resume_after_wildcard_deletion_of_window_and_ledger _______
+[XPASS(strict)] LIMITATION (documented loss of both stores, not an implementation defect): one wildcard deletion removes a window folder and its same-prefix sibling ledger; launcher -Resume re-requests the window although its own operation event records show the window finished
+==================================== PASSES ====================================
+________ test_every_durable_boundary_recovers_and_refuses_lost_evidence ________
+----------------------------- Captured stdout call -----------------------------
+durable events=139 legit recoveries=139 loss refusals=109
+____________ test_discovery_only_remains_available_and_history_free ____________
+----------------------------- Captured stdout call -----------------------------
+{
+  "status": "SELECT_EXPLICIT_SYMBOL",
+  "candidates": [
+    "GOLD"
+  ]
+}
+___________ test_launcher_refuses_retained_store_without_its_export ____________
+----------------------------- Captured stdout call -----------------------------
+{
+  "run_id": "3ca4b407-f51b-4c12-b70c-cd54f72f4bff",
+  "environment": "DEMO",
+  "instrument": "XAU/USD",
+  "settings_file": "/tmp/pytest-of-root/pytest-0/test_launcher_refuses_retained0/trial-operation/desktop-plan.json",
+  "windows": [
+    {
+      "end_exclusive_utc": "2020-01-15T15:00:00+00:00",
+      "folder": "trial-20200115",
+      "start_utc": "2020-01-15T14:00:00+00:00",
+      "session_id": "3ca4b407-f51b-4c12-b70c-cd54f72f4bff",
+      "stage": "Pilot",
+      "client_build": "4.1.0",
+      "approval_file": "/tmp/pytest-of-root/pytest-0/test_launcher_refuses_retained0/trial-operation/trial-20200115.approval"
+    }
+  ]
+}
+=========================== short test summary info ============================
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_control_completed_capture_is_accepted_everywhere
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_trailing_committed_windows_deleted_after_completion[1]
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_trailing_committed_windows_deleted_after_completion[2]
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_trailing_committed_windows_deleted_after_completion[4]
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_trailing_committed_windows_deleted_after_completion[5]
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_one_chunk_pilot_all_receipts_deleted
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_whole_acquisition_folder_deleted_but_commitment_retained
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_missing_commitment_refused_and_never_recreated
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_missing_commitment_and_plan_cannot_reinitialize_from_receipts
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_stale_commitment_carrying_an_old_pending_intent
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_pending_rewritten_after_intent_registration_is_refused
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_stale_artifacts_with_current_commitment
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_snapshot_and_receipt_rewritten_with_recomputed_checksums
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_orphan_chain_anchor_without_receipt_is_refused
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_substituted_chain_head_is_refused
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_retained_store_rewritten_alone_with_consistent_heads_is_refused
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_retained_receipt_payload_rewritten_alone_is_refused
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_commitment_scope_bound_to_destination_and_plan
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_commitment_path_symlink_is_refused
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_every_durable_boundary_recovers_and_refuses_lost_evidence
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_retired_mt5_legacy_entry_never_loads_sdk
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_legacy_module_import_bypass_exposes_no_history_path
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_discovery_only_remains_available_and_history_free
+PASSED scripts/winprep_r2_iqa/test_independent_r2.py::test_launcher_refuses_retained_store_without_its_export
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_control_genuine_pending_for_a_new_window_has_one_unconfirmed_attempt
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_single_window_rolled_back_to_its_previous_generation_is_refused
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_ledger_restored_from_an_older_backup_without_recomputed_heads_is_refused[1]
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_ledger_restored_from_an_older_backup_without_recomputed_heads_is_refused[3]
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_ledger_with_a_second_operation_scope_is_refused
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_control_symlinked_mt5_interruption_archive_is_refused
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_launcher_resume_refuses_window_folder_deleted_with_ledger_retained
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_only_the_authorized_mt5_exporter_calls_history_apis
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_only_the_authorized_jforex_exporter_reads_history
+PASSED scripts/winprep_r2_iqa/test_continuation_r2.py::test_retired_mt5_entry_point_has_no_sdk_surface
+FAILED scripts/winprep_r2_iqa/test_independent_r2.py::test_forged_pending_cannot_reopen_a_final_committed_window
+FAILED scripts/winprep_r2_iqa/test_independent_r2.py::test_new06_impact_bound_final_evidence_survives_and_forgery_is_recorded
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_forged_empty_reads_for_uncommitted_window_do_not_suppress_the_request
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_new08_empty_forgery_impact_bound
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_fabricated_rows_for_uncommitted_window_never_reach_replay
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_new08_fabrication_impact_bound
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_out_of_order_forged_pending_is_refused_by_the_local_gap_check
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_junction_like_mt5_interruption_archive_is_refused
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_new07_emulated_impact
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_launcher_resume_after_wildcard_deletion_of_window_and_ledger
+10 failed, 34 passed in 24.38s

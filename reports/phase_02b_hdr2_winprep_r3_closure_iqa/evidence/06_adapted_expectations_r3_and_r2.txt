@@ -1,0 +1,40 @@
+=== r3a
+durable events=139 committed-loss refusals=204 registered-link restorations=1
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a01_new06_forged_final_extension_is_refused_preserved_and_never_requested
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a02_new06_impact_final_evidence_unchanged_and_resumable_after_manual_review
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a03_new08_forged_empty_reads_are_refused_before_any_request
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a04_new08_empty_impact_no_forged_generation_and_genuine_resume_after_review
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a05_new08_fabricated_rows_never_reach_replay
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a06_new08_fabrication_impact_every_surface_refuses_and_ledger_is_clean
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a07_new08_out_of_order_forgery_is_refused_before_it_can_enter_the_ledger
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a08_new07_emulated_junction_refused_before_any_move
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a09_new07_impact_resolution_check_also_catches_reparse_points_hidden_from_is_junction
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a10_lim2_wildcard_loss_requires_manual_review_with_zero_requests
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a11_durable_boundary_loss_selects_victims_deterministically
+============================= 11 passed in 24.04s ==============================
+=== r2a
+E       Failed: DID NOT RAISE ValueError
+E       Failed: A mocked provider history request was issued after an integrity failure
+E       Failed: DID NOT RAISE ValueError
+E       Failed: A mocked provider history request was issued after an integrity failure
+E       Failed: DID NOT RAISE ValueError
+E       Failed: DID NOT RAISE ValueError
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Unregistered snapshot publication'
+E         Actual message: 'Snapshot chain is missing an earlier checkpoint'
+E       Failed: DID NOT RAISE ValueError
+E       Failed: A mocked provider history request was issued after an integrity failure
+E       Failed: DID NOT RAISE ValueError
+durable events=121 committed-loss refusals=177 registered-link restorations=1
+PASSED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a11_durable_boundary_loss_selects_victims_deterministically
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a01_new06_forged_final_extension_is_refused_preserved_and_never_requested
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a02_new06_impact_final_evidence_unchanged_and_resumable_after_manual_review
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a03_new08_forged_empty_reads_are_refused_before_any_request
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a04_new08_empty_impact_no_forged_generation_and_genuine_resume_after_review
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a05_new08_fabricated_rows_never_reach_replay
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a06_new08_fabrication_impact_every_surface_refuses_and_ledger_is_clean
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a07_new08_out_of_order_forgery_is_refused_before_it_can_enter_the_ledger
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a08_new07_emulated_junction_refused_before_any_move
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a09_new07_impact_resolution_check_also_catches_reparse_points_hidden_from_is_junction
+FAILED scripts/winprep_r3_closure_iqa/test_r2_audit_expectations_on_r3.py::test_a10_lim2_wildcard_loss_requires_manual_review_with_zero_requests
+======================== 10 failed, 1 passed in 22.37s =========================

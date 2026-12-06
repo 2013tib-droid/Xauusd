@@ -1,0 +1,24 @@
+diff --check OK
+protected vs 726a239 OK
+engine/web vs 355673b9 OK
+05B/05C globs OK
+runtime parity baseline 6410c61 OK
+credential signature guard OK
+phase_02b_alt2q SHA256SUMS OK
+phase_02b_ev_r2 SHA256SUMS OK
+phase_02b_hdr SHA256SUMS OK
+phase_02b_hdr2 SHA256SUMS OK
+hdr2_r1 reports unchanged
+hdr2_r1 archive manifest OK
+dataset commit guard OK
+--- readiness delta (3eb7bd9..264b794) touches only:
+.github/workflows/phase-02b-hdr2-winprep.yml
+reports/PHASE_02B_HDR2_OPERATIONAL_READINESS.md
+reports/PHASE_02B_HDR2_OUTSTANDING_FINDINGS.md
+reports/PHASE_02B_HDR2_OWNER_PREFLIGHT_CHECKLIST.md
+scripts/winprep_r2_iqa/IndependentR2Probe.java
+scripts/winprep_r2_iqa/run_r2_probes.py
+--- implementation files changed R3->readiness:
+0
+--- main untouched by candidates:
+readiness not merged into main

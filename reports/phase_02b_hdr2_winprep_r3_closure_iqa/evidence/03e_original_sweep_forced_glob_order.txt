@@ -1,0 +1,4 @@
+r3a order=sorted: 1 failed in 8.52s | Failed: A mocked provider history request was issued after an integrity failure
+r3a order=reversed: 1 passed in 33.21s | 
+r2a order=sorted: 1 failed in 5.68s | Failed: A mocked provider history request was issued after an integrity failure
+r2a order=reversed: 1 passed in 27.25s | 
