@@ -1,0 +1,73 @@
+name: Phase 02B HDR2 WINPREP R3 independent QA
+# Runs the independent R3 QA suite against the pinned candidate on native Windows (NTFS
+# junctions via mklink /J) and on Linux. Synthetic fixtures and a mocked provider only.
+on:
+  push:
+    branches: [claude/phase-02b-hdr2-r3-iqa-tnf9vp]
+    paths: ['scripts/winprep_r3_iqa/**', '.github/workflows/phase-02b-hdr2-r3-iqa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CANDIDATE: 3eb7bd9a3f6eb6c228287c0b916f04819af2755b
+  BASELINE: 65ab0920492d1e26d9021d6920da52a74124e404
+jobs:
+  independent-r3:
+    name: independent R3 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          path: cand
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASELINE }}
+          path: base
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r cand/requirements-data.txt
+      - name: Candidate pin and environment
+        shell: bash
+        run: |
+          test "$(git -C cand rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git -C base rev-parse HEAD)" = "$BASELINE"
+          echo "candidate=$(git -C cand rev-parse HEAD) baseline=$(git -C base rev-parse HEAD) qa=$(git -C qa rev-parse HEAD)"
+          python -c "import sys, platform; print(sys.version); print(platform.platform())"
+          cp -r qa/scripts/winprep_r3_iqa cand/scripts/
+      - name: Native link semantics (Windows only)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $base = Join-Path $env:RUNNER_TEMP 'link-semantics'
+          New-Item -ItemType Directory -Force -Path (Join-Path $base 'target') | Out-Null
+          cmd /d /c mklink /J (Join-Path $base 'junction') (Join-Path $base 'target')
+          python -c "import pathlib,sys; p=pathlib.Path(sys.argv[1]); print('is_symlink', p.is_symlink(), 'is_junction', p.is_junction(), 'resolve_differs', p.resolve()!=p.absolute())" (Join-Path $base 'junction')
+      - name: Independent R3 suite on the candidate
+        shell: bash
+        working-directory: cand
+        env:
+          IQA_R2_EXPORTER: ${{ github.workspace }}/base/scripts/mt5_history_export.py
+        run: python -m pytest -v -rs -p no:cacheprovider scripts/winprep_r3_iqa
+      - name: Candidate R3 tests (same host, for comparison)
+        shell: bash
+        working-directory: cand
+        run: python -m pytest -q -rs -p no:cacheprovider scripts/winprep_r3
+      - name: Reproduction probes on baseline and candidate
+        shell: bash
+        run: |
+          cp -r qa/scripts/winprep_r3_iqa base/scripts/
+          echo "--- baseline $BASELINE"; (cd base && python -m scripts.winprep_r3_iqa.reproduce)
+          echo "--- candidate $CANDIDATE"; (cd cand && python -m scripts.winprep_r3_iqa.reproduce)
