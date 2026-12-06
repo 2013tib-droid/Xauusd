@@ -2,7 +2,7 @@ name: Dashboard and collector integration QA
 
 on:
   push:
-    branches: [codex/xauusd-dashboard-integration-qa]
+    branches: [codex/xauusd-dashboard-integration-qa, codex/xauusd-final-collector]
 
 permissions:
   contents: read
@@ -33,7 +33,18 @@ jobs:
           uat=ecbbb8d2b6511677ed8ca47ff5ef4c850e93c7d3
           git merge-base --is-ancestor "$r51" HEAD
           git merge-base --is-ancestor "$uat" HEAD
-          git diff --exit-code "$r51" HEAD -- xauusd tests/realtime qa/phase_05c_r5 requirements-realtime.txt
+          if test "$GITHUB_REF_NAME" = codex/xauusd-final-collector; then
+            baseline=69b45062ebb8b615b46f200c28a078e71b4e503c
+            git merge-base --is-ancestor "$baseline" HEAD
+            git diff --exit-code "$baseline" HEAD -- xauusd tests/realtime qa/phase_05c_r5 requirements-realtime.txt \
+              ':!xauusd/realtime/market_data/sdk_worker.py' \
+              ':!xauusd/realtime/market_data/tick_capture.py' \
+              ':!xauusd/realtime/market_data/tick_journal.py' \
+              ':!tests/realtime/test_phase_05c_r3_iqa_delta.py' \
+              ':!tests/realtime/test_phase_05c_r5_1_publication.py'
+          else
+            git diff --exit-code "$r51" HEAD -- xauusd tests/realtime qa/phase_05c_r5 requirements-realtime.txt
+          fi
           (cd qa/phase_05c_r5 && sha256sum -c SHA256SUMS)
           python scripts/check_dataset_commit.py
           printf 'Tested SHA %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

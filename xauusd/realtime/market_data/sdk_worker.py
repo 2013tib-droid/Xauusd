@@ -8,7 +8,7 @@ import logging
 import math
 from dataclasses import is_dataclass
 import os
-from queue import Empty, Queue
+from queue import Empty, SimpleQueue
 import signal
 from struct import Struct
 import sys
@@ -125,6 +125,8 @@ class SDKWorker:
     def __init__(self, stop, factory, *args, timer=monotonic):
         self.stop, self.factory, self.args = stop, factory, args
         self.process = self.pipe = self.reader = None
+        self.exchanges = None
+        self.idle = True
         self.token = self.restarts = self.timeouts = 0
         self.timer = timer
         self.failure_times = deque()
@@ -168,6 +170,15 @@ class SDKWorker:
         if self.generations:
             self.restarts += 1
         self.generations += 1
+        self.exchanges = SimpleQueue()
+        self.reader = Thread(target=self._serve_exchanges, args=(pipe, self.exchanges), daemon=True)
+        self.reader.start()
+
+    def _serve_exchanges(self, pipe, exchanges):
+        # One I/O thread per generation. Blocking pipe reads/writes remain
+        # interruptible from the supervisor, without spawning a thread per call.
+        while (exchange := exchanges.get()) is not None:
+            self._exchange(pipe, *exchange)
 
     def _receive(self, pipe, result):
         try:
@@ -190,25 +201,25 @@ class SDKWorker:
         if self.stop.is_set():
             raise AdapterError("SDK_STOPPING")
         dispatched = monotonic_ns()
-        deadline = dispatched / 1e9 + timeout
+        deadline = dispatched + int(timeout * 1e9)
         if self.process is None:
             self._start()
         self.token += 1
         payload = mp.reduction.ForkingPickler.dumps((self.token, operation, params))
         if len(payload) > MAX_REQUEST:
             raise ValueError("SDK request exceeds protocol limit")
-        result = Queue(maxsize=1)
+        result = SimpleQueue()
         try:
             self.delivery = None
             self.progress[:] = (0, 0, 0, 0)
-            self.reader = Thread(target=self._exchange, args=(self.pipe, payload, result), daemon=True)
-            self.reader.start()
-            while not self.stop.is_set() and (remaining := deadline - monotonic()) > 0:
+            self.idle = False
+            self.exchanges.put((payload, result))
+            while not self.stop.is_set() and (remaining := deadline - monotonic_ns()) > 0:
                 try:
-                    reply = result.get(timeout=min(remaining, 0.05))
+                    reply = result.get(timeout=min(remaining / 1e9, 0.05))
                 except Empty:
                     continue
-                if monotonic() >= deadline:
+                if self.stop.is_set() or monotonic_ns() >= deadline:
                     break
                 if (type(reply) is not tuple or len(reply) != 3 or type(reply[0]) is not int
                         or type(reply[1]) is not str or reply[1] not in ("ok", "clock", "adapter")):
@@ -216,8 +227,7 @@ class SDKWorker:
                 if reply[0] != self.token:
                     self._failed("SDK_STALE_REPLY")
                 _, status, value = reply
-                self.reader.join()
-                self.reader = None
+                self.idle = True
                 consumed = monotonic_ns()
                 if self.delivery is not None:
                     (started, finished, serialized), delivered = self.delivery
@@ -265,7 +275,7 @@ class SDKWorker:
     def close(self, *, graceful=True):
         if self.process is None:
             return
-        if graceful and self.reader is None and self.process.is_alive() and self.token:
+        if graceful and self.idle and self.process.is_alive() and self.token:
             try:
                 self.pipe.send_bytes(mp.reduction.ForkingPickler.dumps((self.token, "close", ())))
             except (OSError, EOFError):
@@ -280,8 +290,10 @@ class SDKWorker:
         if self.process.is_alive():
             raise RuntimeError("SDK worker failed to terminate")
         if self.reader is not None:
+            self.exchanges.put(None)
             self.reader.join(0.25)
-            self.reader = None
+            self.reader = self.exchanges = None
+        self.idle = True
         self.pipe.close()
         if self.close_job is not None:
             self.close_job()

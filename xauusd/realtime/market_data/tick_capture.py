@@ -22,7 +22,7 @@ from .sdk_worker import (
 from .storage_limits import MIB, StorageLimits, check_replay_space
 from .utc_reference import acquire
 from .tick_journal import (
-    OVERLAP_MS, RECOVERY_ATTEMPTS, CaptureDeadlineExpired, TickJournal, minute, private_path, replay_ticks,
+    OVERLAP_MS, RECOVERY_ATTEMPTS, CaptureAckFailed, CaptureDeadlineExpired, TickJournal, minute, private_path, replay_ticks,
 )
 
 LOG = logging.getLogger(__name__)
@@ -104,6 +104,13 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
             journal.append("FAULT", now, {"reason": reason, "window": window},
                            expected=journal.checkpoint() if expected is None else expected)
         return False
+
+    def stop_publication(error, now, *, window=None, expected=None):
+        try:
+            return safe_stop(str(error), now, window=window, expected=expected)
+        except (sqlite3.OperationalError, RuntimeError):
+            LOG.exception("publication_fault_not_recorded reason=%s", error)
+            return False
 
     try:
         while not stop.is_set():
@@ -208,14 +215,10 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                                            timer_ns=timer_ns)
                         else:
                             journal.ingest(pages, available, checkpoint)
-                    except CaptureDeadlineExpired as error:
-                        try:
-                            return safe_stop(str(error), available,
-                                             window=None if error.committed else attempted,
-                                             expected=None if error.committed else checkpoint)
-                        except (sqlite3.OperationalError, RuntimeError):
-                            LOG.exception("capture_deadline_fault_not_recorded")
-                            return False
+                    except (CaptureDeadlineExpired, CaptureAckFailed) as error:
+                        staged = isinstance(error, CaptureDeadlineExpired) and not error.committed
+                        return stop_publication(error, available, window=attempted if staged else None,
+                                                expected=checkpoint if staged else None)
                     committed_ns = timer_ns()
                     if operational and capture_stale(committed_ns):
                         return safe_stop("CAPTURE_ACK_OVERRUN", available)
@@ -272,7 +275,14 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                         return False
                     now, _ = clock.sample()
                     commit_start = timer_ns()
-                    journal.recover(interval, pages, now, checkpoint, failure=failure)
+                    try:
+                        if operational and failure is None:
+                            journal.recover(interval, pages, now, checkpoint,
+                                            deadline_ns=capture_deadline(), timer_ns=timer_ns)
+                        else:
+                            journal.recover(interval, pages, now, checkpoint, failure=failure)
+                    except (CaptureDeadlineExpired, CaptureAckFailed) as error:
+                        return stop_publication(error, now)
                     commit_elapsed = timer_ns() - commit_start
                     LOG.debug("journal_commit kind=RECOVERY elapsed_ns=%s", commit_elapsed)
                     commit_reserve = max(RECOVERY_COMMIT_RESERVE, commit_elapsed / 1e9)
