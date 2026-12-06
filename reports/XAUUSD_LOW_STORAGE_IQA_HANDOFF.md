@@ -1,6 +1,6 @@
 # XAUUSD low-storage independent QA handoff
 
-Review `codex/phase-02b-low-storage-implementation` at the exact published implementation commit. The parent is HDR2 R3 `3eb7bd9a3f6eb6c228287c0b916f04819af2755b`. The exact-head hosted workflow is **Phase 02B low-storage synthetic verification**. The existing operational gates and independent QA candidate refs stay in force.
+Review `codex/phase-02b-low-storage-implementation` at the exact published implementation commit. The parent is HDR2 R3 `3eb7bd9a3f6eb6c228287c0b916f04819af2755b`. The exact-head hosted workflow is **Phase 02B low-storage synthetic verification**. The existing operational gates and independent QA candidate refs stay in force. The Linux job includes the inherited HDR2 replay-prefix test. Windows excludes that one test because the unchanged legacy validator emits native path separators in its reference fingerprints and then looks up POSIX keys. The initial Windows run passed the other 134 tests and exposed that baseline mismatch.
 
 ## Minimum independent delta scope
 
