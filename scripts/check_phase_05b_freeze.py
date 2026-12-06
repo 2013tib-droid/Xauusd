@@ -16,6 +16,7 @@ DELIVERABLES = {
     "docs/PHASE_05B_UAT_WINDOWS_STARTUP.md",
     "reports/PHASE_05B_UAT_REPORT.md",
     "reports/PHASE_05B_UAT_TEST_REPORT.md",
+    "reports/PHASE_05B_OWNER_UAT_REPORT.md",
 }
 WEB_SOURCE = re.compile(
     r"web/quantlab/(?:\.gitignore|[^/]+\.(?:css|html|json|mjs|py)|"
@@ -39,7 +40,7 @@ def main():
             WEB_SOURCE.fullmatch(path) or path in {
                 ".github/workflows/phase-05b.yml", "scripts/check_phase_05b_freeze.py",
                 "docs/PHASE_05B_UAT_WINDOWS_STARTUP.md", "reports/PHASE_05B_UAT_REPORT.md",
-                "reports/PHASE_05B_UAT_TEST_REPORT.md",
+                "reports/PHASE_05B_UAT_TEST_REPORT.md", "reports/PHASE_05B_OWNER_UAT_REPORT.md",
             } or path.startswith("reports/phase_05b_uat/") and SCREENSHOT.fullmatch(path)
         )]
         if violations:

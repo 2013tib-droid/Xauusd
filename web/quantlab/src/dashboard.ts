@@ -630,7 +630,7 @@ select('timezone').addEventListener('change', () => {
   chartStatus('No closed candles for ' + frame + '.', !!chartItems.length);
   chart.set(chartItems, timezone);
   renderCandleValues();
-  if (route === 'history') renderHistory();
+  renderHistory();
   if (detailRow) renderDetails(detailRow);
   paint();
 });
