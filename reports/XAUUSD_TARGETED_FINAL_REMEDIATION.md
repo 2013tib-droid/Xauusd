@@ -5,8 +5,8 @@ Candidates descend from the independently audited pins. The canonical master log
 | Candidate branch | Exact head | Hosted CI |
 |---|---|---|
 | `codex/targeted-final-research` | 829528b5afb49cf329c2c74c704bdc330cfb5ad0 | [47709621220](https://github.com/2013tib-droid/Xauusd/actions/runs/47709621220) |
-| `codex/targeted-final-realtime` | 83e3e0f901072d70156e324ca71605614fd449b2 | [47709680693](https://github.com/2013tib-droid/Xauusd/actions/runs/47709680693) |
-| `codex/targeted-final-integrated` | d5b680d1dc4d41e0c7f7d26bbb3463d9346d8e62 | [47709683058 synthetic/dashboard](https://github.com/2013tib-droid/Xauusd/actions/runs/47709683058) · [47709683103 realtime](https://github.com/2013tib-droid/Xauusd/actions/runs/47709683103) |
+| `codex/targeted-final-realtime` | 81d6d7ce6f10e9740c866afc0162f05ed069a243 | [47710139315](https://github.com/2013tib-droid/Xauusd/actions/runs/47710139315) |
+| `codex/targeted-final-integrated` | 23adb4077a14b406cc4b1ffaaf60613f0000df1f | [47710142505 synthetic/dashboard](https://github.com/2013tib-droid/Xauusd/actions/runs/47710142505) · [47710142485 realtime](https://github.com/2013tib-droid/Xauusd/actions/runs/47710142485) |
 
 ## Finding dispositions
 
@@ -27,19 +27,20 @@ The frozen USD 100 adaptive-risk directive and existing thresholds remain byte-i
 
 - Current observed `main` was `05190ccd3472a1d9cfa6938ea03a016e6b23cd18`. GitHub reported `protected=false` and no rulesets. Drafts #13 and #14 pointed to `a71b92ebccaa113f9d3803b261a40968d49881da` and `0875b37609a9d770d619d1d0e9b838f47834e63d`. The existing INT-CAL provenance workflow and Pages dependency repair have yet to be adopted on main.
 - Refreshed PR #11 with a fast-forward empty commit `6f557c16c26a54733b6528162cc83cd7b2c53d15`, retaining the tree and linear standalone provenance. GitHub built merge `cda26a74315775efb3b0b3b086a76c954d744a33` with the observed main as first parent and refreshed head as second parent. Hosted jobs passed on the merge checkout. [Provenance](https://github.com/2013tib-droid/Xauusd/actions/runs/47708732866) · [uji](https://github.com/2013tib-droid/Xauusd/actions/runs/47708732858) · [head regression](https://github.com/2013tib-droid/Xauusd/actions/runs/47708727134)
-- The separate workflow-only bootstrap is `674b8acefe2a46167ad863c637f47a9f2f8100a4`. It carries the reviewed Pages test dependency/build delta from #13 and adds a read-only PR workflow pinned to the existing provenance checker. The checker commit must remain reachable in GitHub Actions. Review the bootstrap, exercise the inapplicable branch on an unrelated PR, then apply owner-approved protection and required checks after validating names and exact merge behavior. Recheck PR #11 if main advances. A main adoption triggers the existing Pages workflow and requires separate review of that deployment. No implementation merge or Pages publish was performed. [Bootstrap branch](https://github.com/2013tib-droid/Xauusd/tree/codex/targeted-workflow-bootstrap)
+- The separate workflow-only bootstrap is `674b8acefe2a46167ad863c637f47a9f2f8100a4`. It carries the reviewed Pages test dependency/build delta from #13 and adds a read-only PR workflow pinned to the existing provenance checker. A local synthetic PR merge verified that the pinned checker treats the bootstrap-only delta as inapplicable. The checker commit must remain reachable in GitHub Actions. Review the bootstrap, exercise the inapplicable branch on an unrelated PR, then apply owner-approved protection and required checks after validating names and exact merge behavior. Recheck PR #11 if main advances. A main adoption triggers the existing Pages workflow and requires separate review of that deployment. No implementation merge or Pages publish was performed. [Bootstrap branch](https://github.com/2013tib-droid/Xauusd/tree/codex/targeted-workflow-bootstrap)
 
 ## Verification evidence
 
 - Local stop verification reproduced five expected failures on the baseline. Five original cases and four additional short bar cases passed. A local research run before adding the extra dense order/warmup regression passed 51 cases, including the four original dense cases and accepted stop regressions.
 - The untouched realtime archive from `0f7d2cc548ce4ecc4fd751f5523ee3504c303f70` passed **292 assertions** locally with `--runxfail`. The standalone synthetic collector handoff passed 20 cases.
 - Protected engine and component tree comparisons passed. Quarantine and both registry checksum manifests passed. Engine parity matched 9 cases, 420 trades and 30,000 bars, plus 68 boundary/validation cases. At a fixed source SHA the corrected registry differs from the archived registry only in provenance hashes. The separate corrected SHA-pinned registry digest is `e21cdcc9ef68c2f647a2bdd173a9702c0ba6fdadda27cee6dd1e594d01da928c`.
+- Ten focused rollback, restart and receipt-binding cases passed locally. The two new clock estimate tests killed R02 and R03 in isolated mutation runs. Registry generation matched locally for hash seeds 0, 4242 and 99.
 - Hosted runs are linked above. Their final conclusions and mutation totals are pending at this checkpoint.
 
 ## MASTER LOG UPDATE
 
 Proposed append after v1.11.
 
-- Targeted synthetic remediation candidates 829528b5afb49cf329c2c74c704bdc330cfb5ad0 (research), 83e3e0f901072d70156e324ca71605614fd449b2 (realtime) and d5b680d1dc4d41e0c7f7d26bbb3463d9346d8e62 (integrated). DQA-R-01’s five independent strict xfails reproduced, then passed as ordinary regressions. External high-watermark added to observed v2 with fail-closed handling for unavailable or inconsistent durable state. Native rollback protection remains unqualified.
+- Targeted synthetic remediation candidates 829528b5afb49cf329c2c74c704bdc330cfb5ad0 (research), 81d6d7ce6f10e9740c866afc0162f05ed069a243 (realtime) and 23adb4077a14b406cc4b1ffaaf60613f0000df1f (integrated). DQA-R-01’s five independent strict xfails reproduced, then passed as ordinary regressions. External high-watermark added to observed v2 with fail-closed handling for unavailable or inconsistent durable state. Native rollback protection remains unqualified.
 - R51-IQA-01/02/03 independently closed. DC-IQA-01 open pending target Windows/MT5 evidence. Retained 150 ms deadline, single-timeout session stop, 03BC-06 sizing disposition and the frozen USD 100 directive.
 - PR #11 refreshed without merge and checked against main `05190ccd3472a1d9cfa6938ea03a016e6b23cd18`. Workflow bootstrap prepared. Main adoption, protection, native trust and bridge, incremental recovery and Phase 04 gates remain open. Request targeted independent re-verification of changed paths only.
