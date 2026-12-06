@@ -31,10 +31,10 @@ def formal_qualification():
 
 
 def load_config(path=None):
-    path = Path(path) if path is not None else Path(__file__).resolve().parents[3] / "configs/phase_03c.v1.json"
+    path = Path(path) if path is not None else Path(__file__).resolve().parents[3] / "configs/phase_03c.v2.json"
     with path.open(encoding="utf-8") as handle:
         cfg = json.load(handle)
-    if cfg["version"] != "1.0.0":
+    if cfg["version"] not in ("1.0.0", "2.0.0"):
         raise ValueError("unsupported Phase 03C configuration version")
     return cfg
 

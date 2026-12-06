@@ -45,6 +45,7 @@ class Replay:
         self.tick_gap = tick_gap
         self.balance = initial_equity
         self.position = self.pending = self.clock = self.opening = None
+        self.late_open = None
         self.events = []
         self.trades = []
         self.signals = []
@@ -137,6 +138,9 @@ class Replay:
     def _quote(self, q):
         now = q.observed_at
         if now != q.timestamp or not q.valid():
+            if (self.resolution == "M1" and q.valid() and self.position is not None
+                    and self.position.covered == q.timestamp):
+                self.late_open = q
             self._record("QUOTE_IGNORED", reason="LATE_QUOTE" if now != q.timestamp else "INVALID_QUOTE")
             return
         if self.calendar.overlaps(now, now + timedelta(microseconds=1), now):
@@ -199,6 +203,9 @@ class Replay:
         p, q = self.position, self.opening
         if not p:
             return
+        timely = q is not None and q.timestamp == bar.opens_at
+        if not timely:
+            q = self.late_open
         if (not bar.valid(1) or bar.available_at != bar.closes_at
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)
                 or p.covered != bar.opens_at or q is None or q.timestamp != bar.opens_at
@@ -211,11 +218,15 @@ class Replay:
         adverse, favorable = (series.low, series.high) if p.side == 1 else (series.high, series.low)
         stop = p.side * (adverse - p.plan.sl) <= 0
         target = p.side * (favorable - p.plan.tp) >= 0
+        if not timely and not stop:
+            self._record("MINUTE_IGNORED", reason="M1_COVERAGE_UNVERIFIED", resolution="M1")
+            return
         # Whole-bar extremes bound excursions, including extrema that may follow the exit.
         self._mark(adverse)
         self._mark(favorable)
         if stop or target:
-            self._exit(p.plan.sl if stop else p.plan.tp, "STOP" if stop else "TARGET",
+            stop_model = series.open if p.side * (series.open - p.plan.sl) < 0 else p.plan.sl
+            self._exit(stop_model if stop else p.plan.tp, "STOP" if stop else "TARGET",
                        slip=self.cfg.slippage if stop else 0, ambiguous=stop and target,
                        fallback="TICK_ORDER_UNAVAILABLE")
         else:

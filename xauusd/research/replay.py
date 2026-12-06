@@ -35,6 +35,7 @@ class Execution:
         self.positions = []
         self.events = []
         self.last_open = None
+        self.late_open = None
         self.next_id = 1
 
     def equity(self, bid, ask):
@@ -46,7 +47,7 @@ class Execution:
             for p in self.positions
         )
 
-    def _exit(self, position, price, reason, observed_at, *, at_open=False):
+    def _exit(self, position, price, reason, observed_at, *, at_open=False, modeled=False):
         plan = position.plan
         self.balance += plan.lot * (
             position.side * (price - plan.reference_price) * CONTRACT_SIZE - self.cfg.commission_per_lot
@@ -55,6 +56,7 @@ class Execution:
         self.events.append({
             "event": "EXIT", "trade_id": position.trade_id, "reason": reason, "price": price,
             "observed_at": observed_at.isoformat(), "at_open": at_open,
+            **({"fill_basis": "OHLC_STOP_MODEL"} if modeled else {}),
         })
 
     def on_candle(self, bar):
@@ -63,8 +65,12 @@ class Execution:
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)):
             return
         q = self.last_open
-        if (q is None or not q.valid() or q.timestamp != bar.opens_at
-                or (q.bid, q.ask) != (bar.bid.open, bar.ask.open)):
+        def matches(quote):
+            return (quote is not None and quote.valid() and quote.timestamp == bar.opens_at
+                    and (quote.bid, quote.ask) == (bar.bid.open, bar.ask.open))
+
+        timely = matches(q)
+        if not timely and (q is not None and q.timestamp == bar.opens_at or not matches(self.late_open)):
             return
         for position in self.positions[:]:
             if position.covered_until != bar.opens_at or bar.opens_at >= position.deadline:
@@ -73,11 +79,19 @@ class Execution:
             adverse = bar.bid.low if side == 1 else bar.ask.high
             favorable = bar.bid.high if side == 1 else bar.ask.low
             if side * (adverse - plan.sl) <= 0:
-                self._exit(position, plan.sl - side * self.cfg.slippage, "STOP", bar.available_at)
+                opening = bar.bid.open if side == 1 else bar.ask.open
+                base = opening if side * (opening - plan.sl) < 0 else plan.sl
+                self._exit(position, base - side * self.cfg.slippage, "STOP", bar.available_at, modeled=True)
+            elif not timely:
+                continue
             elif side * (favorable - plan.tp) >= 0:
                 self._exit(position, plan.tp, "TARGET", bar.available_at)
             else:
                 position.covered_until = bar.closes_at
+
+    def observe_late_open(self, quote):
+        if quote.valid() and any(p.covered_until == quote.timestamp for p in self.positions):
+            self.late_open = quote
 
     def on_quote(self, quote, signal):
         cfg = self.cfg
@@ -85,6 +99,7 @@ class Execution:
             raise ValueError("entry and exit quotes must be on timeframe boundaries")
         stamp = quote.timestamp
         if quote.observed_at != stamp:
+            self.observe_late_open(quote)
             return
         actionable = (signal is not None and signal.entry_at == stamp and signal.timestamp <= stamp
                       and signal.direction in ("LONG", "SHORT"))
@@ -181,6 +196,8 @@ class Replay:
             if event.observed_at == event.timestamp:
                 self.execution.on_quote(event, self.pending)
                 self.pending = None
+            else:
+                self.execution.observe_late_open(event)
             return
         opening = self.execution.last_open
         if (event.valid(self.execution.timeframe) and opening is not None

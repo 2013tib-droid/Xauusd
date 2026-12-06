@@ -9,6 +9,7 @@ from pathlib import Path
 from ..config import EXPERIMENTS, TIMEFRAMES, load_config as load_strategy
 from ..market import Quote
 from ..synthetic import INITIAL_EQUITY, START, fixtures
+from .inputs import NewsFixture, Scenario
 from .manifest import Candidate, CandidateManifest, ExecutionConfig
 from .protocol import folds, formal_qualification, load_config
 from .registry import generated_stream
@@ -40,13 +41,15 @@ def registry(source_sha):
     records = []
     for fold in folds(config):
         test_start = fold.test_start + fold.embargo
-        inputs = {tf: scenario_inputs(fold.train_start, tf, resolution=execution.resolution)
-                  + [row for row in scenario_inputs(test_start - fold.warmup, tf, resolution=execution.resolution)
-                     if row.available_at < test_start]
-                  + scenario_inputs(test_start + timedelta(weeks=1), tf, resolution=execution.resolution)
+        dataset = (Scenario(fold.train_start, resolution=execution.resolution),
+                   Scenario(test_start + timedelta(weeks=1), resolution=execution.resolution))
+        inputs = {tf: [row for recipe in dataset
+                       for row in scenario_inputs(recipe.anchor, tf, scenario=recipe.name,
+                                                  resolution=recipe.resolution, complete=recipe.complete)]
                   for tf in TIMEFRAMES}
-        records.append(run_fold(fold, inputs, source="synthetic", manifest=manifest))
-    return dict(purpose="SYNTHETIC_SOFTWARE_CORRECTNESS", fixture_version="1.0.0",
+        records.append(run_fold(fold, inputs, source="synthetic", manifest=manifest,
+                                dataset=dataset, news=NewsFixture.for_fold(fold)))
+    return dict(purpose="SYNTHETIC_SOFTWARE_CORRECTNESS", fixture_version="2.0.0",
                 manifest=manifest.as_dict(), folds=records,
                 training_attempt_count=sum(row["training_attempt_count"] for row in records),
                 test_attempt_count=sum(row["test"] is not None for row in records),
