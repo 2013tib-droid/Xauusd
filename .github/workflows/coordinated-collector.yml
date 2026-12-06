@@ -14,5 +14,5 @@ jobs:
           python-version: "3.12"
       - run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -m pip install pytest==9.2.0
+          python -m pip install -r requirements-data.txt
           python -m pytest -q tests/realtime/test_collector_v2_handoff.py
