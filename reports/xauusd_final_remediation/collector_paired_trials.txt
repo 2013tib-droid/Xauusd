@@ -1,0 +1,5 @@
+condition trial exit recovery_calls misses timely_serialized p50_ms p95_ms p99_ms max_success_ms max_miss_ms
+original-idle 1 0 98 0 0 130.889 131.280 133.379 133.379 -
+final-idle 1 1 67 1 0 130.568 130.823 135.982 135.982 176.627
+original-busy2 1 0 97 0 0 130.708 131.740 134.709 134.709 -
+final-busy2 1 0 96 0 0 130.516 132.089 134.366 134.366 -

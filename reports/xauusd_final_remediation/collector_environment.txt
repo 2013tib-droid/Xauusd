@@ -1,0 +1,6 @@
+9023a40e7ade3d7e21275eb884609c2fd724f1b2
+Python 3.12.14
+Linux f08947840df8 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+3
+200000 100000
+pid 2228's current affinity list: 0-2
