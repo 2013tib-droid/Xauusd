@@ -1,0 +1,67 @@
+# Track E / reproduction evidence, generated 2026-12-06T12:19:48Z
+## pins
+cc58fcf5732d23196eb13f0b31852509fc5683ef 2026-12-03 00:23:02 +0000 Implement Phase 03B synthetic strategy research framework
+e30c5b858e33864d0147e0abd68bfdbbdf36a53d 2026-12-03 01:11:18 +0000 Audit Phase 03B and resolve synthetic strategy framework defects
+a7c1fc92eabdd925cb9bd12310fe75ad92d3f7ae 2026-12-03 08:25:42 +0700 Implement Phase 03C synthetic execution and research evaluation
+529cbda3bad1b8c01f9c6e1821684097de294d2c 2026-12-03 09:02:35 +0700 Harden Phase 03C research infrastructure against adversarial fixtures
+4d0b52b1ef15fcc23638f6d2339f77d75a3d2120 2026-12-03 09:18:57 +0700 Pass isolated phase inputs to training and selected candidate to test
+dfd230c56f276f0e1d335758caa75c49feedd6f5 2026-12-03 09:22:47 +0700 Publish Phase 03C IQA R1 resolution and reproducible synthetic evidence
+8cefe91f0cdf1f9e1c408cb9e9bd2d0b01dd1005 2026-12-06 08:05:14 +0000 Stage independently reviewed synthetic research stack
+d8bccd5702aea044fcc5bcbcf3179bb07ddd8bfe 2026-12-06 08:16:36 +0000 Record hosted test counts and local timing retry
+18f7510802f4fc8bde244564a787fe4e9377bdd9 2026-12-05 20:24:49 +0700 Merge pull request #10 from 2013tib-droid/claude/phase-05c-r5-1-iqa-report
+a3d19acd97440e4d4879b64c177ec9139bbb2785 2026-12-06 17:48:19 +0700 docs: record targeted integration IQA and remaining release gates (v1.2)
+## ancestry
+cc58fcf IS ancestor of e30c5b8
+e30c5b8 IS ancestor of dfd230c
+4d0b52b IS ancestor of dfd230c
+dfd230c IS ancestor of d8bccd5
+18f7510 IS ancestor of d8bccd5
+dfd230c is NOT ancestor of a3d19ac
+d8bccd5 is NOT ancestor of a3d19ac
+## merge 8cefe91 parents
+18f7510802f4fc8bde244564a787fe4e9377bdd9 dfd230c56f276f0e1d335758caa75c49feedd6f5
+## d8bccd5 vs 18f7510 name-status
+     72 A
+## protected trees (18f7510 vs d8bccd5)
+xauusd/engine.py bdf33e1b1ace2a2b0c2d5ec3d78fe5aaf534afd3 bdf33e1b1ace2a2b0c2d5ec3d78fe5aaf534afd3
+xauusd/metrics.py da76c9fe66935c1106db0f635e936561e3e155da da76c9fe66935c1106db0f635e936561e3e155da
+xauusd/indicators.py fe0bf5c1f9214aa0ea3e7738ab2423a0e544a800 fe0bf5c1f9214aa0ea3e7738ab2423a0e544a800
+web ccbc830559c425093e971d1407115231d00e5b1c ccbc830559c425093e971d1407115231d00e5b1c
+tools 954f0b21595a8faf6b03038d485244e921ce6883 954f0b21595a8faf6b03038d485244e921ce6883
+scripts b1035f872003b3d05a6921b8cfe812097186cf79 b1035f872003b3d05a6921b8cfe812097186cf79
+.github/workflows/pages.yml 568d22d2caa39a824208997778a6066acab47fdb 568d22d2caa39a824208997778a6066acab47fdb
+## research tree
+dfd230c xauusd/research f4ff7db5ec03e35a7abcdc891c91d5f59ec20728
+d8bccd5 xauusd/research f4ff7db5ec03e35a7abcdc891c91d5f59ec20728
+## 03B paths e30c5b8..d8bccd5 (empty = identical)
+## config digests @ d8bccd5
+strategy config hash 6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2
+03C config digest 812fa749088716fe3fed6876b9e410c68342ba2a7465327e727f7e3ed4690566
+03C statistics {'periods_per_year': 365, 'bootstrap_block': 5, 'bootstrap_draws': 2000, 'seed': 0, 'pbo_blocks': 8}
+## frozen registry regeneration @ d8bccd5
+6baa1d4c625f772cb4781e7c55be385f46e6dd38e34712a2e2fdd2b210b2ce8d  <scratch>/ev/wf2.json
+6baa1d4c625f772cb4781e7c55be385f46e6dd38e34712a2e2fdd2b210b2ce8d  reports/phase_03c_iqa_r1/walk-forward-registry.json
+BYTE-IDENTICAL
+## 03C experiment registry regeneration (source 529cbda3)
+969d244caf45961f0751d522b36187b310c86d9bb6c3e0eedef2cec288bfc251  <scratch>/ev/reg.json
+969d244caf45961f0751d522b36187b310c86d9bb6c3e0eedef2cec288bfc251  experiment-registry-revised.json
+## archived checksums
+candidate-to-revised.diff: OK
+experiment-registry-original.json: OK
+experiment-registry-revised.json: OK
+reproduction-original.log: OK
+verify_registries.py: OK
+baseline-reproduction.log: OK
+candidate.sha: OK
+engineering.diff: OK
+reproduce_baseline.py: OK
+walk-forward-registry.json: OK
+## parity @ d8bccd5
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+## live branch tips at audit time (not audited as moving targets)
+e30c5b858e33864d0147e0abd68bfdbbdf36a53d	refs/heads/codex/phase-03b-iqa
+dfd230c56f276f0e1d335758caa75c49feedd6f5	refs/heads/codex/phase-03c-iqa
+d8bccd5702aea044fcc5bcbcf3179bb07ddd8bfe	refs/heads/codex/xauusd-integration-rc
+db4e6ba542694f892aeccc4740c1cb2d52142b6f	refs/heads/main

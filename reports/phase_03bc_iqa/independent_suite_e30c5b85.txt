@@ -1,0 +1,14 @@
+# candidate e30c5b858e33864d0147e0abd68bfdbbdf36a53d
+# python Python 3.13.18
+........................................................................ [ 82%]
+.......xsssssss                                                          [100%]
+=========================== short test summary info ============================
+XFAIL test_iqa_findings.py::test_03bc_01_legacy_observed_stop_breach_is_not_ignored - IQA-03BC-01: 03B ignores an observed SL breach after a late open quote
+SKIPPED [1] test_iqa_findings.py:68: 03C not present at this pin
+SKIPPED [1] test_iqa_findings.py:93: 03C not present at this pin
+SKIPPED [1] test_iqa_findings.py:109: 03C not present at this pin
+SKIPPED [1] test_iqa_findings.py:122: 03C not present at this pin
+SKIPPED [1] test_iqa_findings.py:138: 03C not present at this pin
+SKIPPED [1] test_iqa_findings.py:146: 03C not present at this pin
+SKIPPED [1] test_iqa_findings.py:156: 03C not present at this pin
+79 passed, 7 skipped, 1 xfailed in 6.97s

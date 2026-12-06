@@ -1,0 +1,14 @@
+# candidate dfd230c56f276f0e1d335758caa75c49feedd6f5
+# python Python 3.13.18
+........................................................................ [ 51%]
+.............................................................xxxxxxxx    [100%]
+=========================== short test summary info ============================
+XFAIL test_iqa_findings.py::test_03bc_01_legacy_observed_stop_breach_is_not_ignored - IQA-03BC-01: 03B ignores an observed SL breach after a late open quote
+XFAIL test_iqa_findings.py::test_03bc_01_m1_observed_stop_breach_is_not_ignored - IQA-03BC-01: 03C M1 ignores an observed SL breach after a late open quote
+XFAIL test_iqa_findings.py::test_03bc_02_open_trade_at_cut_does_not_change_selection - IQA-03BC-02: one open trade at the training cut voids the whole candidate
+XFAIL test_iqa_findings.py::test_03bc_02_fold8_outcome_crossing_holdout_is_censored_not_fatal - IQA-03BC-02 / F-08: fold 8 aborts instead of censoring at the holdout boundary
+XFAIL test_iqa_findings.py::test_03bc_03_unprovenanced_rows_are_refused - IQA-03BC-03: quarantine is a string label, not dataset provenance
+XFAIL test_iqa_findings.py::test_03bc_04_walk_forward_accepts_point_in_time_news - IQA-03BC-04: walk-forward hard-codes CONSTANT_CLEAR news; rulebook §7 blackout absent
+XFAIL test_iqa_findings.py::test_03bc_05_manifest_rejects_unregistered_parameter_grid - IQA-03BC-05: candidate enumeration unbounded and not bound to the frozen v1 config
+XFAIL test_iqa_findings.py::test_03bc_05_statistics_configuration_is_consumed - IQA-03BC-05: statistics block (seed, bootstrap, PBO) is never read by any runner
+133 passed, 8 xfailed in 47.30s

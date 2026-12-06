@@ -1,0 +1,30 @@
+M01 IQA KILLED | impl - | lookahead: Donchian includes current bar
+M02 IQA KILLED | impl - | H1 built from a partial hour
+M03 IQA KILLED | impl - | previous-bar context replaced by current bar
+M04 IQA KILLED | impl - | stale candle accepted
+M05 IQA KILLED | impl - | entry on a delayed close
+M06 IQA KILLED | impl - | optimistic TP-before-SL on ambiguous bar
+M07 IQA KILLED | impl - | lot rounded up over budget
+M08 IQA KILLED | impl - | slippage omitted from sizing
+M09 IQA KILLED | impl - | news gate fails open on UNKNOWN
+M10 IQA KILLED | impl - | config accepts fast >= slow EMA
+M11 IQA KILLED | impl - | training embargo removed
+M12 IQA KILLED | impl - | test-period candles leak into warmup
+M13 IQA KILLED | impl - | training sees full input (test leakage)
+M14 IQA KILLED | impl - | tie-break reversed
+M15 IQA KILLED | impl - | quarantine label check weakened
+M16 IQA KILLED | impl - | holdout rows admitted
+M17 IQA KILLED | impl - | candidate config hash not verified
+M18 IQA KILLED | impl - | duplicate candidate IDs admitted
+M19 IQA KILLED | impl - | Sharpe annualization hard-coded
+M20 IQA KILLED | impl - | bootstrap ignores seed
+M21 IQA KILLED | impl - | loss lockout boundary off by one
+M22 IQA KILLED | impl - | M1 ambiguity resolved to target
+M23 IQA KILLED | impl - | entry wait boundary inclusive
+M24 IQA KILLED | impl - | tick coverage gap ignored
+M25 IQA KILLED | impl - | closed trades shared across accounts (state reuse)
+M26 IQA KILLED | impl - | late quote forwarded (03B outer guard)
+M27 IQA KILLED | impl - | mutable signal snapshot
+M28 IQA KILLED | impl - | unapproved folds admitted
+M29 IQA KILLED | impl - | missing candle not detected
+M30 IQA KILLED | impl - | duplicate event identity admitted

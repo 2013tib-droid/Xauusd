@@ -1,0 +1,335 @@
+{
+  "sha": "d8bccd5702aea044fcc5bcbcf3179bb07ddd8bfe",
+  "mutants": [
+    {
+      "id": "M01",
+      "file": "xauusd/research/features.py",
+      "defect": "lookahead: Donchian includes current bar",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed in 0.40s",
+        "seconds": 1.4
+      }
+    },
+    {
+      "id": "M02",
+      "file": "xauusd/research/features.py",
+      "defect": "H1 built from a partial hour",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 6 passed in 1.00s",
+        "seconds": 1.8
+      }
+    },
+    {
+      "id": "M03",
+      "file": "xauusd/research/features.py",
+      "defect": "previous-bar context replaced by current bar",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 18 passed in 4.34s",
+        "seconds": 5.0
+      }
+    },
+    {
+      "id": "M04",
+      "file": "xauusd/research/features.py",
+      "defect": "stale candle accepted",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 17 passed in 4.29s",
+        "seconds": 4.9
+      }
+    },
+    {
+      "id": "M05",
+      "file": "xauusd/research/signals.py",
+      "defect": "entry on a delayed close",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 18 passed in 4.08s",
+        "seconds": 4.7
+      }
+    },
+    {
+      "id": "M06",
+      "file": "xauusd/research/replay.py",
+      "defect": "optimistic TP-before-SL on ambiguous bar",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 30 passed in 4.53s",
+        "seconds": 5.1
+      }
+    },
+    {
+      "id": "M07",
+      "file": "xauusd/research/risk.py",
+      "defect": "lot rounded up over budget",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 36 passed in 4.61s",
+        "seconds": 5.3
+      }
+    },
+    {
+      "id": "M08",
+      "file": "xauusd/research/risk.py",
+      "defect": "slippage omitted from sizing",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 33 passed in 5.35s",
+        "seconds": 6.1
+      }
+    },
+    {
+      "id": "M09",
+      "file": "xauusd/research/risk.py",
+      "defect": "news gate fails open on UNKNOWN",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 48 passed in 6.06s",
+        "seconds": 6.9
+      }
+    },
+    {
+      "id": "M10",
+      "file": "xauusd/research/config.py",
+      "defect": "config accepts fast >= slow EMA",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 51 passed in 5.73s",
+        "seconds": 6.5
+      }
+    },
+    {
+      "id": "M11",
+      "file": "xauusd/research/phase03c/protocol.py",
+      "defect": "training embargo removed",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 85 passed in 7.10s",
+        "seconds": 7.8
+      }
+    },
+    {
+      "id": "M12",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "defect": "test-period candles leak into warmup",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 103 passed in 9.29s",
+        "seconds": 10.2
+      }
+    },
+    {
+      "id": "M13",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "defect": "training sees full input (test leakage)",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 103 passed in 9.95s",
+        "seconds": 10.7
+      }
+    },
+    {
+      "id": "M14",
+      "file": "xauusd/research/phase03c/protocol.py",
+      "defect": "tie-break reversed",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 131 passed in 36.54s",
+        "seconds": 37.3
+      }
+    },
+    {
+      "id": "M15",
+      "file": "xauusd/research/phase03c/protocol.py",
+      "defect": "quarantine label check weakened",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 87 passed in 6.31s",
+        "seconds": 7.0
+      }
+    },
+    {
+      "id": "M16",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "defect": "holdout rows admitted",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 91 passed in 6.61s",
+        "seconds": 7.3
+      }
+    },
+    {
+      "id": "M17",
+      "file": "xauusd/research/phase03c/manifest.py",
+      "defect": "candidate config hash not verified",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 132 passed in 38.98s",
+        "seconds": 39.8
+      }
+    },
+    {
+      "id": "M18",
+      "file": "xauusd/research/phase03c/manifest.py",
+      "defect": "duplicate candidate IDs admitted",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 100 passed in 6.28s",
+        "seconds": 7.0
+      }
+    },
+    {
+      "id": "M19",
+      "file": "xauusd/research/phase03c/metrics.py",
+      "defect": "Sharpe annualization hard-coded",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 115 passed in 40.60s",
+        "seconds": 41.5
+      }
+    },
+    {
+      "id": "M20",
+      "file": "xauusd/research/phase03c/statistics.py",
+      "defect": "bootstrap ignores seed",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 120 passed in 36.85s",
+        "seconds": 37.8
+      }
+    },
+    {
+      "id": "M21",
+      "file": "xauusd/research/phase03c/portfolio.py",
+      "defect": "loss lockout boundary off by one",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 125 passed in 34.42s",
+        "seconds": 35.2
+      }
+    },
+    {
+      "id": "M22",
+      "file": "xauusd/research/phase03c/execution.py",
+      "defect": "M1 ambiguity resolved to target",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 113 passed in 40.99s",
+        "seconds": 41.9
+      }
+    },
+    {
+      "id": "M23",
+      "file": "xauusd/research/phase03c/execution.py",
+      "defect": "entry wait boundary inclusive",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 111 passed in 35.77s",
+        "seconds": 36.8
+      }
+    },
+    {
+      "id": "M24",
+      "file": "xauusd/research/phase03c/execution.py",
+      "defect": "tick coverage gap ignored",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 114 passed in 35.08s",
+        "seconds": 36.1
+      }
+    },
+    {
+      "id": "M25",
+      "file": "xauusd/research/phase03c/execution.py",
+      "defect": "closed trades shared across accounts (state reuse)",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 104 passed in 12.56s",
+        "seconds": 13.5
+      }
+    },
+    {
+      "id": "M26",
+      "file": "xauusd/research/replay.py",
+      "defect": "late quote forwarded (03B outer guard)",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 29 passed in 4.42s",
+        "seconds": 5.1
+      }
+    },
+    {
+      "id": "M27",
+      "file": "xauusd/research/signals.py",
+      "defect": "mutable signal snapshot",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 77 passed in 5.28s",
+        "seconds": 5.9
+      }
+    },
+    {
+      "id": "M28",
+      "file": "xauusd/research/phase03c/protocol.py",
+      "defect": "unapproved folds admitted",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 92 passed in 6.59s",
+        "seconds": 7.4
+      }
+    },
+    {
+      "id": "M29",
+      "file": "xauusd/research/features.py",
+      "defect": "missing candle not detected",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 19 passed in 4.25s",
+        "seconds": 4.9
+      }
+    },
+    {
+      "id": "M30",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "defect": "duplicate event identity admitted",
+      "independent": {
+        "killed": true,
+        "rc": 1,
+        "summary": "1 failed, 101 passed in 8.17s",
+        "seconds": 9.0
+      }
+    }
+  ]
+}
