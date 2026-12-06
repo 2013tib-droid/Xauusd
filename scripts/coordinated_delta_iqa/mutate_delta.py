@@ -93,7 +93,7 @@ REALTIME = [
      "        self.connection.execute(\"DELETE FROM v2_release\")\n        if self.timing:\n            self.sync",
      "        if self.timing:\n            self.sync"),
     ("R12 restart does not withdraw release", PB,
-     "            self.connection.execute(\"DELETE FROM v2_release\")\n\n    def withdraw", "\n    def withdraw"),
+     "            self.connection.execute(\"DELETE FROM v2_release\")\n\n    def verify_watermark", "\n    def verify_watermark"),
     ("R13 receipt not bound to checkpoint", PB,
      "    if (row[0], row[1]) != (current[0], encode(current)):", "    if False:"),
     ("R14 receipt session not checked", PB, "or timing is None or row[2] != timing.session:", "or timing is None:"),
