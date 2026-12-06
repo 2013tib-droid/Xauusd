@@ -207,6 +207,8 @@ class Journal:
             with self.transaction():
                 if self.connection.execute("SELECT event_id FROM checkpoint").fetchone() != (self.offset,):
                     raise ReconciliationError("concurrent writer advanced the checkpoint")
+                if self.publication:
+                    self.publication.verify_watermark()
                 existing = self.connection.execute(
                     "SELECT fingerprint FROM market_events WHERE event_key = ?", (event.key,)
                 ).fetchone()
@@ -218,8 +220,6 @@ class Journal:
                     if self.connection.execute("SELECT 1 FROM market_events WHERE event_key = ?",
                                                (event.key,)).fetchone():
                         return False
-                if self.publication:
-                    self.publication.verify_watermark()
                 cursor = self.connection.execute(
                     "INSERT INTO market_events(event_key, fingerprint, payload) VALUES (?, ?, ?)",
                     (event.key, event.fingerprint, encode(asdict(event))),

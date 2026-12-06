@@ -641,3 +641,25 @@ def test_api_checks_committed_transition_before_release(rig, monkeypatch):
 
     monkeypatch.setattr(api_v2, "verify_committed_entry", reject)
     assert latest(api) == {"http": 503}
+
+
+def test_close_does_not_reuse_pre_release_watermark(rig, monkeypatch):
+    journal, api, clock, close, path = rig
+    store = clock.timing.watermark
+    original_release = publication_v2.Publication.release
+    before_release = []
+
+    def capture(self):
+        before_release.append(store.read())
+        original_release(self)
+
+    monkeypatch.setattr(publication_v2.Publication, "release", capture)
+    eligible_quote(journal, clock, close)
+    assert state(api) == "ELIGIBLE"
+    assert len(before_release) == 1
+    with sqlite3.connect(path) as copy_from, sqlite3.connect(path.with_suffix(".saved")) as copy_to:
+        copy_from.backup(copy_to)
+    journal.close()
+    assert store.read() != before_release[0]
+    shutil.copyfile(path.with_suffix(".saved"), path)
+    assert_not_actionable(api)

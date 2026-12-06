@@ -68,6 +68,8 @@ class Publication:
         self.connection.execute(
             "DELETE FROM v2_release WHERE EXISTS (SELECT 1 FROM v2_writer WHERE epoch = ?)", (self.epoch,),
         )
+        # Closing must not restore the pre-release anchor for this checkpoint.
+        self.connection.execute("UPDATE v2_writer SET epoch = ? WHERE epoch = ?", (uuid4().hex, self.epoch))
 
     def verify_epoch(self):
         if self.connection.execute("SELECT epoch FROM v2_writer").fetchone() != (self.epoch,):
