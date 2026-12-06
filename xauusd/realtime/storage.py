@@ -5,6 +5,7 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 import sqlite3
+from time import monotonic_ns
 
 from .models import MarketEvent, encode
 
@@ -65,17 +66,37 @@ def snapshot(connection):
 
 
 class Journal:
-    def __init__(self, path, processor_factory):
+    OBSERVED_RECOVERY_EVENTS = 50_000
+    OBSERVED_RECOVERY_NS = 20_000_000_000
+
+    def __init__(self, path, processor_factory, *, writer_timing=None):
         self.factory = processor_factory
+        self.publication = None
+        self.writer_timing = writer_timing
         self.connection = sqlite3.connect(path, isolation_level=None, timeout=5)
         try:
             self.connection.execute("PRAGMA journal_mode = WAL")
             self.connection.execute("PRAGMA synchronous = FULL")
             self.connection.execute("PRAGMA foreign_keys = ON")
             self.connection.executescript(SCHEMA)
+            if writer_timing is not None:
+                from .execution_v2 import ProcessorV2
+                from .publication_v2 import Publication
+
+                if not isinstance(self.factory(), ProcessorV2):
+                    raise ValueError("writer timing requires execution v2")
+                with self.transaction():
+                    self._initialize()
+                    self.publication = Publication(self.connection, writer_timing)
+                    self.publication.initialize()
             with self.transaction():
                 self._initialize()
                 self._recover()
+                if self.publication is None and self.processor.manifest.get("execution_contract_version") == "2.0.0":
+                    from .publication_v2 import Publication
+
+                    self.publication = Publication(self.connection, None)
+                    self.publication.initialize()
         except BaseException:
             self.connection.close()
             raise
@@ -87,7 +108,12 @@ class Journal:
         self.close()
 
     def close(self):
-        self.connection.close()
+        try:
+            if self.publication and self.writer_timing:
+                with self.transaction():
+                    self.publication.withdraw()
+        finally:
+            self.connection.close()
 
     @contextmanager
     def transaction(self):
@@ -121,9 +147,13 @@ class Journal:
         if checkpoint[1] != processor.config_hash or config != (encode(processor.manifest),):
             raise ReconciliationError("configuration or source identity changed")
         last_id = 0
+        recovery_until = monotonic_ns() + self.OBSERVED_RECOVERY_NS
         counts = dict.fromkeys(("candles", "signals", "health_events", "audit_logs"), 0)
         for event_id, key, fingerprint, payload in self.connection.execute(
                 "SELECT id, event_key, fingerprint, payload FROM market_events ORDER BY id"):
+            if self.writer_timing and (event_id > self.OBSERVED_RECOVERY_EVENTS
+                                       or monotonic_ns() >= recovery_until):
+                raise ReconciliationError("v2 observed recovery budget exhausted")
             event = MarketEvent.from_payload(json.loads(payload))
             if (event.key != key or event.fingerprint != fingerprint or event_id != last_id + 1
                     or payload != encode(asdict(event))):
@@ -186,17 +216,28 @@ class Journal:
                 )
                 offset = cursor.lastrowid
                 changed = True
+                if self.publication:
+                    self.publication.begin(event)
                 result = self.processor.apply(event)
                 self._persist(offset, result)
                 self.connection.execute("UPDATE checkpoint SET event_id = ?, status = ?, market = ?", (
                     offset, encode(self.processor.status()), encode(self.processor.market()),
                 ))
+                if self.publication:
+                    self.publication.prepare(self.processor, offset)
         except BaseException:
             if changed:
                 with self.transaction():
                     self._recover()
             raise
         self.offset = offset
+        if self.publication and self.publication.pending:
+            from .publication_v2 import checkpoint
+
+            with self.transaction():
+                if checkpoint(self.connection) != self.publication.staged:
+                    raise ReconciliationError("concurrent writer superseded v2 release")
+                self.publication.release()
         return True
 
     def _persist(self, offset, result):

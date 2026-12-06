@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from uuid import uuid4
 
 from xauusd.research.market import utc
 
@@ -38,8 +39,9 @@ class Deadline:
         self.last = sync.anchor
         self.failed = False
 
-    def check(self):
-        now = self.clock()
+    def check(self, now=None):
+        if now is None:
+            now = self.clock()
         anchor = self.sync.anchor
         elapsed_ns = now.monotonic_ns - anchor.monotonic_ns
         estimated = utc(anchor.wall) + timedelta(microseconds=elapsed_ns // 1000) - self.sync.offset
@@ -73,3 +75,17 @@ def stage_for_publication(deadline, *, validate, commit_diagnostic):
     receipt = commit_diagnostic(candidate)
     deadline.check()  # actual commit completion
     return receipt
+
+
+class WriterTiming:
+    """Clock and synchronization providers for one synthetic writer session."""
+
+    def __init__(self, clock, synchronize, *, max_age, max_error):
+        self.clock = clock
+        self.synchronize = synchronize
+        self.max_age = max_age
+        self.max_error = max_error
+        self.session = uuid4().hex
+
+    def deadline(self, sync, expiry):
+        return Deadline(self.clock, sync, expiry, max_age=self.max_age, max_error=self.max_error)

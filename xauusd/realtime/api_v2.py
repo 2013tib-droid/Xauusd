@@ -156,7 +156,9 @@ def verify_committed_entry(connection, row, raw_entry, checkpoint_offset):
         raise ReconciliationError("entry projection differs from the committed transition")
 
 
-def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
+def create_v2_app(database, *, clock=lambda: datetime.now(UTC), writer_timing=None):
+    from .publication_v2 import released
+
     app = FastAPI(title="XAUUSD QuantLab Execution v2", version=VERSION, docs_url=None, redoc_url=None)
 
     @app.exception_handler(ResponseValidationError)
@@ -244,7 +246,14 @@ def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
                 if state in ("ELIGIBLE", "PENDING"):
                     verify_committed_entry(connection, row, saved["market"]["entries"][row.signal_id],
                                            saved["event_id"])
-                    remaining = (min(row.expires_at, entry.gate_recheck_at) - now) // EPSILON
+                    cutoff = min(row.expires_at, entry.gate_recheck_at)
+                    if released(connection, row.signal_id, cutoff, writer_timing):
+                        remaining = (cutoff - now) // EPSILON
+                    else:
+                        state, reason = "INVALIDATED", "WRITER_RECEIPT_UNAVAILABLE"
+                        plan = None
+                if writer_timing is not None and state != "ELIGIBLE":
+                    plan = None
                 if state == "ELIGIBLE":
                     quote = entry.first_quote
                     if quote is None or entry.first_quote_order is None:
