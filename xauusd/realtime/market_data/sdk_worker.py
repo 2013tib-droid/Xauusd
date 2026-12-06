@@ -9,6 +9,7 @@ import math
 from dataclasses import is_dataclass
 import os
 from queue import Empty, SimpleQueue
+from queue import Queue as Queue  # Existing fault injectors construct their reply sink here.
 import signal
 from struct import Struct
 import sys
