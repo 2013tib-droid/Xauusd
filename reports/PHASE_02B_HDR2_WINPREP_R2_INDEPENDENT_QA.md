@@ -1,5 +1,7 @@
 # Phase 02B HDR2 WINPREP R2 — independent targeted delta audit
 
+> **Superseded in part.** The continuation audit in [`PHASE_02B_HDR2_WINPREP_R2_INDEPENDENT_QA_FINAL.md`](PHASE_02B_HDR2_WINPREP_R2_INDEPENDENT_QA_FINAL.md) reproduced the evidence below and is the final record for the verdict, findings and authorization. It adds NEW-08 (MEDIUM), confirms NEW-07 under emulation, and withdraws the "equivalent" disposition of M12 in sections 7.2 and 7.3.
+
 ## 1. Executive verdict
 
 | Item | Result |
