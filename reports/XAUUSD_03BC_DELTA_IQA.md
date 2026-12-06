@@ -107,7 +107,7 @@ Mutant S12, which makes news known before publication, is killed. A real calenda
 ### 3.5 03BC-05 candidate family and statistics — **CLOSED (code and synthetic); market-replay validation OPEN**
 
 - Family cap and allowlist: the manifest admits 1–10 candidates. Each must be exactly `{S01..S05}×{M5,M15}`, with the ID `Sxx-Mtt`, the frozen strategy-config hash and the frozen execution config (USD 10,000, tick). Independent rejections: an 11th or duplicate member, a non-canonical ID, `stop_atr` changed, resolution M1, USD 100 equity. The archived 200-variant reproduction is now an XPASS.
-- Statistics are consumed by the runner. The bootstrap uses `seed` 0, 2,000 draws and block 5 from the config. Same seed gives identical intervals. A different seed or block gives different intervals. Mutant S16 (seed not consumed) is evaluated in §5.
+- Statistics are consumed by the runner. The bootstrap uses `seed` 0, 2,000 draws and block 5 from the config. Same seed gives identical intervals. A different seed or block gives different intervals. Mutant S16 (seed not consumed) is killed by the independent suite and survives the implementer suites (§5).
 - PBO: CSCV with 8 near-equal contiguous blocks keeps every day and gives 70 combinations for 40, 41, 364, 365 and 366 days. It returns `NOT COMPUTABLE` below 40 days or below 5 trials.
 - DSR is computed only for a complete aligned 10-member family where every member has ≥30 closed trades. With 9 members, or one member at 29 trades, both PBO and DSR are `NOT COMPUTABLE`. A single selected-test replay never gets a DSR.
 - **Limitation:** full-family DSR/PBO has only been exercised on generated daily vectors, not on a material 10-member market replay. **Full-family statistical validation is not claimed.**
@@ -149,7 +149,32 @@ No simulation was executed. One arithmetic fact under rulebook §3.2 belongs on 
 
 `scripts/coordinated_delta_iqa/mutate_delta.py --group research` applies 18 single-substitution mutants to a private copy of `98950e3`. Each mutant runs both the implementer's focused suites (`test_phase_03bc_completion.py`, `test_phase_03bc_stop_remediation.py`, `test_phase_03c_walk_forward.py`) and the independent delta suite (without the slow dense fixtures). Results are in `evidence/mutation_research.json`.
 
-MUTATION_RESEARCH_TABLE
+| Mutant | Implementer focused suites | Independent (initial pass) | Independent (final, fast) | Independent `--dense` |
+|---|---|---|---|---|
+| S01 03B gap fill at SL instead of executable open | KILLED | KILLED | KILLED | n/a |
+| S02 03B late open quote never captured | KILLED | KILLED | KILLED | n/a |
+| S03 03B target credited on unverified (late) bar | SURVIVED | KILLED | KILLED | n/a |
+| S04 03C M1 gap fill at SL | KILLED | SURVIVED | KILLED | n/a |
+| S05 03C M1 target credited on late bar | SURVIVED | SURVIVED | KILLED | n/a |
+| S06 03C M1 late open not captured | KILLED | KILLED | KILLED | n/a |
+| S07 floor 30 -> 31 (>= becomes >) | KILLED | SURVIVED | SURVIVED | KILLED |
+| S08 floor removed | KILLED | SURVIVED | SURVIVED | KILLED |
+| S09 fold-8 discard widened to any pre-cut candle | SURVIVED | KILLED | KILLED | n/a |
+| S10 synthetic content check removed | KILLED | KILLED | KILLED | n/a |
+| S11 news fixture identity not enforced | KILLED | KILLED | KILLED | n/a |
+| S12 news known before publication (lookahead) | KILLED | KILLED | KILLED | n/a |
+| S13 frozen family check removed | KILLED | KILLED | KILLED | n/a |
+| S14 tie-break descending ID | KILLED | KILLED | KILLED | n/a |
+| S15 open position voids training score (03BC-02 regression) | KILLED | SURVIVED | SURVIVED | KILLED |
+| S16 bootstrap seed not consumed | SURVIVED | SURVIVED | KILLED | n/a |
+| S17 duplicate identity check removed | KILLED | SURVIVED | KILLED | n/a |
+| S18 holdout gate on rows removed | KILLED | KILLED | KILLED | n/a |
+
+**Totals.** Implementer 14/18. Independent initial pass 11/18. The suite was then strengthened, adding tests for S04, S05, S16 and S17. Independent final: fast 15/18, and with `--dense` 18/18. Union: **18/18**.
+
+- The implementer's focused suites miss **S03** (03B late TP credited), **S05** (03C M1 late TP credited), **S09** (fold-8 discard widened) and **S16** (bootstrap seed not consumed). The independent suite kills all four. This is DQA-R-02 (LOW): adopt the independent suite into CI.
+- S07, S08 and S15 (selection floor and censored-tail regression) are killed only by the dense fixtures, which take about 2–6 min each. The implementer suites kill them too.
+- No mutant was equivalent and none errored.
 
 ## 6. Independent test totals (research)
 

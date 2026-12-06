@@ -1,0 +1,40 @@
+{
+  "summary": {
+    "implementer": 3,
+    "independent": 3,
+    "either": 3,
+    "total": 3
+  },
+  "results": [
+    {
+      "name": "S07 floor 30 -> 31 (>= becomes >)",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 38.2,
+      "implementer_tail": "1 failed in 37.97s",
+      "independent": "KILLED",
+      "independent_secs": 160.7,
+      "independent_tail": "1 failed, 33 passed, 5 xfailed in 160.04s (0:02:40)"
+    },
+    {
+      "name": "S08 floor removed",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 63.4,
+      "implementer_tail": "1 failed in 63.07s (0:01:03)",
+      "independent": "KILLED",
+      "independent_secs": 86.0,
+      "independent_tail": "1 failed, 32 passed, 5 xfailed in 85.46s (0:01:25)"
+    },
+    {
+      "name": "S15 open position voids training score (03BC-02 regression)",
+      "file": "xauusd/research/phase03c/walk_forward.py",
+      "implementer": "KILLED",
+      "implementer_secs": 132.5,
+      "implementer_tail": "1 failed, 5 passed in 132.20s (0:02:12)",
+      "independent": "KILLED",
+      "independent_secs": 374.0,
+      "independent_tail": "1 failed, 35 passed, 5 xfailed in 373.38s (0:06:13)"
+    }
+  ]
+}

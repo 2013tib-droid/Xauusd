@@ -103,7 +103,7 @@ New findings from this audit:
 | ID | Severity | Summary | Blocks |
 |---|---|---|---|
 | DQA-R-01 | MEDIUM | Missing or mismatched late opening quote (03B and 03C M1) and the tick late breach still ignore a stop breached in a complete bar (+22.40). Pre-existing, not introduced. | Phase 04, market replay |
-| DQA-R-02 | LOW | Mutation gaps: implementer missed S03 and S09, now covered by the independent suite | Adopt the independent suite |
+| DQA-R-02 | LOW | Mutation gaps: implementer suites miss S03, S05 (late TP credited), S09 (fold-8 widened) and S16 (seed unused). All are killed by the independent suite. | Adopt the independent suite into CI |
 | DQA-R-03 / 04 | INFO | Silent fold-8 discard. Closed-only censoring ignores open-tail loss. | Phase 04 reporting |
 | RT-DQA-01 | LOW | A coherent whole-file DB rollback inside the session and window re-exposes ELIGIBLE | Native operation |
 | RT-DQA-02 / 03 | INFO | In-process trusted session only. Lifetime event cap. | Native architecture |
