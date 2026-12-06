@@ -1,7 +1,7 @@
 name: Coordinated synthetic verification
 on:
   push:
-    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research]
+    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research, codex/coordinated-completion]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,11 +34,58 @@ jobs:
           sha256sum -c reports/phase04_refreeze/SHA256SUMS
           python -m xauusd.research.phase03c.walk_forward_registry --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 --output "$RUNNER_TEMP/registry.json"
           cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.v2.json
+          PYTHONHASHSEED=4242 python -m xauusd.research.phase03c.walk_forward_registry --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 --output "$RUNNER_TEMP/registry-reordered.json"
+          cmp "$RUNNER_TEMP/registry.json" "$RUNNER_TEMP/registry-reordered.json"
           git diff --exit-code 0875b37609a9d770d619d1d0e9b838f47834e63d -- xauusd/engine.py web/tests web/js/engine.js
-          if test -f configs/phase_05a.v2.json; then
+          if test "$GITHUB_REF_NAME" = codex/coordinated-completion; then
+            git merge-base --is-ancestor 12db284f8eba792929820ce413bb7644b0f440f8 HEAD
+            git diff --exit-code 7888e6d5b6339fe160e355217fcebaa0bbe29cef -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py
+            git diff --exit-code 625e4f02e018acdd02ac3a5a0973a6f9ac590e8b -- xauusd/realtime tests/realtime tests/independent/phase05a_v2
+          elif test -f configs/phase_05a.v2.json; then
             git merge-base --is-ancestor 529f2818ba34b7d01500fe2d60ab442a5abaa90d HEAD
             git diff --exit-code 529f2818ba34b7d01500fe2d60ab442a5abaa90d -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze
             git diff --exit-code 16fe479b3c2d280f906d64a4cee2e32996ab92f6 -- xauusd/realtime ':!xauusd/realtime/api_v2.py' ':!xauusd/realtime/timing_v2.py'
           fi
           python -m pytest -q tests/
           node web/tests/parity.mjs
+  dashboard:
+    if: github.ref_name == 'codex/coordinated-completion'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install -r requirements-data.txt -r requirements-realtime.txt httpx==0.28.1 playwright==1.65.3
+          python -m playwright install --with-deps chromium
+          git archive 69b45062ebb8b615b46f200c28a078e71b4e503c web/quantlab | tar -x -C "$RUNNER_TEMP"
+          npm --prefix "$RUNNER_TEMP/web/quantlab" ci
+          npm --prefix "$RUNNER_TEMP/web/quantlab" test
+      - run: |
+          export PYTHONPATH="$PWD:$PWD/tests/realtime:$RUNNER_TEMP"
+          export XAUUSD_DASHBOARD_ASSETS="$RUNNER_TEMP/web/quantlab/dist"
+          export XAUUSD_DASHBOARD_JOURNAL="$RUNNER_TEMP/dashboard-synthetic.sqlite"
+          python -m xauusd.realtime replay --db "$XAUUSD_DASHBOARD_JOURNAL" --source mock --execution-contract v2
+          python - <<'PY' &
+          from os import environ
+          import uvicorn
+          from fastapi.staticfiles import StaticFiles
+          from xauusd.realtime.api_v2 import create_v2_app
+
+          app = create_v2_app(environ["XAUUSD_DASHBOARD_JOURNAL"])
+          app.mount("/", StaticFiles(directory=environ["XAUUSD_DASHBOARD_ASSETS"], html=True))
+          uvicorn.run(app, host="127.0.0.1", port=3195)
+          PY
+          dashboard_pid=$!
+          trap 'kill "$dashboard_pid"' EXIT
+          curl --fail --silent --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3195/ >/dev/null
+          python -m web.quantlab.tests.signal_browser --base http://127.0.0.1:3195
