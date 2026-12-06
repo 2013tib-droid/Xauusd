@@ -1,0 +1,71 @@
+name: QA Phase 02B HDR2 WINPREP R2 second independent pass
+# Evidence-only workflow for the independent QA branch. It checks out the pinned R2
+# candidate, overlays scripts/winprep_r2_iqa2 from this QA commit and runs synthetic
+# probes with mocked providers. No broker, credential, account or market data.
+on:
+  push:
+    branches: [claude/phase-02b-hdr2-winprep-r2-iqa]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CANDIDATE_SHA: 65ab0920492d1e26d9021d6920da52a74124e404
+  JFOREX_API_SHA256: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2
+jobs:
+  linux-vendor-jar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: qa, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {ref: '${{ env.CANDIDATE_SHA }}', path: candidate, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          python -m pip install -r candidate/requirements-data.txt
+          cp -r qa/scripts/winprep_r2_iqa2 candidate/scripts/
+          curl -fsSL -o "$RUNNER_TEMP/jforex-api.jar" https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar
+          echo "$JFOREX_API_SHA256  $RUNNER_TEMP/jforex-api.jar" | sha256sum -c
+      - name: Independent suites against the official JForex API JAR
+        working-directory: candidate
+        run: IQA2_JFOREX_JAR="$RUNNER_TEMP/jforex-api.jar" python -m pytest -q -p no:cacheprovider -rxs scripts/winprep_r2_iqa2
+
+  windows-junction:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: qa, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {ref: '${{ env.CANDIDATE_SHA }}', path: candidate, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          $PSVersionTable.PSVersion.ToString()
+          $PSVersionTable.PSEdition
+          if ((git -C candidate rev-parse HEAD) -ne $env:CANDIDATE_SHA) { throw 'candidate SHA mismatch' }
+          python -m pip install -r candidate/requirements-data.txt
+          if ($LASTEXITCODE -ne 0) { throw 'pip failed' }
+          Copy-Item -Recurse qa/scripts/winprep_r2_iqa2 candidate/scripts/winprep_r2_iqa2
+      - name: NEW-07 native junction probe (MT5 Python archive path)
+        working-directory: candidate
+        run: |
+          python -m scripts.winprep_r2_iqa2.junction_probe (Join-Path $env:RUNNER_TEMP 'junction_probe.json')
+          if ($LASTEXITCODE -ne 0) { throw 'junction probe could not run' }
+      - name: Independent MT5 suite on Windows (informational)
+        working-directory: candidate
+        continue-on-error: true
+        run: |
+          python -m pytest -q -p no:cacheprovider -rxs scripts/winprep_r2_iqa2/test_iqa2_mt5.py
+          if ($LASTEXITCODE -ne 0) { throw "pytest exit $LASTEXITCODE" }
