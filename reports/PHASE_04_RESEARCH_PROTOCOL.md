@@ -1,0 +1,25 @@
+# Proposed Phase 04 XAUUSD M5/M15 research protocol
+
+All settings are proposals for owner and quantitative review. The period uses UTC, inclusive start and exclusive end.
+
+| Role | Proposed interval | Use |
+|---|---|---|
+| Development | 2020-01-01 to 2023-01-01 | Define hypotheses, check availability and cost assumptions, freeze candidates |
+| Rolling OOS validation | 2023-01-01 to 2025-01-01 | Eight quarterly tests, each trained on the preceding rolling 12 months |
+| Locked final holdout | 2025-01-01 to 2026-12-01 | One authorized evaluation of the fully frozen selection and risk policy |
+
+Rolling training may include earlier completed validation quarters, as specified prospectively in the 03C method. Aggregate only test slices for the rolling OOS estimate and report folds individually. Freeze candidate family, scoring, seed and cost models before OOS. If qualified availability differs materially, pre-register replacement bounds and explain their impact before viewing outcomes. Keep the holdout inaccessible to model selection, feature design, model comparison and reporting until countersigned release. Any revision after seeing holdout outcomes needs fresh untouched evidence.
+
+Apply a one-calendar-day embargo on each side of train/test boundaries as a floor. Increase it if latest label/outcome availability or cross-series dependence calls for it. Purge training labels and fills whose last information enters the embargo. Test outcomes must be known before the exclusive fold end. Use up to seven days of prior raw inputs for features per 03C, with fresh accounts and no scoring or trades during warmup. Missing readiness withholds a decision. Require chronological UTC availability for bar closes, quote sequence, labels, news and session evidence. Fit transforms and thresholds on training only. Verify causal prefix invariance, no future bar joins, no forward-filled closures and no trade closure using later fold data. Record open positions and rejected attempts. Use the 03C training rule of finite closed-trade net USD expectancy with stable ID ties.
+
+## Costs and robustness
+
+- Base spread uses available qualified bid and ask at order/fill eligibility. If only one side is qualified, pre-register a justified session/time-of-week spread schedule from independently approved evidence and mark modeled quotes. Gate the experiment if resolution prevents adequate price or cost modeling. Apply executable-side prices once and attribute spread relative to a defined mid-price benchmark.
+- Model adverse execution slippage by side and order type using tick increments and approved observations or a conservative pre-registered schedule. Commission is per side, lot and applicable tariff, converted to account currency at the correct availability. Account for financing if positions span rollover. Document contract size, fees, clock assumptions and fill paths. Keep OHLC ambiguity and gap assumptions visible.
+- Report 1x, 1.5x and 2x spread/slippage/commission stresses. Existing fixed-fill stress isolates cost attribution. Request a separate scenario replay if widened spreads or slippage change fills, eligibility or position sizes. Treat unavailable cost inputs as non-computable.
+- Register every attempted candidate and variant. Use the same folds and common paired outcomes for variants, log selection, and use DSR with a predeclared effective trial count and PBO on an aligned trial panel when computable. For additional confirmatory hypotheses, pre-register the family and use Holm correction at 5%. Publish failed or skipped trials and avoid reusing holdout evidence after amendments.
+- Probe one-at-a-time changes at valid domain increments around frozen settings and component ablations on identical evaluation events. Propose ±10% and ±20% where meaningful, with discrete rounding and bounds registered before results. Summarize sign stability and paired changes. Keep sensitivity variants separate from selection.
+- Stratify by causal trend/range and trailing-volatility buckets fitted on training only. Report Asia, London, New York, overlap and rollover windows using dated local calendars mapped to UTC and a documented overlap rule. Include counts, cost dispersion, net expectancy, drawdown and uncertainty. Flag unsupported strata.
+- Bootstrap paired chronological trading-day blocks using circular moving blocks. Propose seed 20261206, 2,000 resamples and five-day blocks, with pre-registered sensitivity at ten and twenty days. Resample aligned daily net P&L and trade counts together to estimate aggregate expectancy, and report the 2.5th/97.5th percentiles and drawdown distribution from reconstructed equity paths. Record RNG/version, dependence assumptions, sample support and empty draws. This extends the existing block-bootstrap convention to a day-clustered report and needs a reviewed implementation or reproducible analysis before use.
+
+Use the [execution manifest](PHASE_04_EXECUTION_READINESS.md), [criteria](PHASE_04_STRATEGY_ACCEPTANCE_CRITERIA.md) and [report template](PHASE_04_BACKTEST_REPORT_TEMPLATE.md).
