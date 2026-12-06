@@ -57,3 +57,22 @@ def test_late_open_preserves_observed_stop(minutes, side, opening_gap):
     opening_side = opening_bid if side == 1 else opening_bid + .2
     assert exit_event["price"] == (opening_side if opening_gap else plan.sl) - side * cfg.slippage
     assert replay.balance <= 10_000 - plan.planned_loss_usd + 1e-9
+
+
+@pytest.mark.parametrize("side", (1, -1))
+def test_model_lot_floors_at_one_lot_step_without_upward_tolerance(side):
+    from dataclasses import replace
+    from math import nextafter
+
+    cfg = replace(load_config(), slippage=0, commission_per_lot=0)
+    stamp = datetime(2024, 3, 5, 10, tzinfo=timezone.utc)
+    gate = RiskGate(cfg, lambda _: NewsStatus.CLEAR)
+    # With distance USD 3 and risk 0.25%, USD 1,200 allows exactly 0.01 lot.
+    below, reason = gate.plan(stamp, 2000, 2000.2, side, 2, nextafter(1200.0, 0), 0)
+    assert below is None and reason == "UNDERSIZED_OR_OVER_BUDGET"
+    exact, reason = gate.plan(stamp, 2000, 2000.2, side, 2, 1200.0, 0)
+    assert reason is None and exact.lot == 0.01
+    assert exact.planned_loss_usd == exact.budget_usd == 3
+    above, reason = gate.plan(stamp, 2000, 2000.2, side, 2, nextafter(1200.0, 2000), 0)
+    assert reason is None and above.lot == exact.lot
+    assert above.planned_loss_usd <= above.budget_usd
