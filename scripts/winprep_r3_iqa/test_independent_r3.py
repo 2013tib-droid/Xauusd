@@ -1095,3 +1095,136 @@ def test_characterize_archive_swap_after_check_is_a_documented_race(tmp_path, mo
         pass
     escaped = [p.name for p in outside.iterdir()]
     assert any(name.startswith("iqa.part.") for name in escaped), escaped
+
+
+# --------------------------------------------------------------------------- survivor follow-up (mutation round 1)
+
+def append_generation(root, key, entry):
+    """Append a ledger generation exactly as R2/R3 compute it (models an R2-era contaminated ledger)."""
+    db = sqlite3.connect(mt.commitment_path(root))
+    try:
+        with db:
+            latest = db.execute("SELECT generation, head FROM history ORDER BY generation DESC LIMIT 1").fetchone()
+            generation, previous = latest or (0, db.execute("SELECT scope FROM operation").fetchone()[0])
+            payload = json.dumps(entry, sort_keys=True, allow_nan=False)
+            db.execute("INSERT INTO history VALUES (?, ?, ?, ?)",
+                       (generation + 1, key, payload, mt.plan_digest([generation + 1, key, payload, previous])))
+    finally:
+        db.close()
+
+
+def publish_artifacts(root, key, entry):
+    write_json(mt.checkpoint(root, key), entry)
+    write_json(mt.checkpoint(root, key).with_suffix(".chain"), {"sha256": mt.plan_digest(entry)})
+
+
+@pytest.mark.parametrize("variant", ["two-empty-reads-first-publication", "first-read-claims-stable",
+                                     "out-of-order-first-publication"])
+def test_ledger_already_contaminated_by_r2_new08_is_refused_everywhere(interrupted, tmp_path, variant):
+    """R2 committed NEW-08 forgeries into the retained ledger. R3 must not trust such history.
+
+    The ledger and artifacts agree here (R2's recovery wrote both), so only R3's lineage checks
+    over the ledger's own history can notice.
+    """
+    root, plan = interrupted
+    index = 3 if variant == "out-of-order-first-publication" else 2
+    key, entry = forge(root, plan, index, [EMPTY_READ, EMPTY_READ] if variant.startswith("two") else [EMPTY_READ])
+    if variant == "first-read-claims-stable":
+        entry["attempts"] = [{**EMPTY_READ, "history_sync": "VERIFIED_STABLE"}]
+        entry["history_sync"] = "VERIFIED_STABLE"
+    append_generation(root, key, entry)
+    publish_artifacts(root, key, entry)
+    assert_refused_everywhere(root, tmp_path, plan)
+
+
+@pytest.mark.parametrize("field", ["window", "plan"])
+def test_ledger_older_generation_with_wrong_identity_is_refused(tmp_path, field):
+    """Single-store rewrite of an *older* generation (heads recomputed); the latest still matches artifacts."""
+    plan = plan_for(2)
+    root = tmp_path / "w"
+    root.mkdir()
+    run(root, plan, Provider(plan, {0: ["drift"]}))
+    history, _ = ledger(root)
+    rows = []
+    previous = None
+    db = sqlite3.connect(mt.commitment_path(root))
+    try:
+        previous = db.execute("SELECT scope FROM operation").fetchone()[0]
+        for generation, key, payload, _head in history:
+            entry = json.loads(payload)
+            if generation == 1:
+                if field == "window":
+                    entry["end"] = window(plan, 1)[3].isoformat()
+                else:
+                    entry["plan_sha256"] = "0" * 64
+                payload = json.dumps(entry, sort_keys=True, allow_nan=False)
+            head = mt.plan_digest([generation, key, payload, previous])
+            rows.append((generation, key, payload, head))
+            previous = head
+        with db:
+            db.execute("DELETE FROM history")
+            db.executemany("INSERT INTO history VALUES (?, ?, ?, ?)", rows)
+    finally:
+        db.close()
+    assert_refused_everywhere(root, tmp_path, plan)
+
+
+def test_closure_intent_carrying_attempts_is_refused(tmp_path):
+    plan = plan_for(3, closures=(2,))
+    root = tmp_path / "w"
+    root.mkdir()
+    run(root, plan, Provider(plan, {1: ["disconnect"]}))
+    key, entry = forge(root, plan, 2, [EMPTY_READ], status="CALENDAR_CLOSED", calendar_evidence="d" * 64)
+    register(root, key, entry)
+    with pytest.raises(ValueError, match="Closure"):
+        run(root, plan, forbid, resume=True)
+    assert not mt.checkpoint(root, key).exists()
+
+
+def test_tampered_uncommitted_receipt_under_registered_intent_is_refused(tmp_path, monkeypatch):
+    """Crash after the receipt was written but before the ledger commit, then tamper with that receipt."""
+    plan = plan_for(2)
+    log = []
+    reference = tmp_path / "ref"
+    reference.mkdir()
+    _, restore = crash_injector(monkeypatch, at=10**9, log=log)
+    run(reference, plan, Provider(plan))
+    restore()
+    root = tmp_path / "w"
+    root.mkdir()
+    # The first publication's receipt write is the os.replace that follows the stage link/unlink
+    # and precedes the anchor; crash on the anchor replace (second replace after registration).
+    first = registration_points(log)[0]
+    replaces = [n for n, label in enumerate(log, 1) if label == "replace" and n > first + 1]
+    _, restore = crash_injector(monkeypatch, at=replaces[1])
+    with pytest.raises(Crash):
+        run(root, plan, Provider(plan))
+    restore()
+    key = keys(plan)[0]
+    marker = mt.checkpoint(root, key)
+    assert marker.exists() and ledger(root)[1] and not ledger(root)[0]
+    tampered = {**mt.read_json(marker), "missing_ratio": 0.5}
+    write_json(marker, tampered)
+    before = state(root)
+    with pytest.raises(ValueError):
+        run(root, plan, Provider(plan), resume=True)
+    assert state(root) == before
+
+
+@pytest.mark.parametrize("kind", LINK_KINDS)
+@pytest.mark.parametrize("directory", ["raw", "checkpoints"])
+def test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory(tmp_path, monkeypatch, kind, directory):
+    """Inventory, replay and dataset validation must not read evidence through a junction either."""
+    plan = plan_for(2, coverage=(0, 1))
+    root = tmp_path / "w"
+    root.mkdir()
+    run(root, plan, Provider(plan))
+    outside = tmp_path / "outside"
+    shutil.move(str(root / directory), outside)
+    make_link(root / directory, outside, kind, monkeypatch)
+    try:
+        for name, call in surfaces(root, tmp_path, plan).items():
+            with pytest.raises(ValueError):
+                call()
+    finally:
+        remove_link(root / directory)

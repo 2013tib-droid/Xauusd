@@ -113,6 +113,10 @@ MUTANTS = {
     "A9": ("verify_chain: is_symlink() only for raw/checkpoints/plan", EXPORTER,
            '    if any(redirected(path) for path in (root / "raw", root / "checkpoints", root / "plan.json")):\n',
            '    if any(path.is_symlink() for path in (root / "raw", root / "checkpoints", root / "plan.json")):\n'),
+    # R2 audit M12: local earlier-gap check in verify_chain (must stay killed)
+    "G1": ("verify_chain: drop local earlier-gap check (R2 audit M12)", EXPORTER,
+           '            if gap:\n                raise ValueError("Snapshot chain is missing an earlier checkpoint")\n',
+           "            pass\n"),
     # NEW-06 launcher
     "W1": ("launcher: drop finished-window record check", LAUNCHER,
            "        if args.resume:\n            finished = set()\n", "        if False:\n            finished = set()\n"),
@@ -139,17 +143,23 @@ def run_suite(directory, args, env):
 
 
 def mutate(identifier, source, work, env):
-    description, relative, old, new = MUTANTS[identifier]
+    """Apply one mutant, or several joined with ``+`` (paired removal of layered safeguards)."""
+    parts = identifier.split("+")
+    description = " AND ".join(MUTANTS[part][0] for part in parts)
     target = work / identifier
     if target.exists():
         shutil.rmtree(target)
     shutil.copytree(source, target, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
-    path = target / relative
-    text = path.read_text()
-    if text.count(old) != 1:
-        return {"id": identifier, "description": description, "error": f"anchor occurs {text.count(old)} times"}
-    path.write_text(text.replace(old, new))
-    record = {"id": identifier, "description": description, "file": relative}
+    files = []
+    for part in parts:
+        _, relative, old, new = MUTANTS[part]
+        path = target / relative
+        text = path.read_text()
+        if text.count(old) != 1:
+            return {"id": identifier, "description": description, "error": f"{part} anchor occurs {text.count(old)} times"}
+        path.write_text(text.replace(old, new))
+        files.append(relative)
+    record = {"id": identifier, "description": description, "file": ",".join(sorted(set(files)))}
     for name, args in SUITES.items():
         record[name] = run_suite(target, args, env)
     shutil.rmtree(target)
@@ -165,7 +175,7 @@ def main():
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
-    chosen = [m for m in MUTANTS if not args.only or m in args.only.split(",")]
+    chosen = args.only.split(",") if args.only else list(MUTANTS)
     with ThreadPoolExecutor(args.jobs) as pool:
         records = list(pool.map(lambda m: mutate(m, args.source.resolve(), args.work.resolve(), env), chosen))
     for record in records:
