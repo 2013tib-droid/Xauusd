@@ -1,0 +1,6 @@
+.....................................................................    [100%]
+69 passed in 8.52s
+PASSED qa/phase_05c_r5_1_iqa/test_iqa_collector.py::test_ack_lock_contention_escapes_collector_without_fault
+PASSED qa/phase_05c_r5_1_iqa/test_iqa_publication.py::test_ack_write_lock_contention_leaves_timely_batch_quarantined
+PASSED qa/phase_05c_r5_1_iqa/test_iqa_publication.py::test_pre_r51_replay_exports_quarantined_journal
+3 passed, 66 deselected in 1.45s

@@ -1,0 +1,1 @@
+     12 collector_shutdown worker_restarts=0 sdk_failures={} budget_deferrals=1

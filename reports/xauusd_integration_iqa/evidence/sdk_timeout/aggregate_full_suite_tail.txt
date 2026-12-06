@@ -1,0 +1,5 @@
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:242: R3 characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:319: R3 characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:435: R3 CLI characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:1124: R3 characterization, run unchanged against the pinned R3 candidate
+890 passed, 5 skipped, 128 warnings in 350.42s (0:05:50)

@@ -1,0 +1,92 @@
+start 2026-12-06T09:08:28Z load=1.05 1.20 1.02
+idle trial 1 PASS timeouts=0 ok_calls=124
+idle trial 2 PASS timeouts=0 ok_calls=124
+idle trial 3 PASS timeouts=0 ok_calls=124
+idle trial 4 PASS timeouts=0 ok_calls=123
+idle trial 5 PASS timeouts=0 ok_calls=123
+idle trial 6 PASS timeouts=0 ok_calls=124
+idle trial 7 PASS timeouts=0 ok_calls=124
+idle trial 8 PASS timeouts=0 ok_calls=124
+idle trial 9 PASS timeouts=0 ok_calls=124
+idle trial 10 PASS timeouts=0 ok_calls=124
+idle trial 11 PASS timeouts=0 ok_calls=124
+idle trial 12 PASS timeouts=0 ok_calls=124
+idle trial 13 PASS timeouts=0 ok_calls=124
+idle trial 14 PASS timeouts=0 ok_calls=124
+idle trial 15 PASS timeouts=0 ok_calls=124
+idle SUMMARY pass=15 fail=0 busy=0 nice=0 nproc=4
+busy2 trial 1 PASS timeouts=0 ok_calls=124
+busy2 trial 2 PASS timeouts=0 ok_calls=124
+busy2 trial 3 PASS timeouts=0 ok_calls=124
+busy2 trial 4 PASS timeouts=0 ok_calls=124
+busy2 trial 5 PASS timeouts=0 ok_calls=124
+busy2 trial 6 FAIL timeouts=1 ok_calls=101
+busy2 trial 7 PASS timeouts=0 ok_calls=124
+busy2 trial 8 PASS timeouts=0 ok_calls=124
+busy2 trial 9 PASS timeouts=0 ok_calls=124
+busy2 trial 10 FAIL timeouts=1 ok_calls=46
+busy2 trial 11 PASS timeouts=0 ok_calls=124
+busy2 trial 12 PASS timeouts=0 ok_calls=124
+busy2 SUMMARY pass=10 fail=2 busy=2 nice=0 nproc=4
+busy4 trial 1 PASS timeouts=0 ok_calls=122
+busy4 trial 2 PASS timeouts=0 ok_calls=123
+busy4 trial 3 PASS timeouts=0 ok_calls=123
+busy4 trial 4 PASS timeouts=0 ok_calls=123
+busy4 trial 5 PASS timeouts=0 ok_calls=122
+busy4 trial 6 PASS timeouts=0 ok_calls=123
+busy4 trial 7 PASS timeouts=0 ok_calls=123
+busy4 trial 8 PASS timeouts=0 ok_calls=123
+busy4 trial 9 PASS timeouts=0 ok_calls=123
+busy4 trial 10 PASS timeouts=0 ok_calls=122
+busy4 trial 11 PASS timeouts=0 ok_calls=122
+busy4 trial 12 PASS timeouts=0 ok_calls=123
+busy4 SUMMARY pass=12 fail=0 busy=4 nice=0 nproc=4
+busy4nice19 trial 1 PASS timeouts=0 ok_calls=124
+busy4nice19 trial 2 PASS timeouts=0 ok_calls=123
+busy4nice19 trial 3 PASS timeouts=0 ok_calls=124
+busy4nice19 trial 4 PASS timeouts=0 ok_calls=123
+busy4nice19 trial 5 PASS timeouts=0 ok_calls=124
+busy4nice19 trial 6 PASS timeouts=0 ok_calls=124
+busy4nice19 trial 7 PASS timeouts=0 ok_calls=124
+busy4nice19 trial 8 PASS timeouts=0 ok_calls=124
+busy4nice19 trial 9 PASS timeouts=0 ok_calls=124
+busy4nice19 trial 10 PASS timeouts=0 ok_calls=123
+busy4nice19 trial 11 PASS timeouts=0 ok_calls=123
+busy4nice19 trial 12 PASS timeouts=0 ok_calls=124
+busy4nice19 SUMMARY pass=12 fail=0 busy=4 nice=19 nproc=4
+busy8 trial 1 PASS timeouts=0 ok_calls=122
+busy8 trial 2 PASS timeouts=0 ok_calls=122
+busy8 trial 3 PASS timeouts=0 ok_calls=122
+busy8 trial 4 PASS timeouts=0 ok_calls=122
+busy8 trial 5 PASS timeouts=0 ok_calls=122
+busy8 trial 6 PASS timeouts=0 ok_calls=122
+busy8 trial 7 PASS timeouts=0 ok_calls=122
+busy8 trial 8 PASS timeouts=0 ok_calls=122
+busy8 SUMMARY pass=8 fail=0 busy=8 nice=0 nproc=4
+aggregate-full-suite 2026-12-06T09:33:42Z
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:435: R3 CLI characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:1124: R3 characterization, run unchanged against the pinned R3 candidate
+890 passed, 5 skipped, 128 warnings in 350.42s (0:05:50)
+end 2026-12-06T09:39:33Z
+mixed2 trial 1 PASS timeouts=0 ok_calls=124
+mixed2 trial 2 PASS timeouts=0 ok_calls=123
+mixed2 trial 3 PASS timeouts=0 ok_calls=124
+mixed2 trial 4 PASS timeouts=0 ok_calls=124
+mixed2 trial 5 PASS timeouts=0 ok_calls=124
+mixed2 trial 6 PASS timeouts=0 ok_calls=124
+mixed2 trial 7 PASS timeouts=0 ok_calls=124
+mixed2 trial 8 PASS timeouts=0 ok_calls=124
+mixed2 trial 9 PASS timeouts=0 ok_calls=124
+mixed2 trial 10 PASS timeouts=0 ok_calls=124
+mixed2 trial 11 PASS timeouts=0 ok_calls=124
+mixed2 trial 12 PASS timeouts=0 ok_calls=124
+mixed2 trial 13 PASS timeouts=0 ok_calls=124
+mixed2 trial 14 PASS timeouts=0 ok_calls=123
+mixed2 trial 15 PASS timeouts=0 ok_calls=124
+mixed2 trial 16 PASS timeouts=0 ok_calls=123
+mixed2 trial 17 PASS timeouts=0 ok_calls=124
+mixed2 trial 18 PASS timeouts=0 ok_calls=123
+mixed2 trial 19 PASS timeouts=0 ok_calls=123
+mixed2 trial 20 PASS timeouts=0 ok_calls=123
+mixed2 SUMMARY pass=20 fail=0 busy=0 nice=0 nproc=4
+mixed done 2026-12-06T09:48:23Z

@@ -4,7 +4,7 @@ Targeted independent QA of the combined dashboard/collector QA ref. The collecto
 
 Everything ran against generated journals and mocked inputs on Linux. No MT5 terminal, broker, demo account, time service or live feed was contacted. No pilot was run.
 
-> **Ringkasan (ID).** Dashboard gabungan bekerja benar di Chromium untuk zona Asia/Jakarta dan UTC, termasuk saat feed diagnostik gagal (HTTP 503), dan API tetap read-only. Kode kolektor identik dengan R5.1, jadi temuan R51-IQA-01/02/03 masih terbuka. Kegagalan `SDK_TIMEOUT` yang diwariskan **dapat direproduksi** di bawah beban CPU. Itu bukan sekadar tes yang rewel: tenggat 150 ms benar-benar terlewati, dan satu kali terlewat menghentikan sesi capture (fail-closed). Dampaknya pada ketersediaan, bukan integritas data. Verdict terpisah ada di §2.
+> **Ringkasan (ID).** Dashboard gabungan bekerja benar di Chromium untuk zona Asia/Jakarta dan UTC, termasuk saat feed diagnostik gagal (HTTP 503), dan API tetap read-only. Kode kolektor identik dengan R5.1, jadi temuan R51-IQA-01/02/03 masih terbuka. Kegagalan `SDK_TIMEOUT` yang diwariskan **dapat direproduksi secara intermiten** (3 dari 80 sesi uji; 3 dari 7.642 panggilan recovery). Itu bukan sekadar tes yang rewel: tenggat 150 ms benar-benar terlewati, dan satu kali terlewat menghentikan sesi capture (fail-closed). Dampaknya pada ketersediaan, bukan integritas data. Verdict terpisah ada di §2.
 
 ## 1. Audited reference
 
@@ -55,11 +55,88 @@ Everything ran against generated journals and mocked inputs on Linux. No MT5 ter
 
 ### 4.1 R5.1 independent suite replay on the combined ref
 
-R51_REPLAY_PLACEHOLDER
+`git archive 3239619 qa/phase_05c_r5_1_iqa` was extracted into a disposable worktree of `69b4506` (26/26 archived hashes OK) and the suite run unchanged: **69 passed**, the same count as the original audit.
+
+The findings are encoded as characterization tests, so a pass means the defect **still reproduces**:
+- `test_ack_write_lock_contention_leaves_timely_batch_quarantined` (R51-IQA-01) passed.
+- `test_ack_lock_contention_escapes_collector_without_fault` (R51-IQA-01, collector path) passed.
+- `test_pre_r51_replay_exports_quarantined_journal` (R51-IQA-02) passed.
+
+R51-IQA-03 is a code-review finding, and the code is unchanged.
 
 ## 5. Inherited SDK_TIMEOUT failure (DC-IQA-01)
 
-SDK_SECTION_PLACEHOLDER
+### 5.1 What fails
+
+The failing test is `tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts`. Its setup:
+- It builds a 400-interval recovery backlog.
+- It runs the supervised collector for up to 25 s with a synthetic SDK whose recovery read sleeps **130 ms**, plus 30 ms per RECOVERY commit.
+- It asserts that the collector does not return `False` and that no RECOVERY row records `SDK_TIMEOUT`.
+
+The supervisor gives every recovery call a fixed **150 ms** deadline (`RECOVERY_TIMEOUT = 0.15`). That leaves about 20 ms for spawn-pipe IPC, pickling, the supervisor's reader thread and OS scheduling.
+
+The candidate reported one aggregate-run failure and then an isolated pass. That alone does not distinguish flakiness from a real deadline miss, so the test was run repeatedly under controlled conditions (`probes/probe_c_sdk_timeout.sh`). Every trial ran with `--log-file-level=DEBUG`, which captures the runtime's own `sdk_latency` (success) and `sdk_deadline` (timeout) records. Those records split elapsed time into worker start, worker finish, serialization and supervisor observation.
+
+### 5.2 Reproducibility (4 vCPU Linux, 80 trials, 7,642 recovery calls)
+
+| Condition | Trials | Failed | Recovery calls | Deadline misses | Successful call p50 / p99 / max (ms) | Worst margin to 150 ms | Max non-SDK overhead |
+|---|---:|---:|---:|---:|---|---:|---:|
+| Background: archived INT-CAL mutation harness (≈1 core, CPU + I/O) | 1 | **1** | 24 | 1 | 131.07 / 132.22 / 132.22 | 17.8 ms | 2.1 ms |
+| Idle | 15 | 0 | 1,468 | 0 | 131.08 / 132.36 / 134.69 | 15.3 ms | 4.4 ms |
+| 2 spin loops (nice 0) | 12 | **2** | 1,096 | 2 | 131.05 / 132.43 / 135.91 | 14.1 ms | 5.7 ms |
+| 4 spin loops (nice 0) | 12 | 0 | 1,160 | 0 | 132.78 / 137.59 / 138.37 | 11.6 ms | 8.2 ms |
+| 4 spin loops (nice 19) | 12 | 0 | 1,172 | 0 | 132.82 / 134.48 / 138.37 | 11.6 ms | 8.3 ms |
+| 8 spin loops (2× oversubscribed) | 8 | 0 | 768 | 0 | 133.26 / 138.42 / 142.26 | 7.7 ms | 12.1 ms |
+| Mixed: two looping pytest suites (CPU + SQLite + Node) | 20 | 0 | 1,954 | 0 | 130.90 / 139.00 / **145.68** | **4.3 ms** | 12.3 ms |
+| Aggregate full suite, idle host (`tests/` + ALT2) | 1 | 0 | n/a | n/a | n/a | n/a | n/a |
+
+The aggregate full-suite run gave **890 passed, 5 skipped** (350 s), the same as hosted run 47626274588.
+
+**Reading.** The failure is **reproducible but intermittent**: 3 failing sessions in 80, and 3 misses in 7,642 calls (≈0.04 % per call). It is not a monotonic function of mean CPU load. Pure spin loops at full or double subscription produced no miss. The misses came under lighter mixed loads, consistent with wake-up and reader-thread scheduling jitter rather than throughput starvation.
+
+Under load the successful calls' margin also shrinks, from 15.3 ms idle to **4.3 ms** worst case under the mixed workload. The tail sits close to the deadline even when no miss occurs. An isolated rerun passing is the expected outcome at a ~4 % per-session rate, so it carries no information about the defect.
+
+### 5.3 Root cause: real deadline misses, not a test artefact
+
+The runtime's own `sdk_deadline` records for the three misses:
+
+| Miss | Worker started | Worker finished | Serialized | Supervisor observed | Where the time went |
+|---|---:|---:|---:|---:|---|
+| 1 (mutation background) | 0.40 ms | **not reached by 150 ms** | n/a | 150.33 ms | Child-side: the 130 ms read had not completed. This is wake-up or scheduling delay inside the worker process. |
+| 2 (2 spin loops) | 0.52 ms | 130.76 ms | 130.86 ms | 154.76 ms | Supervisor-side: the reply was serialized ~19 ms before the deadline but consumed after it |
+| 3 (2 spin loops) | 0.41 ms | 130.59 ms | 130.67 ms | **185.45 ms** | Supervisor-side, a 35 ms overrun past the deadline |
+
+In each case the supervisor **did** enforce its deadline:
+- `monotonic() >= deadline` → break → `SDK_TIMEOUT`.
+- The late reply was discarded and the worker was terminated.
+- A RECOVERY row with `failure = SDK_TIMEOUT` was committed.
+
+Then, because the shared terminal session cannot be recovered safely in operational mode (R5 design, `tick_capture.py:281–285`), the collector called `safe_stop("RECOVERY_SESSION_LOST")`, which appends a FAULT when the clock is trusted and storage is within limits, and returned `False`. That `False` is what the test's first assertion reports as "collector exhausted restarts". The message is misleading, because `worker_restarts=0`.
+
+Classification:
+- **Not test instability in the sense of a wrong test.** The assertion detects a genuine runtime event: a recovery call exceeded its 150 ms budget as measured by the supervisor.
+- **Not an integrity violation.** No late result was accepted, the journal recorded the failure, and the stop is fail-closed. This is the behaviour the R5 audit approved.
+- **It is an availability fragility.** With an SDK read at 87 % of the deadline, host jitter of 5–35 ms in either process ends the whole capture session. Two of the three misses were not the SDK being slow at all.
+
+The R5 independent delta QA had already recorded "intermittent safe stops" at the same 130 ms setting (G05: 1 timeout and a safe stop after 7.78 s idle; 140 ms stress left ~1 ms at p99) and did not register a finding. This review registers it, because the same event now causes an intermittent red regression on a release-candidate ref.
+
+### 5.4 Operational impact
+
+On the pilot host the real `copy_ticks_range` latency is unknown (B-12). If real recovery reads sit near 130 ms, a busy Windows desktop will intermittently end the two-hour pilot with `RECOVERY_SESSION_LOST`. Recovery calls only occur while there is backlog, so the per-session rate cannot be extrapolated from this synthetic 400-interval backlog. Under the pilot plan, such a stop counts as a stop condition and makes the window inconclusive. It does not produce bad data.
+
+If real reads are well below 100 ms, the margin is large and the effect should be rare. Either way, the margin must be **measured** on the target host before the pilot is authorized, and nothing here predicts it.
+
+### 5.5 Remediation requirements (minimum)
+
+1. Keep the test red-capable. Do not skip it, mark it flaky or add retries. Split it into:
+   - (a) A deterministic test that forces a miss (for example by holding delivery, as the R5 IQA did) and asserts the fail-closed contract: RECOVERY row with `SDK_TIMEOUT`, FAULT `RECOVERY_SESSION_LOST` (trusted clock), journal replays, no late publication.
+   - (b) A timing characterization run separately with an explicit, documented tolerance, reporting p99 and max margin as in §5.2.
+2. Correct the misleading assertion message ("exhausted restarts" when `worker_restarts=0`).
+3. Record an engineering or owner decision on the single-timeout session-stop policy. Options include a bounded supervisor-side grace for replies whose worker-reported `serialized_ns` precedes the deadline. Worker timestamps are untrusted input, so that option needs its own review. The option of keeping the policy and accepting the availability cost is also valid. Any change requires a delta independent QA.
+4. Add to the pilot plan (B-14/B-17):
+   - Measurement of real recovery-call latency (p50/p99/max) during the authorized demo session (B-12).
+   - An expected `RECOVERY_SESSION_LOST` rate.
+   - An explicit rule that such a stop makes the window inconclusive, not failed and not passed.
 
 ## 6. Findings
 

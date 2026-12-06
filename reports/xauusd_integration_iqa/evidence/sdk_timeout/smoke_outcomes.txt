@@ -1,0 +1,3 @@
+      1 collector_shutdown worker_restarts=0 sdk_failures={'SDK_TIMEOUT': 1} budget_deferrals=1
+      1 collector_stopped reason=RECOVERY_SESSION_LOST
+      1 sdk_deadline operation=pages recovery=True deadline_ns=150000000 elapsed_ns=150327935 worker_started_ns=399302 worker_finished_ns=None worker_serialized_ns=None
