@@ -19,6 +19,7 @@ import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.FileStore;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.SecureDirectoryStream;
 import java.nio.file.Path;
@@ -39,6 +40,8 @@ import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.Iterator;
+import java.util.stream.Stream;
 
 /** Standalone local JForex strategy for historical quote export. */
 public class JForexHistoryExport implements IStrategy {
@@ -62,10 +65,21 @@ public class JForexHistoryExport implements IStrategy {
     @Configurable("Random capture session UUID (same session on resume)")
     public String sessionId = "";
 
-    @Configurable("Approved stage (Probe, Pilot or Full)")
+    @Configurable("Approved stage (Probe, Pilot, Full or Bounded)")
     public String stage = "";
     @Configurable("Absolute path to private launcher approval file")
     public String approvalFile = "";
+
+    @Configurable("Bounded mode: owner Windows system directory")
+    public String systemPath = "";
+    @Configurable("Bounded mode: isolated vendor cache directory")
+    public String cachePath = "";
+    @Configurable("Bounded mode: full-day staging budget (decimal bytes)")
+    public long stagingBytes = 0;
+    @Configurable("Bounded mode: enforceable cache budget (decimal bytes)")
+    public long cacheBytes = 0;
+    @Configurable("Bounded mode: maximum raw bytes per hour")
+    public long hourBytes = 0;
 
     @Override
     public void onStart(IContext context) throws JFException {
@@ -83,6 +97,7 @@ public class JForexHistoryExport implements IStrategy {
             if (!root.equals(selectedRoot)) throw new IOException("OUTPUT_COLLISION");
             checkDirectory(root, true);
             String approvalDigest = verifyApproval(root, start, end);
+            if ("Bounded".equals(stage)) checkBounded(root.resolve(folder), 0);
             if (!context.getSubscribedInstruments().contains(Instrument.XAUUSD)) {
                 throw new IllegalArgumentException("Subscribe to XAU/USD in the terminal");
             }
@@ -109,7 +124,14 @@ public class JForexHistoryExport implements IStrategy {
                 for (long from = start.toEpochMilli(); from < end.toEpochMilli(); from += HOUR_MS) {
                     long to = Math.min(from + HOUR_MS, end.toEpochMilli());
                     if (context.isStopped()) break;
-                    String status = capture(context, directory, from, to, generation + 1, head);
+                    if ("Bounded".equals(stage) && !Files.exists(
+                            commitmentDirectory(directory).resolve(windowKey(from, to) + ".committed"))) {
+                        checkBounded(directory, Math.addExact(hourBytes, 65536));
+                    }
+                    String status = "Bounded".equals(stage)
+                            ? capture(context, directory, from, to, generation + 1, head, this)
+                            : capture(context, directory, from, to, generation + 1, head);
+                    if ("Bounded".equals(stage)) checkBounded(directory, 0);
                     if (isFinal(status)) {
                         generation++;
                         head = checksum(commitmentDirectory(directory).resolve(windowKey(from, to) + ".committed"));
@@ -130,6 +152,7 @@ public class JForexHistoryExport implements IStrategy {
             if (!"SESSION_OR_REQUEST_MISMATCH".equals(status) && !"SESSION_MANIFEST_MISSING".equals(status)
                     && !"RECEIPT_MISMATCH".equals(status) && !"RAW_FINGERPRINT_MISMATCH".equals(status)
                     && !"RECEIPT_STATE_INVALID".equals(status) && !"AUTHORIZATION_REQUIRED".equals(status)
+                    && !"BOUNDED_STORAGE_REFUSED".equals(status)
                     && !"OUTPUT_COLLISION".equals(status)) status = "LOCAL_IO_FAILURE";
             context.getConsole().getErr().println(status);
         } catch (NoSuchAlgorithmException | RuntimeException error) {
@@ -151,6 +174,13 @@ public class JForexHistoryExport implements IStrategy {
                     && end.equals(start.atOffset(ZoneOffset.UTC).plusMonths(1).toInstant());
             if (!full && !month) throw new IOException("AUTHORIZATION_REQUIRED");
             token = "ACQUIRE-2020-01-TO-2026-11";
+        } else if ("Bounded".equals(stage)) {
+            if (!start.equals(start.truncatedTo(ChronoUnit.DAYS))
+                    || !end.equals(start.plusSeconds(86400)) || hourBytes < 40 || cacheBytes <= 0
+                    || stagingBytes < Math.addExact(Math.multiplyExact(24, Math.addExact(hourBytes, 65536)), 1048576)) {
+                throw new IOException("AUTHORIZATION_REQUIRED");
+            }
+            token = "ACQUIRE-BOUNDED-UTC-DAY";
         } else if ("Probe".equals(stage) || "Pilot".equals(stage)) {
             String day = start.toString().substring(0, 10);
             if (!(day.equals("2020-01-15") || day.equals("2020-03-09") || day.equals("2023-03-13")
@@ -168,12 +198,64 @@ public class JForexHistoryExport implements IStrategy {
                 + "\nstart_epoch_ms=" + start.toEpochMilli() + "\nend_epoch_ms=" + end.toEpochMilli()
                 + "\nchunk_ms=" + HOUR_MS + "\nsession_id=" + sessionId + "\nclient_build=" + clientBuild
                 + "\napi_version=" + apiVersion + "\n";
+        if ("Bounded".equals(stage)) {
+            expected += "system_path=" + systemPath + "\ncache_path=" + cachePath
+                    + "\nstaging_bytes=" + stagingBytes + "\ncache_bytes=" + cacheBytes
+                    + "\nhour_bytes=" + hourBytes + "\n";
+        }
         if (!"DEMO".equals(environment) || !"2.13.99".equals(apiVersion) || !path.isAbsolute()
                 || path.normalize().startsWith(root.resolve(folder)) || Files.isSymbolicLink(path)
                 || !Files.isRegularFile(path) || !expected.equals(read(path))) {
             throw new IOException("AUTHORIZATION_REQUIRED");
         }
         return hex(MessageDigest.getInstance("SHA-256").digest(expected.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private void checkBounded(Path directory, long stagingGrowth) throws IOException {
+        String windows = System.getenv("SystemRoot");
+        if (windows == null || !Paths.get(windows).toRealPath().equals(Paths.get(systemPath).toRealPath())) {
+            throw new IOException("BOUNDED_STORAGE_REFUSED");
+        }
+        Path cache = Paths.get(cachePath);
+        if (!cache.isAbsolute() || !cache.toRealPath().equals(cache)
+                || cache.startsWith(directory.getParent()) || directory.getParent().startsWith(cache)) {
+            throw new IOException("BOUNDED_STORAGE_REFUSED");
+        }
+        long staged = treeBytes(directory.getParent());
+        long cacheUsed = treeBytes(cache);
+        if (Math.addExact(staged, stagingGrowth) > stagingBytes || cacheUsed > cacheBytes) {
+            throw new IOException("BOUNDED_STORAGE_REFUSED");
+        }
+        FileStore raw = Files.getFileStore(directory.getParent());
+        FileStore cached = Files.getFileStore(cache);
+        FileStore system = Files.getFileStore(Paths.get(systemPath));
+        long spareCache = stagingGrowth > 0 ? cacheBytes - cacheUsed : 0;
+        long reserve = 20_000_000_000L;
+        long rawNeed = Math.addExact(stagingGrowth, raw.equals(system) ? reserve : 0);
+        if (raw.equals(cached)) rawNeed = Math.addExact(rawNeed, spareCache);
+        long cacheNeed = Math.addExact(spareCache, cached.equals(system) ? reserve : 0);
+        if (system.getUsableSpace() < reserve || raw.getUsableSpace() < rawNeed
+                || (!raw.equals(cached) && cached.getUsableSpace() < cacheNeed)) {
+            throw new IOException("BOUNDED_STORAGE_REFUSED");
+        }
+    }
+
+    private static long treeBytes(Path root) throws IOException {
+        if (!Files.exists(root, LinkOption.NOFOLLOW_LINKS)) return 0;
+        long bytes = 0;
+        try (Stream<Path> paths = Files.walk(root)) {
+            Iterator<Path> iterator = paths.iterator();
+            while (iterator.hasNext()) {
+                Path path = iterator.next();
+                BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class,
+                        LinkOption.NOFOLLOW_LINKS);
+                if (!path.toRealPath().equals(path) || (!attributes.isDirectory() && !attributes.isRegularFile())) {
+                    throw new IOException("BOUNDED_STORAGE_REFUSED");
+                }
+                if (attributes.isRegularFile()) bytes = Math.addExact(bytes, attributes.size());
+            }
+        }
+        return bytes;
     }
 
     private static void verifyDirectory(Path directory, long start, long end)
@@ -526,6 +608,12 @@ public class JForexHistoryExport implements IStrategy {
     private static String capture(IContext context, Path directory, long from, long to,
                                   long generation, String head)
             throws IOException, NoSuchAlgorithmException {
+        return capture(context, directory, from, to, generation, head, null);
+    }
+
+    private static String capture(IContext context, Path directory, long from, long to,
+                                  long generation, String head, JForexHistoryExport bounded)
+            throws IOException, NoSuchAlgorithmException {
         String key = windowKey(from, to);
         Path marker = directory.resolve(key + ".receipt");
         Path csv = directory.resolve(key + ".csv");
@@ -572,16 +660,25 @@ public class JForexHistoryExport implements IStrategy {
         long excluded = 0;
         long first = Long.MAX_VALUE;
         long last = Long.MIN_VALUE;
+        if (bounded != null) bounded.checkBounded(directory, Math.addExact(bounded.hourBytes, 65536));
+        long csvBytes = 0;
         try (BufferedWriter writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW)) {
-            writer.write("epoch_ms,bid,ask,bid_volume,ask_volume\n");
+            String header = "epoch_ms,bid,ask,bid_volume,ask_volume\n";
+            csvBytes = header.length();
+            writer.write(header);
             for (ITick tick : ticks) {
                 long stamp = tick.getTime();
                 if (stamp < from || stamp >= to) {
                     excluded++;
                     continue;
                 }
-                writer.write(stamp + "," + tick.getBid() + "," + tick.getAsk() + ","
-                        + tick.getBidVolume() + "," + tick.getAskVolume() + "\n");
+                String row = stamp + "," + tick.getBid() + "," + tick.getAsk() + ","
+                        + tick.getBidVolume() + "," + tick.getAskVolume() + "\n";
+                if (bounded != null) {
+                    csvBytes = Math.addExact(csvBytes, row.length()); // Numeric CSV is ASCII.
+                    if (csvBytes > bounded.hourBytes) throw new IOException("BOUNDED_STORAGE_REFUSED");
+                }
+                writer.write(row);
                 first = Math.min(first, stamp);
                 last = Math.max(last, stamp);
                 count++;
