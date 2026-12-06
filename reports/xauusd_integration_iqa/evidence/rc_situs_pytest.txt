@@ -1,0 +1,14 @@
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/test_phase_03c_walk_forward.py _____________
+ImportError while importing test module '<scratch>/wt/rc/tests/test_phase_03c_walk_forward.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_phase_03c_walk_forward.py:9: in <module>
+    from jsonschema import validate
+E   ModuleNotFoundError: No module named 'jsonschema'
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.54s

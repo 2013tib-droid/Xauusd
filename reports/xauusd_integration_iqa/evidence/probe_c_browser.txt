@@ -1,0 +1,21 @@
+run1: chromium 158.0.8127.88
+run1: P1 diagnostic 503 concurrent with live History                        PASS
+run1: P2 held History released off-route + tz change (late body discarded)  PASS
+run1: P3b manual Refresh during main 503                                    INFO page=Page 1 first=26 Mar 2026, 00:15:00 header=Snapshot 6,350 · Journal order · UTC
+run1: P3 notice text during main 503                                        INFO 'API unavailable\nHTTP 503 · /api/v2/system/status'
+run1: P3 main-bundle 503 bursts keep cached History                         PASS
+run1: P4 non-actionable DOM and read-only API                               PASS
+run2: chromium 158.0.8127.88
+run2: P1 diagnostic 503 concurrent with live History                        PASS
+run2: P2 held History released off-route + tz change (late body discarded)  PASS
+run2: P3b manual Refresh during main 503                                    INFO page=Page 1 first=26 Mar 2026, 00:15:00 header=Snapshot 6,350 · Journal order · UTC
+run2: P3 notice text during main 503                                        INFO 'API unavailable\nHTTP 503 · /api/v2/system/status'
+run2: P3 main-bundle 503 bursts keep cached History                         PASS
+run2: P4 non-actionable DOM and read-only API                               PASS
+run3: chromium 158.0.8127.88
+run3: P1 diagnostic 503 concurrent with live History                        PASS
+run3: P2 held History released off-route + tz change (late body discarded)  PASS
+run3: P3b manual Refresh during main 503                                    INFO page=Page 1 first=26 Mar 2026, 00:15:00 header=Snapshot 6,350 · Journal order · UTC
+run3: P3 notice text during main 503                                        INFO 'API unavailable\nHTTP 503 · /api/v2/system/status'
+run3: P3 main-bundle 503 bursts keep cached History                         PASS
+run3: P4 non-actionable DOM and read-only API                               PASS

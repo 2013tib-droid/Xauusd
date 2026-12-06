@@ -1,0 +1,35 @@
+........................................................................ [ 12%]
+.........x......x....................................................... [ 24%]
+....................................................................x... [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/data_pipeline/test_qa_resolution.py: 16 warnings
+tests/phase02b_int_iqa/test_iqa_engine_parity.py: 6 warnings
+tests/test_brief.py: 17 warnings
+tests/test_engine.py: 20 warnings
+tests/test_phase_02a.py: 48 warnings
+  <scratch>/wt/rc/xauusd/data.py:172: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    session[df.index.dayofweek >= 5] = "off"  # weekend
+
+tests/test_brief.py: 19 warnings
+tests/test_engine.py: 5 warnings
+  <scratch>/wt/rc/xauusd/data.py:135: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    vol[idx.dayofweek >= 5] = 0.15
+
+tests/test_engine.py::test_only_one_position_open_at_a_time
+tests/test_engine.py::test_only_one_position_open_at_a_time
+  <scratch>/venv-int/lib/python3.12/site-packages/pandas/core/series.py:848: Pandas4Warning: Series.values returning an ndarray that drops timezone information for DatetimeTZDtype is deprecated. In a future version, this will return the underlying DatetimeArray instead. Use 'Series.dt.tz_convert(None).to_numpy()' to get a NumPy array of UTC values, or 'Series.array' to get the ExtensionArray.
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+XFAIL tests/phase02b_int_iqa/test_iqa_adapters.py::test_bi5_empty_partition_is_handled - IQA-F03: BI5 kosong (0 byte) memunculkan EOFError, bukan partisi kosong atau ValueError terkendali
+XFAIL tests/phase02b_int_iqa/test_iqa_adapters.py::test_xm_zero_real_volume_placeholder_consistent - IQA-F02: real_volume '0' → null tetapi '0.0' → 0.0; placeholder nol diperlakukan tidak konsisten
+XFAIL tests/phase02b_int_iqa/test_iqa_reconcile_schema.py::test_reconcile_published_jsonl - IQA-F01: reconcile() gagal (TypeError str - str) pada bar hasil publikasi JSONL; tak ada decoder yang disediakan
+589 passed, 3 xfailed, 133 warnings in 46.26s

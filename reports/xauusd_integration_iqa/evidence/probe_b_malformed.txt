@@ -1,0 +1,13 @@
+list row []            CalendarError invalid_m1_candle
+string row             CalendarError invalid_m1_candle
+number row             CalendarError invalid_m1_candle
+null row               CalendarError invalid_m1_candle
+missing key            KeyError (CLI-caught, unclassified)
+bar_start_utc int      ValueError (CLI-caught, unclassified)
+bar_start_utc null     ValueError (CLI-caught, unclassified)
+bar_start_utc list     ValueError (CLI-caught, unclassified)
+price as number        CalendarError invalid_m1_candle
+price garbage          InvalidOperation (UNCAUGHT by CLI -> traceback, fail-closed)
+invalid json           JSONDecodeError (CLI-caught, unclassified)
+non-utf8               JSONDecodeError (CLI-caught, unclassified)
+valid row (control)    accepted (1 row)

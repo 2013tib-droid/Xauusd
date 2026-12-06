@@ -1,0 +1,32 @@
+== full-history merge e9b5ffb -> main 18f7510 = 5b00b51986
+   full: FAILED tests/phase02b_int_cal/test_calendar.py::test_protected_baseline
+   full: 1 failed, 366 passed, 9 skipped, 3 xfailed, 139 warnings in 15.89s
+   check_candidate(merge): python3: can't open file '<scratch>/trackb/full/tools/phase02b_int_cal/check_candidate.py': [Errno 2] No such file or directory
+   depth-1 guard ok
+   depth-1: FAILED tests/phase02b_int_cal/test_calendar.py::test_protected_baseline
+   depth-1: 1 failed, 366 passed, 9 skipped, 3 xfailed, 139 warnings in 15.59s
+   ✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+   fixture unchanged
+== full-history merge e601b10 -> main 18f7510 = 92c57a0c50
+   full: 370 passed, 9 skipped, 3 xfailed, 139 warnings in 15.58s
+   check_candidate(merge): Standalone INT-CAL candidate must have linear ancestry from INT
+   depth-1 guard ok
+   depth-1: 370 passed, 9 skipped, 3 xfailed, 139 warnings in 15.84s
+   ✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+   fixture unchanged
+== full-history merge e9b5ffb -> main cdc536e = 18685cc453
+   full: FAILED tests/phase02b_int_cal/test_calendar.py::test_protected_baseline
+   full: 1 failed, 366 passed, 9 skipped, 3 xfailed, 139 warnings in 15.99s
+   check_candidate(merge): python3: can't open file '<scratch>/trackb/full/tools/phase02b_int_cal/check_candidate.py': [Errno 2] No such file or directory
+   depth-1 guard ok
+   depth-1: FAILED tests/phase02b_int_cal/test_calendar.py::test_protected_baseline
+   depth-1: 1 failed, 366 passed, 9 skipped, 3 xfailed, 139 warnings in 15.79s
+   ✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+   fixture unchanged
+== full-history merge e601b10 -> main cdc536e = 645956fe28
+   full: 370 passed, 9 skipped, 3 xfailed, 139 warnings in 15.13s
+   check_candidate(merge): Standalone INT-CAL candidate must have linear ancestry from INT
+   depth-1 guard ok
+   depth-1: 370 passed, 9 skipped, 3 xfailed, 139 warnings in 15.69s
+   ✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+   fixture unchanged

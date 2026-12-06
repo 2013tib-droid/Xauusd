@@ -1,0 +1,4 @@
+REJECTED data/XAUUSD_M15.csv
+REJECTED data/raw/x.parquet
+REJECTED reports/sneaky.csv
+REJECTED data/x.bi5

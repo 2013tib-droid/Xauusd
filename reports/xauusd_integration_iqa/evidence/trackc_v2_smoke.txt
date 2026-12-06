@@ -1,0 +1,4 @@
+200 /openapi.json
+422 invalid timeframe and duplicate strategy_id, 405 POST /api/v1/market
+200 /api/v2/system/status
+503 /health

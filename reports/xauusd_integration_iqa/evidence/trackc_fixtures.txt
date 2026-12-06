@@ -1,0 +1,9 @@
+23826 committed events · 95f1dc8f05e949b9b3a27283fae7593e18aa7a2293b8e4004b5a3be2e05d05fe
+{"time": "2026-12-06T08:54:59.808398+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "RESTART", "revision": 1}
+{"time": "2026-12-06T08:54:59.808988+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "CONNECTED", "revision": 2}
+{"time": "2026-12-06T08:55:11.350398+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "STALE_QUOTE", "revision": 19063}
+{"time": "2026-12-06T08:55:11.350764+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "STOPPED", "revision": 19064}
+{"time": "2026-12-06T08:55:11.815925+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "RESTART", "revision": 1}
+{"time": "2026-12-06T08:55:11.816428+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "CONNECTED", "revision": 2}
+{"time": "2026-12-06T08:55:23.919733+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "STALE_QUOTE", "revision": 19063}
+{"time": "2026-12-06T08:55:23.920133+00:00", "level": "INFO", "event": "market_data_observation", "outcome": "STOPPED", "revision": 19064}

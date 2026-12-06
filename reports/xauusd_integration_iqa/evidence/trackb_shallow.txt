@@ -1,0 +1,7 @@
+orig shallow=true head=e9b5ffb commits=1
+  guard ok
+FAILED tests/phase02b_int_cal/test_calendar.py::test_protected_baseline - sub...
+1 failed, 222 passed, 133 warnings in 5.13s
+rem shallow=true head=e601b10 commits=1
+  guard ok
+226 passed, 133 warnings in 5.04s

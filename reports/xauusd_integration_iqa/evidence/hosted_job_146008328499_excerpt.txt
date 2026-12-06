@@ -1,0 +1,4 @@
+[36;1mgit merge-base --is-ancestor "$r51" HEAD[0m
+[36;1mgit merge-base --is-ancestor "$uat" HEAD[0m
+[36;1mprintf 'Tested SHA %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"[0m
+890 passed, 5 skipped, 128 warnings in 286.75s (0:04:46)

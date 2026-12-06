@@ -1,0 +1,19 @@
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+fixture unchanged
+build ok
+candidate-to-revised.diff: OK
+experiment-registry-original.json: OK
+experiment-registry-revised.json: OK
+reproduction-original.log: OK
+verify_registries.py: OK
+baseline-reproduction.log: OK
+candidate.sha: OK
+engineering.diff: OK
+reproduce_baseline.py: OK
+walk-forward-registry.json: OK
+registry byte-identical
+6baa1d4c625f772cb4781e7c55be385f46e6dd38e34712a2e2fdd2b210b2ce8d  <scratch>/ev/wf-registry.json

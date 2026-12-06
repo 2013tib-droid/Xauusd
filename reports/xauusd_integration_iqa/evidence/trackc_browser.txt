@@ -1,0 +1,15 @@
+## browser.py
+Browser E2E passed at 1440×900, 390×844, 768×1024 and 360×800
+rc=0
+## signal_browser
+Targeted signal-state and snapshot browser checks passed
+rc=0
+## market_data_browser
+Phase 05C market data browser verification passed
+rc=0
+## history_timezone --with-market-data
+History timezone passed at 1440×900, owner sequence=True
+History timezone passed at 1440×900, owner sequence=False
+History timezone passed at 390×844, owner sequence=False
+History timezone passed at 360×800, owner sequence=False
+rc=0

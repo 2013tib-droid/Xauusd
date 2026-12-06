@@ -1,0 +1,13 @@
+orig: list row []            TypeError (UNCAUGHT by CLI -> traceback, fail-closed)
+orig: string row             TypeError (UNCAUGHT by CLI -> traceback, fail-closed)
+orig: number row             TypeError (UNCAUGHT by CLI -> traceback, fail-closed)
+orig: null row               TypeError (UNCAUGHT by CLI -> traceback, fail-closed)
+orig: missing key            KeyError (CLI-caught, unclassified)
+orig: bar_start_utc int      ValueError (CLI-caught, unclassified)
+orig: bar_start_utc null     ValueError (CLI-caught, unclassified)
+orig: bar_start_utc list     ValueError (CLI-caught, unclassified)
+orig: price as number        CalendarError invalid_m1_candle
+orig: price garbage          InvalidOperation (UNCAUGHT by CLI -> traceback, fail-closed)
+orig: invalid json           JSONDecodeError (CLI-caught, unclassified)
+orig: non-utf8               JSONDecodeError (CLI-caught, unclassified)
+orig: valid row (control)    accepted (1 row)

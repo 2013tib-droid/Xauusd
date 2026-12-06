@@ -1,0 +1,4 @@
+##[group]Run python tools/phase02b_int_cal/check_candidate.py "$GITHUB_SHA"
+[36;1mpython tools/phase02b_int_cal/check_candidate.py "$GITHUB_SHA"[0m
+Standalone INT-CAL provenance verified at e601b10d99e463a6db4b1bab211d193d9c86b60a
+226 passed, 133 warnings in 5.96s

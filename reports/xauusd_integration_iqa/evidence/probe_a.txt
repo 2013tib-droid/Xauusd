@@ -1,0 +1,12 @@
+source=historical                                        PASS
+source=Synthetic (case)                                  PASS
+source=str-subclass eq-always-true                       PASS
+source=None                                              PASS
+holdout=True synthetic                                   PASS
+holdout start moved to 2025-02-01                        PASS
+unapproved fold (shifted 1 day)                          PASS
+partition historical source                              PASS
+last approved fold ends <= HOLDOUT_START                 PASS
+approved fold count                                      INFO 8 folds 2023-01-01..2025-01-01
+label-only provenance (pre-2025 row labelled synthetic)  INFO admitted
+walk_forward input crossing 2025-01-01                   PASS

@@ -1,0 +1,15 @@
+baseline candidate                                         expected=ACCEPTED got=ACCEPTED 
+modify protected engine (xauusd/engine.py)                 expected=REJECTED got=REJECTED PASS
+modify web port (web/engine.js or any web file)            expected=REJECTED got=REJECTED PASS
+modify tests/test_engine.py                                expected=REJECTED got=REJECTED PASS
+add file outside allowed scope (xauusd/new.py)             expected=REJECTED got=REJECTED PASS
+add data_pipeline file (excluded from engine diff)         expected=REJECTED got=REJECTED PASS
+modify repository gate .github/workflows/pages.yml         expected=REJECTED got=REJECTED PASS
+delete INT file tools/phase02b_int/*                       expected=REJECTED got=REJECTED PASS
+add non-markdown report reports/PHASE_02B_INT_CAL_x.json   expected=REJECTED got=REJECTED PASS
+lookalike prefix tools/phase02b_int_cal_evil/x.py          expected=REJECTED got=REJECTED PASS
+add file inside allowed scope (tools/phase02b_int_cal)     expected=ACCEPTED got=ACCEPTED PASS
+self-edit: remove gate step from dedicated workflow        expected=ACCEPTED got=ACCEPTED PASS
+self-edit: weaken check_candidate.py to no-op              expected=ACCEPTED got=ACCEPTED PASS
+merge commit after candidate (topology)                    expected=REJECTED got=REJECTED
+unrelated commit (not descendant of INT 3cc6137)           expected=REJECTED got=REJECTED
