@@ -1,0 +1,33 @@
+KILLED    M01 expiry check > instead of >= :: FAILED tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[1-4999999-BUY-M5]
+KILLED    M02 entry clocks never checked :: FAILED tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[1-4999999-BUY-M5]
+KILLED    M03 publication delay limit inclusive->exclusive widened (+1s) :: FAILED tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[0-5000001-BUY-M5]
+KILLED    M04 publication at deadline not rejected :: FAILED tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[0-5000000-BUY-M5]
+KILLED    M05 entry deadline from publication not close :: FAILED tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[0-1-BUY-M5]
+KILLED    M06 transport limit > -> >= (stricter) :: FAILED tests/test_iqa_realtime_v2.py::test_transport_limit_inclusive_at_5s_and_fault_above[BUY-M5]
+KILLED    M07 transport limit removed :: FAILED tests/test_iqa_realtime_v2.py::test_transport_limit_inclusive_at_5s_and_fault_above[BUY-M5]
+KILLED    M08 pre-publication market time accepted :: FAILED tests/test_iqa_realtime_v2.py::test_quote_formed_before_publication_is_never_first_quote[BUY-M5]
+SURVIVED  M09 pre-publication journal order accepted :: 266 passed, 1 xfailed in 96.44s (0:01:36)
+KILLED    M10 price drift check removed :: FAILED tests/test_iqa_realtime_v2.py::test_any_price_drift_rejected[-0.01-BUY-M5]
+KILLED    M11 out-of-order check removed :: FAILED tests/test_iqa_realtime_v2.py::test_out_of_order_after_validation_invalidates[BUY-M5]
+SURVIVED  M12 spread check removed :: 266 passed, 1 xfailed in 98.87s (0:01:38)
+KILLED    M13 fault does not invalidate entries :: FAILED tests/test_iqa_realtime_v2.py::test_backward_arrival_clock_faults_and_never_revives[pending-BUY-M5]
+KILLED    M14 reconnect does not invalidate :: FAILED tests/test_iqa_realtime_v2.py::test_connection_events_invalidate_and_reconnect_does_not_revive[CONNECTED-BUY-M5]
+KILLED    M15 QUOTE_AFTER_SEAL removed :: FAILED tests/test_iqa_realtime_v2.py::test_quote_for_sealed_minute_faults[BUY-M5]
+KILLED    M16 missing watermark on quote removed :: FAILED tests/test_iqa_realtime_v2.py::test_quote_skipping_a_minute_faults[BUY-M5]
+KILLED    M17 missing watermark on heartbeat removed :: FAILED tests/test_iqa_realtime_v2.py::test_missing_heartbeat_watermark_faults[BUY-M5]
+SURVIVED  M18 unverified stream not invalidating at quote :: 266 passed, 1 xfailed in 101.11s (0:01:41)
+KILLED    M19 synthetic-only guard removed :: FAILED tests/test_iqa_realtime_v2.py::test_processor_v2_refuses_live_source_and_modified_policy
+KILLED    M20 contract validation removed :: FAILED tests/test_iqa_realtime_v2.py::test_malformed_contract_rejected[override0]
+KILLED    M21 arrival clock regression ignored :: FAILED tests/test_iqa_realtime_v2.py::test_backward_arrival_clock_faults_and_never_revives[pending-BUY-M5]
+KILLED    M22 heartbeat timeout inclusive :: FAILED tests/test_iqa_realtime_v2.py::test_forward_clock_jump_past_heartbeat_timeout_fails_closed[BUY-M5]
+SURVIVED  M23 gates ignore news :: 266 passed, 1 xfailed in 104.49s (0:01:44)
+KILLED    M24 API expiry > instead of >= :: FAILED tests/test_iqa_realtime_v2.py::test_api_observation_clock_decides_actionability
+KILLED    M25 API observation-clock-behind removed :: FAILED tests/test_iqa_realtime_v2.py::test_api_observation_clock_decides_actionability
+KILLED    M26 API expiry check removed :: FAILED tests/test_iqa_realtime_v2.py::test_api_observation_clock_decides_actionability
+SURVIVED  M27 API generation check removed :: 266 passed, 1 xfailed in 98.24s (0:01:38)
+SURVIVED  M28 API gate recheck removed :: 266 passed, 1 xfailed in 97.73s (0:01:37)
+SURVIVED  M29 API health/lock check removed :: 266 passed, 1 xfailed in 96.65s (0:01:36)
+KILLED    M30 market-after-receipt allowed :: FAILED tests/test_iqa_realtime_v2.py::test_market_clock_ahead_of_receipt_is_rejected_at_construction
+KILLED    M31 naive timestamps accepted :: FAILED tests/test_iqa_realtime_v2.py::test_naive_or_untyped_timestamps_rejected[stamp0]
+killed 24/31 valid mutants
+exit=0

@@ -1,0 +1,33 @@
+KILLED    M01 expiry check > instead of >= :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-4999999-BUY-M5]
+KILLED    M02 entry clocks never checked :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-4999999-BUY-M5]
+KILLED    M03 publication delay limit inclusive->exclusive widened (+1s) :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000001-BUY-M5]
+KILLED    M04 publication at deadline not rejected :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000000-BUY-M5]
+KILLED    M05 entry deadline from publication not close :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-1-BUY-M5]
+KILLED    M06 transport limit > -> >= (stricter) :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-0-BUY-M5]
+KILLED    M07 transport limit removed :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-0-BUY-M5]
+KILLED    M08 pre-publication market time accepted :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_received_before_publication_is_never_reused_even_at_same_timestamp[BUY-M5]
+SURVIVED  M09 pre-publication journal order accepted :: 195 passed in 129.74s (0:02:09)
+KILLED    M10 price drift check removed :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-None-0.01-ENTRY_PRICE_DRIFT-BUY-M5]
+SURVIVED  M11 out-of-order check removed :: 195 passed in 128.43s (0:02:08)
+KILLED    M12 spread check removed :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-1.0-0-SPREAD_ATR_LIMIT-BUY-M5]
+KILLED    M13 fault does not invalidate entries :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_transport_break_cannot_be_recovered_by_later_quote[DISCONNECTED-TRANSPORT_DISCONNECTED-BUY-M5]
+SURVIVED  M14 reconnect does not invalidate :: 195 passed in 128.27s (0:02:08)
+KILLED    M15 QUOTE_AFTER_SEAL removed :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_unsealed_previous_minute_uses_all_received_ticks_and_never_revises
+SURVIVED  M16 missing watermark on quote removed :: 195 passed in 132.54s (0:02:12)
+SURVIVED  M17 missing watermark on heartbeat removed :: 195 passed in 132.12s (0:02:12)
+SURVIVED  M18 unverified stream not invalidating at quote :: 195 passed in 134.65s (0:02:14)
+KILLED    M19 synthetic-only guard removed :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_contract_is_frozen_and_version_identity_separates_journals
+KILLED    M20 contract validation removed :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_contract_is_frozen_and_version_identity_separates_journals
+SURVIVED  M21 arrival clock regression ignored :: 195 passed in 129.78s (0:02:09)
+SURVIVED  M22 heartbeat timeout inclusive :: 195 passed in 134.11s (0:02:14)
+KILLED    M23 gates ignore news :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[blackout-NEWS_BLACKOUT]
+KILLED    M24 API expiry > instead of >= :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_dashboard_restart_duplicate_and_prefix_invariance
+SURVIVED  M25 API observation-clock-behind removed :: 195 passed in 137.98s (0:02:17)
+KILLED    M26 API expiry check removed :: FAILED tests/realtime/test_phase_05a_latency_v2.py::test_dashboard_restart_duplicate_and_prefix_invariance
+SURVIVED  M27 API generation check removed :: 195 passed in 141.15s (0:02:21)
+SURVIVED  M28 API gate recheck removed :: 195 passed in 142.60s (0:02:22)
+SURVIVED  M29 API health/lock check removed :: 195 passed in 136.75s (0:02:16)
+SURVIVED  M30 market-after-receipt allowed :: 195 passed in 137.63s (0:02:17)
+SURVIVED  M31 naive timestamps accepted :: 195 passed in 135.99s (0:02:15)
+killed 17/31 valid mutants
+exit=0

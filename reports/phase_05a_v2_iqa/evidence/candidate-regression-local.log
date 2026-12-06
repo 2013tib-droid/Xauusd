@@ -1,0 +1,8 @@
+candidate: 16fe479b3c2d280f906d64a4cee2e32996ab92f6
+host: Linux x86_64 container, Python 3.12.3, pinned requirements-data.txt + requirements-realtime.txt
+command: python -m pytest -q tests/ scripts/test_phase_02b_alt2.py
+719 passed, 128 warnings in 263.44s (0:04:23)
+exit=0
+command: python -m pytest -q tests/realtime/test_phase_05a_latency_v2.py -> exit 0 (195 tests per hosted log; local wall 2m06s)
+scripts/check_phase_05a_freeze.py: Approved baseline protected · 44 scoped additions / Strict execution v1 protected · baseline ab2088d
+scripts/check_dataset_commit.py: exit 0

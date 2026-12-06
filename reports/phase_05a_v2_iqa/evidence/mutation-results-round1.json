@@ -1,0 +1,255 @@
+{
+  "killed": 24,
+  "valid": 31,
+  "total": 31,
+  "results": [
+    {
+      "mutant": "M01 expiry check > instead of >=",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[1-4999999-BUY-M5]",
+      "summary": "1 failed, 31 passed in 16.01s",
+      "seconds": 16.5
+    },
+    {
+      "mutant": "M02 entry clocks never checked",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[1-4999999-BUY-M5]",
+      "summary": "1 failed, 31 passed in 15.71s",
+      "seconds": 16.2
+    },
+    {
+      "mutant": "M03 publication delay limit inclusive->exclusive widened (+1s)",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[0-5000001-BUY-M5]",
+      "summary": "1 failed, 17 passed in 15.70s",
+      "seconds": 16.2
+    },
+    {
+      "mutant": "M04 publication at deadline not rejected",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[0-5000000-BUY-M5]",
+      "summary": "1 failed, 15 passed in 14.86s",
+      "seconds": 15.3
+    },
+    {
+      "mutant": "M05 entry deadline from publication not close",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_reported_matrix_matches_oracle[0-1-BUY-M5]",
+      "summary": "1 failed, 3 passed in 15.42s",
+      "seconds": 15.9
+    },
+    {
+      "mutant": "M06 transport limit > -> >= (stricter)",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_transport_limit_inclusive_at_5s_and_fault_above[BUY-M5]",
+      "summary": "1 failed, 207 passed in 18.82s",
+      "seconds": 19.3
+    },
+    {
+      "mutant": "M07 transport limit removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_transport_limit_inclusive_at_5s_and_fault_above[BUY-M5]",
+      "summary": "1 failed, 207 passed in 19.10s",
+      "seconds": 19.5
+    },
+    {
+      "mutant": "M08 pre-publication market time accepted",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_quote_formed_before_publication_is_never_first_quote[BUY-M5]",
+      "summary": "1 failed, 199 passed in 18.81s",
+      "seconds": 19.3
+    },
+    {
+      "mutant": "M09 pre-publication journal order accepted",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "266 passed, 1 xfailed in 96.44s (0:01:36)",
+      "seconds": 97.0
+    },
+    {
+      "mutant": "M10 price drift check removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_any_price_drift_rejected[-0.01-BUY-M5]",
+      "summary": "1 failed, 213 passed in 18.42s",
+      "seconds": 18.9
+    },
+    {
+      "mutant": "M11 out-of-order check removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_out_of_order_after_validation_invalidates[BUY-M5]",
+      "summary": "1 failed, 203 passed in 18.74s",
+      "seconds": 19.2
+    },
+    {
+      "mutant": "M12 spread check removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "266 passed, 1 xfailed in 98.87s (0:01:38)",
+      "seconds": 99.3
+    },
+    {
+      "mutant": "M13 fault does not invalidate entries",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_backward_arrival_clock_faults_and_never_revives[pending-BUY-M5]",
+      "summary": "1 failed, 185 passed in 18.61s",
+      "seconds": 19.2
+    },
+    {
+      "mutant": "M14 reconnect does not invalidate",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_connection_events_invalidate_and_reconnect_does_not_revive[CONNECTED-BUY-M5]",
+      "summary": "1 failed, 221 passed in 20.84s",
+      "seconds": 21.3
+    },
+    {
+      "mutant": "M15 QUOTE_AFTER_SEAL removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_quote_for_sealed_minute_faults[BUY-M5]",
+      "summary": "1 failed, 205 passed in 18.79s",
+      "seconds": 19.2
+    },
+    {
+      "mutant": "M16 missing watermark on quote removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_quote_skipping_a_minute_faults[BUY-M5]",
+      "summary": "1 failed, 211 passed in 20.03s",
+      "seconds": 20.6
+    },
+    {
+      "mutant": "M17 missing watermark on heartbeat removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_missing_heartbeat_watermark_faults[BUY-M5]",
+      "summary": "1 failed, 209 passed in 20.21s",
+      "seconds": 20.8
+    },
+    {
+      "mutant": "M18 unverified stream not invalidating at quote",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "266 passed, 1 xfailed in 101.11s (0:01:41)",
+      "seconds": 101.8
+    },
+    {
+      "mutant": "M19 synthetic-only guard removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_processor_v2_refuses_live_source_and_modified_policy",
+      "summary": "1 failed, 250 passed in 21.28s",
+      "seconds": 21.7
+    },
+    {
+      "mutant": "M20 contract validation removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_malformed_contract_rejected[override0]",
+      "summary": "1 failed, 237 passed in 22.26s",
+      "seconds": 22.7
+    },
+    {
+      "mutant": "M21 arrival clock regression ignored",
+      "file": "xauusd/realtime/processor.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_backward_arrival_clock_faults_and_never_revives[pending-BUY-M5]",
+      "summary": "1 failed, 185 passed in 19.03s",
+      "seconds": 19.5
+    },
+    {
+      "mutant": "M22 heartbeat timeout inclusive",
+      "file": "xauusd/realtime/processor.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_forward_clock_jump_past_heartbeat_timeout_fails_closed[BUY-M5]",
+      "summary": "1 failed, 191 passed in 19.29s",
+      "seconds": 19.7
+    },
+    {
+      "mutant": "M23 gates ignore news",
+      "file": "xauusd/realtime/processor.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "266 passed, 1 xfailed in 104.49s (0:01:44)",
+      "seconds": 105.0
+    },
+    {
+      "mutant": "M24 API expiry > instead of >=",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_api_observation_clock_decides_actionability",
+      "summary": "1 failed, 253 passed in 41.90s",
+      "seconds": 42.4
+    },
+    {
+      "mutant": "M25 API observation-clock-behind removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_api_observation_clock_decides_actionability",
+      "summary": "1 failed, 253 passed in 41.53s",
+      "seconds": 42.1
+    },
+    {
+      "mutant": "M26 API expiry check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_api_observation_clock_decides_actionability",
+      "summary": "1 failed, 253 passed in 41.69s",
+      "seconds": 42.3
+    },
+    {
+      "mutant": "M27 API generation check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "266 passed, 1 xfailed in 98.24s (0:01:38)",
+      "seconds": 98.9
+    },
+    {
+      "mutant": "M28 API gate recheck removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "266 passed, 1 xfailed in 97.73s (0:01:37)",
+      "seconds": 98.3
+    },
+    {
+      "mutant": "M29 API health/lock check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "266 passed, 1 xfailed in 96.65s (0:01:36)",
+      "seconds": 97.3
+    },
+    {
+      "mutant": "M30 market-after-receipt allowed",
+      "file": "xauusd/research/market.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_market_clock_ahead_of_receipt_is_rejected_at_construction",
+      "summary": "1 failed, 195 passed in 18.74s",
+      "seconds": 19.3
+    },
+    {
+      "mutant": "M31 naive timestamps accepted",
+      "file": "xauusd/research/market.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_naive_or_untyped_timestamps_rejected[stamp0]",
+      "summary": "1 failed, 196 passed in 19.65s",
+      "seconds": 20.1
+    }
+  ]
+}

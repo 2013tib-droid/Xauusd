@@ -1,0 +1,63 @@
+{
+  "killed": 6,
+  "valid": 7,
+  "total": 7,
+  "results": [
+    {
+      "mutant": "M09 pre-publication journal order accepted",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "280 passed, 1 xfailed in 99.67s (0:01:39)",
+      "seconds": 100.1
+    },
+    {
+      "mutant": "M12 spread check removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_spread_widening_after_validation_invalidates[BUY-M5]",
+      "summary": "1 failed, 266 passed, 1 xfailed in 100.39s (0:01:40)",
+      "seconds": 100.9
+    },
+    {
+      "mutant": "M18 unverified stream not invalidating at quote",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_transient_unverified_stream_is_sticky[BUY-M5]",
+      "summary": "1 failed, 268 passed, 1 xfailed in 100.30s (0:01:40)",
+      "seconds": 100.9
+    },
+    {
+      "mutant": "M23 gates ignore news",
+      "file": "xauusd/realtime/processor.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_news_loss_after_validation_invalidates[unknown-BUY-M5]",
+      "summary": "1 failed, 270 passed, 1 xfailed in 102.00s (0:01:42)",
+      "seconds": 102.5
+    },
+    {
+      "mutant": "M27 API generation check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_read_time_eligibility_rejects_every_degraded_state[generation]",
+      "summary": "1 failed, 274 passed, 1 xfailed in 98.44s (0:01:38)",
+      "seconds": 99.0
+    },
+    {
+      "mutant": "M28 API gate recheck removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_read_time_eligibility_rejects_every_degraded_state[gate_recheck]",
+      "summary": "1 failed, 275 passed, 1 xfailed in 97.45s (0:01:37)",
+      "seconds": 98.0
+    },
+    {
+      "mutant": "M29 API health/lock check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_read_time_eligibility_rejects_every_degraded_state[not_ok]",
+      "summary": "1 failed, 277 passed, 1 xfailed in 97.78s (0:01:37)",
+      "seconds": 98.4
+    }
+  ]
+}

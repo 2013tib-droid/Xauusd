@@ -1,0 +1,6 @@
+candidate: 16fe479b3c2d280f906d64a4cee2e32996ab92f6
+python: Python 3.12.3
+................................................x....................... [ 98%]
+=========================== short test summary info ============================
+XFAIL phase_05a_v2_iqa/tests/test_iqa_realtime_v2.py::test_api_rejects_tampered_checkpoint_eligibility - RT2-IQA-03: read-only API trusts the mutable checkpoint projection
+291 passed, 1 xfailed in 96.86s (0:01:36)

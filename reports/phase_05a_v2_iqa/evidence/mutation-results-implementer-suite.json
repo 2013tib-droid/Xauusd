@@ -1,0 +1,255 @@
+{
+  "killed": 17,
+  "valid": 31,
+  "total": 31,
+  "results": [
+    {
+      "mutant": "M01 expiry check > instead of >=",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-4999999-BUY-M5]",
+      "summary": "1 failed, 30 passed in 15.13s",
+      "seconds": 15.6
+    },
+    {
+      "mutant": "M02 entry clocks never checked",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-4999999-BUY-M5]",
+      "summary": "1 failed, 30 passed in 15.57s",
+      "seconds": 16.0
+    },
+    {
+      "mutant": "M03 publication delay limit inclusive->exclusive widened (+1s)",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000001-BUY-M5]",
+      "summary": "1 failed, 16 passed in 15.14s",
+      "seconds": 15.6
+    },
+    {
+      "mutant": "M04 publication at deadline not rejected",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000000-BUY-M5]",
+      "summary": "1 failed, 14 passed in 15.57s",
+      "seconds": 16.0
+    },
+    {
+      "mutant": "M05 entry deadline from publication not close",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-1-BUY-M5]",
+      "summary": "1 failed, 2 passed in 15.50s",
+      "seconds": 15.9
+    },
+    {
+      "mutant": "M06 transport limit > -> >= (stricter)",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-0-BUY-M5]",
+      "summary": "1 failed, 126 passed in 17.05s",
+      "seconds": 17.4
+    },
+    {
+      "mutant": "M07 transport limit removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-0-BUY-M5]",
+      "summary": "1 failed, 144 passed in 17.08s",
+      "seconds": 17.5
+    },
+    {
+      "mutant": "M08 pre-publication market time accepted",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_received_before_publication_is_never_reused_even_at_same_timestamp[BUY-M5]",
+      "summary": "1 failed, 162 passed in 18.05s",
+      "seconds": 18.5
+    },
+    {
+      "mutant": "M09 pre-publication journal order accepted",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 129.74s (0:02:09)",
+      "seconds": 130.3
+    },
+    {
+      "mutant": "M10 price drift check removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-None-0.01-ENTRY_PRICE_DRIFT-BUY-M5]",
+      "summary": "1 failed, 167 passed in 17.54s",
+      "seconds": 17.9
+    },
+    {
+      "mutant": "M11 out-of-order check removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 128.43s (0:02:08)",
+      "seconds": 128.9
+    },
+    {
+      "mutant": "M12 spread check removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-1.0-0-SPREAD_ATR_LIMIT-BUY-M5]",
+      "summary": "1 failed, 171 passed in 17.80s",
+      "seconds": 18.1
+    },
+    {
+      "mutant": "M13 fault does not invalidate entries",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_transport_break_cannot_be_recovered_by_later_quote[DISCONNECTED-TRANSPORT_DISCONNECTED-BUY-M5]",
+      "summary": "1 failed, 179 passed in 17.50s",
+      "seconds": 17.9
+    },
+    {
+      "mutant": "M14 reconnect does not invalidate",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 128.27s (0:02:08)",
+      "seconds": 128.7
+    },
+    {
+      "mutant": "M15 QUOTE_AFTER_SEAL removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_unsealed_previous_minute_uses_all_received_ticks_and_never_revises",
+      "summary": "1 failed, 164 passed in 18.20s",
+      "seconds": 18.6
+    },
+    {
+      "mutant": "M16 missing watermark on quote removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 132.54s (0:02:12)",
+      "seconds": 133.1
+    },
+    {
+      "mutant": "M17 missing watermark on heartbeat removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 132.12s (0:02:12)",
+      "seconds": 132.7
+    },
+    {
+      "mutant": "M18 unverified stream not invalidating at quote",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 134.65s (0:02:14)",
+      "seconds": 135.1
+    },
+    {
+      "mutant": "M19 synthetic-only guard removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_contract_is_frozen_and_version_identity_separates_journals",
+      "summary": "1 failed, 194 passed in 130.61s (0:02:10)",
+      "seconds": 131.2
+    },
+    {
+      "mutant": "M20 contract validation removed",
+      "file": "xauusd/realtime/execution_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_contract_is_frozen_and_version_identity_separates_journals",
+      "summary": "1 failed, 194 passed in 130.80s (0:02:10)",
+      "seconds": 131.3
+    },
+    {
+      "mutant": "M21 arrival clock regression ignored",
+      "file": "xauusd/realtime/processor.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 129.78s (0:02:09)",
+      "seconds": 130.3
+    },
+    {
+      "mutant": "M22 heartbeat timeout inclusive",
+      "file": "xauusd/realtime/processor.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 134.11s (0:02:14)",
+      "seconds": 134.7
+    },
+    {
+      "mutant": "M23 gates ignore news",
+      "file": "xauusd/realtime/processor.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[blackout-NEWS_BLACKOUT]",
+      "summary": "1 failed, 183 passed in 22.04s",
+      "seconds": 22.5
+    },
+    {
+      "mutant": "M24 API expiry > instead of >=",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_dashboard_restart_duplicate_and_prefix_invariance",
+      "summary": "1 failed, 191 passed in 68.69s (0:01:08)",
+      "seconds": 69.3
+    },
+    {
+      "mutant": "M25 API observation-clock-behind removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 137.98s (0:02:17)",
+      "seconds": 138.7
+    },
+    {
+      "mutant": "M26 API expiry check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "KILLED",
+      "first_failure": "FAILED <candidate>/tests/realtime/test_phase_05a_latency_v2.py::test_dashboard_restart_duplicate_and_prefix_invariance",
+      "summary": "1 failed, 191 passed in 73.79s (0:01:13)",
+      "seconds": 74.6
+    },
+    {
+      "mutant": "M27 API generation check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 141.15s (0:02:21)",
+      "seconds": 141.7
+    },
+    {
+      "mutant": "M28 API gate recheck removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 142.60s (0:02:22)",
+      "seconds": 143.1
+    },
+    {
+      "mutant": "M29 API health/lock check removed",
+      "file": "xauusd/realtime/api_v2.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 136.75s (0:02:16)",
+      "seconds": 137.4
+    },
+    {
+      "mutant": "M30 market-after-receipt allowed",
+      "file": "xauusd/research/market.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 137.63s (0:02:17)",
+      "seconds": 138.3
+    },
+    {
+      "mutant": "M31 naive timestamps accepted",
+      "file": "xauusd/research/market.py",
+      "status": "SURVIVED",
+      "first_failure": null,
+      "summary": "195 passed in 135.99s (0:02:15)",
+      "seconds": 136.6
+    }
+  ]
+}
