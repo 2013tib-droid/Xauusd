@@ -100,10 +100,13 @@ def pbo(matrix, *, blocks=8):
         raise ValueError("CSCV requires an even block count from 4 through 12")
     if len({len(row) for row in series}) > 1:
         raise ValueError("PBO trials must use aligned evaluation units")
-    if len(series) < 5 or len(series[0]) < blocks * 5 or len(series[0]) % blocks:
+    if len(series) < 5 or len(series[0]) < blocks * 5:
         return NOT_COMPUTABLE
-    width = len(series[0]) // blocks
-    sums = [[sum(row[i:i + width]) for i in range(0, len(row), width)] for row in series]
+    # Use every aligned observation when the calendar length is not divisible
+    # by the prescribed block count. Within a split the mean and sum orderings
+    # agree because every trial uses exactly the same observations and count.
+    edges = [i * len(series[0]) // blocks for i in range(blocks + 1)]
+    sums = [[sum(row[start:end]) for start, end in zip(edges, edges[1:])] for row in series]
     logits = []
     for train in combinations(range(blocks), blocks // 2):
         ins = [sum(row[j] for j in train) for row in sums]

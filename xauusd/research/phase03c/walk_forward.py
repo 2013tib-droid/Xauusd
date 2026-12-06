@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 import json
 
 from ..market import Candle, OHLC, Quote, utc
+from ..synthetic import SCENARIOS
 from .inputs import NEWS_POLICY, NewsFixture, Scenario
 from .execution import Replay
 from .manifest import CandidateManifest
@@ -138,6 +139,8 @@ def _attempt(candidate, warmup, scoring, start, end, news):
                 score=score, status="UNSUCCESSFUL" if reason else
                 ("UNDEFINED_SCORE" if score is None else "SCORED"), failure_reason=reason,
                 censored_open_trade_count=int(account.position is not None),
+                censored_pending_order_count=int(bool(account.events)
+                                                and account.events[-1].get("reason") == "INPUT_ENDED_PENDING"),
                 terminal_balance=account.balance, closed_trade_count=len(account.trades),
                 terminal_open_positions=int(account.position is not None),
                 first_entry=entries[0] if entries else None,
@@ -154,7 +157,7 @@ def _train(manifest, training, fold, news):
             "REPLAY_FAILED" if row["failure_reason"] else "SCORE_AVAILABLE"
         )
     scores = {row["candidate_id"]: row["score"] for row in attempts
-              if row["selection_status"] == "SCORE_AVAILABLE"}
+              if row["selection_status"] == "SCORE_AVAILABLE" and row["score"] is not None}
     winner = select(scores)
     if winner is None:
         reason = "NO_ELIGIBLE_TRAINING_SCORE"
@@ -211,6 +214,9 @@ def run_fold(fold, inputs_by_timeframe, *, source, manifest, dataset=None, news=
     manifest.validate()
     if type(dataset) is not tuple or not dataset or any(type(item) is not Scenario for item in dataset):
         raise Blocked("SYNTHETIC_RECIPE_REQUIRED")
+    if any(type(item.anchor) is not datetime or item.name not in SCENARIOS
+           or item.resolution not in ("tick", "M1") or type(item.complete) is not bool for item in dataset):
+        raise Blocked("UNREGISTERED_SYNTHETIC_RECIPE")
     if type(news) is not NewsFixture or news != NewsFixture.for_fold(fold):
         raise Blocked("UNTRUSTED_NEWS_FIXTURE")
     from .walk_forward_registry import scenario_inputs
