@@ -1,0 +1,97 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____________________ test_new01_tail_truncation_is_detected ____________________
+
+captured = (PosixPath('/tmp/pytest-of-root/pytest-2/test_new01_tail_truncation_is_0'), {'schema': 2, 'action': 'acquire', 'start'...0-01-15T14:00:00+00:00', 'end': '2020-01-15T14:05:00+00:00', ...}, <test_independent_r1.Feed object at 0x7f63cbb63fb0>)
+
+    @pytest.mark.xfail(strict=True, reason="NEW-01: removing the final chunk's receipt, anchor and snapshots together "
+                                           "is not detected by verify_chain, inventory or replay")
+    def test_new01_tail_truncation_is_detected(captured):
+        root, plan, _ = captured
+        last = keys(plan)[-1]
+        for path in (mt.checkpoint(root, last), mt.checkpoint(root, last).with_suffix(".chain"),
+                     *(root / "raw").glob(last + ".*.csv")):
+            path.unlink()
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+scripts/winprep_r1_iqa/test_independent_r1.py:479: Failed
+________________ test_new01_jforex_tail_truncation_is_detected _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_new01_jforex_tail_truncat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f63c1caf320>
+
+    @pytest.mark.xfail(strict=True, reason="NEW-01: the JForex receipt prefix check also accepts a truncated tail")
+    def test_new01_jforex_tail_truncation_is_detected(tmp_path, monkeypatch):
+>       prepare(tmp_path, monkeypatch, stage="Full")
+
+scripts/winprep_r1_iqa/test_independent_r1.py:485: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r1_iqa/test_independent_r1.py:200: in prepare
+    return args, w.jforex(args, tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/windows/winprep.py:258: in jforex
+    ranges = plans(args)
+             ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = namespace(stage='Full', authorize_full='ACQUIRE-2020-01-TO-2026-11', window='2020-01-15', run='trial', resume=False, client_build='4.1.0', approve_history=None)
+
+    def plans(args):
+        authorization(args)
+        if args.stage == "Full":
+            if args.window:
+>               raise ValueError("Full uses the fixed January 2020 through November 2026 target.")
+E               ValueError: Full uses the fixed January 2020 through November 2026 target.
+
+scripts/windows/winprep.py:166: ValueError
+__________________ test_new02_coordinated_rewrite_is_detected __________________
+
+captured = (PosixPath('/tmp/pytest-of-root/pytest-2/test_new02_coordinated_rewrite0'), {'schema': 2, 'action': 'acquire', 'start'...0-01-15T14:00:00+00:00', 'end': '2020-01-15T14:05:00+00:00', ...}, <test_independent_r1.Feed object at 0x7f63c1cae390>)
+
+    @pytest.mark.xfail(strict=True, reason="NEW-02: chain anchors are unkeyed digests stored beside the receipt; "
+                                           "a rewritten receipt plus recomputed anchor hides a removed snapshot")
+    def test_new02_coordinated_rewrite_is_detected(captured):
+        root, plan, _ = captured
+        key = keys(plan)[0]
+        marker = mt.checkpoint(root, key)
+        entry = mt.read_json(marker)
+        dropped = entry["attempts"].pop(0)
+        (root / "raw" / f"{key}.{dropped['sha256']}.csv").unlink()
+        marker.write_text(json.dumps(entry))
+        marker.with_suffix(".chain").write_text(json.dumps({"sha256": mt.plan_digest(entry)}))
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+scripts/winprep_r1_iqa/test_independent_r1.py:509: Failed
+____________ test_new05_legacy_probe_limited_to_winprep_pilot_dates ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f63c1cb6120>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2/test_new05_legacy_probe_limite0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7f63c1cb7f50>
+
+    @pytest.mark.xfail(strict=True, reason="NEW-05: the legacy MT5 probe accepts the Pilot acknowledgement for "
+                                           "dates outside the five documented WINPREP pilot dates")
+    def test_new05_legacy_probe_limited_to_winprep_pilot_dates(monkeypatch, tmp_path, capsys):
+        from scripts import probe_mt5_history as legacy
+        monkeypatch.setattr(sys, "argv", ["probe", "--approval", PILOT, "--terminal", "t.exe", "--server", "X",
+                                          "--symbol", "GOLD", "--output", str(tmp_path / "o"),
+                                          "--start", "2021-11-08T14:00:00Z", "--end", "2021-11-08T15:00:00Z"])
+        monkeypatch.setattr(sys, "platform", "linux")
+        with pytest.raises(SystemExit):
+            legacy.main()
+        # Secure behaviour: refused by the authorization gate, not by the later platform check.
+>       assert "Run this probe on Windows" not in capsys.readouterr().err
+E       AssertionError: assert 'Run this probe on Windows' not in 'usage: prob...5 terminal\n'
+E         
+E         'Run this probe on Windows' is contained here:
+E           e: error: Run this probe on Windows with an already connected XM MT5 terminal
+E         ?           +++++++++++++++++++++++++
+
+scripts/winprep_r1_iqa/test_independent_r1.py:720: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/winprep_r1_iqa/test_independent_r1.py::test_new01_tail_truncation_is_detected
+FAILED scripts/winprep_r1_iqa/test_independent_r1.py::test_new01_jforex_tail_truncation_is_detected
+FAILED scripts/winprep_r1_iqa/test_independent_r1.py::test_new02_coordinated_rewrite_is_detected
+FAILED scripts/winprep_r1_iqa/test_independent_r1.py::test_new05_legacy_probe_limited_to_winprep_pilot_dates
+4 failed, 79 deselected in 0.28s

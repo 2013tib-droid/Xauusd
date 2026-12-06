@@ -1,0 +1,42 @@
+API: generated interface stub (vendor JAR not used)
+== candidate developer probes
+JForex synthetic resume, exclusions, errors, interruption and tamper checks passed
+JF-REJECT passed: wrong instrument, invalid bounds and null history handled
+== candidate independent probe
+CASE A1 Pilot extended to 2h with self-consistent Pilot approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A2 Pilot widened to full target, Pilot token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A3 Full stage full target with Pilot token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A4 Full stage arbitrary 3-month range with Full token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A5 Full stage mid-month month-length range | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A6 Stage name case variant | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A7 Settings modified after approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A8 Session differs from approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A9 Destination folder substituted after approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A10 Approval bound to a different strategy-files root | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A11 LIVE environment with otherwise valid approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A12 Approval file stored inside output folder | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A13 Relative approval path | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A14 Symlinked approval file | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A15 Approval with trailing bytes | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+CASE A16 CONTROL Full stage single calendar month with Full token | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE A17 CONTROL exact Pilot window | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE A18 Completed folder re-run under a new session/approval | expected calls=0 refused | actual calls=0 status=SESSION_OR_REQUEST_MISMATCH | PASS
+CASE A19 Restart of completed folder is idempotent (no new request) | expected calls=0 accepted | actual calls=0 status=OK | PASS
+CASE O o-unknown-csv unrecognized artifact '1579100400000_1579104000000.csv' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+CHECK O o-unknown-csv all bytes preserved | PASS
+CASE O o-unjournaled-csv unrecognized artifact '1579096800000_1579100400000.csv' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+CHECK O o-unjournaled-csv all bytes preserved | PASS
+CASE O o-seal-only unrecognized artifact '1579096800000_1579100400000.sealed' | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK O o-seal-only all bytes preserved | PASS
+CASE O o-random-receipt unrecognized artifact '0000000000001_0000000000002.receipt' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+CHECK O o-random-receipt all bytes preserved | PASS
+CASE O5 CONTROL capture for tamper case | expected calls=1 accepted | actual calls=1 status=OK | PASS
+CASE O6 Sealed CSV tampered, restart | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+CHECK O6b tampered CSV bytes preserved | PASS
+CASE O7 Seal disagrees with final receipt | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+OBSERVED O8 Symlinked 'interrupted' archive: history calls=0, staging moved through link=true, status=OUTPUT_COLLISION
+CASE C1 CONTROL Full month, two hourly chunks then stop | expected calls=2 accepted | actual calls=2 status=OK | PASS
+CASE C2 Earlier hour removed while later hour remains | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+OBSERVED C3 NEW-01 final hour removed (receipt+seal+csv): restart history calls=1 (0 would mean detected), status=OK
+INDEPENDENT-JF: all expectations met
+exit=0

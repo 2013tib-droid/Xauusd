@@ -520,27 +520,54 @@ def test_registered_intent_with_deleted_pending_is_refused(pilot, monkeypatch):
     assert_refused(root, plan)
 
 
-def test_pending_present_while_committed_evidence_missing_is_refused(tmp_path):
-    root = tmp_path / "pilot"
-    root.mkdir()
-    plan = pilot_plan(root, tmp_path)
-    feed = Feed()
-    cut = {"count": 0}
-
-    def interrupted(request, timeout):
-        cut["count"] += 1
-        if cut["count"] == 5:  # window 3, first read: stage written, then crash
-            result = feed(request, timeout)
-            raise KeyboardInterrupt(result["status"])
-        return feed(request, timeout)
-
-    with pytest.raises(KeyboardInterrupt):
-        run(root, plan, interrupted, False)
-    drop_window(root, keys(plan)[0])
-    assert_refused(root, plan, skip=("verify_chain", "inventory", "replay"))
+@pytest.mark.parametrize("loss", ["window", "snapshot-only"])
+@pytest.mark.parametrize("registered", [True, False])
+def test_pending_present_while_committed_evidence_missing_is_refused(pilot, registered, loss):
+    """State left by a cut after the pending receipt is written (and, if ``registered``,
+    after its intent row commits) and before publication. Earlier committed evidence is
+    then lost. The writer must refuse without completing the pending: no new generation,
+    intent untouched, no provider call, no byte changed."""
+    root, plan = pilot
+    key = keys(plan)[-1]
+    entry = mt.read_json(mt.checkpoint(root, key))
+    extended = dict(entry, status="TIMEOUT", attempts=entry["attempts"] + [
+        {"read_status": "TIMEOUT", "status": "TIMEOUT", "history_sync": "UNKNOWN"}])
+    for field in ("file", "sha256", "bytes"):
+        extended.pop(field)
+    write_pending(root, key, extended)
+    if registered:
+        with sqlite3.connect(ledger_path(root)) as db:
+            db.execute("INSERT INTO pending VALUES (1, ?, ?)", (key, mt.plan_digest(extended)))
+    if loss == "window":
+        drop_window(root, keys(plan)[0])
+    else:  # receipt and anchor intact, only the earlier snapshot bytes are gone
+        drop_window(root, keys(plan)[0], receipt=False, anchor=False)
+    assert_refused(root, plan)
 
 
 # --------------------------------------------------------------------------- NEW-06 (independent reproduction)
+
+def test_pending_rewritten_after_its_intent_was_registered_is_refused(pilot):
+    """The ledger registered intent D1 for a window; the artifact pending is then
+    replaced by a different, otherwise plausible extension D2. Recovery must not
+    publish D2 (it would commit a generation the ledger never promised)."""
+    root, plan = pilot
+    key = keys(plan)[-1]
+    entry = mt.read_json(mt.checkpoint(root, key))
+
+    def extension(status):
+        value = dict(entry, status=status, attempts=entry["attempts"] + [
+            {"read_status": status, "status": status, "history_sync": "UNKNOWN"}])
+        for field in ("file", "sha256", "bytes"):
+            value.pop(field)
+        return value
+    registered, swapped = extension("TIMEOUT"), extension("DISCONNECTED")
+    assert mt.plan_digest(registered) != mt.plan_digest(swapped)
+    write_pending(root, key, swapped)
+    with sqlite3.connect(ledger_path(root)) as db:
+        db.execute("INSERT INTO pending VALUES (1, ?, ?)", (key, mt.plan_digest(registered)))
+    assert_refused(root, plan)
+
 
 def forged_reopen(root, plan, key):
     entry = mt.read_json(mt.checkpoint(root, key))
@@ -606,6 +633,10 @@ def test_new06_variant_forged_pending_for_unattempted_later_window(tmp_path):
     assert recorder.calls == []
     # Observation recorded in the report: the forged window is committed before the refusal.
     assert len(after[1]) == len(before[1]) + 1 and after[1][-1][1] == last
+    # The committed forgery now blocks the operation on every later resume (fail closed).
+    with pytest.raises(ValueError, match="earlier checkpoint"):
+        run(root, plan, recorder, True)
+    assert recorder.calls == [] and ledger_rows(root) == after
 
 
 # --------------------------------------------------------------------------- interruption sweep incl. SQLite commits

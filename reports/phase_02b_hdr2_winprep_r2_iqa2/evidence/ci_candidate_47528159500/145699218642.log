@@ -1,0 +1,303 @@
+﻿2026-12-05T14:01:28.9210383Z Current runner version: '2.338.2'
+2026-12-05T14:01:28.9246916Z ##[group]Runner Image Provisioner
+2026-12-05T14:01:28.9248957Z Hosted Compute Agent
+2026-12-05T14:01:28.9249916Z Version: 20261111.635
+2026-12-05T14:01:28.9250950Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T14:01:28.9252222Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T14:01:28.9253286Z Worker ID: {134a4c08-0ea6-4895-b283-67f3834f2927}
+2026-12-05T14:01:28.9254443Z Region: eastus
+2026-12-05T14:01:28.9255294Z Cloud: Azure
+2026-12-05T14:01:28.9256098Z ##[endgroup]
+2026-12-05T14:01:28.9258295Z ##[group]Operating System
+2026-12-05T14:01:28.9259365Z Microsoft Windows Server 2025
+2026-12-05T14:01:28.9260357Z 10.0.26100
+2026-12-05T14:01:28.9261238Z Datacenter
+2026-12-05T14:01:28.9262116Z ##[endgroup]
+2026-12-05T14:01:28.9263046Z ##[group]Runner Image
+2026-12-05T14:01:28.9264462Z Image: windows-2025-vs2026
+2026-12-05T14:01:28.9265443Z Version: 20261129.326.1
+2026-12-05T14:01:28.9268054Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261129.326/images/windows/Windows2025-VS2026-Readme.md
+2026-12-05T14:01:28.9271526Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261129.326
+2026-12-05T14:01:28.9273264Z ##[endgroup]
+2026-12-05T14:01:28.9275124Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T14:01:28.9279170Z Contents: read
+2026-12-05T14:01:28.9280032Z Metadata: read
+2026-12-05T14:01:28.9280934Z ##[endgroup]
+2026-12-05T14:01:28.9283811Z Secret source: Actions
+2026-12-05T14:01:28.9285334Z Cache mode: write
+2026-12-05T14:01:28.9286429Z Prepare workflow directory
+2026-12-05T14:01:28.9738797Z Prepare all required actions
+2026-12-05T14:01:28.9818342Z Getting action download info
+2026-12-05T14:01:29.1561748Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T14:01:29.3039342Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T14:01:29.4763453Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-12-05T14:01:30.0256357Z Complete job name: Windows launcher 7
+2026-12-05T14:01:30.2619351Z ##[group]Run actions/checkout@v4
+2026-12-05T14:01:30.2620472Z with:
+2026-12-05T14:01:30.2621020Z   persist-credentials: false
+2026-12-05T14:01:30.2621661Z   repository: 2013tib-droid/Xauusd
+2026-12-05T14:01:30.2626042Z   token: ***
+2026-12-05T14:01:30.2626544Z   ssh-strict: true
+2026-12-05T14:01:30.2627026Z   ssh-user: git
+2026-12-05T14:01:30.2627506Z   clean: true
+2026-12-05T14:01:30.2627999Z   sparse-checkout-cone-mode: true
+2026-12-05T14:01:30.2628617Z   fetch-depth: 1
+2026-12-05T14:01:30.2629106Z   fetch-tags: false
+2026-12-05T14:01:30.2629591Z   show-progress: true
+2026-12-05T14:01:30.2630102Z   lfs: false
+2026-12-05T14:01:30.2630566Z   submodules: false
+2026-12-05T14:01:30.2631058Z   set-safe-directory: true
+2026-12-05T14:01:30.2631645Z   allow-unsafe-pr-checkout: false
+2026-12-05T14:01:30.2632463Z ##[endgroup]
+2026-12-05T14:01:30.4047242Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-05T14:01:30.4049426Z ##[group]Getting Git version info
+2026-12-05T14:01:30.4050657Z Working directory is 'D:\a\Xauusd\Xauusd'
+2026-12-05T14:01:30.4938928Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T14:01:30.8275912Z git version 2.56.1.windows.1
+2026-12-05T14:01:30.8337394Z ##[endgroup]
+2026-12-05T14:01:30.8362022Z Temporarily overriding HOME='D:\a\_temp\f7a7e217-bcf8-474d-a340-9505709aa8ed' before making global git config changes
+2026-12-05T14:01:30.8364592Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T14:01:30.8374434Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Xauusd\Xauusd
+2026-12-05T14:01:30.9042843Z Deleting the contents of 'D:\a\Xauusd\Xauusd'
+2026-12-05T14:01:30.9050243Z ##[group]Initializing the repository
+2026-12-05T14:01:30.9059103Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Xauusd\Xauusd
+2026-12-05T14:01:30.9941387Z Initialized empty Git repository in D:/a/Xauusd/Xauusd/.git/
+2026-12-05T14:01:30.9994844Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-05T14:01:31.0639309Z ##[endgroup]
+2026-12-05T14:01:31.0640362Z ##[group]Disabling automatic garbage collection
+2026-12-05T14:01:31.0648903Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-05T14:01:31.1020599Z ##[endgroup]
+2026-12-05T14:01:31.1021584Z ##[group]Setting up auth
+2026-12-05T14:01:31.1032802Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T14:01:31.1405070Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T14:01:32.5186553Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T14:01:32.5565105Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T14:01:33.1490352Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T14:01:33.1859124Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T14:01:33.7599211Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-05T14:01:33.7980285Z ##[endgroup]
+2026-12-05T14:01:33.7991922Z ##[group]Fetching the repository
+2026-12-05T14:01:33.7994368Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +65ab0920492d1e26d9021d6920da52a74124e404:refs/remotes/origin/codex/phase-02b-hdr2-r1-winprep-r2
+2026-12-05T14:01:34.7815531Z From https://github.com/2013tib-droid/Xauusd
+2026-12-05T14:01:34.7817827Z  * [new ref]         65ab0920492d1e26d9021d6920da52a74124e404 -> origin/codex/phase-02b-hdr2-r1-winprep-r2
+2026-12-05T14:01:34.7856220Z ##[endgroup]
+2026-12-05T14:01:34.7932399Z ##[group]Determining the checkout info
+2026-12-05T14:01:34.7934848Z ##[endgroup]
+2026-12-05T14:01:34.7935832Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-05T14:01:34.8384761Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-05T14:01:34.8752670Z ##[group]Checking out the ref
+2026-12-05T14:01:34.8762060Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/phase-02b-hdr2-r1-winprep-r2 refs/remotes/origin/codex/phase-02b-hdr2-r1-winprep-r2
+2026-12-05T14:01:35.0283616Z Switched to a new branch 'codex/phase-02b-hdr2-r1-winprep-r2'
+2026-12-05T14:01:35.0307715Z branch 'codex/phase-02b-hdr2-r1-winprep-r2' set up to track 'origin/codex/phase-02b-hdr2-r1-winprep-r2'.
+2026-12-05T14:01:35.0356004Z ##[endgroup]
+2026-12-05T14:01:35.0853508Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-05T14:01:35.1207217Z 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-05T14:01:35.1256588Z ##[group]Removing auth
+2026-12-05T14:01:35.1265643Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T14:01:35.1669661Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T14:01:35.7412998Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T14:01:35.7753594Z http.https://github.com/.extraheader
+2026-12-05T14:01:35.7800697Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T14:01:35.8197946Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T14:01:36.3989532Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T14:01:36.4363528Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T14:01:37.0317676Z ##[endgroup]
+2026-12-05T14:01:37.0767905Z ##[group]Run actions/setup-python@v5
+2026-12-05T14:01:37.0768248Z with:
+2026-12-05T14:01:37.0768448Z   python-version: 3.12
+2026-12-05T14:01:37.0768666Z   check-latest: false
+2026-12-05T14:01:37.0771334Z   token: ***
+2026-12-05T14:01:37.0771530Z   update-environment: true
+2026-12-05T14:01:37.0771761Z   allow-prereleases: false
+2026-12-05T14:01:37.0771976Z   freethreaded: false
+2026-12-05T14:01:37.0772178Z ##[endgroup]
+2026-12-05T14:01:37.2390334Z ##[group]Installed versions
+2026-12-05T14:01:37.2591919Z (node:8996) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:01:37.2593155Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:01:37.2593852Z Successfully set up CPython (3.12.10)
+2026-12-05T14:01:37.2594546Z ##[endgroup]
+2026-12-05T14:01:37.2901598Z ##[group]Run python -m pip install -r requirements-data.txt
+2026-12-05T14:01:37.2902166Z [36;1mpython -m pip install -r requirements-data.txt[0m
+2026-12-05T14:01:37.3553798Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T14:01:37.3554324Z env:
+2026-12-05T14:01:37.3554715Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:01:37.3555446Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-05T14:01:37.3556102Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:01:37.3556684Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:01:37.3557271Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:01:37.3558204Z ##[endgroup]
+2026-12-05T14:01:42.8641369Z Collecting numpy==2.5.5 (from -r requirements-data.txt (line 2))
+2026-12-05T14:01:43.0875414Z   Downloading numpy-2.5.5-cp312-cp312-win_amd64.whl.metadata (6.6 kB)
+2026-12-05T14:01:43.2469362Z Collecting pandas==3.1.2 (from -r requirements-data.txt (line 3))
+2026-12-05T14:01:43.2534560Z   Downloading pandas-3.1.2-cp312-cp312-win_amd64.whl.metadata (16 kB)
+2026-12-05T14:01:43.3109824Z Collecting python-dateutil==4.0.0 (from -r requirements-data.txt (line 4))
+2026-12-05T14:01:43.3148717Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-05T14:01:43.3751156Z Collecting pytest==9.2.0 (from -r requirements-data.txt (line 5))
+2026-12-05T14:01:43.3790260Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-05T14:01:43.4163094Z Collecting iniconfig==2.3.1 (from -r requirements-data.txt (line 6))
+2026-12-05T14:01:43.4204464Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-05T14:01:43.4380462Z Requirement already satisfied: packaging==26.4 in C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages (from -r requirements-data.txt (line 7)) (26.4)
+2026-12-05T14:01:43.4642969Z Collecting pluggy==1.7.0 (from -r requirements-data.txt (line 8))
+2026-12-05T14:01:43.4685096Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-05T14:01:43.5121562Z Collecting Pygments==2.21.0 (from -r requirements-data.txt (line 9))
+2026-12-05T14:01:43.5167429Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-05T14:01:43.5597012Z Collecting tzdata==2026.6 (from -r requirements-data.txt (line 10))
+2026-12-05T14:01:43.5637700Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-05T14:01:43.6426444Z Collecting PyYAML==6.0.3 (from -r requirements-data.txt (line 11))
+2026-12-05T14:01:43.6476963Z   Downloading pyyaml-6.0.3-cp312-cp312-win_amd64.whl.metadata (2.4 kB)
+2026-12-05T14:01:43.7658854Z Collecting pyarrow==21.0.0 (from -r requirements-data.txt (line 12))
+2026-12-05T14:01:43.7733562Z   Downloading pyarrow-21.0.0-cp312-cp312-win_amd64.whl.metadata (3.4 kB)
+2026-12-05T14:01:44.0855809Z Collecting duckdb==1.4.3 (from -r requirements-data.txt (line 13))
+2026-12-05T14:01:44.0912069Z   Downloading duckdb-1.4.3-cp312-cp312-win_amd64.whl.metadata (4.3 kB)
+2026-12-05T14:01:44.1121403Z Requirement already satisfied: colorama>=0.4 in C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages (from pytest==9.2.0->-r requirements-data.txt (line 5)) (0.4.6)
+2026-12-05T14:01:44.1475776Z Downloading numpy-2.5.5-cp312-cp312-win_amd64.whl (12.6 MB)
+2026-12-05T14:01:44.2805296Z    ---------------------------------------- 12.6/12.6 MB 131.0 MB/s  0:00:00
+2026-12-05T14:01:44.2873503Z Downloading pandas-3.1.2-cp312-cp312-win_amd64.whl (10.7 MB)
+2026-12-05T14:01:44.3713643Z    ---------------------------------------- 10.7/10.7 MB 133.6 MB/s  0:00:00
+2026-12-05T14:01:44.3769909Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-05T14:01:44.3963186Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-05T14:01:44.4202038Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-05T14:01:44.4438595Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-05T14:01:44.4616171Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-05T14:01:44.4876206Z    ---------------------------------------- 1.3/1.3 MB 61.8 MB/s  0:00:00
+2026-12-05T14:01:44.4913412Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-05T14:01:44.5188585Z Downloading pyyaml-6.0.3-cp312-cp312-win_amd64.whl (154 kB)
+2026-12-05T14:01:44.5414151Z Downloading pyarrow-21.0.0-cp312-cp312-win_amd64.whl (26.2 MB)
+2026-12-05T14:01:45.1683550Z    ---------------------------------------- 26.2/26.2 MB 41.5 MB/s  0:00:00
+2026-12-05T14:01:45.1730121Z Downloading duckdb-1.4.3-cp312-cp312-win_amd64.whl (12.3 MB)
+2026-12-05T14:01:45.3303809Z    ---------------------------------------- 12.3/12.3 MB 77.4 MB/s  0:00:00
+2026-12-05T14:01:45.7447722Z Installing collected packages: tzdata, PyYAML, Pygments, pyarrow, pluggy, numpy, iniconfig, duckdb, python-dateutil, pytest, pandas
+2026-12-05T14:02:06.3984870Z 
+2026-12-05T14:02:06.4010774Z Successfully installed PyYAML-6.0.3 Pygments-2.21.0 duckdb-1.4.3 iniconfig-2.3.1 numpy-2.5.5 pandas-3.1.2 pluggy-1.7.0 pyarrow-21.0.0 pytest-9.2.0 python-dateutil-4.0.0 tzdata-2026.6
+2026-12-05T14:02:06.6094581Z ##[group]Run actions/setup-java@v4
+2026-12-05T14:02:06.6094916Z with:
+2026-12-05T14:02:06.6095107Z   distribution: temurin
+2026-12-05T14:02:06.6095341Z   java-version: 21
+2026-12-05T14:02:06.6095534Z   java-package: jdk
+2026-12-05T14:02:06.6095726Z   check-latest: false
+2026-12-05T14:02:06.6095925Z   server-id: github
+2026-12-05T14:02:06.6096355Z   server-username: GITHUB_ACTOR
+2026-12-05T14:02:06.6096609Z   server-password: GITHUB_TOKEN
+2026-12-05T14:02:06.6096850Z   overwrite-settings: true
+2026-12-05T14:02:06.6097064Z   job-status: success
+2026-12-05T14:02:06.6099956Z   token: ***
+2026-12-05T14:02:06.6100146Z env:
+2026-12-05T14:02:06.6100410Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:06.6100900Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-05T14:02:06.6101367Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:06.6101825Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:06.6102244Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:06.6102572Z ##[endgroup]
+2026-12-05T14:02:06.8082982Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-12-05T14:02:06.8093738Z ##[group]Installed distributions
+2026-12-05T14:02:06.8343865Z Resolved Java 21.0.13+100000002.0 from tool-cache
+2026-12-05T14:02:06.8344448Z Setting Java 21.0.13+100000002.0 as the default
+2026-12-05T14:02:06.8365536Z (node:7244) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:02:06.8366891Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:02:06.8370516Z Creating toolchains.xml for JDK version 21 from temurin
+2026-12-05T14:02:06.8479588Z Writing to C:\Users\runneradmin\.m2\toolchains.xml
+2026-12-05T14:02:06.8483371Z 
+2026-12-05T14:02:06.8483720Z Java configuration:
+2026-12-05T14:02:06.8484132Z   Distribution: temurin
+2026-12-05T14:02:06.8484509Z   Version: 21.0.13+100000002.0
+2026-12-05T14:02:06.8485214Z   Path: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:06.8485591Z 
+2026-12-05T14:02:06.8485917Z ##[endgroup]
+2026-12-05T14:02:06.8499395Z Creating settings.xml with server-id: github
+2026-12-05T14:02:06.8506617Z Writing to C:\Users\runneradmin\.m2\settings.xml
+2026-12-05T14:02:06.8808063Z ##[group]Run python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py scripts/winprep_r2
+2026-12-05T14:02:06.8809051Z [36;1mpython -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py scripts/winprep_r2[0m
+2026-12-05T14:02:07.0032392Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T14:02:07.0032769Z env:
+2026-12-05T14:02:07.0033060Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:07.0033570Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-05T14:02:07.0053019Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:07.0053553Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:07.0053996Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:07.0054551Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:07.0055200Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:07.0055666Z ##[endgroup]
+2026-12-05T14:02:12.8483745Z ........................................................................ [ 93%]
+2026-12-05T14:02:14.0230618Z .....                                                                    [100%]
+2026-12-05T14:02:14.0233478Z 77 passed in 6.14s
+2026-12-05T14:02:14.1968660Z ##[group]Run $jar = Join-Path $env:RUNNER_TEMP 'hdr2-api.jar'
+2026-12-05T14:02:14.1969223Z [36;1m$jar = Join-Path $env:RUNNER_TEMP 'hdr2-api.jar'[0m
+2026-12-05T14:02:14.1970333Z [36;1mInvoke-WebRequest -Uri 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar' -OutFile $jar[0m
+2026-12-05T14:02:14.1971203Z [36;1m"HDR2_SMOKE_JAR=$jar" >> $env:GITHUB_ENV[0m
+2026-12-05T14:02:14.2046585Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T14:02:14.2046991Z env:
+2026-12-05T14:02:14.2047295Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:14.2047837Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-05T14:02:14.2048382Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:14.2048878Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:14.2049389Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:14.2049967Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:14.2050649Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:14.2051861Z ##[endgroup]
+2026-12-05T14:02:15.0029091Z ##[group]Run $classes = Join-Path $env:RUNNER_TEMP 'hdr2-java-classes'
+2026-12-05T14:02:15.0029683Z [36;1m$classes = Join-Path $env:RUNNER_TEMP 'hdr2-java-classes'[0m
+2026-12-05T14:02:15.0030159Z [36;1mNew-Item -ItemType Directory -Path $classes | Out-Null[0m
+2026-12-05T14:02:15.0031097Z [36;1mif ((Get-FileHash -LiteralPath $env:HDR2_SMOKE_JAR -Algorithm SHA256).Hash -ine 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2') { throw 'Vendor API SHA mismatch' }[0m
+2026-12-05T14:02:15.0032527Z [36;1mjavac --release 11 -cp $env:HDR2_SMOKE_JAR -d $classes scripts/JForexHistoryExport.java scripts/winprep_r1_iqa/IndependentDesktopProbe.java scripts/winprep_r2/ArchivePathProbe.java[0m
+2026-12-05T14:02:15.0033476Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Java probe compilation failed' }[0m
+2026-12-05T14:02:15.0034137Z [36;1mjava -cp "$env:HDR2_SMOKE_JAR;$classes" ArchivePathProbe (Join-Path $env:RUNNER_TEMP 'hdr2-junction-probe')[0m
+2026-12-05T14:02:15.0034822Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Archive path probe failed' }[0m
+2026-12-05T14:02:15.0106451Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T14:02:15.0106825Z env:
+2026-12-05T14:02:15.0107390Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:15.0108108Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-05T14:02:15.0108617Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:15.0109066Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:15.0109507Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:15.0110024Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:15.0110660Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:15.0111157Z   HDR2_SMOKE_JAR: D:\a\_temp\hdr2-api.jar
+2026-12-05T14:02:15.0111431Z ##[endgroup]
+2026-12-05T14:02:20.0856503Z CASE Occupied archive path | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:02:20.0860652Z CHECK Occupied path and staging preserved | PASS
+2026-12-05T14:02:20.1141275Z Junction created for D:\a\_temp\hdr2-junction-probe\root\archive-test\interrupted <<===>> D:\a\_temp\hdr2-junction-probe\outside
+2026-12-05T14:02:20.1549083Z CASE Redirected archive | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:02:20.1561340Z CHECK Redirect leaves outside empty and staging intact | PASS
+2026-12-05T14:02:20.1581206Z CASE Traversal in folder setting | expected calls=0 refused | actual calls=0 status=HDR2 capture stopped (IllegalArgumentException) | PASS
+2026-12-05T14:02:20.2342979Z ##[group]Run ./scripts/winprep_iqa/windows_smoke.ps1 -Version 7
+2026-12-05T14:02:20.2343521Z [36;1m./scripts/winprep_iqa/windows_smoke.ps1 -Version 7[0m
+2026-12-05T14:02:20.2414564Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-05T14:02:20.2414916Z env:
+2026-12-05T14:02:20.2415187Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:20.2415661Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-05T14:02:20.2416121Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:20.2416539Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:20.2416953Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-05T14:02:20.2417437Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:20.2418076Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.13-100000002.0\x64
+2026-12-05T14:02:20.2418538Z   HDR2_SMOKE_JAR: D:\a\_temp\hdr2-api.jar
+2026-12-05T14:02:20.2418794Z ##[endgroup]
+2026-12-05T14:02:20.6563478Z 7.6.10
+2026-12-05T14:02:20.8163163Z Observed exit 2 and Install Python 3.12
+2026-12-05T14:02:20.9627392Z Observed exit 2 and terminal64.exe path
+2026-12-05T14:02:21.0982457Z Observed exit 2 and Create the configured private root
+2026-12-05T14:02:21.2420935Z Observed exit 2 and requires explicit
+2026-12-05T14:02:21.3788872Z Observed exit 2 and Install official JForex
+2026-12-05T14:02:21.5132108Z Observed exit 2 and requires explicit
+2026-12-05T14:02:21.6519192Z Observed exit 2 and requires explicit
+2026-12-05T14:02:21.7902339Z Observed exit 2 and requires explicit
+2026-12-05T14:02:22.4605012Z Post job cleanup.
+2026-12-05T14:02:22.6300123Z (node:8716) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:02:22.6300934Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:02:22.6638626Z Post job cleanup.
+2026-12-05T14:02:22.8400597Z (node:1624) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:02:22.8401617Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:02:22.8713411Z Post job cleanup.
+2026-12-05T14:02:23.0738081Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T14:02:23.1086022Z git version 2.56.1.windows.1
+2026-12-05T14:02:23.1151102Z Temporarily overriding HOME='D:\a\_temp\fc081bf8-1fa7-4a23-9c41-b2ee3b5b0e62' before making global git config changes
+2026-12-05T14:02:23.1152676Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T14:02:23.1161419Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Xauusd\Xauusd
+2026-12-05T14:02:23.1537715Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T14:02:23.1908504Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T14:02:23.7332458Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T14:02:23.7742837Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T14:02:24.3576261Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T14:02:24.3949726Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T14:02:24.9447757Z Cleaning up orphan processes
+2026-12-05T14:02:24.9545503Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

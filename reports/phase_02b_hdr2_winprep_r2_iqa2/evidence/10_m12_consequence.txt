@@ -1,0 +1,14 @@
+== candidate (unmodified)
+ledger generations before resume: 4
+resume 0 refused: Snapshot chain is missing an earlier checkpoint | provider calls 0
+  ledger generations: 5 last window: 20230313T1445Z_20230313T1500Z_m1
+resume 1 refused: Snapshot chain is missing an earlier checkpoint | provider calls 0
+  ledger generations: 5 last window: 20230313T1445Z_20230313T1500Z_m1
+verify_chain: refused: Snapshot chain is missing an earlier checkpoint
+== M12 mutant (earlier-gap raise removed)
+ledger generations before resume: 4
+resume 0 outcome CAPTURE_FAILED provider calls 2
+  ledger generations: 7 last window: 20230313T1415Z_20230313T1430Z_m1
+resume 1 outcome CAPTURE_FAILED provider calls 2
+  ledger generations: 9 last window: 20230313T1415Z_20230313T1430Z_m1
+verify_chain: accepted

@@ -1,0 +1,12 @@
+# candidate HEAD 65ab0920492d1e26d9021d6920da52a74124e404; tracked changes: 0
+# python Python 3.12.3, java openjdk version "21.0.13.1" 2026-11-17
+## 1) candidate developer suite: pytest tests scripts (QA dirs ignored)
+410 passed, 127 warnings in 22.57s
+## 2) this pass, MT5 suite
+...............................................x.IQA2-SWEEP {"events": 153, "recovered": 153, "refused_after_damage": 126, "damage_cases": 126, "ledger_unreadable_read_only": 1, "kinds": {"fsync": 71, "link": 4, "replace": 28, "sqlite-after-commit": 17, "sqlite-before-commit": 17, "unlink": 16}}
+XFAIL scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_new06_forged_pending_on_final_window_should_be_refused - NEW-06: an unregistered forged pending reopens a FINAL window
+52 passed, 1 xfailed in 25.61s
+## 3) this pass, JForex suite (QA interface stub; official JAR only in hosted CI)
+51 passed in 27.27s
+## 4) first-pass R2 IQA suite
+25 passed, 1 xfailed in 17.07s

@@ -1,0 +1,19 @@
+## java_faults.py (developer, stub API)
+CASE Recovery receipt-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+CASE Idempotent receipt-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+CASE Recovery committed-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+CASE Idempotent committed-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+CASE Recovery committed-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+CASE Idempotent committed-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+exit=0
+## LegacyDesktopRefusal 0 (stub)
+Direct legacy strategy, blank date plus older date: mocked requests=0
+exit=0
+## ArchivePathProbe (stub)
+CASE Occupied archive path | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+CHECK Occupied path and staging preserved | PASS
+CASE Symlinked ancestor | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+CASE Redirected archive | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+CHECK Redirect leaves outside empty and staging intact | PASS
+CASE Traversal in folder setting | expected calls=0 refused | actual calls=0 status=HDR2 capture stopped (IllegalArgumentException) | PASS
+exit=0

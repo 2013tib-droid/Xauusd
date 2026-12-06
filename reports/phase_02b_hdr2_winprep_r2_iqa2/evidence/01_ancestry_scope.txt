@@ -1,0 +1,49 @@
+## ancestry
+65ab0920492d1e26d9021d6920da52a74124e404 ca782c64c60258de6cb0073b8e9151e65e3960ce
+ca782c64c60258de6cb0073b8e9151e65e3960ce cbf4efef432b807a12c6f5c595c65628109eff78
+cbf4efef432b807a12c6f5c595c65628109eff78 7ec01c10eb0942fb15b32d4912367aefd66f3ee8
+7ec01c10eb0942fb15b32d4912367aefd66f3ee8 216e6c84011bfce3df35f83eff92a073057f571b
+7ec01c10eb0942fb15b32d4912367aefd66f3ee8 ancestor-of-candidate: yes
+726a239400f540392a91b4b5b07ccae6987df2db ancestor-of-candidate: yes
+R1-IQA 93d3c7a NOT in candidate ancestry
+R1 is ancestor of R1-IQA
+tip c40def5 parent: 65ab0920492d1e26d9021d6920da52a74124e404
+ 3 files changed, 76 insertions(+), 5 deletions(-)
+reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md
+reports/PHASE_02B_HDR2_WINPREP_R2_QA_HANDOFF.md
+reports/PHASE_02B_HDR2_WINPREP_R2_REMEDIATION.md
+## scope R1->R2
+M	.github/workflows/phase-02b-hdr2-winprep.yml
+M	reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md
+A	reports/PHASE_02B_HDR2_WINPREP_R2_QA_HANDOFF.md
+A	reports/PHASE_02B_HDR2_WINPREP_R2_REMEDIATION.md
+M	scripts/JForexHistoryExport.java
+M	scripts/JForexHistoryProbe.java
+M	scripts/mt5_history_export.py
+M	scripts/probe_mt5_history.py
+M	scripts/test_phase_02b_hdr2_r1.py
+M	scripts/validate_broker_history.py
+M	scripts/windows/inventory.py
+A	scripts/windows/jforex_fixture.py
+M	scripts/windows/test_winprep.py
+M	scripts/windows/winprep.py
+M	scripts/winprep_iqa/DesktopProbe.java
+M	scripts/winprep_iqa/test_adversarial.py
+M	scripts/winprep_iqa/windows_smoke.ps1
+A	scripts/winprep_r1_iqa/IndependentDesktopProbe.java
+A	scripts/winprep_r1_iqa/mutation_java.py
+A	scripts/winprep_r1_iqa/mutation_python.py
+A	scripts/winprep_r1_iqa/run_java_probes.sh
+A	scripts/winprep_r1_iqa/test_independent_r1.py
+A	scripts/winprep_r2/ArchivePathProbe.java
+A	scripts/winprep_r2/LegacyDesktopRefusal.java
+A	scripts/winprep_r2/java_faults.py
+A	scripts/winprep_r2/test_r2.py
+## diff --check
+clean
+## protected R1->R2
+protected unchanged
+## engine
+engine+web identical to 355673b
+## status
+0

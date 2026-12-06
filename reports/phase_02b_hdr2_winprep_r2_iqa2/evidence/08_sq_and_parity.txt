@@ -1,0 +1,59 @@
+Tested head 65ab0920492d1e26d9021d6920da52a74124e404
+Runtime candidate 6410c619bb7219bf0172dfec108078dfc139a9c1
+Python 3.12.3
+v22.23.5
+No broken requirements found.
+Dataset commit guard PASS
+........................................................................ [ 44%]
+........................................................................ [ 89%]
+.................                                                        [100%]
+=============================== warnings summary ===============================
+tests/data_pipeline/test_qa_resolution.py: 16 warnings
+tests/test_brief.py: 17 warnings
+tests/test_engine.py: 20 warnings
+tests/test_phase_02a.py: 48 warnings
+  $SCRATCH/cand/xauusd/data.py:172: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    session[df.index.dayofweek >= 5] = "off"  # weekend
+
+tests/test_brief.py: 19 warnings
+tests/test_engine.py: 5 warnings
+  $SCRATCH/cand/xauusd/data.py:135: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    vol[idx.dayofweek >= 5] = 0.15
+
+tests/test_engine.py::test_only_one_position_open_at_a_time
+tests/test_engine.py::test_only_one_position_open_at_a_time
+  $SCRATCH/venv312/lib/python3.12/site-packages/pandas/core/series.py:848: Pandas4Warning: Series.values returning an ndarray that drops timezone information for DatetimeTZDtype is deprecated. In a future version, this will return the underlying DatetimeArray instead. Use 'Series.dt.tz_convert(None).to_numpy()' to get a NumPy array of UTC values, or 'Series.array' to get the ExtensionArray.
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+161 passed, 127 warnings in 4.10s
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+Verified fixture totals: 9 cases, 420 trades, 487 fills, 30000 bars
+fixture.csv  : 30000 bar M15
+expected.json: 9 kasus, 420 trade
+Golden fixture regeneration PASS (byte-identical)
+Situs siap di $SCRATCH/cand/_site
+Static Pages build PASS
+............                                                             [100%]
+12 passed, 26 deselected in 1.43s
+......                                                                   [100%]
+6 passed, 32 deselected in 0.66s
+..............                                                           [100%]
+=============================== warnings summary ===============================
+tests/data_pipeline/test_qa_resolution.py: 16 warnings
+  $SCRATCH/cand/xauusd/data.py:172: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    session[df.index.dayofweek >= 5] = "off"  # weekend
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+14 passed, 16 warnings in 1.59s
+exit=0
+✓ 48 manual execution, 14 invalid config, 2 annualization cases
+✓ 4 pass/fail precision boundary cases
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+parity exit=0
+.                                                                        [100%]
+1 passed, 14 deselected in 0.14s
+readonly exit=0

@@ -1,0 +1,396 @@
+﻿2026-12-06T02:28:55.4559184Z Current runner version: '2.338.2'
+2026-12-06T02:28:55.4577711Z ##[group]Runner Image Provisioner
+2026-12-06T02:28:55.4578343Z Hosted Compute Agent
+2026-12-06T02:28:55.4578809Z Version: 20261111.635
+2026-12-06T02:28:55.4579254Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T02:28:55.4579780Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T02:28:55.4580293Z Worker ID: {5d10a107-af51-4547-acb8-bf3d3ade9d82}
+2026-12-06T02:28:55.4580800Z Region: us-east-1
+2026-12-06T02:28:55.4581231Z Cloud: AWS
+2026-12-06T02:28:55.4581621Z ##[endgroup]
+2026-12-06T02:28:55.4582800Z ##[group]Operating System
+2026-12-06T02:28:55.4583256Z Ubuntu
+2026-12-06T02:28:55.4583623Z 26.04.1
+2026-12-06T02:28:55.4583987Z LTS
+2026-12-06T02:28:55.4584661Z ##[endgroup]
+2026-12-06T02:28:55.4585103Z ##[group]Runner Image
+2026-12-06T02:28:55.4585737Z Image: ubuntu-26.04
+2026-12-06T02:28:55.4586136Z Version: 20261129.15.1
+2026-12-06T02:28:55.4587063Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-06T02:28:55.4588167Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-06T02:28:55.4588858Z ##[endgroup]
+2026-12-06T02:28:55.4589655Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T02:28:55.4591515Z Contents: read
+2026-12-06T02:28:55.4591978Z Metadata: read
+2026-12-06T02:28:55.4592377Z ##[endgroup]
+2026-12-06T02:28:55.4594215Z Secret source: Actions
+2026-12-06T02:28:55.4594921Z Cache mode: write
+2026-12-06T02:28:55.4595646Z Prepare workflow directory
+2026-12-06T02:28:55.4865203Z Prepare all required actions
+2026-12-06T02:28:55.4918867Z Getting action download info
+2026-12-06T02:28:55.6690278Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-06T02:28:57.1005677Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-06T02:28:57.2906859Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-12-06T02:28:57.5878057Z Complete job name: linux-vendor-jar
+2026-12-06T02:28:57.6483976Z ##[group]Run actions/checkout@v4
+2026-12-06T02:28:57.6484856Z with:
+2026-12-06T02:28:57.6485169Z   path: qa
+2026-12-06T02:28:57.6485543Z   persist-credentials: false
+2026-12-06T02:28:57.6485930Z   repository: 2013tib-droid/Xauusd
+2026-12-06T02:28:57.6487989Z   token: ***
+2026-12-06T02:28:57.6488350Z   ssh-strict: true
+2026-12-06T02:28:57.6488657Z   ssh-user: git
+2026-12-06T02:28:57.6488993Z   clean: true
+2026-12-06T02:28:57.6489327Z   sparse-checkout-cone-mode: true
+2026-12-06T02:28:57.6489710Z   fetch-depth: 1
+2026-12-06T02:28:57.6490044Z   fetch-tags: false
+2026-12-06T02:28:57.6490372Z   show-progress: true
+2026-12-06T02:28:57.6490711Z   lfs: false
+2026-12-06T02:28:57.6491024Z   submodules: false
+2026-12-06T02:28:57.6491366Z   set-safe-directory: true
+2026-12-06T02:28:57.6491775Z   allow-unsafe-pr-checkout: false
+2026-12-06T02:28:57.6492249Z env:
+2026-12-06T02:28:57.6492615Z   CANDIDATE_SHA: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:28:57.6493270Z   JFOREX_API_SHA256: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2
+2026-12-06T02:28:57.6493765Z ##[endgroup]
+2026-12-06T02:29:00.5730725Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-06T02:29:00.5732732Z ##[group]Getting Git version info
+2026-12-06T02:29:00.5733300Z Working directory is '/home/runner/work/Xauusd/Xauusd/qa'
+2026-12-06T02:29:00.5734363Z [command]/usr/bin/git version
+2026-12-06T02:29:00.5741936Z git version 2.56.1
+2026-12-06T02:29:00.5754952Z ##[endgroup]
+2026-12-06T02:29:00.5764938Z Temporarily overriding HOME='/home/runner/work/_temp/0b286bb6-20bd-48a4-923e-b2b9e626f133' before making global git config changes
+2026-12-06T02:29:00.5766046Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T02:29:00.5768079Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/qa
+2026-12-06T02:29:00.6155908Z ##[group]Initializing the repository
+2026-12-06T02:29:00.6166524Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd/qa
+2026-12-06T02:29:00.6971860Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T02:29:00.6972458Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T02:29:00.6973213Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T02:29:00.6973679Z hint: call:
+2026-12-06T02:29:00.6974337Z hint:
+2026-12-06T02:29:00.6974733Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T02:29:00.6975081Z hint:
+2026-12-06T02:29:00.6975420Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T02:29:00.6975877Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T02:29:00.6976296Z hint:
+2026-12-06T02:29:00.6976626Z hint: 	git branch -m <name>
+2026-12-06T02:29:00.6976904Z hint:
+2026-12-06T02:29:00.6977272Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T02:29:00.6993395Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/qa/.git/
+2026-12-06T02:29:00.7003546Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-06T02:29:00.7060722Z ##[endgroup]
+2026-12-06T02:29:00.7061486Z ##[group]Disabling automatic garbage collection
+2026-12-06T02:29:00.7063806Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T02:29:00.7085956Z ##[endgroup]
+2026-12-06T02:29:00.7086637Z ##[group]Setting up auth
+2026-12-06T02:29:00.7091118Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:29:00.7113138Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T02:29:01.1167558Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:29:01.1192496Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T02:29:01.1368760Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:29:01.1391408Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T02:29:01.1562552Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T02:29:01.1605391Z ##[endgroup]
+2026-12-06T02:29:01.1606050Z ##[group]Fetching the repository
+2026-12-06T02:29:01.1607088Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8386a470623a650e8c5bcdde6a55b77595abd324:refs/remotes/origin/claude/phase-02b-hdr2-winprep-r2-iqa
+2026-12-06T02:29:01.6215827Z From https://github.com/2013tib-droid/Xauusd
+2026-12-06T02:29:01.6216743Z  * [new ref]         8386a470623a650e8c5bcdde6a55b77595abd324 -> origin/claude/phase-02b-hdr2-winprep-r2-iqa
+2026-12-06T02:29:01.6219991Z ##[endgroup]
+2026-12-06T02:29:01.6220832Z ##[group]Determining the checkout info
+2026-12-06T02:29:01.6221794Z ##[endgroup]
+2026-12-06T02:29:01.6226882Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T02:29:01.6295261Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T02:29:01.6301132Z ##[group]Checking out the ref
+2026-12-06T02:29:01.6305454Z [command]/usr/bin/git checkout --progress --force -B claude/phase-02b-hdr2-winprep-r2-iqa refs/remotes/origin/claude/phase-02b-hdr2-winprep-r2-iqa
+2026-12-06T02:29:01.6540441Z Switched to a new branch 'claude/phase-02b-hdr2-winprep-r2-iqa'
+2026-12-06T02:29:01.6548154Z branch 'claude/phase-02b-hdr2-winprep-r2-iqa' set up to track 'origin/claude/phase-02b-hdr2-winprep-r2-iqa'.
+2026-12-06T02:29:01.6556219Z ##[endgroup]
+2026-12-06T02:29:01.6598004Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T02:29:01.6615027Z 8386a470623a650e8c5bcdde6a55b77595abd324
+2026-12-06T02:29:01.6621006Z ##[group]Removing auth
+2026-12-06T02:29:01.6623787Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:29:01.6645172Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T02:29:01.6826367Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:29:01.6841122Z http.https://github.com/.extraheader
+2026-12-06T02:29:01.6845392Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-06T02:29:01.6865455Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T02:29:01.7035318Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:29:01.7053648Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T02:29:01.7221029Z ##[endgroup]
+2026-12-06T02:29:01.7416668Z ##[group]Run actions/checkout@v4
+2026-12-06T02:29:01.7416947Z with:
+2026-12-06T02:29:01.7417204Z   ref: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:01.7417488Z   path: candidate
+2026-12-06T02:29:01.7417732Z   persist-credentials: false
+2026-12-06T02:29:01.7417996Z   repository: 2013tib-droid/Xauusd
+2026-12-06T02:29:01.7419772Z   token: ***
+2026-12-06T02:29:01.7419998Z   ssh-strict: true
+2026-12-06T02:29:01.7420224Z   ssh-user: git
+2026-12-06T02:29:01.7420449Z   clean: true
+2026-12-06T02:29:01.7420694Z   sparse-checkout-cone-mode: true
+2026-12-06T02:29:01.7420985Z   fetch-depth: 1
+2026-12-06T02:29:01.7421210Z   fetch-tags: false
+2026-12-06T02:29:01.7421458Z   show-progress: true
+2026-12-06T02:29:01.7421697Z   lfs: false
+2026-12-06T02:29:01.7421937Z   submodules: false
+2026-12-06T02:29:01.7422162Z   set-safe-directory: true
+2026-12-06T02:29:01.7422453Z   allow-unsafe-pr-checkout: false
+2026-12-06T02:29:01.7422705Z env:
+2026-12-06T02:29:01.7423058Z   CANDIDATE_SHA: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:01.7423497Z   JFOREX_API_SHA256: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2
+2026-12-06T02:29:01.7423867Z ##[endgroup]
+2026-12-06T02:29:01.8058523Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-06T02:29:01.8059301Z ##[group]Getting Git version info
+2026-12-06T02:29:01.8059743Z Working directory is '/home/runner/work/Xauusd/Xauusd/candidate'
+2026-12-06T02:29:01.8096303Z [command]/usr/bin/git version
+2026-12-06T02:29:01.8129211Z git version 2.56.1
+2026-12-06T02:29:01.8145575Z ##[endgroup]
+2026-12-06T02:29:01.8156017Z Temporarily overriding HOME='/home/runner/work/_temp/7deb7db0-7f5e-40c2-bff7-21795a2f6188' before making global git config changes
+2026-12-06T02:29:01.8156819Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T02:29:01.8159905Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/candidate
+2026-12-06T02:29:01.8184570Z ##[group]Initializing the repository
+2026-12-06T02:29:01.8188315Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd/candidate
+2026-12-06T02:29:01.8212133Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T02:29:01.8212978Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T02:29:01.8213674Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T02:29:01.8214597Z hint: call:
+2026-12-06T02:29:01.8214946Z hint:
+2026-12-06T02:29:01.8215260Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T02:29:01.8215566Z hint:
+2026-12-06T02:29:01.8215892Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T02:29:01.8216446Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T02:29:01.8216774Z hint:
+2026-12-06T02:29:01.8216972Z hint: 	git branch -m <name>
+2026-12-06T02:29:01.8217184Z hint:
+2026-12-06T02:29:01.8217525Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T02:29:01.8217987Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/candidate/.git/
+2026-12-06T02:29:01.8220796Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-06T02:29:01.8247377Z ##[endgroup]
+2026-12-06T02:29:01.8247843Z ##[group]Disabling automatic garbage collection
+2026-12-06T02:29:01.8248223Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T02:29:01.8272931Z ##[endgroup]
+2026-12-06T02:29:01.8273394Z ##[group]Setting up auth
+2026-12-06T02:29:01.8273858Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:29:01.8297085Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T02:29:01.8499370Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:29:01.8523831Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T02:29:01.8719444Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:29:01.8743152Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T02:29:01.8925993Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T02:29:01.8950858Z ##[endgroup]
+2026-12-06T02:29:01.8951322Z ##[group]Fetching the repository
+2026-12-06T02:29:01.8957143Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:02.1693156Z From https://github.com/2013tib-droid/Xauusd
+2026-12-06T02:29:02.1693717Z  * branch            65ab0920492d1e26d9021d6920da52a74124e404 -> FETCH_HEAD
+2026-12-06T02:29:02.1697542Z ##[endgroup]
+2026-12-06T02:29:02.1697989Z ##[group]Determining the checkout info
+2026-12-06T02:29:02.1699863Z ##[endgroup]
+2026-12-06T02:29:02.1705730Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T02:29:02.1743821Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T02:29:02.1764997Z ##[group]Checking out the ref
+2026-12-06T02:29:02.1769068Z [command]/usr/bin/git checkout --progress --force 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:02.1969073Z Note: switching to '65ab0920492d1e26d9021d6920da52a74124e404'.
+2026-12-06T02:29:02.1969534Z 
+2026-12-06T02:29:02.1970077Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-06T02:29:02.1970738Z changes and commit them, and you can discard any commits you make in this
+2026-12-06T02:29:02.1971324Z state without impacting any branches by switching back to a branch.
+2026-12-06T02:29:02.1971681Z 
+2026-12-06T02:29:02.1971967Z If you want to create a new branch to retain commits you create, you may
+2026-12-06T02:29:02.1972480Z do so (now or later) by using -c with the switch command. Example:
+2026-12-06T02:29:02.1972778Z 
+2026-12-06T02:29:02.1972954Z   git switch -c <new-branch-name>
+2026-12-06T02:29:02.1973237Z 
+2026-12-06T02:29:02.1973430Z Or undo this operation with:
+2026-12-06T02:29:02.1973644Z 
+2026-12-06T02:29:02.1973859Z   git switch -
+2026-12-06T02:29:02.1974297Z 
+2026-12-06T02:29:02.1974584Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-06T02:29:02.1975071Z 
+2026-12-06T02:29:02.1975302Z HEAD is now at 65ab092 Match vendor session bytes in Windows synthetic fixture
+2026-12-06T02:29:02.1976806Z ##[endgroup]
+2026-12-06T02:29:02.2002114Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T02:29:02.2018654Z 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:02.2026144Z ##[group]Removing auth
+2026-12-06T02:29:02.2029672Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:29:02.2051480Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T02:29:02.2223914Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:29:02.2241794Z http.https://github.com/.extraheader
+2026-12-06T02:29:02.2245313Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-06T02:29:02.2261140Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T02:29:02.2424819Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:29:02.2446251Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T02:29:02.2612447Z ##[endgroup]
+2026-12-06T02:29:02.2758418Z ##[group]Run actions/setup-python@v5
+2026-12-06T02:29:02.2758694Z with:
+2026-12-06T02:29:02.2758908Z   python-version: 3.12
+2026-12-06T02:29:02.2759129Z   check-latest: false
+2026-12-06T02:29:02.2760844Z   token: ***
+2026-12-06T02:29:02.2761083Z   update-environment: true
+2026-12-06T02:29:02.2761335Z   allow-prereleases: false
+2026-12-06T02:29:02.2761566Z   freethreaded: false
+2026-12-06T02:29:02.2761768Z env:
+2026-12-06T02:29:02.2762028Z   CANDIDATE_SHA: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:02.2762441Z   JFOREX_API_SHA256: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2
+2026-12-06T02:29:02.2762815Z ##[endgroup]
+2026-12-06T02:29:02.3743065Z ##[group]Installed versions
+2026-12-06T02:29:02.6836444Z (node:2637) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T02:29:02.6837326Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T02:29:02.6837991Z Successfully set up CPython (3.12.16)
+2026-12-06T02:29:02.6838766Z ##[endgroup]
+2026-12-06T02:29:02.6962724Z ##[group]Run actions/setup-java@v4
+2026-12-06T02:29:02.6963008Z with:
+2026-12-06T02:29:02.6963213Z   distribution: temurin
+2026-12-06T02:29:02.6963500Z   java-version: 21
+2026-12-06T02:29:02.6963725Z   java-package: jdk
+2026-12-06T02:29:02.6964010Z   check-latest: false
+2026-12-06T02:29:02.6964408Z   server-id: github
+2026-12-06T02:29:02.6964671Z   server-username: GITHUB_ACTOR
+2026-12-06T02:29:02.6964961Z   server-password: GITHUB_TOKEN
+2026-12-06T02:29:02.6965234Z   overwrite-settings: true
+2026-12-06T02:29:02.6965526Z   job-status: success
+2026-12-06T02:29:02.6967218Z   token: ***
+2026-12-06T02:29:02.6967416Z env:
+2026-12-06T02:29:02.6967702Z   CANDIDATE_SHA: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:02.6968104Z   JFOREX_API_SHA256: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2
+2026-12-06T02:29:02.6968522Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.6969023Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T02:29:02.6969392Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.6969741Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.6970096Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.6970475Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T02:29:02.6970763Z ##[endgroup]
+2026-12-06T02:29:02.9013376Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-12-06T02:29:02.9021575Z ##[group]Installed distributions
+2026-12-06T02:29:02.9053462Z Resolved Java 21.0.13+2 from tool-cache
+2026-12-06T02:29:02.9053724Z Setting Java 21.0.13+2 as the default
+2026-12-06T02:29:02.9059985Z (node:2645) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T02:29:02.9060455Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T02:29:02.9062331Z Creating toolchains.xml for JDK version 21 from temurin
+2026-12-06T02:29:02.9129869Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-06T02:29:02.9130084Z 
+2026-12-06T02:29:02.9130183Z Java configuration:
+2026-12-06T02:29:02.9130385Z   Distribution: temurin
+2026-12-06T02:29:02.9130579Z   Version: 21.0.13+2
+2026-12-06T02:29:02.9130850Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T02:29:02.9131054Z 
+2026-12-06T02:29:02.9131346Z ##[endgroup]
+2026-12-06T02:29:02.9141921Z Creating settings.xml with server-id: github
+2026-12-06T02:29:02.9155511Z Writing to /home/runner/.m2/settings.xml
+2026-12-06T02:29:02.9295485Z ##[group]Run test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+2026-12-06T02:29:02.9296075Z [36;1mtest "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_SHA"[0m
+2026-12-06T02:29:02.9296546Z [36;1mpython -m pip install -r candidate/requirements-data.txt[0m
+2026-12-06T02:29:02.9296991Z [36;1mcp -r qa/scripts/winprep_r2_iqa2 candidate/scripts/[0m
+2026-12-06T02:29:02.9297828Z [36;1mcurl -fsSL -o "$RUNNER_TEMP/jforex-api.jar" https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar[0m
+2026-12-06T02:29:02.9298767Z [36;1mecho "$JFOREX_API_SHA256  $RUNNER_TEMP/jforex-api.jar" | sha256sum -c[0m
+2026-12-06T02:29:02.9334326Z shell: /usr/bin/bash -e {0}
+2026-12-06T02:29:02.9334881Z env:
+2026-12-06T02:29:02.9335410Z   CANDIDATE_SHA: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:02.9336208Z   JFOREX_API_SHA256: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2
+2026-12-06T02:29:02.9337104Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.9337801Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T02:29:02.9338241Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.9338625Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.9339021Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:02.9339407Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T02:29:02.9339874Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T02:29:02.9340396Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T02:29:02.9340817Z ##[endgroup]
+2026-12-06T02:29:07.7510495Z Collecting numpy==2.5.5 (from -r candidate/requirements-data.txt (line 2))
+2026-12-06T02:29:07.9478491Z   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+2026-12-06T02:29:08.0563768Z Collecting pandas==3.1.2 (from -r candidate/requirements-data.txt (line 3))
+2026-12-06T02:29:08.1218025Z   Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+2026-12-06T02:29:08.1589206Z Collecting python-dateutil==4.0.0 (from -r candidate/requirements-data.txt (line 4))
+2026-12-06T02:29:08.2206259Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-06T02:29:08.2628708Z Collecting pytest==9.2.0 (from -r candidate/requirements-data.txt (line 5))
+2026-12-06T02:29:08.3245381Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-06T02:29:08.3509864Z Collecting iniconfig==2.3.1 (from -r candidate/requirements-data.txt (line 6))
+2026-12-06T02:29:08.4122527Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-06T02:29:08.4349863Z Collecting packaging==26.4 (from -r candidate/requirements-data.txt (line 7))
+2026-12-06T02:29:08.4963049Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-06T02:29:08.5180893Z Collecting pluggy==1.7.0 (from -r candidate/requirements-data.txt (line 8))
+2026-12-06T02:29:08.5857744Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-06T02:29:08.6122507Z Collecting Pygments==2.21.0 (from -r candidate/requirements-data.txt (line 9))
+2026-12-06T02:29:08.6751256Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-06T02:29:08.7089057Z Collecting tzdata==2026.6 (from -r candidate/requirements-data.txt (line 10))
+2026-12-06T02:29:08.7725882Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-06T02:29:08.8131949Z Collecting PyYAML==6.0.3 (from -r candidate/requirements-data.txt (line 11))
+2026-12-06T02:29:08.8746336Z   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-06T02:29:08.9420491Z Collecting pyarrow==21.0.0 (from -r candidate/requirements-data.txt (line 12))
+2026-12-06T02:29:09.0063384Z   Downloading pyarrow-21.0.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-06T02:29:09.1879843Z Collecting duckdb==1.4.3 (from -r candidate/requirements-data.txt (line 13))
+2026-12-06T02:29:09.2523435Z   Downloading duckdb-1.4.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.3 kB)
+2026-12-06T02:29:09.3235990Z Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+2026-12-06T02:29:09.9205516Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 37.8 MB/s  0:00:00
+2026-12-06T02:29:09.9830551Z Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+2026-12-06T02:29:10.0799040Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 124.0 MB/s  0:00:00
+2026-12-06T02:29:10.1441788Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-06T02:29:10.2073645Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-06T02:29:10.2771543Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-06T02:29:10.3406165Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-06T02:29:10.4032277Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-06T02:29:10.4661617Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-06T02:29:10.4766051Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 113.0 MB/s  0:00:00
+2026-12-06T02:29:10.5389065Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-06T02:29:10.6044402Z Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+2026-12-06T02:29:10.6118587Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 99.5 MB/s  0:00:00
+2026-12-06T02:29:10.6814351Z Downloading pyarrow-21.0.0-cp312-cp312-manylinux_2_28_x86_64.whl (42.8 MB)
+2026-12-06T02:29:11.1331617Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.8/42.8 MB 94.7 MB/s  0:00:00
+2026-12-06T02:29:11.2076377Z Downloading duckdb-1.4.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (20.5 MB)
+2026-12-06T02:29:11.4764840Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 20.5/20.5 MB 75.8 MB/s  0:00:00
+2026-12-06T02:29:12.0367365Z Installing collected packages: tzdata, PyYAML, Pygments, pyarrow, pluggy, packaging, numpy, iniconfig, duckdb, python-dateutil, pytest, pandas
+2026-12-06T02:29:18.6512285Z 
+2026-12-06T02:29:18.6524705Z Successfully installed PyYAML-6.0.3 Pygments-2.21.0 duckdb-1.4.3 iniconfig-2.3.1 numpy-2.5.5 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 pyarrow-21.0.0 pytest-9.2.0 python-dateutil-4.0.0 tzdata-2026.6
+2026-12-06T02:29:19.0516661Z /home/runner/work/_temp/jforex-api.jar: OK
+2026-12-06T02:29:19.0545822Z ##[group]Run IQA2_JFOREX_JAR="$RUNNER_TEMP/jforex-api.jar" python -m pytest -q -p no:cacheprovider -rxs scripts/winprep_r2_iqa2
+2026-12-06T02:29:19.0546444Z [36;1mIQA2_JFOREX_JAR="$RUNNER_TEMP/jforex-api.jar" python -m pytest -q -p no:cacheprovider -rxs scripts/winprep_r2_iqa2[0m
+2026-12-06T02:29:19.0564681Z shell: /usr/bin/bash -e {0}
+2026-12-06T02:29:19.0564888Z env:
+2026-12-06T02:29:19.0565084Z   CANDIDATE_SHA: 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-06T02:29:19.0565428Z   JFOREX_API_SHA256: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2
+2026-12-06T02:29:19.0565777Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:19.0566080Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-06T02:29:19.0566381Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:19.0566657Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:19.0566973Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-06T02:29:19.0567250Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-06T02:29:19.0567560Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T02:29:19.0567900Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-06T02:29:19.0568179Z ##[endgroup]
+2026-12-06T02:29:49.8814607Z ........................................................................ [ 72%]
+2026-12-06T02:30:03.9968259Z ......................x.....                                             [100%]
+2026-12-06T02:30:03.9969041Z =========================== short test summary info ============================
+2026-12-06T02:30:03.9969812Z XFAIL scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_new06_forged_pending_on_final_window_should_be_refused - NEW-06: an unregistered forged pending reopens a FINAL window
+2026-12-06T02:30:03.9970357Z 99 passed, 1 xfailed in 44.20s
+2026-12-06T02:30:04.0343004Z Post job cleanup.
+2026-12-06T02:30:04.1372389Z (node:4865) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T02:30:04.1373062Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T02:30:04.1534519Z Post job cleanup.
+2026-12-06T02:30:04.2495583Z (node:4873) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-06T02:30:04.2505570Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-06T02:30:04.2664457Z Post job cleanup.
+2026-12-06T02:30:04.3317761Z [command]/usr/bin/git version
+2026-12-06T02:30:04.3348670Z git version 2.56.1
+2026-12-06T02:30:04.3372353Z Temporarily overriding HOME='/home/runner/work/_temp/51c2f4cc-a52b-4ea1-9bc0-17c2f9955d18' before making global git config changes
+2026-12-06T02:30:04.3373234Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T02:30:04.3375722Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/candidate
+2026-12-06T02:30:04.3405991Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:30:04.3429128Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T02:30:04.3628739Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:30:04.3639102Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T02:30:04.3877473Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:30:04.3926672Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T02:30:04.4283297Z Post job cleanup.
+2026-12-06T02:30:04.4933014Z [command]/usr/bin/git version
+2026-12-06T02:30:04.4974726Z git version 2.56.1
+2026-12-06T02:30:04.5006406Z Temporarily overriding HOME='/home/runner/work/_temp/ffa31971-6e75-456d-bf5f-465f314b87a1' before making global git config changes
+2026-12-06T02:30:04.5007112Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T02:30:04.5012230Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd/qa
+2026-12-06T02:30:04.5047387Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:30:04.5073374Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T02:30:04.5292723Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:30:04.5322740Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T02:30:04.5528236Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:30:04.5551138Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T02:30:04.5855065Z Cleaning up orphan processes
+2026-12-06T02:30:04.6101626Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

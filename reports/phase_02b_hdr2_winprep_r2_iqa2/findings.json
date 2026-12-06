@@ -1,0 +1,314 @@
+{
+  "schema": "phase-02b-hdr2-winprep-r2-iqa2/findings/v1",
+  "candidate": {
+    "branch": "codex/phase-02b-hdr2-r1-winprep-r2",
+    "sha": "65ab0920492d1e26d9021d6920da52a74124e404",
+    "not_audited_tip": "c40def5 (reports only)",
+    "hosted_ci_run": 47528159500
+  },
+  "baselines": {
+    "r1": "7ec01c10eb0942fb15b32d4912367aefd66f3ee8",
+    "r1_iqa": "93d3c7a",
+    "first_pass_r2_iqa": "8ca4245"
+  },
+  "qa_hosted_ci_run": 47598429811,
+  "verdicts": {
+    "engineering": "PASS WITH LIMITATIONS",
+    "windows_readiness": "PASS WITH LIMITATIONS (hosted only; NEW-07 open)",
+    "owner_integration": "NOT VERIFIED",
+    "bounded_pilot": "NO-GO / NOT AUTHORIZED",
+    "full_historical_acquisition": "NOT AUTHORIZED",
+    "provider_qualification": "NOT QUALIFIED",
+    "phase_04": "NOT AUTHORIZED"
+  },
+  "open_high_or_medium": [],
+  "open_low": [
+    "NEW-06",
+    "NEW-07",
+    "IQA2-01",
+    "IQA2-02"
+  ],
+  "tests": {
+    "candidate_developer": {
+      "passed": 410
+    },
+    "iqa2_mt5": {
+      "passed": 52,
+      "xfailed": 1
+    },
+    "iqa2_jforex_stub": {
+      "passed": 51
+    },
+    "iqa2_hosted_official_jar_at_8386a47": {
+      "passed": 99,
+      "xfailed": 1
+    },
+    "iqa2_windows_mt5_at_8386a47": {
+      "powershell_5_1": {
+        "passed": 48,
+        "xfailed": 1
+      },
+      "pwsh_7": {
+        "passed": 48,
+        "xfailed": 1
+      }
+    },
+    "first_pass_r2_iqa": {
+      "passed": 25,
+      "xfailed": 1
+    },
+    "iqa2_on_r1_baseline": {
+      "failed": 73,
+      "passed": 30,
+      "xfailed": 1,
+      "note": "final test set; some failures structural (no ledger on R1)"
+    },
+    "iqa2_total_candidate": {
+      "passed": 103,
+      "xfailed": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "IQA-01",
+      "severity": "HIGH",
+      "title": "Unauthorized acquisition",
+      "previous_verdict": "FIXED",
+      "verdict": "FIXED",
+      "evidence": "No regression; R1 IQA suite passes on R2; legacy entry points retired; M01-M05 killed by at least one suite.",
+      "residual": "Approval strings prove intent, not identity.",
+      "independent_tests": []
+    },
+    {
+      "id": "IQA-02",
+      "severity": "HIGH",
+      "title": "JForex settings tampering",
+      "previous_verdict": "FIXED",
+      "verdict": "FIXED",
+      "evidence": "No regression; Java probes 05a all expectations met; M06-M09 killed by at least one suite.",
+      "residual": "Owner desktop getFilesDir agreement NOT VERIFIED.",
+      "independent_tests": []
+    },
+    {
+      "id": "IQA-03",
+      "severity": "HIGH",
+      "title": "Orphan overwrite",
+      "previous_verdict": "FIXED",
+      "verdict": "FIXED",
+      "evidence": "Foreign retained records refused; I-extra and J-extra killed by this pass only.",
+      "residual": null,
+      "independent_tests": [
+        "test_iqa2_jforex.py::test_store_damage_is_refused[foreign-record]"
+      ]
+    },
+    {
+      "id": "IQA-04",
+      "severity": "HIGH",
+      "title": "Missing earlier snapshot",
+      "previous_verdict": "PARTIALLY FIXED",
+      "verdict": "FIXED",
+      "evidence": "Tail, middle, earlier, reordered, swapped, truncated and forged evidence refused on verify_chain, inventory, replay and resume with 0 provider calls and unchanged bytes/ledger.",
+      "residual": "M12/M14/P-receipt survive developer suites.",
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_committed_tail_deletion_is_refused",
+        "test_iqa2_mt5.py::test_middle_window_deletion_is_refused",
+        "test_iqa2_mt5.py::test_receipts_and_anchors_reordered_between_windows_are_refused"
+      ]
+    },
+    {
+      "id": "IQA-05",
+      "severity": "MEDIUM",
+      "title": "Interrupted first run",
+      "previous_verdict": "FIXED",
+      "verdict": "FIXED",
+      "evidence": "153-event in-process sweep incl. SQLite commit boundaries: 153/153 recovered COMPLETE with no byte loss; 126/126 cut+loss refused with 0 calls; JForex 6 boundary states recover, 8 boundary+loss cases refused.",
+      "residual": "Power loss / NTFS ordering NOT VERIFIED.",
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_interruption_sweep_including_sqlite_commit_boundaries",
+        "test_iqa2_jforex.py::test_interrupted_boundary_recovers_without_reacquiring_retained_intent",
+        "test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused"
+      ]
+    },
+    {
+      "id": "IQA-06",
+      "severity": "MEDIUM",
+      "title": "Duplicate evidence IDs",
+      "previous_verdict": "FIXED",
+      "verdict": "FIXED",
+      "evidence": "No regression; M19-M21 killed by independent suite.",
+      "residual": "Windows ADS/reserved names NOT VERIFIED.",
+      "independent_tests": []
+    },
+    {
+      "id": "IQA-07",
+      "severity": "MEDIUM",
+      "title": "Ambiguous Windows instructions",
+      "previous_verdict": "FIXED",
+      "verdict": "FIXED",
+      "evidence": "No regression.",
+      "residual": "Owner execution NOT VERIFIED.",
+      "independent_tests": []
+    },
+    {
+      "id": "NEW-01",
+      "severity": "MEDIUM",
+      "title": "Tail truncation accepted",
+      "previous_verdict": "OPEN",
+      "verdict": "FIXED",
+      "evidence": "MT5 tail 1/2/4 windows and partial tail refused (R1: DID NOT RAISE). JForex tail 1/2/3 hours and single final artifact refused with calls=0 (R1: 1..744 calls).",
+      "residual": "Coordinated rollback of both stores out of model (observed).",
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_committed_tail_deletion_is_refused",
+        "test_iqa2_mt5.py::test_partial_tail_deletion_is_refused",
+        "test_iqa2_jforex.py::test_committed_tail_deletion_is_refused",
+        "test_iqa2_jforex.py::test_single_artifact_of_final_hour_deleted_is_refused"
+      ]
+    },
+    {
+      "id": "NEW-02",
+      "severity": "LOW",
+      "title": "Receipt rewrite with recomputed anchor",
+      "previous_verdict": "OPEN (accepted residual)",
+      "verdict": "FIXED",
+      "evidence": "Artifact-only forgery (both providers), fabricated data, widened plan, store-only rewrites with recomputed heads, substituted head and scope transfer refused.",
+      "residual": "Write access to both stores defeats SHA-256 integrity (trust boundary). Store-only removal of a superseded generation is invisible but lossless.",
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_artifact_only_receipt_rewrite_with_recomputed_digests_is_refused",
+        "test_iqa2_mt5.py::test_store_only_rewrite_with_recomputed_heads_is_refused",
+        "test_iqa2_jforex.py::test_artifact_only_forgery_with_consistent_digests_is_refused"
+      ],
+      "first_pass_verdict": "MITIGATED WITH LIMITATIONS"
+    },
+    {
+      "id": "NEW-03",
+      "severity": "LOW",
+      "title": "Java archive redirection",
+      "previous_verdict": "OPEN",
+      "verdict": "FIXED",
+      "evidence": "O8 moved=false calls=0 (R1 moved=true); symlinked archive/store/root, occupied archive and traversal refused; hosted Windows junction refused (candidate CI); J-archive-all killed.",
+      "residual": "No SecureDirectoryStream on Windows; privileged concurrent swap out of model. MT5 counterpart is NEW-07.",
+      "independent_tests": [
+        "test_iqa2_jforex.py::test_symlinked_interruption_archive_is_refused_before_moving_staging",
+        "test_iqa2_jforex.py::test_occupied_archive_path_and_traversal_are_refused"
+      ],
+      "first_pass_verdict": "MITIGATED WITH LIMITATIONS"
+    },
+    {
+      "id": "NEW-04",
+      "severity": "LOW",
+      "title": "Runbook gaps",
+      "previous_verdict": "OPEN",
+      "verdict": "FIXED",
+      "evidence": "Execution policy, ACL/time expectations and py prerequisite present at 65ab092.",
+      "residual": "Owner execution NOT VERIFIED.",
+      "independent_tests": []
+    },
+    {
+      "id": "NEW-05",
+      "severity": "LOW",
+      "title": "Legacy probes accept Pilot acknowledgement",
+      "previous_verdict": "OPEN",
+      "verdict": "FIXED",
+      "evidence": "probe_mt5_history.py CLI and import-level probe() never import MetaTrader5; JForexHistoryProbe calls=0 for 4 dates (R1 calls>=1).",
+      "residual": null,
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_legacy_mt5_cli_and_import_bypass_never_load_the_sdk",
+        "test_iqa2_jforex.py::test_retired_legacy_probe_issues_no_history_request"
+      ]
+    },
+    {
+      "id": "NEW-06",
+      "severity": "LOW",
+      "title": "Unregistered forged pending is committed during recovery",
+      "previous_verdict": "OPEN (LOW, NEW in first pass)",
+      "verdict": "OPEN",
+      "evidence": "(a) FINAL OBSERVED window reopened: 2 provider calls, forged TIMEOUT generation committed, outcome COMPLETE again, no loss. (b) Forged pending for never-attempted later window committed to the ledger before the earlier-checkpoint refusal; every later resume refused (0 calls) - operation blocked permanently. Both reproduce on R1 (pre-existing).",
+      "residual": "Requires write access to the private checkpoints folder.",
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_new06_observed_impact_of_forged_pending_on_final_window",
+        "test_iqa2_mt5.py::test_new06_forged_pending_on_final_window_should_be_refused (strict xfail)",
+        "test_iqa2_mt5.py::test_new06_variant_forged_pending_for_unattempted_later_window"
+      ],
+      "scope": "pre-existing",
+      "files": [
+        "scripts/mt5_history_export.py:607 recover_attempts",
+        "scripts/mt5_history_export.py:554 commit_attempt"
+      ]
+    },
+    {
+      "id": "NEW-07",
+      "severity": "LOW",
+      "title": "MT5 archive_partial and directory checks do not detect NTFS junctions",
+      "previous_verdict": "NOT VERIFIED (first pass)",
+      "verdict": "OPEN - CONFIRMED",
+      "evidence": "Hosted Windows Server 2025, Python 3.12.10, PowerShell 5.1.26100 and 7.6.10 jobs (QA run 47598429811): junction at raw/interrupted has is_symlink=False, islink=False, is_junction=True; archive_partial did not refuse; staging moved outside the private tree. Junctioned raw/ not refused. Symlink control refused.",
+      "residual": "Requires local write access to create the junction; only uncommitted staging is moved.",
+      "independent_tests": [
+        "junction_probe.py (Windows, hosted)",
+        "test_iqa2_mt5.py::test_new07_archive_relies_only_on_is_symlink (simulated)"
+      ],
+      "files": [
+        "scripts/mt5_history_export.py archive_partial"
+      ]
+    },
+    {
+      "id": "IQA2-01",
+      "severity": "LOW",
+      "title": "M12 redundancy claim is wrong; developer suites do not pin M12 or M14",
+      "previous_verdict": null,
+      "verdict": "OPEN",
+      "evidence": "M12 survives dev, R1 IQA and handoff-named tests but is killed by this pass; with M12 removed verify_chain accepts a forged out-of-order window and resume makes provider calls (evidence 10). M14 is sole guard against an orphan anchor.",
+      "residual": "Documentation and test gap only.",
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_new06_variant_forged_pending_for_unattempted_later_window",
+        "test_iqa2_mt5.py::test_orphan_anchor_for_uncommitted_window_is_refused",
+        "m12_consequence.py"
+      ]
+    },
+    {
+      "id": "IQA2-02",
+      "severity": "LOW",
+      "title": "Runbook custody omits the SQLite -journal sidecar",
+      "previous_verdict": null,
+      "verdict": "OPEN",
+      "evidence": "Ledger uses rollback journal with synchronous=EXTRA; sweep observed a hot journal leaving the ledger unreadable read-only. Runbook keeps <folder>.mt5-commitment.sqlite only.",
+      "residual": "Documentation only; writer recovers in place.",
+      "independent_tests": [
+        "test_iqa2_mt5.py::test_interruption_sweep_including_sqlite_commit_boundaries"
+      ],
+      "files": [
+        "reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md:130"
+      ]
+    },
+    {
+      "id": "INFO-1",
+      "severity": "INFO",
+      "title": "Candidate CI '5.1' job runs pytest and junction check under pwsh 7",
+      "previous_verdict": null,
+      "verdict": "NOTE",
+      "evidence": "Only the smoke step runs under Windows PowerShell 5.1.",
+      "residual": null,
+      "independent_tests": []
+    },
+    {
+      "id": "INFO-2",
+      "severity": "INFO",
+      "title": "R2 remediation report at the candidate SHA is a stub",
+      "previous_verdict": null,
+      "verdict": "NOTE",
+      "evidence": "Full text only on c40def5 (reports-only, not audited as candidate).",
+      "residual": null,
+      "independent_tests": []
+    },
+    {
+      "id": "INFO-3",
+      "severity": "INFO",
+      "title": "XM operation event log not used as third witness when both stores are deleted",
+      "previous_verdict": null,
+      "verdict": "NOTE",
+      "evidence": "Out of model.",
+      "residual": null,
+      "independent_tests": []
+    }
+  ]
+}

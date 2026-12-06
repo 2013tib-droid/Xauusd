@@ -1,0 +1,4 @@
+...................x......                                               [100%]
+=========================== short test summary info ============================
+XFAIL scripts/winprep_r2_iqa/test_independent_r2.py::test_forged_pending_cannot_reopen_a_final_committed_window - NEW-06: an artifact-only .pending that appends a forged attempt to a FINAL committed MT5 window is committed during recovery and the window is re-requested from the provider
+25 passed, 1 xfailed in 19.41s

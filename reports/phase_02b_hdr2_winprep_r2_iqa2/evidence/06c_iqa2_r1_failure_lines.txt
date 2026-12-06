@@ -1,0 +1,146 @@
+E   AssertionError: {'calls': 1, 'first': 1678716000000, 'line': 'IQA2 calls=1 first=1678716000000 stopped=true err= out=HDR2 private fold...ed_pilot_is_not_re0/files/iqa2-pilot | observed hourly chunks 1 | unclassified empty chun
+    assert 1 == 0
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError: {'calls': 1, 'first': 1678716000000, 'line': 'IQA2 calls=1 first=1678716000000 stopped=true err= out=HDR2 private fold...ed_pilot_is_not_re0/files/iqa2-pilot | obser
+E   AssertionError: {'calls': 742, 'first': 1577844000000, 'line': 'IQA2 calls=742 first=1577844000000 stopped=true err= out=HDR2 private ..._tail_deletion_i0/files/iqa2-month | observed hourly chunks 744 | unclassified empty chun
+    assert 742 == 0
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError: {'calls': 742, 'first': 1577844000000, 'line': 'IQA2 calls=742 first=1577844000000 stopped=true err= out=HDR2 private ..._tail_deletion_i0/files/iqa2-month | observe
+E   AssertionError: {'calls': 743, 'first': 1577840400000, 'line': 'IQA2 calls=743 first=1577840400000 stopped=true err= out=HDR2 private ..._tail_deletion_i1/files/iqa2-month | observed hourly chunks 744 | unclassified empty chun
+    assert 743 == 0
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError: {'calls': 743, 'first': 1577840400000, 'line': 'IQA2 calls=743 first=1577840400000 stopped=true err= out=HDR2 private ..._tail_deletion_i1/files/iqa2-month | observe
+E   AssertionError: {'calls': 744, 'first': 1577836800000, 'line': 'IQA2 calls=744 first=1577836800000 stopped=true err= out=HDR2 private ..._tail_deletion_i2/files/iqa2-month | observed hourly chunks 744 | unclassified empty chun
+    assert 744 == 0
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError: {'calls': 744, 'first': 1577836800000, 'line': 'IQA2 calls=744 first=1577836800000 stopped=true err= out=HDR2 private ..._tail_deletion_i2/files/iqa2-month | observe
+E   AssertionError: {'calls': 741, 'first': 1577847600000, 'line': 'IQA2 calls=741 first=1577847600000 stopped=true err= out=HDR2 private ...only_forgery_wit0/files/iqa2-month | observed hourly chunks 744 | unclassified empty chun
+    assert 741 == 0
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError: {'calls': 741, 'first': 1577847600000, 'line': 'IQA2 calls=741 first=1577847600000 stopped=true err= out=HDR2 private ...only_forgery_wit0/files/iqa2-month | observe
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_s0/files/iqa2-month.jforex-commitment'
+/usr/lib/python3.12/shutil.py:773: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_s0/files/iqa2-month.jforex-commitment'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_s1/files/iqa2-month.jforex-commitment/scope'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_s1/files/iqa2-month.jforex-commitment/scope'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_f0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.prepared'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_f0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.prepared'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_m0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_m0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_m1/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.prepared'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_m1/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.prepared'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_f1/files/iqa2-month.jforex-commitment/notes.txt'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_f1/files/iqa2-month.jforex-commitment/notes.txt'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_f2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_f2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_h0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_h0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_s2/files/iqa2-month.jforex-commitment/scope'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_store_damage_is_refused_s2/files/iqa2-month.jforex-commitment/scope'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_final_committed_record_lo0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_final_committed_record_lo0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_stale_store_over_current_0/files/iqa2-month.jforex-commitment'
+/usr/lib/python3.12/shutil.py:598: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_stale_store_over_current_0/files/iqa2-month.jforex-commitment'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_stale_artifacts_over_curr0/files/iqa2-month.jforex-commitment'
+/usr/lib/python3.12/shutil.py:598: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_stale_artifacts_over_curr0/files/iqa2-month.jforex-commitment'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_observation_coordinated_r0/files/iqa2-month.jforex-commitment'
+/usr/lib/python3.12/shutil.py:598: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_observation_coordinated_r0/files/iqa2-month.jforex-commitment'
+E   AssertionError: {'calls': 744, 'first': 1577836800000, 'line': 'IQA2 calls=744 first=1577836800000 stopped=true err= out=HDR2 private ...xport_with_retai0/files/iqa2-month | observed hourly chunks 744 | unclassified empty chun
+    assert 744 == 0
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:340: AssertionError: {'calls': 744, 'first': 1577836800000, 'line': 'IQA2 calls=744 first=1577836800000 stopped=true err= out=HDR2 private ...xport_with_retai0/files/iqa2-month | observe
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_reco5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus6/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus6/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus7/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_interrupted_boundary_plus7/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_symlinked_interruption_ar0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_symlinked_interruption_ar0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_symlinked_store_interrupt0/files/iqa2-month.jforex-commitment' -> '/tmp/pytest-of-root/pytest-14/test_symlinked_store_interrupt0/real-
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_symlinked_store_interrupt0/files/iqa2-month.jforex-commitment'
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_symlinked_store_interrupt0/files/iqa2-month.jforex-commitment'
+E   assert 741 == 0
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:442: assert 741 == 0
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_occupied_archive_path_and0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_occupied_archive_path_and0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+E   AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=8 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_issu0/files/phase-02b-alt-243557634070390332\n'
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=8 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_is
+E   AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_issu1/files/phase-02b-alt-12845683161041619542\
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_is
+E   AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1636380000000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_issu2/files/phase-02b-alt-14703820906625636549\
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1636380000000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_is
+E   AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1796047200000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_issu3/files/phase-02b-alt-14575317520077844081\
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1796047200000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-14/test_retired_legacy_probe_is
+E   TypeError: 'NoneType' object is not subscriptable
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:217: TypeError: 'NoneType' object is not subscriptable
+E   Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+E   Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+E   Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger0/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger0/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger1/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger1/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger2/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger2/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger3/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger3/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger4/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger4/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger5/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_damaged_or_missing_ledger5/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_ledger_rollback_to_earlie0/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_ledger_rollback_to_earlie0/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_stale_artifacts_against_c0/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_stale_artifacts_against_c0/pilot.mt5-commitment.sqlite'
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_observation_coordinated_r1/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_observation_coordinated_r1/pilot.mt5-commitment.sqlite'
+E   sqlite3.OperationalError: no such table: operation
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: sqlite3.OperationalError: no such table: operation
+E   sqlite3.OperationalError: no such table: operation
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: sqlite3.OperationalError: no such table: operation
+E   sqlite3.OperationalError: no such table: operation
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: sqlite3.OperationalError: no such table: operation
+E   sqlite3.OperationalError: no such table: operation
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: sqlite3.OperationalError: no such table: operation
+E   sqlite3.OperationalError: no such table: operation
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: sqlite3.OperationalError: no such table: operation
+E   sqlite3.OperationalError: no such table: history
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:444: sqlite3.OperationalError: no such table: history
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_ledger_scope_bound_to_des0/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_ledger_scope_bound_to_des0/pilot.mt5-commitment.sqlite'
+E   Failed: DID NOT RAISE ValueError
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:470: Failed: DID NOT RAISE ValueError
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_pre_r2_folder_without_led0/pilot.mt5-commitment.sqlite'
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-14/test_pre_r2_folder_without_led0/pilot.mt5-commitment.sqlite'
+E   sqlite3.OperationalError: no such table: pending
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:519: sqlite3.OperationalError: no such table: pending
+E   AssertionError: resume changed artifact or ledger bytes
+    assert {'checkpoints...113b9e3', ...} == {'checkpoints...113b9e3', ...}
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:173: AssertionError: resume changed artifact or ledger bytes
+E   TypeError: 'NoneType' object is not subscriptable
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:569: TypeError: 'NoneType' object is not subscriptable
+E   Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+E   TypeError: 'NoneType' object is not subscriptable
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:608: TypeError: 'NoneType' object is not subscriptable
+E   AttributeError: <module 'scripts.mt5_history_export' from 'scripts/mt5_history_export.py'> has no attribute 'sqlite3'
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:672: AttributeError: <module 'scripts.mt5_history_export' from '$SCRATCH/r1/scripts/mt5_history_export.py'> has no attribute 'sqlite3'

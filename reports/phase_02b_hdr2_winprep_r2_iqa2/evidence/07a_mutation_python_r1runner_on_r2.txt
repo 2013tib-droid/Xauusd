@@ -1,0 +1,23 @@
+baseline dev survived mine survived
+M01 IQA-01 mt5_history_export.py        dev=KILLED   independent=KILLED
+M02 IQA-01 mt5_history_export.py        dev=survived independent=KILLED
+M03 IQA-01 mt5_history_export.py        dev=KILLED   independent=KILLED
+M04 IQA-01 mt5_history_export.py        dev=KILLED   independent=KILLED
+M05 IQA-01 winprep.py                   dev=KILLED   independent=KILLED
+M06 IQA-02 winprep.py                   dev=KILLED   independent=survived
+M07 IQA-02 winprep.py                   dev=survived independent=KILLED
+M08 IQA-02 winprep.py                   dev=KILLED   independent=survived
+M09 IQA-02 winprep.py                   dev=survived independent=KILLED
+M10 IQA-03 winprep.py                   dev=survived independent=KILLED
+M11 IQA-04 mt5_history_export.py        dev=KILLED   independent=KILLED
+M12 IQA-04 mt5_history_export.py        dev=survived independent=survived
+M13 IQA-04 mt5_history_export.py        dev=KILLED   independent=KILLED
+M14 IQA-04 mt5_history_export.py        dev=survived independent=survived
+M15 IQA-04 validate_broker_history.py   dev=KILLED   independent=KILLED
+M16 IQA-05 mt5_history_export.py        dev=KILLED   independent=KILLED
+M17 IQA-05 mt5_history_export.py        dev=KILLED   independent=KILLED
+M18 IQA-05 mt5_history_export.py        dev=KILLED   independent=KILLED
+M19 IQA-06 hdr2_evidence.py             dev=KILLED   independent=KILLED
+M20 IQA-06 hdr2_evidence.py             dev=survived independent=KILLED
+M21 IQA-06 mt5_history_export.py        dev=survived independent=KILLED
+exit=0

@@ -1,0 +1,2555 @@
+.FFFF........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFF................F [ 73%]
+FFFFFFFFFFFFFFFFF..FFFFFF.                                               [100%]
+=================================== FAILURES ===================================
+_________________ test_completed_pilot_is_not_requested_again __________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_completed_pilot_is_not_re0')
+
+    def test_completed_pilot_is_not_requested_again(java, tmp_path):
+        desk = Desk(java, tmp_path, folder="iqa2-pilot", window=PILOT, stage="Pilot")
+        assert desk.run()["calls"] == 1
+        assert desk.inventory() == "ACCEPT"
+        assert desk.run()["calls"] == 0
+        for path in desk.artifacts(0):
+            path.unlink()
+>       assert_refused(desk)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+desk = <winprep_r2_iqa2.test_iqa2_jforex.Desk object at 0x7f6cae342f30>
+inventory_modes = (False, True)
+
+    def assert_refused(desk, inventory_modes=(False, True)):
+        before = desk.snapshot()
+        result = desk.run(stop_after=-1)
+>       assert result["calls"] == 0, result
+E       AssertionError: {'calls': 1, 'first': 1678716000000, 'line': 'IQA2 calls=1 first=1678716000000 stopped=true err= out=HDR2 private fold...ed_pilot_is_not_re0/files/iqa2-pilot | observed hourly chunks 1 | unclassified empty chunks 0 | excluded-row chunks 0'}
+E       assert 1 == 0
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError
+_______________ test_committed_tail_deletion_is_refused[hours0] ________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i0')
+hours = [2]
+
+    @pytest.mark.parametrize("hours", [[2], [1, 2], [0, 1, 2]])
+    def test_committed_tail_deletion_is_refused(java, tmp_path, hours):
+        desk = committed_desk(java, tmp_path)
+        for hour in hours:
+            for path in desk.artifacts(hour):
+                path.unlink()
+>       assert_refused(desk)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+desk = <winprep_r2_iqa2.test_iqa2_jforex.Desk object at 0x7f6cabb2cb00>
+inventory_modes = (False, True)
+
+    def assert_refused(desk, inventory_modes=(False, True)):
+        before = desk.snapshot()
+        result = desk.run(stop_after=-1)
+>       assert result["calls"] == 0, result
+E       AssertionError: {'calls': 742, 'first': 1577844000000, 'line': 'IQA2 calls=742 first=1577844000000 stopped=true err= out=HDR2 private ..._tail_deletion_i0/files/iqa2-month | observed hourly chunks 744 | unclassified empty chunks 0 | excluded-row chunks 0'}
+E       assert 742 == 0
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError
+_______________ test_committed_tail_deletion_is_refused[hours1] ________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i1')
+hours = [1, 2]
+
+    @pytest.mark.parametrize("hours", [[2], [1, 2], [0, 1, 2]])
+    def test_committed_tail_deletion_is_refused(java, tmp_path, hours):
+        desk = committed_desk(java, tmp_path)
+        for hour in hours:
+            for path in desk.artifacts(hour):
+                path.unlink()
+>       assert_refused(desk)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+desk = <winprep_r2_iqa2.test_iqa2_jforex.Desk object at 0x7f6cae343440>
+inventory_modes = (False, True)
+
+    def assert_refused(desk, inventory_modes=(False, True)):
+        before = desk.snapshot()
+        result = desk.run(stop_after=-1)
+>       assert result["calls"] == 0, result
+E       AssertionError: {'calls': 743, 'first': 1577840400000, 'line': 'IQA2 calls=743 first=1577840400000 stopped=true err= out=HDR2 private ..._tail_deletion_i1/files/iqa2-month | observed hourly chunks 744 | unclassified empty chunks 0 | excluded-row chunks 0'}
+E       assert 743 == 0
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError
+_______________ test_committed_tail_deletion_is_refused[hours2] ________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i2')
+hours = [0, 1, 2]
+
+    @pytest.mark.parametrize("hours", [[2], [1, 2], [0, 1, 2]])
+    def test_committed_tail_deletion_is_refused(java, tmp_path, hours):
+        desk = committed_desk(java, tmp_path)
+        for hour in hours:
+            for path in desk.artifacts(hour):
+                path.unlink()
+>       assert_refused(desk)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+desk = <winprep_r2_iqa2.test_iqa2_jforex.Desk object at 0x7f6cabb41760>
+inventory_modes = (False, True)
+
+    def assert_refused(desk, inventory_modes=(False, True)):
+        before = desk.snapshot()
+        result = desk.run(stop_after=-1)
+>       assert result["calls"] == 0, result
+E       AssertionError: {'calls': 744, 'first': 1577836800000, 'line': 'IQA2 calls=744 first=1577836800000 stopped=true err= out=HDR2 private ..._tail_deletion_i2/files/iqa2-month | observed hourly chunks 744 | unclassified empty chunks 0 | excluded-row chunks 0'}
+E       assert 744 == 0
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError
+________ test_artifact_only_forgery_with_consistent_digests_is_refused _________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_artifact_only_forgery_wit0')
+
+    def test_artifact_only_forgery_with_consistent_digests_is_refused(java, tmp_path):
+        desk = committed_desk(java, tmp_path)
+        receipt, seal, csv = desk.artifacts(2)
+        lower = desk.start + 2 * HOUR
+        fake = csv.read_bytes() + f"{lower + 5000},1600.0,1600.25,1.0,2.0\n".encode()
+        fields = receipt.read_text().strip().split(",")
+        fields[2], fields[4] = str(int(fields[2]) + 1), str(lower + 5000)
+        fields[5], fields[6] = str(len(fake)), hashlib.sha256(fake).hexdigest()
+        csv.write_bytes(fake)
+        receipt.write_text(",".join(fields) + "\n")
+        seal.write_text(",".join(fields) + "\n")
+>       assert_refused(desk)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+desk = <winprep_r2_iqa2.test_iqa2_jforex.Desk object at 0x7f6cae342ba0>
+inventory_modes = (False, True)
+
+    def assert_refused(desk, inventory_modes=(False, True)):
+        before = desk.snapshot()
+        result = desk.run(stop_after=-1)
+>       assert result["calls"] == 0, result
+E       AssertionError: {'calls': 741, 'first': 1577847600000, 'line': 'IQA2 calls=741 first=1577847600000 stopped=true err= out=HDR2 private ...only_forgery_wit0/files/iqa2-month | observed hourly chunks 744 | unclassified empty chunks 0 | excluded-row chunks 0'}
+E       assert 741 == 0
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:173: AssertionError
+_________________ test_store_damage_is_refused[store-deleted] __________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s0')
+damage = 'store-deleted'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+>           shutil.rmtree(desk.store)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/shutil.py:775: in rmtree
+    onexc(os.lstat, path, err)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s0/files/iqa2-month.jforex-commitment')
+ignore_errors = False, onerror = None
+onexc = <function rmtree.<locals>.onexc at 0x7f6cabb787c0>, dir_fd = None
+
+    def rmtree(path, ignore_errors=False, onerror=None, *, onexc=None, dir_fd=None):
+        """Recursively delete a directory tree.
+    
+        If dir_fd is not None, it should be a file descriptor open to a directory;
+        path will then be relative to that directory.
+        dir_fd may not be implemented on your platform.
+        If it is unavailable, using it will raise a NotImplementedError.
+    
+        If ignore_errors is set, errors are ignored; otherwise, if onexc or
+        onerror is set, it is called to handle the error with arguments (func,
+        path, exc_info) where func is platform and implementation dependent;
+        path is the argument to that function that caused it to fail; and
+        the value of exc_info describes the exception. For onexc it is the
+        exception instance, and for onerror it is a tuple as returned by
+        sys.exc_info().  If ignore_errors is false and both onexc and
+        onerror are None, the exception is reraised.
+    
+        onerror is deprecated and only remains for backwards compatibility.
+        If both onerror and onexc are set, onerror is ignored and onexc is used.
+        """
+    
+        sys.audit("shutil.rmtree", path, dir_fd)
+        if ignore_errors:
+            def onexc(*args):
+                pass
+        elif onerror is None and onexc is None:
+            def onexc(*args):
+                raise
+        elif onexc is None:
+            if onerror is None:
+                def onexc(*args):
+                    raise
+            else:
+                # delegate to onerror
+                def onexc(*args):
+                    func, path, exc = args
+                    if exc is None:
+                        exc_info = None, None, None
+                    else:
+                        exc_info = type(exc), exc, exc.__traceback__
+                    return onerror(func, path, exc_info)
+    
+        if _use_fd_functions:
+            # While the unsafe rmtree works fine on bytes, the fd based does not.
+            if isinstance(path, bytes):
+                path = os.fsdecode(path)
+            # Note: To guard against symlink races, we use the standard
+            # lstat()/open()/fstat() trick.
+            try:
+>               orig_st = os.lstat(path, dir_fd=dir_fd)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s0/files/iqa2-month.jforex-commitment'
+
+/usr/lib/python3.12/shutil.py:773: FileNotFoundError
+_________________ test_store_damage_is_refused[scope-deleted] __________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s1')
+damage = 'scope-deleted'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+>           (desk.store / "scope").unlink()
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s1/files/iqa2-month.jforex-commitment/scope')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s1/files/iqa2-month.jforex-commitment/scope'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+__________ test_store_damage_is_refused[final-committed-and-prepared] __________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f0')
+damage = 'final-committed-and-prepared'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+            (desk.store / "scope").unlink()
+        elif damage == "final-committed-and-prepared":
+            for path in desk.records(2):
+>               path.unlink()
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.prepared')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.prepared'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+________________ test_store_damage_is_refused[middle-committed] ________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_m0')
+damage = 'middle-committed'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+            (desk.store / "scope").unlink()
+        elif damage == "final-committed-and-prepared":
+            for path in desk.records(2):
+                path.unlink()
+        elif damage == "middle-committed":
+>           desk.records(1)[1].unlink()
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_m0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_m0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+________________ test_store_damage_is_refused[middle-prepared] _________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_m1')
+damage = 'middle-prepared'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+            (desk.store / "scope").unlink()
+        elif damage == "final-committed-and-prepared":
+            for path in desk.records(2):
+                path.unlink()
+        elif damage == "middle-committed":
+            desk.records(1)[1].unlink()
+        elif damage == "middle-prepared":
+>           desk.records(1)[0].unlink()
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_m1/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.prepared')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_m1/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.prepared'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_________________ test_store_damage_is_refused[foreign-record] _________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f1')
+damage = 'foreign-record'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+            (desk.store / "scope").unlink()
+        elif damage == "final-committed-and-prepared":
+            for path in desk.records(2):
+                path.unlink()
+        elif damage == "middle-committed":
+            desk.records(1)[1].unlink()
+        elif damage == "middle-prepared":
+            desk.records(1)[0].unlink()
+        elif damage == "foreign-record":
+>           (desk.store / "notes.txt").write_text("foreign")
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1049: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f1/files/iqa2-month.jforex-commitment/notes.txt')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f1/files/iqa2-month.jforex-commitment/notes.txt'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+_______________ test_store_damage_is_refused[forged-next-record] _______________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f2')
+damage = 'forged-next-record'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+            (desk.store / "scope").unlink()
+        elif damage == "final-committed-and-prepared":
+            for path in desk.records(2):
+                path.unlink()
+        elif damage == "middle-committed":
+            desk.records(1)[1].unlink()
+        elif damage == "middle-prepared":
+            desk.records(1)[0].unlink()
+        elif damage == "foreign-record":
+            (desk.store / "notes.txt").write_text("foreign")
+        elif damage == "forged-next-record":
+>           last = desk.records(2)[1].read_text().split()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_f2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+________________ test_store_damage_is_refused[head-substituted] ________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_h0')
+damage = 'head-substituted'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+            (desk.store / "scope").unlink()
+        elif damage == "final-committed-and-prepared":
+            for path in desk.records(2):
+                path.unlink()
+        elif damage == "middle-committed":
+            desk.records(1)[1].unlink()
+        elif damage == "middle-prepared":
+            desk.records(1)[0].unlink()
+        elif damage == "foreign-record":
+            (desk.store / "notes.txt").write_text("foreign")
+        elif damage == "forged-next-record":
+            last = desk.records(2)[1].read_text().split()
+            (desk.store / (desk.key(3) + ".committed")).write_text(
+                f"4 {desk.key(3)} {hashlib.sha256(desk.records(2)[1].read_bytes()).hexdigest()} {last[3]}\n")
+        elif damage == "head-substituted":
+            record = desk.records(1)[1]
+>           parts = record.read_text().split()
+                    ^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_h0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_h0/files/iqa2-month.jforex-commitment/1577840400000_1577844000000.committed'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+__________________ test_store_damage_is_refused[scope-edited] __________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s2')
+damage = 'scope-edited'
+
+    @pytest.mark.parametrize("damage", ["store-deleted", "scope-deleted", "final-committed-and-prepared",
+                                        "middle-committed", "middle-prepared", "foreign-record",
+                                        "forged-next-record", "head-substituted", "scope-edited"])
+    def test_store_damage_is_refused(java, tmp_path, damage):
+        desk = committed_desk(java, tmp_path)
+        if damage == "store-deleted":
+            shutil.rmtree(desk.store)
+        elif damage == "scope-deleted":
+            (desk.store / "scope").unlink()
+        elif damage == "final-committed-and-prepared":
+            for path in desk.records(2):
+                path.unlink()
+        elif damage == "middle-committed":
+            desk.records(1)[1].unlink()
+        elif damage == "middle-prepared":
+            desk.records(1)[0].unlink()
+        elif damage == "foreign-record":
+            (desk.store / "notes.txt").write_text("foreign")
+        elif damage == "forged-next-record":
+            last = desk.records(2)[1].read_text().split()
+            (desk.store / (desk.key(3) + ".committed")).write_text(
+                f"4 {desk.key(3)} {hashlib.sha256(desk.records(2)[1].read_bytes()).hexdigest()} {last[3]}\n")
+        elif damage == "head-substituted":
+            record = desk.records(1)[1]
+            parts = record.read_text().split()
+            parts[2] = "0" * 64
+            record.write_text(" ".join(parts) + "\n")
+        elif damage == "scope-edited":
+            scope = desk.store / "scope"
+>           scope.write_bytes(scope.read_bytes().replace(b"stage=Full", b"stage=Pilot"))
+                              ^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1021: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s2/files/iqa2-month.jforex-commitment/scope')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_store_damage_is_refused_s2/files/iqa2-month.jforex-commitment/scope'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+_______ test_final_committed_record_lost_completes_from_retained_intent ________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_final_committed_record_lo0')
+
+    def test_final_committed_record_lost_completes_from_retained_intent(java, tmp_path):
+        """Indistinguishable from a cut before the final commitment: completion uses the
+        retained exact intent and the committed bytes, with no request for that hour."""
+        desk = committed_desk(java, tmp_path)
+        csv = desk.artifacts(2)[2].read_bytes()
+>       desk.records(2)[1].unlink()
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_final_committed_record_lo0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_final_committed_record_lo0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+______________ test_stale_store_over_current_artifacts_is_refused ______________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_store_over_current_0')
+
+    def test_stale_store_over_current_artifacts_is_refused(java, tmp_path):
+>       desk, saved = make_stale_pair(java, tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:306: in make_stale_pair
+    shutil.copytree(desk.store, saved / "store")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_store_over_current_0/files/iqa2-month.jforex-commitment')
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_store_over_current_0/saved/store')
+symlinks = False, ignore = None
+copy_function = <function copy2 at 0x7f6caf1e85e0>
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
+                 ignore_dangling_symlinks=False, dirs_exist_ok=False):
+        """Recursively copy a directory tree and return the destination directory.
+    
+        If exception(s) occur, an Error is raised with a list of reasons.
+    
+        If the optional symlinks flag is true, symbolic links in the
+        source tree result in symbolic links in the destination tree; if
+        it is false, the contents of the files pointed to by symbolic
+        links are copied. If the file pointed by the symlink doesn't
+        exist, an exception will be added in the list of errors raised in
+        an Error exception at the end of the copy process.
+    
+        You can set the optional ignore_dangling_symlinks flag to true if you
+        want to silence this exception. Notice that this has no effect on
+        platforms that don't support os.symlink.
+    
+        The optional ignore argument is a callable. If given, it
+        is called with the `src` parameter, which is the directory
+        being visited by copytree(), and `names` which is the list of
+        `src` contents, as returned by os.listdir():
+    
+            callable(src, names) -> ignored_names
+    
+        Since copytree() is called recursively, the callable will be
+        called once for each directory that is copied. It returns a
+        list of names relative to the `src` directory that should
+        not be copied.
+    
+        The optional copy_function argument is a callable that will be used
+        to copy each file. It will be called with the source path and the
+        destination path as arguments. By default, copy2() is used, but any
+        function that supports the same signature (like copy()) can be used.
+    
+        If dirs_exist_ok is false (the default) and `dst` already exists, a
+        `FileExistsError` is raised. If `dirs_exist_ok` is true, the copying
+        operation will continue if it encounters existing directories, and files
+        within the `dst` tree will be overwritten by corresponding files from the
+        `src` tree.
+        """
+        sys.audit("shutil.copytree", src, dst)
+>       with os.scandir(src) as itr:
+             ^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_stale_store_over_current_0/files/iqa2-month.jforex-commitment'
+
+/usr/lib/python3.12/shutil.py:598: FileNotFoundError
+______________ test_stale_artifacts_over_current_store_is_refused ______________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_artifacts_over_curr0')
+
+    def test_stale_artifacts_over_current_store_is_refused(java, tmp_path):
+>       desk, saved = make_stale_pair(java, tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:306: in make_stale_pair
+    shutil.copytree(desk.store, saved / "store")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_artifacts_over_curr0/files/iqa2-month.jforex-commitment')
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_artifacts_over_curr0/saved/store')
+symlinks = False, ignore = None
+copy_function = <function copy2 at 0x7f6caf1e85e0>
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
+                 ignore_dangling_symlinks=False, dirs_exist_ok=False):
+        """Recursively copy a directory tree and return the destination directory.
+    
+        If exception(s) occur, an Error is raised with a list of reasons.
+    
+        If the optional symlinks flag is true, symbolic links in the
+        source tree result in symbolic links in the destination tree; if
+        it is false, the contents of the files pointed to by symbolic
+        links are copied. If the file pointed by the symlink doesn't
+        exist, an exception will be added in the list of errors raised in
+        an Error exception at the end of the copy process.
+    
+        You can set the optional ignore_dangling_symlinks flag to true if you
+        want to silence this exception. Notice that this has no effect on
+        platforms that don't support os.symlink.
+    
+        The optional ignore argument is a callable. If given, it
+        is called with the `src` parameter, which is the directory
+        being visited by copytree(), and `names` which is the list of
+        `src` contents, as returned by os.listdir():
+    
+            callable(src, names) -> ignored_names
+    
+        Since copytree() is called recursively, the callable will be
+        called once for each directory that is copied. It returns a
+        list of names relative to the `src` directory that should
+        not be copied.
+    
+        The optional copy_function argument is a callable that will be used
+        to copy each file. It will be called with the source path and the
+        destination path as arguments. By default, copy2() is used, but any
+        function that supports the same signature (like copy()) can be used.
+    
+        If dirs_exist_ok is false (the default) and `dst` already exists, a
+        `FileExistsError` is raised. If `dirs_exist_ok` is true, the copying
+        operation will continue if it encounters existing directories, and files
+        within the `dst` tree will be overwritten by corresponding files from the
+        `src` tree.
+        """
+        sys.audit("shutil.copytree", src, dst)
+>       with os.scandir(src) as itr:
+             ^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_stale_artifacts_over_curr0/files/iqa2-month.jforex-commitment'
+
+/usr/lib/python3.12/shutil.py:598: FileNotFoundError
+________ test_observation_coordinated_rollback_requests_the_hour_again _________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r0')
+
+    def test_observation_coordinated_rollback_requests_the_hour_again(java, tmp_path):
+>       desk, saved = make_stale_pair(java, tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:326: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:306: in make_stale_pair
+    shutil.copytree(desk.store, saved / "store")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r0/files/iqa2-month.jforex-commitment')
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r0/saved/store')
+symlinks = False, ignore = None
+copy_function = <function copy2 at 0x7f6caf1e85e0>
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
+                 ignore_dangling_symlinks=False, dirs_exist_ok=False):
+        """Recursively copy a directory tree and return the destination directory.
+    
+        If exception(s) occur, an Error is raised with a list of reasons.
+    
+        If the optional symlinks flag is true, symbolic links in the
+        source tree result in symbolic links in the destination tree; if
+        it is false, the contents of the files pointed to by symbolic
+        links are copied. If the file pointed by the symlink doesn't
+        exist, an exception will be added in the list of errors raised in
+        an Error exception at the end of the copy process.
+    
+        You can set the optional ignore_dangling_symlinks flag to true if you
+        want to silence this exception. Notice that this has no effect on
+        platforms that don't support os.symlink.
+    
+        The optional ignore argument is a callable. If given, it
+        is called with the `src` parameter, which is the directory
+        being visited by copytree(), and `names` which is the list of
+        `src` contents, as returned by os.listdir():
+    
+            callable(src, names) -> ignored_names
+    
+        Since copytree() is called recursively, the callable will be
+        called once for each directory that is copied. It returns a
+        list of names relative to the `src` directory that should
+        not be copied.
+    
+        The optional copy_function argument is a callable that will be used
+        to copy each file. It will be called with the source path and the
+        destination path as arguments. By default, copy2() is used, but any
+        function that supports the same signature (like copy()) can be used.
+    
+        If dirs_exist_ok is false (the default) and `dst` already exists, a
+        `FileExistsError` is raised. If `dirs_exist_ok` is true, the copying
+        operation will continue if it encounters existing directories, and files
+        within the `dst` tree will be overwritten by corresponding files from the
+        `src` tree.
+        """
+        sys.audit("shutil.copytree", src, dst)
+>       with os.scandir(src) as itr:
+             ^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r0/files/iqa2-month.jforex-commitment'
+
+/usr/lib/python3.12/shutil.py:598: FileNotFoundError
+___________ test_deleted_export_with_retained_store_never_reacquires ___________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_deleted_export_with_retai0')
+
+    def test_deleted_export_with_retained_store_never_reacquires(java, tmp_path):
+        desk = committed_desk(java, tmp_path)
+        store = desk.snapshot()
+        store = {k: v for k, v in store.items() if k.startswith(desk.store.name)}
+        shutil.rmtree(desk.export)
+        result = desk.run()
+>       assert result["calls"] == 0, result
+E       AssertionError: {'calls': 744, 'first': 1577836800000, 'line': 'IQA2 calls=744 first=1577836800000 stopped=true err= out=HDR2 private ...xport_with_retai0/files/iqa2-month | observed hourly chunks 744 | unclassified empty chunks 0 | excluded-row chunks 0'}
+E       assert 744 == 0
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:340: AssertionError
+_ test_interrupted_boundary_recovers_without_reacquiring_retained_intent[inprogress] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco0')
+state = 'inprogress'
+
+    @pytest.mark.parametrize("state", ["inprogress", "staging", "prepared", "sealed", "moved", "receipt"])
+    def test_interrupted_boundary_recovers_without_reacquiring_retained_intent(java, tmp_path, state):
+        desk = committed_desk(java, tmp_path)
+>       payload = rewind(desk, 2, state)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_recovers_without_reacquiring_retained_intent[staging] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco1')
+state = 'staging'
+
+    @pytest.mark.parametrize("state", ["inprogress", "staging", "prepared", "sealed", "moved", "receipt"])
+    def test_interrupted_boundary_recovers_without_reacquiring_retained_intent(java, tmp_path, state):
+        desk = committed_desk(java, tmp_path)
+>       payload = rewind(desk, 2, state)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_recovers_without_reacquiring_retained_intent[prepared] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco2')
+state = 'prepared'
+
+    @pytest.mark.parametrize("state", ["inprogress", "staging", "prepared", "sealed", "moved", "receipt"])
+    def test_interrupted_boundary_recovers_without_reacquiring_retained_intent(java, tmp_path, state):
+        desk = committed_desk(java, tmp_path)
+>       payload = rewind(desk, 2, state)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_recovers_without_reacquiring_retained_intent[sealed] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco3')
+state = 'sealed'
+
+    @pytest.mark.parametrize("state", ["inprogress", "staging", "prepared", "sealed", "moved", "receipt"])
+    def test_interrupted_boundary_recovers_without_reacquiring_retained_intent(java, tmp_path, state):
+        desk = committed_desk(java, tmp_path)
+>       payload = rewind(desk, 2, state)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_recovers_without_reacquiring_retained_intent[moved] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco4')
+state = 'moved'
+
+    @pytest.mark.parametrize("state", ["inprogress", "staging", "prepared", "sealed", "moved", "receipt"])
+    def test_interrupted_boundary_recovers_without_reacquiring_retained_intent(java, tmp_path, state):
+        desk = committed_desk(java, tmp_path)
+>       payload = rewind(desk, 2, state)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_recovers_without_reacquiring_retained_intent[receipt] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco5')
+state = 'receipt'
+
+    @pytest.mark.parametrize("state", ["inprogress", "staging", "prepared", "sealed", "moved", "receipt"])
+    def test_interrupted_boundary_recovers_without_reacquiring_retained_intent(java, tmp_path, state):
+        desk = committed_desk(java, tmp_path)
+>       payload = rewind(desk, 2, state)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_reco5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-prepared] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus0')
+state = 'prepared', loss = 'earlier-csv'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-sealed] __
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus1')
+state = 'sealed', loss = 'earlier-csv'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus1/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+__ test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-moved] __
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus2')
+state = 'moved', loss = 'earlier-csv'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus2/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-receipt] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus3')
+state = 'receipt', loss = 'earlier-csv'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus3/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-prepared] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus4')
+state = 'prepared', loss = 'intended-payload'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus4/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-sealed] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus5')
+state = 'sealed', loss = 'intended-payload'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus5/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-moved] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus6')
+state = 'moved', loss = 'intended-payload'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus6/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus6/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_ test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-receipt] _
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus7')
+state = 'receipt', loss = 'intended-payload'
+
+    @pytest.mark.parametrize("state", ["prepared", "sealed", "moved", "receipt"])
+    @pytest.mark.parametrize("loss", ["earlier-csv", "intended-payload"])
+    def test_interrupted_boundary_plus_evidence_loss_is_refused(java, tmp_path, state, loss):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, state)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus7/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_interrupted_boundary_plus7/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_____ test_symlinked_interruption_archive_is_refused_before_moving_staging _____
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_symlinked_interruption_ar0')
+
+    def test_symlinked_interruption_archive_is_refused_before_moving_staging(java, tmp_path):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, "staging")
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:414: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_symlinked_interruption_ar0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_symlinked_interruption_ar0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+_________ test_symlinked_store_interrupted_and_store_paths_are_refused _________
+
+src = '/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0/files/iqa2-month.jforex-commitment'
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0/real-store')
+copy_function = <function copy2 at 0x7f6caf1e85e0>
+
+    def move(src, dst, copy_function=copy2):
+        """Recursively move a file or directory to another location. This is
+        similar to the Unix "mv" command. Return the file or directory's
+        destination.
+    
+        If dst is an existing directory or a symlink to a directory, then src is
+        moved inside that directory. The destination path in that directory must
+        not already exist.
+    
+        If dst already exists but is not a directory, it may be overwritten
+        depending on os.rename() semantics.
+    
+        If the destination is on our current filesystem, then rename() is used.
+        Otherwise, src is copied to the destination and then removed. Symlinks are
+        recreated under the new name if os.rename() fails because of cross
+        filesystem renames.
+    
+        The optional `copy_function` argument is a callable that will be used
+        to copy the source or it will be delegated to `copytree`.
+        By default, copy2() is used, but any function that supports the same
+        signature (like copy()) can be used.
+    
+        A lot more could be done here...  A look at a mv.c shows a lot of
+        the issues this implementation glosses over.
+    
+        """
+        sys.audit("shutil.move", src, dst)
+        real_dst = dst
+        if os.path.isdir(dst):
+            if _samefile(src, dst) and not os.path.islink(src):
+                # We might be on a case insensitive filesystem,
+                # perform the rename anyway.
+                os.rename(src, dst)
+                return
+    
+            # Using _basename instead of os.path.basename is important, as we must
+            # ignore any trailing slash to avoid the basename returning ''
+            real_dst = os.path.join(dst, _basename(src))
+    
+            if os.path.exists(real_dst):
+                raise Error("Destination path '%s' already exists" % real_dst)
+        try:
+>           os.rename(src, real_dst)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0/files/iqa2-month.jforex-commitment' -> '/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0/real-store'
+
+/usr/lib/python3.12/shutil.py:886: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0')
+
+    def test_symlinked_store_interrupted_and_store_paths_are_refused(java, tmp_path):
+        desk = committed_desk(java, tmp_path)
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        real = tmp_path / "real-store"
+>       shutil.move(str(desk.store), real)
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/shutil.py:906: in move
+    copy_function(src, real_dst)
+/usr/lib/python3.12/shutil.py:475: in copy2
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = '/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0/files/iqa2-month.jforex-commitment'
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0/real-store')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_symlinked_store_interrupt0/files/iqa2-month.jforex-commitment'
+
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError
+_____________________ test_symlinked_files_root_is_refused _____________________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_symlinked_files_root_is_r0')
+
+    def test_symlinked_files_root_is_refused(java, tmp_path):
+        desk = committed_desk(java, tmp_path)
+        alias = tmp_path / "alias"
+        alias.symlink_to(desk.files, target_is_directory=True)
+>       assert desk.run(files=alias)["calls"] == 0
+E       assert 741 == 0
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:442: AssertionError
+_____________ test_occupied_archive_path_and_traversal_are_refused _____________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_occupied_archive_path_and0')
+
+    def test_occupied_archive_path_and_traversal_are_refused(java, tmp_path):
+        desk = committed_desk(java, tmp_path)
+>       rewind(desk, 2, "staging")
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:362: in rewind
+    committed.unlink()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_occupied_archive_path_and0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_occupied_archive_path_and0/files/iqa2-month.jforex-commitment/1577844000000_1577847600000.committed'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+____________ test_retired_legacy_probe_issues_no_history_request[] _____________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu0')
+day = ''
+
+    @pytest.mark.parametrize("day", ["", "2020-03-09", "2021-11-08", "2026-11-30"])
+    def test_retired_legacy_probe_issues_no_history_request(java, tmp_path, day):
+        files = tmp_path / "files"
+        files.mkdir()
+        result = subprocess.run(
+            ["java", "-cp", os.pathsep.join([java["api"], java["legacy"]]), "IqaDriver", "JForexHistoryProbe",
+             str(files), "-1", f"day={day}", "approval=ACQUIRE-BOUNDED-PILOT", "environment=DEMO"],
+            capture_output=True, text=True, check=True, timeout=120)
+>       assert "IQA2 calls=0 " in result.stdout and "AUTHORIZATION_REQUIRED" in result.stdout
+E       AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=8 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu0/files/phase-02b-alt-15172905040683012155\n')
+E        +  where 'IQA2 calls=8 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu0/files/phase-02b-alt-15172905040683012155\n' = CompletedProcess(args=['java', '-cp', '/tmp/pytest-of-root/pytest-13/iqa2-java0/api:/tmp/pytest-of-root/pytest-13/iqa2...icked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\n').stdout
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError
+_______ test_retired_legacy_probe_issues_no_history_request[2020-03-09] ________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu1')
+day = '2020-03-09'
+
+    @pytest.mark.parametrize("day", ["", "2020-03-09", "2021-11-08", "2026-11-30"])
+    def test_retired_legacy_probe_issues_no_history_request(java, tmp_path, day):
+        files = tmp_path / "files"
+        files.mkdir()
+        result = subprocess.run(
+            ["java", "-cp", os.pathsep.join([java["api"], java["legacy"]]), "IqaDriver", "JForexHistoryProbe",
+             str(files), "-1", f"day={day}", "approval=ACQUIRE-BOUNDED-PILOT", "environment=DEMO"],
+            capture_output=True, text=True, check=True, timeout=120)
+>       assert "IQA2 calls=0 " in result.stdout and "AUTHORIZATION_REQUIRED" in result.stdout
+E       AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu1/files/phase-02b-alt-4094726241402227091\n')
+E        +  where 'IQA2 calls=1 first=1583762400000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu1/files/phase-02b-alt-4094726241402227091\n' = CompletedProcess(args=['java', '-cp', '/tmp/pytest-of-root/pytest-13/iqa2-java0/api:/tmp/pytest-of-root/pytest-13/iqa2...icked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\n').stdout
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError
+_______ test_retired_legacy_probe_issues_no_history_request[2021-11-08] ________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu2')
+day = '2021-11-08'
+
+    @pytest.mark.parametrize("day", ["", "2020-03-09", "2021-11-08", "2026-11-30"])
+    def test_retired_legacy_probe_issues_no_history_request(java, tmp_path, day):
+        files = tmp_path / "files"
+        files.mkdir()
+        result = subprocess.run(
+            ["java", "-cp", os.pathsep.join([java["api"], java["legacy"]]), "IqaDriver", "JForexHistoryProbe",
+             str(files), "-1", f"day={day}", "approval=ACQUIRE-BOUNDED-PILOT", "environment=DEMO"],
+            capture_output=True, text=True, check=True, timeout=120)
+>       assert "IQA2 calls=0 " in result.stdout and "AUTHORIZATION_REQUIRED" in result.stdout
+E       AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1636380000000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu2/files/phase-02b-alt-7767436814529446447\n')
+E        +  where 'IQA2 calls=1 first=1636380000000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu2/files/phase-02b-alt-7767436814529446447\n' = CompletedProcess(args=['java', '-cp', '/tmp/pytest-of-root/pytest-13/iqa2-java0/api:/tmp/pytest-of-root/pytest-13/iqa2...icked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\n').stdout
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError
+_______ test_retired_legacy_probe_issues_no_history_request[2026-11-30] ________
+
+java = {'api': '/tmp/pytest-of-root/pytest-13/iqa2-java0/api', 'classes': '/tmp/pytest-of-root/pytest-13/iqa2-java0/classes', 'legacy': '/tmp/pytest-of-root/pytest-13/iqa2-java0/legacy', 'mode': 'stub'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu3')
+day = '2026-11-30'
+
+    @pytest.mark.parametrize("day", ["", "2020-03-09", "2021-11-08", "2026-11-30"])
+    def test_retired_legacy_probe_issues_no_history_request(java, tmp_path, day):
+        files = tmp_path / "files"
+        files.mkdir()
+        result = subprocess.run(
+            ["java", "-cp", os.pathsep.join([java["api"], java["legacy"]]), "IqaDriver", "JForexHistoryProbe",
+             str(files), "-1", f"day={day}", "approval=ACQUIRE-BOUNDED-PILOT", "environment=DEMO"],
+            capture_output=True, text=True, check=True, timeout=120)
+>       assert "IQA2 calls=0 " in result.stdout and "AUTHORIZATION_REQUIRED" in result.stdout
+E       AssertionError: assert ('IQA2 calls=0 ' in 'IQA2 calls=1 first=1796047200000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu3/files/phase-02b-alt-6260029591829112083\n')
+E        +  where 'IQA2 calls=1 first=1796047200000 stopped=true err= out=Private probe directory /tmp/pytest-of-root/pytest-13/test_retired_legacy_probe_issu3/files/phase-02b-alt-6260029591829112083\n' = CompletedProcess(args=['java', '-cp', '/tmp/pytest-of-root/pytest-13/iqa2-java0/api:/tmp/pytest-of-root/pytest-13/iqa2...icked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\n').stdout
+
+scripts/winprep_r2_iqa2/test_iqa2_jforex.py:466: AssertionError
+_____________ test_control_completed_pilot_is_accepted_everywhere ______________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_control_completed_pilot_i0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+
+    def test_control_completed_pilot_is_accepted_everywhere(pilot):
+        root, plan = pilot
+        mt.verify_chain(root, plan)
+        windows, files = inv.inventory(root, "mt5")
+        assert [w["coverage_status"] for w in windows] == ["OBSERVED"] * WINDOWS
+        assert len(list(vb.mt5_sources(root, "m1", Counter()))) == WINDOWS
+        recorder = Recorder()
+        assert run(root, plan, recorder, True)["outcome"] == "COMPLETE"
+        assert recorder.calls == [], "a completed Pilot must not be re-requested"
+        rows = ledger_rows(root)
+        # One retained generation per committed read: two stable reads per OBSERVED window.
+>       assert [row[1] for row in rows[1]] == [key for key in keys(plan) for _ in range(2)] and rows[2] == ()
+                                  ^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:217: TypeError
+__________________ test_committed_tail_deletion_is_refused[1] __________________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i3/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+count = 1
+
+    @pytest.mark.parametrize("count", [1, 2, WINDOWS])
+    def test_committed_tail_deletion_is_refused(pilot, count):
+        root, plan = pilot
+        for key in keys(plan)[-count:]:
+            drop_window(root, key)
+>       assert_refused(root, plan)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i3/pilot')
+plan = {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...}
+skip = ()
+
+    def assert_refused(root, plan, skip=()):
+        before, rows = tree(root), ledger_rows(root)
+        recorder = Recorder()
+        for name, check in surfaces(root, plan, recorder).items():
+            if name in skip:
+                continue
+>           with pytest.raises(REFUSAL):
+E           Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed
+__________________ test_committed_tail_deletion_is_refused[2] __________________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i4/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+count = 2
+
+    @pytest.mark.parametrize("count", [1, 2, WINDOWS])
+    def test_committed_tail_deletion_is_refused(pilot, count):
+        root, plan = pilot
+        for key in keys(plan)[-count:]:
+            drop_window(root, key)
+>       assert_refused(root, plan)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i4/pilot')
+plan = {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...}
+skip = ()
+
+    def assert_refused(root, plan, skip=()):
+        before, rows = tree(root), ledger_rows(root)
+        recorder = Recorder()
+        for name, check in surfaces(root, plan, recorder).items():
+            if name in skip:
+                continue
+>           with pytest.raises(REFUSAL):
+E           Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed
+__________________ test_committed_tail_deletion_is_refused[4] __________________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i5/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+count = 4
+
+    @pytest.mark.parametrize("count", [1, 2, WINDOWS])
+    def test_committed_tail_deletion_is_refused(pilot, count):
+        root, plan = pilot
+        for key in keys(plan)[-count:]:
+            drop_window(root, key)
+>       assert_refused(root, plan)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_committed_tail_deletion_i5/pilot')
+plan = {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...}
+skip = ()
+
+    def assert_refused(root, plan, skip=()):
+        before, rows = tree(root), ledger_rows(root)
+        recorder = Recorder()
+        for name, check in surfaces(root, plan, recorder).items():
+            if name in skip:
+                continue
+>           with pytest.raises(REFUSAL):
+E           Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed
+____ test_damaged_or_missing_ledger_is_refused_and_never_recreated[deleted] ____
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+damage = 'deleted'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger0')
+
+    @pytest.mark.parametrize("damage", ["deleted", "zero", "truncated", "garbage", "symlink", "directory"])
+    def test_damaged_or_missing_ledger_is_refused_and_never_recreated(pilot, damage, tmp_path):
+        root, plan = pilot
+        ledger = ledger_path(root)
+>       data = ledger.read_bytes()
+               ^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1021: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger0/pilot.mt5-commitment.sqlite')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger0/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+_____ test_damaged_or_missing_ledger_is_refused_and_never_recreated[zero] ______
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger1/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+damage = 'zero'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger1')
+
+    @pytest.mark.parametrize("damage", ["deleted", "zero", "truncated", "garbage", "symlink", "directory"])
+    def test_damaged_or_missing_ledger_is_refused_and_never_recreated(pilot, damage, tmp_path):
+        root, plan = pilot
+        ledger = ledger_path(root)
+>       data = ledger.read_bytes()
+               ^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1021: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger1/pilot.mt5-commitment.sqlite')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger1/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+___ test_damaged_or_missing_ledger_is_refused_and_never_recreated[truncated] ___
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger2/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+damage = 'truncated'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger2')
+
+    @pytest.mark.parametrize("damage", ["deleted", "zero", "truncated", "garbage", "symlink", "directory"])
+    def test_damaged_or_missing_ledger_is_refused_and_never_recreated(pilot, damage, tmp_path):
+        root, plan = pilot
+        ledger = ledger_path(root)
+>       data = ledger.read_bytes()
+               ^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1021: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger2/pilot.mt5-commitment.sqlite')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger2/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+____ test_damaged_or_missing_ledger_is_refused_and_never_recreated[garbage] ____
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger3/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+damage = 'garbage'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger3')
+
+    @pytest.mark.parametrize("damage", ["deleted", "zero", "truncated", "garbage", "symlink", "directory"])
+    def test_damaged_or_missing_ledger_is_refused_and_never_recreated(pilot, damage, tmp_path):
+        root, plan = pilot
+        ledger = ledger_path(root)
+>       data = ledger.read_bytes()
+               ^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1021: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger3/pilot.mt5-commitment.sqlite')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger3/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+____ test_damaged_or_missing_ledger_is_refused_and_never_recreated[symlink] ____
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger4/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+damage = 'symlink'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger4')
+
+    @pytest.mark.parametrize("damage", ["deleted", "zero", "truncated", "garbage", "symlink", "directory"])
+    def test_damaged_or_missing_ledger_is_refused_and_never_recreated(pilot, damage, tmp_path):
+        root, plan = pilot
+        ledger = ledger_path(root)
+>       data = ledger.read_bytes()
+               ^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1021: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger4/pilot.mt5-commitment.sqlite')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger4/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+___ test_damaged_or_missing_ledger_is_refused_and_never_recreated[directory] ___
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger5/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+damage = 'directory'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger5')
+
+    @pytest.mark.parametrize("damage", ["deleted", "zero", "truncated", "garbage", "symlink", "directory"])
+    def test_damaged_or_missing_ledger_is_refused_and_never_recreated(pilot, damage, tmp_path):
+        root, plan = pilot
+        ledger = ledger_path(root)
+>       data = ledger.read_bytes()
+               ^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1021: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger5/pilot.mt5-commitment.sqlite')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_damaged_or_missing_ledger5/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+____________ test_ledger_rollback_to_earlier_generation_is_refused _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_ledger_rollback_to_earlie0')
+
+    def test_ledger_rollback_to_earlier_generation_is_refused(tmp_path):
+>       root, plan, _, early_ledger = partial_then_complete(tmp_path)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:378: in partial_then_complete
+    shutil.copyfile(ledger_path(root), early_ledger)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/tmp/pytest-of-root/pytest-13/test_ledger_rollback_to_earlie0/pilot.mt5-commitment.sqlite')
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_ledger_rollback_to_earlie0/early.sqlite')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_ledger_rollback_to_earlie0/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError
+___________ test_stale_artifacts_against_current_ledger_are_refused ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_artifacts_against_c0')
+
+    def test_stale_artifacts_against_current_ledger_are_refused(tmp_path):
+>       root, plan, early_tree, _ = partial_then_complete(tmp_path)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:390: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:378: in partial_then_complete
+    shutil.copyfile(ledger_path(root), early_ledger)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_artifacts_against_c0/pilot.mt5-commitment.sqlite')
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_stale_artifacts_against_c0/early.sqlite')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_stale_artifacts_against_c0/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError
+_______ test_observation_coordinated_rollback_of_both_stores_is_accepted _______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r1')
+
+    def test_observation_coordinated_rollback_of_both_stores_is_accepted(tmp_path):
+        """Documented out-of-model limitation, reproduced: restoring BOTH the artifact tree
+        and the ledger to a consistent earlier state is indistinguishable from that state,
+        so later windows are requested again."""
+>       root, plan, early_tree, early_ledger = partial_then_complete(tmp_path)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:400: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:378: in partial_then_complete
+    shutil.copyfile(ledger_path(root), early_ledger)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r1/pilot.mt5-commitment.sqlite')
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r1/early.sqlite')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_observation_coordinated_r1/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError
+_____ test_store_only_rewrite_with_recomputed_heads_is_refused[drop-last] ______
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+change = 'drop-last'
+
+    @pytest.mark.parametrize("change", ["drop-last", "drop-latest-of-first-window", "swap", "edit-receipt"])
+    def test_store_only_rewrite_with_recomputed_heads_is_refused(pilot, change):
+        root, plan = pilot
+    
+        def transform(history):
+            if change == "drop-last":
+                return history[:-1]
+            if change == "drop-latest-of-first-window":
+                return history[:1] + history[2:]
+            if change == "swap":
+                history[0], history[1] = history[1], history[0]
+                return history
+            entry = json.loads(history[-1][1])
+            entry["row_count"] += 1
+            history[-1][1] = json.dumps(entry, sort_keys=True)
+            return history
+    
+>       rewrite_ledger(root, transform)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:426: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r0/pilot')
+transform = <function test_store_only_rewrite_with_recomputed_heads_is_refused.<locals>.transform at 0x7f6ca1ff5ee0>
+
+    def rewrite_ledger(root, transform):
+        """Store-only rewrite with the chain recomputed exactly as the exporter does."""
+        path = ledger_path(root)
+        with sqlite3.connect(path) as db:
+>           scope, = db.execute("SELECT scope FROM operation").fetchone()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: operation
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: OperationalError
+_ test_store_only_rewrite_with_recomputed_heads_is_refused[drop-latest-of-first-window] _
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r1/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+change = 'drop-latest-of-first-window'
+
+    @pytest.mark.parametrize("change", ["drop-last", "drop-latest-of-first-window", "swap", "edit-receipt"])
+    def test_store_only_rewrite_with_recomputed_heads_is_refused(pilot, change):
+        root, plan = pilot
+    
+        def transform(history):
+            if change == "drop-last":
+                return history[:-1]
+            if change == "drop-latest-of-first-window":
+                return history[:1] + history[2:]
+            if change == "swap":
+                history[0], history[1] = history[1], history[0]
+                return history
+            entry = json.loads(history[-1][1])
+            entry["row_count"] += 1
+            history[-1][1] = json.dumps(entry, sort_keys=True)
+            return history
+    
+>       rewrite_ledger(root, transform)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:426: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r1/pilot')
+transform = <function test_store_only_rewrite_with_recomputed_heads_is_refused.<locals>.transform at 0x7f6cabb8a340>
+
+    def rewrite_ledger(root, transform):
+        """Store-only rewrite with the chain recomputed exactly as the exporter does."""
+        path = ledger_path(root)
+        with sqlite3.connect(path) as db:
+>           scope, = db.execute("SELECT scope FROM operation").fetchone()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: operation
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: OperationalError
+________ test_store_only_rewrite_with_recomputed_heads_is_refused[swap] ________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r2/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+change = 'swap'
+
+    @pytest.mark.parametrize("change", ["drop-last", "drop-latest-of-first-window", "swap", "edit-receipt"])
+    def test_store_only_rewrite_with_recomputed_heads_is_refused(pilot, change):
+        root, plan = pilot
+    
+        def transform(history):
+            if change == "drop-last":
+                return history[:-1]
+            if change == "drop-latest-of-first-window":
+                return history[:1] + history[2:]
+            if change == "swap":
+                history[0], history[1] = history[1], history[0]
+                return history
+            entry = json.loads(history[-1][1])
+            entry["row_count"] += 1
+            history[-1][1] = json.dumps(entry, sort_keys=True)
+            return history
+    
+>       rewrite_ledger(root, transform)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:426: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r2/pilot')
+transform = <function test_store_only_rewrite_with_recomputed_heads_is_refused.<locals>.transform at 0x7f6ca1ff72e0>
+
+    def rewrite_ledger(root, transform):
+        """Store-only rewrite with the chain recomputed exactly as the exporter does."""
+        path = ledger_path(root)
+        with sqlite3.connect(path) as db:
+>           scope, = db.execute("SELECT scope FROM operation").fetchone()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: operation
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: OperationalError
+____ test_store_only_rewrite_with_recomputed_heads_is_refused[edit-receipt] ____
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r3/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+change = 'edit-receipt'
+
+    @pytest.mark.parametrize("change", ["drop-last", "drop-latest-of-first-window", "swap", "edit-receipt"])
+    def test_store_only_rewrite_with_recomputed_heads_is_refused(pilot, change):
+        root, plan = pilot
+    
+        def transform(history):
+            if change == "drop-last":
+                return history[:-1]
+            if change == "drop-latest-of-first-window":
+                return history[:1] + history[2:]
+            if change == "swap":
+                history[0], history[1] = history[1], history[0]
+                return history
+            entry = json.loads(history[-1][1])
+            entry["row_count"] += 1
+            history[-1][1] = json.dumps(entry, sort_keys=True)
+            return history
+    
+>       rewrite_ledger(root, transform)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:426: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_store_only_rewrite_with_r3/pilot')
+transform = <function test_store_only_rewrite_with_recomputed_heads_is_refused.<locals>.transform at 0x7f6cabb88c20>
+
+    def rewrite_ledger(root, transform):
+        """Store-only rewrite with the chain recomputed exactly as the exporter does."""
+        path = ledger_path(root)
+        with sqlite3.connect(path) as db:
+>           scope, = db.execute("SELECT scope FROM operation").fetchone()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: operation
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: OperationalError
+_____ test_observation_superseded_generation_removed_with_recomputed_heads _____
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_superseded_ge0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+
+    def test_observation_superseded_generation_removed_with_recomputed_heads(pilot):
+        """Removing a superseded (non-latest) generation and recomputing every head is a
+        store-only rewrite that no reader can see. Nothing is lost: each receipt carries its
+        full attempt history and the latest generation per window is unchanged."""
+        root, plan = pilot
+>       rewrite_ledger(root, lambda history: history[1:])
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_observation_superseded_ge0/pilot')
+transform = <function test_observation_superseded_generation_removed_with_recomputed_heads.<locals>.<lambda> at 0x7f6cabb8ad40>
+
+    def rewrite_ledger(root, transform):
+        """Store-only rewrite with the chain recomputed exactly as the exporter does."""
+        path = ledger_path(root)
+        with sqlite3.connect(path) as db:
+>           scope, = db.execute("SELECT scope FROM operation").fetchone()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: operation
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:192: OperationalError
+_______________________ test_substituted_head_is_refused _______________________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_substituted_head_is_refus0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+
+    def test_substituted_head_is_refused(pilot):
+        root, plan = pilot
+        with sqlite3.connect(ledger_path(root)) as db:
+>           db.execute("UPDATE history SET head=? WHERE generation=2", ("0" * 64,))
+E           sqlite3.OperationalError: no such table: history
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:444: OperationalError
+____________________ test_ledger_scope_bound_to_destination ____________________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_ledger_scope_bound_to_des0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_ledger_scope_bound_to_des0')
+
+    def test_ledger_scope_bound_to_destination(pilot, tmp_path):
+        """A copy of the folder and its ledger at another path is refused (scope binds the
+        absolute destination), so a review copy cannot be silently treated as the original."""
+        root, plan = pilot
+        moved = tmp_path / "moved"
+        shutil.copytree(root, moved)
+>       shutil.copyfile(ledger_path(root), ledger_path(moved))
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/tmp/pytest-of-root/pytest-13/test_ledger_scope_bound_to_des0/pilot.mt5-commitment.sqlite')
+dst = PosixPath('/tmp/pytest-of-root/pytest-13/test_ledger_scope_bound_to_des0/moved.mt5-commitment.sqlite')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_ledger_scope_bound_to_des0/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/shutil.py:260: FileNotFoundError
+_______ test_deleted_export_folder_with_retained_ledger_never_reacquires _______
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_deleted_export_folder_wit0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+
+    def test_deleted_export_folder_with_retained_ledger_never_reacquires(pilot):
+        root, plan = pilot
+        rows = ledger_rows(root)
+        shutil.rmtree(root)
+        root.mkdir()
+        for resume in (False, True):
+            recorder = Recorder()
+>           with pytest.raises(ValueError, match="retained committed"):
+E           Failed: DID NOT RAISE ValueError
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:470: Failed
+_______________ test_pre_r2_folder_without_ledger_is_not_adopted _______________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_pre_r2_folder_without_led0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+
+    def test_pre_r2_folder_without_ledger_is_not_adopted(pilot):
+        root, plan = pilot
+>       ledger_path(root).unlink()
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:479: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-root/pytest-13/test_pre_r2_folder_without_led0/pilot.mt5-commitment.sqlite')
+missing_ok = False
+
+    def unlink(self, missing_ok=False):
+        """
+        Remove this file or link.
+        If the path is a directory, use rmdir() instead.
+        """
+        try:
+>           os.unlink(self)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-root/pytest-13/test_pre_r2_folder_without_led0/pilot.mt5-commitment.sqlite'
+
+/usr/lib/python3.12/pathlib.py:1344: FileNotFoundError
+____________ test_registered_intent_with_deleted_pending_is_refused ____________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_registered_intent_with_de0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ca1fdf560>
+
+    def test_registered_intent_with_deleted_pending_is_refused(pilot, monkeypatch):
+        """Cut after the intent row commits and before the receipt publishes; then the
+        local pending is deleted. Recovery must refuse, not re-request the window."""
+        root, plan = pilot
+        key = keys(plan)[-1]
+        entry = mt.read_json(mt.checkpoint(root, key))
+        extended = dict(entry, attempts=entry["attempts"] + [{"read_status": "TIMEOUT", "status": "TIMEOUT",
+                                                              "history_sync": "UNKNOWN"}], status="TIMEOUT")
+        with sqlite3.connect(ledger_path(root)) as db:
+>           db.execute("INSERT INTO pending VALUES (1, ?, ?)", (key, mt.plan_digest(extended)))
+E           sqlite3.OperationalError: no such table: pending
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:519: OperationalError
+_______ test_pending_present_while_committed_evidence_missing_is_refused _______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_pending_present_while_com0')
+
+    def test_pending_present_while_committed_evidence_missing_is_refused(tmp_path):
+        root = tmp_path / "pilot"
+        root.mkdir()
+        plan = pilot_plan(root, tmp_path)
+        feed = Feed()
+        cut = {"count": 0}
+    
+        def interrupted(request, timeout):
+            cut["count"] += 1
+            if cut["count"] == 5:  # window 3, first read: stage written, then crash
+                result = feed(request, timeout)
+                raise KeyboardInterrupt(result["status"])
+            return feed(request, timeout)
+    
+        with pytest.raises(KeyboardInterrupt):
+            run(root, plan, interrupted, False)
+        drop_window(root, keys(plan)[0])
+>       assert_refused(root, plan, skip=("verify_chain", "inventory", "replay"))
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_pending_present_while_com0/pilot')
+plan = {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...}
+skip = ('verify_chain', 'inventory', 'replay')
+
+    def assert_refused(root, plan, skip=()):
+        before, rows = tree(root), ledger_rows(root)
+        recorder = Recorder()
+        for name, check in surfaces(root, plan, recorder).items():
+            if name in skip:
+                continue
+            with pytest.raises(REFUSAL):
+                check()
+            assert recorder.calls == [], f"{name} reached the provider"
+>           assert tree(root) == before, f"{name} changed artifact or ledger bytes"
+E           AssertionError: resume changed artifact or ledger bytes
+E           assert {'checkpoints...64abbaf', ...} == {'checkpoints...64abbaf', ...}
+E             
+E             Omitting 7 identical items, use -vv to show
+E             Left contains 1 more item:
+E             {'raw/interrupted/20230313T1430Z_20230313T1445Z_m1.csv.part.b8aec8ef-5528-438c-b4a2-3c6ced456e0d.incomplete': 'b5ba8e38c5cdf27dffc8298209aa5089e8855aef7c51c6bd1de64b1a1d36739f'}
+E             Right contains 1 more item:
+E             {'raw/20230313T1430Z_20230313T1445Z_m1.csv.part': 'b5ba8e38c5cdf27dffc8298209aa5089e8855aef7c51c6bd1de64b1a1d36739f'}
+E             Use -v to get more diff
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:173: AssertionError
+_________ test_new06_observed_impact_of_forged_pending_on_final_window _________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_new06_observed_impact_of_0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+
+    def test_new06_observed_impact_of_forged_pending_on_final_window(pilot):
+        """Records what R2 does today (this is the reproduction, not the desired behaviour)."""
+        root, plan = pilot
+        key = keys(plan)[0]
+        before = ledger_rows(root)
+        original = forged_reopen(root, plan, key)
+        feed = Feed()
+        summary = run(root, plan, feed, True)
+        rows = ledger_rows(root)
+        # The completed (OBSERVED) window is requested from the provider twice more ...
+        assert feed.calls == [START.isoformat()] * 2
+        # ... the forged generation is committed, followed by the two new reads ...
+>       assert len(rows[1]) == len(before[1]) + 3 and {row[1] for row in rows[1][-3:]} == {key}
+                   ^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:569: TypeError
+_________ test_new06_forged_pending_on_final_window_should_be_refused __________
+
+pilot = (PosixPath('/tmp/pytest-of-root/pytest-13/test_new06_forged_pending_on_f0/pilot'), {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...})
+
+    @pytest.mark.xfail(strict=True, reason="NEW-06: an unregistered forged pending reopens a FINAL window")
+    def test_new06_forged_pending_on_final_window_should_be_refused(pilot):
+        root, plan = pilot
+        forged_reopen(root, plan, keys(plan)[0])
+>       assert_refused(root, plan, skip=("verify_chain", "inventory", "replay"))
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:585: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-root/pytest-13/test_new06_forged_pending_on_f0/pilot')
+plan = {'schema': 2, 'action': 'acquire', 'stage': 'Pilot', 'start': '2023-03-13T14:00:00+00:00', ...}
+skip = ('verify_chain', 'inventory', 'replay')
+
+    def assert_refused(root, plan, skip=()):
+        before, rows = tree(root), ledger_rows(root)
+        recorder = Recorder()
+        for name, check in surfaces(root, plan, recorder).items():
+            if name in skip:
+                continue
+>           with pytest.raises(REFUSAL):
+E           Failed: DID NOT RAISE any of (ValueError, KeyError, OSError)
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:170: Failed
+________ test_new06_variant_forged_pending_for_unattempted_later_window ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_new06_variant_forged_pend0')
+
+    def test_new06_variant_forged_pending_for_unattempted_later_window(tmp_path):
+        """A forged pending for a later, never-attempted window. Measures whether the
+        forged state reaches the retained ledger before the gap is refused."""
+        root = tmp_path / "pilot"
+        root.mkdir()
+        plan = pilot_plan(root, tmp_path)
+        run(root, plan, StopAfter(2), False)
+        last = keys(plan)[-1]
+        lower = START + timedelta(minutes=CHUNK * (WINDOWS - 1))
+        forged = {"kind": "m1", "start": lower.isoformat(), "end": (lower + timedelta(minutes=CHUNK)).isoformat(),
+                  "missing_ratio": None, "plan_sha256": mt.plan_digest(plan), "status": "TIMEOUT",
+                  "attempts": [{"read_status": "TIMEOUT", "status": "TIMEOUT", "history_sync": "UNKNOWN"}]}
+        write_pending(root, last, forged)
+        before = ledger_rows(root)
+        recorder = Recorder()
+        with pytest.raises(ValueError, match="earlier checkpoint"):
+            run(root, plan, recorder, True)
+        after = ledger_rows(root)
+        assert recorder.calls == []
+        # Observation recorded in the report: the forged window is committed before the refusal.
+>       assert len(after[1]) == len(before[1]) + 1 and after[1][-1][1] == last
+                   ^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:608: TypeError
+__________ test_interruption_sweep_including_sqlite_commit_boundaries __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-13/test_interruption_sweep_includ0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ca1f93fb0>
+
+    def test_interruption_sweep_including_sqlite_commit_boundaries(tmp_path, monkeypatch):
+>       events = reference_events(tmp_path, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:686: in reference_events
+    with injected(monkeypatch, injector):
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ca1f93fb0>
+injector = <winprep_r2_iqa2.test_iqa2_mt5.Injector object at 0x7f6ca1f91f10>
+
+    @contextmanager
+    def injected(monkeypatch, injector):
+        real = {"replace": os.replace, "link": os.link, "fsync": os.fsync}
+        real_unlink, real_connect = Path.unlink, sqlite3.connect
+    
+        def wrap(name):
+            def call(*args, **kwargs):
+                injector.tick(name)
+                return real[name](*args, **kwargs)
+            return call
+    
+        def unlink(self, *args, **kwargs):
+            injector.tick("unlink")
+            return real_unlink(self, *args, **kwargs)
+    
+        fake_sqlite = types.SimpleNamespace(connect=lambda *a, **k: ConnectionProxy(real_connect(*a, **k), injector),
+                                            Error=sqlite3.Error)
+        with monkeypatch.context() as patch:
+            for name in real:
+                patch.setattr(mt.os, name, wrap(name))
+            patch.setattr(Path, "unlink", unlink)
+>           patch.setattr(mt, "sqlite3", fake_sqlite)
+E           AttributeError: <module 'scripts.mt5_history_export' from '$SCRATCH/r1/scripts/mt5_history_export.py'> has no attribute 'sqlite3'
+
+scripts/winprep_r2_iqa2/test_iqa2_mt5.py:672: AttributeError
+=========================== short test summary info ============================
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_completed_pilot_is_not_requested_again
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_committed_tail_deletion_is_refused[hours0]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_committed_tail_deletion_is_refused[hours1]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_committed_tail_deletion_is_refused[hours2]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_artifact_only_forgery_with_consistent_digests_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[store-deleted]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[scope-deleted]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[final-committed-and-prepared]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[middle-committed]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[middle-prepared]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[foreign-record]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[forged-next-record]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[head-substituted]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_store_damage_is_refused[scope-edited]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_final_committed_record_lost_completes_from_retained_intent
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_stale_store_over_current_artifacts_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_stale_artifacts_over_current_store_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_observation_coordinated_rollback_requests_the_hour_again
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_deleted_export_with_retained_store_never_reacquires
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_recovers_without_reacquiring_retained_intent[inprogress]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_recovers_without_reacquiring_retained_intent[staging]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_recovers_without_reacquiring_retained_intent[prepared]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_recovers_without_reacquiring_retained_intent[sealed]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_recovers_without_reacquiring_retained_intent[moved]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_recovers_without_reacquiring_retained_intent[receipt]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-prepared]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-sealed]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-moved]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[earlier-csv-receipt]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-prepared]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-sealed]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-moved]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_interrupted_boundary_plus_evidence_loss_is_refused[intended-payload-receipt]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_symlinked_interruption_archive_is_refused_before_moving_staging
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_symlinked_store_interrupted_and_store_paths_are_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_symlinked_files_root_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_occupied_archive_path_and_traversal_are_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_retired_legacy_probe_issues_no_history_request[]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_retired_legacy_probe_issues_no_history_request[2020-03-09]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_retired_legacy_probe_issues_no_history_request[2021-11-08]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_jforex.py::test_retired_legacy_probe_issues_no_history_request[2026-11-30]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_control_completed_pilot_is_accepted_everywhere
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_committed_tail_deletion_is_refused[1]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_committed_tail_deletion_is_refused[2]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_committed_tail_deletion_is_refused[4]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_damaged_or_missing_ledger_is_refused_and_never_recreated[deleted]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_damaged_or_missing_ledger_is_refused_and_never_recreated[zero]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_damaged_or_missing_ledger_is_refused_and_never_recreated[truncated]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_damaged_or_missing_ledger_is_refused_and_never_recreated[garbage]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_damaged_or_missing_ledger_is_refused_and_never_recreated[symlink]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_damaged_or_missing_ledger_is_refused_and_never_recreated[directory]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_ledger_rollback_to_earlier_generation_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_stale_artifacts_against_current_ledger_are_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_observation_coordinated_rollback_of_both_stores_is_accepted
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_store_only_rewrite_with_recomputed_heads_is_refused[drop-last]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_store_only_rewrite_with_recomputed_heads_is_refused[drop-latest-of-first-window]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_store_only_rewrite_with_recomputed_heads_is_refused[swap]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_store_only_rewrite_with_recomputed_heads_is_refused[edit-receipt]
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_observation_superseded_generation_removed_with_recomputed_heads
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_substituted_head_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_ledger_scope_bound_to_destination
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_deleted_export_folder_with_retained_ledger_never_reacquires
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_pre_r2_folder_without_ledger_is_not_adopted
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_registered_intent_with_deleted_pending_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_pending_present_while_committed_evidence_missing_is_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_new06_observed_impact_of_forged_pending_on_final_window
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_new06_forged_pending_on_final_window_should_be_refused
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_new06_variant_forged_pending_for_unattempted_later_window
+FAILED scripts/winprep_r2_iqa2/test_iqa2_mt5.py::test_interruption_sweep_including_sqlite_commit_boundaries
+69 failed, 29 passed in 38.49s

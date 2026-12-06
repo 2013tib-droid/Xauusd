@@ -18,3 +18,5 @@ fi
 cd "$repo"
 python -m pytest -q -p no:cacheprovider tests scripts --ignore=scripts/winprep_r2_iqa2 --ignore=scripts/winprep_r2_iqa
 IQA2_JFOREX_JAR="$jar" python -m pytest -q -p no:cacheprovider -rxs -s scripts/winprep_r2_iqa2 | grep -E "IQA2-|passed|failed|XFAIL"
+python scripts/winprep_r2_iqa2/m12_consequence.py
+echo "Mutation (slow, needs a disposable worktree): python scripts/winprep_r2_iqa2/mutation_iqa2.py WORKTREE \$(command -v python)"

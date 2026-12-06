@@ -1,0 +1,315 @@
+﻿2026-12-05T14:01:28.6279153Z Current runner version: '2.338.2'
+2026-12-05T14:01:28.6316778Z ##[group]Runner Image Provisioner
+2026-12-05T14:01:28.6318480Z Hosted Compute Agent
+2026-12-05T14:01:28.6319574Z Version: 20261111.635
+2026-12-05T14:01:28.6320723Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T14:01:28.6322148Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T14:01:28.6323441Z Worker ID: {c86dca84-1708-4e5c-bf31-cf342a718625}
+2026-12-05T14:01:28.6324803Z Region: eastus
+2026-12-05T14:01:28.6325776Z Cloud: Azure
+2026-12-05T14:01:28.6326759Z ##[endgroup]
+2026-12-05T14:01:28.6329961Z ##[group]Operating System
+2026-12-05T14:01:28.6331161Z Ubuntu
+2026-12-05T14:01:28.6332143Z 26.04.1
+2026-12-05T14:01:28.6333101Z LTS
+2026-12-05T14:01:28.6334821Z ##[endgroup]
+2026-12-05T14:01:28.6335918Z ##[group]Runner Image
+2026-12-05T14:01:28.6337256Z Image: ubuntu-26.04
+2026-12-05T14:01:28.6338373Z Version: 20261129.15.1
+2026-12-05T14:01:28.6340582Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T14:01:28.6343475Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T14:01:28.6345238Z ##[endgroup]
+2026-12-05T14:01:28.6347549Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T14:01:28.6350869Z Contents: read
+2026-12-05T14:01:28.6351953Z Metadata: read
+2026-12-05T14:01:28.6352921Z ##[endgroup]
+2026-12-05T14:01:28.6356081Z Secret source: Actions
+2026-12-05T14:01:28.6358064Z Cache mode: write
+2026-12-05T14:01:28.6359621Z Prepare workflow directory
+2026-12-05T14:01:28.6872841Z Prepare all required actions
+2026-12-05T14:01:28.6981517Z Getting action download info
+2026-12-05T14:01:28.8941069Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T14:01:28.9821533Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T14:01:29.0512150Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-12-05T14:01:29.3743290Z Complete job name: jforex-compile
+2026-12-05T14:01:29.4676961Z ##[group]Run actions/checkout@v4
+2026-12-05T14:01:29.4678519Z with:
+2026-12-05T14:01:29.4678996Z   persist-credentials: false
+2026-12-05T14:01:29.4679536Z   repository: 2013tib-droid/Xauusd
+2026-12-05T14:01:29.4683314Z   token: ***
+2026-12-05T14:01:29.4683759Z   ssh-strict: true
+2026-12-05T14:01:29.4684213Z   ssh-user: git
+2026-12-05T14:01:29.4684699Z   clean: true
+2026-12-05T14:01:29.4685156Z   sparse-checkout-cone-mode: true
+2026-12-05T14:01:29.4685695Z   fetch-depth: 1
+2026-12-05T14:01:29.4686131Z   fetch-tags: false
+2026-12-05T14:01:29.4686591Z   show-progress: true
+2026-12-05T14:01:29.4687170Z   lfs: false
+2026-12-05T14:01:29.4687598Z   submodules: false
+2026-12-05T14:01:29.4688057Z   set-safe-directory: true
+2026-12-05T14:01:29.4688566Z   allow-unsafe-pr-checkout: false
+2026-12-05T14:01:29.4689364Z ##[endgroup]
+2026-12-05T14:01:29.7414340Z Syncing repository: 2013tib-droid/Xauusd
+2026-12-05T14:01:29.7417573Z ##[group]Getting Git version info
+2026-12-05T14:01:29.7418679Z Working directory is '/home/runner/work/Xauusd/Xauusd'
+2026-12-05T14:01:29.7419714Z [command]/usr/bin/git version
+2026-12-05T14:01:29.7446274Z git version 2.56.1
+2026-12-05T14:01:29.7470773Z ##[endgroup]
+2026-12-05T14:01:29.7487686Z Temporarily overriding HOME='/home/runner/work/_temp/805aa4b5-637b-40c1-9854-1d5640c9faa3' before making global git config changes
+2026-12-05T14:01:29.7490145Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T14:01:29.7493973Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd
+2026-12-05T14:01:29.7563852Z Deleting the contents of '/home/runner/work/Xauusd/Xauusd'
+2026-12-05T14:01:29.7569423Z ##[group]Initializing the repository
+2026-12-05T14:01:29.7575268Z [command]/usr/bin/git init /home/runner/work/Xauusd/Xauusd
+2026-12-05T14:01:29.7677846Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T14:01:29.7680166Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T14:01:29.7681722Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T14:01:29.7683003Z hint: call:
+2026-12-05T14:01:29.7683748Z hint:
+2026-12-05T14:01:29.7684631Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T14:01:29.7685691Z hint:
+2026-12-05T14:01:29.7686648Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T14:01:29.7688450Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T14:01:29.7689756Z hint:
+2026-12-05T14:01:29.7690587Z hint: 	git branch -m <name>
+2026-12-05T14:01:29.7691390Z hint:
+2026-12-05T14:01:29.7692422Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T14:01:29.7694123Z Initialized empty Git repository in /home/runner/work/Xauusd/Xauusd/.git/
+2026-12-05T14:01:29.7705373Z [command]/usr/bin/git remote add origin https://github.com/2013tib-droid/Xauusd
+2026-12-05T14:01:29.7774603Z ##[endgroup]
+2026-12-05T14:01:29.7777196Z ##[group]Disabling automatic garbage collection
+2026-12-05T14:01:29.7779626Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T14:01:29.7830178Z ##[endgroup]
+2026-12-05T14:01:29.7831863Z ##[group]Setting up auth
+2026-12-05T14:01:29.7832918Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T14:01:29.7878712Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T14:01:29.8403045Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T14:01:29.8441045Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T14:01:29.8729535Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T14:01:29.8767805Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T14:01:29.9048394Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T14:01:29.9091648Z ##[endgroup]
+2026-12-05T14:01:29.9093130Z ##[group]Fetching the repository
+2026-12-05T14:01:29.9103722Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +65ab0920492d1e26d9021d6920da52a74124e404:refs/remotes/origin/codex/phase-02b-hdr2-r1-winprep-r2
+2026-12-05T14:01:30.1923761Z From https://github.com/2013tib-droid/Xauusd
+2026-12-05T14:01:30.1926744Z  * [new ref]         65ab0920492d1e26d9021d6920da52a74124e404 -> origin/codex/phase-02b-hdr2-r1-winprep-r2
+2026-12-05T14:01:30.1932360Z ##[endgroup]
+2026-12-05T14:01:30.1934512Z ##[group]Determining the checkout info
+2026-12-05T14:01:30.1936570Z ##[endgroup]
+2026-12-05T14:01:30.1938308Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T14:01:30.1996682Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T14:01:30.2030915Z ##[group]Checking out the ref
+2026-12-05T14:01:30.2036078Z [command]/usr/bin/git checkout --progress --force -B codex/phase-02b-hdr2-r1-winprep-r2 refs/remotes/origin/codex/phase-02b-hdr2-r1-winprep-r2
+2026-12-05T14:01:30.2351758Z Switched to a new branch 'codex/phase-02b-hdr2-r1-winprep-r2'
+2026-12-05T14:01:30.2359170Z branch 'codex/phase-02b-hdr2-r1-winprep-r2' set up to track 'origin/codex/phase-02b-hdr2-r1-winprep-r2'.
+2026-12-05T14:01:30.2371797Z ##[endgroup]
+2026-12-05T14:01:30.2420035Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T14:01:30.2447398Z 65ab0920492d1e26d9021d6920da52a74124e404
+2026-12-05T14:01:30.2459498Z ##[group]Removing auth
+2026-12-05T14:01:30.2464250Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T14:01:30.2499267Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T14:01:30.2788318Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T14:01:30.2813850Z http.https://github.com/.extraheader
+2026-12-05T14:01:30.2822524Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T14:01:30.2860051Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T14:01:30.3140981Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T14:01:30.3175016Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T14:01:30.3451512Z ##[endgroup]
+2026-12-05T14:01:30.3910138Z ##[group]Run actions/setup-python@v5
+2026-12-05T14:01:30.3911345Z with:
+2026-12-05T14:01:30.3912146Z   python-version: 3.12
+2026-12-05T14:01:30.3913153Z   check-latest: false
+2026-12-05T14:01:30.3923299Z   token: ***
+2026-12-05T14:01:30.3924213Z   update-environment: true
+2026-12-05T14:01:30.3925269Z   allow-prereleases: false
+2026-12-05T14:01:30.3926273Z   freethreaded: false
+2026-12-05T14:01:30.3927409Z ##[endgroup]
+2026-12-05T14:01:30.5341435Z ##[group]Installed versions
+2026-12-05T14:01:30.5458271Z (node:2502) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:01:30.5462542Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:01:30.5465616Z Successfully set up CPython (3.12.16)
+2026-12-05T14:01:30.5469125Z ##[endgroup]
+2026-12-05T14:01:30.5971416Z ##[group]Run actions/setup-java@v4
+2026-12-05T14:01:30.5972729Z with:
+2026-12-05T14:01:30.5973486Z   distribution: temurin
+2026-12-05T14:01:30.5974371Z   java-version: 21
+2026-12-05T14:01:30.5975200Z   java-package: jdk
+2026-12-05T14:01:30.5976016Z   check-latest: false
+2026-12-05T14:01:30.5976861Z   server-id: github
+2026-12-05T14:01:30.5977976Z   server-username: GITHUB_ACTOR
+2026-12-05T14:01:30.5979005Z   server-password: GITHUB_TOKEN
+2026-12-05T14:01:30.5979994Z   overwrite-settings: true
+2026-12-05T14:01:30.5980911Z   job-status: success
+2026-12-05T14:01:30.5990017Z   token: ***
+2026-12-05T14:01:30.5990800Z env:
+2026-12-05T14:01:30.5991770Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.5993490Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T14:01:30.5995897Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.5998555Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.6001171Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.6003781Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T14:01:30.6005654Z ##[endgroup]
+2026-12-05T14:01:30.7820903Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-12-05T14:01:30.7833470Z ##[group]Installed distributions
+2026-12-05T14:01:30.7863565Z Resolved Java 21.0.13+2 from tool-cache
+2026-12-05T14:01:30.7876079Z (node:2510) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:01:30.7878978Z Setting Java 21.0.13+2 as the default
+2026-12-05T14:01:30.7880653Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:01:30.7882569Z Creating toolchains.xml for JDK version 21 from temurin
+2026-12-05T14:01:30.7956614Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-05T14:01:30.7958019Z 
+2026-12-05T14:01:30.7958716Z Java configuration:
+2026-12-05T14:01:30.7960068Z   Distribution: temurin
+2026-12-05T14:01:30.7961298Z   Version: 21.0.13+2
+2026-12-05T14:01:30.7962754Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-05T14:01:30.7964535Z 
+2026-12-05T14:01:30.7966234Z ##[endgroup]
+2026-12-05T14:01:30.7983510Z Creating settings.xml with server-id: github
+2026-12-05T14:01:30.8014613Z Writing to /home/runner/.m2/settings.xml
+2026-12-05T14:01:30.8193963Z ##[group]Run set -euo pipefail
+2026-12-05T14:01:30.8195185Z [36;1mset -euo pipefail[0m
+2026-12-05T14:01:30.8196324Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-05T14:01:30.8197908Z [36;1mcd "$RUNNER_TEMP"[0m
+2026-12-05T14:01:30.8200534Z [36;1mcurl -fsSL --max-time 45 -o jforex-api.jar 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar'[0m
+2026-12-05T14:01:30.8204255Z [36;1mecho 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  jforex-api.jar' | sha256sum -c[0m
+2026-12-05T14:01:30.8206333Z [36;1mmkdir classes[0m
+2026-12-05T14:01:30.8207657Z [36;1mjavac --release 8 -cp jforex-api.jar -d classes \[0m
+2026-12-05T14:01:30.8209227Z [36;1m  "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java" \[0m
+2026-12-05T14:01:30.8210959Z [36;1m  "$GITHUB_WORKSPACE/scripts/hdr2_r1_qa/JForexHistoryProbe.java"[0m
+2026-12-05T14:01:30.8212776Z [36;1mjavac --release 11 -cp jforex-api.jar:classes -d classes \[0m
+2026-12-05T14:01:30.8214472Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_iqa/DesktopProbe.java"[0m
+2026-12-05T14:01:30.8215934Z [36;1mmkdir probe desktop legacy-classes[0m
+2026-12-05T14:01:30.8217452Z [36;1mjavac --release 8 -cp jforex-api.jar -d legacy-classes \[0m
+2026-12-05T14:01:30.8219075Z [36;1m  "$GITHUB_WORKSPACE/scripts/JForexHistoryProbe.java"[0m
+2026-12-05T14:01:30.8220848Z [36;1mjavac --release 11 -cp jforex-api.jar:legacy-classes -d legacy-classes \[0m
+2026-12-05T14:01:30.8222816Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_r2/LegacyDesktopRefusal.java"[0m
+2026-12-05T14:01:30.8224658Z [36;1mjava -cp jforex-api.jar:legacy-classes LegacyDesktopRefusal 0[0m
+2026-12-05T14:01:30.8226565Z [36;1mjava -cp jforex-api.jar:classes JForexHistoryProbe "$RUNNER_TEMP/probe"[0m
+2026-12-05T14:01:30.8228861Z [36;1mjava -cp jforex-api.jar:classes DesktopProbe "$RUNNER_TEMP/desktop"[0m
+2026-12-05T14:01:30.8231384Z [36;1mbash "$GITHUB_WORKSPACE/scripts/winprep_r1_iqa/run_java_probes.sh" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/jforex-api.jar"[0m
+2026-12-05T14:01:30.8233791Z [36;1mjavac --release 11 -cp jforex-api.jar:classes -d classes \[0m
+2026-12-05T14:01:30.8235686Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_r1_iqa/IndependentDesktopProbe.java" \[0m
+2026-12-05T14:01:30.8237952Z [36;1m  "$GITHUB_WORKSPACE/scripts/winprep_r2/ArchivePathProbe.java"[0m
+2026-12-05T14:01:30.8240005Z [36;1mjava -cp jforex-api.jar:classes ArchivePathProbe "$RUNNER_TEMP/archive-path-probe"[0m
+2026-12-05T14:01:30.8242693Z [36;1mpython "$GITHUB_WORKSPACE/scripts/winprep_r2/java_faults.py" "$RUNNER_TEMP/jforex-api.jar" "$GITHUB_WORKSPACE"[0m
+2026-12-05T14:01:30.8299507Z shell: /usr/bin/bash -e {0}
+2026-12-05T14:01:30.8301165Z env:
+2026-12-05T14:01:30.8302632Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.8304685Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T14:01:30.8307290Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.8309855Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.8312367Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T14:01:30.8314879Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T14:01:30.8317905Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-05T14:01:30.8321050Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-05T14:01:30.8322876Z ##[endgroup]
+2026-12-05T14:01:30.9213762Z jforex-api.jar: OK
+2026-12-05T14:01:31.3555646Z warning: [options] source value 8 is obsolete and will be removed in a future release
+2026-12-05T14:01:31.3557491Z warning: [options] target value 8 is obsolete and will be removed in a future release
+2026-12-05T14:01:31.3578676Z warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+2026-12-05T14:01:32.3969753Z 3 warnings
+2026-12-05T14:01:33.9590311Z warning: [options] source value 8 is obsolete and will be removed in a future release
+2026-12-05T14:01:33.9603723Z warning: [options] target value 8 is obsolete and will be removed in a future release
+2026-12-05T14:01:33.9605372Z warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+2026-12-05T14:01:34.2569380Z 3 warnings
+2026-12-05T14:01:35.1920466Z Direct legacy strategy, blank date plus older date: mocked requests=0
+2026-12-05T14:01:35.8979550Z JForex synthetic resume, exclusions, errors, interruption and tamper checks passed
+2026-12-05T14:01:36.2217230Z JF-REJECT passed: wrong instrument, invalid bounds and null history handled
+2026-12-05T14:01:36.2478841Z API: bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  /home/runner/work/_temp/jforex-api.jar
+2026-12-05T14:01:37.4743523Z == candidate developer probes
+2026-12-05T14:01:38.2214999Z JForex synthetic resume, exclusions, errors, interruption and tamper checks passed
+2026-12-05T14:01:38.5652539Z JF-REJECT passed: wrong instrument, invalid bounds and null history handled
+2026-12-05T14:01:39.8328366Z == candidate independent probe
+2026-12-05T14:01:39.9936360Z CASE A1 Pilot extended to 2h with self-consistent Pilot approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:39.9952487Z CASE A2 Pilot widened to full target, Pilot token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0038879Z CASE A3 Full stage full target with Pilot token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0048553Z CASE A4 Full stage arbitrary 3-month range with Full token | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0075069Z CASE A5 Full stage mid-month month-length range | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0077288Z CASE A6 Stage name case variant | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0078813Z CASE A7 Settings modified after approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0083185Z CASE A8 Session differs from approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0106915Z CASE A9 Destination folder substituted after approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0109188Z CASE A10 Approval bound to a different strategy-files root | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0114039Z CASE A11 LIVE environment with otherwise valid approval | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0124147Z CASE A12 Approval file stored inside output folder | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0133746Z CASE A13 Relative approval path | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0145648Z CASE A14 Symlinked approval file | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.0155669Z CASE A15 Approval with trailing bytes | expected calls=0 refused | actual calls=0 status=AUTHORIZATION_REQUIRED | PASS
+2026-12-05T14:01:40.2338991Z CASE A16 CONTROL Full stage single calendar month with Full token | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:40.2471859Z CASE A17 CONTROL exact Pilot window | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:40.2501462Z CASE A18 Completed folder re-run under a new session/approval | expected calls=0 refused | actual calls=0 status=SESSION_OR_REQUEST_MISMATCH | PASS
+2026-12-05T14:01:40.2598975Z CASE A19 Restart of completed folder is idempotent (no new request) | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:40.2804874Z CASE O o-unknown-csv unrecognized artifact '1579100400000_1579104000000.csv' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:01:40.2828454Z CHECK O o-unknown-csv all bytes preserved | PASS
+2026-12-05T14:01:40.2936646Z CASE O o-unjournaled-csv unrecognized artifact '1579096800000_1579100400000.csv' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:01:40.2946839Z CHECK O o-unjournaled-csv all bytes preserved | PASS
+2026-12-05T14:01:40.3066945Z CASE O o-seal-only unrecognized artifact '1579096800000_1579100400000.sealed' | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-05T14:01:40.3072519Z CHECK O o-seal-only all bytes preserved | PASS
+2026-12-05T14:01:40.3176646Z CASE O o-random-receipt unrecognized artifact '0000000000001_0000000000002.receipt' | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:01:40.3178019Z CHECK O o-random-receipt all bytes preserved | PASS
+2026-12-05T14:01:40.3298471Z CASE O5 CONTROL capture for tamper case | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:40.3338490Z CASE O6 Sealed CSV tampered, restart | expected calls=0 refused | actual calls=0 status=RAW_FINGERPRINT_MISMATCH | PASS
+2026-12-05T14:01:40.3343021Z CHECK O6b tampered CSV bytes preserved | PASS
+2026-12-05T14:01:40.3487907Z CASE O7 Seal disagrees with final receipt | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-05T14:01:40.3653874Z OBSERVED O8 Symlinked 'interrupted' archive: history calls=0, staging moved through link=false, status=OUTPUT_COLLISION
+2026-12-05T14:01:40.3661906Z CHECK O8 Refusal preserves staging and leaves link target untouched | PASS
+2026-12-05T14:01:40.4428829Z CASE C1 CONTROL Full month, two hourly chunks then stop | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-05T14:01:40.4438228Z CASE C2 Earlier hour removed while later hour remains | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-05T14:01:40.5108924Z CASE C3 CONTROL capture before tail truncation | expected calls=2 accepted | actual calls=2 status=OK | PASS
+2026-12-05T14:01:40.5195200Z OBSERVED C3 NEW-01 final hour removed (receipt+seal+csv): restart history calls=0 (0 would mean detected), status=RECEIPT_MISMATCH
+2026-12-05T14:01:40.5208140Z CASE C3 Missing committed tail refuses restart | expected calls=0 refused | actual calls=0 status=RECEIPT_MISMATCH | PASS
+2026-12-05T14:01:40.5209092Z INDEPENDENT-JF: all expectations met
+2026-12-05T14:01:41.8122502Z CASE Occupied archive path | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:01:41.8136063Z CHECK Occupied path and staging preserved | PASS
+2026-12-05T14:01:41.8143457Z CASE Symlinked ancestor | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:01:41.8159900Z CASE Redirected archive | expected calls=0 refused | actual calls=0 status=OUTPUT_COLLISION | PASS
+2026-12-05T14:01:41.8170141Z CHECK Redirect leaves outside empty and staging intact | PASS
+2026-12-05T14:01:41.8175153Z CASE Traversal in folder setting | expected calls=0 refused | actual calls=0 status=HDR2 capture stopped (IllegalArgumentException) | PASS
+2026-12-05T14:01:43.4088803Z CASE Recovery scope-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:43.4207806Z CASE Idempotent scope-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.4417678Z CASE Recovery scope-after | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:43.4468296Z CASE Idempotent scope-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.4698596Z CASE Recovery session-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:43.4748050Z CASE Idempotent session-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.4901576Z CASE Recovery session-after | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:43.4947728Z CASE Idempotent session-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.5098396Z CASE Recovery request-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:43.5172785Z CASE Idempotent request-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.5362218Z CASE Recovery request-after | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:43.5421482Z CASE Idempotent request-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.5645812Z CASE Recovery prepared-before | expected calls=1 accepted | actual calls=1 status=OK | PASS
+2026-12-05T14:01:43.5698063Z CASE Idempotent prepared-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.5863724Z CASE Recovery prepared-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.5918206Z CASE Idempotent prepared-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6073703Z CASE Recovery seal-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6102385Z CASE Idempotent seal-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6332688Z CASE Recovery seal-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6365354Z CASE Idempotent seal-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6524999Z CASE Recovery receipt-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6555298Z CASE Idempotent receipt-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6711166Z CASE Recovery receipt-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6749476Z CASE Idempotent receipt-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6882191Z CASE Recovery committed-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.6909898Z CASE Idempotent committed-before | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.7051879Z CASE Recovery committed-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.7081325Z CASE Idempotent committed-after | expected calls=0 accepted | actual calls=0 status=OK | PASS
+2026-12-05T14:01:43.7628473Z Post job cleanup.
+2026-12-05T14:01:43.9057385Z (node:2879) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:01:43.9058268Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:01:43.9240258Z Post job cleanup.
+2026-12-05T14:01:44.0716963Z (node:2887) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T14:01:44.0718559Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T14:01:44.0868856Z Post job cleanup.
+2026-12-05T14:01:44.1966599Z [command]/usr/bin/git version
+2026-12-05T14:01:44.2023449Z git version 2.56.1
+2026-12-05T14:01:44.2095131Z Temporarily overriding HOME='/home/runner/work/_temp/7f6cc795-ce07-4ac1-b96e-2daec8edb4eb' before making global git config changes
+2026-12-05T14:01:44.2096799Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T14:01:44.2104547Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Xauusd/Xauusd
+2026-12-05T14:01:44.2168207Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T14:01:44.2239427Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T14:01:44.2719069Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T14:01:44.2770999Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T14:01:44.3155935Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T14:01:44.3197365Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T14:01:44.3630240Z Cleaning up orphan processes
+2026-12-05T14:01:44.4073644Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
