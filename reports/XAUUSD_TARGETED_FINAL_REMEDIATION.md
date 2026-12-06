@@ -31,11 +31,11 @@ The frozen USD 100 adaptive-risk directive and existing thresholds remain byte-i
 
 ## Verification evidence
 
-- Local stop verification reproduced five expected failures on the baseline. Five original cases and four additional short bar cases passed. A local research run before adding the extra dense order/warmup regression passed 51 cases, including the four original dense cases and accepted stop regressions.
+- Local stop verification reproduced five expected failures on the baseline. Five original cases and four additional short bar cases passed. Local runs passed the four original dense fixtures, the added dense order/test perturbation and warmup/isolation regression, and 51 fast research and previously accepted stop cases.
 - The untouched realtime archive from `0f7d2cc548ce4ecc4fd751f5523ee3504c303f70` passed **292 assertions** locally with `--runxfail`. The standalone synthetic collector handoff passed 20 cases.
 - Protected engine and component tree comparisons passed. Quarantine and both registry checksum manifests passed. Engine parity matched 9 cases, 420 trades and 30,000 bars, plus 68 boundary/validation cases. At a fixed source SHA the corrected registry differs from the archived registry only in provenance hashes. The separate corrected SHA-pinned registry digest is `e21cdcc9ef68c2f647a2bdd173a9702c0ba6fdadda27cee6dd1e594d01da928c`.
 - Ten focused rollback, restart and receipt-binding cases passed locally. Isolated local mutation runs killed R02/R03 (later clock estimate), R10 (post-commit fence) and R12 (restart withdrawal). Four focused deadline and restart regressions also passed on the final realtime pin. Registry generation matched locally for hash seeds 0, 4242 and 99.
-- Hosted runs are linked above. Their final conclusions and mutation totals are pending at this checkpoint.
+- Hosted CI on the exact realtime head killed all 21 realtime mutants. The exact integrated head passed the hosted dashboard job. The remaining hosted suite conclusions and exact research mutation total were pending at this checkpoint.
 
 ## MASTER LOG UPDATE
 
