@@ -89,6 +89,7 @@ class Journal:
                     self._initialize()
                     self.publication = Publication(self.connection, writer_timing)
                     self.publication.initialize()
+                    self.publication.advance_watermark()
             with self.transaction():
                 self._initialize()
                 self._recover()
@@ -111,7 +112,14 @@ class Journal:
         try:
             if self.publication and self.writer_timing:
                 with self.transaction():
+                    # A superseded or inconsistent writer cannot change the trusted state.
+                    try:
+                        self.publication.verify_epoch()
+                        self.publication.verify_watermark()
+                    except ReconciliationError:
+                        return
                     self.publication.withdraw()
+                    self.publication.advance_watermark()
         finally:
             self.connection.close()
 
@@ -210,6 +218,8 @@ class Journal:
                     if self.connection.execute("SELECT 1 FROM market_events WHERE event_key = ?",
                                                (event.key,)).fetchone():
                         return False
+                if self.publication:
+                    self.publication.verify_watermark()
                 cursor = self.connection.execute(
                     "INSERT INTO market_events(event_key, fingerprint, payload) VALUES (?, ?, ?)",
                     (event.key, event.fingerprint, encode(asdict(event))),
@@ -225,6 +235,7 @@ class Journal:
                 ))
                 if self.publication:
                     self.publication.prepare(self.processor, offset)
+                    self.publication.advance_watermark()
         except BaseException:
             if changed:
                 with self.transaction():
@@ -237,7 +248,9 @@ class Journal:
             with self.transaction():
                 if checkpoint(self.connection) != self.publication.staged:
                     raise ReconciliationError("concurrent writer superseded v2 release")
+                self.publication.verify_watermark()
                 self.publication.release()
+                self.publication.advance_watermark()
         return True
 
     def _persist(self, offset, result):

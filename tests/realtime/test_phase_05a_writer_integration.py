@@ -15,6 +15,7 @@ from xauusd.realtime.adapters_v2 import append_collector_minute
 from xauusd.realtime.api_v2 import create_v2_app
 from xauusd.realtime.market_data.v2_handoff import MinuteEvidence, SyntheticCompleteness
 from xauusd.realtime.storage import Journal, ReconciliationError
+from synthetic_watermark import SyntheticWatermark
 from xauusd.realtime.timing_v2 import ClockReading, Synchronization, WriterTiming
 
 US = timedelta(microseconds=1)
@@ -24,12 +25,12 @@ ZERO = timedelta(0)
 
 
 class ControlledClock:
-    def __init__(self, origin):
+    def __init__(self, origin, watermark):
         self.origin = origin
         self.trusted = True
         self.wall_step = ZERO
         self.set(origin)
-        self.timing = WriterTiming(self.read, self.sync, max_age=20 * SECOND, max_error=1_000 * US)
+        self.timing = WriterTiming(self.read, self.sync, max_age=20 * SECOND, max_error=1_000 * US, watermark=watermark)
 
     def set(self, wall):
         self.wall = wall
@@ -46,8 +47,10 @@ class ControlledClock:
 @pytest.fixture(scope="module")
 def observed_prefix(tmp_path_factory):
     prefix, strict = warm_input(BUY)
-    sim = ControlledClock(prefix[0].received_at)
     path = tmp_path_factory.mktemp("observed") / "prefix.db"
+    watermark = SyntheticWatermark(path.with_suffix(".anchor"))
+    watermark.provision()
+    sim = ControlledClock(prefix[0].received_at, watermark)
     with Journal(path, make_v2(), writer_timing=sim.timing) as journal:
         for event in prefix:
             sim.set(event.received_at)
@@ -60,7 +63,8 @@ def writer(observed_prefix, tmp_path):
     source, close, origin = observed_prefix
     path = tmp_path / "writer.db"
     shutil.copyfile(source, path)
-    sim = ControlledClock(origin)
+    shutil.copyfile(source.with_suffix(".anchor"), path.with_suffix(".anchor"))
+    sim = ControlledClock(origin, SyntheticWatermark(path.with_suffix(".anchor")))
     sim.set(close)
     with Journal(path, make_v2(), writer_timing=sim.timing) as journal:
         client = TestClient(create_v2_app(path, clock=lambda: sim.read().wall, writer_timing=sim.timing))

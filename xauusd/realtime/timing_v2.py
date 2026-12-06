@@ -80,7 +80,9 @@ def stage_for_publication(deadline, *, validate, commit_diagnostic):
 class WriterTiming:
     """Clock and synchronization providers for one synthetic writer session."""
 
-    def __init__(self, clock, synchronize, *, max_age, max_error):
+    def __init__(self, clock, synchronize, *, max_age, max_error, watermark=None):
+        self.watermark = watermark
+        self.watermark_update_failed = False
         self.clock = clock
         self.synchronize = synchronize
         self.max_age = max_age

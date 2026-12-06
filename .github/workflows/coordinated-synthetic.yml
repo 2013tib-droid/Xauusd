@@ -1,7 +1,7 @@
 name: Coordinated synthetic verification
 on:
   push:
-    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research, codex/coordinated-completion]
+    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research, codex/coordinated-completion, codex/targeted-final-integrated]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,12 @@ jobs:
             git merge-base --is-ancestor 12db284f8eba792929820ce413bb7644b0f440f8 HEAD
             git diff --exit-code 7888e6d5b6339fe160e355217fcebaa0bbe29cef -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py
             git diff --exit-code 625e4f02e018acdd02ac3a5a0973a6f9ac590e8b -- xauusd/realtime tests/realtime tests/independent/phase05a_v2
+          elif test "$GITHUB_REF_NAME" = codex/targeted-final-integrated; then
+            git merge-base --is-ancestor 98950e3d194cbbfce5953ae4b4951ae242cf2d30 HEAD
+            git diff --exit-code 61447138434387b8977d4cb8f6cbe6d704ccb6ae -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py scripts/coordinated_delta_iqa/research
+            git diff --exit-code 2eadf7e8bdbb89793aab2b02eef4f46dddc1bd5e -- xauusd/realtime tests/realtime tests/independent/phase05a_v2 scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
+            PYTHONHASHSEED=99 python -m xauusd.research.phase03c.walk_forward_registry --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 --output "$RUNNER_TEMP/registry-seed99.json"
+            cmp "$RUNNER_TEMP/registry.json" "$RUNNER_TEMP/registry-seed99.json"
           elif test -f configs/phase_05a.v2.json; then
             git merge-base --is-ancestor 529f2818ba34b7d01500fe2d60ab442a5abaa90d HEAD
             git diff --exit-code 529f2818ba34b7d01500fe2d60ab442a5abaa90d -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze
@@ -48,8 +54,10 @@ jobs:
           fi
           python -m pytest -q tests/
           node web/tests/parity.mjs
+      - if: github.ref_name == 'codex/targeted-final-integrated'
+        run: IQA_CANDIDATE_ROOT="$PWD" python -m pytest -q --dense scripts/coordinated_delta_iqa/research
   dashboard:
-    if: github.ref_name == 'codex/coordinated-completion'
+    if: github.ref_name == 'codex/coordinated-completion' || github.ref_name == 'codex/targeted-final-integrated'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
