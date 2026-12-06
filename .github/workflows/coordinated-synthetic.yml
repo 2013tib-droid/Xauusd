@@ -1,0 +1,39 @@
+name: Coordinated synthetic verification
+on:
+  push:
+    branches: [codex/coordinated-research, codex/coordinated-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONTZPATH: ""
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install -r requirements-data.txt jsonschema==4.26.0
+          if test -f requirements-realtime.txt; then
+            python -m pip install -r requirements-realtime.txt httpx==0.28.1
+          fi
+      - run: |
+          python scripts/check_dataset_commit.py
+          sha256sum -c reports/phase04_refreeze/SHA256SUMS
+          python -m xauusd.research.phase03c.walk_forward_registry --source-sha 136a66fb5dce9039e60f55f74d87115590dfccd6 --output "$RUNNER_TEMP/registry.json"
+          cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.v2.json
+          git diff --exit-code 0875b37609a9d770d619d1d0e9b838f47834e63d -- xauusd/engine.py web/tests web/engine.js
+          python -m pytest -q tests/
+          node web/tests/parity.mjs
