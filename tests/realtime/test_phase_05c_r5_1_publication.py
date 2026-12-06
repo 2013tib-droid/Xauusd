@@ -294,3 +294,22 @@ def test_reopen_upgrades_an_existing_quarantine_without_publishing(tmp_path):
         assert query(path, "SELECT * FROM batch_health") == []
     with pytest.raises(ValueError, match="CAPTURE_PUBLICATION_UNCONFIRMED"):
         replay_ticks(path, tmp_path / "refused.db")
+
+
+def test_collector_rolls_back_recovery_if_staging_expires(tmp_path, monkeypatch):
+    path = tmp_path / "capture.db"
+    sim, _, run = virtual(path, age=60, polls=3)
+    apply = TickJournal._apply_recovery
+    before = []
+
+    def stage(journal, input_id, at_ms, payload, checkpoint, **kwargs):
+        before.append(checkpoint[:2])
+        apply(journal, input_id, at_ms, payload, checkpoint, **kwargs)
+        sim.elapse(7)
+
+    monkeypatch.setattr(TickJournal, "_apply_recovery", stage)
+    assert run() is False
+    assert before == [bounds(path)]
+    assert query(path, "SELECT id FROM inputs WHERE kind='RECOVERY'") == []
+    assert last_fault(path) == [("CAPTURE_STALE",)]
+    replay_ticks(path, tmp_path / "replay.db")

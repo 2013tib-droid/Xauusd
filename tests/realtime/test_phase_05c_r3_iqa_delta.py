@@ -998,6 +998,8 @@ def test_recovery_timeout_stops_without_accepting_late_evidence(tmp_path):
     path = tmp_path / "j.db"
     sim = _due_backlog(path)
     feed = SupervisedSimFeed(sim)
+    stop = SimStop(sim, 4)
+    feed.worker = SDKWorker(stop, object)
     boundaries = []
 
     def miss(low, high, recovery):
@@ -1008,7 +1010,7 @@ def test_recovery_timeout_stops_without_accepting_late_evidence(tmp_path):
             raise AdapterError("SDK_TIMEOUT")
 
     feed.on_read = miss
-    assert collect(feed, path, SimStop(sim, 4), timer_ns=sim.timer,
+    assert collect(feed, path, stop, timer_ns=sim.timer,
                    clock_attestation=attestation(sim)) is False
     with closing(sqlite3.connect(path)) as db:
         rows = db.execute("SELECT kind, payload FROM inputs ORDER BY id DESC LIMIT 2").fetchall()
