@@ -22,9 +22,13 @@ def verify(base, head, merge):
     if git("rev-parse", "HEAD").decode().strip() != merge:
         raise ValueError("Checkout differs from the event merge SHA")
     parents = git("show", "-s", "--format=%P", merge).decode().split()
-    if parents != [base, head]:
+    if len(parents) != 2 or parents[1] != head:
         raise ValueError("Checkout lacks the exact event merge parents")
-    ancestor = git("merge-base", base, head).decode().strip()
+    # GitHub may report an older base SHA in the event payload even though it
+    # generated the event merge commit against a later tip of the same base.
+    # Reject unrelated or rewound bases and diff against the actual merge base.
+    subprocess.run(["git", "merge-base", "--is-ancestor", base, parents[0]], check=True)
+    ancestor = git("merge-base", parents[0], head).decode().strip()
     paths = git("diff", "--no-renames", "--name-only", "-z", ancestor, head).split(b"\0")
     if not any(path == WORKFLOW or path.startswith(CALENDAR) for path in paths):
         print("INT-CAL provenance is inapplicable to the PR delta")

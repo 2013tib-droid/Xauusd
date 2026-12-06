@@ -43,6 +43,7 @@ def test_pr_provenance(tmp_path, monkeypatch, change):
         monkeypatch.setattr(check_pr, "REVIEWED", git("rev-parse", "HEAD"))
     head = git("rev-parse", "HEAD")
     git("switch", "main")
+    git("commit", "--allow-empty", "-m", "base advanced since PR event metadata")
     git("merge", "--no-ff", "--no-edit", head)
     merge = git("rev-parse", "HEAD")
 
