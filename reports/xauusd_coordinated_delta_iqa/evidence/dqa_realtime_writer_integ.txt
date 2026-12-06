@@ -1,45 +1,53 @@
-..........................ROLLBACK_RESULT ELIGIBLE
-........
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /tmp/claude-0/s/890805059681/scratchpad/venv/bin/python
+rootdir: /home/user/Xauusd/scripts/coordinated_delta_iqa
+collecting ... collected 36 items
+
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_baseline_eligible_then_exact_expiry PASSED [  2%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_processing_starts_before_expiry_finishes_after_in_persist PASSED [  5%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_transient_clock_fault_at_processing_finish_withholds PASSED [  8%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_release_transaction_commit_crosses_expiry PASSED [ 11%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_reader_inside_processing_and_release_transactions_sees_no_eligibility PASSED [ 13%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_lock_contention_on_release_fails_closed PASSED [ 16%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_queue_backlog_older_event_never_released PASSED [ 19%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_small_forward_wall_steps_shorten_window[1] PASSED [ 22%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_small_forward_wall_steps_shorten_window[900] PASSED [ 25%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_any_backward_wall_step_against_fresh_sync_withdraws[-1] PASSED [ 27%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_any_backward_wall_step_against_fresh_sync_withdraws[-900] PASSED [ 30%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_backward_wall_step_at_expiry_cannot_extend_window PASSED [ 33%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step0] PASSED [ 36%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step1] PASSED [ 38%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step2] PASSED [ 41%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step3] PASSED [ 44%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_monotonic_regression_withdraws PASSED [ 47%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_small_monotonic_regression_within_error_budget_withdraws PASSED [ 50%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[untrusted] PASSED [ 52%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[uncertainty] PASSED [ 55%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[offset] PASSED [ 58%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[sync-stale] PASSED [ 61%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertainty_shrinks_window_conservatively PASSED [ 63%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_receipt_ages_out_without_any_new_append PASSED [ 66%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_restart_never_renews_pre_restart_publication PASSED [ 69%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_crash_between_commit_and_release_then_restart PASSED [ 72%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_released_entry_withdrawn_on_restart_even_without_close PASSED [ 75%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_stale_state_invalidation_is_immediately_visible PASSED [ 77%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_file_rollback_to_released_state_after_invalidation PASSED [ 80%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_virtual_writer_cannot_reopen_observed_journal_and_unbound_api_withholds PASSED [ 83%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_receipt_tamper_cannot_outlive_current_clock PASSED [ 86%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_checkpoint_tamper_detected_against_receipt PASSED [ 88%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_coordinated_checkpoint_and_receipt_tamper_bound_by_audit_journal PASSED [ 91%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_journal_checkpoint_offset_mismatch_is_503 PASSED [ 94%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_concurrent_readers_never_observe_eligible_after_expiry PASSED [ 97%]
+../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_second_writer_fences_first PASSED [100%]
+
 =============================== warnings summary ===============================
 ../../venv/lib/python3.13/site-packages/starlette/testclient.py:45
   /tmp/claude-0/s/890805059681/scratchpad/venv/lib/python3.13/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
+test_dqa_realtime_writer.py::test_concurrent_readers_never_observe_eligible_after_expiry
+  /tmp/claude-0/s/890805059681/scratchpad/venv/lib/python3.13/site-packages/pydantic/_internal/_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'timeframe' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-==================================== PASSES ====================================
-=========================== short test summary info ============================
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_baseline_eligible_then_exact_expiry
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_processing_starts_before_expiry_finishes_after_in_persist
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_release_transaction_commit_crosses_expiry
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_reader_inside_processing_and_release_transactions_sees_no_eligibility
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_lock_contention_on_release_fails_closed
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_queue_backlog_older_event_never_released
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_small_forward_wall_steps_shorten_window[1]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_small_forward_wall_steps_shorten_window[900]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_any_backward_wall_step_against_fresh_sync_withdraws[-1]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_any_backward_wall_step_against_fresh_sync_withdraws[-900]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_backward_wall_step_at_expiry_cannot_extend_window
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step0]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step1]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step2]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_wall_step_beyond_error_budget_withdraws_released_entry[step3]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_monotonic_regression_withdraws
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[untrusted]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[uncertainty]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[offset]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertain_or_expired_clock_evidence_at_read[sync-stale]
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_uncertainty_shrinks_window_conservatively
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_receipt_ages_out_without_any_new_append
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_restart_never_renews_pre_restart_publication
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_crash_between_commit_and_release_then_restart
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_released_entry_withdrawn_on_restart_even_without_close
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_stale_state_invalidation_is_immediately_visible
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_file_rollback_to_released_state_after_invalidation
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_virtual_writer_cannot_reopen_observed_journal_and_unbound_api_withholds
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_receipt_tamper_cannot_outlive_current_clock
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_checkpoint_tamper_detected_against_receipt
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_coordinated_checkpoint_and_receipt_tamper_bound_by_audit_journal
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_journal_checkpoint_offset_mismatch_is_503
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_concurrent_readers_never_observe_eligible_after_expiry
-PASSED ../../../../../../../home/user/Xauusd/scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py::test_second_writer_fences_first
-34 passed, 1 warning in 315.96s (0:05:15)
+================== 36 passed, 2 warnings in 302.84s (0:05:02) ==================

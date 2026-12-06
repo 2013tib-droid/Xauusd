@@ -66,11 +66,28 @@ The 150 ms recovery deadline (`RECOVERY_TIMEOUT = 0.15` in `sdk_worker`, and `< 
 
 The protocol (`scripts/coordinated_delta_iqa/collector/PROTOCOL.md`) was written and hashed before the first trial (`evidence/dc_protocol_predeclared.sha256`). Arms: **B** = `69b4506`, **C** = `a417d0c`. The workload is the same in both arms: 130 ms SDK recovery read, 30 ms per RECOVERY commit, 400-interval backlog, 25 s session, real spawned supervised worker and a 150 ms deadline. Both arms use the same host, venv and temp filesystem. Trials are paired, with the order randomized (seed 20261206) inside each pair. Condition **L** ran concurrently with the independent mutation harness (2 jobs). Condition **I** ran after the harness finished. No trial was excluded or re-run.
 
-DC_RESULTS
+Results (`evidence/dc/summary.json`; per-trial records in `evidence/dc/{L,I}/`; every miss line in `evidence/dc/deadline_misses.txt`):
+
+| Condition / arm | Trials | Failed sessions | Recovery calls | Deadline misses | p50 ms | p99 ms | max ms (successful) | Worst margin to 150 ms |
+|---|---|---|---|---|---|---|---|---|
+| L, B `69b4506` | 20 | 1 | 1,875 | 1 (162.2 ms) | 130.90 | 134.60 | 139.68 | 10.32 |
+| L, C `a417d0c` | 20 | **2** | 1,883 | **2** (150.1, 173.0 ms) | 130.48 | 135.13 | 141.53 | 8.47 |
+| I, B `69b4506` | 20 | 0 | 1,957 | 0 | 131.01 | 132.36 | 146.85 | 3.15 |
+| I, C `a417d0c` | 20 | 0 | 1,957 | 0 | 130.83 | 132.27 | 135.91 | 14.09 |
+
+- Every miss stopped the session with `collector_stopped reason=RECOVERY_SESSION_LOST`. That is the intended fail-closed behavior, and no published entry resulted.
+- Under load, the C miss at 150.1 ms had `worker_started_ns` ≈ 51 ms. The worker was dispatched late, so the time was spent in scheduling, not inside the SDK read. The other two misses (B 162 ms, C 173 ms) also come from a delayed or slow worker under contention.
+- The L-condition difference (1 vs 2 misses in about 1,880 calls each) is not significant: two-sided Fisher exact p = 1.0. Pooled under load, 3/3,758 calls missed (0.08%). The prior archived observation was 3/7,642 (0.04%).
+- The successful-call tail is close in both arms. The idle worst margin of 3.15 ms (arm B) shows how little headroom a 130 ms read leaves under a 150 ms deadline, even on an idle host.
 
 ### Disposition
 
-DC_DISPOSITION
+Under the predeclared rule this is **NO CONCLUSIVE DIFFERENCE**. Under load, C has more misses and a higher p99. Idle, misses are equal (0) and C's p99 is lower. Neither direction holds in both conditions.
+
+- The remediation does **not** demonstrably improve recovery availability on this host. It also does not demonstrably regress it.
+- On this synthetic workload, about 7.5% of loaded sessions end by the fail-closed stop (3/40 per arm pooled), against 0/40 idle. Each stop is safe, but it is an availability loss, which is exactly the residual DC-IQA-01 describes.
+- **DC-IQA-01 remains OPEN.** Closing it requires recovery-latency evidence (p50/p99/max, misses per session) from the target Windows/MT5 host under an authorized session. Linux synthetic timing cannot stand in for it.
+- The 150 ms deadline and the single-timeout stop were not changed, and no relaxation is recommended. If target-host evidence shows the same tail, the remedy belongs in recovery design: smaller recovery reads, or resumable recovery after a clean stop. It does not belong in widening the deadline.
 
 ## 5. Verdicts (Track D)
 

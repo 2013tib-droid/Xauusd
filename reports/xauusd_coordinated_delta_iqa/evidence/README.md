@@ -19,7 +19,7 @@ Raw outputs captured on 2026-12-06 in a Linux container (4 vCPU, Python 3.13.18)
 | `arch03bc_{runxfail,strict}_{research,integ,prevint}.txt` | Untouched archived 03BC suite (`120ffc4:scripts/phase03bc_iqa`) |
 | `arch_rt_{runxfail,strict}_{realtime,integ}.txt` | Untouched archived realtime v2 suite (`0f7d2cc`), 292 assertions |
 | `r51_iqa_{collbase,collector}.txt` | Archived R5.1 collector IQA (`3239619:qa/phase_05c_r5_1_iqa`) |
-| `dqa_realtime_writer_{realtime,integ}.txt` | Independent writer/API suite, 34 cases |
+| `dqa_realtime_writer_{realtime,integ}.txt` | Independent writer/API suite, 36 cases |
 | `dqa_research_dense_integ.txt` | Independent research suite with `--dense` |
 | `dense_{floor,tail,order,training_warmup}.json` | Dense walk-forward probes (selection floor, censored tail, order/test perturbation, training perturbation and warmup) |
 | `stop_probe.txt` | Stop-loss probe on base03 / research / integ (+22.40 → −24.00; DQA-R-01 residuals) |
@@ -28,9 +28,9 @@ Raw outputs captured on 2026-12-06 in a Linux container (4 vCPU, Python 3.13.18)
 | `registry_hash_seeds.sha256` | Walk-forward registry rebuilt under `PYTHONHASHSEED` 0/4242/99 |
 | `dashboard_browser_integ.txt` | Chromium synthetic dashboard check |
 | `mutation_research_initial.json` | First research mutation pass (before the independent suite was strengthened) |
-| `mutation_research.json`, `mutation_research_dense.json`, `mutation_realtime.json` | Final mutation results |
+| `mutation_research.json`, `mutation_research_dense.json`, `mutation_realtime.json`, `mutation_realtime_r05_r09.json` | Final mutation results (R05/R09 re-scored after two targeted tests) |
 | `dc_protocol_predeclared.sha256` | Hash of `scripts/coordinated_delta_iqa/collector/PROTOCOL.md`, taken before the first trial |
-| `dc/{L,I}/trials.jsonl`, `dc/{L,I}/latencies.jsonl`, `dc/summary.json` | DC-IQA-01 paired trials (per-trial logs omitted; summary lines retained) |
+| `dc/{L,I}/trials.jsonl`, `dc/{L,I}/latencies.jsonl`, `dc/summary.json`, `dc/deadline_misses.txt` | DC-IQA-01 paired trials (`collector/summarize.py`). Per-trial logs are omitted; every miss and stop line is kept. |
 
 ## Reproduction
 

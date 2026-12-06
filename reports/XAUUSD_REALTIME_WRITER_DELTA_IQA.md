@@ -7,7 +7,7 @@
 | Realtime candidate | `625e4f02e018acdd02ac3a5a0973a6f9ac590e8b` (`codex/coordinated-completion-realtime`) |
 | Integrated candidate | `98950e3d194cbbfce5953ae4b4951ae242cf2d30` |
 | Prior independent QA | `0f7d2cc548ce4ecc4fd751f5523ee3504c303f70` (candidate `16fe479b…`) |
-| Independent delta tests | `scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py` (34 cases) |
+| Independent delta tests | `scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py` (36 cases) |
 | Scope | Synthetic mock source, controlled clocks, Linux. No broker or MT5, no native clock. |
 
 ## 1. Pins, equivalence and CI
@@ -46,7 +46,7 @@ Durable storage is distinct from externally visible eligibility. A committed pro
 
 ## 4. Independent adversarial results (actual writer, SQLite, API)
 
-All 34 cases pass on `625e4f0` (and on `98950e3`, identical trees). Evidence: `evidence/dqa_realtime_writer_*.txt`.
+All 36 cases pass on `625e4f0` (and on `98950e3`, identical trees). Evidence: `evidence/dqa_realtime_writer_*.txt`.
 
 | Required case | Test(s) | Outcome |
 |---|---|---|
@@ -57,7 +57,8 @@ All 34 cases pass on `625e4f0` (and on `98950e3`, identical trees). Evidence: `e
 | Lock contention | `test_lock_contention_on_release_fails_closed` (foreign `BEGIN IMMEDIATE` between diagnostic and release transactions) | `OperationalError`. No receipt. Not actionable. |
 | Wall-clock forward steps | `test_small_forward_wall_steps_shorten_window[1µs,900µs]`, `test_wall_step_beyond_error_budget…[±2ms,±1s]` | The window shortens by the step. Beyond the budget the entry is withdrawn. |
 | Wall-clock backward steps | `test_any_backward_wall_step_against_fresh_sync_withdraws[−1µs,−900µs]`, `test_backward_wall_step_at_expiry_cannot_extend_window` | **Any** backward step against a fresh read-time sync withdraws, which is stricter than the error budget. Expiry is never extended. |
-| Monotonic behaviour | `test_monotonic_regression_withdraws` | Withdrawn |
+| Monotonic behaviour | `test_monotonic_regression_withdraws` (10 s back), `test_small_monotonic_regression_within_error_budget_withdraws` (100 µs back, inside the disagreement budget) | Withdrawn in both |
+| Transient clock fault during processing | `test_transient_clock_fault_at_processing_finish_withholds` (5 ms wall/monotonic disagreement only at the processing-finish reading) | No release row. Not actionable. |
 | Uncertain or expired clock evidence | `…_at_read[untrusted, uncertainty, offset, sync-stale]`, `test_uncertainty_shrinks_window_conservatively`, `test_receipt_ages_out_without_any_new_append` | Withdrawn. Uncertainty of 500 µs shortens the window by exactly 500 µs. A receipt whose sync anchor reaches `max_age` is withdrawn inside the open entry window without any new append. |
 | Restart between commit and final disposition | `test_crash_between_commit_and_release_then_restart` (`KeyboardInterrupt` in release), `test_released_entry_withdrawn_on_restart_even_without_close`, `test_restart_never_renews_pre_restart_publication` | Never eligible again. Pre-restart publications cannot acquire receipts. |
 | Checkpoint tampering | `test_checkpoint_tamper_detected_against_receipt` | 503 or not actionable |
@@ -74,7 +75,35 @@ No invalid or expired entry became visible as ELIGIBLE through a race, restart, 
 
 `mutate_delta.py --group realtime`: 21 single-substitution mutants on `timing_v2.py`, `publication_v2.py`, `storage.py` and `api_v2.py`. Each runs the implementer's focused suites (`test_phase_05a_writer_integration.py`, `test_collector_v2_handoff.py`, `tests/independent/phase05a_v2/test_checkpoint_delta.py`) and this independent file. Results are in `evidence/mutation_realtime.json`.
 
-MUTATION_REALTIME_TABLE
+| Mutant | Implementer focused suites | Independent (first pass, 34 cases) | Independent (final, 36 cases) |
+|---|---|---|---|
+| R01 expiry equality not expired | KILLED | KILLED | KILLED |
+| R02 wall estimate ignored (monotonic only) | SURVIVED | KILLED | KILLED |
+| R03 monotonic estimate ignored (wall only) | SURVIVED | KILLED | KILLED |
+| R04 trusted flag ignored | KILLED | KILLED | KILLED |
+| R05 monotonic regression ignored | SURVIVED | SURVIVED | KILLED |
+| R06 sync max_age ignored | SURVIVED | KILLED | KILLED |
+| R07 wall/monotonic disagreement ignored | KILLED | KILLED | KILLED |
+| R08 uncertainty not applied to expiry | SURVIVED | KILLED | KILLED |
+| R09 processing-finish check skipped | SURVIVED | SURVIVED | KILLED |
+| R10 post-commit check skipped | KILLED | KILLED | KILLED |
+| R11 prior release not withdrawn at append | KILLED | KILLED | KILLED |
+| R12 restart does not withdraw release | KILLED | KILLED | KILLED |
+| R13 receipt not bound to checkpoint | SURVIVED | KILLED | KILLED |
+| R14 receipt session not checked | SURVIVED | KILLED | KILLED |
+| R15 read-time clock recheck skipped | SURVIVED | KILLED | KILLED |
+| R16 API ignores receipt | KILLED | KILLED | KILLED |
+| R17 API skips committed-transition binding | SURVIVED | KILLED | KILLED |
+| R18 release not fenced on staged checkpoint | SURVIVED | KILLED | KILLED |
+| R19 writer epoch not verified | KILLED | KILLED | KILLED |
+| R20 virtual/observed mode switch allowed | KILLED | KILLED | KILLED |
+| R21 previously released entries never renewed nor pruned | KILLED | KILLED | KILLED |
+
+**Totals.** Implementer 10/21. Independent first pass 19/21. R05 and R09 then received targeted tests: `test_small_monotonic_regression_within_error_budget_withdraws` and `test_transient_clock_fault_at_processing_finish_withholds`. Both encode checks the implementation already declares; neither is a new acceptance criterion. Final independent result **21/21**, union **21/21** (`evidence/mutation_realtime_r05_r09.json`).
+
+- R05: a 100 µs monotonic step back is inside the 1 ms disagreement budget, and expiry uses max(wall, monotonic). Removing the regression rule therefore cannot extend the window. It does, however, accept a clock reading the design says to reject. Not equivalent: killed by the new test.
+- R09: the post-commit check is never earlier than processing finish, so expiry is still caught. A transient clock-confidence fault at the finish instant is not. Not equivalent: killed by the new test.
+- The implementer's focused suites miss 11 of 21. These are the clock-rule mutants (R02, R03, R05, R06, R08, R15) and the receipt/API binding mutants (R13, R14, R17, R18), plus R09. Most of these are covered by the archived and in-tree independent realtime suites, which are not part of the focused set. This supports RT2-IQA-07's next action: adopt `test_dqa_realtime_writer.py` into CI.
 
 ## 6. Finding dispositions
 
@@ -86,7 +115,7 @@ MUTATION_REALTIME_TABLE
 | RT2-IQA-04 bounded recovery | LOW | Observed replay is capped at 50,000 events and 20 s, and the cap fails closed. Receipts are withdrawn before replay. | **PARTIAL** | The cap is a refusal, not incremental recovery. A journal >50k events cannot reopen in observed mode (RT-DQA-03). |
 | RT2-IQA-05 native integration prerequisites | LOW | A synthetic completeness bridge reaches the actual writer and API. Faults (ACK, 150 ms, incomplete, stale generation) invalidate the served entry and stop the generation. | **PARTIAL** | No native collector→writer path exists (see collector report) |
 | RT2-IQA-06 exact-close / predictive caveat | INFO | Unchanged by design | **ACCEPTED** | — |
-| RT2-IQA-07 independent regression coverage | LOW | The archive runs in exact CI (292). The in-tree copy is verified identical bar the marker. The delta suite here adds 34 writer cases. | **CLOSED** | Adopt the delta suite into CI |
+| RT2-IQA-07 independent regression coverage | LOW | The archive runs in exact CI (292). The in-tree copy is verified identical bar the marker. The delta suite here adds 36 writer cases. | **CLOSED** | Adopt the delta suite into CI |
 
 ### New observations
 

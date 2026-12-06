@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "implementer": 0,
+    "independent": 2,
+    "either": 2,
+    "total": 2
+  },
+  "results": [
+    {
+      "name": "R05 monotonic regression ignored",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 156.9,
+      "implementer_tail": "23 passed, 1 warning in 156.53s (0:02:36)",
+      "independent": "KILLED",
+      "independent_secs": 143.3,
+      "independent_tail": "1 failed, 17 passed, 1 warning in 142.89s (0:02:22)"
+    },
+    {
+      "name": "R09 processing-finish check skipped",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 156.4,
+      "implementer_tail": "23 passed, 1 warning in 155.97s (0:02:35)",
+      "independent": "KILLED",
+      "independent_secs": 43.0,
+      "independent_tail": "1 failed, 2 passed, 1 warning in 42.61s"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "L-B": {
+    "trials": 20,
+    "failed_sessions": 1,
+    "nonzero_rc": 1,
+    "misses": 1,
+    "miss_elapsed_ms": [
+      162.166356
+    ],
+    "recovery_calls": 1875,
+    "ok_calls_timed": 1874,
+    "p50_ms": 130.902,
+    "p99_ms": 134.599,
+    "max_ms": 139.68,
+    "worst_margin_ms": 10.32
+  },
+  "L-C": {
+    "trials": 20,
+    "failed_sessions": 2,
+    "nonzero_rc": 2,
+    "misses": 2,
+    "miss_elapsed_ms": [
+      150.146222,
+      173.040912
+    ],
+    "recovery_calls": 1883,
+    "ok_calls_timed": 1881,
+    "p50_ms": 130.482,
+    "p99_ms": 135.127,
+    "max_ms": 141.53,
+    "worst_margin_ms": 8.47
+  },
+  "I-B": {
+    "trials": 20,
+    "failed_sessions": 0,
+    "nonzero_rc": 0,
+    "misses": 0,
+    "miss_elapsed_ms": [],
+    "recovery_calls": 1957,
+    "ok_calls_timed": 1957,
+    "p50_ms": 131.012,
+    "p99_ms": 132.356,
+    "max_ms": 146.85,
+    "worst_margin_ms": 3.15
+  },
+  "I-C": {
+    "trials": 20,
+    "failed_sessions": 0,
+    "nonzero_rc": 0,
+    "misses": 0,
+    "miss_elapsed_ms": [],
+    "recovery_calls": 1957,
+    "ok_calls_timed": 1957,
+    "p50_ms": 130.831,
+    "p99_ms": 132.266,
+    "max_ms": 135.909,
+    "worst_margin_ms": 14.091
+  }
+}

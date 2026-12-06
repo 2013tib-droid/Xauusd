@@ -1,0 +1,220 @@
+{
+  "summary": {
+    "implementer": 10,
+    "independent": 19,
+    "either": 19,
+    "total": 21
+  },
+  "results": [
+    {
+      "name": "R01 expiry equality not expired",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 45.6,
+      "implementer_tail": "1 failed, 1 passed, 1 warning in 44.97s",
+      "independent": "KILLED",
+      "independent_secs": 176.6,
+      "independent_tail": "1 failed, 20 passed, 1 warning in 176.08s (0:02:56)"
+    },
+    {
+      "name": "R02 wall estimate ignored (monotonic only)",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 171.3,
+      "implementer_tail": "23 passed, 1 warning in 170.95s (0:02:50)",
+      "independent": "KILLED",
+      "independent_secs": 306.6,
+      "independent_tail": "1 failed, 32 passed, 1 warning in 306.11s (0:05:06)"
+    },
+    {
+      "name": "R03 monotonic estimate ignored (wall only)",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 190.1,
+      "implementer_tail": "23 passed, 1 warning in 189.70s (0:03:09)",
+      "independent": "KILLED",
+      "independent_secs": 278.0,
+      "independent_tail": "1 failed, 32 passed, 1 warning in 277.44s (0:04:37)"
+    },
+    {
+      "name": "R04 trusted flag ignored",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 58.0,
+      "implementer_tail": "1 failed, 4 passed, 1 warning in 57.52s",
+      "independent": "KILLED",
+      "independent_secs": 144.1,
+      "independent_tail": "1 failed, 16 passed, 1 warning in 143.67s (0:02:23)"
+    },
+    {
+      "name": "R05 monotonic regression ignored",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 158.8,
+      "implementer_tail": "23 passed, 1 warning in 158.39s (0:02:38)",
+      "independent": "SURVIVED",
+      "independent_secs": 298.5,
+      "independent_tail": "34 passed, 1 warning in 298.08s (0:04:58)"
+    },
+    {
+      "name": "R06 sync max_age ignored",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 164.5,
+      "implementer_tail": "23 passed, 1 warning in 164.14s (0:02:44)",
+      "independent": "KILLED",
+      "independent_secs": 157.9,
+      "independent_tail": "1 failed, 19 passed, 1 warning in 157.43s (0:02:37)"
+    },
+    {
+      "name": "R07 wall/monotonic disagreement ignored",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 69.9,
+      "implementer_tail": "1 failed, 6 passed, 1 warning in 69.47s (0:01:09)",
+      "independent": "KILLED",
+      "independent_secs": 117.3,
+      "independent_tail": "1 failed, 12 passed, 1 warning in 116.93s (0:01:56)"
+    },
+    {
+      "name": "R08 uncertainty not applied to expiry",
+      "file": "xauusd/realtime/timing_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 196.5,
+      "implementer_tail": "23 passed, 1 warning in 195.96s (0:03:15)",
+      "independent": "KILLED",
+      "independent_secs": 186.3,
+      "independent_tail": "1 failed, 20 passed, 1 warning in 185.83s (0:03:05)"
+    },
+    {
+      "name": "R09 processing-finish check skipped",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 177.0,
+      "implementer_tail": "23 passed, 1 warning in 176.53s (0:02:56)",
+      "independent": "SURVIVED",
+      "independent_secs": 328.0,
+      "independent_tail": "34 passed, 2 warnings in 327.67s (0:05:27)"
+    },
+    {
+      "name": "R10 post-commit check skipped",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 50.2,
+      "implementer_tail": "1 failed, 3 passed, 1 warning in 49.73s",
+      "independent": "KILLED",
+      "independent_secs": 272.0,
+      "independent_tail": "1 failed, 32 passed, 1 warning in 271.62s (0:04:31)"
+    },
+    {
+      "name": "R11 prior release not withdrawn at append",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 27.7,
+      "implementer_tail": "1 failed, 1 warning in 27.31s",
+      "independent": "KILLED",
+      "independent_secs": 28.7,
+      "independent_tail": "1 failed, 1 warning in 28.25s"
+    },
+    {
+      "name": "R12 restart does not withdraw release",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 81.8,
+      "implementer_tail": "1 failed, 7 passed, 1 warning in 81.40s (0:01:21)",
+      "independent": "KILLED",
+      "independent_secs": 205.8,
+      "independent_tail": "1 failed, 24 passed, 1 warning in 205.27s (0:03:25)"
+    },
+    {
+      "name": "R13 receipt not bound to checkpoint",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 148.0,
+      "implementer_tail": "23 passed, 1 warning in 147.66s (0:02:27)",
+      "independent": "KILLED",
+      "independent_secs": 269.7,
+      "independent_tail": "1 failed, 32 passed, 1 warning in 269.31s (0:04:29)"
+    },
+    {
+      "name": "R14 receipt session not checked",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 148.7,
+      "implementer_tail": "23 passed, 1 warning in 148.41s (0:02:28)",
+      "independent": "KILLED",
+      "independent_secs": 232.9,
+      "independent_tail": "1 failed, 27 passed, 1 warning in 232.51s (0:03:52)"
+    },
+    {
+      "name": "R15 read-time clock recheck skipped",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 148.7,
+      "implementer_tail": "23 passed, 1 warning in 148.32s (0:02:28)",
+      "independent": "KILLED",
+      "independent_secs": 80.2,
+      "independent_tail": "1 failed, 8 passed, 1 warning in 79.81s (0:01:19)"
+    },
+    {
+      "name": "R16 API ignores receipt",
+      "file": "xauusd/realtime/api_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 27.7,
+      "implementer_tail": "1 failed, 1 warning in 27.33s",
+      "independent": "KILLED",
+      "independent_secs": 33.8,
+      "independent_tail": "1 failed, 1 passed, 1 warning in 33.42s"
+    },
+    {
+      "name": "R17 API skips committed-transition binding",
+      "file": "xauusd/realtime/api_v2.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 146.6,
+      "implementer_tail": "23 passed, 1 warning in 146.26s (0:02:26)",
+      "independent": "KILLED",
+      "independent_secs": 253.8,
+      "independent_tail": "1 failed, 30 passed, 1 warning in 253.46s (0:04:13)"
+    },
+    {
+      "name": "R18 release not fenced on staged checkpoint",
+      "file": "xauusd/realtime/storage.py",
+      "implementer": "SURVIVED",
+      "implementer_secs": 149.4,
+      "implementer_tail": "23 passed, 1 warning in 148.97s (0:02:28)",
+      "independent": "KILLED",
+      "independent_secs": 259.5,
+      "independent_tail": "1 failed, 32 passed, 1 warning in 259.04s (0:04:19)"
+    },
+    {
+      "name": "R19 writer epoch not verified",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 82.3,
+      "implementer_tail": "1 failed, 7 passed, 1 warning in 81.88s (0:01:21)",
+      "independent": "KILLED",
+      "independent_secs": 265.5,
+      "independent_tail": "1 failed, 32 passed, 1 warning in 265.19s (0:04:25)"
+    },
+    {
+      "name": "R20 virtual/observed mode switch allowed",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 95.2,
+      "implementer_tail": "1 failed, 7 passed, 1 warning in 94.80s (0:01:34)",
+      "independent": "KILLED",
+      "independent_secs": 231.0,
+      "independent_tail": "1 failed, 27 passed, 1 warning in 230.56s (0:03:50)"
+    },
+    {
+      "name": "R21 previously released entries never renewed nor pruned",
+      "file": "xauusd/realtime/publication_v2.py",
+      "implementer": "KILLED",
+      "implementer_secs": 87.5,
+      "implementer_tail": "1 failed, 7 passed, 1 warning in 87.13s (0:01:27)",
+      "independent": "KILLED",
+      "independent_secs": 182.5,
+      "independent_tail": "1 failed, 22 passed, 1 warning in 182.15s (0:03:02)"
+    }
+  ]
+}

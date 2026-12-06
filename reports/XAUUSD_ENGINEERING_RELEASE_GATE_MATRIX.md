@@ -53,7 +53,7 @@ No PR, workflow or setting was modified by this audit.
 |---|---|---|
 | Research engineering | **PASS WITH LIMITATIONS** | 13/13 archived failures accepted. Original stop cases fixed. DQA-R-01 sibling stop paths and the tick late-breach limitation remain open (MEDIUM, Phase 04 blocking). |
 | Synthetic research eligibility | **ELIGIBLE WITH LIMITATIONS** | Quarantine and provenance enforced. The generator has no late or missing opening quotes. Software-correctness evidence only. |
-| Realtime writer safety | **PASS WITH LIMITATIONS** | Actual SQLite writer and API verified under 34 adversarial cases. RT-DQA-01 whole-file rollback (LOW). Synthetic clocks. |
+| Realtime writer safety | **PASS WITH LIMITATIONS** | Actual SQLite writer and API verified under 36 adversarial cases. RT-DQA-01 whole-file rollback (LOW). Synthetic clocks. |
 | Synthetic integration eligibility | **ELIGIBLE WITH LIMITATIONS** | `98950e3` equivalence, parity, registry, dashboard and hosted CI all verified. The collector is not integrated. |
 | Collector safety | **PASS WITH LIMITATIONS** | R51-IQA-01/02/03 closed. 150 ms fail-closed stop preserved. |
 | Collector availability | **OPEN** | DC-IQA-01: no target-host evidence. See the collector report §4. |

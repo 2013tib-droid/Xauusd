@@ -1,0 +1,6 @@
+L/L-06-C.log:DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:258 sdk_deadline operation=pages recovery=True deadline_ns=150000000 elapsed_ns=150146222 worker_started_ns=51037456 worker_finished_ns=None worker_serialized_ns=None
+L/L-06-C.log:ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=RECOVERY_SESSION_LOST
+L/L-08-C.log:DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:258 sdk_deadline operation=pages recovery=True deadline_ns=150000000 elapsed_ns=173040912 worker_started_ns=158568 worker_finished_ns=None worker_serialized_ns=None
+L/L-08-C.log:ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=RECOVERY_SESSION_LOST
+L/L-11-B.log:DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:247 sdk_deadline operation=pages recovery=True deadline_ns=150000000 elapsed_ns=162166356 worker_started_ns=3758388 worker_finished_ns=133879849 worker_serialized_ns=133937580
+L/L-11-B.log:ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:102 collector_stopped reason=RECOVERY_SESSION_LOST

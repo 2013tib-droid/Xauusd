@@ -1,6 +1,6 @@
 # XAUUSD QuantLab — coordinated independent delta QA
 
-> **Ringkasan (ID).** Audit independen atas kandidat remediasi terkoordinasi, dijalankan pada SHA persis. Ke-13 kegagalan arsip 03BC diterima: semuanya perubahan kontrak yang sah atau fixture usang, dan invariannya dibuktikan ulang dengan bukti eksekusi baru, termasuk fixture padat dengan pemenang berskor berbeda. Kasus stop +USD22,40 kini −USD24,00. Writer SQLite dan API realtime yang sebenarnya lolos 34 kasus adversarial. R51-IQA-01/02/03 tertutup. Kandidat terintegrasi setara byte demi byte dengan komponennya, dan CI hosted hijau di SHA persisnya. Masih terbuka: **DQA-R-01 (MEDIUM)**, yaitu jalur stop optimistis saudara 03BC-01 saat quote pembuka hilang atau tidak cocok. Ini memblokir Phase 04, tetapi tidak berpengaruh pada data sintetis. Lalu **RT-DQA-01 (LOW)** rollback seluruh file, **DC-IQA-01** ketersediaan kolektor di host target, dan tata kelola: main tidak diproteksi, dan PR #11 belum diverifikasi pada basis terkini. Persetujuan engineering **bukan** otorisasi operasional. Tidak ada sinyal, demo, pilot, data historis, atau trading.
+> **Ringkasan (ID).** Audit independen atas kandidat remediasi terkoordinasi, dijalankan pada SHA persis. Ke-13 kegagalan arsip 03BC diterima: semuanya perubahan kontrak yang sah atau fixture usang, dan invariannya dibuktikan ulang dengan bukti eksekusi baru, termasuk fixture padat dengan pemenang berskor berbeda. Kasus stop +USD22,40 kini −USD24,00. Writer SQLite dan API realtime yang sebenarnya lolos 36 kasus adversarial. R51-IQA-01/02/03 tertutup. Kandidat terintegrasi setara byte demi byte dengan komponennya, dan CI hosted hijau di SHA persisnya. Masih terbuka: **DQA-R-01 (MEDIUM)**, yaitu jalur stop optimistis saudara 03BC-01 saat quote pembuka hilang atau tidak cocok. Ini memblokir Phase 04, tetapi tidak berpengaruh pada data sintetis. Lalu **RT-DQA-01 (LOW)** rollback seluruh file, **DC-IQA-01** ketersediaan kolektor di host target, dan tata kelola: main tidak diproteksi, dan PR #11 belum diverifikasi pada basis terkini. Persetujuan engineering **bukan** otorisasi operasional. Tidak ada sinyal, demo, pilot, data historis, atau trading.
 
 ## 0. Scope and pins
 
@@ -91,7 +91,7 @@ The untouched archive from `120ffc4` ran against `7888e6d`, `98950e3` and the pr
 | RT2-IQA-04 bounded recovery (LOW) | 50,000 events / 20 s cap, fail-closed | Cap verified. Receipts withdrawn before replay. | **PARTIAL** | INFO (RT-DQA-03) | Incremental observed recovery |
 | RT2-IQA-05 native prerequisites (LOW) | Synthetic completeness bridge | Faults invalidate and stop. No native producer exists. | **PARTIAL** | OPEN (native bridge) | Native collector→writer bridge, including quiet-minute semantics |
 | RT2-IQA-07 regression coverage (LOW) | Archive in CI (292) | 292 rerun on both pins. In-tree copy identical bar the marker. | **CLOSED** | — | Adopt this delta suite into CI |
-| DC-IQA-01 collector recovery availability | Recovery commit under capture deadline | Controlled same-host paired comparison (§5) | **OPEN** | see §5 | Target-host measurement in an authorized session |
+| DC-IQA-01 collector recovery availability | Recovery commit under capture deadline | Controlled same-host paired comparison: no conclusive difference. Loaded: 3/40 sessions fail-closed. Idle: 0/40. (§5) | **OPEN** | availability (fail-closed) | Target-host measurement in an authorized session |
 | R51-IQA-01 ack failure unclassified (LOW) | `CaptureAckFailed`, session stop | Characterization fails for the fix reason. Mutant C2 killed. | **CLOSED** | INFO (cause logged only under persistent lock) | — |
 | R51-IQA-02 legacy export of quarantined journal (LOW) | `publication_unconfirmed` staged atomically | R5 replay aborts. Mutant C3 killed. | **CLOSED** | INFO (pre-fix quarantines; incidental TypeError) | Deployment control for legacy clients |
 | R51-IQA-03 recovery lacks deadline (INFO) | `deadline_ns=capture_deadline()` | Characterization fails. Mutant C1 killed. | **CLOSED** | — | — |
@@ -120,18 +120,31 @@ New findings from this audit:
 | Archived realtime v2 (`--runxfail`) | `625e4f0`, `98950e3` | **292 passed**, incl. 162 matrix cells (76/162 eligible) and 18 boundary cells. Strict: 1 = XPASS(strict) of RT2-IQA-03. |
 | Archived R5.1 collector | `6e2608d` / `a417d0c` | 66 / 67 passed, 3 failed = the three R51 characterizations, now failing for the fix reasons |
 | Independent research delta | `7888e6d`, `98950e3` | 32 passed, 5 strict xfailed. `--dense`: 4 passed. |
-| Independent realtime writer | `625e4f0`, `98950e3` | **34 passed** (actual SQLite writer and API) |
+| Independent realtime writer | `625e4f0`, `98950e3` | **36 passed** (actual SQLite writer and API) |
 | Independent handoff contract | `a417d0c`, `98950e3` | 20 passed |
 | Collector regression (`test_phase_05c_*` + handoff) | `a417d0c` | 184 passed, 5 skipped |
 | Parity / registry / quarantine / dashboard | `98950e3` | 9 cases, 420 trades. Registry identical across 3 seeds. Quarantine pass. 13/13 frontend + Chromium. |
 
 Mutation (private copies of `98950e3`; each mutant runs the implementer's focused suites and the independent suite):
 
-MUTATION_SUMMARY
+| Group | Mutants | Implementer focused | Independent | Union | Notes |
+|---|---|---|---|---|---|
+| Research (03B/03C stop, selection, provenance, news, family, statistics) | 18 | 14 | 15 fast + 3 dense = **18** | **18/18** | Implementer misses S03, S05 (late TP credited), S09 (fold-8 widened) and S16 (seed unused). S07, S08 and S15 need the dense fixtures. |
+| Realtime (clock rules, deadlines, receipts, API binding, epoch, mode) | 21 | 10 | 19 first pass → **21** after 2 targeted tests | **21/21** | R05 and R09 survived the first pass. The added tests encode checks the implementation already declares. |
+
+The independent suite was strengthened after the first research pass (11/18 → 15/18 fast), and the realtime tests after the first realtime pass (19/21 → 21/21). Both passes are retained in evidence (`mutation_research_initial.json`, `mutation_realtime.json`). No mutant was judged equivalent. Tables: 03BC report §5, writer report §5.
 
 ## 5. Collector timing disposition (DC-IQA-01)
 
-DC_SUMMARY
+Protocol predeclared and hashed before the first trial. Arms: B = `69b4506` (R5.1), C = `a417d0c`. 20 randomized pairs under load (L, concurrent with the mutation harness) and 20 idle (I). Same host, venv, workload and 150 ms deadline. Nothing excluded or re-run.
+
+| | L, B | L, C | I, B | I, C |
+|---|---|---|---|---|
+| Failed sessions / 20 | 1 | 2 | 0 | 0 |
+| Misses / recovery calls | 1 / 1,875 | 2 / 1,883 | 0 / 1,957 | 0 / 1,957 |
+| p50 / p99 / max ms | 130.90 / 134.60 / 139.68 | 130.48 / 135.13 / 141.53 | 131.01 / 132.36 / 146.85 | 130.83 / 132.27 / 135.91 |
+
+**Disposition: NO CONCLUSIVE DIFFERENCE** under the predeclared rule (Fisher p = 1.0 for L misses). Every miss ended in the fail-closed `RECOVERY_SESSION_LOST` stop. **DC-IQA-01 remains OPEN** pending target-host (Windows/MT5) recovery-latency evidence. The 150 ms deadline and the stop are unchanged, and no relaxation is recommended.
 
 ## 6. Blockers
 
@@ -156,10 +169,10 @@ DC_SUMMARY
 Source: Claude independent delta QA; tests rerun on exact pins. QA branch claude/xauusd-coordinated-delta-qa-rci7sq, commit QA_COMMIT.
 - Pins: research 7888e6d5b6339fe160e355217fcebaa0bbe29cef, realtime 625e4f02e018acdd02ac3a5a0973a6f9ac590e8b, collector a417d0cb0945ba11b04ba76b96ef78ad89a9e318 (collector code = 6e2608d), integrated 98950e3d194cbbfce5953ae4b4951ae242cf2d30. Hosted 47659647402/47659881966/47657538542/47660089303 verified against exact head_sha; local 550+3x / 996 / 1187+3x reproduced.
 - Research: all 13 archived failures accepted with independent evidence (dense fixture, distinct-score winners, floor 29/30/31, censored tail [1,0,1], order/training/warmup probes, registry 5dadd602 across 3 hash seeds). +22.40 → −24.00 confirmed long/short/gap/ambiguous, M15 and M1. New MEDIUM DQA-R-01: missing/mismatched opening quote and tick late breach still ignore a stop breached in a complete bar (+22.40); pre-existing, no synthetic impact (0/160,326 late quotes), blocks Phase 04. 03BC-06 sizing epsilon LOW deferred. Family cap, seed, DSR/PBO, provenance and holdout confirmatory-only verified; full-family market replay not claimed. USD100 directive preserved; not simulated.
-- Realtime: actual SQLite writer/API, 34 adversarial cases pass on 625e4f0 and 98950e3; archived 292 pass (76/162 + 18), RT2-IQA-03 strict XPASS. RT2-IQA-01/02/03/07 CLOSED (synthetic), 04/05 PARTIAL. New LOW RT-DQA-01 whole-file rollback; INFO RT-DQA-02 in-process session, RT-DQA-03 lifetime event cap.
-- Collector: R51-IQA-01/02/03 CLOSED (characterizations fail for fix reasons; mutants C1–C3 killed). Handoff contract 20 independent probes pass; standalone only, not integrated. DC-IQA-01 DC_LOG_LINE 150 ms and fail-closed stop unchanged.
+- Realtime: actual SQLite writer/API, 36 adversarial cases pass on 625e4f0 and 98950e3; archived 292 pass (76/162 + 18), RT2-IQA-03 strict XPASS. RT2-IQA-01/02/03/07 CLOSED (synthetic), 04/05 PARTIAL. New LOW RT-DQA-01 whole-file rollback; INFO RT-DQA-02 in-process session, RT-DQA-03 lifetime event cap.
+- Collector: R51-IQA-01/02/03 CLOSED (characterizations fail for fix reasons; mutants C1–C3 killed). Handoff contract 20 independent probes pass; standalone only, not integrated. DC-IQA-01 same-host paired comparison (20 loaded + 20 idle pairs, B 69b4506 vs C a417d0c): NO CONCLUSIVE DIFFERENCE (loaded misses 1/1875 vs 2/1883; idle 0 vs 0); OPEN pending target-host evidence; 150 ms and fail-closed stop unchanged.
 - Integration: 98950e3 tree-equivalent to components; engine unchanged (355673b9); parity 9/420; quarantine; dashboard fail-closed; 3 inherited INT strict xfails carried. PR #11 head green, base 14 behind, merge parent 7 behind, 0 checks on merge commit; main unprotected, no rulesets.
-- Mutation: MUTATION_LOG_LINE
+- Mutation: research 18/18 union (implementer 14, independent 18 incl. dense); realtime 21/21 union (implementer 10, independent 21 after 2 targeted tests). Implementer gaps S03/S05/S09/S16 and 11 realtime clock/receipt mutants: adopt independent suites into CI (DQA-R-02, RT2-IQA-07).
 - Verdicts: research engineering PASS WITH LIMITATIONS; synthetic research ELIGIBLE WITH LIMITATIONS; realtime writer safety PASS WITH LIMITATIONS; synthetic integration ELIGIBLE WITH LIMITATIONS; collector safety PASS WITH LIMITATIONS; collector availability OPEN; engineering merge NO-GO (governance); Phase 04 NO-GO; native operational NO-GO; actionable signals BLOCKED.
 - Next: owner protection/required checks and PR #11 current-base checks → reviewed integration; Codex fixes DQA-R-01 + tick path with targeted re-verification; RT-DQA-01 high-watermark; target-host DC-IQA-01 evidence; then separately authorized data qualification. No further whole-scope audit cycle.
 - Reports: XAUUSD_COORDINATED_DELTA_IQA.md, XAUUSD_03BC_DELTA_IQA.md, XAUUSD_REALTIME_WRITER_DELTA_IQA.md, XAUUSD_COLLECTOR_RESIDUAL_IQA.md, XAUUSD_ENGINEERING_RELEASE_GATE_MATRIX.md under reports/ at QA commit; evidence reports/xauusd_coordinated_delta_iqa/.
