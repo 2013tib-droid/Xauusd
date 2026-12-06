@@ -1,6 +1,8 @@
 name: Phase 02B INT-CAL
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [codex/phase-02b-int-cal, codex/xauusd-int-cal-remediation]
 
@@ -8,7 +10,27 @@ permissions:
   contents: read
 
 jobs:
+  provenance:
+    name: INT-CAL provenance
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate PR provenance on the exact event merge
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python tools/phase02b_int_cal/check_pr.py "$BASE" "$HEAD_SHA" "$GITHUB_SHA"
+
   regression:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
