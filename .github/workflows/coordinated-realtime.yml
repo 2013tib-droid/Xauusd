@@ -1,0 +1,22 @@
+name: Synthetic realtime v2 delta
+on:
+  push:
+    branches: [codex/coordinated-realtime]
+permissions:
+  contents: read
+jobs:
+  realtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      PYTHONTZPATH: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install -r requirements-data.txt -r requirements-realtime.txt httpx==0.28.1
+          python -m pytest -q tests/independent/phase05a_v2 tests/realtime/test_phase_05a_timing_v2.py
