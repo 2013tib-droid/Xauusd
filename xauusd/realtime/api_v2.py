@@ -1,6 +1,7 @@
 """Read-only dashboard contract for execution v2 journals."""
 
 from datetime import datetime
+import json
 from typing import Generic, Literal, TypeVar
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -15,6 +16,7 @@ from .api import (CandleView, Cursor, ExperimentalView, Frame, Health, Instrumen
                   Source, Strategy, System, check_page_query, current_health,
                   get_view_context, page_rows)
 from .execution_v2 import EPSILON, VERSION
+from .models import MarketEvent
 from .storage import ReconciliationError, snapshot
 
 
@@ -128,6 +130,32 @@ def eligibility(row, entry, status, now, is_latest):
     return ("ELIGIBLE" if entry.candidate_entry_plan else "PENDING"), None
 
 
+def verify_committed_entry(connection, row, raw_entry, checkpoint_offset):
+    """Match an eligibility projection against the latest committed entry transition."""
+    committed = connection.execute(
+        """SELECT a.event_id, a.payload, m.event_key, m.fingerprint, m.payload
+           FROM audit_logs a JOIN market_events m ON m.id = a.event_id
+           WHERE json_extract(a.payload, '$.signal_id') = ?
+           ORDER BY a.id DESC LIMIT 1""", (row.signal_id,),
+    ).fetchone()
+    if committed is None:
+        raise ReconciliationError("entry transition is missing")
+    event_id, payload, key, fingerprint, event_payload = committed
+    transition = json.loads(payload)
+    try:
+        event = MarketEvent.from_payload(json.loads(event_payload))
+    except (TypeError, ValueError, KeyError):
+        raise ReconciliationError("entry event is invalid") from None
+    if (event_id > checkpoint_offset or event.key != key or event.fingerprint != fingerprint
+            or transition.get("experiment_id") != row.experiment_id
+            or transition.get("config_hash") != row.config_hash
+            or transition.get("execution_contract_version") != VERSION
+            or transition.get("event_order") != event_id
+            or any(transition.get(field) != value for field, value in raw_entry.items())
+            or transition.get("code") not in ("ENTRY_PENDING", "ENTRY_VALIDATED")):
+        raise ReconciliationError("entry projection differs from the committed transition")
+
+
 def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
     app = FastAPI(title="XAUUSD QuantLab Execution v2", version=VERSION, docs_url=None, redoc_url=None)
 
@@ -147,14 +175,14 @@ def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
         if (status.config_hash != checkpoint_hash or market.config_hash != checkpoint_hash
                 or set(status.accounts) != {"M5", "M15"}):
             raise ReconciliationError("invalid v2 checkpoint identity")
-        return current_health({**saved, "status": status.model_dump(mode="json")}, now), market
+        return current_health({**saved, "status": status.model_dump(mode="json")}, now), market, saved
 
     @app.get("/health", response_model=V2Health, responses={503: {"model": V2Health}})
     def health(response: Response):
         now = utc(clock())
         try:
             with get_view_context(database) as connection:
-                status, _ = read(connection, now)
+                status, _, _ = read(connection, now)
         except HTTPException:
             status = {
                 "experimental_status": "EXPERIMENTAL", "historical_qualification": "NOT_QUALIFIED",
@@ -167,14 +195,14 @@ def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
     @app.get("/api/v2/system/status", response_model=V2System)
     def system_status():
         with get_view_context(database) as connection:
-            status, _ = read(connection, utc(clock()))
+            status, _, _ = read(connection, utc(clock()))
             return status
 
     @app.get("/api/v2/market", response_model=V2Market)
     def market_view():
         now = utc(clock())
         with get_view_context(database) as connection:
-            status, market = read(connection, now)
+            status, market, saved = read(connection, now)
             result = market.model_dump(exclude={"entries"})
             quote = market.latest_quote
             result.update(usable=status["ok"],
@@ -186,7 +214,7 @@ def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
                 after: Cursor = 0, snapshot_id: SnapshotId = None):
         check_page_query(request, "timeframe")
         with get_view_context(database) as connection:
-            status, _ = read(connection, utc(clock()))
+            status, _, _ = read(connection, utc(clock()))
             page = page_rows(connection, "candles", limit, after, snapshot_id, timeframe=timeframe)
             return {**page, "config_hash": status["config_hash"], "execution_contract_version": VERSION}
 
@@ -194,7 +222,7 @@ def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
         check_page_query(request, "timeframe", "strategy_id")
         now = utc(clock())
         with get_view_context(database) as connection:
-            status, market = read(connection, now)
+            status, market, saved = read(connection, now)
             page = page_rows(connection, "signals", limit, after, snapshot_id, timeframe=timeframe,
                              strategy_id=strategy_id, latest=latest)
             for payload in page["items"]:
@@ -214,6 +242,8 @@ def create_v2_app(database, *, clock=lambda: datetime.now(UTC)):
                 reference = None
                 remaining = 0
                 if state in ("ELIGIBLE", "PENDING"):
+                    verify_committed_entry(connection, row, saved["market"]["entries"][row.signal_id],
+                                           saved["event_id"])
                     remaining = (min(row.expires_at, entry.gate_recheck_at) - now) // EPSILON
                 if state == "ELIGIBLE":
                     quote = entry.first_quote
