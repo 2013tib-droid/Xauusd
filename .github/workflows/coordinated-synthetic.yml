@@ -34,6 +34,11 @@ jobs:
           sha256sum -c reports/phase04_refreeze/SHA256SUMS
           python -m xauusd.research.phase03c.walk_forward_registry --source-sha 136a66fb5dce9039e60f55f74d87115590dfccd6 --output "$RUNNER_TEMP/registry.json"
           cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.v2.json
-          git diff --exit-code 0875b37609a9d770d619d1d0e9b838f47834e63d -- xauusd/engine.py web/tests web/engine.js
+          git diff --exit-code 0875b37609a9d770d619d1d0e9b838f47834e63d -- xauusd/engine.py web/tests web/js/engine.js
+          if test -f configs/phase_05a.v2.json; then
+            git merge-base --is-ancestor 529f2818ba34b7d01500fe2d60ab442a5abaa90d HEAD
+            git diff --exit-code 529f2818ba34b7d01500fe2d60ab442a5abaa90d -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze
+            git diff --exit-code 16fe479b3c2d280f906d64a4cee2e32996ab92f6 -- xauusd/realtime ':!xauusd/realtime/api_v2.py' ':!xauusd/realtime/timing_v2.py'
+          fi
           python -m pytest -q tests/
           node web/tests/parity.mjs
