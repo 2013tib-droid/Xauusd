@@ -151,6 +151,29 @@ def test_processing_starts_before_expiry_finishes_after_in_persist(rig, monkeypa
     assert_not_actionable(api)
 
 
+def test_transient_clock_fault_at_processing_finish_withholds(rig, monkeypatch):
+    """The finish-of-processing reading is checked on its own (mutant R09): a wall/monotonic
+    disagreement beyond the budget at that instant withholds release, even if the clock looks
+    healthy again by the post-commit check."""
+    journal, api, clock, close, path = rig
+    clock.set(close + S)
+    real = publication_v2.Publication.prepare
+
+    def glitch(self, processor, offset):
+        clock.wall_step = 5 * MS
+        try:
+            return real(self, processor, offset)
+        finally:
+            clock.wall_step = ZERO
+
+    monkeypatch.setattr(publication_v2.Publication, "prepare", glitch)
+    assert journal.append(entry_quote(BUY, close, 1))
+    monkeypatch.undo()
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT COUNT(*) FROM v2_release").fetchone()[0] == 0
+    assert_not_actionable(api)
+
+
 def test_release_transaction_commit_crosses_expiry(rig, monkeypatch):
     """Release check passes, then the release COMMIT completes after expiry: reader must not see ELIGIBLE."""
     journal, api, clock, close, _ = rig
@@ -279,6 +302,16 @@ def test_monotonic_regression_withdraws(rig):
     journal, api, clock, close, _ = rig
     eligible_quote(journal, clock, close)
     clock.mono_skew_ns = -10_000_000_000  # monotonic jumps backwards
+    assert_not_actionable(api)
+
+
+def test_small_monotonic_regression_within_error_budget_withdraws(rig):
+    """A 100 us monotonic step back passes the wall/monotonic disagreement budget (1 ms) and the
+    expiry max(); only the explicit regression rule rejects it (mutant R05)."""
+    journal, api, clock, close, _ = rig
+    eligible_quote(journal, clock, close)
+    assert state(api) == "ELIGIBLE"
+    clock.mono_skew_ns = -100_000
     assert_not_actionable(api)
 
 
