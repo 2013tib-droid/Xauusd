@@ -442,38 +442,68 @@ def commitment(root, plan, initialize=False):
                 raise ValueError("Acquisition commitment scope mismatch")
             yield db
     except sqlite3.Error as error:
-        raise ValueError("Missing or invalid acquisition commitment") from error
+        raise ValueError("Missing or invalid acquisition commitment. Manual review required.") from error
 
 
-def committed_receipts(db):
+def verify_extension(key, entry, previous):
+    attempts = entry["attempts"]
+    if previous and previous["status"] in FINAL:
+        raise ValueError(f"Snapshot publication reopens a final window: {key}")
+    history = previous["attempts"] if previous else []
+    if entry["status"] == "CALENDAR_CLOSED":
+        if previous or attempts:
+            raise ValueError(f"Closure has acquisition attempts for {key}")
+    elif (len(attempts) != len(history) + 1 or attempts[:-1] != history
+          or (not history and entry.get("history_sync") != "UNKNOWN")):
+        raise ValueError(f"Snapshot publication does not extend acquisition history for {key}")
+
+
+def committed_receipts(db, known, plan_hash):
     latest = {}
+    next_window = iter(known)
     previous, = db.execute("SELECT scope FROM operation").fetchone()
     for expected, (generation, key, payload, head) in enumerate(
             db.execute("SELECT generation, window, receipt, head FROM history ORDER BY generation"), 1):
         if generation != expected or head != plan_digest([generation, key, payload, previous]):
             raise ValueError("Acquisition commitment generation or chain mismatch")
-        latest[key] = json.loads(payload, object_pairs_hook=unique_object)
+        prior = latest.get(key)
+        if prior is None and key != next(next_window, None):
+            raise ValueError("Acquisition commitment is missing an earlier checkpoint")
+        entry = json.loads(payload, object_pairs_hook=unique_object)
+        if (entry.get("kind"), entry.get("start"), entry.get("end")) != (
+                known[key][0], known[key][1].isoformat(), known[key][2].isoformat()):
+            raise ValueError("Committed checkpoint window mismatch")
+        if entry.get("plan_sha256") != plan_hash:
+            raise ValueError("Committed checkpoint plan fingerprint mismatch")
+        verify_extension(key, entry, prior)
+        latest[key] = entry
         previous = head
     return latest
 
 
 def verify_retained(root, plan, recovery=False):
+    known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
     with commitment(root, plan) as db:
-        committed = committed_receipts(db)
+        committed = committed_receipts(db, known, plan_digest(plan))
         intent = db.execute("SELECT window, digest FROM pending").fetchone()
     if intent and not recovery:
         raise ValueError("Snapshot chain has interrupted commitment publication")
-    known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
-    if committed.keys() - known.keys() or (intent and intent[0] not in known):
-        raise ValueError("Acquisition commitment contains an unknown window")
     if intent:
         key, digest = intent
+        if key not in committed and key != next((key for key in known if key not in committed), None):
+            raise ValueError("Registered snapshot publication is missing an earlier checkpoint")
         pending = checkpoint(root, key).with_suffix(".pending")
-        if pending.is_symlink() or not pending.is_file() or plan_digest(read_json(pending)) != digest:
+        prepared = pending.with_suffix(".pending.part")
+        intent_path = pending if pending.exists() or pending.is_symlink() else prepared
+        if intent_path.is_symlink() or not intent_path.is_file():
             raise ValueError("Missing registered snapshot publication intent")
+        entry = read_json(intent_path)
+        if plan_digest(entry) != digest:
+            raise ValueError("Registered snapshot publication fingerprint mismatch")
+        verify_extension(key, entry, committed.get(key))
     markers = {marker.stem: marker for marker in (root / "checkpoints").glob("*.json")}
     if committed.keys() - markers.keys() or markers.keys() - (committed.keys() | ({intent[0]} if intent else set())):
-        raise ValueError("Snapshot chain differs from retained commitment: missing earlier checkpoint or committed tail, or unexpected receipt")
+        raise ValueError("Snapshot chain differs from retained commitment: missing earlier checkpoint or committed tail, or unexpected receipt. Manual review required.")
     for key, entry in committed.items():
         marker = markers[key]
         if marker.is_symlink():
@@ -495,6 +525,11 @@ def verify_retained(root, plan, recovery=False):
             permitted.append({"sha256": intent[1]})
         if anchor.is_symlink() or not anchor.is_file() or read_json(anchor) not in permitted:
             raise ValueError("Snapshot chain anchor commitment mismatch")
+    if intent and intent[0] in markers and intent[0] not in committed:
+        marker = markers[intent[0]]
+        if marker.is_symlink() or plan_digest(read_json(marker)) != intent[1]:
+            raise ValueError("Snapshot chain receipt commitment mismatch")
+    return committed, intent
 
 
 def sync_directory(path):
@@ -506,8 +541,12 @@ def sync_directory(path):
             os.close(fd)
 
 
+def redirected(path):
+    return path.is_symlink() or path.is_junction() or path.resolve() != path.absolute()
+
+
 def verify_chain(root, plan):
-    if any(path.is_symlink() for path in (root / "raw", root / "checkpoints", root / "plan.json")):
+    if any(redirected(path) for path in (root / "raw", root / "checkpoints", root / "plan.json")):
         raise ValueError("Linked acquisition paths are unsupported")
     chain, markers = set(), set()
     gap = False
@@ -540,15 +579,28 @@ def verify_chain(root, plan):
 
 
 def archive_partial(path):
-    if path.is_symlink():
-        raise ValueError("Linked partial file is unsupported")
+    if redirected(path.parent) or redirected(path):
+        raise ValueError("Linked partial file or staging directory is unsupported")
     if path.exists():
         archive = path.parent / "interrupted"
-        if archive.is_symlink():
+        if redirected(archive):
             raise ValueError("Linked interruption archive is unsupported")
         archive.mkdir(exist_ok=True)
         # An interrupted write without a durable receipt cannot be used as evidence.
         os.replace(path, archive / f"{path.name}.{uuid4()}.incomplete")
+
+
+def publish_attempt(root, key, entry, plan):
+    pending = checkpoint(root, key).with_suffix(".pending")
+    prepared = pending.with_suffix(".pending.part")
+    # Keep a complete private staging receipt available across the registration boundary.
+    atomic_json(prepared, entry)
+    sync_directory(prepared.parent)
+    sync_directory(root / "raw")
+    with commitment(root, plan) as db, db:
+        db.execute("INSERT INTO pending VALUES (1, ?, ?)", (key, plan_digest(entry)))
+    os.replace(prepared, pending)
+    commit_attempt(root, key, entry)
 
 
 def commit_attempt(root, key, entry):
@@ -564,15 +616,8 @@ def commit_attempt(root, key, entry):
     sync_directory(stage.parent)
     with commitment(root, plan) as db, db:
         intent = db.execute("SELECT window, digest FROM pending").fetchone()
-        if intent and intent != (key, digest):
-            raise ValueError("Snapshot publication conflicts with retained intent")
-        if not intent:
-            prior = db.execute("SELECT receipt FROM history WHERE window=? ORDER BY generation DESC LIMIT 1",
-                               (key,)).fetchone()
-            if prior and read_json(marker) == entry and json.loads(prior[0]) == entry:
-                pending.unlink()
-                return
-            db.execute("INSERT INTO pending VALUES (1, ?, ?)", (key, digest))
+        if intent != (key, digest):
+            raise ValueError("Snapshot publication requires matching retained intent")
     if "file" in entry:
         snapshot = root / "raw" / entry["file"]
         if snapshot.exists():
@@ -606,36 +651,36 @@ def commit_attempt(root, key, entry):
 
 def recover_attempts(root, plan):
     known = {key: (kind, start, end) for key, kind, start, end in jobs(plan)}
-    verify_retained(root, plan, recovery=True)
+    committed, intent = verify_retained(root, plan, recovery=True)
     pendings = list((root / "checkpoints").glob("*.pending"))
     if len(pendings) > 1:
         raise ValueError("Multiple interrupted snapshot publications")
     for pending in pendings:
-        key = pending.stem
-        kind, start, end = known[key]
-        if pending.is_symlink():
-            raise ValueError("Linked interrupted receipt is unsupported")
-        entry = read_json(pending)
-        marker = checkpoint(root, key)
-        if (entry.get("plan_sha256"), entry["kind"], entry["start"], entry["end"]) != (
-                plan_digest(plan), kind, start.isoformat(), end.isoformat()):
-            raise ValueError("Interrupted checkpoint does not match plan")
-        if marker.exists():
-            old = read_json(marker)
-            if entry != old and entry["attempts"][:-1] != old["attempts"]:
-                raise ValueError("Interrupted checkpoint does not extend the snapshot chain")
-        if "file" in entry and entry["file"] != f"{key}.{entry.get('sha256')}.csv":
-            raise ValueError("Interrupted snapshot filename mismatch")
-        for item in entry["attempts"][:-1]:
-            if "sha256" in item:
-                verify_snapshot(root, key, item["sha256"], item["bytes"])
+        if pending.is_symlink() or pending.stem not in known:
+            raise ValueError("Invalid interrupted receipt")
+        if not intent:
+            # A crash after the ledger commit can leave its exact published receipt behind.
+            if read_json(pending) != committed.get(pending.stem):
+                raise ValueError("Unregistered snapshot publication. Preserve evidence for manual review.")
+            pending.unlink()
+        elif pending.stem != intent[0]:
+            raise ValueError("Interrupted receipt conflicts with retained intent")
+    if intent:
+        key, _ = intent
+        pending = checkpoint(root, key).with_suffix(".pending")
+        prepared = pending.with_suffix(".pending.part")
+        entry = read_json(pending if pending.exists() else prepared)
+        stage = raw_path(root, key).with_suffix(".csv.part")
+        verify_checkpoint(root, key, entry, *known[key], plan.get("evidence", {}), plan_digest(plan), stage=stage)
+        if not pending.exists():
+            os.replace(prepared, pending)
         commit_attempt(root, key, entry)
     for directory in (root, root / "raw", root / "checkpoints"):
         for partial in directory.glob("*.part"):
             archive_partial(partial)
 
 
-def verify_checkpoint(root, key, entry, kind, start, end, evidence, plan_hash):
+def verify_checkpoint(root, key, entry, kind, start, end, evidence, plan_hash, *, stage=None):
     if any(entry.get(field) != value for field, value in
            {"kind": kind, "start": start.isoformat(), "end": end.isoformat()}.items()):
         raise ValueError(f"Checkpoint window mismatch for {key}")
@@ -649,6 +694,7 @@ def verify_checkpoint(root, key, entry, kind, start, end, evidence, plan_hash):
         expected = evidence.get("coverage", {}).get(key, {})
         if any(entry[field] != expected.get(field) for field in ("row_count", "sha256")):
             raise ValueError(f"Observed checkpoint lacks independent coverage evidence for {key}")
+    if entry["status"] in {"OBSERVED", "STABLE_COVERAGE_UNKNOWN"}:
         attempts = entry["attempts"][-2:]
         if len(attempts) != 2 or any(
                 item.get("sha256") != entry.get("sha256") or item.get("returned_rows") != entry.get("returned_rows")
@@ -656,17 +702,26 @@ def verify_checkpoint(root, key, entry, kind, start, end, evidence, plan_hash):
             raise ValueError(f"Checkpoint stability mismatch for {key}")
         if entry.get("history_sync") != "VERIFIED_STABLE" or "file" not in entry:
             raise ValueError(f"Checkpoint stability mismatch for {key}")
-    for attempt in entry["attempts"]:
+    attempts = entry["attempts"]
+    if entry["status"] != "CALENDAR_CLOSED" and (
+            not attempts or any(attempts[-1].get(field) != entry.get(field)
+                                for field in ("status", "history_sync", "sha256", "bytes", "returned_rows"))):
+        raise ValueError(f"Checkpoint status or fingerprint differs from the last attempt for {key}")
+    earlier = attempts[:-1] if "file" in entry else attempts
+    for attempt in earlier:
         if "sha256" in attempt:
             verify_snapshot(root, key, attempt["sha256"], attempt["bytes"])
     if "file" in entry:
-        if not entry["attempts"] or entry["attempts"][-1].get("sha256") != entry.get("sha256"):
-            raise ValueError(f"Active snapshot fingerprint differs from the last attempt for {key}")
-        name = f"{key}.{entry['sha256']}.csv"
+        digest = entry["sha256"]
+        name = f"{key}.{digest}.csv"
         path = root / "raw" / name
-        if (entry.get("file") != name or not path.is_file()
-                or entry.get("bytes") != path.stat().st_size or sha256(path) != entry.get("sha256")):
+        if entry["file"] != name or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError(f"Checkpoint fingerprint mismatch for {key}")
+        if stage is not None and not path.exists() and not path.is_symlink():
+            if redirected(stage) or not stage.is_file() or stage.stat().st_size != entry["bytes"] or sha256(stage) != digest:
+                raise ValueError(f"Interrupted snapshot fingerprint mismatch for {key}")
+        else:
+            verify_snapshot(root, key, digest, entry["bytes"])
 
 
 def outcome(statuses):
@@ -683,7 +738,6 @@ def capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout,
     evidence = plan.get("evidence", {})
     mapping = clock_for(evidence, start, end)
     closure = next((entry for entry in evidence.get("closures", []) if contains(entry, start, end)), None)
-    marker = checkpoint(root, key)
     path = raw_path(root, key)
     stage = path.with_suffix(".csv.part")
     history = list(previous["attempts"]) if previous else []
@@ -691,8 +745,7 @@ def capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout,
                "missing_ratio": None, "attempts": history, "plan_sha256": plan_hash}
     if closure:
         entry = {**context, "status": "CALENDAR_CLOSED", "calendar_evidence": closure["evidence"]}
-        atomic_json(marker.with_suffix(".pending"), entry)
-        commit_attempt(root, key, entry)
+        publish_attempt(root, key, entry, plan)
         return entry
 
     last_read = None  # Never use reads from interrupted or earlier resume runs as confirmation.
@@ -730,8 +783,7 @@ def capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout,
                  "coverage_verified": status == "OBSERVED"}
         if stage.is_file() and "sha256" in response:
             entry["file"] = f"{key}.{response['sha256']}.csv"
-        atomic_json(marker.with_suffix(".pending"), entry)
-        commit_attempt(root, key, entry)
+        publish_attempt(root, key, entry, plan)
         if status not in RETRYABLE and not (status == "CLOCK_UNVERIFIED" and index == 0):
             break
         if index + 1 < max(2, attempts) and status in RETRYABLE - {"HISTORY_UNKNOWN", "HISTORY_UNSTABLE"}:
@@ -747,7 +799,7 @@ def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runne
             raise ValueError("Acquisition destination or terminal differs from the approved plan")
         authorize_history(plan["stage"], common.get("approval"),
                           datetime.fromisoformat(plan["start"]), datetime.fromisoformat(plan["end"]))
-    if manifest.is_symlink() or intent.is_symlink():
+    if any(redirected(path) for path in (root, manifest, intent)):
         raise ValueError("Linked acquisition plan is unsupported")
     if manifest.exists():
         if not resume:
@@ -777,9 +829,9 @@ def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runne
         sync_directory(root)
     for folder in ("raw", "checkpoints"):
         directory = root / folder
-        directory.mkdir(exist_ok=True)
-        if directory.is_symlink():
+        if redirected(directory):
             raise ValueError("Linked acquisition directories are unsupported")
+        directory.mkdir(exist_ok=True)
     sync_directory(root)
     recover_attempts(root, plan)
     verify_chain(root, plan)

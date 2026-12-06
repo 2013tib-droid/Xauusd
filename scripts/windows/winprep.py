@@ -224,6 +224,17 @@ def xm(args, root):
     operation, _ = bind_run(root, args.run, "mt5", request, args.resume)
     result = 0
     with mt5.writer_lock(operation):
+        if args.resume:
+            finished = set()
+            for path in operation.glob("*.result.json"):
+                if mt5.redirected(path):
+                    raise ValueError("Linked operation results are unsupported.")
+                finished.add(mt5.read_json(path)["window"])
+            for target, start, _ in targets:
+                if start.isoformat() in finished and (
+                        not (target / "plan.json").is_file() or not mt5.commitment_path(target).is_file()):
+                    raise ValueError("Missing records for a finished MT5 window with retained committed evidence "
+                                     f"expected at {target.name}. Manual review required.")
         for target, start, end in targets:
             if not args.resume or not target.exists():
                 target.mkdir()

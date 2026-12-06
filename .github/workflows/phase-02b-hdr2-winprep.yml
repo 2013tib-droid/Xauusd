@@ -1,7 +1,7 @@
 name: Phase 02B HDR2 Windows preparation
 on:
   push:
-    branches: [codex/phase-02b-hdr2-r1-winprep, codex/phase-02b-hdr2-r1-winprep-r1, codex/phase-02b-hdr2-r1-winprep-r2]
+    branches: [codex/phase-02b-hdr2-r1-winprep, codex/phase-02b-hdr2-r1-winprep-r1, codex/phase-02b-hdr2-r1-winprep-r2, codex/phase-02b-hdr2-r1-winprep-r3]
 permissions:
   contents: read
 jobs:
@@ -100,7 +100,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py scripts/winprep_r2
+      - run: python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py scripts/winprep_r2 scripts/winprep_r3
       - shell: pwsh
         run: |
           $jar = Join-Path $env:RUNNER_TEMP 'hdr2-api.jar'
