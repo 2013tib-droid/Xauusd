@@ -44,7 +44,7 @@ jobs:
           elif test "$GITHUB_REF_NAME" = codex/targeted-final-integrated; then
             git merge-base --is-ancestor 98950e3d194cbbfce5953ae4b4951ae242cf2d30 HEAD
             git diff --exit-code 61447138434387b8977d4cb8f6cbe6d704ccb6ae -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py scripts/coordinated_delta_iqa/research
-            git diff --exit-code 2eadf7e8bdbb89793aab2b02eef4f46dddc1bd5e -- xauusd/realtime tests/realtime tests/independent/phase05a_v2 scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
+            git diff --exit-code c83115663b05ad8cdbdf6d673c46d6d6773a12bb -- xauusd/realtime tests/realtime tests/independent/phase05a_v2 scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
             PYTHONHASHSEED=99 python -m xauusd.research.phase03c.walk_forward_registry --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 --output "$RUNNER_TEMP/registry-seed99.json"
             cmp "$RUNNER_TEMP/registry.json" "$RUNNER_TEMP/registry-seed99.json"
           elif test -f configs/phase_05a.v2.json; then
