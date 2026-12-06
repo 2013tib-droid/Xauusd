@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD QuantLab — Progres Proyek</title>
+<meta name="description" content="Peta tahapan proyek XAUUSD QuantLab: yang sudah dilalui, posisi sekarang, dan yang tersisa sampai akhir.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪙</text></svg>">
+<link rel="stylesheet" href="app.css">
+<style>
+  .topnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0 14px; }
+  .topnav a {
+    border: 1px solid var(--border); background: var(--surface-raised);
+    color: var(--text-secondary); border-radius: 999px; padding: 6px 16px;
+    font-size: .9rem; text-decoration: none;
+  }
+  .topnav a.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  /* ---- ringkasan */
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .summary .tile { padding: 14px; }
+  .bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-sunken); margin: 14px 0 6px; }
+  .bar span { display: block; height: 100%; }
+  .bar .done { background: var(--pos-fg); }
+  .bar .partial { background: var(--warn-fg); }
+  .barlegend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--text-secondary); }
+  .barlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* ---- peta perjalanan */
+  .road { list-style: none; margin: 8px 0 0; padding: 0; position: relative; }
+  .road > li { position: relative; padding: 0 0 18px 46px; }
+  .road > li::before {
+    content: ""; position: absolute; left: 15px; top: 30px; bottom: -2px;
+    width: 2px; background: var(--border-strong);
+  }
+  .road > li:last-child::before { display: none; }
+  .road > li.done::before { background: var(--pos-fg); }
+  .dot {
+    position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 700; font-size: .85rem;
+    border: 2px solid var(--border-strong); background: var(--surface-raised); color: var(--text-muted);
+  }
+  .done .dot { background: var(--pos-fg); border-color: var(--pos-fg); color: var(--surface-raised); }
+  .now .dot { background: var(--warn-bg); border-color: var(--warn-fg); color: var(--warn-fg); }
+  .step-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding-top: 4px; }
+  .step-head h3 { margin: 0; font-size: 1rem; }
+  .code { font-family: var(--mono); font-size: .78rem; color: var(--text-muted); }
+  .road p { margin: 4px 0 0; color: var(--text-secondary); font-size: .88rem; }
+  .road p.left { color: var(--text-primary); }
+  .road p.left::before { content: "Sisa: "; font-weight: 650; }
+  .tag { display: inline-block; font-size: .74rem; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { background: var(--pos-bg); color: var(--pos-fg); }
+  .tag.cond { background: var(--warn-bg); color: var(--warn-fg); }
+  .tag.wip { background: var(--info-bg); color: var(--info-fg); }
+  .tag.lock { background: var(--chip-bg); color: var(--text-secondary); }
+  .tag.no { background: var(--neg-bg); color: var(--neg-fg); }
+
+  .here {
+    margin: 2px 0 20px 46px; padding: 10px 14px; border-radius: 10px;
+    background: var(--accent-soft); border: 1.5px solid var(--accent);
+    color: var(--text-primary); font-size: .9rem;
+  }
+  .here strong { color: var(--accent); }
+
+  .subhead { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin: 18px 0 10px; font-weight: 650; }
+
+  /* ---- tabel */
+  table.reg { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  table.reg th, table.reg td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.reg th { font-size: .76rem; color: var(--text-secondary); font-weight: 600; background: var(--surface-sunken); }
+  table.reg td:first-child { font-family: var(--mono); white-space: nowrap; }
+
+  /* ---- riwayat */
+  details.hist { border-top: 1px solid var(--border); padding: 10px 0; }
+  details.hist:first-of-type { border-top: none; }
+  details.hist summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+  details.hist summary .code { margin-left: 6px; }
+  details.hist ul { margin: 8px 0 0; padding-left: 20px; color: var(--text-secondary); font-size: .86rem; }
+  details.hist li { margin-bottom: 3px; }
+
+  .find { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: .86rem; align-items: baseline; }
+  .find .tag { justify-self: start; }
+  .find span:not(.tag) { color: var(--text-secondary); }
+
+  .source { font-size: .8rem; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>XAUUSD QuantLab — Progres Proyek</h1>
+  <p>Sudah sampai mana, apa saja yang sudah dilalui, dan berapa tahap lagi sampai akhir.</p>
+</header>
+
+<nav class="topnav">
+  <a href="./">Backtester &amp; Trading plan</a>
+  <a href="progres.html" class="active" aria-current="page">Progres proyek</a>
+</nav>
+
+<!-- ============================================================ RINGKASAN -->
+<div class="card">
+  <h2>Ringkasan satu layar</h2>
+  <p class="hint">Per log versi 1.1, 6 Desember 2026.</p>
+
+  <div class="summary">
+    <div class="tile">
+      <div class="label">Tahap yang sudah dilalui</div>
+      <div class="value pos">5 dari 11</div>
+      <div class="sub">semuanya tahap membangun &amp; mengaudit; sebagian masih ada catatan</div>
+    </div>
+    <div class="tile">
+      <div class="label">Posisi sekarang</div>
+      <div class="value">Tahap 6</div>
+      <div class="sub">perbaikan integrasi + QA independen yang tertunda</div>
+    </div>
+    <div class="tile">
+      <div class="label">Tahap tersisa sampai akhir</div>
+      <div class="value neg">6</div>
+      <div class="sub">1 sedang jalan, 1 sudah sebagian, 4 masih terkunci</div>
+    </div>
+    <div class="tile">
+      <div class="label">Profitabilitas strategi</div>
+      <div class="value neg">Belum terbukti</div>
+      <div class="sub">belum ada strategi yang lolos uji data historis asli</div>
+    </div>
+  </div>
+
+  <div class="bar" role="img" aria-label="5 tahap selesai, 2 tahap sedang berjalan atau sebagian, 4 tahap terkunci, dari total 11">
+    <span class="done" style="width:45.45%"></span>
+    <span class="partial" style="width:18.18%"></span>
+  </div>
+  <div class="barlegend">
+    <span><i style="background:var(--pos-fg)"></i>Sudah dilalui (5)</span>
+    <span><i style="background:var(--warn-fg)"></i>Sedang berjalan / sebagian (2)</span>
+    <span><i style="background:var(--surface-sunken);border:1px solid var(--border-strong)"></i>Belum dimulai, menunggu izin (4)</span>
+  </div>
+
+  <div class="note warn" style="margin-top:14px">
+    <strong>Singkatnya:</strong> mesinnya hampir semua sudah dibangun dan lolos uji teknis.
+    Yang belum: membuktikannya dengan data pasar asli dan di laptop Windows/MT5 kamu sendiri.
+    Jadi belum ada strategi yang boleh dipakai, belum ada sinyal yang boleh diikuti,
+    dan belum ada izin trading live.
+  </div>
+</div>
+
+<!-- ============================================================ PETA -->
+<div class="card">
+  <h2>Peta perjalanan: 11 tahap sampai akhir</h2>
+  <p class="hint">
+    Tahap 1–5 diringkas dari register fase (§3) dan riwayat (§4). Tahap 6–11 adalah
+    urutan gerbang di §5 log. Urutannya tidak boleh dilompati.
+  </p>
+
+  <div class="subhead">Sudah dilalui</div>
+  <ol class="road">
+    <li class="done">
+      <span class="dot">✓</span>
+      <div class="step-head"><h3>1 · Mesin backtest</h3><span class="code">Phase 02A</span><span class="tag cond">Lulus dengan catatan</span></div>
+      <p>Engine disetujui; 123 tes Python + 68 tes JS; paritas 9 kasus / 420 trade / 487 fill identik.</p>
+      <p class="left">tidak ada; cukup baseline-nya dijaga. Catatan: mesin yang lolos uji belum berarti strateginya profit.</p>
+    </li>
+    <li class="done">
+      <span class="dot">✓</span>
+      <div class="step-head"><h3>2 · Desain &amp; framework strategi</h3><span class="code">Phase 03A · 03B · 03C</span><span class="tag cond">Lulus (sintetis)</span></div>
+      <p>Desain sinyal selesai. Framework strategi lolos 331 tes setelah revisi. Framework riset kuant lolos 346 tes + 9 kasus paritas (hanya pada data sintetis).</p>
+      <p class="left">audit QA independen untuk 03B dan 03C. Audit yang ada ditulis oleh pembuatnya sendiri (temuan F-04).</p>
+    </li>
+    <li class="done">
+      <span class="dot">✓</span>
+      <div class="step-head"><h3>3 · Sistem realtime, dashboard &amp; data live</h3><span class="code">Phase 05A · 05B · 05C</span><span class="tag cond">Lulus teknis</span></div>
+      <p>05A infrastruktur realtime lolos 434 tes, latensi v2 lolos. 05B dashboard lolos 719 regresi + E2E, bug zona waktu UAT-01 sudah diperbaiki. 05C collector data live R5.1 lolos audit independen (890 regresi, 12/12 mutasi terdeteksi).</p>
+      <p class="left">QA independen 05A v2, persetujuan akhir dashboard dari kamu, verifikasi native di Windows/MT5.</p>
+    </li>
+    <li class="done">
+      <span class="dot">✓</span>
+      <div class="step-head"><h3>4 · Pipeline data historis</h3><span class="code">Phase 02B · HDR2 R3</span><span class="tag cond">Lulus dengan catatan</span></div>
+      <p>Pipeline akuisisi broker HDR2 R3 ditutup secara engineering: 514 tes lulus, Windows native 81/81, Linux 90/90, tidak ada temuan HIGH/MEDIUM/LOW. Data Sepaul (2 juta candle M1) dan EV Trading Labs 2023 sudah dicek, tapi belum ada provider yang lolos kualifikasi.</p>
+      <p class="left">pilot akuisisi, kualifikasi provider, kalender (lihat tahap 9).</p>
+    </li>
+    <li class="done">
+      <span class="dot">✓</span>
+      <div class="step-head"><h3>5 · Audit kesiapan gabungan</h3><span class="code">Consolidated IQA · 690457a</span><span class="tag cond">Dokumen: lulus bersyarat</span><span class="tag no">Integrasi: NO-GO</span></div>
+      <p>Semua bagian dicek bersama: 1.104 tes lulus, 19/19 run CI dan 29 SHA terverifikasi. Ketemu 24 blocker; baru 1 yang tertutup (audit HDR2).</p>
+      <p class="left">23 blocker, yang terberat F-01: CI di <code>main</code> belum memasang jsonschema, FastAPI, dan build dashboard.</p>
+    </li>
+  </ol>
+
+  <div class="here">
+    📍 <strong>Kamu di sini.</strong> Semua bagian sudah dibangun dan diaudit satu per satu,
+    tapi belum terbukti berjalan <em>bersama-sama</em> di <code>main</code>, dan belum diuji
+    di laptop kamu sendiri atau dengan data asli.
+  </div>
+
+  <div class="subhead">Masih di depan</div>
+  <ol class="road" start="6">
+    <li class="now">
+      <span class="dot">6</span>
+      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">Berikutnya</span></div>
+      <p>Codex membereskan CI <code>main</code> dan bug INT-CAL F01, merapikan dokumen, tata kelola repo, dan protokol Phase 04. Claude mengaudit 03B, 03C, dan 05A v2 secara independen. Tidak ada merge sebelum direview.</p>
+      <p>Butuh dari kamu: persetujuan untuk perubahan tata kelola repo (branch protection, required checks).</p>
+    </li>
+    <li class="now">
+      <span class="dot">7</span>
+      <div class="step-head"><h3>7 · Verifikasi di laptop kamu (Jalur C)</h3><span class="tag cond">Sebagian sudah</span></div>
+      <p>Menurut laporan sudah jalan: setup Windows, Python 3.12.10, MT5, akun demo XM $10.000, koneksi Python–MT5 &amp; broker, simbol GOLD, dashboard jalan, UAT desktop 12/12, 5 halaman mobile.</p>
+      <p>Belum: bukti mentahnya dicocokkan ke versi kode terbaru, lalu cek UTC/pemulihan. Dukascopy/JForex terblokir jaringan.</p>
+      <p>Yang sudah terbukti tidak diulang. Kamu cukup mengerjakan checklist selisihnya, yang <strong>belum dibuat</strong>. Belum perlu ada kerja di laptop dulu.</p>
+    </li>
+    <li class="next">
+      <span class="dot">8</span>
+      <div class="step-head"><h3>8 · Pilot realtime terbatas 2 jam</h3><span class="tag lock">Butuh izin tertulis</span></div>
+      <p>Bereskan sisa temuan R5.1 (penyimpanan ±1,1 GiB/hari, drift jam), ukur kepadatan tick asli, lalu jalankan pilot diagnostik di akun demo dan audit hasilnya. Tidak menaruh order, tidak menghasilkan sinyal.</p>
+    </li>
+    <li class="next">
+      <span class="dot">9</span>
+      <div class="step-head"><h3>9 · Akuisisi data historis berkualifikasi</h3><span class="tag lock">Butuh izin terpisah</span></div>
+      <p>Pilot provider, lalu akuisisi penuh Jan 2020–Nov 2026: data tick bid/ask yang lolos kualifikasi dan kalender yang terverifikasi. Saat ini status pilot NO-GO dan kualifikasi provider BLOCKED.</p>
+    </li>
+    <li class="next">
+      <span class="dot">10</span>
+      <div class="step-head"><h3>10 · Validasi strategi historis</h3><span class="code">Phase 04</span><span class="tag no">Belum diizinkan</span></div>
+      <p>Ini tahap pertama yang benar-benar menjawab "strateginya layak atau tidak". Syaratnya: data dari tahap 9, protokol beku yang sudah dikoreksi (temuan F-06 dan F-07), handoff yang direview, dan izin eksplisit.</p>
+    </li>
+    <li class="next">
+      <span class="dot">11</span>
+      <div class="step-head"><h3>11 · Paper/forward test, review risiko, rilis terkendali</h3><span class="tag lock">Masa depan</span></div>
+      <p>Garis finis menurut log. Sesudah ini pun, untuk uang sungguhan tetap berlaku
+        <a href="./">Trading Plan §8</a> (tab “Trading plan” di halaman utama): forward test di demo minimal 1 bulan / 30 trade,
+        lalu live dengan risiko 0,25% selama 30 trade, baru setelah itu risiko penuh 1%.</p>
+    </li>
+  </ol>
+</div>
+
+<!-- ============================================================ REGISTER -->
+<div class="card">
+  <h2>Status per fase</h2>
+  <p class="hint">Register fase dari §3 log, diterjemahkan.</p>
+  <div class="tablewrap">
+    <table class="reg">
+      <thead><tr><th>Fase</th><th>Isi</th><th>Status sekarang</th><th>Gerbang tersisa</th></tr></thead>
+      <tbody>
+        <tr><td>02A</td><td>Mesin backtest</td><td><span class="tag cond">Lulus dengan catatan</span></td><td>Jaga baseline yang sudah disetujui</td></tr>
+        <tr><td>02B</td><td>Data historis &amp; akuisisi</td><td><span class="tag cond">HDR2 R3 lulus dengan catatan</span></td><td>Desktop owner, pilot, kualifikasi provider, integrasi/kalender</td></tr>
+        <tr><td>03A</td><td>Desain sinyal</td><td><span class="tag ok">Desain dilaporkan</span></td><td>Tidak ada optimasi historis sampai diizinkan</td></tr>
+        <tr><td>03B</td><td>Framework strategi</td><td><span class="tag ok">Lulus</span></td><td>QA independen</td></tr>
+        <tr><td>03C</td><td>Framework riset kuant</td><td><span class="tag cond">Lulus sintetis</span></td><td>QA independen; validasi historis terblokir</td></tr>
+        <tr><td>04</td><td>Validasi strategi historis</td><td><span class="tag no">Terblokir / belum diizinkan</span></td><td>Data berkualifikasi, kalender, handoff direview, izin eksplisit</td></tr>
+        <tr><td>05A</td><td>Infrastruktur realtime</td><td><span class="tag ok">Lulus engineering</span></td><td>QA independen v2, feed asli, gerbang sinyal</td></tr>
+        <tr><td>05B</td><td>Dashboard</td><td><span class="tag ok">QA lulus; UAT-01 diperbaiki</span></td><td>Persetujuan owner dan rilis</td></tr>
+        <tr><td>05C</td><td>Data pasar live</td><td><span class="tag cond">R5.1 lulus dengan catatan</span></td><td>Verifikasi native Windows/MT5, izin pilot terpisah</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ BLOCKER -->
+<div class="card">
+  <h2>Temuan audit gabungan yang masih terbuka</h2>
+  <p class="hint">Dari IQA konsolidasi, 6 Desember 2026. Ini yang dikerjakan di tahap 6.</p>
+  <div class="find">
+    <span class="tag no">HIGH</span><span><strong>F-01</strong> CI <code>main</code> tidak memasang jsonschema, FastAPI, dan build dashboard. CI per-branch belum membuktikan semuanya siap kalau digabung.</span>
+    <span class="tag no">HIGH</span><span><strong>INT-CAL F01</strong> masih memblokir merge ke <code>main</code>. Satu tes yang dikenal masih gagal.</span>
+    <span class="tag cond">MED</span><span><strong>F-02</strong> Tidak ada branch protection / required checks, jadi review PR belum wajib.</span>
+    <span class="tag cond">MED</span><span><strong>F-03</strong> Verdict HDR2 dan hitungan XPASS di dokumen sudah basi.</span>
+    <span class="tag cond">MED</span><span><strong>F-04</strong> QA 03B/03C/05A ditulis oleh pembuatnya, jadi tidak independen.</span>
+    <span class="tag cond">MED</span><span><strong>F-06</strong> Sharpe dihitung dengan √252 di satu tempat dan √365 di tempat lain; seed bootstrap juga tidak sama.</span>
+    <span class="tag cond">MED</span><span><strong>F-07</strong> Kemurnian data holdout tidak bisa dibuktikan.</span>
+    <span class="tag lock">LOW</span><span><strong>F-08 – F-11</strong> Sensor hasil fold-8, runbook lama dengan jalur LIVE, host jam Google tidak diungkap, penghindaran rollover.</span>
+    <span class="tag lock">LOW/INFO</span><span><strong>F-05, F-12 – F-14</strong> Kelengkapan dokumentasi dan CLAUDE.md yang basi.</span>
+  </div>
+</div>
+
+<!-- ============================================================ RIWAYAT -->
+<div class="card">
+  <h2>Riwayat lengkap yang sudah dilalui</h2>
+  <p class="hint">Klik untuk membuka. Termasuk putaran yang gagal, karena dari situ kualitasnya naik.</p>
+
+  <details class="hist">
+    <summary>02A — Mesin backtest <span class="code">355673b9…</span></summary>
+    <ul>
+      <li>Engine disetujui di 355673b9…: 123 tes Python, 68 tes JS, paritas 9 kasus / 420 trade / 487 fill.</li>
+      <li>Baseline ALT 133ed6b… → ALT2 620f63a… → kandidat 2868bc0… <strong>gagal</strong> → revisi IQA 41931c4… lulus.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>02B — Data historis</summary>
+    <ul>
+      <li>Sepaul: 2.032.041 candle M1, 1.608 celah (1.499 ≥ 5 menit), semuanya UNKNOWN. Kalender dan lisensi belum terverifikasi.</li>
+      <li>EV Trading Labs 2023: 352.887 candle, tanpa error struktural, 11 kandidat carry-forward.</li>
+      <li>Overlap M5 lintas sumber 70.501; Jaccard 99,76%; korelasi log-return 0,99723; selisih bid-open terbesar USD 22,737.</li>
+      <li>Belum ada provider yang lolos kualifikasi.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>03A – 03C — Riset strategi <span class="code">a7c1fc9…</span></summary>
+    <ul>
+      <li>03A: desain sinyal, tanpa optimasi historis.</li>
+      <li>03B awal cc58fcf5… <strong>gagal</strong> (warmup, event, late quote, pending, spread, lot) → revisi lulus 331 tes.</li>
+      <li>03C a7c1fc9… lulus 346 tes + 9 kasus paritas. IQA R1 <strong>gagal</strong> → R2 lulus → R3 lulus untuk lingkup sintetis.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>05A — Infrastruktur realtime <span class="code">683fff5…</span></summary>
+    <ul>
+      <li>Lulus 434 tes dengan stub MT5; sinyal actionable diblokir.</li>
+      <li>Latensi v1 <strong>gagal</strong> → v2 16fe479… lulus (tenggat close+5 detik, fail-closed saat drift).</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>05B — Dashboard <span class="code">6c37159… → ecbbb8d…</span></summary>
+    <ul>
+      <li>Lulus 719 regresi Python, 8 unit test frontend, E2E Chromium. Default Asia/Jakarta.</li>
+      <li>Bug tampilan waktu UAT-01 direproduksi secara independen lalu diperbaiki di ecbbb8d….</li>
+      <li>Persetujuan akhir owner atas kandidat revisi belum terverifikasi.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>05C — Data pasar live <span class="code">d6931bd… → 5acf8ec…</span></summary>
+    <ul>
+      <li>Awal d6931bd… lulus 728 tes (collector diagnostik M1/M5/M15).</li>
+      <li>R <strong>gagal</strong> (jam/pemulihan) → R2 sebagian → R3 <strong>gagal</strong> (timeout, batas restart, atestasi, jam, storage).</li>
+      <li>R4 lulus 868 → R5 memperbaiki isolasi capture → R5.1 5acf8ec… lulus dengan catatan (890 regresi, 69 independen, 12/12 mutasi).</li>
+      <li>Sisa: storage ±1,1 GiB/hari, containment child di Linux, drift jam asimetris.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>5–6 Des — Integrasi historis &amp; HDR2 <span class="code">3eb7bd9…</span></summary>
+    <ul>
+      <li>Audit HDR2 awal terblokir di 726a239… dengan 7 temuan terbuka.</li>
+      <li>INT-CAL e9b5ffb…: disetujui bersyarat hanya untuk karantina sintetis; IQA-F01 memblokir merge (234 tes independen, 21/21 mutan terbunuh).</li>
+      <li>HDR2 R2 65ab092…: 410 tes, lulus dengan catatan; NEW-06/07/08 harus ditutup di R3.</li>
+      <li>HDR2 R3 3eb7bd9…: 424 regresi, 4/4 CI hosted, paritas 9 kasus / 420 trade / 30.000 bar.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>6 Des — Penutupan QA independen HDR2 R3 <span class="code">3f87c03…</span></summary>
+    <ul>
+      <li>514 tes lulus (424 + 90 independen); Windows native 81/81, Linux 90/90.</li>
+      <li>NEW-06 lulus; NEW-07 dan NEW-08 lulus dengan catatan. Tidak ada temuan HIGH/MEDIUM/LOW, hanya 2 INFO.</li>
+      <li>Keputusan: engineering ditutup, tidak perlu R4. Gerbang desktop owner siap dimulai; pilot tetap NO-GO.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>6 Des — Audit kesiapan gabungan <span class="code">690457a…</span></summary>
+    <ul>
+      <li>Dokumentasi lulus bersyarat; integrasi, pilot Windows/MT5, Phase 04, sinyal actionable, dan trading produksi NO-GO.</li>
+      <li>1.104 tes lulus, 1 kegagalan INT-CAL F01 yang sudah dikenal, 5 skip. 24 blocker, 1 tertutup.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
+    <summary>6 Des — Koreksi Jalur C (track owner)</summary>
+    <ul>
+      <li>Kamu konfirmasi Jalur C sudah berjalan sebagian, jadi statusnya <strong>tidak di-reset</strong> ke "belum mulai".</li>
+      <li>Langkah berikutnya: bukti lama dicocokkan ke versi kode terbaru, lalu hanya yang kurang/berubah yang diulang.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="note info">
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.1.
+  Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
+  engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
+  atau strategi yang profit.
+</div>
+
+<footer>
+  <p class="source">
+    Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
+    · versi 1.1 · diperbarui 6 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
