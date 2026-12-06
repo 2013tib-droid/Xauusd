@@ -30,7 +30,7 @@ The source reference recorded in the registry is the research implementation com
 
 ```sh
 python -m xauusd.research.phase03c.walk_forward_registry \
-  --source-sha 136a66fb5dce9039e60f55f74d87115590dfccd6 \
+  --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 \
   --output /tmp/walk-forward-registry.v2.json
 cmp /tmp/walk-forward-registry.v2.json reports/phase04_refreeze/walk-forward-registry.v2.json
 sha256sum -c reports/phase04_refreeze/SHA256SUMS

@@ -1,7 +1,7 @@
 name: Coordinated synthetic verification
 on:
   push:
-    branches: [codex/coordinated-research, codex/coordinated-integration]
+    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
       - run: |
           python scripts/check_dataset_commit.py
           sha256sum -c reports/phase04_refreeze/SHA256SUMS
-          python -m xauusd.research.phase03c.walk_forward_registry --source-sha 136a66fb5dce9039e60f55f74d87115590dfccd6 --output "$RUNNER_TEMP/registry.json"
+          python -m xauusd.research.phase03c.walk_forward_registry --source-sha 8259d01a3839943541da0aa0b7fed82d6fc0bb94 --output "$RUNNER_TEMP/registry.json"
           cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.v2.json
           git diff --exit-code 0875b37609a9d770d619d1d0e9b838f47834e63d -- xauusd/engine.py web/tests web/js/engine.js
           if test -f configs/phase_05a.v2.json; then
