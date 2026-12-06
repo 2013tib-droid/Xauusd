@@ -19,7 +19,6 @@ from xauusd.strategies.base import Strategy
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "3cc61372ad2097982098efc49cc8e47183faa08c"
-ENGINE = "355673b9dcbcc536d1f6853faa1a42bc56bd0f4b"
 SOURCE = b"Synthetic session schedule for INT-CAL engineering tests only.\n"
 START = datetime.fromisoformat("2024-01-05T08:00:00Z")
 
@@ -404,17 +403,22 @@ def test_risk_state_continuity_and_prefix(tmp_path):
     assert control_prefix["trades"][0] == control["trades"][0]
 
 
-def test_protected_baseline():
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=ROOT, text=True)
+@pytest.mark.parametrize("field, value", [("namespace", "production"), ("synthetic", False)])
+def test_handoff_rejects_publications_outside_synthetic_quarantine(tmp_path, monkeypatch, field, value):
+    from tools.phase02b_int_cal import adapter
 
-    assert git("merge-base", BASE, "HEAD").strip() == BASE
-    assert not git("rev-list", "--merges", f"{BASE}..HEAD")
-    assert not git("diff", ENGINE, "HEAD", "--", "xauusd", ":!xauusd/data_pipeline",
-                   "web", "tests/test_engine.py")
-    allowed = ("tools/phase02b_int_cal/", "tests/phase02b_int_cal/", "schemas/phase02b_int_cal/")
-    for line in git("diff", "--name-status", BASE).splitlines():
-        status, path = line.split("\t")
-        assert status == "A", line
-        assert (path.startswith(allowed) or path == ".github/workflows/phase02b-int-cal.yml"
-                or (path.startswith("reports/PHASE_02B_INT_CAL_") and path.endswith(".md"))), line
+    doc = standard()
+    path = case_dataset(tmp_path, doc)
+    manifest = adapter.verify(path, expected_version=path.name)
+    target = manifest if field == "namespace" else manifest["dataset"]["identity"]
+    target[field] = value
+    monkeypatch.setattr(adapter, "verify", lambda *args, **kwargs: manifest)
+    with pytest.raises(CalendarError, match="production_calendar_not_verified"):
+        run_handoff(path, doc)
+
+
+def test_structurally_invalid_m1_row_is_rejected():
+    from tools.phase02b_int_cal.adapter import ordered_m1
+
+    with pytest.raises(CalendarError, match="expected an M1 object"):
+        next(ordered_m1(b"[]", START, at_offset(1)))

@@ -37,6 +37,8 @@ def ordered_m1(data, start, end):
     seen = set()
     for line in data.splitlines():
         row = decode(line)
+        if not isinstance(row, dict):
+            raise CalendarError("invalid_m1_candle", "expected an M1 object")
         at = stamp(row["bar_start_utc"])
         if at in seen:
             raise CalendarError("duplicate_timestamp", str(at))
