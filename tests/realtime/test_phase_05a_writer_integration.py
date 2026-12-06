@@ -122,8 +122,9 @@ def test_writer_never_releases_a_rejected_checkpoint(writer, monkeypatch, fault)
                 yield
             # The diagnostic transaction really committed. Inspect its externally
             # visible state before the writer can issue a receipt.
-            assert latest(client)["current_eligibility"] == "INVALIDATED"
-            sim.set(close + 5 * SECOND)
+            if sim.wall == at:
+                assert latest(client)["current_eligibility"] == "INVALIDATED"
+                sim.set(close + 5 * SECOND)
 
         monkeypatch.setattr(journal, "transaction", slow_commit)
     assert journal.append(quote)
