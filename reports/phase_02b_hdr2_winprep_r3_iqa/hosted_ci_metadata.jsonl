@@ -1,0 +1,12 @@
+# Hosted CI metadata read via the GitHub REST API on 2026-12-06
+{"conclusion":"success","created_at":"2026-12-06T03:12:35Z","event":"push","head_branch":"codex/phase-02b-hdr2-r1-winprep-r3","head_sha":"3eb7bd9a3f6eb6c228287c0b916f04819af2755b","name":"Phase 02B HDR2 Windows preparation","run":47602066402,"run_attempt":1,"status":"completed"}
+{"conclusion":"success","head_sha":"3eb7bd9a3f6eb6c228287c0b916f04819af2755b","job":145932312763,"labels":["windows-latest"],"name":"Windows launcher 5.1"}
+{"conclusion":"success","head_sha":"3eb7bd9a3f6eb6c228287c0b916f04819af2755b","job":145932312927,"labels":["ubuntu-latest"],"name":"regression"}
+{"conclusion":"success","head_sha":"3eb7bd9a3f6eb6c228287c0b916f04819af2755b","job":145932312944,"labels":["windows-latest"],"name":"Windows launcher 7"}
+{"conclusion":"success","head_sha":"3eb7bd9a3f6eb6c228287c0b916f04819af2755b","job":145932312961,"labels":["ubuntu-latest"],"name":"jforex-compile"}
+{"conclusion":"success","created_at":"2026-12-06T07:15:27Z","event":"push","head_branch":"claude/phase-02b-hdr2-r3-iqa-tnf9vp","head_sha":"5120fbdf3a19cc5ef28b33bb75f21b5f578b03d2","name":"Phase 02B HDR2 WINPREP R3 independent QA","run":47621949844,"run_attempt":1,"status":"completed"}
+{"conclusion":"success","head_sha":"5120fbdf3a19cc5ef28b33bb75f21b5f578b03d2","job":145994792167,"labels":["ubuntu-latest"],"name":"independent R3 (ubuntu-latest)"}
+{"conclusion":"success","head_sha":"5120fbdf3a19cc5ef28b33bb75f21b5f578b03d2","job":145994792369,"labels":["windows-latest"],"name":"independent R3 (windows-latest)"}
+{"conclusion":"success","created_at":"2026-12-06T07:37:06Z","event":"push","head_branch":"claude/phase-02b-hdr2-r3-iqa-tnf9vp","head_sha":"9ddb9db29b8b7e6b46da923edb3ea31a85deaee9","name":"Phase 02B HDR2 WINPREP R3 independent QA","run":47623751820,"run_attempt":1,"status":"completed"}
+{"conclusion":"success","head_sha":"9ddb9db29b8b7e6b46da923edb3ea31a85deaee9","job":146000427488,"labels":["windows-latest"],"name":"independent R3 (windows-latest)"}
+{"conclusion":"success","head_sha":"9ddb9db29b8b7e6b46da923edb3ea31a85deaee9","job":146000427688,"labels":["ubuntu-latest"],"name":"independent R3 (ubuntu-latest)"}

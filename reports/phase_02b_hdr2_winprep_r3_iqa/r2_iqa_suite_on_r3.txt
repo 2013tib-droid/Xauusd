@@ -1,0 +1,15 @@
+[XPASS(strict)] NEW-08: an artifact-only .pending for a window with no committed receipt may carry fabricated EMPTY reads; recovery commits them and resume never asks the provider for that window
+[XPASS(strict)] NEW-07 (emulated junction semantics, not verified on Windows): the MT5 interruption archive checks is_symlink() only, so staging bytes are moved through a junction out of the private operation folder
+[XPASS(strict)] LIMITATION (documented loss of both stores, not an implementation defect): one wildcard deletion removes a window folder and its same-prefix sibling ledger; launcher -Resume re-requests the window although its own operation event records show the window finished
+[XPASS(strict)] NEW-06: an artifact-only .pending that appends a forged attempt to a FINAL committed MT5 window is committed during recovery and the window is re-requested from the provider
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_forged_empty_reads_for_uncommitted_window_do_not_suppress_the_request
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_new08_empty_forgery_impact_bound
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_fabricated_rows_for_uncommitted_window_never_reach_replay
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_new08_fabrication_impact_bound
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_out_of_order_forged_pending_is_refused_by_the_local_gap_check
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_junction_like_mt5_interruption_archive_is_refused
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_new07_emulated_impact
+FAILED scripts/winprep_r2_iqa/test_continuation_r2.py::test_launcher_resume_after_wildcard_deletion_of_window_and_ledger
+FAILED scripts/winprep_r2_iqa/test_independent_r2.py::test_forged_pending_cannot_reopen_a_final_committed_window
+FAILED scripts/winprep_r2_iqa/test_independent_r2.py::test_new06_impact_bound_final_evidence_survives_and_forgery_is_recorded
+10 failed, 34 passed in 17.30s

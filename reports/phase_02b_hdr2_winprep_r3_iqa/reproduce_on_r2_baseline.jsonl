@@ -1,0 +1,6 @@
+{"final_status": "OBSERVED", "ledger_generations_added": 3, "probe": "NEW-06 forged pending appended to a FINAL window", "refused": null, "requests_for_final_window": 2}
+{"forged_generation_in_ledger": true, "probe": "NEW-08 forged two empty reads for a never-requested window", "refused": null, "requests_for_forged_window": 0, "requests_for_neighbour_window": 2}
+{"forged_window_requests": 0, "probe": "NEW-08 fabricated rows claimed VERIFIED_STABLE for a never-requested window", "refused": null, "replay_error": null, "replay_yields_fabricated_rows": true}
+{"out_of_order_window_in_ledger": true, "probe": "NEW-08 out-of-order first-attempt pending (window 3 while window 2 is uncommitted)", "refused": "Snapshot chain is missing an earlier checkpoint"}
+{"probe": "NEW-07 emulated junction at raw/interrupted (Linux emulation)", "refused": null, "staging_bytes_outside_private_folder": true, "staging_left_in_place": false}
+{"probe": "NEW-07 emulated junction at checkpoints/interrupted (Linux emulation)", "refused": null, "staging_bytes_outside_private_folder": true, "staging_left_in_place": false}

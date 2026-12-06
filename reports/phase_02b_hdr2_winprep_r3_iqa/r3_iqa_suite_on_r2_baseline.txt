@@ -1,0 +1,54 @@
+# Independent R3 suite run on the R2 baseline 65ab0920 (-k 'not r2_'): 51 failed, 32 passed, 7 deselected in 21.76s
+# Classification: REPRODUCED = R2 accepted, re-requested or changed evidence for an invalid state.
+REPRODUCED                   | test_new06_unregistered_pending_cannot_reopen_final_window[append-empty] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new06_unregistered_pending_cannot_reopen_final_window[append-drift] | Failed: Provider history surface was reached
+R2 FAIL-CLOSED OTHERWISE     | test_new06_leftover_equal_to_an_older_generation_is_refused | AssertionError: {'resume': 'Interrupted checkpoint does not extend the snapshot chain', 'inventory': 'Interrupted snapshot publication...y': 'Interrupted snapsh
+REPRODUCED                   | test_new06_registered_intent_that_reopens_final_window_is_refused | Failed: DID NOT RAISE ValueError
+REPRODUCED                   | test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-and-ledger] | Failed: DID NOT RAISE ValueError
+R2 FAIL-CLOSED OTHERWISE     | test_new06_launcher_never_reacquires_a_finished_window_after_record_loss[window-only] | AssertionError: assert {'/tmp/pytest...cc91e4f75813'} == {'/tmp/pytest...cc91e4f75813'}
+REPRODUCED                   | test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[single-legit-looking-empty] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[two-empty-reads] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[out-of-order-window-3] | AssertionError: resume changed evidence while refusing
+REPRODUCED                   | test_new08_unregistered_pending_for_uncommitted_window_is_refused_and_preserved[calendar-closed-claim] | AssertionError: resume changed evidence while refusing
+R2 FAIL-CLOSED OTHERWISE     | test_characterize_null_pending_for_uncommitted_window_is_deleted_without_review | AttributeError: 'NoneType' object has no attribute 'get'
+REPRODUCED                   | test_new08_unregistered_pending_for_committed_nonfinal_window_is_refused[extends-committed-by-one] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new08_registered_intent_is_validated_before_commit[out-of-order-earlier checkpoint] | AssertionError: assert ({'/tmp/pytes...e8d40')], [])) == ({'/tmp/pytes...14c416f78')]))
+REPRODUCED                   | test_new08_registered_intent_is_validated_before_commit[two-attempts-first-publication-acquisition history] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new08_registered_intent_is_validated_before_commit[first-attempt-claims-stable-acquisition history] | Failed: Provider history surface was reached
+R2 FAIL-CLOSED OTHERWISE     | test_new08_registered_intent_is_validated_before_commit[window-identity-swapped-window mismatch] | AssertionError: Regex pattern did not match.
+R2 FAIL-CLOSED OTHERWISE     | test_new08_registered_intent_is_validated_before_commit[wrong-plan-fingerprint-plan fingerprint] | AssertionError: Regex pattern did not match.
+REPRODUCED                   | test_new08_registered_intent_is_validated_before_commit[status-differs-from-last-attempt-last attempt] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new08_registered_intent_is_validated_before_commit[observed-without-coverage-coverage evidence] | AssertionError: assert ({'/tmp/pytes...1aaffae1e')])) == ({'/tmp/pytes...1aaffae1e')]))
+REPRODUCED                   | test_new08_registered_intent_is_validated_before_commit[closure-without-evidence-closure evidence] | AssertionError: assert ({'/tmp/pytes...558765d56')])) == ({'/tmp/pytes...558765d56')]))
+REPRODUCED                   | test_new08_registered_intent_is_validated_before_commit[fabricated-stability-single-read-stability] | Failed: Provider history surface was reached
+R2 FAIL-CLOSED OTHERWISE     | test_new08_registered_intent_is_validated_before_commit[digest-mismatch-fingerprint mismatch] | AssertionError: Regex pattern did not match.
+R2 FAIL-CLOSED OTHERWISE     | test_new08_registered_intent_is_validated_before_commit[prepared-digest-mismatch-fingerprint mismatch] | AssertionError: Regex pattern did not match.
+R2 FAIL-CLOSED OTHERWISE     | test_new08_registered_extension_of_committed_window_must_append_exactly_one | AssertionError: Regex pattern did not match.
+HARNESS (R3 staging layout)  | test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[pending-for-other-window] | IndexError: list index out of range
+HARNESS (R3 staging layout)  | test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[two-pendings] | IndexError: list index out of range
+HARNESS (R3 staging layout)  | test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[intent-files-both-missing] | IndexError: list index out of range
+HARNESS (R3 staging layout)  | test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[intent-row-deleted-after-registration] | IndexError: list index out of range
+HARNESS (R3 staging layout)  | test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[stage-missing] | IndexError: list index out of range
+HARNESS (R3 staging layout)  | test_new08_duplicate_stale_or_lost_recovery_evidence_fails_closed[earlier-snapshot-missing] | IndexError: list index out of range
+HARNESS (R3 staging layout)  | test_fault_injection_crash_during_recovery_itself | assert 0 == 6
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[root/interrupted-junction] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[root/interrupted-opaque] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-junction] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[raw/interrupted-opaque] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-junction] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[checkpoints/interrupted-opaque] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[raw-junction] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[raw-opaque] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[checkpoints-junction] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_interruption_paths_cannot_be_redirected[checkpoints-opaque] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_nested_redirect_below_a_real_staging_directory_is_refused[junction] | Failed: Provider history surface was reached
+REPRODUCED                   | test_new07_nested_redirect_below_a_real_staging_directory_is_refused[opaque] | Failed: Provider history surface was reached
+REPRODUCED                   | test_ledger_older_generation_with_wrong_identity_is_refused[window] | Failed: Provider history surface was reached
+REPRODUCED                   | test_ledger_older_generation_with_wrong_identity_is_refused[plan] | Failed: Provider history surface was reached
+REPRODUCED                   | test_closure_intent_carrying_attempts_is_refused | Failed: Provider history surface was reached
+HARNESS (R3 staging layout)  | test_tampered_uncommitted_receipt_under_registered_intent_is_refused | IndexError: list index out of range
+REPRODUCED                   | test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-junction] | Failed: DID NOT RAISE ValueError
+REPRODUCED                   | test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[raw-opaque] | Failed: DID NOT RAISE ValueError
+REPRODUCED                   | test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-junction] | Failed: DID NOT RAISE ValueError
+REPRODUCED                   | test_consumers_refuse_valid_evidence_reached_through_a_redirected_directory[checkpoints-opaque] | Failed: DID NOT RAISE ValueError
+# Totals: HARNESS (R3 staging layout)=8, R2 FAIL-CLOSED OTHERWISE=8, REPRODUCED=35
