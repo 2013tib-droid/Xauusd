@@ -590,7 +590,6 @@ def test_tampered_checkpoint_eligibility_is_not_served(journal_copy):
         Journal(journal_copy, fx.make_v2())
 
 
-@pytest.mark.xfail(strict=True, reason="RT2-IQA-03: read-only API trusts the mutable checkpoint projection")
 def test_api_rejects_tampered_checkpoint_eligibility(journal_copy):
     with Journal(journal_copy, fx.make_v2()) as journal:
         journal.append(heartbeat(BUY, 0))
