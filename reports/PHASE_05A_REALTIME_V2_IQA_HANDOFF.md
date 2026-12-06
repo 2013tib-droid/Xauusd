@@ -73,7 +73,7 @@ Do not repeat: the 76/162 matrix, the v1 reproduction and the fail-closed matrix
 
 ```
 ### 6 December 2026 — Independent Phase 05A realtime v2 QA
-Source: Claude independent QA. QA branch claude/xauusd-phase-05a-realtime-qa-e48qp6, commit <QA_SHA>.
+Source: Claude independent QA. QA branch claude/xauusd-phase-05a-realtime-qa-e48qp6, evidence commit d4fbf911dd5fbe2d237b2c96b7c50f295c08eedd (branch head records this SHA).
 - Candidate 16fe479b3c2d280f906d64a4cee2e32996ab92f6 (codex/phase-05a-latency-v2; parent ab2088d ← 683fff5 ← 4d0b52b). Not on main; realtime tree byte-identical in 69b4506. Hosted run 47029345555 success (195 v2, 719 full); local 719 passed.
 - Realtime v2 engineering PASS WITH LIMITATIONS (synthetic); synthetic latency PASS deterministic / indicative empirical; clock integrity PASS WITH LIMITATIONS synthetic, NOT VERIFIED native; fail-closed PASS WITH LIMITATIONS; integration ELIGIBLE WITH LIMITATIONS (synthetic dashboard only); native Windows/MT5 NOT VERIFIED; actionable signals BLOCKED. F-04 independence gap closed for 05A v2. HOLD lifted for synthetic engineering only.
 - Evidence: 291 independent tests passed + 1 strict xfail; 76/162 reproduced cell-by-cell (162/162 + 18/18 diagonal); original 31 failures reproduced at 683fff5 and corrected at 16fe479; v1 24/24 latency rejection reproduced; mutation: independent 30/31 (1 equivalent), implementer v2 suite 17/31. Linux timings: append p99 ≤ 2 ms, API p99 ≤ 5.7 ms, recovery ≈ 6 s.
