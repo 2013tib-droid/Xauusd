@@ -52,7 +52,7 @@ jobs:
           elif test "$GITHUB_REF_NAME" = codex/targeted-final-integrated; then
             git merge-base --is-ancestor 98950e3d194cbbfce5953ae4b4951ae242cf2d30 HEAD
             git diff --exit-code 829528b5afb49cf329c2c74c704bdc330cfb5ad0 -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py scripts/coordinated_delta_iqa/research
-            git diff --exit-code 83e3e0f901072d70156e324ca71605614fd449b2 -- xauusd/realtime tests/realtime tests/independent/phase05a_v2 scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
+            git diff --exit-code 81d6d7ce6f10e9740c866afc0162f05ed069a243 -- xauusd/realtime tests/realtime tests/independent/phase05a_v2 scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
           elif test -f configs/phase_05a.v2.json; then
             git merge-base --is-ancestor 529f2818ba34b7d01500fe2d60ab442a5abaa90d HEAD
             git diff --exit-code 529f2818ba34b7d01500fe2d60ab442a5abaa90d -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze

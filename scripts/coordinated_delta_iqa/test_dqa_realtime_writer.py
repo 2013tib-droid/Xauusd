@@ -5,9 +5,9 @@ Run from a checkout of the audited realtime or integrated candidate:
 Nothing in the candidate is modified. The clock is an independent controlled object whose
 wall, monotonic and synchronization readings can be moved separately.
 """
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import shutil
@@ -657,9 +657,44 @@ def test_close_does_not_reuse_pre_release_watermark(rig, monkeypatch):
     eligible_quote(journal, clock, close)
     assert state(api) == "ELIGIBLE"
     assert len(before_release) == 1
-    with sqlite3.connect(path) as copy_from, sqlite3.connect(path.with_suffix(".saved")) as copy_to:
+    with closing(sqlite3.connect(path)) as copy_from, closing(sqlite3.connect(path.with_suffix(".saved"))) as copy_to:
         copy_from.backup(copy_to)
     journal.close()
     assert store.read() != before_release[0]
     shutil.copyfile(path.with_suffix(".saved"), path)
     assert_not_actionable(api)
+
+
+def test_diagnostic_commit_at_expiry_writes_no_release_receipt(rig, monkeypatch):
+    journal, api, clock, close, _ = rig
+    real_tx = journal.transaction
+    clock.set(close + S)
+    first = True
+
+    @contextmanager
+    def delayed_commit():
+        nonlocal first
+        with real_tx():
+            yield
+            if first:
+                first = False
+                clock.set(close + WINDOW)
+
+    monkeypatch.setattr(journal, "transaction", delayed_commit)
+    assert journal.append(entry_quote(BUY, close, 1))
+    assert journal.connection.execute("SELECT count(*) FROM v2_release").fetchone() == (0,)
+    assert_not_actionable(api)
+
+
+@pytest.mark.parametrize("later", ("wall", "monotonic"))
+def test_deadline_expires_at_later_clock_estimate(later):
+    from xauusd.realtime.timing_v2 import TimingRejected
+
+    origin = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    clock = Clock(origin)
+    cutoff = origin + S
+    fence = clock.timing.deadline(clock.sync(), cutoff)
+    wall = cutoff if later == "wall" else cutoff - 100 * US
+    monotonic = 1_000_000_000 if later == "monotonic" else 999_900_000
+    with pytest.raises(TimingRejected, match="PROCESSING_DEADLINE_ELAPSED"):
+        fence.check(ClockReading(wall, monotonic))

@@ -151,6 +151,10 @@ def one(args, mutant):
         f.write_text(text.replace(old, new))
         out = dict(name=name, file=path)
         for label, (cmd, cwd, extra) in suites(args.group, tree, args.python, args.dense).items():
+            if label == "implementer" and args.independent_only:
+                continue
+            if label == "independent" and args.match:
+                cmd += ["-k", args.match]
             env = dict(os.environ, PYTHONTZPATH="", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTHONDONTWRITEBYTECODE="1", **extra)
             t = time.time()
             code, tail = run(cmd, cwd, env)
@@ -172,6 +176,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--dense", action="store_true", help="research only: include the dense walk-forward tests")
     ap.add_argument("--only", default="", help="comma-separated mutant id prefixes, e.g. S04,S05")
+    ap.add_argument("--independent-only", action="store_true")
+    ap.add_argument("--match", default="", help="pytest -k filter for the independent suite")
     args = ap.parse_args()
     mutants = RESEARCH if args.group == "research" else REALTIME
     if args.only:
