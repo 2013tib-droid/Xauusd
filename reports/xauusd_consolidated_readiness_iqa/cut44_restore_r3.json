@@ -1,0 +1,17 @@
+{
+ "victim_original_sha": "0e81ae1bdf51698fce9c2c50d1df309981ef418ec34e754d476a08ef9ccc5ced",
+ "committed_snapshot_sha": "3c3af073621d24923f82a3b9d792f208ebf25a6457076b81b497ff57da63d109",
+ "committed_snapshot_still_present": true,
+ "calls": [
+  {
+   "restored_exists": true,
+   "restored_sha": "0e81ae1bdf51698fce9c2c50d1df309981ef418ec34e754d476a08ef9ccc5ced",
+   "pending_rows": 0,
+   "generations": 2,
+   "args": [
+    "{'action': 'capture', 'kind': 'm1', 'stage': '/tmp/pytest-of",
+    "60"
+   ]
+  }
+ ]
+}

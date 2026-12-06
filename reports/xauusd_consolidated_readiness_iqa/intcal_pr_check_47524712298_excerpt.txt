@@ -1,0 +1,2 @@
+368:2026-12-05T13:23:49.7946833Z FAILED tests/phase02b_int_cal/test_calendar.py::test_protected_baseline - subprocess.CalledProcessError: Command '['git', 'merge-base', '3cc61372ad2097982098efc49cc8e47183faa08c', 'HEAD']' returned non-zero exit status 128.
+369:2026-12-05T13:23:49.7947937Z 1 failed, 366 passed, 9 skipped, 3 xfailed, 139 warnings in 22.01s

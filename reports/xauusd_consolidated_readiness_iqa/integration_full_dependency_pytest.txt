@@ -1,0 +1,23 @@
+# Integrated tree 68c2a21 (local trial merge, not pushed): 18f7510 + e9b5ffb + 264b794 + e30c5b8 + dfd230c + 16fe479 + ecbbb8d + 5acf8ec
+# CPython 3.12.3; requirements-data.txt + requirements-realtime.txt + jsonschema==4.26.0 + httpx==0.28.1
+# Command: pytest tests/ scripts/test_phase_02b_alt2.py -q -rs
+___________________________ test_protected_baseline ____________________________
+E       AssertionError: assert not '68c2a215e5da12e74fe7961a68afb40bf8dcd4ad\n4059fa136319d154db20ed25ca323900ef402cbb\n0f52c3955938b1340502f5c6dfd6723c3...02f4fc8bde244564a787fe4e9377bdd9\ne59fa052c3
+_________ test_dashboard_api_opt_in_and_execution_isolation[SYNTHETIC] _________
+E           RuntimeError: Directory '<integration-worktree>/web/quantlab/dist' does not exist
+_________ test_dashboard_api_opt_in_and_execution_isolation[DEMO LIVE] _________
+E           RuntimeError: Directory '<integration-worktree>/web/quantlab/dist' does not exist
+___________ test_dashboard_api_opt_in_and_execution_isolation[LIVE] ____________
+E           RuntimeError: Directory '<integration-worktree>/web/quantlab/dist' does not exist
+_____________ test_batch_db_cannot_feed_dashboard_or_execution_api _____________
+E           RuntimeError: Directory '<integration-worktree>/web/quantlab/dist' does not exist
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:220: R3 characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:242: R3 characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:319: R3 characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:435: R3 CLI characterization, run unchanged against the pinned R3 candidate
+SKIPPED [1] tests/realtime/test_phase_05c_r3_iqa_delta.py:1124: R3 characterization, run unchanged against the pinned R3 candidate
+5 failed, 1100 passed, 5 skipped, 3 xfailed, 140 warnings in 603.62s (0:10:03)
+
+# Rerun of the four dist-dependent tests after 'npm ci && npm run build --prefix web/quantlab':
+4 passed, 1062 deselected, 1 warning in 32.78s
+# npm test --prefix web/quantlab on merged tree: rc=0
