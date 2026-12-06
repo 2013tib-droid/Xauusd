@@ -1,7 +1,7 @@
 name: Synthetic realtime v2 delta
 on:
   push:
-    branches: [codex/coordinated-realtime, codex/coordinated-completion-realtime]
+    branches: [codex/coordinated-realtime, codex/coordinated-completion-realtime, codex/targeted-final-realtime, codex/targeted-final-integrated]
 permissions:
   contents: read
 jobs:
@@ -25,3 +25,23 @@ jobs:
           python -m pytest -q tests/independent/phase05a_v2 tests/realtime/test_phase_05a_timing_v2.py tests/realtime/test_phase_05a_writer_integration.py tests/realtime/test_collector_v2_handoff.py
           git archive 0f7d2cc548ce4ecc4fd751f5523ee3504c303f70 reports/phase_05a_v2_iqa/tests | tar -x -C "$RUNNER_TEMP"
           python -m pytest -q --runxfail "$RUNNER_TEMP/reports/phase_05a_v2_iqa/tests"
+      - if: startsWith(github.ref_name, 'codex/targeted-final-')
+        run: python -m pytest -q scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
+  realtime-mutations:
+    if: github.ref_name == 'codex/targeted-final-realtime'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mutants: [R01,R02,R03,R04,R05,R06,R07,R08,R09,R10,R11,R12,R13,R14,R15,R16,R17,R18,R19,R20,R21]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-data.txt -r requirements-realtime.txt httpx==0.28.1
+      - run: |
+          python scripts/coordinated_delta_iqa/mutate_delta.py --candidate "$PWD" --python "$(command -v python)" --group realtime --only "${{ matrix.mutants }}" --out "$RUNNER_TEMP/mutant.json"

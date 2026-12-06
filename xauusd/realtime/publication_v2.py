@@ -9,6 +9,7 @@ from xauusd.research.market import utc
 
 from .models import encode
 from .storage import ReconciliationError
+from .watermark_v2 import advance_watermark, verify_watermark
 from .timing_v2 import ClockReading, Deadline, Synchronization, TimingRejected
 
 SCHEMA = (
@@ -37,6 +38,8 @@ class Publication:
     def initialize(self):
         for statement in SCHEMA:
             self.connection.execute(statement)
+        if self.timing:
+            self.verify_watermark()
         mode = "observed" if self.timing else "virtual"
         row = self.connection.execute("SELECT mode FROM v2_writer").fetchone()
         if row is None:
@@ -46,6 +49,20 @@ class Publication:
         if self.timing:
             self.connection.execute("UPDATE v2_writer SET epoch = ?", (self.epoch,))
             self.connection.execute("DELETE FROM v2_release")
+
+    def verify_watermark(self):
+        if self.timing:
+            if self.timing.watermark_update_failed:
+                raise ReconciliationError("v2 watermark update failed in this session")
+            self.expected_watermark = verify_watermark(self.connection, self.timing.watermark)
+
+    def advance_watermark(self):
+        if self.timing:
+            try:
+                advance_watermark(self.connection, self.timing.watermark, self.expected_watermark)
+            except BaseException:
+                self.timing.watermark_update_failed = True
+                raise
 
     def withdraw(self):
         self.connection.execute(
@@ -139,9 +156,12 @@ def released(connection, signal_id, expiry, timing):
     sync = Synchronization(reading(receipt["sync"]), timedelta(microseconds=receipt["uncertainty_us"]),
                            timedelta(microseconds=receipt["offset_us"]), True)
     fence = timing.deadline(sync, expiry)
+    if timing.watermark_update_failed:
+        return False
     try:
         fence.check(reading(receipt["started"]))
         fence.check(reading(receipt["committed"]))
+        verify_watermark(connection, timing.watermark)
         current_sync = timing.synchronize()
         current = timing.clock()
         timing.deadline(current_sync, expiry).check(current)
