@@ -20,11 +20,13 @@ Candidate `81fde6ff7127bb13fc64e1e1db4a994ae5b09e01` from baseline `00f5b015f7d9
 
 ## Results
 
+Hosted candidate workflow completed successfully with **7 of 7 jobs passed**.
+
 | Run | Result |
 |---|---|
 | Local Linux, focused plus inherited core | 157 passed, 5 Windows-only skips. |
 | Hosted Ubuntu core | 135 inherited core passed, 22 OAuth passed with 5 Windows-only skips, 136 adopted regression passed, and Java synthetic exporter probe passed. |
-| Hosted Windows core | OAuth, Windows DPAPI and HDR2 core steps passed. Adopted regression step is running at this report revision. |
+| Hosted Windows core | 27 OAuth and diagnostic tests passed, including 5 native Windows DPAPI and protected-store tests. Inherited core: 134 passed, 1 deselected. Adopted regression: 132 passed, 4 platform skips, 5 deselected for the Ubuntu sweep jobs. |
 | Five hosted Ubuntu recovery sweeps | 5 passed across crash-before-request, crash-after-request, lost response, timeout and local durable-write faults. |
 
 [Candidate workflow and job logs](https://github.com/2013tib-droid/Xauusd/actions/runs/47767079695) · [Ubuntu core](https://github.com/2013tib-droid/Xauusd/actions/runs/47767079695/job/146454619036) · [Windows core](https://github.com/2013tib-droid/Xauusd/actions/runs/47767079695/job/146454619497)
