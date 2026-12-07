@@ -6,7 +6,7 @@ Candidates descend from the independently audited pins. The canonical master log
 |---|---|---|
 | `codex/targeted-final-research` | 829528b5afb49cf329c2c74c704bdc330cfb5ad0 | [47709621220](https://github.com/2013tib-droid/Xauusd/actions/runs/47709621220) |
 | `codex/targeted-final-realtime` | 81d6d7ce6f10e9740c866afc0162f05ed069a243 | [47710139315](https://github.com/2013tib-droid/Xauusd/actions/runs/47710139315) |
-| `codex/targeted-final-integrated` | 23adb4077a14b406cc4b1ffaaf60613f0000df1f | [47710142505 synthetic/dashboard](https://github.com/2013tib-droid/Xauusd/actions/runs/47710142505) · [47710142485 realtime](https://github.com/2013tib-droid/Xauusd/actions/runs/47710142485) |
+| `codex/targeted-final-integrated` | 1c50ef61ae45f1e5d65b207bc4db8fbf75e557ba | [47721725784 synthetic/dense/dashboard](https://github.com/2013tib-droid/Xauusd/actions/runs/47721725784) · [47721725907 realtime](https://github.com/2013tib-droid/Xauusd/actions/runs/47721725907) |
 
 ## Finding dispositions
 
@@ -35,12 +35,12 @@ The frozen USD 100 adaptive-risk directive and existing thresholds remain byte-i
 - The untouched realtime archive from `0f7d2cc548ce4ecc4fd751f5523ee3504c303f70` passed **292 assertions** locally with `--runxfail`. The standalone synthetic collector handoff passed 20 cases.
 - Protected engine and component tree comparisons passed. Quarantine and both registry checksum manifests passed. Engine parity matched 9 cases, 420 trades and 30,000 bars, plus 68 boundary/validation cases. At a fixed source SHA the corrected registry differs from the archived registry only in provenance hashes. The separate corrected SHA-pinned registry digest is `e21cdcc9ef68c2f647a2bdd173a9702c0ba6fdadda27cee6dd1e594d01da928c`.
 - Ten focused rollback, restart and receipt-binding cases passed locally. Isolated local mutation runs killed R02/R03 (later clock estimate), R10 (post-commit fence) and R12 (restart withdrawal). Four focused deadline and restart regressions also passed on the final realtime pin. Registry generation matched locally for hash seeds 0, 4242 and 99.
-- Hosted CI on the exact realtime head killed all 21 realtime mutants. The exact integrated head passed the hosted dashboard job. The remaining hosted suite conclusions and exact research mutation total were pending at this checkpoint.
+- The exact research and realtime runs passed, including 18/18 and 21/21 mutation jobs respectively. The previous integrated SHA passed realtime and dashboard. Its combined synthetic job reached the 20-minute limit in the dense suite. The final integrated SHA changes only the workflow, running the dense suite in a separate job with its own existing 20-minute budget. Its hosted runs are pending at this checkpoint.
 
 ## MASTER LOG UPDATE
 
 Proposed append after v1.11.
 
-- Targeted synthetic remediation candidates 829528b5afb49cf329c2c74c704bdc330cfb5ad0 (research), 81d6d7ce6f10e9740c866afc0162f05ed069a243 (realtime) and 23adb4077a14b406cc4b1ffaaf60613f0000df1f (integrated). DQA-R-01’s five independent strict xfails reproduced, then passed as ordinary regressions. External high-watermark added to observed v2 with fail-closed handling for unavailable or inconsistent durable state. Native rollback protection remains unqualified.
+- Targeted synthetic remediation candidates 829528b5afb49cf329c2c74c704bdc330cfb5ad0 (research), 81d6d7ce6f10e9740c866afc0162f05ed069a243 (realtime) and 1c50ef61ae45f1e5d65b207bc4db8fbf75e557ba (integrated). DQA-R-01’s five independent strict xfails reproduced, then passed as ordinary regressions. External high-watermark added to observed v2 with fail-closed handling for unavailable or inconsistent durable state. Native rollback protection remains unqualified.
 - R51-IQA-01/02/03 independently closed. DC-IQA-01 open pending target Windows/MT5 evidence. Retained 150 ms deadline, single-timeout session stop, 03BC-06 sizing disposition and the frozen USD 100 directive.
 - PR #11 refreshed without merge and checked against main `05190ccd3472a1d9cfa6938ea03a016e6b23cd18`. Workflow bootstrap prepared. Main adoption, protection, native trust and bridge, incremental recovery and Phase 04 gates remain open. Request targeted independent re-verification of changed paths only.
