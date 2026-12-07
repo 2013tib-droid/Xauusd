@@ -41,7 +41,7 @@ icacls "$priv"
 & $python -m scripts.low_storage.drive_diagnostic preflight
 ```
 
-Lakukan pembuatan folder sekali saja pada NTFS di luar folder sinkronisasi. Harapkan hanya pengguna Windows saat ini pada ACL, lalu `OFFLINE_PREFLIGHT_OK`. Pemeriksaan ini mengecek izin, keadaan lokal yang sudah ada dan cadangan volume sistem 20.000.000.000 byte. Jalankan kembali pada instalasi yang sudah ada tanpa membuat folder ulang atau mengganti ACL secara otomatis.
+Lakukan pembuatan folder sekali saja pada volume NTFS tetap dan lokal di luar folder sinkronisasi. Harapkan hanya pengguna Windows saat ini pada ACL, lalu `OFFLINE_PREFLIGHT_OK`. Pemeriksaan ini mengecek izin, keadaan lokal yang sudah ada dan cadangan volume sistem 20.000.000.000 byte. Jalankan kembali pada instalasi yang sudah ada tanpa membuat folder ulang atau mengganti ACL secara otomatis.
 
 ## 2. Konfigurasi Google satu kali setelah disetujui
 
@@ -91,7 +91,7 @@ Jalur interupsi menghasilkan `SYNTHETIC_INTERRUPTED_RUN_RESUME` dan kode keluar 
 & $python -m scripts.low_storage.drive_diagnostic reconcile
 ```
 
-Harapkan `REFRESH_VERIFIED`, `READ_ONLY_RECONCILED` atau `REAUTHORIZED_RECONCILED`. Gunakan akun, proyek dan klien asli. Jika perintah tulis berhenti karena 401, tinjau status, jalankan `refresh` atau otorisasi ulang sesuai penyebab, lalu ulangi pemeriksaan baca sebelum memberikan izin resume.
+Harapkan `REFRESH_VERIFIED`, `READ_ONLY_RECONCILED` atau `REAUTHORIZED_RECONCILED`. Gunakan akun, proyek dan klien asli. Otorisasi ulang membaca dan menghitung ulang SHA-256 semua objek terikat yang sudah terlihat sebelum menyimpan persetujuan baru. Jika perintah tulis berhenti karena 401, tinjau status, jalankan `refresh` atau otorisasi ulang sesuai penyebab, lalu ulangi pemeriksaan baca sebelum memberikan izin resume.
 
 | Keluaran atau gejala | Tindakan |
 |---|---|
