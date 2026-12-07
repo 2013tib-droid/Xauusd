@@ -1,0 +1,8 @@
+== 829528b 829528b5afb49cf329c2c74c704bdc330cfb5ad0
+      1 6 failed, 3 warnings in 1.75s
+      4 E       AssertionError: (22.4, [{'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2003.0, ...}])
+      2 E       AssertionError: (22.4, {'trade_id': 1, 'strategy': 'S01', 'timeframe': 'M15', 'regime': 'TRENDING', ...})
+== ed4bcbe ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f
+      1 6 passed, 3 warnings in 0.42s
+== c9d2540 c9d25401f1b85ea4282645b421615fd8bd1583bd
+      1 6 passed, 3 warnings in 0.45s

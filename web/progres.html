@@ -101,7 +101,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.20, 7 Desember 2026 (QA independen terarah penutupan DQA-R-01).</p>
+  <p class="hint">Per log versi 1.21, 7 Desember 2026 (penerimaan final independen DQA-R-01).</p>
 
   <div class="summary">
     <div class="tile">
@@ -112,7 +112,7 @@
     <div class="tile">
       <div class="label">Posisi sekarang</div>
       <div class="value">Tahap 6</div>
-      <div class="sub">CR-IQA-01 beres, tapi temuan baru DQA-CL-01 menunggu perbaikan Codex; proteksi repositori menunggu owner; tahap 7 (laptop kamu) sekarang jalur kritis</div>
+      <div class="sub">CR-IQA-01 ditutup, tapi DQA-R-01 belum diterima: DQA-AC-01 butuh satu siklus perbaikan Codex lagi; proteksi repositori menunggu owner; tahap 7 (laptop kamu) sekarang jalur kritis</div>
     </div>
     <div class="tile">
       <div class="label">Tahap tersisa sampai akhir</div>
@@ -138,9 +138,10 @@
 
   <div class="note warn" style="margin-top:14px">
     <strong>Singkatnya:</strong> mesinnya hampir semua sudah dibangun dan lolos uji teknis, termasuk
-    login Google Drive (OAuth) yang baru. Perbaikan <strong>CR-IQA-01</strong> sudah diverifikasi independen, tapi QA yang sama menemukan
-    <strong>DQA-CL-01</strong>: setelah pasar buka lagi dari penutupan terjadwal, backtest candle 03B melewatkan stop yang tersentuh
-    di bar pertama dan malah mencatat untung. Selama itu belum diperbaiki, validasi historis belum boleh mulai.
+    login Google Drive (OAuth) yang baru. Perbaikan <strong>CR-IQA-01</strong> sudah diverifikasi independen dan ditutup, tapi penerimaan final menemukan
+    <strong>DQA-AC-01</strong>: setelah pasar buka lagi dari penutupan terjadwal, kalau harga pembukaan terlambat atau hilang,
+    <em>kedua</em> jalur backtest (candle 03B dan M1) melewatkan stop yang tersentuh di bar pertama dan malah mencatat untung
+    (+USD 62,40, seharusnya ≤ −USD 24,00). Selama itu belum diperbaiki, validasi historis belum boleh mulai.
     Yang paling menentukan sekarang ada di tanganmu: konfigurasi Google, hak data, dan izin pilot.
     Belum ada strategi yang boleh dipakai, belum ada sinyal yang boleh diikuti, dan belum ada izin trading live.
   </div>
@@ -181,7 +182,7 @@
       <div class="step-head"><h3>2 · Desain &amp; framework strategi</h3><span class="code">Phase 03A · 03B · 03C</span><span class="tag cond">Lulus (sintetis)</span></div>
       <p>Desain sinyal selesai. Framework strategi lolos 331 tes setelah revisi. Framework riset kuant lolos 346 tes + 9 kasus paritas (hanya pada data sintetis).</p>
       <p>QA independen 03B/03C sudah dilakukan (lulus dengan catatan). Perbaikan stop-loss DQA-R-01 menutup 5 kasus asli. CR-IQA-01 (dua pembukaan beruntun tanpa harga tepat waktu) <strong>beres</strong> di <span class="code">ed4bcbe</span>/<span class="code">c9d2540</span>, diverifikasi independen.</p>
-      <p class="left">DQA-CL-01: posisi yang terbawa melewati penutupan pasar terjadwal — stop yang tersentuh di bar pertama setelah buka lagi terlewat di backtest candle 03B (tercatat +USD 22,40, seharusnya ≤ −USD 24,00). Jalur M1 sudah benar. Perlu perbaikan Codex lalu verifikasi ulang terarah.</p>
+      <p class="left">DQA-AC-01 (mencakup DQA-CL-01): posisi yang terbawa melewati penutupan pasar terjadwal — stop yang tersentuh di bar pertama setelah buka lagi terlewat. Dengan harga pembukaan terlambat/hilang, jalur candle 03B <em>dan</em> M1 sama-sama salah (+USD 62,40, seharusnya ≤ −USD 24,00); dengan harga tepat waktu, hanya 03B. Perlu satu siklus perbaikan Codex lalu verifikasi ulang terarah.</p>
     </li>
     <li class="done">
       <span class="dot">✓</span>
@@ -206,7 +207,7 @@
   </ol>
 
   <div class="here">
-    📍 <strong>Kamu di sini.</strong> Semua bagian sudah dibangun dan diaudit independen. CR-IQA-01 sudah diverifikasi; DQA-CL-01 (stop setelah pasar buka lagi) menunggu perbaikan. Jalur kritis sekarang: konfigurasi Google OAuth di laptopmu,
+    📍 <strong>Kamu di sini.</strong> Semua bagian sudah dibangun dan diaudit independen. CR-IQA-01 ditutup; DQA-AC-01 (stop setelah pasar buka lagi, kedua jalur backtest) menunggu satu siklus perbaikan. Jalur kritis sekarang: konfigurasi Google OAuth di laptopmu,
     hak data, dan izin tertulis untuk pilot data historis terbatas.
   </div>
 
@@ -216,7 +217,7 @@
       <span class="dot">6</span>
       <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">Hampir selesai</span></div>
       <p>Sudah: CI diperbaiki, INT-CAL F01 ditutup secara engineering, QA independen 03B/03C/05A v2, low-storage, dan OAuth.</p>
-      <p>Log master dan dashboard diselaraskan. Perubahan CI penyimpanan menunggu tinjauan di PR implementasi. CR-IQA-01 lolos QA independen terarah; DQA-CL-01 menunggu perbaikan. Praregistrasi RQ-01 dan usulan kalender siap ditinjau.</p>
+      <p>Log master dan dashboard diselaraskan. Perubahan CI penyimpanan menunggu tinjauan di PR implementasi. CR-IQA-01 lolos penerimaan independen; DQA-AC-01 menunggu perbaikan. Praregistrasi RQ-01 dan usulan kalender siap ditinjau.</p>
       <p>Sisa kamu (GitHub): pasang ruleset <code>main</code>, tutup PR #13, merge bootstrap, putuskan PR #11.</p>
     </li>
     <li class="now">
@@ -276,9 +277,9 @@
 <!-- ============================================================ BLOCKER -->
 <div class="card">
   <h2>Temuan yang masih terbuka</h2>
-  <p class="hint">Dari QA konsolidasi independen, penerimaan final LS-IQA-01, dan QA penutupan DQA-R-01, 7 Desember 2026 (log v1.20). Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
+  <p class="hint">Dari QA konsolidasi independen, penerimaan final LS-IQA-01, QA penutupan DQA-R-01, dan penerimaan final DQA-R-01, 7 Desember 2026 (log v1.21). Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
   <div class="find">
-    <span class="tag cond">MED</span><span><strong>DQA-CL-01</strong> Posisi terbawa melewati penutupan pasar terjadwal → stop di bar pertama setelah buka lagi terlewat di backtest candle 03B, backtest jadi terlalu optimis (+USD 22,40 vs ≤ −USD 24,00). DQA-R-01 belum ditutup; memblokir Phase 04. (Codex, lalu QA terarah)</span>
+    <span class="tag cond">MED</span><span><strong>DQA-AC-01</strong> (mencakup DQA-CL-01) Posisi terbawa melewati penutupan pasar terjadwal → stop di bar pertama setelah buka lagi terlewat; dengan harga pembukaan terlambat/hilang di kedua jalur backtest (+USD 62,40 vs ≤ −USD 24,00). Win rate, expectancy, dan profit factor jadi terlalu tinggi, drawdown terlalu rendah. DQA-R-01 belum diterima; memblokir Phase 04. (Codex, lalu QA terarah)</span>
     <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: skenario risiko 0,5–2% hampir tidak bisa bertransaksi. *Dampak desain riset, bukan bug.</span>
     <span class="tag cond">MED</span><span><strong>GOV-IQA-01</strong> Cabang low-storage/OAuth membawa salinan log master yang berbeda; merge akan merusak log kanonik. (Codex)</span>
     <span class="tag cond">MED</span><span><strong>Proteksi main</strong> Belum ada ruleset / required check. (kamu, admin GitHub)</span>
@@ -441,10 +442,21 @@
       <li><a href="https://github.com/2013tib-droid/Xauusd/blob/claude/xauusd-dqa-r-01-closure-m32v42/reports/XAUUSD_DQA_R01_CLOSURE_IQA.md">Laporan QA independen</a></li>
     </ul>
   </details>
+
+  <details class="hist">
+    <summary>7 Des — Penerimaan final independen DQA-R-01 <span class="code">v1.21</span></summary>
+    <ul>
+      <li>Kandidat tidak berubah (<span class="code">ed4bcbe</span>/<span class="code">c9d2540</span>); CI hosted di SHA persis dicek ulang. CR-IQA-01 <strong>ditutup</strong>: enam reproduksi, 272 kasus (252 gagal di baseline), mutasi S19/S20, 550 tes regresi riset, dan paritas JS lulus.</li>
+      <li>156 probe sendiri (prioritas stop, fill di open yang tembus stop, sensor, pemulihan DATA_GAP, paritas 03B↔M1) lulus di kedua kandidat.</li>
+      <li>Temuan baru <strong>DQA-AC-01</strong> (MEDIUM, sudah ada sebelumnya): bukti stop tidak menyeberangi penutupan pasar terjadwal. Kalau harga pembukaan setelah buka lagi terlambat/hilang, jalur 03B <em>dan</em> M1 sama-sama melewatkan stop. Usulan perbaikan v1.20 hanya menutup 4 dari 20 kasus gagal.</li>
+      <li><strong>DQA-R-01 belum diterima; perlu satu siklus perbaikan lagi</strong> yang sempit, lalu verifikasi ulang terarah saja. Praregistrasi riset USD 100 tetap utuh. Akuisisi historis, Phase 04, pilot, paper trading, dan live trading tetap <strong>NO-GO</strong>.</li>
+      <li><a href="https://github.com/2013tib-droid/Xauusd/blob/claude/xauusd-dqa-r-01-acceptance-bvubb3/reports/XAUUSD_DQA_R01_FINAL_ACCEPTANCE.md">Laporan penerimaan final</a></li>
+    </ul>
+  </details>
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.20.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.21.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -453,7 +465,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.20 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.21 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 

@@ -1,0 +1,17 @@
+Pinned at 2026-12-07T13:33:54Z via git fetch
+codex/xauusd-cr-iqa-01 ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f
+codex/xauusd-release-integration c9d25401f1b85ea4282645b421615fd8bd1583bd
+codex/targeted-final-research 829528b5afb49cf329c2c74c704bdc330cfb5ad0
+claude/xauusd-qa-release-readiness-3emfij 1f04100b13d0946c5969476ad4bcb4a4f45f6009
+codex/xauusd-release-readiness-docs b9d81272ea9702db475bcaa81abe8787bbb28e1e
+claude/xauusd-dqa-r-01-closure-m32v42 1ad034bd726e5b07d77ca59958d34d955129b4c9
+main 997f378765989c0164a3c40fdeb2b22b26103987
+ed4bcbe xauusd/research/replay.py blob 46cbba111be7c538ef7a845c1c57a246c6251234
+ed4bcbe xauusd/research/phase03c/execution.py blob 8541e82398ba1317e5f4de7b6bebeb7691520877
+c9d2540 xauusd/research/replay.py blob 46cbba111be7c538ef7a845c1c57a246c6251234
+c9d2540 xauusd/research/phase03c/execution.py blob 8541e82398ba1317e5f4de7b6bebeb7691520877
+829528b xauusd/research/replay.py blob 991f4c3074bd97656bccb6daedacfc0b1968aab9
+829528b xauusd/research/phase03c/execution.py blob 5efa3b8a44eb902a80da56938281c305d637a3a1
+ed4bcbe..c9d2540 execution-file diff lines: 0
+829528b..ed4bcbe:  2 files changed, 24 insertions(+), 7 deletions(-)
+Local interpreter: Python 3.12.3, requirements-data.txt pins + jsonschema

@@ -1,0 +1,8 @@
+== 829528b
+36 failed, 120 passed, 3 warnings in 0.86s
+12 FAILED ::test_open_through_stop_fills_at_open_worse_than_planned
+24 FAILED ::test_stop_booked_at_planned_loss_before_any_recovery
+== ed4bcbe
+156 passed, 3 warnings in 0.64s
+== c9d2540
+156 passed, 3 warnings in 0.54s

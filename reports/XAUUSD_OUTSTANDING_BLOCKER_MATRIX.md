@@ -1,4 +1,4 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.17, 7 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.17, B1 updated at v1.21, 7 December 2026)
 
 This matrix lists release blockers only. Optional improvements are listed separately at the end. Columns HR, LC and
 LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the small-capital research),
@@ -6,7 +6,7 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 
 | # | Blocker | Owner of action | Status | Evidence | HR | LC | LT |
 |---|---|---|---|---|---|---|---|
-| B1 | **CR-IQA-01** stop breach skipped after two consecutive non-timely opens (+USD 22.40 vs required P&amp;L ≤ −USD 24.00) | Codex, then Claude targeted re-verify | Engineering candidate available, independent closure pending | [Regression evidence](XAUUSD_CR_IQA_01_REGRESSION_EVIDENCE.md) and [hosted CI](XAUUSD_RELEASE_HOSTED_CI.md) | ✔ | — | ✔ |
+| B1 | **DQA-AC-01** (supersedes CR-IQA-01 and DQA-CL-01 scope): stop evidence does not cross a known scheduled closure; with a late/missing reopen quote both 03B and M1 skip the first post-reopen stop breach (+USD 62.40 vs required P&amp;L ≤ −USD 24.00); with a timely quote 03B only. CR-IQA-01 itself CLOSED at `ed4bcbe`/`c9d2540` (log v1.21). | Codex, then Claude targeted re-verify | OPEN — one targeted remediation cycle required | [DQA-R-01 final acceptance](XAUUSD_DQA_R01_FINAL_ACCEPTANCE.md) and [closure IQA](XAUUSD_DQA_R01_CLOSURE_IQA.md) | ✔ | — | ✔ |
 | B2 | Qualified historical tick bid/ask data, Jan 2020–Nov 2026 | Owner (native), then IQA | BLOCKED | No acquisition; provider rights/access unverified | ✔ | — | ✔ |
 | B3 | Verified economic calendar / news blackout source (03BC-04 real calendar deferred) | Codex + owner | PROPOSED, UNQUALIFIED | [Calendar evaluation](XAUUSD_HISTORICAL_NEWS_CALENDAR_RECOMMENDATION.md). Owner source approval, licensing and coverage validation pending. | ✔ | — | ✔ |
 | B4 | Native Google OAuth configuration and synthetic Drive transfer (archive for tick data) | Owner | READY TO START | Engineering PASS WITH LIMITATIONS at `81fde6f`. Hosted follow-up `9764fb8` is green. Native NOT_EXECUTED | ✔ | — | — |
@@ -25,6 +25,7 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 
 | Item | Disposition |
 |---|---|
+| CR-IQA-01 | CLOSED (synthetic) at `ed4bcbe`/`c9d2540`, log v1.21; residual closure-boundary path tracked as B1 (DQA-AC-01) |
 | RT-DQA-01 | CLOSED (synthetic); native items moved to B13 |
 | LS-IQA-02/03/04/05 | CLOSED (accepted `f24063c`, reproduced) |
 | Drive OAuth engineering | PASS WITH LIMITATIONS; no further engineering cycle required |
