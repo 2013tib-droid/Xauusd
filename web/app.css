@@ -69,6 +69,16 @@ a { color: var(--accent); }
   font-size: .9rem;
   cursor: pointer;
 }
+.nav a.navlink {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: .9rem;
+  text-decoration: none;
+}
+.nav a.navlink:hover { border-color: var(--accent); color: var(--accent); }
 .nav button.active {
   background: var(--accent);
   border-color: var(--accent);
