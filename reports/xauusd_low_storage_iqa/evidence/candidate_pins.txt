@@ -1,0 +1,7 @@
+candidate HEAD: 78d9498cd527903fae2960a1f0fdd8697a10701e
+parent: 6ae1503fb12e6b8d9a99a03fcba987b028e9df31
+baseline ancestor check: yes
+protected-path diff vs baseline (scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_* xauusd tests configs data):
+(empty above = unchanged)
+changed files vs baseline:
+ 18 files changed, 1763 insertions(+), 5 deletions(-)
