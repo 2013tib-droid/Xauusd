@@ -18,6 +18,8 @@ jobs:
           - {os: ubuntu-latest, suite: lost-response, fault: lose}
           - {os: ubuntu-latest, suite: timeout, fault: timeout}
           - {os: ubuntu-latest, suite: local-durable-writes}
+          - {os: ubuntu-latest, suite: reverify-crash-after, fault: crash-after}
+          - {os: ubuntu-latest, suite: reverify-lost-response, fault: lose}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     steps:
@@ -39,7 +41,8 @@ jobs:
           base=3eb7bd9a3f6eb6c228287c0b916f04819af2755b
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor "$base" HEAD
-          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD
+          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD -- . ":!XAUUSD_MASTER_PROJECT_LOG.md" ":!web/progres.html"
+          git diff --exit-code origin/main HEAD -- XAUUSD_MASTER_PROJECT_LOG.md web/progres.html
           git diff --exit-code "$base" HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r2 scripts/winprep_r3 xauusd tests configs data
       - run: python -m pip install "numpy==2.3.5" "pandas==2.2.3" "pytest==8.4.2" "pyarrow==21.0.0" "duckdb==1.4.3" "PyYAML==6.0.3" "tzdata==2026.6"
       - name: Synthetic low-storage and HDR2 regression
@@ -72,8 +75,20 @@ jobs:
           else
             python -m pytest -q -rs scripts/low_storage_iqa "${selection[@]}"
           fi
+      - name: Targeted independent low-storage re-verification
+        if: runner.os == 'Linux' && matrix.suite == 'core'
+        run: |
+          sudo env "PATH=$PATH" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory \
+            "GIT_CONFIG_VALUE_0=$GITHUB_WORKSPACE" "$(command -v python)" -m pytest -q -rs \
+            scripts/low_storage_reverify -k 'not sweep'
+      - name: Independent journal-loss and search-lag sweep
+        if: startsWith(matrix.suite, 'reverify-')
+        env:
+          FAULT: ${{ matrix.fault }}
+        run: |
+          python -m pytest -q "scripts/low_storage_reverify/test_archive_reverify.py::test_03_original_repro_journal_loss_with_search_lag_sweep[$FAULT]"
       - name: Independent crash recovery sweep
-        if: matrix.suite != 'core'
+        if: matrix.suite != 'core' && !startsWith(matrix.suite, 'reverify-')
         shell: bash
         env:
           FAULT: ${{ matrix.fault }}
