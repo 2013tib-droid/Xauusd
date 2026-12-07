@@ -334,12 +334,9 @@ def test_redaction_and_scan(monkeypatch, capsys, installation):
 def windows_store(tmp_path):
     if os.name != "nt":
         pytest.skip("Windows current-user DPAPI and NTFS required")
-    import win32api
-    import win32con
     import win32security
 
-    with win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY) as token:
-        sid = win32security.ConvertSidToStringSid(win32security.GetTokenInformation(token, win32security.TokenUser)[0])
+    sid = win32security.ConvertSidToStringSid(oauth.current_user_sid())
     root = tmp_path / "private"
     root.mkdir()
     subprocess.run(["icacls", str(root), "/inheritance:r", "/grant:r", f"*{sid}:(OI)(CI)F"],
@@ -396,3 +393,30 @@ def test_windows_installation_and_archive_locks_are_distinct(windows_store):
             windows_store.save({"token": "synthetic"})
     with windows_store.locked():
         assert windows_store.load() == {"token": "synthetic"}
+
+
+def test_windows_protected_archive_end_to_end(windows_store):
+    import json
+
+    store = windows_store
+    (store.root / "client.oauth.json").write_text(json.dumps(CLIENT), encoding="utf-8")
+    api = Endpoint()
+    admission = Admission(store.root, store.root, store.root, diagnostic.BUDGET, 0,
+                          probe=lambda _: ("disk", 100_000_000_000))
+
+    def run(command, **kwargs):
+        with store.locked():
+            return diagnostic.run(command, store, api, admission, interactive=lambda _: GRANT, **kwargs)
+
+    assert provision(run) == "PRIVATE_ROOT_PINNED"
+    with pytest.raises(diagnostic.Interrupted):
+        run("interrupt", grant=diagnostic.WRITE_GRANTS["interrupt"])
+    state = store.load()
+    sessions = [item["session"] for item in state["journal"]["objects"].values() if "session" in item]
+    assert len(sessions) == 1
+    raw = (store.root / "state.dpapi").read_bytes()
+    assert sessions[0].encode() not in raw
+    assert state["token"]["refresh"].encode() not in raw
+    assert not list(store.root.glob("*.journal.json"))
+    assert run("resume", grant=diagnostic.WRITE_GRANTS["resume"]) == "SYNTHETIC_SHA256_VERIFIED"
+    assert store.load()["plan"] == state["plan"]

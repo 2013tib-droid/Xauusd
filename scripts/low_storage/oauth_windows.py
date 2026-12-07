@@ -34,21 +34,30 @@ def _check_path(path):
             raise ProtectionError("Credential path contains a link")
 
 
+def current_user_sid():
+    import win32api
+    import win32con
+    import win32security
+
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+    try:
+        return win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+    finally:
+        token.Close()
+
+
 class WindowsStore:
     """Require an owner-only NTFS directory provisioned by the local user."""
 
     def __init__(self, root):
         if os.name != "nt":
             raise ProtectionError("Windows DPAPI is required")
-        import win32api
-        import win32con
         import win32crypt
         import win32security
 
         self.security = win32security
         self.crypto = win32crypt
-        with win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY) as token:
-            self.owner = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+        self.owner = current_user_sid()
         self.root = Path(root).absolute()
         self.check(self.root, directory=True)
         if private_root(self.root) != self.root:
