@@ -60,8 +60,24 @@ jobs:
           fi
           python -m pytest -q tests/
           node web/tests/parity.mjs
-      - if: github.ref_name == 'codex/targeted-final-integrated'
-        run: IQA_CANDIDATE_ROOT="$PWD" python -m pytest -q --dense scripts/coordinated_delta_iqa/research
+  research-delta:
+    if: github.ref_name == 'codex/targeted-final-integrated'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONTZPATH: ""
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install -r requirements-data.txt jsonschema==4.26.0
+          IQA_CANDIDATE_ROOT="$PWD" python -m pytest -q --dense scripts/coordinated_delta_iqa/research
   dashboard:
     if: github.ref_name == 'codex/coordinated-completion' || github.ref_name == 'codex/targeted-final-integrated'
     runs-on: ubuntu-latest
