@@ -1,0 +1,74 @@
+"""Spesifikasi akun/instrumen broker dan skenario stress."""
+
+from dataclasses import dataclass, asdict, replace
+import json
+
+
+@dataclass(frozen=True)
+class BrokerSpec:
+    contract_size: float          # oz per lot
+    min_lot: float
+    lot_step: float
+    max_lot: float
+    leverage: float               # 1:leverage
+    stop_out_level: float         # margin level (%) yang memicu likuidasi paksa
+    commission_per_lot_side: float  # USD per lot per sisi (masuk dan keluar)
+    slippage: float               # USD/oz per fill yang dieksekusi
+    financing_per_lot_night: float = 0.0  # USD per lot per malam (swap, tanda + = biaya)
+    effective_date: str = ""
+    source: str = ""
+    qualified: bool = False       # True hanya dengan bukti broker yang sudah diverifikasi
+
+    def __post_init__(self):
+        for name in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage", "stop_out_level",
+                     "commission_per_lot_side", "slippage", "financing_per_lot_night"):
+            if getattr(self, name) is None:
+                raise ValueError(f"{name} belum diketahui (None): lengkapi dari dokumen broker")
+        for name in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage"):
+            if not getattr(self, name) > 0:
+                raise ValueError(f"{name} harus > 0")
+        steps = self.min_lot / self.lot_step
+        if abs(steps - round(steps)) > 1e-9:
+            raise ValueError("min_lot harus kelipatan lot_step")
+        if not 0 <= self.stop_out_level < 100:
+            raise ValueError("stop_out_level harus 0..100 (%)")
+        if self.commission_per_lot_side < 0 or self.slippage < 0:
+            raise ValueError("biaya tidak boleh negatif")
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+        raw.pop("_note", None)
+        return cls(**raw)
+
+    def to_dict(self):
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class Stress:
+    name: str = "base"
+    spread: float = 1.0
+    slippage: float = 1.0
+    commission: float = 1.0
+    leverage: float = 1.0
+
+
+def stress_set():
+    """Skenario stress preregistrasi: masing-masing sendiri lalu gabungan."""
+    base = Stress()
+    single = [
+        replace(base, name="spread_x1.5", spread=1.5),
+        replace(base, name="slippage_x2", slippage=2.0),
+        replace(base, name="commission_x1.5", commission=1.5),
+        replace(base, name="leverage_x0.5", leverage=0.5),
+    ]
+    joint = Stress("joint", 1.5, 2.0, 1.5, 0.5)
+    return [base, *single, joint]
+
+
+def max_stop_at_min_lot(spec, equity, rate, round_trip_cost_per_oz):
+    """Jarak stop maksimum (USD/oz) yang masih bisa diambil dengan lot minimum."""
+    budget = equity * rate
+    return budget / (spec.min_lot * spec.contract_size) - round_trip_cost_per_oz

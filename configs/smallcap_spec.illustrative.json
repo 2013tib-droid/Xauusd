@@ -1,0 +1,15 @@
+{
+ "_note": "ILUSTRATIF, BELUM DIVERIFIKASI. Mengikuti asumsi tabel preregistrasi (100 oz/lot, lot min 0,01). Ganti dengan hasil tools/owner/export_mt5_symbol_spec.py + dokumen biaya broker. qualified tetap false sampai diterima peninjau independen.",
+ "contract_size": 100,
+ "min_lot": 0.01,
+ "lot_step": 0.01,
+ "max_lot": 50,
+ "leverage": 500,
+ "stop_out_level": 20,
+ "commission_per_lot_side": 0.0,
+ "slippage": 0.05,
+ "financing_per_lot_night": 0.0,
+ "effective_date": "",
+ "source": "ILLUSTRATIVE",
+ "qualified": false
+}
