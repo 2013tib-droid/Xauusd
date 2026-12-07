@@ -101,7 +101,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.19, 7 Desember 2026 (konsolidasi penerimaan LS-IQA dan kesiapan integrasi).</p>
+  <p class="hint">Per log versi 1.20, 7 Desember 2026 (pengambilalihan engineering oleh Claude: verifikasi status, reproduksi CR-IQA-01, simulator akun USD 100).</p>
 
   <div class="summary">
     <div class="tile">
@@ -205,7 +205,7 @@
   </ol>
 
   <div class="here">
-    📍 <strong>Kamu di sini.</strong> Semua bagian sudah dibangun dan diaudit independen. Kandidat perbaikan CR-IQA-01 menunggu verifikasi independen. Jalur kritis sekarang: konfigurasi Google OAuth di laptopmu,
+    📍 <strong>Kamu di sini (v1.20).</strong> <code>main</code> kini dilindungi (ruleset aktif, check <code>uji</code> wajib). Kandidat CR-IQA-01 sudah direproduksi dan di-fuzz oleh Claude (lintas-agen, <em>bukan</em> QA independen). Kode riset 03B/03C belum ada di <code>main</code>. Simulator akun USD 100 sudah dibangun (sintetis saja). Semua tugasmu ada di satu <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/xauusd-quantlab-takeover-eb6z1c/reports/XAUUSD_OWNER_CHECKLIST_CONSOLIDATED.md">checklist</a>. Jalur kritis tetap: konfigurasi Google OAuth di laptopmu,
     hak data, dan izin tertulis untuk pilot data historis terbatas.
   </div>
 
@@ -275,17 +275,18 @@
 <!-- ============================================================ BLOCKER -->
 <div class="card">
   <h2>Temuan yang masih terbuka</h2>
-  <p class="hint">Dari QA konsolidasi independen dan penerimaan final LS-IQA-01, 7 Desember 2026 (log v1.19). Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
+  <p class="hint">Dari QA konsolidasi independen dan penerimaan final LS-IQA-01, 7 Desember 2026 (log v1.19), diperbarui v1.20. Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
   <div class="find">
-    <span class="tag cond">MED</span><span><strong>CR-IQA-01</strong> Dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. (Codex)</span>
+    <span class="tag cond">MED</span><span><strong>CR-IQA-01</strong> Dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. v1.20: kandidat <span class="code">ed4bcbe</span> direproduksi dan di-fuzz lintas-agen; menunggu QA independen atau keputusanmu.</span>
     <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: skenario risiko 0,5–2% hampir tidak bisa bertransaksi. *Dampak desain riset, bukan bug.</span>
     <span class="tag cond">MED</span><span><strong>GOV-IQA-01</strong> Cabang low-storage/OAuth membawa salinan log master yang berbeda; merge akan merusak log kanonik. (Codex)</span>
-    <span class="tag cond">MED</span><span><strong>Proteksi main</strong> Belum ada ruleset / required check. (kamu, admin GitHub)</span>
+    <span class="tag cond">MED</span><span><strong>B15 Integrasi riset</strong> Kode 03B/03C (termasuk perbaikan CR-IQA-01) belum ada di <code>main</code>. Butuh keputusanmu (D5).</span>
+    <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified.</span>
     <span class="tag cond">TINJAU</span><span><strong>FA-01</strong> Riwayat kedua log v1.17 dipertahankan dalam versi kanonik. Pin log untuk CI penyimpanan perlu diselaraskan saat PR implementasi ditinjau.</span>
     <span class="tag lock">INFO</span><span><strong>Backup independen</strong> NOT ESTABLISHED. Usulan penundaan AWS S3 (FA-02) menunggu keputusan owner. N6 tetap tercantum sebagai syarat pilot. Simpan semua data sumber; penghapusan dan eviksi tetap nonaktif.</span>
     <span class="tag cond">MED</span><span><strong>DC-IQA-01</strong> Timing pemulihan collector perlu diukur di Windows/MT5. (kamu, native)</span>
     <span class="tag lock">LOW</span><span><strong>GOV-IQA-02</strong> PR #13 basi, sebaiknya ditutup. <strong>OA-IQA-01</strong> adopsi tes independen OAuth.</span>
-    <span class="tag ok">TUTUP</span><span>RT-DQA-01 (sintetis), LS-IQA-01–05 (engineering), R51-IQA-01/02/03, HDR2 R3, engineering OAuth.</span>
+    <span class="tag ok">TUTUP</span><span>Proteksi <code>main</code> (v1.20, ruleset aktif), RT-DQA-01 (sintetis), LS-IQA-01–05 (engineering), R51-IQA-01/02/03, HDR2 R3, engineering OAuth.</span>
   </div>
 </div>
 
@@ -421,6 +422,19 @@
     </ul>
   </details>
 
+  <details class="hist" open>
+    <summary>7 Des — Pengambilalihan engineering oleh Claude <span class="code">v1.20 · 88ab68a</span></summary>
+    <ul>
+      <li>Status dicek ulang lewat API GitHub. PR #17 sudah di-merge, sehingga <code>main</code> = <span class="code">997f378</span>. CI dan deployment Pages untuk SHA itu <strong>success</strong>. Isi halaman publik belum bisa dicek dari cloud dan perlu dicek owner.</li>
+      <li>Ruleset <em>Protect main</em> aktif: PR wajib, check <code>uji</code> wajib, force-push diblokir. Blocker B10 ditutup.</li>
+      <li>PR #18 menempel bersih di atas <code>main</code> terbaru; tes lokal hijau. Check hosted perlu dijalankan ulang (<em>Update branch</em>) dan merge butuh persetujuanmu.</li>
+      <li>CR-IQA-01 (<span class="code">ed4bcbe</span>): semua angka klaim terreproduksi. Probe fuzz baru 400 skenario lolos 400/400 pada kandidat dan gagal 41/400 pada baseline cacat. Status: terverifikasi lintas-agen, <strong>bukan QA independen</strong>.</li>
+      <li>Kode riset 03B/03C, termasuk perbaikan ini, <strong>belum ada di <code>main</code></strong>. Phase 04 tidak bisa jalan dari <code>main</code> sebelum integrasi disetujui.</li>
+      <li>Simulator akun USD 100 (12 akun fixed/adaptive 0,5–7%, lot minimum, margin, stop-out, bootstrap, stress) dibangun di <span class="code">88ab68a</span>; CI hosted lulus. Hanya data sintetis berlabel; input yang belum qualified ditolak. QA independen belum dilakukan.</li>
+      <li>Verdict tidak berubah. Engineering: sebagian (sintetis). Kualifikasi historis: <strong>BLOCKED</strong>. Profitabilitas strategi: <strong>belum diketahui</strong>. Live trading: <strong>NO-GO</strong>.</li>
+    </ul>
+  </details>
+
   <details class="hist">
     <summary>7 Des — Remediasi dan rekonsiliasi <span class="code">v1.17 paralel</span></summary>
     <ul>
@@ -432,7 +446,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.19.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.20.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -441,7 +455,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.19 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.20 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
