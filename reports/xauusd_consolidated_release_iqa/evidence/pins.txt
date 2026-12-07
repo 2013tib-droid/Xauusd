@@ -1,0 +1,19 @@
+# Consolidated release-readiness IQA, 2026-12-07. All SHAs resolved with git rev-parse on fetched refs.
+canonical_log_main            0515bd5d52366452fd3c7a2b7616e387e828df86   (v1.15)
+oauth_candidate_engineering   81fde6ff7127bb13fc64e1e1db4a994ae5b09e01   codex/phase-02b-google-drive-oauth
+oauth_candidate_reports_head  30ef6763f958d062abfff4aac5bd275aac308000   (docs-only over 81fde6f, [skip ci])
+oauth_readiness_docs          b2ed86ee857ec06d75381639fb314e9387e14037
+low_storage_remediation       00f5b015f7d9eee7529f46463f2db29b8bf3524a
+ls_reverify_qa_head           f24063c7113d213395a7cf72b1d8a06c68e49737   (unrecorded in v1.15)
+research_targeted             829528b5afb49cf329c2c74c704bdc330cfb5ad0
+realtime_targeted             81d6d7ce6f10e9740c866afc0162f05ed069a243
+integrated_targeted           1c50ef61ae45f1e5d65b207bc4db8fbf75e557ba
+pr11_head                     6ac0653407baa9f415c004c5db74214eca58cf50
+pr11_merge_ref                549054f20b0e9325fab3ca25a8c68a848e18f018   first parent fb149e132d4b4ce5c734bb17c2e16d59f42a27d5 (v1.12)
+workflow_bootstrap            b1d528806defba6d01c563186b74647042a35cad
+collector_contract            a417d0cb0945ba11b04ba76b96ef78ad89a9e318   (unchanged; no new candidate)
+# Diff checks
+oauth 81fde6f vs 30ef676: reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IMPLEMENTATION.md reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IQA_HANDOFF.md reports/XAUUSD_GOOGLE_DRIVE_OAUTH_TEST_REPORT.md 
+oauth master-log divergence vs canonical main:  1 file changed, 6 insertions(+), 18 deletions(-)
+main..fb149e1 delta (commits since PR11 merge parent): 3, files: XAUUSD_MASTER_PROJECT_LOG.md 
+blob identity research/realtime -> integrated: replay.py execution.py watermark_v2.py storage.py publication_v2.py IDENTICAL
