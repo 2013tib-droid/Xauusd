@@ -64,7 +64,7 @@ the [native handoff](XAUUSD_LOW_STORAGE_NATIVE_HANDOFF.md).
 | C8 | Expired authorization, quota exhaustion, unlimited-quota report, bounded retry | VERIFIED (synthetic) | C `test_expired_authorization_then_recovery`, `test_quota_exhaustion_and_reserve`, `test_unlimited_quota_report_fails_closed`, `test_bounded_retry_with_backoff` | C7, C8 |
 | C9 | Exclusive writer | VERIFIED | C `test_exclusive_writer_lock` | — |
 | C10 | Restore verification (wrong/short/long/empty restore never marks backup) | VERIFIED | C `test_failed_or_wrong_restore_never_marks_backup` | C10, C14 |
-| C11 | Backup **independence** | **NOT ENFORCED — LS-IQA-01** | C `test_backup_independence_is_only_a_label` (6 labels incl. `None` pass with a same-account restore) | C11 (label check only) |
+| C11 | Backup **independence evidence** | **VERIFIED (synthetic, LS-IQA-01); operational backup NOT ESTABLISHED** | [Final independent acceptance](XAUUSD_LS_IQA_FINAL_ACCEPTANCE.md) §§3.1–3.5. Google Drive identity is provider-derived. Only a pinned commercial AWS S3 bucket/account and verifier Ed25519 key qualify; the signed full restore must match the inventory plus manifest, bind the expected bucket owner, attest primary access disabled and expire within 900 s. Offline copies leave the software status at `BACKUP_NOT_ESTABLISHED`. Owner evidence and native N6 establish actual separation and isolation (FA-04). | B1–B10, R1, R8 across the final targeted suite |
 | C12 | Source deletion never authorized; no `DELETE`; custody bytes unchanged | VERIFIED | C `test_source_deletion_never_authorized`, `test_static_deletion_surface` | C12 |
 | C13 | Download resume, corrupt partial discarded, cache admission, version pin | VERIFIED | C `test_interrupted_download_resumes_and_verifies`, `test_corrupt_partial_is_discarded_not_promoted`, `test_download_refuses_without_cache_capacity`, `test_download_detects_version_change_and_unpinned` | C5, C6 |
 | C14 | Real OAuth, `drive.file` permission visibility, real resumable semantics, pooled quota, search lag | OPEN (native N4, N5) | — | — |
@@ -98,7 +98,7 @@ uniqueness check), C17 (masked by the post-transfer local digest re-check). Six 
 |---|---|
 | Synthetic engineering | PASS WITH LIMITATIONS |
 | Storage safety | PASS WITH LIMITATIONS (synthetic + local Linux measured); native volume identity/cache OPEN |
-| Archive integrity | PASS WITH LIMITATIONS (mock only); backup independence NOT ENFORCED (LS-IQA-01) |
+| Archive integrity | PASS WITH LIMITATIONS (mock only); C11 evidence validation VERIFIED (synthetic); independent backup NOT ESTABLISHED |
 | Partition replay | PASS WITH LIMITATIONS (synthetic) |
 | Windows readiness | NO-GO (native checks N1–N3 not executed) |
 | Google Drive native readiness | NO-GO (N4–N6 not executed) |

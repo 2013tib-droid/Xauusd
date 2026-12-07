@@ -72,9 +72,11 @@ conversion peak RSS 186 MiB (148 MiB at 120,000 ticks), replay peak RSS 186 MiB.
 
 | Item | Minimum check | PASS when |
 |---|---|---|
-| N6.1 Failure-domain evidence (LS-IQA-01) | Owner documents the backup target: different provider **or** different account with separate credentials, recovery path and billing; or offline media held separately. | Written owner attestation exists. The candidate's `failure_domain` string is **not** evidence: this QA showed a restore served from the same Drive client is accepted as `backup_verified: true` for any label except `""`, `"google-drive"` and the primary folder ID. |
+| N6.1 Failure-domain evidence (LS-IQA-01) | Pin an `aws-s3` trust record for a commercial-partition bucket ARN, its 12-digit STS account and a valid Ed25519 public key. Keep the signing key on an independently administered verifier host with primary Drive access disabled. Record the owner's isolation and administration evidence in `provenance_ref`. | Verifier binds each restore to the expected bucket owner. The signed receipt matches provider-derived Google Drive identity, pinned trust and exact object inventory plus manifest (byte counts and SHA-256), with `primary_access_disabled: true` and `restored_at ≤ now < expires_at` (maximum lifetime 900 s). Actual separation and loss of primary access require owner evidence (FA-04). |
 | N6.2 Restore with primary unavailable | Revoke/disable primary credentials; restore one full day (custody + Parquet + manifest) from the backup alone to a clean cache. | Every object's full SHA-256 and byte count match the archive manifest; replay of the restored partition reproduces the original diagnostic bar counts. |
 | N6.3 Copies in one account | — | Two folders or two copies inside the same Google account are **not** an independent backup. |
+
+The [final acceptance report](XAUUSD_LS_IQA_FINAL_ACCEPTANCE.md) records the synthetic verification. Offline media may be kept separately as an owner practice. Offline media and additional Drive copies leave the catalog at `BACKUP_NOT_ESTABLISHED`. The proposed S3 deferral leaves native N6 open, with the pilot exit criteria below still in force.
 
 Source deletion remains disabled in the candidate (`delete_source` always raises; no `DELETE` request exists).
 Any future eviction needs a separate design, independent N6 PASS and owner authorization.

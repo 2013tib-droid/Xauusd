@@ -46,7 +46,7 @@ jobs:
           base=3eb7bd9a3f6eb6c228287c0b916f04819af2755b
           canonical=0515bd5d52366452fd3c7a2b7616e387e828df86
           # The log may differ from the canonical checkpoint only at this reviewed blob.
-          approved_log=e23c43d544c6b8a2e244bbdede31c7548b36c3ed
+          approved_log=7fbcd69dccc7343f7012f5733673ba1e101c2e14
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           git merge-base --is-ancestor "$canonical" HEAD
           test "$(git rev-parse HEAD:XAUUSD_MASTER_PROJECT_LOG.md)" = "$approved_log"
