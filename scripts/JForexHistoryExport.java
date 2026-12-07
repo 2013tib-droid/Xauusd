@@ -36,9 +36,11 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import java.util.Iterator;
 import java.util.stream.Stream;
@@ -80,6 +82,21 @@ public class JForexHistoryExport implements IStrategy {
     public long cacheBytes = 0;
     @Configurable("Bounded mode: maximum raw bytes per hour")
     public long hourBytes = 0;
+
+    @FunctionalInterface
+    interface CapacityProbe {
+        long usable(Path path, FileStore store) throws IOException;
+    }
+
+    private final CapacityProbe capacity;
+
+    public JForexHistoryExport() {
+        this((path, store) -> store.getUsableSpace());
+    }
+
+    JForexHistoryExport(CapacityProbe capacity) {
+        this.capacity = capacity;
+    }
 
     @Override
     public void onStart(IContext context) throws JFException {
@@ -226,17 +243,53 @@ public class JForexHistoryExport implements IStrategy {
         if (Math.addExact(staged, stagingGrowth) > stagingBytes || cacheUsed > cacheBytes) {
             throw new IOException("BOUNDED_STORAGE_REFUSED");
         }
-        FileStore raw = Files.getFileStore(directory.getParent());
-        FileStore cached = Files.getFileStore(cache);
-        FileStore system = Files.getFileStore(Paths.get(systemPath));
         long spareCache = stagingGrowth > 0 ? cacheBytes - cacheUsed : 0;
-        long reserve = 20_000_000_000L;
-        long rawNeed = Math.addExact(stagingGrowth, raw.equals(system) ? reserve : 0);
-        if (raw.equals(cached)) rawNeed = Math.addExact(rawNeed, spareCache);
-        long cacheNeed = Math.addExact(spareCache, cached.equals(system) ? reserve : 0);
-        if (system.getUsableSpace() < reserve || raw.getUsableSpace() < rawNeed
-                || (!raw.equals(cached) && cached.getUsableSpace() < cacheNeed)) {
-            throw new IOException("BOUNDED_STORAGE_REFUSED");
+        Path[] paths = {directory.getParent(), cache, Paths.get(systemPath)};
+        Object[] devices = new Object[paths.length];
+        long[] free = new long[paths.length];
+        for (int i = 0; i < paths.length; i++) {
+            Path real = paths[i].toRealPath();
+            FileStore store = Files.getFileStore(real);
+            devices[i] = volumeIdentity(real, store);
+            free[i] = capacity.usable(real, store);
+        }
+        admitVolumes(devices, free, new long[]{stagingGrowth, spareCache, 20_000_000_000L});
+    }
+
+    private static Object volumeIdentity(Path path, FileStore store) throws IOException {
+        try {
+            String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+            if (os.equals("linux")) {
+                Object device = Files.getAttribute(path, "unix:dev");
+                if (device instanceof Number) return device;
+            } else if (os.startsWith("windows") && "NTFS".equalsIgnoreCase(store.type())
+                    && path.getRoot() != null && path.getRoot().toString().matches("[A-Za-z]:\\\\")) {
+                // NTFS volume serial follows the redirected target. A collision is grouped
+                // conservatively: summed claims are checked against the smallest free reading.
+                Object serial = store.getAttribute("volume:vsn");
+                if (serial instanceof Integer && (Integer) serial != 0) return serial;
+            }
+        } catch (UnsupportedOperationException | IllegalArgumentException ex) {
+            throw new IOException("BOUNDED_STORAGE_REFUSED: volume identity unavailable", ex);
+        }
+        throw new IOException("BOUNDED_STORAGE_REFUSED: volume identity unavailable");
+    }
+
+    private static void admitVolumes(Object[] devices, long[] free, long[] claims) throws IOException {
+        Map<Object, Long> available = new HashMap<>();
+        Map<Object, Long> required = new HashMap<>();
+        for (int i = 0; i < devices.length; i++) {
+            Object device = devices[i];
+            if (device == null || free[i] < 0) {
+                throw new IOException("BOUNDED_STORAGE_REFUSED: volume identity or capacity unavailable");
+            }
+            available.merge(device, free[i], Math::min);
+            required.merge(device, claims[i], Math::addExact);
+        }
+        for (Map.Entry<Object, Long> entry : required.entrySet()) {
+            if (available.get(entry.getKey()) < entry.getValue()) {
+                throw new IOException("BOUNDED_STORAGE_REFUSED");
+            }
         }
     }
 

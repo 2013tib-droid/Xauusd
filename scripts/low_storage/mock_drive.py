@@ -36,6 +36,8 @@ class MockDrive:
                 permissions.append({"role": "reader", "type": "anyone"})
             return Response(200, {}, {"permissions": permissions})
         if path == "/drive/v3/files":
+            if "appProperties" not in params["q"]:
+                return Response(200, {}, {"files": [{"id": fid} for fid in self.objects]})
             key = re.search(r"value='([0-9a-f]+)'", params["q"])[1]
             return Response(200, {}, {"files": [meta.copy() for meta, _ in self.objects.values()
                                                if meta["appProperties"]["archiveKey"] == key]})
@@ -47,7 +49,9 @@ class MockDrive:
                 meta = json.loads(payload)
                 if meta["id"] in self.objects:
                     return Response(409, {})
-                return self.finish(meta, b"")
+                boundary = headers["Content-Type"].split("boundary=", 1)[1].encode()
+                payload = data.split(b"\r\n--" + boundary)[1].split(b"\r\n\r\n", 1)[1]
+                return self.finish(meta, payload)
             session = f"https://www.googleapis.com/mock-session/{len(self.calls)}"
             self.sessions[urlsplit(session).path] = (document, bytearray())
             return Response(200, {"location": session})

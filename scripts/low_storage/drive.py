@@ -107,6 +107,20 @@ class Drive:
             raise RemoteError("Private archive folder unavailable")
         self.owner_only(folder)
 
+    def owner_identity(self):
+        owner = self.request("GET", f"{API}/about", params={"fields": "user(permissionId)"}).document
+        return identifier((owner or {}).get("user", {}).get("permissionId"))
+
+    def verify_empty(self):
+        # This checks for visible contents as a second guard during explicit
+        # provisioning. A list response cannot establish that a folder is fresh.
+        data = self.request("GET", f"{API}/files", params={
+            "q": f"'{self.config.folder_id}' in parents and trashed = false",
+            "fields": "nextPageToken,files(id)", "pageSize": 1,
+        }).document
+        if data.get("nextPageToken") or data["files"]:
+            raise RemoteError("RECONCILIATION_REQUIRED: archive folder already populated")
+
     def owner_only(self, file_id):
         permissions = self.request("GET", f"{API}/files/{identifier(file_id)}/permissions",
                                    params={"fields": "nextPageToken,permissions(type,role,deleted)"}).document
@@ -139,29 +153,41 @@ class Drive:
         return data["files"][0] if data["files"] else None
 
     def begin(self, record):
-        response = self.request("POST", UPLOAD, (200, 201), params={"uploadType": "resumable", "fields": FIELDS},
+        response = self.request("POST", UPLOAD, (200, 201, 409), params={"uploadType": "resumable", "fields": FIELDS},
                                 headers={"X-Upload-Content-Type": "application/octet-stream",
                                          "X-Upload-Content-Length": str(record["bytes"])},
                                 document={"id": record["id"], "name": record["key"],
                                           "parents": [self.config.folder_id],
                                           "appProperties": {"archiveKey": record["key"]}})
+        if response.status == 409:
+            raise Retryable("Reserved Drive ID exists; reconcile by ID")
         return response.headers["location"]
 
     def empty(self, record):
-        boundary = "xauusd_archive_empty"
+        self.create_small(record, b"")
+
+    def create_small(self, record, payload):
+        # Use a delimiter absent from the source bytes.
+        from uuid import uuid4
+
+        boundary = uuid4().hex
+        while boundary.encode() in payload:
+            boundary = uuid4().hex
         metadata = {"id": record["id"], "name": record["key"], "parents": [self.config.folder_id],
                     "appProperties": {"archiveKey": record["key"]}}
         data = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode()
                 + canonical(metadata)
-                + f"\r\n--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n"
-                  f"\r\n--{boundary}--\r\n".encode())
+                + f"\r\n--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n".encode()
+                + payload + f"\r\n--{boundary}--\r\n".encode())
         self.request("POST", UPLOAD, (200, 201, 409), params={"uploadType": "multipart", "fields": FIELDS},
                      headers={"Content-Type": f"multipart/related; boundary={boundary}"}, data=data)
 
     def put(self, session, size, offset=None, data=None):
         content_range = f"bytes */{size}" if offset is None else f"bytes {offset}-{offset + len(data) - 1}/{size}"
-        response = self.request("PUT", session, (200, 201, 308, 404, 410), data=data or b"",
+        response = self.request("PUT", session, (200, 201, 308, 404, 409, 410), data=data or b"",
                                 headers={"Content-Range": content_range, "Content-Length": str(len(data or b""))})
+        if response.status == 409:
+            raise Retryable("Reserved Drive ID exists; reconcile by ID")
         if response.status in {404, 410}:
             raise SessionExpired("Upload session expired")
         if response.status != 308:

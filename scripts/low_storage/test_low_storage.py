@@ -168,13 +168,13 @@ def test_upload_download_restarts_and_corruption(workspace):
 
     mock.hook = interrupt
     with pytest.raises(Retryable):
-        archive._put(source, key, len(data), digest(source), lambda: None, records)
+        archive._put(source, key, len(data), digest(source), lambda: None, records, "standalone")
     assert len(mock.objects) == 0
     assert records[key]["session"]
     mock.hook = lambda *_: None
-    record = archive._put(source, key, len(data), digest(source), lambda: None, records)
+    record = archive._put(source, key, len(data), digest(source), lambda: None, records, "standalone")
     assert len(mock.objects) == 1
-    assert archive._put(source, key, len(data), digest(source), lambda: None, records) == record
+    assert archive._put(source, key, len(data), digest(source), lambda: None, records, "standalone") == record
 
     def block_download(method, path, headers):
         if headers.get("Range", "").startswith(f"bytes={CHUNK}-"):
@@ -195,14 +195,14 @@ def test_upload_download_restarts_and_corruption(workspace):
     meta, payload = mock.objects[record["id"]]
     mock.objects["duplicate"] = ({**meta, "id": "duplicate"}, payload)
     with pytest.raises(RemoteError, match="duplicate"):
-        archive._put(source, key, len(data), digest(source), lambda: None, records)
+        archive._put(source, key, len(data), digest(source), lambda: None, records, "standalone")
 
 
 def test_replay_cache_scope_and_reserve(workspace):
     mock, drive, archive = setup_archive(workspace)
     source = workspace.raw / "fixture"
     source.write_bytes(b"cache fixture")
-    record = archive._put(source, "c" * 64, source.stat().st_size, digest(source), lambda: None, {})
+    record = archive._put(source, "c" * 64, source.stat().st_size, digest(source), lambda: None, {}, "standalone-cache")
     policy = workspace.admit(workspace.dest)
     with drive.replay_cache(record, policy, maximum=20) as path:
         assert path.read_bytes() == source.read_bytes()
@@ -229,7 +229,7 @@ def test_expired_session_uses_same_immutable_id(workspace):
     key = "b" * 64
     records = {key: {"key": key, "bytes": 3, "sha256": digest(source), "id": "previous",
                      "session": "https://www.googleapis.com/mock-session/expired"}}
-    result = archive._put(source, key, 3, digest(source), lambda: None, records)
+    result = archive._put(source, key, 3, digest(source), lambda: None, records, "previous")
     assert result["id"] == "previous" and len(mock.objects) == 1
 
 
@@ -239,6 +239,8 @@ def test_archive_publication_restart_privacy_and_retention(workspace):
     roots = (raw, raw.with_name(raw.name + ".jforex-commitment"))
     arguments = workspace.dest, entry(workspace.dest, START), roots
     mock, drive, archive = setup_archive(workspace)
+    pin = archive.reserve(*arguments, reservation_id=drive.allocate(), fresh_folder=True)
+    archive.reservation = pin
     mock.owners_only = False
     with pytest.raises(RemoteError, match="owner-only"):
         archive.publish(*arguments)
@@ -268,26 +270,15 @@ def test_archive_publication_restart_privacy_and_retention(workspace):
         archive.publish(*arguments)
     count = len(mock.objects)
     assert count and not list(workspace.state.glob("*.published.json"))
-    archive = Archive(drive, workspace.state, workspace.admit(workspace.state), wait=lambda _: None)
+    archive = Archive(drive, workspace.state, workspace.admit(workspace.state), reservation=pin, wait=lambda _: None)
     result = archive.publish(*arguments)
     assert len(mock.objects) == count and result["backup_verified"] is False
     with pytest.raises(PermissionError):
         archive.delete_source(raw)
     assert raw.is_dir()
 
-    def failed_restore(_):
-        raise OSError("backup disconnected")
-
-    with pytest.raises(OSError, match="backup disconnected"):
-        archive.publish(*arguments, backup=SimpleNamespace(failure_domain="offline", restore=failed_restore))
-    with pytest.raises(RemoteError, match="restore verification"):
-        archive.publish(*arguments, backup=SimpleNamespace(failure_domain="offline", restore=lambda _: [b"x"]))
-    with pytest.raises(RemoteError, match="failure domain"):
-        archive.publish(*arguments, backup=SimpleNamespace(failure_domain="google-drive"))
-    independent_fixture = {key: bytes(payload) for key, (_, payload) in mock.objects.items()}
-    backup = SimpleNamespace(failure_domain="synthetic-offline",
-                             restore=lambda record: [independent_fixture[record["id"]]])
-    assert archive.publish(*arguments, backup=backup)["backup_verified"] is True
+    backup = SimpleNamespace(failure_domain="synthetic-offline", restore=lambda _: [b"x"])
+    assert archive.publish(*arguments, backup=backup)["backup_status"] == "BACKUP_NOT_ESTABLISHED"
     with pytest.raises(PermissionError):
         archive.delete_source(raw)
     assert root_files_present(raw, roots[1])

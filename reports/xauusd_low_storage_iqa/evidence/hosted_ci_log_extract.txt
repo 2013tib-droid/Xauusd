@@ -1,0 +1,10 @@
+# Extracted result lines from hosted job logs (run 47709589374)
+## job 146271900925
+  python-version: 3.12
+  java-version: 21
+135 passed in 14.55s
+JF-REJECT passed: wrong instrument, invalid bounds and null history handled
+## job 146271901215
+  python-version: 3.12
+  java-version: 21
+134 passed, 1 deselected in 115.07s (0:01:55)
