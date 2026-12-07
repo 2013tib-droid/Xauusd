@@ -1,0 +1,5 @@
+# LS-IQA re-verification suite (claude/ls-iqa-01-05-implementation-rd6hq5 @ f24063c) reproduced, non-sweep, Linux root, Python 3.13, CI pins
+00f5b01: 44 passed, 2 deselected
+81fde6f: 44 passed, 2 deselected (OAuth Archive hooks do not regress LS remediation)
+residual tests (assert current behaviour) on 81fde6f: test_01_residual_same_account_under_other_identifier_namespace PASSED; test_03_residual_lost_pin_reprovision_under_search_lag_duplicates PASSED
+sweeps (2) and targeted mutation not re-run: accepted from prior independent evidence

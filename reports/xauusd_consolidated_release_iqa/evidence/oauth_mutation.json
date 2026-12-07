@@ -1,0 +1,107 @@
+{
+ "control_exit": {
+  "implementer": 0,
+  "independent": 0
+ },
+ "results": {
+  "M01 callback state check removed": {
+   "implementer": true,
+   "independent": true
+  },
+  "M02 callback Host check removed": {
+   "implementer": false,
+   "independent": true
+  },
+  "M03 denial accepted before state": {
+   "implementer": false,
+   "independent": true
+  },
+  "M04 initial grant scope may be omitted": {
+   "implementer": false,
+   "independent": true
+  },
+  "M05 scope check removed": {
+   "implementer": true,
+   "independent": true
+  },
+  "M06 token_type check removed": {
+   "implementer": false,
+   "independent": true
+  },
+  "M07 expires type check weakened": {
+   "implementer": false,
+   "independent": true
+  },
+  "M08 refresh persisted after use (no save)": {
+   "implementer": true,
+   "independent": true
+  },
+  "M09 refresh lock removed": {
+   "implementer": false,
+   "independent": true
+  },
+  "M10 invalidate no-op": {
+   "implementer": true,
+   "independent": true
+  },
+  "M11 auth_uri pin removed": {
+   "implementer": false,
+   "independent": true
+  },
+  "M12 token validate skipped": {
+   "implementer": true,
+   "independent": true
+  },
+  "M13 read-only guard removed": {
+   "implementer": true,
+   "independent": false
+  },
+  "M14 account check before mutation removed": {
+   "implementer": false,
+   "independent": false
+  },
+  "M15 permission id pin ignored": {
+   "implementer": true,
+   "independent": false
+  },
+  "M16 shared flag ignored": {
+   "implementer": true,
+   "independent": true
+  },
+  "M17 owner_only skipped": {
+   "implementer": true,
+   "independent": false
+  },
+  "M18 PUT session path check removed": {
+   "implementer": false,
+   "independent": true
+  },
+  "M19 write grant check removed": {
+   "implementer": true,
+   "independent": true
+  },
+  "M20 client switch allowed": {
+   "implementer": true,
+   "independent": false
+  },
+  "M21 401 does not invalidate": {
+   "implementer": true,
+   "independent": true
+  },
+  "M22 duplicate object check removed": {
+   "implementer": false,
+   "independent": false
+  },
+  "M23 re-authorize on existing install allowed": {
+   "implementer": false,
+   "independent": true
+  },
+  "M24 folder parent unchecked": {
+   "implementer": false,
+   "independent": true
+  }
+ }
+}
+implementer 12 / 24
+independent 18 / 24
+union 22 / 24

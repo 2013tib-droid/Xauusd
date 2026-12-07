@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 02B INT-CAL calendar evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "provider",
+    "feed",
+    "instrument",
+    "version",
+    "status",
+    "source",
+    "timezone",
+    "coverage",
+    "spans",
+    "transitions"
+  ],
+  "properties": {
+    "contract": {
+      "const": "phase02b-int-cal/v1"
+    },
+    "provider": {
+      "$ref": "#/$defs/label"
+    },
+    "feed": {
+      "$ref": "#/$defs/label"
+    },
+    "instrument": {
+      "const": "XAUUSD"
+    },
+    "version": {
+      "$ref": "#/$defs/label"
+    },
+    "status": {
+      "enum": [
+        "synthetic",
+        "verified"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locator",
+        "sha256",
+        "available_at"
+      ],
+      "properties": {
+        "locator": {
+          "$ref": "#/$defs/label"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "available_at": {
+          "$ref": "#/$defs/utcMinute"
+        }
+      }
+    },
+    "timezone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "tzif_sha256"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_+\\-]+(?:/[A-Za-z0-9_+\\-]+)*$"
+        },
+        "tzif_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/utcMinute"
+        },
+        "end": {
+          "$ref": "#/$defs/utcMinute"
+        }
+      }
+    },
+    "spans": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end",
+              "kind",
+              "reason"
+            ],
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/utcMinute"
+              },
+              "end": {
+                "$ref": "#/$defs/utcMinute"
+              },
+              "kind": {
+                "const": "open"
+              },
+              "reason": {
+                "const": "session"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end",
+              "kind",
+              "reason"
+            ],
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/utcMinute"
+              },
+              "end": {
+                "$ref": "#/$defs/utcMinute"
+              },
+              "kind": {
+                "const": "closed"
+              },
+              "reason": {
+                "enum": [
+                  "scheduled",
+                  "weekend",
+                  "holiday",
+                  "early_close"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "before_seconds",
+          "after_seconds"
+        ],
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/utcMinute"
+          },
+          "before_seconds": {
+            "type": "integer"
+          },
+          "after_seconds": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "label": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "utcMinute": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:00(?:Z|\\+00:00)$",
+      "format": "date-time"
+    }
+  }
+}
