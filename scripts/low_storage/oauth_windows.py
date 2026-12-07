@@ -1,5 +1,6 @@
 """Explicit Desktop authorization and current-user encrypted OAuth custody."""
 import hmac
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
@@ -74,6 +75,28 @@ class WindowsStore:
                 raise ProtectionError("Credential storage requires an owner-only ACL")
         except Exception:
             raise ProtectionError("Credential path or permissions could not be verified") from None
+
+    @contextmanager
+    def locked(self):
+        import msvcrt
+
+        # The Archive has its own capture lock. Use a separate byte-range lock
+        # for the installation so reserve/publish can acquire the capture lock.
+        self.check(self.root, directory=True)
+        path = self.root / "installation.guard"
+        if os.path.lexists(path):
+            self.check(path)
+        with path.open("a+b") as stream:
+            self.check(path)
+            capture = self.root / ".capture.lock"
+            if os.path.lexists(capture):
+                self.check(capture)
+            stream.seek(0)
+            try:
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                raise ProtectionError("Another diagnostic holds the installation lock") from None
+            yield
 
     def client(self):
         path = self.root / "client.oauth.json"

@@ -383,3 +383,16 @@ def test_windows_atomic_replace_failure(windows_store, monkeypatch):
     assert (windows_store.root / "state.dpapi").read_bytes() == before
     assert windows_store.load() == {"token": "before"}
     assert not list(windows_store.root.glob("*.part"))
+
+
+def test_windows_installation_and_archive_locks_are_distinct(windows_store):
+    from scripts.mt5_history_export import writer_lock
+
+    with windows_store.locked():
+        with pytest.raises(oauth.ProtectionError, match="installation lock"):
+            with windows_store.locked():
+                pytest.fail("Second installation lock succeeded")
+        with writer_lock(windows_store.root):
+            windows_store.save({"token": "synthetic"})
+    with windows_store.locked():
+        assert windows_store.load() == {"token": "synthetic"}

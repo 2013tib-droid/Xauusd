@@ -7,7 +7,6 @@ import re
 import sys
 from urllib.parse import parse_qs, urlsplit
 
-from scripts.mt5_history_export import writer_lock
 from .archive import Archive
 from .drive import API, CHUNK, FIELDS, UPLOAD, AuthorizationExpired, Drive, DriveConfig, RemoteError, identifier
 from .http_transport import HttpsTransport
@@ -307,11 +306,7 @@ def main():
         if args.command == "preflight":
             print(run(args.command, store, None, admission))
             return 0
-        lock = store.root / ".capture.lock"
-        if os.path.lexists(lock):
-            store.check(lock)
-        with writer_lock(store.root):
-            store.check(lock)
+        with store.locked():
             if args.command in {"authorize", "reauthorize"} and not sys.stdin.isatty():
                 raise AuthorizationExpired("An interactive terminal is required")
             email = input("Expected Google account email (local only): ") if args.command == "authorize" else None
