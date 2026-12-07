@@ -109,6 +109,15 @@ class Archive:
         durable(path, data)
         return data
 
+    def _load_journal(self, path, default):
+        return json.loads(path.read_bytes()) if path.exists() else default
+
+    def _save_journal(self, path, state):
+        self._write(path, state)
+
+    def _create_reservation(self, record, data):
+        self.retry(lambda: self.drive.create_small(record, data))
+
     def _inputs(self, partition_root, manifest_entry, roots):
         from .partition import load_partition
 
@@ -162,7 +171,7 @@ class Archive:
             record = {"id": reservation_id, "key": self._reservation_key(key),
                       "bytes": len(data), "sha256": drive_sha(data)}
             cloud_admit(self.retry(self.drive.usage), len(data))
-            self.retry(lambda: self.drive.create_small(record, data))
+            self._create_reservation(record, data)
             record["version"] = self.retry(lambda: self.drive.match(record))["version"]
             self.retry(lambda: self.drive.readback(record))
             return record
@@ -205,11 +214,11 @@ class Archive:
             raise RemoteError("RECONCILIATION_REQUIRED: invalid reserved Drive ID") from error
         if len(set(ids.values())) != len(roles) or set(ids.values()) & {self.drive.config.folder_id, pin["id"]}:
             raise RemoteError("RECONCILIATION_REQUIRED: reserved Drive IDs are not distinct")
-        state = json.loads(journal.read_bytes()) if journal.exists() else {
-            "scope": manifest_entry, "folder": self.drive.config.folder_id, "objects": {}}
+        state = self._load_journal(journal, {
+            "scope": manifest_entry, "folder": self.drive.config.folder_id, "objects": {}})
         if state["scope"] != manifest_entry or state["folder"] != self.drive.config.folder_id:
             raise RemoteError("Archive publication scope changed")
-        save = lambda: self._write(journal, state)
+        save = lambda: self._save_journal(journal, state)
         records = state["objects"]
         committed = self.retry(lambda: self.drive.metadata(ids["publication"])) is not None
         if catalog.exists() and not committed:
