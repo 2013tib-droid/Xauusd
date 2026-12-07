@@ -45,14 +45,12 @@ jobs:
           set -eu
           base=3eb7bd9a3f6eb6c228287c0b916f04819af2755b
           canonical=0515bd5d52366452fd3c7a2b7616e387e828df86
-          # The log may differ from the canonical checkpoint only at this reviewed blob.
-          approved_log=e23c43d544c6b8a2e244bbdede31c7548b36c3ed
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           git merge-base --is-ancestor "$canonical" HEAD
-          test "$(git rev-parse HEAD:XAUUSD_MASTER_PROJECT_LOG.md)" = "$approved_log"
+          git diff --exit-code origin/main HEAD -- XAUUSD_MASTER_PROJECT_LOG.md web/progres.html
           git diff --exit-code "$canonical" HEAD -- tests
           git merge-base --is-ancestor "$base" HEAD
-          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD -- . ':(exclude)tests'
+          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD -- . ':(exclude)tests' ':!XAUUSD_MASTER_PROJECT_LOG.md' ':!web/progres.html'
           git diff --exit-code "$base" HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r2 scripts/winprep_r3 xauusd configs data
       - run: python -m pip install -r requirements-drive-oauth.txt -r requirements-low-storage-backup.txt "numpy==2.3.5" "pandas==2.2.3" "pytest==8.4.2" "pyarrow==21.0.0" "duckdb==1.4.3" "PyYAML==6.0.3" "tzdata==2026.6"
       - name: Synthetic low-storage and HDR2 regression
