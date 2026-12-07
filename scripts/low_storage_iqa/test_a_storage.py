@@ -251,6 +251,12 @@ def test_java_bounded_aggregates_shared_volume_with_redirected_system_path(desk)
 
 
 @JAVA
+def test_java_bounded_refuses_unknown_volume_identity(desk):
+    result = _run(desk, "identity", mode="unknown-volume-platform")
+    assert result["calls"] == 0 and result["err"] == "BOUNDED_STORAGE_REFUSED", result
+
+
+@JAVA
 def test_java_bounded_full_day(desk):
     result = _run(desk, "ok")
     assert result["calls"] == 24 and result["err"] == "", result

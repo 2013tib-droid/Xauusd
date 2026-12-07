@@ -120,6 +120,7 @@ public class BoundedHarness {
                 default: throw new AssertionError(method.getName());
             }
         });
+        if (mode.equals("unknown-volume-platform")) System.setProperty("os.name", "Unidentified");
         exporter.onStart(context);
         System.out.println("CALLS=" + calls[0]);
         System.out.println("ERR=" + err.toString(StandardCharsets.UTF_8).trim().replace('\n', '|'));

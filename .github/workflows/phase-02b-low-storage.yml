@@ -10,7 +10,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - {os: ubuntu-latest, suite: core}
+          - {os: windows-latest, suite: core}
+          - {os: ubuntu-latest, suite: crash-before-request, fault: crash}
+          - {os: ubuntu-latest, suite: crash-after-request, fault: crash-after}
+          - {os: ubuntu-latest, suite: lost-response, fault: lose}
+          - {os: ubuntu-latest, suite: timeout, fault: timeout}
+          - {os: ubuntu-latest, suite: local-durable-writes}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     steps:
@@ -36,6 +43,7 @@ jobs:
           git diff --exit-code "$base" HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r2 scripts/winprep_r3 xauusd tests configs data
       - run: python -m pip install "numpy==2.3.5" "pandas==2.2.3" "pytest==8.4.2" "pyarrow==21.0.0" "duckdb==1.4.3" "PyYAML==6.0.3" "tzdata==2026.6"
       - name: Synthetic low-storage and HDR2 regression
+        if: matrix.suite == 'core'
         shell: bash
         run: |
           selection=()
@@ -48,18 +56,32 @@ jobs:
             scripts/winprep_iqa/test_adversarial.py scripts/winprep_r2 scripts/winprep_r3 \
             scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py "${selection[@]}"
       - name: Compile exporter and exercise synthetic Java desktop
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.suite == 'core'
         run: python -m scripts.low_storage.check_exporter
       - name: Independent storage, exporter, archive and replay regression
+        if: matrix.suite == 'core'
         shell: bash
         run: |
           set -eu
+          selection=(-k "not sweep")
           if [ "$RUNNER_OS" = Linux ]; then
-            # Exercise real tmpfs/bind/ENOSPC cases alongside the deterministic fixtures.
+            # Run tmpfs/bind/ENOSPC cases alongside the deterministic fixtures.
             sudo env "PATH=$PATH" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory \
-              "GIT_CONFIG_VALUE_0=$GITHUB_WORKSPACE" "$(command -v python)" -m pytest -q -rs scripts/low_storage_iqa
+              "GIT_CONFIG_VALUE_0=$GITHUB_WORKSPACE" "$(command -v python)" -m pytest -q -rs \
+              scripts/low_storage_iqa "${selection[@]}"
           else
-            # Crash sweeps run in full on Linux. Windows still exercises archive
-            # restart, journal loss, delayed visibility and the actual Bounded exporter.
-            python -m pytest -q -rs scripts/low_storage_iqa -k "not sweep"
+            python -m pytest -q -rs scripts/low_storage_iqa "${selection[@]}"
+          fi
+      - name: Independent crash recovery sweep
+        if: matrix.suite != 'core'
+        shell: bash
+        env:
+          FAULT: ${{ matrix.fault }}
+        run: |
+          set -eu
+          path=scripts/low_storage_iqa/test_c_archive.py
+          if [ -n "$FAULT" ]; then
+            python -m pytest -q "$path::test_remote_fault_sweep_restart_is_exact[$FAULT]"
+          else
+            python -m pytest -q "$path::test_local_write_crash_sweep"
           fi

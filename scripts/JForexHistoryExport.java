@@ -261,7 +261,7 @@ public class JForexHistoryExport implements IStrategy {
             String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
             if (os.equals("linux")) {
                 Object device = Files.getAttribute(path, "unix:dev");
-                if (device instanceof Number) return device;
+                if (device instanceof Number && ((Number) device).longValue() != 0) return device;
             } else if (os.startsWith("windows") && "NTFS".equalsIgnoreCase(store.type())
                     && path.getRoot() != null && path.getRoot().toString().matches("[A-Za-z]:\\\\")) {
                 // NTFS volume serial follows the redirected target. A collision is grouped
@@ -270,9 +270,9 @@ public class JForexHistoryExport implements IStrategy {
                 if (serial instanceof Integer && (Integer) serial != 0) return serial;
             }
         } catch (UnsupportedOperationException | IllegalArgumentException ex) {
-            throw new IOException("BOUNDED_STORAGE_REFUSED: volume identity unavailable", ex);
+            throw new IOException("BOUNDED_STORAGE_REFUSED", ex);
         }
-        throw new IOException("BOUNDED_STORAGE_REFUSED: volume identity unavailable");
+        throw new IOException("BOUNDED_STORAGE_REFUSED");
     }
 
     private static void admitVolumes(Object[] devices, long[] free, long[] claims) throws IOException {
@@ -281,7 +281,7 @@ public class JForexHistoryExport implements IStrategy {
         for (int i = 0; i < devices.length; i++) {
             Object device = devices[i];
             if (device == null || free[i] < 0) {
-                throw new IOException("BOUNDED_STORAGE_REFUSED: volume identity or capacity unavailable");
+                throw new IOException("BOUNDED_STORAGE_REFUSED");
             }
             available.merge(device, free[i], Math::min);
             required.merge(device, claims[i], Math::addExact);
