@@ -13,7 +13,7 @@ pr11_merge_ref                549054f20b0e9325fab3ca25a8c68a848e18f018   first p
 workflow_bootstrap            b1d528806defba6d01c563186b74647042a35cad
 collector_contract            a417d0cb0945ba11b04ba76b96ef78ad89a9e318   (unchanged; no new candidate)
 # Diff checks
-oauth 81fde6f vs 30ef676: reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IMPLEMENTATION.md reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IQA_HANDOFF.md reports/XAUUSD_GOOGLE_DRIVE_OAUTH_TEST_REPORT.md 
+oauth 81fde6f vs 30ef676: reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IMPLEMENTATION.md reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IQA_HANDOFF.md reports/XAUUSD_GOOGLE_DRIVE_OAUTH_TEST_REPORT.md
 oauth master-log divergence vs canonical main:  1 file changed, 6 insertions(+), 18 deletions(-)
-main..fb149e1 delta (commits since PR11 merge parent): 3, files: XAUUSD_MASTER_PROJECT_LOG.md 
+main..fb149e1 delta (commits since PR11 merge parent): 3, files: XAUUSD_MASTER_PROJECT_LOG.md
 blob identity research/realtime -> integrated: replay.py execution.py watermark_v2.py storage.py publication_v2.py IDENTICAL

@@ -1,5 +1,7 @@
 # Tindakan pemilik — hasil QA konsolidasi 7 Desember 2026
 
+Catatan v1.17. Gunakan [laporan remediasi](XAUUSD_RELEASE_REMEDIATION_IMPLEMENTATION.md) dan [matriks blocker terkini](XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md) untuk status PR, CI, dan kandidat terbaru. Daftar di bawah tetap menjadi catatan QA v1.16.
+
 Daftar ini hanya berisi hal yang **hanya bisa kamu lakukan**: hal yang butuh Windows, MT5, akun Google, atau hak
 admin GitHub. Urutannya disusun menurut jalur terpendek menuju backtest historis pertama yang kredibel. Jangan
 kirim token, isi `client.oauth.json`, SID, ID Drive, jurnal, atau email akun ke GitHub, ChatGPT, Claude, atau Codex.

@@ -6,13 +6,13 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 
 | # | Blocker | Owner of action | Status | Evidence | HR | LC | LT |
 |---|---|---|---|---|---|---|---|
-| B1 | **CR-IQA-01** stop breach skipped after two consecutive non-timely opens (+22.40 vs ≥ −24.00) | Codex, then Claude targeted re-verify | Engineering candidate available, independent closure pending | [Regression evidence](XAUUSD_CR_IQA_01_REGRESSION_EVIDENCE.md) and [hosted CI](XAUUSD_RELEASE_HOSTED_CI.md) | ✔ | — | ✔ |
+| B1 | **CR-IQA-01** stop breach skipped after two consecutive non-timely opens (+USD 22.40 vs required P&amp;L ≤ −USD 24.00) | Codex, then Claude targeted re-verify | Engineering candidate available, independent closure pending | [Regression evidence](XAUUSD_CR_IQA_01_REGRESSION_EVIDENCE.md) and [hosted CI](XAUUSD_RELEASE_HOSTED_CI.md) | ✔ | — | ✔ |
 | B2 | Qualified historical tick bid/ask data, Jan 2020–Nov 2026 | Owner (native), then IQA | BLOCKED | No acquisition; provider rights/access unverified | ✔ | — | ✔ |
 | B3 | Verified economic calendar / news blackout source (03BC-04 real calendar deferred) | Codex + owner | PROPOSED, UNQUALIFIED | [Calendar evaluation](XAUUSD_HISTORICAL_NEWS_CALENDAR_RECOMMENDATION.md). Owner source approval, licensing and coverage validation pending. | ✔ | — | ✔ |
-| B4 | Native Google OAuth configuration and synthetic Drive transfer (archive for tick data) | Owner | READY TO START | Engineering PASS WITH LIMITATIONS `81fde6f`; native NOT_EXECUTED | ✔ | — | — |
+| B4 | Native Google OAuth configuration and synthetic Drive transfer (archive for tick data) | Owner | READY TO START | Engineering PASS WITH LIMITATIONS at `81fde6f`. Hosted follow-up `9764fb8` is green. Native NOT_EXECUTED | ✔ | — | — |
 | B5 | Written authorization for historical pilot, full acquisition and Phase 04 | Owner | NOT GIVEN | Log §5 | ✔ | — | ✔ |
 | B6 | **RQ-01** preregistered handling of min-lot infeasibility at USD 100 | Codex (protocol) + owner (O-R1) | PREREGISTERED, OWNER REVIEW PENDING | [USD 100 protocol](XAUUSD_SMALL_CAPITAL_PREREGISTRATION.md) and broker terms pending | ✔ (research) | — | ✔ |
-| B7 | Independent backup (LS-IQA-01 PARTIAL, N6) | Owner (+ optional Codex C6) | NOT ESTABLISHED | `f24063c` residual reproduced | — (blocks only deletion of source data) | — | — |
+| B7 | Independent backup (LS-IQA-01 PARTIAL, N6) | Owner (+ optional Codex C6) | NOT ESTABLISHED | `f24063c` residual reproduced. Hosted follow-up `6d2d79f` is green. Targeted acceptance and native N6 pending. | — (blocks only deletion of source data) | — | — |
 | B8 | DC-IQA-01 target-host Windows/MT5 recovery timing | Owner (native), then IQA | BLOCKED | No new evidence | — | ✔ | ✔ |
 | B9 | Written authorization for the 2-hour diagnostic pilot | Owner | NOT GIVEN | Log §5 item 4 | — | ✔ | ✔ |
 | B10 | Main branch protection and required checks | Owner (GitHub admin) | OPEN | API: `protected:false`, rulesets `[]` | merge only | merge only | ✔ |

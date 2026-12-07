@@ -18,9 +18,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 | 02A | Backtesting engine | PASS WITH LIMITATIONS | Preserve approved baseline |
 | 02B | Historical data and acquisition | HDR2 R3 engineering PASS WITH LIMITATIONS; low-storage LS-IQA-02–05 CLOSED, LS-IQA-01 PARTIAL; Drive OAuth 81fde6f engineering PASS WITH LIMITATIONS | Owner native OAuth/Drive run, provider rights, pilot authorization, Windows/cache, independent backup (N6), calendar qualification; GOV-IQA-01 log divergence before merge |
 | 03A | Signal design | Design reported | No historical optimization until authorized |
-| 03B | Strategy framework | Independent QA PASS WITH LIMITATIONS; DQA-R-01 original vectors fixed | CR-IQA-01 consecutive non-timely open stop path fix and targeted re-verification |
-| 03C | Quant research framework | Independent QA PASS WITH LIMITATIONS; synthetic quarantine only | CR-IQA-01 (M1 path) fix, RQ-01 preregistration, material-data statistical validation |
-| 04 | Historical strategy validation | BLOCKED / NOT AUTHORIZED | CR-IQA-01, qualified tick data/calendar/news, RQ-01 preregistration, material 10-member DSR/PBO, protocol approval and explicit authorization |
+| 03B | Strategy framework | Independent QA PASS WITH LIMITATIONS; DQA-R-01 original vectors fixed | CR-IQA-01 stop coverage candidate published, targeted independent verification pending |
+| 03C | Quant research framework | Independent QA PASS WITH LIMITATIONS; synthetic quarantine only | CR-IQA-01 M1 candidate verification, RQ-01 protocol review and material-data statistical validation |
+| 04 | Historical strategy validation | BLOCKED / NOT AUTHORIZED | CR-IQA-01 independent closure, qualified tick data/calendar/news, RQ-01 protocol review, material 10-member DSR/PBO, protocol approval and explicit authorization |
 | 05A | Realtime infrastructure | Independent v2 QA PASS WITH LIMITATIONS (synthetic); RT-DQA-01 CLOSED synthetic | Native trusted watermark provider, writer liveness, incremental recovery, native clock/bridge/feed and actionable signal gates |
 | 05B | Dashboard | Integration PASS WITH LIMITATIONS (Linux/Chromium); progress page source updated to v1.16 on QA branch | Windows delta UAT, ancestry and release; progress page deployment pending main merge |
 | 05C | Live market data | R5.1 PASS WITH LIMITATIONS; DC-IQA-01 OPEN/BLOCKED (no new candidate) | R51-IQA-01/02/03 independently CLOSED; DC-IQA-01 target-host timing; native verification and separate pilot authorization |
