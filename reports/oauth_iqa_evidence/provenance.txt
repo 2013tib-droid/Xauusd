@@ -1,0 +1,63 @@
+# Provenance (generated 2026-12-07T11:33:18Z)
+candidate: 9764fb857adeb21c1c323bf265278d3fae4729ab
+report_head: 383f81976d186579d4ab5791500ef9f68e09ef9e
+branch_head(codex/phase-02b-google-drive-oauth): 383f81976d186579d4ab5791500ef9f68e09ef9e
+baseline 00f5b01 ancestor of candidate: YES
+candidate ancestor of report head: YES
+readiness docs b2ed86e on: origin/docs/xauusd-google-drive-oauth-readiness
+
+## Implementation diff 00f5b01..9764fb8
+ .github/workflows/phase-02b-google-drive-oauth.yml |  91 ++++
+ .gitignore                                         |   9 +
+ .../XAUUSD_GOOGLE_DRIVE_OAUTH_IMPLEMENTATION.md    |  28 ++
+ reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IQA_HANDOFF.md   |  25 ++
+ reports/XAUUSD_GOOGLE_DRIVE_OAUTH_OWNER_RUNBOOK.md | 103 +++++
+ reports/XAUUSD_GOOGLE_DRIVE_OAUTH_TEST_REPORT.md   |  38 ++
+ requirements-drive-oauth.txt                       |   2 +
+ scripts/low_storage/archive.py                     |  17 +-
+ scripts/low_storage/drive_diagnostic.py            | 337 +++++++++++++++
+ scripts/low_storage/oauth_windows.py               | 339 +++++++++++++++
+ scripts/low_storage/scan_drive_secrets.py          |  39 ++
+ scripts/low_storage/test_drive_diagnostic.py       | 473 +++++++++++++++++++++
+ 12 files changed, 1497 insertions(+), 4 deletions(-)
+
+## Report head diff 9764fb8..383f819 (must be docs-only)
+ reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IMPLEMENTATION.md | 10 +++++-----
+ reports/XAUUSD_GOOGLE_DRIVE_OAUTH_IQA_HANDOFF.md    | 10 +++++-----
+ reports/XAUUSD_GOOGLE_DRIVE_OAUTH_OWNER_RUNBOOK.md  |  4 ++--
+ reports/XAUUSD_GOOGLE_DRIVE_OAUTH_TEST_REPORT.md    | 20 +++++++++++---------
+ 4 files changed, 23 insertions(+), 21 deletions(-)
+non-report paths changed: 0
+runbook ACL block identical: YES
+protected paths vs baseline unchanged: YES
+
+## Hosted run 47787394217
+head_sha=9764fb857adeb21c1c323bf265278d3fae4729ab event=push conclusion=success
+146520888679	synthetic (ubuntu-latest, timeout, timeout)	success	9764fb857adeb21c1c323bf265278d3fae4729ab
+146520888946	synthetic (ubuntu-latest, core)	success	9764fb857adeb21c1c323bf265278d3fae4729ab
+146520888948	synthetic (ubuntu-latest, local-durable-writes)	success	9764fb857adeb21c1c323bf265278d3fae4729ab
+146520888964	synthetic (ubuntu-latest, crash-after-request, crash-after)	success	9764fb857adeb21c1c323bf265278d3fae4729ab
+146520889017	synthetic (windows-latest, core)	success	9764fb857adeb21c1c323bf265278d3fae4729ab
+146520889047	synthetic (ubuntu-latest, crash-before-request, crash)	success	9764fb857adeb21c1c323bf265278d3fae4729ab
+146520889059	synthetic (ubuntu-latest, lost-response, lose)	success	9764fb857adeb21c1c323bf265278d3fae4729ab
+runs for 383f819: 0 ([skip ci] docs commit)
+
+## Windows core job 146520889017: OAuth step (pytest -q -rs)
+##[group]Run python -m pytest -q -rs scripts/low_storage/test_drive_diagnostic.py
+............................                                             [100%]
+28 passed in 5.58s
+..............................................................           [100%]
+134 passed, 1 deselected in 155.62s (0:02:35)
+................................................................         [100%]
+132 passed, 4 skipped, 5 deselected in 768.30s (0:12:48)
+SKIPPED lines in OAuth step: 0
+
+## Ubuntu core job 146520888946: same step
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:390: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:412: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:420: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:436: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:449: Windows current-user DPAPI and NTFS required
+23 passed, 5 skipped in 2.24s
+135 passed in 12.27s
+136 passed, 5 deselected in 52.98s

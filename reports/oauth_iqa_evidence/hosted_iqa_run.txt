@@ -1,0 +1,27 @@
+# Hosted IQA run 47811664287 (QA commit 622c8780d93464fb6df7a3abafcf25f9351cb825, candidate checkout 9764fb8)
+event=push head_sha=622c8780d93464fb6df7a3abafcf25f9351cb825 conclusion=success url=https://github.com/2013tib-droid/Xauusd/actions/runs/47811664287
+
+## job 146603358481 iqa (windows-latest) success
+CANDIDATE_PIN_OK 9764fb857adeb21c1c323bf265278d3fae4729ab
+##[group]Run OAUTH_IQA_CANDIDATE="$PWD" python -m pytest -q -rs -p no:cacheprovider ../qa/scripts/oauth_iqa
+SKIPPED [1] ..\qa\scripts\oauth_iqa\test_recovery_and_leakage.py:322: Linux-only fallback probe
+417 passed, 1 skipped, 3 xfailed in 74.44s (0:01:14)
+##[group]Run python -m pytest -q -rs -p no:cacheprovider scripts/low_storage/test_drive_diagnostic.py
+28 passed in 5.58s
+
+## job 146603358918 iqa (ubuntu-latest) success
+CANDIDATE_PIN_OK 9764fb857adeb21c1c323bf265278d3fae4729ab
+##[group]Run OAUTH_IQA_CANDIDATE="$PWD" python -m pytest -q -rs -p no:cacheprovider ../qa/scripts/oauth_iqa
+SKIPPED [1] ../qa/scripts/oauth_iqa/test_windows_native.py:19: Windows-native IQA evidence only
+380 passed, 1 skipped, 3 xfailed in 33.27s
+##[group]Run python -m pytest -q -rs -p no:cacheprovider scripts/low_storage/test_drive_diagnostic.py
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:390: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:412: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:420: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:436: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:449: Windows current-user DPAPI and NTFS required
+23 passed, 5 skipped in 1.62s
+##[group]Run python -m pytest -q -p no:cacheprovider scripts/low_storage/test_low_storage.py scripts/low_storage_iqa/test_c_archive.py -k "not sweep"
+56 passed, 5 deselected in 27.26s
+
+## Earlier run 47811160697 (9a3858f): windows failed 1 test (test defect: e2e secret scan included client.oauth.json, which holds the Desktop client secret by design); fixed in 622c878.

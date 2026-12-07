@@ -1,0 +1,7 @@
+# Linux local, Python 3.12.3, candidate 9764fb857adeb21c1c323bf265278d3fae4729ab, QA 9a3858fc8200d0863150c4669c3761c424048122
+=========================== short test summary info ============================
+SKIPPED [1] ../../../../../../home/user/Xauusd/scripts/oauth_iqa/test_windows_native.py:19: Windows-native IQA evidence only
+XFAIL ../../../../../../home/user/Xauusd/scripts/oauth_iqa/test_binding_and_boundaries.py::test_write_mode_refuses_patch_and_delete[PATCH] - IQA-OAUTH-04: BoundDrive mode tulis tidak membatasi PATCH/DELETE
+XFAIL ../../../../../../home/user/Xauusd/scripts/oauth_iqa/test_binding_and_boundaries.py::test_write_mode_refuses_patch_and_delete[DELETE] - IQA-OAUTH-04: BoundDrive mode tulis tidak membatasi PATCH/DELETE
+XFAIL ../../../../../../home/user/Xauusd/scripts/oauth_iqa/test_oauth_protocol.py::test_callback_listener_does_not_enable_address_reuse - IQA-OAUTH-03: Listener mewarisi HTTPServer.allow_reuse_address=1
+380 passed, 1 skipped, 3 xfailed in 37.52s
