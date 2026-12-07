@@ -1,0 +1,5 @@
+# Independent suite, Python 3.12.3, CI pins (tzdata 2025.2), root, candidate 78d9498cd527903fae2960a1f0fdd8697a10701e
+................................................x........                [100%]
+=========================== short test summary info ============================
+XFAIL ../../../../../../home/user/Xauusd/scripts/low_storage_iqa/test_d_replay.py::test_cli_partition_diagnostic_end_to_end - LS-IQA-04: replay CLI refuses under the candidate CI tzdata pin
+128 passed, 5 deselected, 1 xfailed in 69.83s (0:01:09)

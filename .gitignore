@@ -32,3 +32,12 @@ data/exports/
 data/manifests/
 data/reports/
 data/diagnostics/
+
+# Local Google Desktop credentials and resumable upload state
+client.oauth.json
+client_secret*.json
+token.json
+*.dpapi
+*.journal.json
+.env
+.secrets/

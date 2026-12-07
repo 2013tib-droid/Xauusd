@@ -1,0 +1,119 @@
+{
+  "candidate": "<candidate checkout @ 00f5b01>",
+  "control": {
+    "id": "CONTROL",
+    "file": "scripts/low_storage/archive.py",
+    "mutation": "unmutated copy",
+    "adopted_ci_suite": {
+      "passed": true,
+      "killed": false,
+      "summary": "135 passed, 1 skipped, 5 deselected in 68.88s (0:01:08)",
+      "first_failure": null,
+      "seconds": 69.3
+    },
+    "reverify_suite": {
+      "passed": true,
+      "killed": false,
+      "summary": "44 passed, 2 deselected in 30.53s",
+      "first_failure": null,
+      "seconds": 31.0
+    }
+  },
+  "mutants": [
+    {
+      "id": "V1",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "alias uses max free reading",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 121.14s (0:02:01)",
+        "first_failure": null,
+        "seconds": 121.8
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "44 passed, 2 deselected in 50.15s",
+        "first_failure": null,
+        "seconds": 50.9
+      }
+    },
+    {
+      "id": "V6",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "no real-path resolution",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 120.59s (0:02:00)",
+        "first_failure": null,
+        "seconds": 122.9
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "44 passed, 2 deselected in 49.85s",
+        "first_failure": null,
+        "seconds": 50.5
+      }
+    },
+    {
+      "id": "R1",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "reservation digest ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 121.11s (0:02:01)",
+        "first_failure": null,
+        "seconds": 121.9
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 34 passed, 2 deselected in 47.18s",
+        "first_failure": "test_03_reservation_read_altered_into_valid_plan_refused",
+        "seconds": 50.2
+      }
+    },
+    {
+      "id": "R4",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "published manifest loss ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 121.30s (0:02:01)",
+        "first_failure": null,
+        "seconds": 121.9
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 35 passed, 2 deselected in 47.50s",
+        "first_failure": "test_03_published_manifest_removed_remotely_stops_without_writes",
+        "seconds": 50.2
+      }
+    },
+    {
+      "id": "R5",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "search hit with other ID ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 120.91s (0:02:00)",
+        "first_failure": null,
+        "seconds": 121.8
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 36 passed, 2 deselected in 47.63s",
+        "first_failure": "test_03_competing_object_under_key_refused_before_any_upload",
+        "seconds": 50.3
+      }
+    }
+  ]
+}

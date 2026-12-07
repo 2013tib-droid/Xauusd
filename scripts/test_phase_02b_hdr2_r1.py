@@ -261,14 +261,18 @@ def test_p8_validator_tamper(tmp_path):
     d = export.read_json(cp)
     d["row_count"] += 1
     export.atomic_json(cp, d)
-    with pytest.raises(ValueError, match="count or extent"):
+    with pytest.raises(ValueError, match="commitment"):
+        replay(tmp_path, root, "seal-tamper")
+    export.atomic_json(cp.with_suffix(".chain"), {"sha256": export.plan_digest(d)})
+    with pytest.raises(ValueError, match="commitment"):
         replay(tmp_path, root, "t1")
     d["row_count"] -= 1
     export.atomic_json(cp, d)
+    export.atomic_json(cp.with_suffix(".chain"), {"sha256": export.plan_digest(d)})
     cp2 = sorted((root / "checkpoints").glob("*.json"))[1]
     cp2.unlink()
-    r = replay(tmp_path, root, "t2")
-    assert r["ticks"]["unattempted_chunks"] == 1 and not r["diagnostic_checks_ok"]
+    with pytest.raises(ValueError, match="Snapshot chain"):
+        replay(tmp_path, root, "t2")
 
 
 # ---------- P9: tie ordering preserved in normalized output ----------
@@ -445,8 +449,9 @@ def test_worker_keeps_request_offset_separate_from_source_offset(tmp_path, monke
     terminal = Terminal()
     monkeypatch.setattr(export.sys, "platform", "win32")
     monkeypatch.setattr(export.importlib, "import_module", lambda _: terminal)
-    start = export.epoch_ms(START)
-    end = START + timedelta(minutes=5)
+    lower = START.replace(hour=14)
+    start = export.epoch_ms(lower)
+    end = lower + timedelta(minutes=5)
     mapping = fixture_clock()["clock"][1]
     mapping.update(source_offset_minutes=180, request_offset_minutes=120)
     source_tick = start + 180 * 60_000
@@ -460,9 +465,16 @@ def test_worker_keeps_request_offset_separate_from_source_offset(tmp_path, monke
 
     terminal.copy_ticks_range = response
     meta = export.worker(request())["preflight"]
-    stage = tmp_path / "stage.csv"
+    stage = tmp_path / "raw" / f"{lower:%Y%m%dT%H%MZ}_{end:%Y%m%dT%H%MZ}_tick.csv.part"
+    stage.parent.mkdir()
     result = export.worker(request("capture", identity=export.stable_identity(meta), kind="tick",
-                                   start=START.isoformat(), end=end.isoformat(), stage=str(stage), mapping=mapping))
+                                   start=lower.isoformat(), end=end.isoformat(), stage=str(stage), mapping=mapping,
+                                   approval=export.APPROVALS["Probe"],
+                                   approved_plan={"stage": "Probe", "start": lower.isoformat(),
+                                                  "end": end.isoformat(), "kinds": ["tick"],
+                                                  "identity": export.stable_identity(meta), "chunk_minutes": 5,
+                                                  "terminal": "terminal64.exe", "destination": str(tmp_path),
+                                                  "evidence": {"clock": [mapping]}}))
     assert result["status"] == "UNEXPECTED_OUT_OF_WINDOW_ROWS"
     assert result["row_count"] == result["inclusive_upper_bound_rows"] == result["unexpected_excluded_rows"] == 1
     assert result["sdk_request_start_epoch_ms"] == start + 120 * 60_000

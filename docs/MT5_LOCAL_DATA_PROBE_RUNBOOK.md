@@ -1,5 +1,7 @@
 # Probe riwayat XM/MT5 di Windows
 
+> **Retired collection procedure.** The legacy entry point is disabled. For current Windows preflight and approval requirements, see the [Windows owner runbook](../reports/PHASE_02B_HDR2_OWNER_RUNBOOK.md). The historical Pilot remains **NO-GO** pending independent QA and owner desktop verification.
+
 1. Pastikan kebijakan XM mengizinkan ekspor sampel privat untuk akun dan server Anda. Pasang MT5 dari portal XM sesuai entitas akun. Jalankan terminal di Windows dengan akun yang sudah login. Untuk uji awal gunakan demo apabila diizinkan, lalu ulangi untuk server dan jenis akun referensi eksekusi. Matikan Algo Trading dan biarkan opsi **Disable automated trading via external Python API** aktif.
 2. Di **Market Watch → Symbols**, cari gold spot terhadap USD. Tampilkan simbol perdagangan yang tepat, termasuk suffix. Cocokkan deskripsi, mata uang dasar dan profit, serta status simbol di **Specification**. Catat server persis seperti yang ditampilkan terminal, tipe produk, dan sesi **Quotes** dan **Trade**. Gunakan hanya label tipe akun, tanpa nomor akun. Untuk M1 cek **Tools → Options → Charts → Max. bars in chart**, catat nilainya dan restart terminal jika diubah. Perubahan limit bisa mengubah extent yang tersedia, dan masih bergantung pada retensi server.
 3. Siapkan Python 3.12 64-bit dan direktori lokal privat di luar checkout. Jalankan dari checkout PowerShell biasa. Folder induk harus diwarisi hanya oleh akun lokal dan pihak yang diizinkan oleh lisensi. Jangan gunakan folder tersinkron.
