@@ -1,4 +1,7 @@
-# Checklist owner — satu putaran (log v1.20, 7 Desember 2026)
+# Checklist owner — satu putaran (log v1.21, 7 Desember 2026)
+
+> **v1.21:** keputusanmu "pakai akun cent, kalau tidak bisa tambah modal" sudah dicatat sebagai
+> [amandemen 01](XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md). Yang berubah di checklist ini: langkah B4b, C2, dan D6.
 
 Dokumen ini menggantikan urutan kerja di [tindakan owner v1.17](XAUUSD_OWNER_ACTIONS_RELEASE_READINESS.md). Isi
 dokumen lama tetap berlaku sebagai rujukan rinci. Semua yang bisa dikerjakan di cloud sudah dikerjakan; yang
@@ -47,6 +50,11 @@ $ev = Join-Path $env:USERPROFILE 'xauusd_evidence'
 & $py tools\owner\export_mt5_symbol_spec.py --out "$ev"
 Get-Content (Join-Path $ev 'mt5_symbol_spec.json')
 
+# 4b) HANYA jika XM punya akun Micro/cent untuk GOLD (C2): login ke akun DEMO jenis itu di MT5,
+#     lalu ekspor sekali lagi ke folder terpisah.
+& $py tools\owner\export_mt5_symbol_spec.py --out (Join-Path $ev 'cent')
+Get-Content (Join-Path $ev 'cent\mt5_symbol_spec.json')
+
 # 5) Simulator dengan spec ilustratif (mekanika saja, berlabel SYNTHETIC)
 & $py -m xauusd.smallcap.run --synthetic --paths 2000 --out (Join-Path $ev 'smallcap_synthetic') |
     Select-Object -First 8
@@ -58,10 +66,11 @@ Get-Content (Join-Path $ev 'mt5_symbol_spec.json')
 | 2 | `3.12.x Windows-…` |
 | 3 | `… passed, 3 xfailed`. Kalau ada yang gagal, kirim 30 baris terakhir. |
 | 4 | Dua baris `… sha256=…`, lalu `SPEC_EXPORTED symbol=GOLD mode=DEMO` (nama simbol bisa `XAUUSD`). Kalau keluar `SYMBOL_NOT_FOUND`, ulangi dengan `--symbol <nama di Market Watch>`. |
+| 4b | Sama seperti langkah 4. Nilai `trade_contract_size` dan `volume_min` di sini yang menentukan apakah varian cent layak. |
 | 5 | Header tabel dengan baris `SYNTHETIC — mekanika saja…`. |
 
-**Kirim:** SHA langkah 1, versi langkah 2, 3 baris terakhir langkah 3, seluruh isi `mt5_symbol_spec.json`, dan dua
-hash langkah 4. File itu berisi spesifikasi instrumen dan aturan margin, **tanpa** login, nama, server atau email.
+**Kirim:** SHA langkah 1, versi langkah 2, 3 baris terakhir langkah 3, seluruh isi `mt5_symbol_spec.json` (dan
+versi `cent` bila ada), serta hash langkah 4/4b. File itu berisi spesifikasi instrumen dan aturan margin, **tanpa** login, nama, server atau email.
 Periksa sendiri sebelum mengirim.
 
 **Google Drive OAuth (N1/N4/N5).** Tetap ikuti
@@ -75,7 +84,7 @@ persetujuanmu sendiri, jadi sengaja tidak digabung ke blok di atas. Kirim hanya 
 | # | Pertanyaan | Kenapa penting | Bukti |
 |---|---|---|---|
 | C1 | Halaman spesifikasi kontrak XM untuk GOLD di jenis akunmu: komisi per lot, swap long/short, jam trading. | Spec simulator tidak bisa `qualified` tanpa biaya. Skrip MT5 tidak bisa membaca komisi. | URL halaman + tanggal akses, atau tangkapan layar. |
-| C2 | Apakah XM menyediakan akun **cent/micro** atau lot < 0,01 untuk emas? (O-R1) | Di USD 100 dengan lot 0,01, arm 0,5–1% hampir tidak bisa bertransaksi. | Ya/tidak + sumber. |
+| C2 | Apakah XM menyediakan akun **Micro/cent** untuk GOLD, berapa oz per lot-nya, dan apakah ada akun **demo**-nya? Kalau ada, buka demo itu untuk langkah B4b. | Ini varian utama keputusanmu. Di akun standar, tidak ada arm 0,5–7% yang bisa menjaga risikonya di USD 100 dengan SL wajar (lihat amandemen 01, tabel bagian 2). | Ya/tidak + sumber + spesifikasi kontrak. |
 | C3 | Apakah syarat XM atau Dukascopy mengizinkan ekspor riwayat tick untuk riset pribadi? (O-H1) | Tanpa ini kualifikasi provider tetap BLOCKED. | Ya/tidak + sumber. |
 
 ## D. Keputusan tertulis (cukup satu pesan)
@@ -90,6 +99,7 @@ persetujuanmu sendiri, jadi sengaja tidak digabung ke blok di atas. Kirim hanya 
    penyimpanan.
 5. **Integrasi kode riset:** kode 03B/03C (termasuk perbaikan CR-IQA-01) belum ada di `main`. Boleh saya siapkan
    cabang integrasi ke `main` untuk kamu tinjau?
+6. **Amandemen 01 (D6):** setujui atau ubah ambang "varian cent gugur bila > 20% peluang development ter-skip di arm 1%" dan tangga modal 100 → 250 → 500 → 1.000 → 2.000.
 
 ## Yang tetap tidak boleh
 

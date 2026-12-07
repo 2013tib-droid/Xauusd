@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.20, 7 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.21, 7 December 2026)
+
+> **v1.21 delta.** B6 (RQ-01): the owner decided on a cent/micro account at USD 100, with a capital-ladder fallback ([amendment 01](XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md)). Its status is DECIDED, PENDING BROKER EVIDENCE AND THRESHOLD CONFIRMATION (D6). B17 now needs both the standard and the cent/micro spec exports (B4, B4b).
 
 > **v1.20 delta (Claude takeover).** B1: candidate `ed4bcbe` cross-agent reproduced and fuzzed. It is not independent, so closure is pending. B10: **CLOSED** (ruleset *Protect main* active, `uji` required). B11/B12: the v1.19 documentation is merged via #17, and the bootstrap now runs as PR #18. Hosted checks at `7b29014` are green on the pre-#17 base and a refreshed run is pending. New: B15 research stack not on `main`; B16 simulator independent QA; B17 broker spec qualification. Everything below the delta table is the v1.17 snapshot, retained for history.
 

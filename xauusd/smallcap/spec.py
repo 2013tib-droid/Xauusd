@@ -68,6 +68,11 @@ def stress_set():
     return [base, *single, joint]
 
 
+def required_equity(spec, stop_per_oz, round_trip_cost_per_oz, rate):
+    """Ekuitas minimum agar lot minimum muat di anggaran `rate` untuk stop tertentu."""
+    return (stop_per_oz + round_trip_cost_per_oz) * spec.min_lot * spec.contract_size / rate
+
+
 def max_stop_at_min_lot(spec, equity, rate, round_trip_cost_per_oz):
     """Jarak stop maksimum (USD/oz) yang masih bisa diambil dengan lot minimum."""
     budget = equity * rate

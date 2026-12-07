@@ -101,7 +101,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.20, 7 Desember 2026 (pengambilalihan engineering oleh Claude: verifikasi status, reproduksi CR-IQA-01, simulator akun USD 100).</p>
+  <p class="hint">Per log versi 1.21, 7 Desember 2026 (keputusan owner: akun cent dulu, tambah modal sebagai cadangan; sebelumnya v1.20 pengambilalihan engineering oleh Claude).</p>
 
   <div class="summary">
     <div class="tile">
@@ -278,7 +278,7 @@
   <p class="hint">Dari QA konsolidasi independen dan penerimaan final LS-IQA-01, 7 Desember 2026 (log v1.19), diperbarui v1.20. Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
   <div class="find">
     <span class="tag cond">MED</span><span><strong>CR-IQA-01</strong> Dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. v1.20: kandidat <span class="code">ed4bcbe</span> direproduksi dan di-fuzz lintas-agen; menunggu QA independen atau keputusanmu.</span>
-    <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: skenario risiko 0,5–2% hampir tidak bisa bertransaksi. *Dampak desain riset, bukan bug.</span>
+    <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: di akun standar tidak ada skenario 0,5–7% yang muat pada SL wajar. *Dampak desain riset, bukan bug. v1.21: diputuskan memakai akun cent dulu, lalu tambah modal; menunggu bukti broker dan konfirmasi ambang (D6).</span>
     <span class="tag cond">MED</span><span><strong>GOV-IQA-01</strong> Cabang low-storage/OAuth membawa salinan log master yang berbeda; merge akan merusak log kanonik. (Codex)</span>
     <span class="tag cond">MED</span><span><strong>B15 Integrasi riset</strong> Kode 03B/03C (termasuk perbaikan CR-IQA-01) belum ada di <code>main</code>. Butuh keputusanmu (D5).</span>
     <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified.</span>
@@ -423,6 +423,16 @@
   </details>
 
   <details class="hist" open>
+    <summary>7 Des — Keputusan modal kecil: akun cent dulu <span class="code">v1.21</span></summary>
+    <ul>
+      <li>Keputusanmu dicatat sebagai amandemen preregistrasi 01, sebelum ada data atau hasil yang bisa memengaruhinya.</li>
+      <li>Varian utama: USD 100 di akun cent/micro, kalau broker menyediakannya dan spesifikasinya bisa dibuktikan. Cadangan: modal dinaikkan menurut tangga tetap 100 → 250 → 500 → 1.000 → 2.000. Pemilihan anak tangga hanya dari spesifikasi broker dan jarak stop periode development, tidak pernah dari profit.</li>
+      <li>Fakta: dengan SL wajar 12–21 USD/oz (TRADING_PLAN §3.2), akun standar 0,01 lot butuh modal 1.230–2.130 USD untuk risiko 1%. Di USD 100, tidak ada skenario 0,5–7% yang muat.</li>
+      <li>Simulator kini mendukung modal awal selain USD 100. Kriteria penerimaan dan semua gerbang tidak berubah.</li>
+    </ul>
+  </details>
+
+  <details class="hist">
     <summary>7 Des — Pengambilalihan engineering oleh Claude <span class="code">v1.20 · 88ab68a</span></summary>
     <ul>
       <li>Status dicek ulang lewat API GitHub. PR #17 sudah di-merge, sehingga <code>main</code> = <span class="code">997f378</span>. CI dan deployment Pages untuk SHA itu <strong>success</strong>. Isi halaman publik belum bisa dicek dari cloud dan perlu dicek owner.</li>
@@ -446,7 +456,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.20.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.21.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -455,7 +465,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.20 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.21 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 

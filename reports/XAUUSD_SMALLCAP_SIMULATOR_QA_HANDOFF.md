@@ -42,3 +42,11 @@ Hasil penulis (Linux, Python 3.12): 22/22 tes baru lolos; `tests/` 366 passed / 
 
 Kualitas strategi, data historis, kalender, dan spec broker yang sebenarnya. Simulator ini belum boleh dijalankan
 pada data nyata sampai Phase 04 diotorisasi.
+
+## Tambahan v1.21 (amandemen 01)
+
+`initial_equity` sekarang mengalir dari CLI ke simulasi. Fungsi baru `required_equity()` dan tiga tes ditambahkan
+(25 tes baru secara total). Peninjau diminta memeriksa juga:
+- ambang 50% dan "di atas modal awal" diskalakan, bukan tetap USD 50/100;
+- ekuivalensi rasio antara kontrak kecil dan modal besar;
+- tabel modal minimum di [amandemen 01](XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md) cocok dengan rumusnya.

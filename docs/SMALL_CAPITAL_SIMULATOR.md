@@ -51,10 +51,20 @@ exit_reason, adverse_mid, adverse_spread, favorable_mid, favorable_spread, night
 pada sisi eksekusi: bid untuk long, ask untuk short. Validasi menolak stop di sisi yang salah, mark adverse yang
 lebih baik dari entry/exit, waktu yang mundur, dan unit yang tumpang-tindih.
 
+## Akun cent dan tangga modal (amandemen 01)
+
+Keputusan owner 7 Desember 2026: varian utama memakai akun cent/micro; kalau tidak bisa, modal dinaikkan menurut
+tangga 100 → 250 → 500 → 1.000 → 2.000. Lihat [amandemen 01](../reports/XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md).
+Di simulator, akun cent hanyalah `BrokerSpec` dengan `contract_size` lebih kecil, dan modal awal diatur lewat
+`--initial-equity`. Ambang 50% dan "di atas modal awal" ikut diskalakan. Tes
+`test_smaller_contract_equals_larger_capital` mengunci ekuivalensinya: USD 100 dengan 10 oz/lot setara (dalam rasio)
+dengan USD 1.000 dengan 100 oz/lot. `required_equity()` menghitung modal minimum untuk satu jarak stop.
+
 ## Menjalankan
 
 ```bash
 python3 -m xauusd.smallcap.run --synthetic --paths 2000 --out /tmp/smallcap   # mekanika saja
+python3 -m xauusd.smallcap.run --synthetic --initial-equity 500 --out /tmp/smallcap500
 python3 -m pytest tests/test_smallcap.py -q
 ```
 

@@ -31,9 +31,9 @@ ILLUSTRATIVE_SPEC = BrokerSpec(
 )
 
 
-def chronological(arr, spec, rate, policy, stress):
+def chronological(arr, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY):
     n = len(arr["side"])
-    r = simulate(arr, np.arange(n)[None, :], spec, rate, policy, stress)
+    r = simulate(arr, np.arange(n)[None, :], spec, rate, policy, stress, initial_equity)
     executed = int(r["executed"][0])
     executed_idx = np.flatnonzero(r["lots"][0] > 0)
     planned = r["planned_pct"][0][~np.isnan(r["planned_pct"][0])]
@@ -66,16 +66,16 @@ def chronological(arr, spec, rate, policy, stress):
     return out, executed_idx
 
 
-def monte_carlo(arr, spec, rate, policy, idx):
+def monte_carlo(arr, spec, rate, policy, idx, initial_equity=INITIAL_EQUITY):
     res = {}
     for stress in stress_set():
-        r = simulate(arr, idx, spec, rate, policy, stress)
+        r = simulate(arr, idx, spec, rate, policy, stress, initial_equity)
         res[stress.name] = {
             "paths": int(idx.shape[0]),
             "censored_paths": int(r["censored"].sum()),
             "p_hit_50pct_loss": probability(r["hit50"], r["censored"]),
             "p_ruin": probability(r["ruin"], r["censored"]),
-            "p_end_above_initial": probability(r["terminal"] > INITIAL_EQUITY, r["censored"]),
+            "p_end_above_initial": probability(r["terminal"] > initial_equity, r["censored"]),
             "terminal_equity": pct(r["terminal"]),
             "max_drawdown_mtm": pct(r["max_dd"]),
             "longest_losing_streak": pct(r["max_streak"]),
@@ -84,7 +84,8 @@ def monte_carlo(arr, spec, rate, policy, idx):
     return res
 
 
-def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False):
+def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False,
+             initial_equity=INITIAL_EQUITY):
     if not synthetic and not (spec.qualified and units_qualified):
         raise PermissionError(
             "Spec broker dan aliran unit belum qualified. Phase 04 belum diotorisasi; "
@@ -94,20 +95,20 @@ def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False
     stops = np.abs(arr["entry_mid"] - arr["stop"])
     report = {
         "label": SYNTHETIC_LABEL if synthetic else "QUALIFIED INPUT",
-        "spec": spec.to_dict(), "seed": SEED, "block": BLOCK, "paths": paths,
+        "spec": spec.to_dict(), "initial_equity": initial_equity, "seed": SEED, "block": BLOCK, "paths": paths,
         "stop_distance_usd_per_oz": {"min": float(stops.min()), **pct(stops), "max": float(stops.max())},
         "arms": [],
     }
     for rate in BASE_RATES:
         for policy in POLICIES:
-            chrono, executed_idx = chronological(arr, spec, rate, policy, stress_set()[0])
+            chrono, executed_idx = chronological(arr, spec, rate, policy, stress_set()[0], initial_equity)
             arm = {"base_rate": rate, "policy": policy, "chronological": chrono}
             if chrono["status"] == "EVALUATED":
                 # Blok diambil dari trade OOS yang dieksekusi arm ini; jalur dipangkas ke
                 # jumlah trade tertutupnya. Indeks yang sama dipakai semua skenario stress
                 # (common random draws). Sizing, pembulatan, skip, biaya, stop-out diulang.
                 local = block_indices(arr["segment"][executed_idx], paths, BLOCK, SEED)
-                arm["bootstrap"] = monte_carlo(arr, spec, rate, policy, executed_idx[local])
+                arm["bootstrap"] = monte_carlo(arr, spec, rate, policy, executed_idx[local], initial_equity)
                 arm["bootstrap_note"] = ("risiko urutan bersyarat: peluang yang tidak dieksekusi "
                                          "di urutan asli tidak bisa direkonstruksi bootstrap ini")
             report["arms"].append(arm)
@@ -115,11 +116,11 @@ def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False
 
 
 def to_markdown(rep):
-    L = [f"# Simulasi akun USD 100 (RQ-01)\n", f"**{rep['label']}**\n",
+    L = [f"# Simulasi akun USD {rep['initial_equity']:g} (RQ-01)\n", f"**{rep['label']}**\n",
          f"Seed PCG64 {rep['seed']}, blok {rep['block']}, {rep['paths']} jalur. "
          f"Spec: {rep['spec']['source'] or '-'} (qualified={rep['spec']['qualified']}).\n",
          "| Risiko | Kebijakan | Status | Eksekusi | Skip MIN_LOT | Win rate | Ekuitas akhir | MaxDD MTM | "
-         "P(≤ $50) | P(ruin) | P(> $100) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+         f"P(≤ 50%) | P(ruin) | P(> ${rep['initial_equity']:g}) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for a in rep["arms"]:
         c = a["chronological"]
         b = a.get("bootstrap", {}).get("base")
@@ -141,6 +142,8 @@ def main(argv=None):
     ap.add_argument("--spec")
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--paths", type=int, default=PATHS)
+    ap.add_argument("--initial-equity", type=float, default=INITIAL_EQUITY,
+                    help="modal awal USD (amandemen 01: tangga modal)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     spec = BrokerSpec.load(a.spec) if a.spec else ILLUSTRATIVE_SPEC
@@ -151,7 +154,8 @@ def main(argv=None):
         units = make_units()
     else:
         ap.error("--units wajib kecuali --synthetic")
-    rep = evaluate(units, spec, paths=a.paths, synthetic=a.synthetic, units_qualified=a.units_qualified)
+    rep = evaluate(units, spec, paths=a.paths, synthetic=a.synthetic, units_qualified=a.units_qualified,
+                   initial_equity=a.initial_equity)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "smallcap.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, indent=1, default=float)

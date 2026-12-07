@@ -28,7 +28,7 @@ def drawdown_multiplier(dd):
     return np.where(dd < 0.10, 1.0, np.where(dd < 0.20, 0.75, 0.50))
 
 
-def simulate(arr, idx, spec, rate, policy, stress):
+def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY):
     """arr: dict array dari units.to_arrays; idx: int array (P, L) indeks unit per jalur."""
     if policy not in ("fixed", "adaptive"):
         raise ValueError("policy harus fixed atau adaptive")
@@ -42,7 +42,7 @@ def simulate(arr, idx, spec, rate, policy, stress):
     lev = spec.leverage * stress.leverage
     so = spec.stop_out_level
 
-    eq = np.full(P, INITIAL_EQUITY)
+    eq = np.full(P, float(initial_equity))
     hwm = eq.copy()
     min_eq = eq.copy()
     max_dd = np.zeros(P)
@@ -117,9 +117,9 @@ def simulate(arr, idx, spec, rate, policy, stress):
         # adverse, lalu exit.
         hwm = np.where(go, np.maximum(hwm, best), hwm)
         mark(go, worst)
-        hit50 |= go & (worst <= INITIAL_EQUITY * 0.5)
+        hit50 |= go & (worst <= initial_equity * 0.5)
         mark(go, final)
-        hit50 |= go & (final <= INITIAL_EQUITY * 0.5)
+        hit50 |= go & (final <= initial_equity * 0.5)
         hwm = np.where(go, np.maximum(hwm, final), hwm)
 
         pnl = np.where(go, final - eq, 0.0)

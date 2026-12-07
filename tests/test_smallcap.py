@@ -9,7 +9,7 @@ from xauusd.smallcap import BASE_RATES, INITIAL_EQUITY
 from xauusd.smallcap.bootstrap import block_indices, probability, wilson
 from xauusd.smallcap.run import ILLUSTRATIVE_SPEC, evaluate
 from xauusd.smallcap.simulate import drawdown_multiplier, simulate
-from xauusd.smallcap.spec import BrokerSpec, Stress, max_stop_at_min_lot, stress_set
+from xauusd.smallcap.spec import BrokerSpec, Stress, max_stop_at_min_lot, required_equity, stress_set
 from xauusd.smallcap.synthetic import make_units
 from xauusd.smallcap.units import Unit, to_arrays, validate_stream
 
@@ -197,3 +197,37 @@ def test_spec_rejects_inconsistent_lot_grid():
 def test_spec_refuses_unknown_costs_from_mt5_draft():
     with pytest.raises(ValueError, match="belum diketahui"):
         BrokerSpec(100, 0.01, 0.01, 50, 1000, 20, None, None)
+
+
+def test_smaller_contract_equals_larger_capital():
+    # Amandemen 01: akun cent/micro = kontrak lebih kecil. 100 USD dengan 10 oz/lot harus
+    # setara persis (dalam rasio) dengan 1.000 USD dengan 100 oz/lot.
+    units = make_units(n=200, seed=11)
+    arr = to_arrays(units)
+    idx = np.arange(len(units))[None, :]
+    small = simulate(arr, idx, replace(SPEC, contract_size=10), 0.02, "adaptive", BASE, 100.0)
+    big = simulate(arr, idx, SPEC, 0.02, "adaptive", BASE, 1000.0)
+    assert small["executed"][0] == big["executed"][0] > 0
+    assert small["terminal"][0] / 100 == pytest.approx(big["terminal"][0] / 1000)
+    assert small["max_dd"][0] == pytest.approx(big["max_dd"][0])
+
+
+def test_required_equity_matches_trading_plan_stops():
+    # TRADING_PLAN §3.2: SL wajar 12–21 USD/oz. Akun standar 0,01 lot = 1 oz.
+    assert required_equity(SPEC, 15.0, 0.30, 0.01) == pytest.approx(1530.0)
+    assert required_equity(SPEC, 21.0, 0.30, 0.07) == pytest.approx(304.2857, abs=1e-3)
+    cent = replace(SPEC, contract_size=1)  # ilustrasi: 0,01 lot = 0,01 oz
+    assert required_equity(cent, 15.0, 0.30, 0.01) == pytest.approx(15.30)
+
+
+def test_half_capital_threshold_scales_with_initial_equity():
+    u = unit(stop=1960.0, exit_mid=2010.0, adverse=1949.0)
+    arr = to_arrays([u])
+    # 5% dari 1.000 -> 0,01 lot. Mark likuidasi: bid 1948,90 - slippage 0,05 = 1948,85;
+    # entry 2000,15 -> rugi 51,30 per oz -> 948,70: bukan kehilangan 50%.
+    r = simulate(arr, np.zeros((1, 1), int), SPEC, 0.05, "fixed", BASE, 1000.0)
+    assert r["lots"][0, 0] == pytest.approx(0.01)
+    assert r["min_equity"][0] == pytest.approx(948.70)
+    assert not r["hit50"][0]
+    # Trade yang sama di modal 100 USD melewati ambang 50 USD.
+    assert simulate(arr, np.zeros((1, 1), int), SPEC, 0.50, "fixed", BASE, 100.0)["hit50"][0]
