@@ -1,12 +1,14 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.16 | Updated: 7 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.17 | Updated: 7 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
 Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; coordinated remediation published, protocol v2 reproduced; 13/13 archived research failure dispositions independently accepted. Coordinated delta IQA PASS WITH LIMITATIONS; DQA-R-01 MEDIUM engineering fix published, independent closure pending; Phase 04 remains blocked. Actual realtime writer independently verified synthetic; RT-DQA-01 synthetic external watermark fix published, independent and native qualification pending; recovery/bridge remain open. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, targeted DQA-R-01 remediation and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; six parallel readiness plans and three low-storage plans published; Google Drive private archive low-storage implementation published; independent QA PASS WITH LIMITATIONS; LS-IQA-01–05 engineering remediation published, independent acceptance pending; native qualification pending; real data qualification and operational verification are the critical path. Native realtime qualification is a separate path from Phase 04. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
+
+**v1.17 (release remediation, 7 Dec):** Stop-coverage candidate and QA automation published for targeted verification. Canonical history reconciled, small-capital protocol preregistered and calendar candidates proposed. Main adoption, owner approvals and all operational NO-GO gates remain pending.
 
 **v1.16 (consolidated release-readiness IQA, 7 Dec):** Drive OAuth candidate 81fde6f engineering PASS WITH LIMITATIONS (hosted Windows DPAPI verified; native NOT VERIFIED); owner may begin Google configuration. LS-IQA-02–05 CLOSED, LS-IQA-01 PARTIAL (prior independent re-verification f24063c accepted). RT-DQA-01 CLOSED synthetic. DQA-R-01 NOT closed: new CR-IQA-01 MEDIUM (two consecutive non-timely opens skip a later complete-bar stop breach, +USD 22.40 vs ≥ −24.00) blocks Phase 04. RQ-01: at USD 100 with 0.01 min lot, 0.5%/1% risk admit stops ≤ $0.20/$0.70 only. Main still unprotected. Critical path is now owner-side (OAuth native, data rights, pilot authorization) plus one small Codex fix.
 
@@ -243,9 +245,23 @@ Source: Claude independent audit, this repository. QA branch claude/xauusd-qa-re
 - Further audits: only targeted CR-IQA-01 re-verification and review of owner-produced native evidence.
 - Reports: XAUUSD_CONSOLIDATED_RELEASE_READINESS_IQA.md, XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md, XAUUSD_CODEX_REMEDIATION_INSTRUCTIONS.md, XAUUSD_OWNER_ACTIONS_RELEASE_READINESS.md; evidence reports/xauusd_consolidated_release_iqa/evidence/; probes scripts/consolidated_release_iqa/. No implementation change, merge, settings change, OAuth use, broker connection, acquisition, pilot or trading.
 
+### 7 December 2026 — Independent low-storage re-verification and follow-up
+
+- Claude's targeted re-verification of `00f5b01` closed LS-IQA-02 through LS-IQA-05 in their verified scope. Evidence includes four Linux volume-alias layouts, both 252-point restart sweeps with journal loss and search lag, the original replay CLI test, and five Java Bounded mutants killed. LS-IQA-01 was PARTIAL because identity aliases, publisher-held HMAC and replayable receipts still allowed unsupported backup claims. [Independent QA at f24063c](https://github.com/2013tib-droid/Xauusd/blob/f24063c7113d213395a7cf72b1d8a06c68e49737/reports/XAUUSD_LOW_STORAGE_TARGETED_REVERIFICATION.md)
+- The subsequent Drive OAuth candidate `81fde6f` passed seven hosted synthetic jobs, including Windows DPAPI/ACL tests with a mock Drive. Owner authorization, real Drive behavior and an independent native restore remain pending. [OAuth test report](https://github.com/2013tib-droid/Xauusd/blob/383f81976d186579d4ab5791500ef9f68e09ef9e/reports/XAUUSD_GOOGLE_DRIVE_OAUTH_TEST_REPORT.md)
+- The final targeted candidate uses provider-derived identities, verifier-only Ed25519 signing, time-limited full restore evidence and a creation-time folder reservation anchor. Independent QA acceptance of the follow-up and the native Windows N1–N7 gates remain pending. Historical pilot **NO-GO**. Provider **BLOCKED**. Phase 04 **NOT AUTHORIZED**. Backup **NOT ESTABLISHED**. [Targeted QA handoff](https://github.com/2013tib-droid/Xauusd/blob/6d2d79fb4a06bd77da1d8de41f11189b0b20108b/reports/XAUUSD_LS_IQA_FINAL_HANDOFF.md)
+
+### 7 December 2026 — Release-readiness remediation and reconciliation
+
+- CR-IQA-01 is the remaining DQA-R-01 execution coverage defect. The candidate advances stop evidence across admissible consecutive unconfirmed opens in both replay paths. Six independent cases were adopted unchanged. Closure requires targeted independent re-verification.
+- Reconciled both v1.16 records, including the backup follow-up and newer OAuth candidate. Hosted CI succeeded for OAuth callback/recovery candidate `9764fb857adeb21c1c323bf265278d3fae4729ab` ([run](https://github.com/2013tib-droid/Xauusd/actions/runs/47787394217)) and accepted-key validation candidate `6d2d79fb4a06bd77da1d8de41f11189b0b20108b` ([run](https://github.com/2013tib-droid/Xauusd/actions/runs/47789049424)). Independent acceptance of the changed scope and native gates remain pending.
+- Implementation branches restore the main log and dashboard. The proposed canonical-history check requires current main ancestry, a documentation-only change and a matching version bump for both files. Main enforcement depends on owner adoption of the workflow, CODEOWNERS and required checks.
+- RQ-01 methodology registered for review and calendar candidates proposed. Provider qualification and execution authorization remain outstanding.
+- All operational release restrictions remain in force. See the [implementation report](reports/XAUUSD_RELEASE_REMEDIATION_IMPLEMENTATION.md) and [updated blocker matrix](reports/XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md).
+
 ## 5. Next actions — ordered gates
-1. Codex C1: fix CR-IQA-01 (separate stop coverage from target coverage) in replay.py and phase03c/execution.py; adopt the six probes unchanged; refresh integrated candidate with hosted exact-SHA CI. Then Claude: targeted CR-IQA-01 re-verification only.
-2. Codex C2–C3: restore canonical log on low-storage/OAuth branches and protect it; adopt independent OAuth, low-storage reverify and RT provider probes into workflows. C4: preregister RQ-01 handling. C5: propose calendar source.
+1. Independent QA: verify the CR-IQA-01 stop coverage candidate on the exact research and integration SHAs in the implementation report.
+2. Owner and QA: review canonical history protection and adopted CI, approve the RQ-01 protocol and calendar qualification plan, and retain the independent backup and native gates.
 3. Owner GitHub: apply main ruleset (require PR + check `uji`, block force push); close PR #13; open and merge bootstrap PR, then require `Main INT-CAL provenance`; decide PR #11; merge QA documentation branch to publish progress page.
 4. Owner Windows/Google: follow OAuth owner runbook at 81fde6f (preflight, Desktop client drive.file, authorize/inspect, separately approved provision and synthetic interrupt/resume, refresh across restart). Report output codes only.
 5. Owner data: confirm provider rights (XM MT5 or Dukascopy); written authorization for a bounded pilot window; approve calendar source; ask broker about smaller contract sizes (RQ-01).
@@ -291,6 +307,8 @@ Use this file as the canonical project log. On each new audit or engineering rep
 | 1.15 | 2026-12-07 | LS-IQA-01–05 engineering remediation published; seven hosted jobs passed; independent acceptance pending. |
 
 | 1.16 | 2026-12-07 | Consolidated release-readiness IQA: OAuth engineering PASS WITH LIMITATIONS; LS-IQA re-verification recorded; RT-DQA-01 closed synthetic; CR-IQA-01 blocks Phase 04; RQ-01 min-lot constraint; governance findings; phase GO/NO-GO. |
+| 1.16 | 2026-12-07 | Parallel low-storage record retained. Independent LS-IQA-02–05 closure, OAuth synthetic evidence and LS-IQA-01 follow-up. |
+| 1.17 | 2026-12-07 | CR-IQA-01 candidate, coverage regressions, CI and canonical history remediation, RQ-01 protocol and calendar evaluation. |
 
 ## 8. Reference links
 - https://github.com/2013tib-droid/Xauusd
@@ -338,4 +356,3 @@ Use this file as the canonical project log. On each new audit or engineering rep
 Status: OWNER REQUIREMENT RECORDED — RESEARCH EXECUTION BLOCKED. Target initial equity USD 100. Evaluate per-trade risk of 0.5%, 1%, 2%, 3%, 5%, and 7%; compare fixed fractional risk with equity-based adaptive risk. Model compounding, minimum lot, spread, commission, slippage, margin and stop-out. Evaluate maximum drawdown, risk of ruin, losing streak, probability of losing 50% of capital, and probability of capital growth. Use Monte Carlo and stress testing only after data and strategy validation requirements are met and applicable execution authorization is granted. Retain target win rate >60% and positive expectancy, without relaxing existing acceptance thresholds. Report growth versus capital-loss trade-offs; do not select solely by highest profit. Risk of 5–7% is a research scenario only, not live approval.
 
 All existing authorization gates and fail-closed policy remain unchanged. No trading engine changes, historical execution, pilot or live trading without separate approval. No research results or profitability are claimed.
-

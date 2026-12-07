@@ -1,0 +1,21 @@
+# XAUUSD release remediation implementation
+
+7 December 2026 · Review candidates published on GitHub. Phase 04 and all operational release gates remain NO-GO.
+
+## Execution
+
+CR-IQA-01 completes the remaining DQA-R-01 path in 03B candle replay and 03C M1 replay. Each open position maintains a timestamp through which complete, valid, timely and calendar-admissible bars have provided contiguous stop evidence. A bar at that timestamp checks the adverse bid low or ask high even when its opening quote is absent, delayed or mismatched. A stop breach exits at the modeled stop or the worse side open if it opened through the stop, with the existing slippage, at bar availability. In a stop/target conflict the stop wins. Ordinary coverage and target credit still require a matching timely quote. An interruption in bar evidence prevents subsequent disconnected bars from extending stop coverage. Recovery then uses the existing DATA_GAP and censoring policy with observed execution evidence.
+
+The research and integration candidates contain identical execution files and regression test blobs. The synthetic registry checksum changed from `e21cdcc9ef68c2f647a2bdd173a9702c0ba6fdadda27cee6dd1e594d01da928c` to `408158b27d6adfd89890b7d0eae5d1bbee31871a8639a79e0febe03ddacc6270`. The structural delta is confined to the source SHA, source tree and their dependent manifest and candidate hashes. The experiment data, metrics, selections and outcomes are identical. See [regression evidence](XAUUSD_CR_IQA_01_REGRESSION_EVIDENCE.md) and [hosted CI](XAUUSD_RELEASE_HOSTED_CI.md).
+
+## Governance and integration
+
+- The actual Git main ref inspected was `0515bd5d52366452fd3c7a2b7616e387e828df86`. PR #11 is open at `6ac0653407baa9f415c004c5db74214eca58cf50`. GitHub's metadata reported it as unmergeable and gave a different base SHA from the locally fetched main ref. A local trial merge against the fetched main was clean, so current-base hosted checks and owner disposition remain required. [PR #11](https://github.com/2013tib-droid/Xauusd/pull/11)
+- PR #13 is an open, unmerged draft at `a71b92ebccaa113f9d3803b261a40968d49881da`. Bootstrap `b1d528806defba6d01c563186b74647042a35cad` is on `codex/targeted-workflow-bootstrap-v112`, has a clean local trial merge, and changes only the two CI workflows relative to its merge base. Exact-SHA API queries returned zero push and pull-request runs and branch search found no bootstrap PR. Owner controls bootstrap, PR #13 disposition and protection. [PR #13](https://github.com/2013tib-droid/Xauusd/pull/13) · [Bootstrap](https://github.com/2013tib-droid/Xauusd/commit/b1d528806defba6d01c563186b74647042a35cad)
+- GOV-IQA-01 branch remediation restores the canonical main log and dashboard on the low-storage and OAuth candidates, the later backup follow-up, and the refreshed integration candidate. Their verification compares both paths with fetched main. The docs candidate starts from QA commit `1f04100b13d0946c5969476ad4bcb4a4f45f6009`, retains its v1.16 history, and incorporates the parallel v1.16 backup record plus newer hosted OAuth and backup evidence in v1.17.
+- The proposed canonical-history workflow rejects stale heads that change the protected files, requires a documentation-only changeset and checks the version bump and synchronization. CODEOWNERS names the owner for both paths and the guard. Main's ruleset must enforce up-to-date branches, the check and code-owner review to make these protections mandatory. See [blocker matrix](XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md).
+- Hosted CI integrates the six unchanged stop probes and the systematic cases, OAuth probes and an enforced mutation threshold, low-storage targeted probes with isolated crash sweeps, and the independent RT-DQA-01 provider suite. OAuth's original synthetic URL fixture used a string that matched the existing secret scanner. The adopted probe now uses a shorter dummy query while testing the same unsupported parameter condition. The scanner is unchanged.
+
+## Gated research deliverables
+
+[USD 100 preregistration](XAUUSD_SMALL_CAPITAL_PREREGISTRATION.md) · [Calendar recommendation](XAUUSD_HISTORICAL_NEWS_CALENDAR_RECOMMENDATION.md) · [Independent QA handoff](XAUUSD_CR_IQA_01_QA_HANDOFF.md).

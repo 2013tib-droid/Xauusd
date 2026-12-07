@@ -1,0 +1,43 @@
+name: Canonical project history
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  canonical-progress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check canonical documentation against the current PR base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          log=XAUUSD_MASTER_PROJECT_LOG.md
+          dashboard=web/progres.html
+          if git diff --quiet "$BASE" "$HEAD_SHA" -- "$log" "$dashboard"; then
+            exit 0
+          fi
+          git merge-base --is-ancestor "$BASE" "$HEAD_SHA" || {
+            echo "::error::Refresh the branch on main before changing canonical project history."
+            exit 1
+          }
+          git diff --exit-code "$BASE" "$HEAD_SHA" -- . \
+            ":(exclude)$log" ":(exclude)$dashboard" ':!reports/**' ':!docs/**' \
+            ':!.github/CODEOWNERS' ':!.github/workflows/canonical-progress.yml' || {
+            echo "::error::Publish canonical project history through a documentation PR."
+            exit 1
+          }
+          base_version=$(git show "$BASE:$log" | sed -nE 's/^Version: ([0-9]+\.[0-9]+) .*/\1/p')
+          head_version=$(git show "$HEAD_SHA:$log" | sed -nE 's/^Version: ([0-9]+\.[0-9]+) .*/\1/p')
+          test -n "$base_version" && test -n "$head_version" && test "$base_version" != "$head_version"
+          test "$(printf '%s\n' "$base_version" "$head_version" | sort -V | tail -1)" = "$head_version"
+          case "$(git show "$HEAD_SHA:$dashboard")" in
+            *"versi $head_version,"*) ;;
+            *) echo "::error::Update the progress dashboard to the new log version."; exit 1 ;;
+          esac

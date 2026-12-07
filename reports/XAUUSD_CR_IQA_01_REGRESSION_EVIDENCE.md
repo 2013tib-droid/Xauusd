@@ -1,0 +1,19 @@
+# CR-IQA-01 regression evidence for DQA-R-01
+
+The exact QA file from `1f04100b13d0946c5969476ad4bcb4a4f45f6009` was adopted unchanged. On local Python 3.12 the six independent tests all failed against `829528b5afb49cf329c2c74c704bdc330cfb5ad0`. The signature was an observed stop skipped and a profitable DATA_GAP recovery exit. The same file passed 6/6 against the new execution blobs.
+
+The 272 additional tests in `test_stop_coverage.py` enumerate all missing-or-late combinations of lengths 1–6 on both sides. Each chain test compares M1 and 15-minute replay, checks modeled price and observation time and asserts exactly one exit before recovery. Twenty additional cases cover incomplete bars, calendar overlaps, excessive bar delay, target-only unconfirmed bars, and an open through the stop. A break in admissible stop evidence prevents subsequent stale bars from filling. The recovery exit uses only the actually observed quote. Target-only ranges earn no target fill.
+
+Reproduce on the research or integration checkout using configuration and dependencies from the checked-out workflow:
+
+```bash
+export IQA_CANDIDATE_ROOT="$PWD" PYTHONTZPATH="" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+python -m pytest -q --dense scripts/coordinated_delta_iqa/research \
+  scripts/consolidated_release_iqa/test_dqa_r01_consecutive.py \
+  scripts/consolidated_release_iqa/test_stop_coverage.py
+python scripts/coordinated_delta_iqa/mutate_delta.py --candidate "$PWD" \
+  --python "$(command -v python)" --group research --only S19,S20 \
+  --out /tmp/xauusd-stop-mutations.json
+```
+
+S19 and S20 remove stop-coverage advancement independently in the two engines. The mutation runner treats assertion failures as kills and excludes collection errors. See [exact-commit CI evidence](XAUUSD_RELEASE_HOSTED_CI.md).
