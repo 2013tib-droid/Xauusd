@@ -1,18 +1,18 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.14 | Updated: 7 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.15 | Updated: 7 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
-Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; coordinated remediation published, protocol v2 reproduced; 13/13 archived research failure dispositions independently accepted. Coordinated delta IQA PASS WITH LIMITATIONS; DQA-R-01 MEDIUM engineering fix published, independent closure pending; Phase 04 remains blocked. Actual realtime writer independently verified synthetic; RT-DQA-01 synthetic external watermark fix published, independent and native qualification pending; recovery/bridge remain open. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, targeted DQA-R-01 remediation and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; six parallel readiness plans and three low-storage plans published; Google Drive private archive low-storage implementation published; independent QA PASS WITH LIMITATIONS; LS-IQA-01 MEDIUM and four LOW findings require targeted disposition; native qualification pending; real data qualification and operational verification are the critical path. Native realtime qualification is a separate path from Phase 04. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
+Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; coordinated remediation published, protocol v2 reproduced; 13/13 archived research failure dispositions independently accepted. Coordinated delta IQA PASS WITH LIMITATIONS; DQA-R-01 MEDIUM engineering fix published, independent closure pending; Phase 04 remains blocked. Actual realtime writer independently verified synthetic; RT-DQA-01 synthetic external watermark fix published, independent and native qualification pending; recovery/bridge remain open. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, targeted DQA-R-01 remediation and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; six parallel readiness plans and three low-storage plans published; Google Drive private archive low-storage implementation published; independent QA PASS WITH LIMITATIONS; LS-IQA-01–05 engineering remediation published, independent acceptance pending; native qualification pending; real data qualification and operational verification are the critical path. Native realtime qualification is a separate path from Phase 04. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
 
 ## 3. Phase register
 | Phase | Scope | Current reported status | Remaining gate |
 |---|---|---|---|
 | 02A | Backtesting engine | PASS WITH LIMITATIONS | Preserve approved baseline |
-| 02B | Historical data and acquisition | HDR2 R3 engineering PASS WITH LIMITATIONS; low-storage candidate synthetic CI PASS | LS-IQA-01–05 targeted remediation, Windows/cache, Drive/backup, rights, pilot/provider/calendar qualification |
+| 02B | Historical data and acquisition | HDR2 R3 engineering PASS WITH LIMITATIONS; low-storage candidate synthetic CI PASS | LS-IQA-01–05 targeted independent re-verification, Windows/cache, Drive/backup, rights, pilot/provider/calendar qualification |
 | 03A | Signal design | Design reported | No historical optimization until authorized |
 | 03B | Strategy framework | Independent QA PASS WITH LIMITATIONS | DQA-R-01 stop-loss/tick path targeted fix and re-verification |
 | 03C | Quant research framework | Independent QA PASS WITH LIMITATIONS; synthetic quarantine only | DQA-R-01 targeted fix, material-data statistical validation |
@@ -208,9 +208,19 @@ Source: owner-supplied Claude report, not independently rerun by GPT. QA branch 
 - Verdict synthetic engineering/storage/archive/replay PASS WITH LIMITATIONS; Windows/Drive native/historical pilot NO-GO; provider BLOCKED; backup NOT ESTABLISHED. Native handoff N1–N7 pending. No broker/OAuth/Drive/historical/implementation/merge/settings changes reported.
 - Reports XAUUSD_LOW_STORAGE_INDEPENDENT_QA.md, XAUUSD_LOW_STORAGE_SAFETY_GATE_MATRIX.md, XAUUSD_LOW_STORAGE_NATIVE_HANDOFF.md; evidence reports/xauusd_low_storage_iqa/evidence/ and scripts/low_storage_iqa/. Targeted remediation only; retain all operational authorization gates.
 
+### 7 December 2026 — Low-storage targeted remediation
+Source: owner-supplied Codex report; GPT has not independently rerun tests or inspected implementation. Branch codex/phase-02b-low-storage-remediation, SHA 00f5b015f7d9eee7529f46463f2db29b8bf3524a.
+- LS-IQA-01: authenticated full-restore evidence from independently qualified destination, matching bytes and SHA-256; otherwise BACKUP_NOT_ESTABLISHED. Automatic source deletion prohibited. Actual independent backup remains unqualified.
+- LS-IQA-02: Java aggregates resolved volume aliases, fails closed on unknown identity; initial Python checks and legacy 250 GiB gate preserved.
+- LS-IQA-03: pinned remote reservation for Drive IDs; reconcile after journal loss/search lag; ambiguous state stops publication, duplicates retained.
+- LS-IQA-04/05: replay CLI tzdata 2026.6 and actual Java Bounded exporter with synthetic ticks/mock vendor APIs exercised on hosted Linux and Windows.
+- Hosted run 47737063900 reported seven jobs passed; Linux 141 adopted cases including five crash sweeps, Windows 132 passed (four Linux filesystem cases skipped, five crash sweeps Linux only). Original 134 invariants and controlled 39/42 mutation evidence retained, not claimed as fresh mutation rerun.
+- LS-IQA-06–11 documented; indivisible getTicks cache overshoot risk remains. Native Windows volume, JForex, Drive, independent backup qualification open; historical pilot NO-GO. Targeted independent acceptance of LS-IQA-01–05 pending; no operational authorization implied.
+- Report XAUUSD_LOW_STORAGE_TARGETED_REMEDIATION.md at candidate SHA.
+
 ## 5. Next actions — ordered gates
 1. Review CI drafts and PR #11 topology; bootstrap provenance on unrelated hosted PR before requiring it; owner applies protection and verify via API. Collector R51 closure accepted; DC-IQA-01 requires target-host evidence. Retain Phase 04 protocol/holdout and demo-only runbook blockers.
-2. Claude: targeted re-verification of published DQA-R-01 stop execution, RT-DQA-01 watermark and changed CI/governance paths only. Separate low-storage QA completed; remediate LS-IQA-01–05 and targeted re-verification only. Native bridge/recovery requirements remain explicit before native use. Do not repeat closed HDR2 or unchanged 03BC/05A audits absent material evidence.
+2. Claude: targeted re-verification of published DQA-R-01 stop execution, RT-DQA-01 watermark and changed CI/governance paths only. Separate low-storage QA completed; LS-IQA-01–05 remediation published; targeted re-verification only. Native bridge/recovery requirements remain explicit before native use. Do not repeat closed HDR2 or unchanged 03BC/05A audits absent material evidence.
 3. Owner track: use published native delta runbook; check storage and environment, provider rights and calendar/news evidence; independently review native evidence and qualify UTC/recovery only under applicable authorization. Do not repeat proven checks without justification.
 4. Retain R5.1 closure; separate written demo-check authorization and pilot authorization, real tick density/storage sizing, bounded diagnostic pilot and independent disposition.
 5. Historical provider pilot and full acquisition require separate authorization, qualified tick bid/ask data and verified calendar.
@@ -253,6 +263,8 @@ Use this file as the canonical project log. On each new audit or engineering rep
 
 | 1.14 | 2026-12-07 | Low-storage independent QA PASS WITH LIMITATIONS; backup independence and four LOW findings pending targeted remediation. |
 
+| 1.15 | 2026-12-07 | LS-IQA-01–05 engineering remediation published; seven hosted jobs passed; independent acceptance pending. |
+
 ## 8. Reference links
 - https://github.com/2013tib-droid/Xauusd
 - https://github.com/2013tib-droid/Xauusd/blob/3f87c03a215c0fb8a3a45325b54e74b67a545b0b/reports/PHASE_02B_HDR2_WINPREP_R3_INDEPENDENT_QA.md
@@ -285,6 +297,9 @@ Use this file as the canonical project log. On each new audit or engineering rep
 - https://github.com/2013tib-droid/Xauusd/tree/5cfe70036198381d66ed01a79ad4c2b531091ff7/reports
 
 - https://github.com/2013tib-droid/Xauusd/tree/2587fa9/reports
+
+- https://github.com/2013tib-droid/Xauusd/blob/00f5b015f7d9eee7529f46463f2db29b8bf3524a/reports/XAUUSD_LOW_STORAGE_TARGETED_REMEDIATION.md
+- https://github.com/2013tib-droid/Xauusd/actions/runs/47737063900
 
 ## 9. Owner directive — Small Capital & Adaptive Risk Research (2026-12-06)
 
