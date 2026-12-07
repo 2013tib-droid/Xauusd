@@ -243,7 +243,7 @@ def test_tampered_session_url_never_receives_token(installation):
     for forged in ("https://evil.example/upload/drive/v3/files?upload_id=abc",
                    "http://www.googleapis.com/upload/drive/v3/files?upload_id=abc",
                    "https://www.googleapis.com/drive/v3/files/x?upload_id=abc",
-                   "https://www.googleapis.com/upload/drive/v3/files?upload_id=abc&callback=x"):
+                   "https://www.googleapis.com/upload/drive/v3/files?upload_id=abc&cb=x"):
         tampered = deepcopy(store.saved)
         for item in tampered["journal"]["objects"].values():
             if "session" in item:
