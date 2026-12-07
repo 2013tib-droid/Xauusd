@@ -63,18 +63,34 @@ Backtester web hanya menerima offset tetap; untuk data ber-DST, CLI yang lebih a
 > Perhatikan tandanya terbalik: `Etc/GMT-3` berarti **UTC+3**. Ini konvensi POSIX,
 > bukan salah ketik.
 
-Verifikasi cepat setelah export — sesi Asia harus terlihat paling sepi:
+Verifikasi setelah export — satu perintah:
 
 ```bash
-python3 -c "
-from xauusd.data import load_csv, add_session
-df = add_session(load_csv('data/XAUUSD_M15.csv', source_tz='Etc/GMT-3'))
-print((df.high - df.low).groupby(df.session).mean().round(3))
-"
+python3 -m xauusd.cekdata --data data/XAUUSD_M15.csv
 ```
 
-Yang benar: `london` dan `ny` punya range rata-rata jelas lebih besar daripada `asia`.
-Kalau `asia` yang paling besar, zona waktumu salah.
+Tanpa `--source-tz`, skrip ini membandingkan `Europe/Athens`, `Etc/GMT-2`, `Etc/GMT-3`,
+dan `UTC`, lalu memilih yang cocok. Acuannya jadwal pasar emas yang mengikuti CME:
+jeda harian 17:00–18:00 jam New York, tutup Jumat 17:00, buka Minggu 18:00, sepanjang
+tahun. Kalau zona benar, celah-celah itu jatuh di jam New York yang sama di musim panas
+dan musim dingin. Offset tetap pada server yang ikut DST akan meleset 1 jam di salah satu
+musim, dan itu langsung terlihat. Sebagai cek kedua, sesi Asia harus yang paling sepi.
+
+Selain zona waktu, skrip ini memeriksa:
+- rentang tanggal: kurang dari 3 bulan berarti berhenti, kurang dari 12 bulan diberi catatan
+- stempel ganda dan baris yang terbuang saat parsing
+- celah: libur, riwayat bolong, lubang kecil
+- bar dengan OHLC tidak konsisten
+- lonjakan harga
+- spread di kolom `<SPREAD>`
+
+Exit code 1 (`JANGAN LANJUT`) berarti hasil backtest di atas data itu tidak bisa dipercaya.
+
+Dengan `Europe/Athens`, wajar muncul catatan ±4 minggu per tahun yang bergeser 1 jam:
+broker konvensi "NY close" pindah DST di tanggal AS, Athens di tanggal Eropa.
+
+Untuk menguji alur ini tanpa data riil, `tests/mt5_palsu.py` membuat export MT5 tiruan
+(UTF-16, jam server = New York + 7). Harganya acak dan hasil backtest-nya tidak berarti.
 
 ## Cara 2 — CSV dari sumber lain
 

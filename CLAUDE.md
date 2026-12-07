@@ -24,11 +24,14 @@ Beberapa pasal yang paling sering relevan:
 - **§8** — urutan validasi: backtest → demo → live 0,25% → risiko penuh. Jangan pernah
   menyarankan melompatinya.
 
-## Dua perintah
+## Perintah utama
 
 ```bash
 # "Strategi ini layak dipakai?" — menguji ke data masa lalu
 python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 --strategy all
+
+# "Datanya layak dipakai?" — cek export MT5 (zona waktu, celah, bar rusak) sebelum backtest
+python3 -m xauusd.cekdata --data data/XAUUSD_M15.csv
 
 # "Sekarang ada setup yang sah?" — memotret kondisi terkini jadi halaman HTML
 python3 -m xauusd.now --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \

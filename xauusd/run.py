@@ -15,6 +15,7 @@ import sys
 from . import metrics
 from .data import load_csv, synthetic
 from .engine import Backtest, Config
+from .konsol import amankan
 from .strategies import REGISTRY
 
 
@@ -65,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    amankan()
     args = build_parser().parse_args(argv)
 
     if args.synthetic:

@@ -20,6 +20,7 @@ import pandas as pd
 from . import brief_html
 from .brief import CONTRACT_PRESETS, build, contract_spec, drop_forming_bar, load_news
 from .data import load_csv
+from .konsol import amankan
 from .macro import parse_macro
 from .strategies import REGISTRY
 
@@ -76,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    amankan()
     args = build_parser().parse_args(argv)
 
     now = (

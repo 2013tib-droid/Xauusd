@@ -1,0 +1,504 @@
+"""Cek kualitas export M15 dari MT5 sebelum dipakai backtest.
+
+Contoh:
+    python -m xauusd.cekdata --data data/XAUUSD_M15.csv
+    python -m xauusd.cekdata --data data/XAUUSD_M15.csv --source-tz Europe/Athens
+
+Tanpa --source-tz, beberapa zona yang umum dibandingkan dan yang paling cocok
+dipilih. Cara memeriksa zona waktu: pasar emas (CME, dan broker yang mengikuti
+likuiditasnya) berhenti setiap hari 17:00–18:00 jam New York, tutup Jumat 17:00,
+dan buka Minggu 18:00 jam New York — sepanjang tahun, ikut DST Amerika. Kalau
+--source-tz benar, celah-celah itu jatuh di jam New York yang sama di musim
+panas maupun musim dingin. Kalau salah, celahnya bergeser.
+
+Exit code 0 berarti data boleh dipakai (baca catatannya). Exit code 1 berarti
+berhenti dulu: hasil backtest di atas data ini tidak akan berarti apa-apa.
+
+Skrip ini hanya membaca berkas; tidak ada yang diubah atau dikirim.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .data import _sniff_encoding, add_session, load_csv
+from .konsol import amankan
+
+NY = "America/New_York"
+KANDIDAT = ("Europe/Athens", "Etc/GMT-2", "Etc/GMT-3", "UTC")
+JEDA_NY = 17 * 60  # menit sejak tengah malam New York
+BUKA_MINGGU_NY = 18 * 60
+JEDA_MAKS = pd.Timedelta(hours=2)
+
+OK, INFO, CATATAN, STOP = "OK", "INFO", "CATATAN", "STOP"
+
+
+@dataclass
+class Temuan:
+    level: str
+    judul: str
+    detail: list[str] = field(default_factory=list)
+
+
+@dataclass
+class CekZona:
+    tz: str
+    offset_panas: float | None  # jam, terhadap jadwal New York yang diharapkan
+    offset_dingin: float | None
+    minggu_meleset: list[str]
+    sumber: str
+    asia_paling_sepi: bool
+
+
+# ---------------------------------------------------------------- celah waktu
+
+
+def _menit_ny(ts: pd.DatetimeIndex) -> np.ndarray:
+    ny = ts.tz_convert(NY)
+    return (ny.hour * 60 + ny.minute).to_numpy()
+
+
+def _musim_panas_ny(ts: pd.DatetimeIndex) -> np.ndarray:
+    offsets = ts.tz_convert(NY).map(lambda t: t.utcoffset().total_seconds() / 3600)
+    return np.asarray(offsets) == -4
+
+
+def _selisih_jam(menit: np.ndarray, harapan: int) -> np.ndarray:
+    d = (menit - harapan + 720) % 1440 - 720  # bungkus ke −12..+12 jam
+    return d / 60
+
+
+def celah(df: pd.DataFrame, tf: pd.Timedelta) -> pd.DataFrame:
+    """Semua celah antar-bar, dengan jenisnya.
+
+    jenis: "akhir_pekan" (Jumat → Minggu/Senin), "jeda" (celah ≤ 2 jam terpanjang
+    dalam satu hari dagang), "lubang" (celah ≤ 2 jam lainnya), "panjang"
+    (> 2 jam di luar akhir pekan: libur atau data hilang).
+    """
+    idx = df.index
+    diff = idx[1:] - idx[:-1]
+    pos = np.flatnonzero(diff > tf)
+    mulai = idx[pos] + tf
+    akhir = idx[pos + 1]
+    g = pd.DataFrame({"mulai": mulai, "akhir": akhir, "durasi": akhir - mulai})
+    if g.empty:
+        g["jenis"] = pd.Series(dtype=object)
+        return g
+
+    mulai_ny = pd.DatetimeIndex(g.mulai).tz_convert(NY)
+    akhir_ny = pd.DatetimeIndex(g.akhir).tz_convert(NY)
+    akhir_pekan = (
+        (g.durasi >= pd.Timedelta(hours=24))
+        & np.isin(mulai_ny.day_of_week, [4, 5])
+        & np.isin(akhir_ny.day_of_week, [6, 0])
+        & (g.durasi <= pd.Timedelta(days=4))
+    )
+    pendek = g.durasi <= JEDA_MAKS
+    jenis = np.where(akhir_pekan, "akhir_pekan", np.where(pendek, "lubang", "panjang"))
+    g["jenis"] = jenis
+
+    # Satu jeda per hari dagang: celah pendek terpanjang (hari dagang dimulai
+    # ±18:00 New York, jadi geser 6 jam supaya jedanya masuk hari yang sama).
+    hari = (mulai_ny + pd.Timedelta(hours=6)).strftime("%Y-%m-%d")
+    g["hari"] = np.asarray(hari)
+    kandidat = g[g.jenis == "lubang"]
+    if not kandidat.empty:
+        terpanjang = kandidat.sort_values("durasi", ascending=False).groupby("hari").head(1)
+        g.loc[terpanjang.index, "jenis"] = "jeda"
+    return g
+
+
+def cek_zona(df: pd.DataFrame, tz: str, tf: pd.Timedelta) -> CekZona:
+    g = celah(df, tf)
+    jeda = g[g.jenis == "jeda"]
+    buka = g[g.jenis == "akhir_pekan"]
+
+    # Jeda harian hanya bisa dipercaya kalau muncul di sebagian besar hari.
+    n_hari = max(1, len(np.unique((df.index.tz_convert(NY) + pd.Timedelta(hours=6)).date)))
+    if len(jeda) >= 0.5 * n_hari:
+        waktu = pd.DatetimeIndex(jeda.mulai)
+        harapan, sumber = JEDA_NY, "jeda harian 17:00 New York"
+    elif len(buka):
+        waktu = pd.DatetimeIndex(buka.akhir)
+        harapan, sumber = BUKA_MINGGU_NY, "pembukaan Minggu 18:00 New York"
+    else:
+        sesi = add_session(df)
+        rng = (sesi.high - sesi.low).groupby(sesi.session).mean()
+        return CekZona(tz, None, None, [], "tidak ada celah untuk dicek", _asia_sepi(rng))
+
+    selisih = _selisih_jam(_menit_ny(waktu), harapan)
+    panas = _musim_panas_ny(waktu)
+
+    def modus(x):
+        return float(pd.Series(x).mode().iloc[0]) if len(x) else None
+
+    off_panas, off_dingin = modus(selisih[panas]), modus(selisih[~panas])
+    acuan = off_panas if off_panas is not None else off_dingin
+    meleset = waktu[selisih != acuan]
+    minggu = sorted({f"{t.isocalendar().year}-W{t.isocalendar().week:02d}" for t in meleset})
+
+    sesi = add_session(df)
+    rng = (sesi.high - sesi.low).groupby(sesi.session).mean()
+    return CekZona(tz, off_panas, off_dingin, minggu, sumber, _asia_sepi(rng))
+
+
+def _asia_sepi(rng: pd.Series) -> bool:
+    if not {"asia", "london", "ny"} <= set(rng.index):
+        return False
+    return bool(rng["asia"] < rng["london"] and rng["asia"] < rng["ny"])
+
+
+def _skor(c: CekZona, rentang_tahun: float) -> tuple:
+    benar = c.offset_panas in (0, None) and c.offset_dingin in (0, None)
+    return (not benar, not c.asia_paling_sepi, len(c.minggu_meleset) / max(rentang_tahun, 0.1))
+
+
+def _ringkas_offset(c: CekZona) -> str:
+    def f(x):
+        return "-" if x is None else f"{x:+g} j"
+
+    return f"panas {f(c.offset_panas)}, dingin {f(c.offset_dingin)}"
+
+
+# ------------------------------------------------------------- pemeriksaan
+
+
+def _baca_mentah(path: Path) -> pd.DataFrame:
+    # Sama persis dengan load_csv, supaya hitungan baris bisa dibandingkan.
+    return pd.read_csv(
+        path, sep=None, engine="python", skipinitialspace=True, encoding=_sniff_encoding(path)
+    )
+
+
+def _kolom(raw: pd.DataFrame, *nama: str):
+    lower = {str(c).strip().lower(): c for c in raw.columns}
+    return next((lower[n] for n in nama if n in lower), None)
+
+
+def cek_struktur(raw: pd.DataFrame, df: pd.DataFrame) -> Temuan:
+    detail = [f"{len(raw):,} baris di berkas, {len(df):,} bar terbaca setelah parsing."]
+    level = OK
+    d, t = _kolom(raw, "<date>", "date"), _kolom(raw, "<time>", "time")
+    dup = 0
+    if d is not None and t is not None:
+        dup = int((raw[d].astype(str) + " " + raw[t].astype(str)).duplicated().sum())
+        if dup:
+            level = CATATAN
+            detail.append(f"{dup} stempel waktu ganda — loader memakai yang pertama.")
+    hilang = len(raw) - len(df) - dup
+    if hilang > 0:
+        level = CATATAN
+        detail.append(
+            f"{hilang} baris dibuang: stempel tak terbaca, jam yang tidak ada/ganda saat "
+            "pergantian DST, atau OHLC kosong."
+        )
+    if hilang > 0.01 * len(raw):
+        level = STOP
+        detail.append("Lebih dari 1% baris hilang — format berkas kemungkinan tidak sesuai.")
+    return Temuan(level, "Struktur berkas", detail)
+
+
+def deteksi_tf(df: pd.DataFrame) -> pd.Timedelta:
+    diff = pd.Series(df.index[1:] - df.index[:-1])
+    return diff.mode().iloc[0] if len(diff) else pd.Timedelta(minutes=15)
+
+
+def cek_timeframe(tf: pd.Timedelta) -> Temuan:
+    menit = tf.total_seconds() / 60
+    if menit == 15:
+        return Temuan(OK, "Timeframe", ["M15."])
+    if menit == 5:
+        return Temuan(CATATAN, "Timeframe", ["M5 — tambahkan --timeframe 5 saat backtest."])
+    return Temuan(
+        STOP, "Timeframe", [f"Jarak antar-bar paling umum {menit:g} menit, bukan M15/M5."]
+    )
+
+
+def cek_rentang(df: pd.DataFrame, sekarang: pd.Timestamp, tz: str) -> Temuan:
+    awal, akhir = df.index[0], df.index[-1]
+    hari = (akhir - awal).days
+    detail = [
+        f"{awal.tz_convert(tz):%Y-%m-%d %H:%M} → {akhir.tz_convert(tz):%Y-%m-%d %H:%M} "
+        f"jam server ({hari / 30.44:.1f} bulan)."
+    ]
+    level = OK
+    if hari < 90:
+        level = STOP
+        detail.append("Kurang dari 3 bulan — terlalu pendek untuk kesimpulan apa pun.")
+    elif hari < 365:
+        level = CATATAN
+        detail.append(
+            "Kurang dari 12 bulan. Breakout dan SMC hanya ±1 setup per 1–2 minggu, "
+            "jadi jumlah trade-nya akan terlalu sedikit (docs/DATA.md)."
+        )
+    if awal > pd.Timestamp("2023-02-01", tz="UTC"):
+        level = max(level, CATATAN, key=_urutan)
+        detail.append(
+            "Data mulai setelah Januari 2023. Kalau kamu meminta sejak 2023.01.01, broker "
+            "hanya menyimpan riwayat sependek ini — catat dan laporkan."
+        )
+    umur = (sekarang - akhir).days
+    if umur > 7:
+        level = max(level, CATATAN, key=_urutan)
+        detail.append(f"Bar terakhir {umur} hari yang lalu — export tidak sampai hari ini?")
+    return Temuan(level, "Rentang data", detail)
+
+
+def cek_ohlc(df: pd.DataFrame, tz: str) -> Temuan:
+    salah = (
+        (df.high < df.low)
+        | (df.high < df[["open", "close"]].max(axis=1))
+        | (df.low > df[["open", "close"]].min(axis=1))
+        | (df[["open", "high", "low", "close"]] <= 0).any(axis=1)
+    )
+    n = int(salah.sum())
+    if n == 0:
+        return Temuan(OK, "Konsistensi OHLC", ["Semua bar: low ≤ open/close ≤ high, harga > 0."])
+    contoh = [f"  {t.tz_convert(tz):%Y-%m-%d %H:%M}" for t in df.index[salah][:5]]
+    level = STOP if n > 0.001 * len(df) else CATATAN
+    return Temuan(level, "Konsistensi OHLC", [f"{n} bar tidak konsisten, mis.:", *contoh])
+
+
+def cek_lonjakan(df: pd.DataFrame, tf: pd.Timedelta, tz: str) -> Temuan:
+    rng = df.high - df.low
+    acuan = rng.rolling(96 * 5, min_periods=96).median()
+    rasio = rng / acuan
+    sambung = pd.Series(df.index, index=df.index).diff() == tf
+    loncat = (df.open - df.close.shift()).abs() / acuan
+    tanda = ((rasio > 15) | (sambung & (loncat > 10))).fillna(False)
+    n = int(tanda.sum())
+    if n == 0:
+        return Temuan(OK, "Lonjakan harga", ["Tidak ada bar dengan range > 15× median."])
+    top = rasio[tanda].sort_values(ascending=False).head(5)
+    contoh = [
+        f"  {t.tz_convert(tz):%Y-%m-%d %H:%M}  range {rng[t]:.2f} (≈{r:.0f}× median)"
+        for t, r in top.items()
+    ]
+    return Temuan(
+        CATATAN,
+        "Lonjakan harga",
+        [
+            f"{n} bar dengan range atau loncatan jauh di atas normal. Bisa rilis berita "
+            "(asli), bisa data rusak. Cocokkan beberapa dengan chart MT5:",
+            *contoh,
+        ],
+    )
+
+
+def cek_celah(df: pd.DataFrame, tf: pd.Timedelta, tz: str) -> Temuan:
+    g = celah(df, tf)
+    lubang = g[g.jenis == "lubang"]
+    panjang = g[g.jenis == "panjang"].sort_values("durasi", ascending=False)
+    detail = [
+        f"{(g.jenis == 'akhir_pekan').sum()} akhir pekan, {(g.jenis == 'jeda').sum()} jeda harian, "
+        f"{len(panjang)} penutupan panjang di luar akhir pekan, {len(lubang)} lubang kecil."
+    ]
+    level = OK
+    if len(panjang):
+        detail.append("Penutupan panjang terbesar (libur wajar; selain itu, data hilang):")
+        for _, r in panjang.head(8).iterrows():
+            detail.append(
+                f"  {r.mulai.tz_convert(tz):%Y-%m-%d %a %H:%M} selama "
+                f"{r.durasi.total_seconds() / 3600:.1f} jam"
+            )
+    hilang_bar = int((lubang.durasi / tf).sum())
+    if hilang_bar > 0.005 * len(df):
+        level = CATATAN
+        detail.append(
+            f"Lubang kecil menghilangkan ±{hilang_bar} bar ({hilang_bar / len(df):.1%}). "
+            "Indikator di sekitar lubang bisa sedikit melenceng."
+        )
+    if (panjang.durasi > pd.Timedelta(days=4)).any():
+        level = CATATAN
+        detail.append("Ada celah > 4 hari — riwayat broker bolong di situ.")
+    return Temuan(level, "Celah data", detail)
+
+
+def temuan_zona(c: CekZona, rentang_tahun: float) -> Temuan:
+    detail = [f"Acuan: {c.sumber}. Pergeseran terhadap acuan: {_ringkas_offset(c)}."]
+    off = [x for x in (c.offset_panas, c.offset_dingin) if x is not None]
+    if not off:
+        return Temuan(CATATAN, "Zona waktu", ["Tidak ada celah yang bisa dipakai sebagai acuan."])
+    if len(set(off)) > 1:
+        return Temuan(
+            STOP,
+            "Zona waktu",
+            [
+                *detail,
+                "Pergeseran musim panas dan musim dingin BERBEDA: server ikut DST tapi zona "
+                "yang dipilih tidak (atau sebaliknya). Data separuh tahun bergeser 1 jam.",
+            ],
+        )
+    if off[0] != 0:
+        arah = "terlalu besar" if off[0] < 0 else "terlalu kecil"
+        return Temuan(
+            STOP,
+            "Zona waktu",
+            [
+                *detail,
+                f"Seluruh data bergeser {off[0]:+g} jam — offset --source-tz {arah} "
+                f"{abs(off[0]):g} jam. Filter sesi akan salah.",
+            ],
+        )
+    level = OK
+    per_tahun = len(c.minggu_meleset) / max(rentang_tahun, 0.1)
+    if c.minggu_meleset:
+        level = CATATAN
+        detail.append(
+            f"{len(c.minggu_meleset)} minggu (±{per_tahun:.0f}/tahun) bergeser 1 jam: "
+            f"{', '.join(c.minggu_meleset[:6])}{' …' if len(c.minggu_meleset) > 6 else ''}."
+        )
+        detail.append(
+            "Wajar untuk Europe/Athens: Eropa pindah DST di tanggal berbeda dari AS "
+            "(Maret dan Oktober–November). Bar di minggu-minggu itu tergeser 1 jam."
+        )
+    if per_tahun > 8:
+        level = STOP
+        detail.append("Terlalu banyak minggu yang bergeser — zona ini tidak cocok.")
+    if not c.asia_paling_sepi:
+        level = STOP
+        detail.append("Cek sesi gagal: Asia BUKAN sesi paling sepi.")
+    else:
+        detail.append("Cek sesi: Asia paling sepi, London dan NY lebih ramai — sesuai.")
+    return Temuan(level, "Zona waktu", detail)
+
+
+def cek_spread(raw: pd.DataFrame, df: pd.DataFrame) -> Temuan | None:
+    col = _kolom(raw, "<spread>", "spread")
+    if col is None:
+        return None
+    sp = pd.to_numeric(raw[col], errors="coerce").dropna()
+    if sp.empty:
+        return None
+    med, p95 = sp.median(), sp.quantile(0.95)
+    return Temuan(
+        INFO,
+        "Spread (kolom <SPREAD>, satuan point)",
+        [
+            f"Median {med:g} point, persentil 95 {p95:g} point.",
+            f"Kalau 1 point = 0.01 (GOLD 2 desimal): median ≈ ${med / 100:.2f}, "
+            f"p95 ≈ ${p95 / 100:.2f}. Pastikan dengan field `point` di spec (tugas 6).",
+            "Default backtest --spread 0.25. Spread export ini adalah spread di awal bar, "
+            "bukan saat berita — jangan memakai median sebagai angka yang lebih optimis.",
+        ],
+    )
+
+
+# ----------------------------------------------------------------------- CLI
+
+
+_URUTAN = {OK: 0, INFO: 0, CATATAN: 1, STOP: 2}
+
+
+def _urutan(level: str) -> int:
+    return _URUTAN[level]
+
+
+def pilih_zona(path: Path) -> tuple[str | None, list[CekZona]]:
+    hasil = []
+    for tz in KANDIDAT:
+        df = load_csv(path, source_tz=tz)
+        tahun = (df.index[-1] - df.index[0]).days / 365.25
+        hasil.append((_skor(c := cek_zona(df, tz, deteksi_tf(df)), tahun), c))
+    hasil.sort(key=lambda x: x[0])
+    terbaik_skor, terbaik = hasil[0]
+    cocok = not terbaik_skor[0] and not terbaik_skor[1]
+    return (terbaik.tz if cocok else None), [c for _, c in hasil]
+
+
+def periksa(path: Path, tz: str, sekarang: pd.Timestamp) -> tuple[list[Temuan], pd.Timedelta]:
+    raw = _baca_mentah(path)
+    df = load_csv(path, source_tz=tz)
+    tf = deteksi_tf(df)
+    tahun = (df.index[-1] - df.index[0]).days / 365.25
+    temuan = [
+        cek_struktur(raw, df),
+        cek_timeframe(tf),
+        cek_rentang(df, sekarang, tz),
+        temuan_zona(cek_zona(df, tz, tf), tahun),
+        cek_celah(df, tf, tz),
+        cek_ohlc(df, tz),
+        cek_lonjakan(df, tf, tz),
+    ]
+    spread = cek_spread(raw, df)
+    if spread:
+        temuan.append(spread)
+    return temuan, tf
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="python -m xauusd.cekdata",
+        description="Cek kualitas export MT5 sebelum backtest.",
+    )
+    p.add_argument("--data", required=True, help="CSV hasil Export Bars dari MT5")
+    p.add_argument(
+        "--source-tz",
+        help="zona waktu stempel di berkas; kosongkan untuk membandingkan "
+        f"{', '.join(KANDIDAT)} dan memilih yang cocok",
+    )
+    p.add_argument("--now", help="waktu acuan (UTC) untuk cek umur data; default: sekarang")
+    return p
+
+
+def main(argv=None) -> int:
+    amankan()
+    args = build_parser().parse_args(argv)
+    path = Path(args.data)
+    if not path.exists():
+        print(f"Berkas tidak ditemukan: {path}", file=sys.stderr)
+        return 1
+    sekarang = pd.Timestamp(args.now, tz="UTC") if args.now else pd.Timestamp.now(tz="UTC")
+
+    tz = args.source_tz
+    if tz is None:
+        tz, semua = pilih_zona(path)
+        print("\nPerbandingan zona waktu (pergeseran celah pasar terhadap jadwal New York):")
+        for c in semua:
+            sesi = "Asia paling sepi" if c.asia_paling_sepi else "sesi TIDAK sesuai"
+            print(
+                f"  {c.tz:<14} {_ringkas_offset(c):<26} "
+                f"{len(c.minggu_meleset):>3} minggu meleset  {sesi}"
+            )
+        if tz is None:
+            print(
+                "\n✗ Tidak ada zona kandidat yang cocok. Jangan lanjut: kirim hasil ini dan "
+                "selisih jam MT5 vs WIB ke Claude."
+            )
+            return 1
+        print(f"\nPaling cocok: {tz}. Pemeriksaan lengkap memakai zona ini.")
+
+    temuan, tf = periksa(path, tz, sekarang)
+    print(f"\nBerkas: {path}  |  --source-tz {tz}\n")
+    simbol = {OK: "✓", INFO: "·", CATATAN: "!", STOP: "✗"}
+    for t in temuan:
+        print(f"[{simbol[t.level]}] {t.judul}")
+        for baris in t.detail:
+            print(f"    {baris}")
+        print()
+
+    terburuk = max((t.level for t in temuan), key=_urutan)
+    if terburuk == STOP:
+        print("VERDIKT DATA: JANGAN LANJUT — perbaiki yang bertanda ✗ dulu.")
+        return 1
+    if terburuk == CATATAN:
+        print("VERDIKT DATA: BOLEH LANJUT — baca dan laporkan yang bertanda !.")
+    else:
+        print("VERDIKT DATA: LAYAK.")
+    opsi_tf = " --timeframe 5" if tf == pd.Timedelta(minutes=5) else ""
+    print(
+        "\nLangkah berikut:\n"
+        f"  python -m xauusd.run --data {args.data} --source-tz {tz}{opsi_tf} --strategy all "
+        "--export data/hasil_trade.csv"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
