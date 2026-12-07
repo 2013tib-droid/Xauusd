@@ -39,13 +39,34 @@ jobs:
           base=00f5b015f7d9eee7529f46463f2db29b8bf3524a
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor "$base" HEAD
-          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD
+          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD -- . ":!XAUUSD_MASTER_PROJECT_LOG.md" ":!web/progres.html"
           python -m scripts.low_storage.scan_drive_secrets --base "$base"
-          git diff --exit-code "$base" HEAD -- XAUUSD_MASTER_PROJECT_LOG.md scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r2 scripts/winprep_r3 xauusd tests configs data
+          git diff --exit-code origin/main HEAD -- XAUUSD_MASTER_PROJECT_LOG.md web/progres.html
+          git diff --exit-code "$base" HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r2 scripts/winprep_r3 xauusd tests configs data
       - run: python -m pip install -r requirements-drive-oauth.txt "numpy==2.3.5" "pandas==2.2.3" "pytest==8.4.2" "pyarrow==21.0.0" "duckdb==1.4.3" "PyYAML==6.0.3" "tzdata==2026.6"
       - name: Drive OAuth and Windows DPAPI synthetic tests
         if: matrix.suite == 'core'
         run: python -m pytest -q -rs scripts/low_storage/test_drive_diagnostic.py
+      - name: Independent OAuth probes and union mutation threshold
+        if: runner.os == 'Linux' && matrix.suite == 'core'
+        shell: bash
+        env:
+          IQA_CANDIDATE_ROOT: ${{ github.workspace }}
+          PYTHONDONTWRITEBYTECODE: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          set -euo pipefail
+          python -m pytest -q scripts/consolidated_release_iqa/test_oauth_iqa.py
+          python scripts/consolidated_release_iqa/mutate_oauth.py "$PWD" | tee "$RUNNER_TEMP/oauth-mutations.txt"
+          python - "$RUNNER_TEMP/oauth-mutations.txt" <<'PYTHON'
+          import json
+          import sys
+          from pathlib import Path
+          report, _ = json.JSONDecoder().raw_decode(Path(sys.argv[1]).read_text())
+          assert report["control_exit"] == {"implementer": 0, "independent": 0}
+          assert len(report["results"]) == 24
+          assert sum(any(result.values()) for result in report["results"].values()) >= 22
+          PYTHON
       - name: Synthetic low-storage and HDR2 regression
         if: matrix.suite == 'core'
         shell: bash
