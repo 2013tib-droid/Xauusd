@@ -43,7 +43,7 @@ diubah. Semua yang ditambahkan ada di `scripts/smallcap_qa/` dan laporan ini.
 | `tests/` penuh | **5 error koleksi**: `ModuleNotFoundError: pyarrow` di container ini, tidak terkait simulator |
 | `node web/tests/parity.mjs` | cocok: 9 kasus, 420 trade, 30.000 bar |
 | Probe lintas-agen `scripts/smallcap_qa/` | **66 passed, 19 failed** |
-| Uji mutasi (15 mutan) | lihat [bagian mutasi](#uji-mutasi) |
+| Uji mutasi (15 mutan) | tes penulis menangkap **8/15**, probe QA **14/15** |
 
 | Fokus | Verdikt |
 |---|---|
@@ -182,7 +182,37 @@ estimasinya sendiri. (`test_wilson_upper_never_below_point_estimate_exact` **FAI
 menjalankan tes penulis dan probe ini. Sebuah mutan dihitung tertangkap kalau ada kegagalan baru dibanding baseline.
 19 probe yang sudah gagal di baseline tidak dihitung.
 
-MUTATION_TABLE
+| Mutan | Tes penulis | Probe QA |
+|---|---|---|
+| M01 lot dibulatkan ke atas | TERTANGKAP (8) | TERTANGKAP (14) |
+| M02 urutan MIN_LOT/MARGIN dibalik | lolos | TERTANGKAP (2) |
+| M03 batas censored dibuang | TERTANGKAP (1) | TERTANGKAP (1) |
+| M04 stop-out dinilai di harga exit | TERTANGKAP (13) | TERTANGKAP (36) |
+| M05 ambang 50% tetap USD 50 | lolos | TERTANGKAP (6) |
+| M06 blok menyeberang segmen | TERTANGKAP (1) | TERTANGKAP (4) |
+| M07 spread dihitung dua kali di exit | TERTANGKAP (3) | TERTANGKAP (3) |
+| M08 komisi satu sisi | lolos | TERTANGKAP (1) |
+| M09 seed bergeser | lolos | TERTANGKAP (3) |
+| M10 stress leverage diabaikan | lolos | TERTANGKAP (1) |
+| M11 Wilson z = 1,645 | TERTANGKAP (1) | TERTANGKAP (11) |
+| M12 gerbang sintetis dibuang | TERTANGKAP (1) | TERTANGKAP (1) |
+| M13 HWM tidak dinaikkan mark terbaik | lolos | lolos |
+| M14 slippage keluar tak masuk risiko | TERTANGKAP (1) | TERTANGKAP (8) |
+| M15 bootstrap tidak dipangkas | lolos | TERTANGKAP (2) |
+
+Angka dalam kurung adalah jumlah tes yang menjadi gagal. **Tertangkap: tes penulis 8/15, probe QA 14/15.**
+
+Catatan:
+- **M05 lolos dari tes penulis.** Ambang 50% yang dikunci kembali ke USD 50 tetap lolos dari
+  `test_half_capital_threshold_scales_with_initial_equity`. Di modal 1.000, ekuitas terendah 948,70 tidak
+  melewati USD 50 maupun 500, dan di modal 100 kedua ambang itu sama. Jadi tes itu tidak membedakan ambang yang
+  diskalakan dari ambang tetap. Probe `test_hit50_counts_intra_trade_worst_mark_scaled` dan probe rasio
+  menangkapnya.
+- **M02, M08, M09, M10, M15 juga lolos dari tes penulis**: urutan skip, komisi dua sisi, seed, stress leverage,
+  dan pemangkasan jalur tidak dikunci oleh tes penulis.
+- **M13 lolos dari kedua suite.** Tafsiran "HWM dinaikkan mark terbaik sebelum mark terburuk" (INFO-6) tidak
+  dikunci oleh tes mana pun. Kalau tafsiran ini dipertahankan, perlu tes tangan yang memakai sizing adaptive
+  setelah trade yang mark terbaiknya di atas HWM lama.
 
 ## Perintah reproduksi
 
