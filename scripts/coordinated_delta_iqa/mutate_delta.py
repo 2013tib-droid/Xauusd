@@ -31,7 +31,7 @@ RESEARCH = [
     ("S02 03B suppresses stops without a verified opening quote", RP,
      "if side * (adverse - plan.sl) <= 0:", "if timely and side * (adverse - plan.sl) <= 0:"),
     ("S03 03B target credited on unverified (late) bar", RP,
-     "            elif not timely:\n                continue\n", ""),
+     "            if not timely or position.covered_until != bar.opens_at:\n                continue\n", ""),
     ("S04 03C M1 gap fill at SL", EX,
      "stop_model = series.open if p.side * (series.open - p.plan.sl) < 0 else p.plan.sl",
      "stop_model = p.plan.sl"),
@@ -70,6 +70,10 @@ RESEARCH = [
      "        raise ValueError(\"duplicate event identity\")", "        pass"),
     ("S18 holdout gate on rows removed", WF,
      "            qualification_gate(\"synthetic\", holdout=True)", "            pass"),
+    ("S19 03B stop coverage stalls", RP,
+     "            position.stop_covered_until = bar.closes_at", "            pass"),
+    ("S20 03C M1 stop coverage stalls", EX,
+     "            p.stop_covered_until = bar.closes_at", "            pass"),
 ]
 
 REALTIME = [
@@ -125,7 +129,9 @@ def suites(group, tree, py, dense=False):
             "implementer": ([py, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider",
                              "tests/test_phase_03bc_completion.py", "tests/test_phase_03bc_stop_remediation.py",
                              "tests/test_phase_03c_walk_forward.py"], tree, {}),
-            "independent": ([py, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", str(HERE / "research")]
+            "independent": ([py, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", str(HERE / "research"),
+                             str(HERE.parent / "consolidated_release_iqa/test_dqa_r01_consecutive.py"),
+                             str(HERE.parent / "consolidated_release_iqa/test_stop_coverage.py")]
                             + (["--dense"] if dense else []),
                             str(HERE / "research"), {"IQA_CANDIDATE_ROOT": tree}),
         }

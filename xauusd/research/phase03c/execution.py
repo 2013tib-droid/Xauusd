@@ -1,6 +1,6 @@
 """Availability-ordered execution of unchanged v1 signals on independent accounts."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from math import isfinite
 from zoneinfo import ZoneInfo
@@ -25,6 +25,10 @@ class OpenTrade:
     mae: float = 0
     mfe: float = 0
     used_m1: bool = False
+    stop_covered_until: datetime = field(init=False)
+
+    def __post_init__(self):
+        self.stop_covered_until = self.covered
 
 
 class Replay:
@@ -177,6 +181,8 @@ class Replay:
                 self._exit(price, "TIME_STOP", slip=self.cfg.slippage, midpoint=mid)
             else:
                 p.covered = now
+                if self.resolution == "M1":
+                    p.stop_covered_until = now
         if not self.pending or now < max(self.pending.timestamp, self.pending.entry_at):
             return
         if q.timestamp < self.pending.timestamp:
@@ -211,10 +217,11 @@ class Replay:
         if not p:
             return
         timely = (q is not None and q.timestamp == bar.opens_at
-                  and (q.bid, q.ask) == (bar.bid.open, bar.ask.open))
+                  and (q.bid, q.ask) == (bar.bid.open, bar.ask.open)
+                  and p.covered == bar.opens_at)
         if (not bar.valid(1) or bar.available_at != bar.closes_at
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)
-                or p.covered != bar.opens_at
+                or p.stop_covered_until != bar.opens_at
                 or bar.closes_at > p.quote.timestamp + timedelta(minutes=self.cfg.max_hold_minutes)):
             self._record("MINUTE_IGNORED", reason="M1_COVERAGE_UNVERIFIED", resolution="M1")
             return
@@ -223,6 +230,9 @@ class Replay:
         adverse, favorable = (series.low, series.high) if p.side == 1 else (series.high, series.low)
         stop = p.side * (adverse - p.plan.sl) <= 0
         target = p.side * (favorable - p.plan.tp) >= 0
+        if not stop:
+            # Advance only stop evidence until the opening quote is corroborated.
+            p.stop_covered_until = bar.closes_at
         if not timely and not stop:
             self._record("MINUTE_IGNORED", reason="M1_COVERAGE_UNVERIFIED", resolution="M1")
             return
