@@ -115,6 +115,7 @@ def main():
     parser.add_argument("candidate", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
     candidate = args.candidate.resolve()
     for ident, path, old, _, _ in MUTANTS:
@@ -123,7 +124,8 @@ def main():
     if not control["adopted_ci_suite"]["passed"] or not control["reverify_suite"]["passed"]:
         raise SystemExit(f"control run failed; mutation results would be meaningless: {control}")
     with ThreadPoolExecutor(args.jobs) as pool:
-        results = list(pool.map(lambda m: run_one(candidate, m), MUTANTS))
+        selected = [m for m in MUTANTS if not args.only or m[0] in args.only]
+        results = list(pool.map(lambda m: run_one(candidate, m), selected))
     for r in results:
         print(r["id"], "ADOPTED", "KILLED" if r["adopted_ci_suite"]["killed"] else "SURVIVED",
               "REVERIFY", "KILLED" if r["reverify_suite"]["killed"] else "SURVIVED", "-", r["mutation"])
