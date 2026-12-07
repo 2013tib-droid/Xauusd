@@ -1,7 +1,7 @@
 name: Coordinated synthetic verification
 on:
   push:
-    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research, codex/coordinated-completion, codex/targeted-final-integrated]
+    branches: [codex/coordinated-research, codex/coordinated-integration, codex/coordinated-completion-research, codex/coordinated-completion, codex/targeted-final-integrated, codex/xauusd-release-integration]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
       - run: |
           python scripts/check_dataset_commit.py
           sha256sum -c reports/phase04_refreeze/SHA256SUMS
-          if test "$GITHUB_REF_NAME" = codex/targeted-final-integrated; then
+          if [[ "$GITHUB_REF_NAME" == codex/targeted-final-integrated || "$GITHUB_REF_NAME" == codex/xauusd-release-integration ]]; then
             sha256sum -c reports/phase04_refreeze/targeted-SHA256SUMS
             for seed in 0 4242 99; do
               PYTHONHASHSEED="$seed" python -m xauusd.research.phase03c.walk_forward_registry --source-sha 61447138434387b8977d4cb8f6cbe6d704ccb6ae --output "$RUNNER_TEMP/registry.json"
@@ -49,9 +49,15 @@ jobs:
             git merge-base --is-ancestor 12db284f8eba792929820ce413bb7644b0f440f8 HEAD
             git diff --exit-code 7888e6d5b6339fe160e355217fcebaa0bbe29cef -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py
             git diff --exit-code 625e4f02e018acdd02ac3a5a0973a6f9ac590e8b -- xauusd/realtime tests/realtime tests/independent/phase05a_v2
-          elif test "$GITHUB_REF_NAME" = codex/targeted-final-integrated; then
+          elif [[ "$GITHUB_REF_NAME" == codex/targeted-final-integrated || "$GITHUB_REF_NAME" == codex/xauusd-release-integration ]]; then
             git merge-base --is-ancestor 98950e3d194cbbfce5953ae4b4951ae242cf2d30 HEAD
-            git diff --exit-code 829528b5afb49cf329c2c74c704bdc330cfb5ad0 -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py scripts/coordinated_delta_iqa/research
+            research=829528b5afb49cf329c2c74c704bdc330cfb5ad0
+            if test "$GITHUB_REF_NAME" = codex/xauusd-release-integration; then
+              research=81dc62f6d76e98c8e10cac2ab2aacc1fa3a26502
+              git diff --exit-code "$research" HEAD -- scripts/consolidated_release_iqa/test_dqa_r01_consecutive.py scripts/consolidated_release_iqa/test_stop_coverage.py
+              git diff --exit-code origin/main HEAD -- XAUUSD_MASTER_PROJECT_LOG.md web/progres.html
+            fi
+            git diff --exit-code "$research" -- xauusd/research configs/phase_03c.v2.json reports/phase04_refreeze tests/test_phase_03bc_completion.py scripts/coordinated_delta_iqa/research
             git diff --exit-code 81d6d7ce6f10e9740c866afc0162f05ed069a243 -- xauusd/realtime tests/realtime tests/independent/phase05a_v2 scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
           elif test -f configs/phase_05a.v2.json; then
             git merge-base --is-ancestor 529f2818ba34b7d01500fe2d60ab442a5abaa90d HEAD
@@ -79,7 +85,7 @@ jobs:
           python -m pip install -r requirements-data.txt jsonschema==4.26.0
           IQA_CANDIDATE_ROOT="$PWD" python -m pytest -q --dense scripts/coordinated_delta_iqa/research
   dashboard:
-    if: github.ref_name == 'codex/coordinated-completion' || github.ref_name == 'codex/targeted-final-integrated'
+    if: github.ref_name == 'codex/coordinated-completion' || github.ref_name == 'codex/targeted-final-integrated' || github.ref_name == 'codex/xauusd-release-integration'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

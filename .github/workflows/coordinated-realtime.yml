@@ -1,7 +1,7 @@
 name: Synthetic realtime v2 delta
 on:
   push:
-    branches: [codex/coordinated-realtime, codex/coordinated-completion-realtime, codex/targeted-final-realtime, codex/targeted-final-integrated]
+    branches: [codex/coordinated-realtime, codex/coordinated-completion-realtime, codex/targeted-final-realtime, codex/targeted-final-integrated, codex/xauusd-release-integration]
 permissions:
   contents: read
 jobs:
@@ -25,8 +25,10 @@ jobs:
           python -m pytest -q tests/independent/phase05a_v2 tests/realtime/test_phase_05a_timing_v2.py tests/realtime/test_phase_05a_writer_integration.py tests/realtime/test_collector_v2_handoff.py
           git archive 0f7d2cc548ce4ecc4fd751f5523ee3504c303f70 reports/phase_05a_v2_iqa/tests | tar -x -C "$RUNNER_TEMP"
           python -m pytest -q --runxfail "$RUNNER_TEMP/reports/phase_05a_v2_iqa/tests"
-      - if: startsWith(github.ref_name, 'codex/targeted-final-')
+      - if: startsWith(github.ref_name, 'codex/targeted-final-') || github.ref_name == 'codex/xauusd-release-integration'
         run: python -m pytest -q scripts/coordinated_delta_iqa/test_dqa_realtime_writer.py
+      - if: github.ref_name == 'codex/xauusd-release-integration'
+        run: IQA_CANDIDATE_ROOT="$PWD" python -m pytest -q scripts/consolidated_release_iqa/test_rt_dqa01_provider.py
   realtime-mutations:
     if: github.ref_name == 'codex/targeted-final-realtime'
     runs-on: ubuntu-latest
