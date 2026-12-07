@@ -289,21 +289,29 @@ def test_first_save_failure_leaves_installation_unusable(store, monkeypatch):
         store.load()
 
 
-def test_elevated_default_owner_fails_closed(tmp_path):
+def test_administrators_default_owner_fails_closed(tmp_path):
+    """Simulasi kebijakan 'objek buatan anggota Administrators dimiliki grup Administrators'."""
     user = oauth.current_user_sid()
-    if default_owner() == user:
-        pytest.skip("process default owner is already the user; elevated-owner scenario not reproducible")
     with token_owner(user):
         root = tmp_path / "Elevated"
         root.mkdir()
         runbook_acl(root)
-    store = oauth.WindowsStore(root)          # preflight-equivalent checks pass
-    assert store.load() == {}
-    with pytest.raises(oauth.ProtectionError):
-        store.save({"token": "first"})        # first durable write owned by Administrators
-    with token_owner(user):
+    administrators = win32security.ConvertStringSidToSid("S-1-5-32-544")
+    try:
+        context = token_owner(administrators)
+        context.__enter__()
+    except Exception:
+        pytest.skip("token cannot take Administrators as default owner (not elevated)")
+    try:
+        store = oauth.WindowsStore(root)      # directory checks pass, as in preflight
+        assert store.load() == {}
         with pytest.raises(oauth.ProtectionError):
-            oauth.WindowsStore(root).load()   # later non-elevated run is still refused
+            store.save({"token": "first"})    # new files are owned by Administrators
+    finally:
+        context.__exit__(None, None, None)
+    with token_owner(user):
+        with pytest.raises(oauth.ProtectionError, match="missing"):
+            oauth.WindowsStore(root).load()   # later normal run is still refused
 
 
 # --- Kunci lintas proses -------------------------------------------------------------------
@@ -361,7 +369,8 @@ def test_protected_interrupt_token_expiry_reauthorize_resume(store):
             run("interrupt")
         plan = store.load()["plan"]
         for path in store.root.iterdir():
-            if path.is_file() and not path.name.startswith("fixture-"):
+            # client.oauth.json holds the Desktop client secret by design (owner-only ACL).
+            if path.is_file() and not path.name.startswith("fixture-") and path.name != "client.oauth.json":
                 assert not SECRETS.search(path.read_bytes().decode(errors="replace")), path.name
         api.revoke()
         with pytest.raises(diagnostic.AuthorizationExpired):
