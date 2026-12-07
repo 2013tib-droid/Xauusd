@@ -28,9 +28,15 @@ Harapkan Python `3.12.x` dan `64`, lalu `No broken requirements found.` Untuk in
 $priv = Join-Path $env:LOCALAPPDATA 'XAUUSD QuantLab\DriveOAuth'
 if (Test-Path -LiteralPath $priv) { throw 'Folder sudah ada. Gunakan penyimpanan asli setelah memeriksa ACL.' }
 New-Item -ItemType Directory -Path $priv -Force | Out-Null
-$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-icacls "$priv" /inheritance:r /grant:r "*${sid}:(OI)(CI)F"
-if ($LASTEXITCODE -ne 0) { throw 'Pengaturan ACL gagal' }
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = [System.Security.AccessControl.DirectorySecurity]::new()
+$acl.SetOwner($sid)
+$acl.SetAccessRuleProtection($true, $false)
+$inherit = [System.Security.AccessControl.InheritanceFlags]'ContainerInherit, ObjectInherit'
+$rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
+    $sid, 'FullControl', $inherit, 'None', 'Allow')
+$acl.AddAccessRule($rule)
+Set-Acl -LiteralPath $priv -AclObject $acl -ErrorAction Stop
 icacls "$priv"
 & $python -m scripts.low_storage.drive_diagnostic preflight
 ```

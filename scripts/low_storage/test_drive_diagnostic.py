@@ -339,7 +339,6 @@ def windows_store(tmp_path):
     import win32security
 
     owner = oauth.current_user_sid()
-    sid = win32security.ConvertSidToStringSid(owner)
     flags = win32con.TOKEN_QUERY | win32con.TOKEN_ADJUST_DEFAULT
     token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), flags)
     try:
@@ -350,7 +349,14 @@ def windows_store(tmp_path):
         try:
             root = tmp_path / "private"
             root.mkdir()
-            subprocess.run(["icacls", str(root), "/inheritance:r", "/grant:r", f"*{sid}:(OI)(CI)F"],
+            # Execute the exact ACL setup block from the owner runbook.
+            from pathlib import Path
+
+            guide = Path(__file__).resolve().parents[2] / "reports/XAUUSD_GOOGLE_DRIVE_OAUTH_OWNER_RUNBOOK.md"
+            setup = guide.read_text(encoding="utf-8").split("$sid = ", 1)[1].split('icacls "$priv"', 1)[0]
+            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                            "$priv = $env:XAUUSD_TEST_PRIVATE_ROOT\n$sid = " + setup],
+                           env={**os.environ, "XAUUSD_TEST_PRIVATE_ROOT": str(root)},
                            check=True, capture_output=True)
             yield oauth.WindowsStore(root)
         finally:
