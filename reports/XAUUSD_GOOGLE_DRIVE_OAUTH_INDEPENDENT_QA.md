@@ -66,7 +66,7 @@ Hosted evidence: [`hosted_iqa_run.txt`](oauth_iqa_evidence/hosted_iqa_run.txt). 
 | Run | Result |
 |---|---|
 | Local Linux, Python 3.12.3, IQA suite | **380 passed, 3 xfailed (strict, findings 03/04), 1 module skipped (Windows-only)** — [`linux_iqa_suite.txt`](oauth_iqa_evidence/linux_iqa_suite.txt) |
-| Local Linux, inherited | Engineering OAuth 23 passed + 5 Windows skips; `test_low_storage.py` 11 passed; `scripts/low_storage_iqa -k "not sweep"` 136 passed; LS-IQA re-verification suite (`f24063c`) against the candidate: still running when this commit was made (see follow-up commit) |
+| Local Linux, inherited | Engineering OAuth 23 passed + 5 Windows skips; `test_low_storage.py` 11 passed; `scripts/low_storage_iqa -k "not sweep"` 136 passed; LS-IQA re-verification suite (`f24063c`) against the candidate (`-k "not java"`): **41 passed**; remote fault sweeps crash, crash-after, lose and timeout: 4 passed — [`linux_inherited_regression.txt`](oauth_iqa_evidence/linux_inherited_regression.txt) |
 | Hosted Ubuntu, run [47811664287](https://github.com/2013tib-droid/Xauusd/actions/runs/47811664287) job 146603358918 | Candidate pin printed `CANDIDATE_PIN_OK 9764fb8…`. IQA suite **380 passed, 3 xfailed, Windows module skipped**; engineering OAuth 23 passed + 5 Windows skips; low-storage delta 56 passed. |
 | Hosted Windows, same run, job 146603358481 | IQA suite **417 passed, 3 xfailed, 1 skipped** (the Linux-only fallback probe). All **37 Windows-native tests executed**, none skipped. Engineering OAuth **28 passed, 0 skipped** (re-confirms the five native tests). |
 

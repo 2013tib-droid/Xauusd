@@ -1,0 +1,9 @@
+# Local Linux inherited regression vs candidate 9764fb8
+scripts/low_storage/test_drive_diagnostic.py: 23 passed, 5 skipped (Windows-only)
+scripts/low_storage/test_low_storage.py: 11 passed
+scripts/low_storage_iqa -k 'not sweep': 136 passed, 5 deselected
+LS-IQA reverify suite @ f24063c (-k 'not java'): 41 passed, 5 deselected in 428.33s
+test_c_archive.py::test_remote_fault_sweep_restart_is_exact[crash]: 1 passed
+test_c_archive.py::test_remote_fault_sweep_restart_is_exact[crash-after]: 1 passed
+test_c_archive.py::test_remote_fault_sweep_restart_is_exact[lose]: 1 passed
+test_c_archive.py::test_remote_fault_sweep_restart_is_exact[timeout]: 1 passed
