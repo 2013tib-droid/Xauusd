@@ -1,6 +1,6 @@
 """Synthetic event replay for executable bid/ask brackets."""
 
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
 
 from xauusd.engine import CONTRACT_SIZE
@@ -20,6 +20,10 @@ class Position:
     deadline: datetime
     covered_until: datetime
     plan: RiskPlan
+    stop_covered_until: datetime = field(init=False)
+
+    def __post_init__(self):
+        self.stop_covered_until = self.covered_until
 
 
 class Execution:
@@ -67,7 +71,7 @@ class Execution:
         timely = (q is not None and q.valid() and q.timestamp == bar.opens_at
                   and (q.bid, q.ask) == (bar.bid.open, bar.ask.open))
         for position in self.positions[:]:
-            if position.covered_until != bar.opens_at or bar.opens_at >= position.deadline:
+            if position.stop_covered_until != bar.opens_at or bar.opens_at >= position.deadline:
                 continue
             side, plan = position.side, position.plan
             adverse = bar.bid.low if side == 1 else bar.ask.high
@@ -76,9 +80,12 @@ class Execution:
                 opening = bar.bid.open if side == 1 else bar.ask.open
                 base = opening if side * (opening - plan.sl) < 0 else plan.sl
                 self._exit(position, base - side * self.cfg.slippage, "STOP", bar.available_at, modeled=True)
-            elif not timely:
                 continue
-            elif side * (favorable - plan.tp) >= 0:
+            # Contiguous OHLC evidence rules out a stop even without a timely open.
+            position.stop_covered_until = bar.closes_at
+            if not timely or position.covered_until != bar.opens_at:
+                continue
+            if side * (favorable - plan.tp) >= 0:
                 self._exit(position, plan.tp, "TARGET", bar.available_at)
             else:
                 position.covered_until = bar.closes_at
