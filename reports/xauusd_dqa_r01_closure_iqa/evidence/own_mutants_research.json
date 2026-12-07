@@ -1,0 +1,62 @@
+[
+  {
+    "mutant": "Q1 03B through-stop ignores open",
+    "file": "xauusd/research/replay.py",
+    "killed": true,
+    "summary": "25 failed, 384 passed, 10 deselected in 0.90s"
+  },
+  {
+    "mutant": "Q2 03B target on unconfirmed open",
+    "file": "xauusd/research/replay.py",
+    "killed": true,
+    "summary": "119 failed, 290 passed, 10 deselected in 2.02s"
+  },
+  {
+    "mutant": "Q3 03B target beats stop",
+    "file": "xauusd/research/replay.py",
+    "killed": true,
+    "summary": "31 failed, 378 passed, 10 deselected in 1.54s"
+  },
+  {
+    "mutant": "Q4 03B delayed bar admitted",
+    "file": "xauusd/research/replay.py",
+    "killed": true,
+    "summary": "9 failed, 400 passed, 10 deselected in 1.09s"
+  },
+  {
+    "mutant": "Q5 M1 timely ignores ordinary coverage",
+    "file": "xauusd/research/phase03c/execution.py",
+    "killed": false,
+    "summary": "409 passed, 10 deselected in 0.91s"
+  },
+  {
+    "mutant": "Q6 M1 through-stop ignores open",
+    "file": "xauusd/research/phase03c/execution.py",
+    "killed": true,
+    "summary": "25 failed, 384 passed, 10 deselected in 1.13s"
+  },
+  {
+    "mutant": "Q7 M1 target beats stop",
+    "file": "xauusd/research/phase03c/execution.py",
+    "killed": true,
+    "summary": "31 failed, 378 passed, 10 deselected in 1.29s"
+  },
+  {
+    "mutant": "Q8 M1 delayed bar admitted",
+    "file": "xauusd/research/phase03c/execution.py",
+    "killed": true,
+    "summary": "9 failed, 400 passed, 10 deselected in 1.18s"
+  },
+  {
+    "mutant": "Q9 03B stop cursor not checked",
+    "file": "xauusd/research/replay.py",
+    "killed": true,
+    "summary": "20 failed, 389 passed, 10 deselected in 1.21s"
+  },
+  {
+    "mutant": "Q10 M1 stop cursor not checked",
+    "file": "xauusd/research/phase03c/execution.py",
+    "killed": true,
+    "summary": "20 failed, 389 passed, 10 deselected in 1.17s"
+  }
+]

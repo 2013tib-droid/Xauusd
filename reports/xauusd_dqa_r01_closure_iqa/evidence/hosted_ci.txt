@@ -1,0 +1,39 @@
+# Hosted CI at exact candidate SHAs (GitHub REST, queried 2026-12-07T12:43:49Z)
+## head_sha=ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f
+run 47810538655 "DQA-R-01 stop coverage" event=push attempt=1 status=completed conclusion=success head_sha=ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f branch=codex/xauusd-cr-iqa-01
+## head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+run 47810535831 "DQA-R-01 stop coverage" event=push attempt=1 status=completed conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd branch=codex/xauusd-release-integration
+run 47810536018 "Synthetic realtime v2 delta" event=push attempt=1 status=completed conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd branch=codex/xauusd-release-integration
+run 47810535838 "Coordinated synthetic verification" event=push attempt=1 status=completed conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd branch=codex/xauusd-release-integration
+## jobs run 47810538655
+job 146599480322 "stops (independent)" conclusion=success head_sha=ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f
+job 146599480628 "stops (mutations)" conclusion=success head_sha=ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f
+job 146599480684 "stops (regression)" conclusion=success head_sha=ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f
+## jobs run 47810535831
+job 146599469012 "stops (regression)" conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+job 146599469404 "stops (independent)" conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+job 146599469481 "stops (mutations)" conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+## jobs run 47810535838
+job 146599469017 "dashboard" conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+job 146599469361 "synthetic" conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+job 146599471421 "research-delta" conclusion=skipped head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+## jobs run 47810536018
+job 146599469828 "realtime" conclusion=success head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+job 146599472450 "realtime-mutations" conclusion=skipped head_sha=c9d25401f1b85ea4282645b421615fd8bd1583bd
+## result lines extracted from job logs
+job 146599480684:
+  550 passed, 3 xfailed, 133 warnings in 176.19s (0:02:56)
+job 146599480322:
+  278 passed, 3 warnings in 1.05s
+  46 passed in 1014.90s (0:16:54)
+job 146599480628:
+  {"implementer": 2, "independent": 2, "either": 2, "total": 2}
+job 146599469012:
+  1187 passed, 3 xfailed, 134 warnings in 825.73s (0:13:45)
+job 146599469404:
+  278 passed, 3 warnings in 0.74s
+  46 passed in 678.54s (0:11:18)
+job 146599469481:
+  {"implementer": 2, "independent": 2, "either": 2, "total": 2}
+job 146599469361:
+  1187 passed, 3 xfailed, 134 warnings in 825.94s (0:13:45)

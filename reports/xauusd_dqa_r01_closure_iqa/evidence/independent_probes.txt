@@ -1,0 +1,68 @@
+# Independent DQA-R-01 closure probes (scripts/dqa_r01_closure_iqa): 400 seeded fuzz chains vs reference model + both-path parity, 1 coverage check, 8 scheduled-reopen, 2 reopen parity, 8 censoring = 419 tests
+## B 829528b5afb49cf329c2c74c704bdc330cfb5ad0
+E         comparison failed
+E         comparison failed
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15-1-touch]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15-1-through]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15--1-touch]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15--1-through]
+test_closure_and_censoring.py::test_scheduled_reopen_paths_agree[1]
+test_closure_and_censoring.py::test_scheduled_reopen_paths_agree[-1]
+test_closure_and_censoring.py::test_end_of_input_censoring_after_unconfirmed_chain[1-1-True]
+test_closure_and_censoring.py::test_end_of_input_censoring_after_unconfirmed_chain[1--1-True]
+test_closure_and_censoring.py::test_end_of_input_censoring_after_unconfirmed_chain[15-1-True]
+test_closure_and_censoring.py::test_end_of_input_censoring_after_unconfirmed_chain[15--1-True]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[12]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[27]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[68]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[109]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[125]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[128]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[130]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[141]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[204]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[213]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[227]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[236]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[239]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[243]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[246]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[287]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[305]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[320]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[332]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[369]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[370]
+test_oracle_fuzz.py::test_fuzz_matches_reference_and_paths_agree[390]
+32 failed, 387 passed in 1.50s
+## R ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f
+E         comparison failed
+E         comparison failed
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15-1-touch]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15-1-through]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15--1-touch]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15--1-through]
+test_closure_and_censoring.py::test_scheduled_reopen_paths_agree[1]
+test_closure_and_censoring.py::test_scheduled_reopen_paths_agree[-1]
+6 failed, 413 passed in 1.02s
+## I c9d25401f1b85ea4282645b421615fd8bd1583bd
+E         comparison failed
+E         comparison failed
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15-1-touch]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15-1-through]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15--1-touch]
+test_closure_and_censoring.py::test_stop_breach_in_first_bar_after_scheduled_reopen[15--1-through]
+test_closure_and_censoring.py::test_scheduled_reopen_paths_agree[1]
+test_closure_and_censoring.py::test_scheduled_reopen_paths_agree[-1]
+6 failed, 413 passed in 1.00s
+
+# DQA-CL-01 scheduled-reopen outcomes on research ed4bcbe (integration identical blobs)
+path side shape  exit      price    observed  pnl     required
+M1   +1   touch   STOP       1997.20 00:01      -24.00 <= -24.00
+M1   +1   through STOP       1995.20 00:01      -40.00 <= -24.00
+M1   -1   touch   STOP       2003.00 00:01      -24.00 <= -24.00
+M1   -1   through STOP       2005.00 00:01      -40.00 <= -24.00
+M15  +1   touch   DATA_GAP   2003.00 00:15      +22.40 <= -24.00
+M15  +1   through DATA_GAP   2003.00 00:15      +22.40 <= -24.00
+M15  -1   touch   DATA_GAP   1997.20 00:15      +22.40 <= -24.00
+M15  -1   through DATA_GAP   1997.20 00:15      +22.40 <= -24.00
