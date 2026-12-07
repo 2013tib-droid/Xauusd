@@ -51,6 +51,14 @@ tertera dengan jam WIB di HP-mu, lalu hitung selisihnya.
 | UTC+2 | `Etc/GMT-2` |
 | UTC+3 (paling umum) | `Etc/GMT-3` |
 | UTC / GMT | `UTC` |
+| UTC+2 musim dingin, UTC+3 musim panas (ikut DST) | `Europe/Athens` |
+
+Banyak broker (termasuk yang memakai GMT+2/GMT+3) **ikut DST**. Kalau begitu, offset tetap seperti
+`Etc/GMT-3` akan menggeser data musim dingin 1 jam. Cara tahu: cek selisih jam sekarang
+(Desember) — selisih 5 jam ke WIB berarti server sedang UTC+2; kalau brokermu juga menyebut
+UTC+3 untuk musim panas, pakai `Europe/Athens`. Catatan: Athens pindah DST di tanggal Eropa,
+broker sering di tanggal AS, jadi beberapa minggu per tahun masih bisa meleset 1 jam.
+Backtester web hanya menerima offset tetap; untuk data ber-DST, CLI yang lebih akurat.
 
 > Perhatikan tandanya terbalik: `Etc/GMT-3` berarti **UTC+3**. Ini konvensi POSIX,
 > bukan salah ketik.
