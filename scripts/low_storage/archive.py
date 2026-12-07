@@ -1,24 +1,14 @@
 """Private archive publication and independent restore verification."""
-from dataclasses import dataclass
-import hmac
 import json
 from pathlib import Path
 import time
 
 from scripts.mt5_history_export import private_root, writer_lock
+from .backup import BackupTrust, verify_receipt
 from .drive import CHUNK, RemoteError, Retryable, SessionExpired, identifier
 from .storage import canonical, cloud_admit, digest, drive_sha, durable, private_file
 
 RESERVATION_LIMIT = 1024 * 1024
-
-
-@dataclass(frozen=True)
-class BackupTrust:
-    """Owner-pinned identity and credential for a qualified restore verifier."""
-    destination_id: str
-    account_id: str
-    failure_domain: str
-    key: bytes
 
 
 class Archive:
@@ -159,6 +149,7 @@ class Archive:
         with writer_lock(self.state):
             self.retry(self.drive.verify_private)
             reservation_id = identifier(reservation_id)
+            self.retry(lambda: self.drive.verify_reservation_anchor(reservation_id))
             if self.retry(lambda: self.drive.metadata(reservation_id)) is not None:
                 raise RemoteError("RECONCILIATION_REQUIRED: reservation already exists")
             self.retry(self.drive.verify_empty)
@@ -247,40 +238,13 @@ class Archive:
 
     def _backup_provenance(self, backup, records):
         """Authenticate the independent verifier's restore evidence before accepting it."""
-        trust = self.backup_trust
-        if (not isinstance(backup, dict) or not isinstance(trust, BackupTrust)
-                or not isinstance(trust.key, bytes) or len(trust.key) < 32):
-            return None
-        receipt, tag = backup.get("receipt"), backup.get("hmac_sha256")
-        if not isinstance(receipt, dict) or not isinstance(tag, str) or not tag.isascii():
-            return None
-        try:
-            encoded = canonical(receipt)
-        except (TypeError, ValueError):
-            return None
-        if not hmac.compare_digest(hmac.digest(trust.key, encoded, "sha256").hex(), tag):
+        if backup is None or not isinstance(self.backup_trust, BackupTrust):
             return None
         try:
             primary = self.retry(self.drive.owner_identity)
-        except (RemoteError, ValueError):
+        except (OSError, TypeError, ValueError, KeyError):
             return None
-        evidence_fields = ("destination_id", "account_id", "failure_domain", "provenance_ref", "restore_run_id")
-        if any(not isinstance(receipt.get(field), str) or not receipt[field].strip()
-               or receipt[field] != receipt[field].strip() for field in evidence_fields):
-            return None
-        if (receipt.get("schema") != 1 or receipt.get("source_account_id") != primary
-                or receipt.get("source_destination_id") != self.drive.config.folder_id
-                or receipt.get("primary_access_disabled") is not True
-                or (receipt["destination_id"], receipt["account_id"], receipt["failure_domain"])
-                != (trust.destination_id, trust.account_id, trust.failure_domain)
-                or receipt["destination_id"].casefold() == self.drive.config.folder_id.casefold()
-                or receipt["account_id"].casefold() == primary.casefold()
-                or receipt["failure_domain"].casefold() == "google-drive"):
-            return None
-        expected = {r["id"]: {"bytes": r["bytes"], "sha256": r["sha256"]} for r in records}
-        if canonical(receipt.get("restored")) != canonical(expected):
-            return None
-        return {**{field: receipt[field] for field in evidence_fields}, "receipt_sha256": drive_sha(encoded)}
+        return verify_receipt(backup, self.backup_trust, primary, self.drive.config.folder_id, records)
 
     def delete_source(self, _path):
         raise PermissionError("This archive workflow never deletes source artifacts")

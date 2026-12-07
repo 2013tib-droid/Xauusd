@@ -1,11 +1,12 @@
 """Track C — Google Drive archive, against an independent deterministic Drive double only."""
 import hashlib
-import hmac
+import time
 import json
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import pytest
 
 import lsiqa
@@ -22,7 +23,8 @@ from scripts.low_storage.storage import Admission, StorageError, canonical, driv
 
 pytestmark = pytest.mark.skipif(not shutil.which("javac"), reason="JDK required")
 DAY = "2020-01-15"
-TRUST = BackupTrust("vault-device-1", "separate-custodian", "offline-vault", b"iqa-key" * 5)
+SIGNER = Ed25519PrivateKey.from_private_bytes(b"i" * 32)
+TRUST = BackupTrust("arn:aws:s3:::iqa-vault", "123456789012", "aws-s3", SIGNER.public_key().public_bytes_raw())
 ANCHOR = "reservation"
 
 
@@ -472,12 +474,13 @@ def receipt_for(drive, **changes):
     restored = {fid: {"bytes": len(data), "sha256": sha(data)}
                 for fid, data in {key: bytes(item["data"]) for key, item in drive.files.items()
                                   if key != ANCHOR}.items()}
-    receipt = {"schema": 1, "destination_id": TRUST.destination_id, "account_id": TRUST.account_id,
+    now = int(time.time())
+    receipt = {"schema": 2, "source_provider": "google-drive", "restored_at": now, "expires_at": now + 900, "destination_id": TRUST.destination_id, "account_id": TRUST.account_id,
                "failure_domain": TRUST.failure_domain, "provenance_ref": "qa-vault-custody-record",
                "restore_run_id": "synthetic-restore-1", "source_account_id": "iqa-primary-account",
                "source_destination_id": IQADrive.FOLDER, "primary_access_disabled": True,
                "restored": restored, **changes}
-    return {"receipt": receipt, "hmac_sha256": hmac.digest(TRUST.key, canonical(receipt), "sha256").hex()}
+    return {"receipt": receipt, "ed25519": SIGNER.sign(canonical(receipt)).hex()}
 
 
 def test_failed_or_wrong_restore_never_marks_backup(custody, tmp_path):
@@ -620,19 +623,19 @@ def test_backup_labels_that_are_refused(custody, tmp_path, field, value):
     if field != "provenance_ref":
         trust = {"destination_id": TRUST.destination_id, "account_id": TRUST.account_id,
                  "failure_domain": TRUST.failure_domain, field: value}
-        archive.backup_trust = BackupTrust(**trust, key=TRUST.key)
+        archive.backup_trust = BackupTrust(**trust, public_key=TRUST.public_key)
     assert publish(archive, custody, backup=receipt_for(drive, **{field: value}))["backup_verified"] is False
 
 
 def test_authenticated_same_account_and_unauthenticated_evidence_refused(custody, tmp_path):
     drive, _, archive, _ = make(custody, tmp_path)
     publish(archive, custody)
-    archive.backup_trust = BackupTrust(TRUST.destination_id, "iqa-primary-account", TRUST.failure_domain, TRUST.key)
+    archive.backup_trust = BackupTrust(TRUST.destination_id, "iqa-primary-account", TRUST.failure_domain, TRUST.public_key)
     backup = receipt_for(drive, account_id="iqa-primary-account")
     assert publish(archive, custody, backup=backup)["backup_status"] == "BACKUP_NOT_ESTABLISHED"
     archive.backup_trust = TRUST
     backup = receipt_for(drive)
-    backup["hmac_sha256"] = "0" * 64
+    backup["ed25519"] = "0" * 128
     assert publish(archive, custody, backup=backup)["backup_status"] == "BACKUP_NOT_ESTABLISHED"
 
 

@@ -109,7 +109,17 @@ class Drive:
 
     def owner_identity(self):
         owner = self.request("GET", f"{API}/about", params={"fields": "user(permissionId)"}).document
-        return identifier((owner or {}).get("user", {}).get("permissionId"))
+        user = owner.get("user") if isinstance(owner, dict) else None
+        if not isinstance(user, dict) or set(user) != {"permissionId"}:
+            raise RemoteError("Canonical Drive account identity unavailable")
+        return identifier(user["permissionId"])
+
+    def verify_reservation_anchor(self, reservation_id):
+        info = self.metadata(self.config.folder_id)
+        properties = info.get("appProperties") if isinstance(info, dict) else None
+        if (not isinstance(properties, dict)
+                or properties.get("archiveReservationId") != identifier(reservation_id)):
+            raise RemoteError("RECONCILIATION_REQUIRED: folder has no matching creation-time reservation anchor")
 
     def verify_empty(self):
         # This checks for visible contents as a second guard during explicit

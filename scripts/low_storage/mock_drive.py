@@ -13,6 +13,7 @@ class MockDrive:
         self.sessions = {}
         self.calls = []
         self.next_id = 0
+        self.folder_anchor = "mock-1"
         self.owners_only = True
         self.hook = lambda *_: None
         self.read_corruption = False
@@ -73,7 +74,8 @@ class MockDrive:
         file_id = path.rsplit("/", 1)[-1]
         if file_id == "private":
             return Response(200, {}, {"id": file_id, "trashed": False,
-                                      "mimeType": "application/vnd.google-apps.folder"})
+                                      "mimeType": "application/vnd.google-apps.folder",
+                                      "appProperties": {"archiveReservationId": self.folder_anchor}})
         if file_id not in self.objects:
             return Response(404, {})
         meta, payload = self.objects[file_id]

@@ -139,15 +139,19 @@ def provision(drive, store, state):
     pending = state.get("pending_folder")
     if not pending:
         parent = identifier(drive.metadata("root")["id"])
-        pending = {"folder": drive.allocate(), "parent": parent}
+        pending = {"folder": drive.allocate(), "parent": parent, "folder_anchor_id": drive.allocate()}
         update(store, state, pending_folder=pending)
     folder = pending["folder"]
+    if not pending.get("folder_anchor_id"):
+        raise RemoteError("RECONCILIATION_REQUIRED: legacy pending folder has no creation-time anchor")
     if drive.metadata(folder) is None:
         drive.request("POST", f"{API}/files", (200, 201, 409), params={"fields": FIELDS},
                       document={"id": folder, "name": "XAUUSD QuantLab Synthetic Diagnostic",
-                                "mimeType": FOLDER, "parents": [pending["parent"]]})
+                                "mimeType": FOLDER, "parents": [pending["parent"]],
+                                "appProperties": {"archiveReservationId": pending["folder_anchor_id"]}})
     bound = BoundDrive(DriveConfig(folder, drive.config.token_provider), drive.exchange, {**state, **pending})
     bound.verify_private()
+    bound.verify_reservation_anchor(pending["folder_anchor_id"])
     bound.verify_empty()
     update(store, state, **pending, pending_folder=None)
 
@@ -221,15 +225,17 @@ def transfer(command, drive, store, state, admission):
                     or drive_sha(encoded) != pending["sha256"]):
                 raise RemoteError("Original reservation plan changed")
             if drive.metadata(pending["id"]) is None:
+                drive.verify_reservation_anchor(pending["id"])
                 drive.verify_empty()
                 drive.create_small(pending, encoded)
             reservation = {**pending, "version": drive.match(pending)["version"]}
             drive.readback(reservation)
         else:
-            reservation_id = state.get("reservation_id")
+            reservation_id = state.get("reservation_id") or state.get("folder_anchor_id")
             if not reservation_id:
-                reservation_id = drive.allocate()
-                update(store, state, reservation_id=reservation_id)
+                raise RemoteError("RECONCILIATION_REQUIRED: original reservation ID unavailable")
+            drive.verify_reservation_anchor(reservation_id)
+            update(store, state, reservation_id=reservation_id)
             reservation = archive.reserve(store.root, FIXTURE, (), reservation_id=reservation_id, fresh_folder=True)
         update(store, state, reservation=reservation)
         archive.reservation = reservation

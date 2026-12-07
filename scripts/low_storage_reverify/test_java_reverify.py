@@ -24,6 +24,8 @@ def mount(target, size):
     target.mkdir(parents=True, exist_ok=True)
     if subprocess.run(["mount", "-t", "tmpfs", "-o", f"size={size}", "tmpfs", str(target)],
                       capture_output=True).returncode:
+        if os.environ.get("LSIQA_REQUIRE_MOUNTS") == "1":
+            pytest.fail("Hosted Linux tmpfs mount unavailable")
         pytest.skip("tmpfs mount unavailable")
     return target
 
@@ -37,6 +39,8 @@ def mounts(tmp_path):
         if bind is not None:
             target.mkdir()
             if subprocess.run(["mount", "--bind", str(bind), str(target)], capture_output=True).returncode:
+                if os.environ.get("LSIQA_REQUIRE_MOUNTS") == "1":
+                    pytest.fail("Hosted Linux bind mount unavailable")
                 pytest.skip("bind mount unavailable")
         else:
             mount(target, size)

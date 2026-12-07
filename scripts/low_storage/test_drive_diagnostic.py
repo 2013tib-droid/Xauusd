@@ -89,12 +89,14 @@ class Endpoint(MockDrive):
             if self.folder:
                 return Response(409, {})
             self.folder = document["id"]
+            self.folder_anchor = document["appProperties"]["archiveReservationId"]
             return Response(201, {}, document)
         if self.folder and path == f"/drive/v3/files/{self.folder}":
             return Response(200, {}, {"id": "other" if self.wrong_folder else self.folder,
                                       "parents": ["my-drive"], "trashed": False, "mimeType": diagnostic.FOLDER,
                                       "ownedByMe": True, "shared": self.shared,
-                                      "owners": [{"permissionId": self.owner}]})
+                                      "owners": [{"permissionId": self.owner}],
+                                      "appProperties": {"archiveReservationId": self.folder_anchor}})
         if path.endswith("/permissions"):
             permissions = [{"role": "owner", "type": "user", "id": self.owner}]
             if not self.owners_only:

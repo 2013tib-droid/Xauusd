@@ -30,6 +30,7 @@ class IQADrive:
         self.unlimited = False
         self.extra_permissions = {}
         self.ids = 0
+        self.folder_anchor = "reservation"
 
     # ------------------------------------------------------------------ helpers for tests
     def put_object(self, file_id, key, data, folder=None, version=1):
@@ -148,7 +149,8 @@ class IQADrive:
             file_id = path.rsplit("/", 1)[1]
             if file_id == self.FOLDER:
                 return Response(200, {}, {"id": file_id, "trashed": False,
-                                          "mimeType": "application/vnd.google-apps.folder"})
+                                          "mimeType": "application/vnd.google-apps.folder",
+                                          "appProperties": {"archiveReservationId": self.folder_anchor}})
             if file_id not in self.files:
                 return Response(404, {})
             if params.get("alt") == "media":

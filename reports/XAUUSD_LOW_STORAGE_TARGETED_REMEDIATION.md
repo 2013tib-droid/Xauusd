@@ -16,6 +16,8 @@ Use an independently confirmed new owner-only My Drive folder for one window. Ke
 
 Never issue a new reservation ID for an established window. If reservation creation was interrupted or the separate pin was lost, reconcile the original configured ID and its exact scope against the owner’s records before resuming. Previous candidate publications have no reservation. Reconcile their existing manifest and object IDs before any migration. Automatic adoption of a legacy window is disabled. Do not delete any duplicates. Search remains a supplemental conflict signal. Native Drive checks must establish that generated IDs are honored, repeated creation of the same ID is rejected, and direct-ID reads reconcile the reservation and manifest during a controlled delayed-visibility test.
 
+> For the final targeted candidate, follow the [current reservation and backup protocol](XAUUSD_LS_IQA_FINAL_HANDOFF.md). The protocol below records the previously audited candidate.
+
 ## Backup trust boundary
 
 An owner-approved verifier must identify the destination by a stable native ID, verify who controls it, and document a failure domain independent of primary account, credentials, recovery and provider/service control. Use the canonical primary domain `google-drive` for any backup copy in Google Drive. A separate folder or credential in the primary account cannot establish independence. Set `BackupTrust(destination_id, account_id, failure_domain, key)` through trusted private configuration only after this qualification. A missing destination leaves the backup unestablished. No external device, subscription or zero-cost outcome is assumed.

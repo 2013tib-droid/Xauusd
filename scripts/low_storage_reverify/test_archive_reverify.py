@@ -5,9 +5,11 @@ Setiap pengujian memakai kode publikasi kandidat tanpa perubahan. Reservasi dibu
 """
 import hashlib
 import hmac
+import time
 import json
 from types import SimpleNamespace
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import pytest
 
 import test_c_archive as tc
@@ -18,7 +20,9 @@ from scripts.low_storage.storage import Admission, canonical
 
 custody = tc.custody
 small_chunks = tc.small_chunks
-TRUST = BackupTrust("vault-device-1", "separate-custodian", "offline-vault", b"reverify-key-0123456789abcdef!!!")
+SIGNER = Ed25519PrivateKey.from_private_bytes(b"r" * 32)
+TRUST = BackupTrust("arn:aws:s3:::reverify-vault", "123456789012", "aws-s3",
+                    SIGNER.public_key().public_bytes_raw())
 PRIMARY = "iqa-primary-account"           # permissionId yang dilaporkan double untuk akun primer
 
 
@@ -64,6 +68,7 @@ def provision(custody, tmp_path, drive=None):
     drive = drive or HonestListDrive()
     archive = archive_for(tmp_path, drive, name="provision")
     reservation_id = archive.drive.allocate()
+    drive.folder_anchor = reservation_id
     pin = archive.reserve(custody.out, custody.entry, custody.roots, reservation_id=reservation_id,
                           fresh_folder=True)
     drive.reservation_id = reservation_id
@@ -91,14 +96,15 @@ def assert_no_duplicates(drive, result):
     assert "DELETE" not in drive.methods()
 
 
-def signed(receipt, key=TRUST.key):
-    return {"receipt": receipt, "hmac_sha256": hmac.digest(key, canonical(receipt), "sha256").hex()}
+def signed(receipt, key=SIGNER):
+    return {"receipt": receipt, "ed25519": key.sign(canonical(receipt)).hex()}
 
 
 def receipt(drive, pin_id, **changes):
     restored = {fid: {"bytes": len(f["data"]), "sha256": sha(f["data"])}
                 for fid, f in drive.files.items() if fid != pin_id}
-    value = {"schema": 1, "destination_id": TRUST.destination_id, "account_id": TRUST.account_id,
+    now = int(time.time())
+    value = {"schema": 2, "source_provider": "google-drive", "restored_at": now, "expires_at": now + 900, "destination_id": TRUST.destination_id, "account_id": TRUST.account_id,
              "failure_domain": TRUST.failure_domain, "provenance_ref": "reverify-custody-record",
              "restore_run_id": "reverify-restore-1", "source_account_id": PRIMARY,
              "source_destination_id": IQADrive.FOLDER, "primary_access_disabled": True, "restored": restored}
@@ -141,12 +147,12 @@ def test_01_authenticated_receipt_is_recorded_as_provenance(custody, tmp_path):
 
 
 REFUSALS = {
-    "wrong-key": lambda d, p: signed(receipt(d, p), b"x" * 32),
+    "wrong-key": lambda d, p: signed(receipt(d, p), Ed25519PrivateKey.from_private_bytes(b"x" * 32)),
     "tag-uppercase": lambda d, p: {**signed(receipt(d, p)),
-                                   "hmac_sha256": signed(receipt(d, p))["hmac_sha256"].upper()},
+                                   "ed25519": signed(receipt(d, p))["ed25519"].upper()},
     "primary-access-still-enabled": lambda d, p: signed(receipt(d, p, primary_access_disabled=False)),
     "primary-access-truthy-string": lambda d, p: signed(receipt(d, p, primary_access_disabled="true")),
-    "schema-2": lambda d, p: signed(receipt(d, p, schema=2)),
+    "legacy-schema": lambda d, p: signed(receipt(d, p, schema=1)),
     "other-source-account": lambda d, p: signed(receipt(d, p, source_account_id="someone-else")),
     "other-source-folder": lambda d, p: signed(receipt(d, p, source_destination_id="otherFolder")),
     "destination-not-pinned": lambda d, p: signed(receipt(d, p, destination_id="vault-device-2")),
@@ -175,8 +181,7 @@ def test_01_missing_or_weak_trust_refuses(custody, tmp_path, trust):
     drive, pin = provision(custody, tmp_path)
     archive = archive_for(tmp_path, drive, reservation=pin, trust=trust)
     publish(archive, custody)
-    key = trust.key if trust else TRUST.key
-    assert publish(archive, custody, backup=signed(receipt(drive, pin["id"]), key))["backup_verified"] is False
+    assert publish(archive, custody, backup=signed(receipt(drive, pin["id"])))["backup_verified"] is False
 
 
 def test_01_unavailable_primary_identity_refuses(custody, tmp_path):
@@ -189,14 +194,18 @@ def test_01_unavailable_primary_identity_refuses(custody, tmp_path):
     assert publish(archive, custody, backup=signed(receipt(drive, pin["id"])))["backup_verified"] is False
 
 
-def test_01_residual_same_account_under_other_identifier_namespace(custody, tmp_path):
-    """Residu: guard akun-sama hanya membandingkan string dengan permissionId primer.
-
-    Kepercayaan yang dipin dengan identitas akun yang SAMA dalam bentuk lain (mis. email) dan
-    salinan dari Drive primer yang sama tetap menghasilkan BACKUP_VERIFIED. Kunci HMAC dipegang
-    proses publikasi itu sendiri, jadi independensi tetap berupa atestasi pemegang kunci.
-    """
-    trust = BackupTrust("gdrive-second-folder", "owner@example.invalid", "Google Drive", TRUST.key)
+@pytest.mark.parametrize(("account", "provider"), [
+    ("owner@example.invalid", "Google Drive"),
+    (PRIMARY, "google-drive"),
+    ("OWNER@example.invalid", "aws-s3"),
+    ("arn:aws:iam::123456789012:root", "aws-s3"),
+    (" 123456789012", "aws-s3"),
+    ("123456789012", "Google Drive"),
+    ("123456789012", "google-drive"),
+])
+def test_01_residual_same_account_under_other_identifier_namespace(custody, tmp_path, account, provider):
+    """The original same-Drive readback is refused even with a valid verifier signature."""
+    trust = BackupTrust(TRUST.destination_id, account, provider, TRUST.public_key)
     drive, pin = provision(custody, tmp_path)
     archive = archive_for(tmp_path, drive, reservation=pin, trust=trust)
     publish(archive, custody)
@@ -211,8 +220,13 @@ def test_01_residual_same_account_under_other_identifier_namespace(custody, tmp_
         restored[fid] = {"bytes": len(data), "sha256": sha(data)}
     value = receipt(drive, pin["id"], destination_id=trust.destination_id, account_id=trust.account_id,
                     failure_domain=trust.failure_domain, restored=restored)
-    result = publish(archive, custody, backup=signed(value, archive.backup_trust.key))
-    assert result["backup_status"] == "BACKUP_VERIFIED"          # perilaku saat ini, bukan yang diharapkan
+    result = publish(archive, custody, backup=signed(value))
+    assert result["backup_status"] == "BACKUP_NOT_ESTABLISHED"
+    legacy = {**value, "schema": 1, "destination_id": "gdrive-second-folder",
+              "account_id": "owner@example.invalid", "failure_domain": "Google Drive"}
+    key = b"reverify-key-0123456789abcdef!!!"
+    envelope = {"receipt": legacy, "hmac_sha256": hmac.digest(key, canonical(legacy), "sha256").hex()}
+    assert publish(archive, custody, backup=envelope)["backup_status"] == "BACKUP_NOT_ESTABLISHED"
 
 
 # ================================================================= LS-IQA-03
@@ -298,28 +312,25 @@ def test_03_reprovision_refused_when_folder_listing_is_current(custody, tmp_path
     drive, pin = provision(custody, tmp_path)
     publish(archive_for(tmp_path, drive, reservation=pin), custody)
     again = archive_for(tmp_path, drive, name="again")
-    with pytest.raises(RemoteError, match="RECONCILIATION_REQUIRED"):
-        again.reserve(custody.out, custody.entry, custody.roots, reservation_id=again.drive.allocate(),
+    drive.files.pop(pin["id"])
+    with pytest.raises(RemoteError, match="archive folder already populated"):
+        again.reserve(custody.out, custody.entry, custody.roots, reservation_id=pin["id"],
                       fresh_folder=True)
 
 
-def test_03_residual_lost_pin_reprovision_under_search_lag_duplicates(custody, tmp_path):
-    """Residu: bila pin hilang dan operator memprovisikan ulang ke folder yang SAMA saat listing
-    tertinggal, `verify_empty` tidak bisa melihat isi folder dan publikasi kedua menulis salinan
-    kedua untuk setiap kunci. Kandidat mendokumentasikan aturan "folder baru yang dikonfirmasi
-    independen"; kode tidak dapat menegakkannya sendiri."""
+def test_03_lost_pin_reprovision_under_search_lag_refused(custody, tmp_path):
+    """A lagging folder listing cannot override the original anchor."""
     drive, pin = provision(custody, tmp_path)
-    publish(archive_for(tmp_path, drive, reservation=pin), custody)
+    result = publish(archive_for(tmp_path, drive, reservation=pin), custody)
     drive.search_lag = 10**6
     again = archive_for(tmp_path, drive, name="again")
-    pin2 = again.reserve(custody.out, custody.entry, custody.roots, reservation_id=again.drive.allocate(),
-                         fresh_folder=True)
-    publish(archive_for(tmp_path, drive, name="again2", reservation=pin2), custody)
-    duplicated = [k for k, ids in keyed(drive).items() if len(ids) > 1]
-    assert duplicated                                              # perilaku saat ini
-    drive.search_lag = 0
-    with pytest.raises(RemoteError):                               # run berikutnya fail closed
-        publish(archive_for(tmp_path, drive, name="again3", reservation=pin2), custody)
+    replacement = again.drive.allocate()
+    start = len(drive.calls)
+    with pytest.raises(RemoteError, match="creation-time reservation anchor"):
+        again.reserve(custody.out, custody.entry, custody.roots, reservation_id=replacement,
+                      fresh_folder=True)
+    assert {call[0] for call in drive.calls[start:]} == {"GET"}
+    assert_no_duplicates(drive, result)
 
 
 def test_03_reservation_read_altered_into_valid_plan_refused(custody, tmp_path):
@@ -368,3 +379,56 @@ def test_03_competing_object_under_key_refused_before_any_upload(custody, tmp_pa
         publish(archive_for(tmp_path, drive, reservation=pin), custody)
     assert plan["ids"][role] not in drive.files
     assert not [fid for fid in drive.files if fid == plan["ids"]["publication"]]
+
+
+@pytest.mark.parametrize("condition", ["expired", "future", "too-long", "ambiguous-primary", "missing"])
+def test_01_revalidation_clears_previous_attestation(custody, tmp_path, condition):
+    drive, pin = provision(custody, tmp_path)
+    archive = archive_for(tmp_path, drive, reservation=pin)
+    publish(archive, custody)
+    value = receipt(drive, pin["id"])
+    assert publish(archive, custody, backup=signed(value))["backup_verified"] is True
+    now = value["restored_at"]
+    if condition == "expired":
+        value.update(restored_at=now - 900, expires_at=now)
+    elif condition == "future":
+        value.update(restored_at=now + 60, expires_at=now + 900)
+    elif condition == "too-long":
+        value["expires_at"] += 1
+    elif condition == "ambiguous-primary":
+        original = drive.handle
+        drive.handle = lambda m, p, h, q, d, b: (
+            Response(200, {}, {"user": {"permissionId": PRIMARY, "emailAddress": "alias@example.invalid"}})
+            if q.get("fields") == "user(permissionId)" else original(m, p, h, q, d, b))
+    evidence = None if condition == "missing" else signed(value)
+    assert publish(archive, custody, backup=evidence)["backup_status"] == "BACKUP_NOT_ESTABLISHED"
+    assert "backup_provenance" not in catalog(archive)
+
+
+def test_01_verifier_uses_sts_and_owner_bound_s3_readback():
+    from io import BytesIO
+
+    from scripts.low_storage.backup_attest import restore_receipt
+    from scripts.low_storage.backup import verify_receipt
+
+    records = [{"id": "object1", "bytes": 5, "sha256": sha(b"vault")}]
+    request = {"source_account_id": PRIMARY, "source_destination_id": IQADrive.FOLDER,
+               "objects": {"object1": {"bytes": 5, "sha256": sha(b"vault")}}}
+    sts = SimpleNamespace(get_caller_identity=lambda: {"Account": TRUST.account_id})
+    restored = b"vault"
+
+    def fetch(**kwargs):
+        assert kwargs == {"Bucket": "reverify-vault", "Key": f"{IQADrive.FOLDER}/object1",
+                          "ExpectedBucketOwner": TRUST.account_id}
+        return {"Body": BytesIO(restored)}
+
+    s3 = SimpleNamespace(get_object=fetch)
+    args = (sts, s3, SIGNER, request, "reverify-vault", TRUST.account_id, "isolated-run")
+    evidence = restore_receipt(*args)
+    assert verify_receipt(evidence, TRUST, PRIMARY, IQADrive.FOLDER, records)
+    restored = b"wrong"
+    with pytest.raises(ValueError, match="digest"):
+        restore_receipt(*args)
+    sts.get_caller_identity = lambda: {"Account": "999999999999"}
+    with pytest.raises(ValueError, match="canonical AWS"):
+        restore_receipt(*args)
