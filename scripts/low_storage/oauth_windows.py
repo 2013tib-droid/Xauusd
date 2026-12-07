@@ -73,15 +73,19 @@ class WindowsStore:
             sd = api.GetNamedSecurityInfo(str(path), api.SE_FILE_OBJECT,
                                           api.OWNER_SECURITY_INFORMATION | api.DACL_SECURITY_INFORMATION)
             acl = sd.GetSecurityDescriptorDacl()
-            if sd.GetSecurityDescriptorOwner() != self.owner or acl is None or acl.GetAceCount() != 1:
-                raise ProtectionError("Credential storage requires an owner-only ACL")
+            if sd.GetSecurityDescriptorOwner() != self.owner:
+                raise ProtectionError("Credential path owner must be the signed-in user")
+            if acl is None or acl.GetAceCount() != 1:
+                raise ProtectionError("Credential path permissions must be owner-only")
             (kind, flags), mask, sid = acl.GetAce(0)
             inheritable = api.OBJECT_INHERIT_ACE | api.CONTAINER_INHERIT_ACE
             if (kind != api.ACCESS_ALLOWED_ACE_TYPE or sid != self.owner
                     or mask & 0x1F01FF != 0x1F01FF
                     or (directory and (flags & inheritable != inheritable
                                        or not sd.GetSecurityDescriptorControl()[0] & 0x1000))):
-                raise ProtectionError("Credential storage requires an owner-only ACL")
+                raise ProtectionError("Credential path permissions or inheritance are invalid")
+        except ProtectionError:
+            raise
         except Exception:
             raise ProtectionError("Credential path or permissions could not be verified") from None
 

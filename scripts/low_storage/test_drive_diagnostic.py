@@ -334,14 +334,29 @@ def test_redaction_and_scan(monkeypatch, capsys, installation):
 def windows_store(tmp_path):
     if os.name != "nt":
         pytest.skip("Windows current-user DPAPI and NTFS required")
+    import win32api
+    import win32con
     import win32security
 
-    sid = win32security.ConvertSidToStringSid(oauth.current_user_sid())
-    root = tmp_path / "private"
-    root.mkdir()
-    subprocess.run(["icacls", str(root), "/inheritance:r", "/grant:r", f"*{sid}:(OI)(CI)F"],
-                   check=True, capture_output=True)
-    return oauth.WindowsStore(root)
+    owner = oauth.current_user_sid()
+    sid = win32security.ConvertSidToStringSid(owner)
+    flags = win32con.TOKEN_QUERY | win32con.TOKEN_ADJUST_DEFAULT
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), flags)
+    try:
+        default_owner = win32security.GetTokenInformation(token, win32security.TokenOwner)
+        # Hosted elevated runners can default new objects to Administrators.
+        # Mirror the ordinary owner process for this temporary fixture only.
+        win32security.SetTokenInformation(token, win32security.TokenOwner, owner)
+        try:
+            root = tmp_path / "private"
+            root.mkdir()
+            subprocess.run(["icacls", str(root), "/inheritance:r", "/grant:r", f"*{sid}:(OI)(CI)F"],
+                           check=True, capture_output=True)
+            yield oauth.WindowsStore(root)
+        finally:
+            win32security.SetTokenInformation(token, win32security.TokenOwner, default_owner)
+    finally:
+        token.Close()
 
 
 def test_windows_dpapi_roundtrip_and_corruption(windows_store):
