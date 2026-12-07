@@ -34,8 +34,12 @@ jobs:
           sha256sum -c reports/phase04_refreeze/SHA256SUMS
           if [[ "$GITHUB_REF_NAME" == codex/targeted-final-integrated || "$GITHUB_REF_NAME" == codex/xauusd-release-integration ]]; then
             sha256sum -c reports/phase04_refreeze/targeted-SHA256SUMS
+            registry_source=61447138434387b8977d4cb8f6cbe6d704ccb6ae
+            if test "$GITHUB_REF_NAME" = codex/xauusd-release-integration; then
+              registry_source=81dc62f6d76e98c8e10cac2ab2aacc1fa3a26502
+            fi
             for seed in 0 4242 99; do
-              PYTHONHASHSEED="$seed" python -m xauusd.research.phase03c.walk_forward_registry --source-sha 61447138434387b8977d4cb8f6cbe6d704ccb6ae --output "$RUNNER_TEMP/registry.json"
+              PYTHONHASHSEED="$seed" python -m xauusd.research.phase03c.walk_forward_registry --source-sha "$registry_source" --output "$RUNNER_TEMP/registry.json"
               cmp "$RUNNER_TEMP/registry.json" reports/phase04_refreeze/walk-forward-registry.targeted.json
             done
           else
@@ -53,7 +57,7 @@ jobs:
             git merge-base --is-ancestor 98950e3d194cbbfce5953ae4b4951ae242cf2d30 HEAD
             research=829528b5afb49cf329c2c74c704bdc330cfb5ad0
             if test "$GITHUB_REF_NAME" = codex/xauusd-release-integration; then
-              research=81dc62f6d76e98c8e10cac2ab2aacc1fa3a26502
+              research=aa05624f2e30cc26f1f1c8fdc2a87c6b5739bb03
               git diff --exit-code "$research" HEAD -- scripts/consolidated_release_iqa/test_dqa_r01_consecutive.py scripts/consolidated_release_iqa/test_stop_coverage.py
               git diff --exit-code origin/main HEAD -- XAUUSD_MASTER_PROJECT_LOG.md web/progres.html
             fi
