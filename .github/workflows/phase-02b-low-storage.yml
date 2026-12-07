@@ -1,9 +1,49 @@
 name: Phase 02B low-storage synthetic verification
+# Hanya jalan bila kode low-storage atau yang dipakainya berubah. Backtester
+# (xauusd/ selain data_pipeline), web/, docs/ dan log tidak memicu workflow ini.
 on:
   push:
     branches: [main, codex/phase-02b-low-storage-implementation, codex/phase-02b-low-storage-remediation, codex/ls-iqa-final-targeted-remediation]
+    paths:
+      - .github/workflows/phase-02b-low-storage.yml
+      - scripts/low_storage/**
+      - scripts/low_storage_iqa/**
+      - scripts/low_storage_reverify/**
+      - scripts/windows/**
+      - scripts/winprep_*/**
+      - scripts/test_phase_02b_hdr2*.py
+      - scripts/hdr2_evidence.py
+      - scripts/mt5_history_export.py
+      - scripts/probe_mt5_history.py
+      - scripts/validate_broker_history.py
+      - scripts/replay_historical_pilot.py
+      - xauusd/data_pipeline/**
+      - tests/data_pipeline/**
+      - tests/phase02b_int*/**
+      - data/**
+      - requirements-drive-oauth.txt
+      - requirements-low-storage-backup.txt
   pull_request:
     branches: [main]
+    paths:
+      - .github/workflows/phase-02b-low-storage.yml
+      - scripts/low_storage/**
+      - scripts/low_storage_iqa/**
+      - scripts/low_storage_reverify/**
+      - scripts/windows/**
+      - scripts/winprep_*/**
+      - scripts/test_phase_02b_hdr2*.py
+      - scripts/hdr2_evidence.py
+      - scripts/mt5_history_export.py
+      - scripts/probe_mt5_history.py
+      - scripts/validate_broker_history.py
+      - scripts/replay_historical_pilot.py
+      - xauusd/data_pipeline/**
+      - tests/data_pipeline/**
+      - tests/phase02b_int*/**
+      - data/**
+      - requirements-drive-oauth.txt
+      - requirements-low-storage-backup.txt
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,15 +85,15 @@ jobs:
           set -eu
           base=3eb7bd9a3f6eb6c228287c0b916f04819af2755b
           canonical=4ce07f9d1d1cc00ee4a6c50561f9be9a57e31db0
-          # The log may differ from the canonical checkpoint only at this reviewed blob.
-          approved_log=6948fd39b04d1214087481f64d98a67e36635de3
+          # Pin dipersempit ke kode yang memang diaudit untuk low-storage. Backtester
+          # (xauusd/ di luar data_pipeline), configs/, tes backtester dan master log
+          # boleh berubah; log tetap dijaga CODEOWNERS.
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           git merge-base --is-ancestor "$canonical" HEAD
-          test "$(git rev-parse HEAD:XAUUSD_MASTER_PROJECT_LOG.md)" = "$approved_log"
-          git diff --exit-code "$canonical" HEAD -- tests
+          git diff --exit-code "$canonical" HEAD -- tests/data_pipeline tests/phase02b_int tests/phase02b_int_cal tests/phase02b_int_iqa
           git merge-base --is-ancestor "$base" HEAD
-          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD -- . ':(exclude)tests'
-          git diff --exit-code "$base" HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r2 scripts/winprep_r3 xauusd configs data
+          git -c core.whitespace=cr-at-eol diff --check "$base" HEAD -- scripts xauusd/data_pipeline data
+          git diff --exit-code "$base" HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r1_iqa scripts/winprep_r2 scripts/winprep_r3 scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py xauusd/data_pipeline data
       - run: python -m pip install -r requirements-drive-oauth.txt -r requirements-low-storage-backup.txt "numpy==2.3.5" "pandas==2.2.3" "pytest==8.4.2" "pyarrow==21.0.0" "duckdb==1.4.3" "PyYAML==6.0.3" "tzdata==2026.6"
       - name: Synthetic low-storage and HDR2 regression
         if: matrix.suite == 'core'
