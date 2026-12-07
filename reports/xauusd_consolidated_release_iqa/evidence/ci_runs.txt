@@ -1,0 +1,26 @@
+# Hosted CI verified via GitHub REST on exact head_sha (2026-12-07)
+81fde6f  47767079695  Phase 02B Drive OAuth synthetic verification  push  success
+00f5b01  47737063900  Phase 02B low-storage synthetic verification  push  success
+829528b  47709621220  Coordinated synthetic verification  push  success
+81d6d7c  47710139315  Synthetic realtime v2 delta  push  success
+1c50ef6  47721725784  Coordinated synthetic verification  push  success
+1c50ef6  47721725907  Synthetic realtime v2 delta  push  success
+6ac0653  47723219271  Phase 02B INT-CAL  pull_request  success
+6ac0653  47723219245  Situs & Uji  pull_request  success
+6ac0653  47723213707  Phase 02B INT-CAL  push  success
+0515bd5  47740091539  Situs & Uji  push  success
+0515bd5  47740091239  pages build and deployment  dynamic  success
+30ef676 / 686aa9a: no runs ([skip ci], docs-only over 81fde6f)
+b1d5288 (bootstrap): no runs; never executed on a hosted PR
+549054f (PR11 merge ref): checks reported against PR head 6ac0653 runs 47723219245/47723219271
+
+# Job-level conclusions and test totals from job logs
+47767079695: success=7
+47710139315: success=22
+47709621220: success=19
+47721725784: success=3
+47721725907: skipped=1 success=1
+47767079695 windows core: 27 passed (0 skipped; 5 DPAPI/NTFS tests executed on hosted Windows) | 134 passed, 1 deselected | 132 passed, 4 skipped, 5 deselected
+47767079695 ubuntu core: 22 passed, 5 skipped (Windows-only) | 135 passed | Java exporter probe passed | 136 passed, 5 deselected
+47721725907 realtime: 324 passed | 292 passed (archived) | 49 passed (writer/API)
+47721725784 research-delta: 46 passed (incl. dense)

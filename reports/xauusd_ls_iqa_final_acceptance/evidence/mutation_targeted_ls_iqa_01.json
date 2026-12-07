@@ -1,0 +1,252 @@
+{
+  "candidate": "/home/user/Xauusd",
+  "control": {
+    "id": "CONTROL",
+    "file": "scripts/low_storage/archive.py",
+    "mutation": "unmutated copy",
+    "adopted_ci_suite": {
+      "passed": true,
+      "killed": false,
+      "summary": "135 passed, 1 skipped, 5 deselected in 67.10s (0:01:07)",
+      "first_failure": null,
+      "seconds": 67.7
+    },
+    "reverify_suite": {
+      "passed": true,
+      "killed": false,
+      "summary": "57 passed, 2 deselected in 47.09s",
+      "first_failure": null,
+      "seconds": 47.5
+    }
+  },
+  "mutants": [
+    {
+      "id": "R1",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "reservation digest ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 101.62s (0:01:41)",
+        "first_failure": null,
+        "seconds": 102.2
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 40 passed, 2 deselected in 61.49s (0:01:01)",
+        "first_failure": "test_03_reservation_read_altered_into_valid_plan_refused",
+        "seconds": 62.1
+      }
+    },
+    {
+      "id": "B1",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "signature not verified",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 109 passed, 1 skipped, 5 deselected in 92.53s (0:01:32)",
+        "first_failure": "test_authenticated_same_account_and_unauthenticated_evidence_refused",
+        "seconds": 93.1
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 21 passed, 2 deselected in 33.80s",
+        "first_failure": "test_01_receipt_refusals[wrong-key]",
+        "seconds": 34.4
+      }
+    },
+    {
+      "id": "B2",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "primary access isolation not required",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 100.71s (0:01:40)",
+        "first_failure": null,
+        "seconds": 101.1
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 17 passed, 2 deselected in 28.00s",
+        "first_failure": "test_01_receipt_refusals[primary-access-still-enabled]",
+        "seconds": 28.5
+      }
+    },
+    {
+      "id": "B3",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "receipt not bound to pinned trust",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 100.73s (0:01:40)",
+        "first_failure": null,
+        "seconds": 101.2
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 8 passed, 2 deselected in 17.02s",
+        "first_failure": "test_01_receipt_refusals[destination-not-pinned]",
+        "seconds": 17.5
+      }
+    },
+    {
+      "id": "B4",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "maximum receipt lifetime ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 106.30s (0:01:46)",
+        "first_failure": null,
+        "seconds": 106.8
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 45 passed, 2 deselected in 64.94s (0:01:04)",
+        "first_failure": "test_01_revalidation_clears_previous_attestation[too-long]",
+        "seconds": 65.6
+      }
+    },
+    {
+      "id": "B5",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "same-provider copies allowed",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 107 passed, 1 skipped, 5 deselected in 94.25s (0:01:34)",
+        "first_failure": "test_backup_labels_that_are_refused[failure_domain-Google-Drive]",
+        "seconds": 94.8
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 30 passed, 2 deselected in 51.45s",
+        "first_failure": "test_01_residual_same_account_under_other_identifier_namespace[123456789012-Google Drive]",
+        "seconds": 51.9
+      }
+    },
+    {
+      "id": "B6",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "restored digests not compared",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 92 passed, 1 skipped, 5 deselected in 78.47s (0:01:18)",
+        "first_failure": "test_failed_or_wrong_restore_never_marks_backup",
+        "seconds": 79.2
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 10 passed, 2 deselected in 17.64s",
+        "first_failure": "test_01_receipt_refusals[extra-object]",
+        "seconds": 18.3
+      }
+    },
+    {
+      "id": "B7",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "source account not bound",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 99.60s (0:01:39)",
+        "first_failure": null,
+        "seconds": 100.3
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 14 passed, 2 deselected in 23.33s",
+        "first_failure": "test_01_receipt_refusals[other-source-account]",
+        "seconds": 23.9
+      }
+    },
+    {
+      "id": "B9",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "receipt expiry ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 105.93s (0:01:45)",
+        "first_failure": null,
+        "seconds": 106.5
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 43 passed, 2 deselected in 52.25s",
+        "first_failure": "test_01_revalidation_clears_previous_attestation[expired]",
+        "seconds": 52.8
+      }
+    },
+    {
+      "id": "B10",
+      "file": "scripts/low_storage/backup.py",
+      "mutation": "invalid verifier public point accepted",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 99.82s (0:01:39)",
+        "first_failure": null,
+        "seconds": 100.3
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 49 passed, 2 deselected in 48.88s",
+        "first_failure": "test_01_invalid_verifier_public_point_refuses_forged_signature",
+        "seconds": 49.4
+      }
+    },
+    {
+      "id": "R8",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "creation-time reservation anchor ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 98.45s (0:01:38)",
+        "first_failure": null,
+        "seconds": 98.9
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 39 passed, 2 deselected in 37.22s",
+        "first_failure": "test_03_lost_pin_reprovision_under_search_lag_refused",
+        "seconds": 37.7
+      }
+    },
+    {
+      "id": "B8",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "backup claimed without evidence",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 67 passed, 1 skipped, 5 deselected in 53.01s",
+        "first_failure": "test_publication_verifies_every_object",
+        "seconds": 53.5
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 2 deselected in 4.46s",
+        "first_failure": "test_01_original_repro_same_account_restore_is_not_backup[None]",
+        "seconds": 5.0
+      }
+    }
+  ]
+}

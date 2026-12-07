@@ -1,0 +1,72 @@
+Run 47789049424 — head_sha 6d2d79fb4a06bd77da1d8de41f11189b0b20108b, branch codex/ls-iqa-final-targeted-remediation, event push, attempt 1, conclusion success (verified via GitHub REST API on 2026-12-07)
+
+== synthetic (ubuntu-latest, core)  [job 146526424912]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+135 passed in 13.59s
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:370: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:384: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:392: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:408: Windows current-user DPAPI and NTFS required
+SKIPPED [1] scripts/low_storage/test_drive_diagnostic.py:421: Windows current-user DPAPI and NTFS required
+22 passed, 5 skipped in 1.63s
+136 passed, 5 deselected in 45.66s
+57 passed, 2 deselected in 26.46s
+
+== synthetic (ubuntu-latest, reverify-crash-after, crash-after)  [job 146526425301]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+1 passed in 143.98s (0:02:23)
+
+== synthetic (ubuntu-latest, local-durable-writes)  [job 146526425366]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+1 passed in 418.97s (0:06:58)
+
+== synthetic (ubuntu-latest, lost-response, lose)  [job 146526425405]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+1 passed in 72.59s (0:01:12)
+
+== synthetic (ubuntu-latest, reverify-lost-response, lose)  [job 146526425428]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+1 passed in 181.85s (0:03:01)
+
+== synthetic (ubuntu-latest, crash-before-request, crash)  [job 146526425435]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+1 passed in 69.51s (0:01:09)
+
+== synthetic (ubuntu-latest, crash-after-request, crash-after)  [job 146526425485]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+1 passed in 67.05s (0:01:07)
+
+== synthetic (windows-latest, core)  [job 146526425501]
+Image: windows-2025-vs2026
+##[group]Checking out the ref
+HEAD is now at 6d2d79f Reject invalid verifier public keys before accepting backup evidence
+134 passed, 1 deselected in 93.95s (0:01:33)
+27 passed in 5.79s
+SKIPPED [1] scripts\low_storage_iqa\test_a_storage.py:161: tmpfs mount unavailable
+SKIPPED [1] scripts\low_storage_iqa\test_a_storage.py:177: tmpfs mount unavailable
+SKIPPED [1] scripts\low_storage_iqa\test_a_storage.py:192: tmpfs mount unavailable
+SKIPPED [1] scripts\low_storage_iqa\test_b_integrity.py:310: tmpfs mount unavailable
+132 passed, 4 skipped, 5 deselected in 710.72s (0:11:50)
+SKIPPED [4] scripts\low_storage_reverify\test_java_reverify.py:81: JDK + Linux required
+SKIPPED [1] scripts\low_storage_reverify\test_java_reverify.py:99: JDK + Linux required
+52 passed, 5 skipped, 2 deselected in 159.37s (0:02:39)
+
+== synthetic (ubuntu-latest, timeout, timeout)  [job 146526425557]
+Image: ubuntu-26.04
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 6d2d79fb4a06bd77da1d8de41f11189b0b20108b
+1 passed in 114.86s (0:01:54)

@@ -1,0 +1,10 @@
+pin 829528b5afb49cf329c2c74c704bdc330cfb5ad0
+E       AssertionError: (22.4, [{'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2003.0, ...}])
+E       AssertionError: (22.4, [{'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2003.0, ...}])
+E       AssertionError: (22.4, [{'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2003.0, ...}])
+E       AssertionError: (22.4, [{'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2003.0, ...}])
+E       AssertionError: (22.4, {'trade_id': 1, 'strategy': 'S01', 'timeframe': 'M15', 'regime': 'TRENDING', ...})
+E       AssertionError: (22.4, {'trade_id': 1, 'strategy': 'S01', 'timeframe': 'M15', 'regime': 'TRENDING', ...})
+6 failed, 3 warnings in 0.37s
+pin 1c50ef61ae45f1e5d65b207bc4db8fbf75e557ba
+6 failed, 3 warnings in 0.48s

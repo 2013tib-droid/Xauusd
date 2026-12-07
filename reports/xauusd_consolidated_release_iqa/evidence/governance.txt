@@ -1,0 +1,14 @@
+# Governance, verified via GitHub REST 2026-12-07
+main: {"protected":false,"sha":"0515bd5d52366452fd3c7a2b7616e387e828df86"}
+protection: {"message":"Branch not protected","documentation_url":"https://docs.github.com/rest/branches/branch-protection#get-branch-protection","status":"404"}gh: Branch not protected (HTTP 404)
+rulesets: []
+repo: {"default_branch":"main","has_pages":true,"visibility":"public"}
+open PRs:
+  #14 draft=true codex/xauusd-final-ci-rc-verification@0875b376 -> codex/xauusd-integration-rc
+  #13 draft=true codex/xauusd-final-ci@a71b92eb -> main
+  #11 draft=false codex/phase-02b-int-cal@6ac06534 -> main
+# Local trial merges (Linux, git 2.x)
+main 0515bd5 + PR11 6ac0653: clean; tree differs from hosted-tested 549054f only in XAUUSD_MASTER_PROJECT_LOG.md
+  + bootstrap b1d5288: clean
+pinned check_pr.py (55aff72) vs current main: 'Standalone INT-CAL provenance verified at 6ac0653' exit 0
+pinned check_pr.py on simulated unrelated PR (main + f24063c): 'INT-CAL provenance is inapplicable to the PR delta' exit 0

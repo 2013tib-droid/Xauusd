@@ -1,0 +1,4 @@
+f24063c original reverify suite, unmodified, against candidate:
+E   AttributeError: 'BackupTrust' object has no attribute 'key'
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.20s

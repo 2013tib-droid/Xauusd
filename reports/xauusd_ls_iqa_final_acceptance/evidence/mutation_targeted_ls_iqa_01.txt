@@ -1,0 +1,12 @@
+R1 ADOPTED SURVIVED REVERIFY KILLED - reservation digest ignored
+B1 ADOPTED KILLED REVERIFY KILLED - signature not verified
+B2 ADOPTED SURVIVED REVERIFY KILLED - primary access isolation not required
+B3 ADOPTED SURVIVED REVERIFY KILLED - receipt not bound to pinned trust
+B4 ADOPTED SURVIVED REVERIFY KILLED - maximum receipt lifetime ignored
+B5 ADOPTED KILLED REVERIFY KILLED - same-provider copies allowed
+B6 ADOPTED KILLED REVERIFY KILLED - restored digests not compared
+B7 ADOPTED SURVIVED REVERIFY KILLED - source account not bound
+B9 ADOPTED SURVIVED REVERIFY KILLED - receipt expiry ignored
+B10 ADOPTED SURVIVED REVERIFY KILLED - invalid verifier public point accepted
+R8 ADOPTED SURVIVED REVERIFY KILLED - creation-time reservation anchor ignored
+B8 ADOPTED KILLED REVERIFY KILLED - backup claimed without evidence
