@@ -4,7 +4,7 @@
 
 ## 1. Siapkan Python dan folder privat
 
-Gunakan Windows x64, Python 3.12 x64 dan PowerShell dengan akun Windows pemilik. Dari repositori lokal, ambil cabang dan buat salinan kerja terpisah pada SHA kandidat yang ditetapkan dalam laporan pengujian.
+Gunakan Windows x64, Python 3.12 x64 dan PowerShell 7 dengan akun Windows pemilik. Dari repositori lokal, ambil cabang dan buat salinan kerja terpisah pada SHA kandidat yang ditetapkan dalam laporan pengujian.
 
 ```powershell
 git fetch origin codex/phase-02b-google-drive-oauth

@@ -354,7 +354,7 @@ def windows_store(tmp_path):
 
             guide = Path(__file__).resolve().parents[2] / "reports/XAUUSD_GOOGLE_DRIVE_OAUTH_OWNER_RUNBOOK.md"
             setup = guide.read_text(encoding="utf-8").split("$sid = ", 1)[1].split('icacls "$priv"', 1)[0]
-            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+            subprocess.run(["pwsh.exe", "-NoProfile", "-NonInteractive", "-Command",
                             "$priv = $env:XAUUSD_TEST_PRIVATE_ROOT\n$sid = " + setup],
                            env={**os.environ, "XAUUSD_TEST_PRIVATE_ROOT": str(root)},
                            check=True, capture_output=True)
