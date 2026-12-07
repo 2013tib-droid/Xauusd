@@ -13,6 +13,10 @@ permissions:
   contents: read
 jobs:
   stops:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [regression, independent, mutations]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -29,20 +33,23 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -m pip install -r requirements-data.txt jsonschema==4.26.0
-          if test -f requirements-realtime.txt; then
+          if test -f requirements-realtime.txt && test "${{ matrix.suite }}" = regression; then
             python -m pip install -r requirements-realtime.txt httpx==0.28.1
           fi
-      - run: python -m pytest -q tests/
-      - run: |
-          python -m pytest -q --dense scripts/coordinated_delta_iqa/research \
-            scripts/consolidated_release_iqa/test_dqa_r01_consecutive.py \
+      - if: matrix.suite == 'regression'
+        run: python -m pytest -q tests/
+      - if: matrix.suite == 'independent'
+        run: |
+          python -m pytest -q scripts/consolidated_release_iqa/test_dqa_r01_consecutive.py \
             scripts/consolidated_release_iqa/test_stop_coverage.py
-      - run: |
+          python -m pytest -q --dense scripts/coordinated_delta_iqa/research
+      - if: matrix.suite == 'mutations'
+        run: |
           python scripts/coordinated_delta_iqa/mutate_delta.py --candidate "$PWD" \
             --python "$(command -v python)" --group research --only S19,S20 \
             --out "$RUNNER_TEMP/stop-mutations.json"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.suite == 'mutations'
         with:
           name: stop-mutations
           path: ${{ runner.temp }}/stop-mutations.json
