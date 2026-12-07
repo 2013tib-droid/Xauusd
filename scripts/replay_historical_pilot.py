@@ -4,10 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from xauusd.data_pipeline import aggregate, config, normalize, report, validate
+from xauusd.data_pipeline import config
 from xauusd.data_pipeline.calendar import Calendar
-from xauusd.data_pipeline.cli import Run
-from xauusd.data_pipeline.ingest import RateLimiter, RawStore, partitions
 from xauusd.data_pipeline.schema import utc
 from xauusd.data_pipeline.storage import json_bytes, logical_manifest_hash, read_json, read_table, sha256
 
@@ -95,6 +93,12 @@ def main():
         return
     if bool(args.raw_directory) == args.retrieve:
         parser.error("choose --raw-directory or --retrieve")
+    # HistData ingestion uses POSIX file locking. Partition diagnostics need
+    # neither the ingestion modules nor their platform-specific dependencies.
+    from xauusd.data_pipeline import aggregate, normalize, report, validate
+    from xauusd.data_pipeline.cli import Run
+    from xauusd.data_pipeline.ingest import RateLimiter, RawStore, partitions
+
     manifest = json.loads(MANIFEST.read_text())
     samples = [entry for entry in manifest["samples"] if not args.sample or entry["label"] == args.sample]
     if not samples:
