@@ -4,7 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import hashlib
 import os
+import socket
 import subprocess
+import time
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
@@ -178,6 +180,22 @@ def test_timeout_and_denial():
         oauth.callback_code("/oauth2/callback?state=state&error=access_denied", "state")
 
 
+def test_partial_callback_cannot_extend_deadline():
+    connected = []
+
+    def browser(url):
+        redirect = urlsplit(parse_qs(urlsplit(url).query)["redirect_uri"][0])
+        with socket.create_connection((redirect.hostname, redirect.port), timeout=1) as connection:
+            connection.sendall(b"GET /oauth2/callback HTTP/1.1\r\nHost:")
+            connected.append(True)
+            assert connection.recv(1) == b""
+
+    start = time.monotonic()
+    with pytest.raises(AuthorizationExpired, match="timed out"):
+        oauth.browser_grant(CLIENT, timeout=0.25, open_browser=browser)
+    assert connected and time.monotonic() - start < 1.5
+
+
 def test_concurrent_expired_refresh_and_revocation(installation):
     store, api, run = installation
     authorize(run)
@@ -286,6 +304,10 @@ def test_resume_preserves_identity_and_checks_full_sha(installation, failure):
         assert api.refreshes == 1
     with pytest.raises(RemoteError, match="already published"):
         run("resume", grant=diagnostic.WRITE_GRANTS["resume"])
+    api.read_corruption = True
+    with pytest.raises(RemoteError, match="SHA-256"):
+        run("reauthorize")
+    api.read_corruption = False
     api.hide.add(plan["ids"]["multi-chunk"])
     with pytest.raises(RemoteError, match="missing"):
         run("reauthorize")
@@ -371,6 +393,14 @@ def test_windows_dpapi_roundtrip_and_corruption(windows_store):
     path = windows_store.root / "state.dpapi"
     assert marker.encode() not in path.read_bytes()
     assert windows_store.load() == {"token": marker, "session": marker}
+    lock = windows_store.root / "installation.locked"
+    renamed = lock.with_suffix(".test")
+    lock.rename(renamed)
+    try:
+        with pytest.raises(oauth.ProtectionError):
+            windows_store.load()
+    finally:
+        renamed.rename(lock)
     path.write_bytes(b"corrupt")
     with pytest.raises(oauth.ProtectionError, match="decrypted"):
         windows_store.load()

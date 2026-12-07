@@ -6,8 +6,9 @@ import json
 import os
 from pathlib import Path
 import secrets
+import socket
 import stat
-from threading import Lock
+from threading import Lock, Thread, Timer
 import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 import webbrowser
@@ -52,13 +53,18 @@ class WindowsStore:
     def __init__(self, root):
         if os.name != "nt":
             raise ProtectionError("Windows DPAPI is required")
+        import win32api
         import win32crypt
+        import win32file
         import win32security
 
         self.security = win32security
         self.crypto = win32crypt
         self.owner = current_user_sid()
         self.root = Path(root).absolute()
+        if (win32file.GetDriveType(self.root.anchor) != win32file.DRIVE_FIXED
+                or win32api.GetVolumeInformation(self.root.anchor)[4] != "NTFS"):
+            raise ProtectionError("Credential directory must be on local fixed NTFS")
         self.check(self.root, directory=True)
         if private_root(self.root) != self.root:
             raise ProtectionError("Credential directory must have a canonical path")
@@ -126,6 +132,7 @@ class WindowsStore:
                 raise ProtectionError("Original protected state is missing")
             return {}
         self.check(path)
+        self.check(self.root / "installation.locked")
         try:
             with path.open("rb") as stream:
                 encoded = stream.read(MAX_STATE + 1)
@@ -182,25 +189,47 @@ def callback_code(target, state):
         raise ValueError("Invalid callback state")
     if "error" in args or len(args.get("code", [])) != 1:
         raise AuthorizationExpired("Authorization denied or cancelled")
-    return args["code"][0]
+    code = args["code"][0]
+    if not 0 < len(code) <= 2048 or any(not 33 <= ord(char) <= 126 for char in code):
+        raise ValueError("Invalid authorization code")
+    return code
 
 
 def browser_grant(client, *, timeout=180, open_browser=webbrowser.open):
     state = secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(64)
     result = []
+    deadline = time.monotonic() + timeout
 
     class Callback(BaseHTTPRequestHandler):
         def setup(self):
             self.request.settimeout(2)
             super().setup()
 
+        def handle(self):
+            # A per-read socket timeout alone permits an endless trickle.
+            # Shutdown unblocks both buffered request reads and response writes.
+            def close_at_deadline():
+                try:
+                    self.request.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+
+            timer = Timer(max(0, min(2, deadline - time.monotonic())), close_at_deadline)
+            timer.daemon = True
+            timer.start()
+            try:
+                super().handle()
+            finally:
+                timer.cancel()
+
         def log_message(self, *_args):
             pass
 
         def do_GET(self):
             try:
-                if self.headers.get_all("Host") != [f"127.0.0.1:{self.server.server_port}"]:
+                if (time.monotonic() >= deadline
+                        or self.headers.get_all("Host") != [f"127.0.0.1:{self.server.server_port}"]):
                     raise ValueError("Invalid callback host")
                 code = callback_code(self.path, state)
             except ValueError:
@@ -227,9 +256,7 @@ def browser_grant(client, *, timeout=180, open_browser=webbrowser.open):
                                            code_verifier=verifier, autogenerate_code_verifier=False)
             url, _ = flow.authorization_url(state=state, prompt="consent select_account",
                                             include_granted_scopes="false")
-            deadline = time.monotonic() + timeout
             # Some system browser launchers block until the browser exits.
-            from threading import Thread
 
             def launch():
                 try:

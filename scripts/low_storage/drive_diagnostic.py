@@ -152,7 +152,7 @@ def provision(drive, store, state):
     update(store, state, **pending, pending_folder=None)
 
 
-def reconciliation(drive, state):
+def reconciliation(drive, state, *, full_readback=False):
     if state.get("pending_folder"):
         candidate = state["pending_folder"]
         if drive.metadata(candidate["folder"]) is not None:
@@ -180,7 +180,10 @@ def reconciliation(drive, state):
         if record and (record["id"] != file_id or record["key"] != object_key):
             raise RemoteError("Archive custody record changed")
         if record and (info is not None or record.get("version")):
-            drive.match(record)
+            if full_readback:
+                drive.readback(record)
+            else:
+                drive.match(record)
         elif info is not None or found is not None:
             raise RemoteError("Unreconciled or duplicate archive object")
 
@@ -266,7 +269,7 @@ def run(command, store, exchange, admission, *, grant=None, expected_email=None,
         owner = account(drive, state["email"], state.get("owner"))
         if "owner" not in state:
             state["owner"] = owner
-        reconciliation(drive, state)
+        reconciliation(drive, state, full_readback=command == "reauthorize")
 
     provider = TokenProvider(store, state, client, exchange, validate)
     if command in {"authorize", "reauthorize"}:
