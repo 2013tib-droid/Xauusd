@@ -30,12 +30,16 @@ _COLUMN_ALIASES = {
 
 
 def _normalise_columns(df: pd.DataFrame) -> pd.DataFrame:
+    # Satu kolom per target, yang pertama cocok menang (sama dengan web/js/data.js).
+    # Export MT5 memuat <TICKVOL> dan <VOL> sekaligus; tanpa aturan ini keduanya
+    # jadi "volume" ganda dan pemuatan gagal.
     rename = {}
     for col in df.columns:
         key = str(col).strip().lower()
         for target, aliases in _COLUMN_ALIASES.items():
             if key == target or key in aliases:
-                rename[col] = target
+                if target not in rename.values():
+                    rename[col] = target
                 break
     df = df.rename(columns=rename)
 
