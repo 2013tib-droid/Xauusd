@@ -320,3 +320,51 @@ def test_03_residual_lost_pin_reprovision_under_search_lag_duplicates(custody, t
     drive.search_lag = 0
     with pytest.raises(RemoteError):                               # run berikutnya fail closed
         publish(archive_for(tmp_path, drive, name="again3", reservation=pin2), custody)
+
+
+def test_03_reservation_read_altered_into_valid_plan_refused(custody, tmp_path):
+    """Pembacaan reservasi yang diubah menjadi rencana JSON yang tetap sah (ID lain, scope sama),
+    tanpa sha256Checksum dari server, hanya dapat ditangkap oleh digest pin."""
+    drive, pin = provision(custody, tmp_path)
+    drive.sha_field = False
+    original = drive.handle
+
+    def altered(method, path, headers, params, document, data):
+        response = original(method, path, headers, params, document, data)
+        if params.get("alt") == "media" and path.endswith("/" + pin["id"]):
+            response = Response(response.status, response.headers, data=response.data.replace(b"iqaId", b"iqaJd"))
+        return response
+
+    drive.handle = altered
+    start = len(drive.calls)
+    with pytest.raises(RemoteError, match="RECONCILIATION_REQUIRED"):
+        publish(archive_for(tmp_path, drive, reservation=pin), custody)
+    assert {c[0] for c in drive.calls[start:]} == {"GET"} and len(drive.files) == 1
+
+
+def test_03_published_manifest_removed_remotely_stops_without_writes(custody, tmp_path):
+    """Katalog lokal ada tetapi objek manifest publikasi hilang di server: berhenti, jangan unggah ulang."""
+    drive, pin = provision(custody, tmp_path)
+    archive = archive_for(tmp_path, drive, reservation=pin)
+    result = publish(archive, custody)
+    drive.files.pop(result["manifest"]["id"])
+    start = len(drive.calls)
+    with pytest.raises(RemoteError, match="RECONCILIATION_REQUIRED"):
+        publish(archive, custody)
+    assert {c[0] for c in drive.calls[start:]} == {"GET"}
+    assert result["manifest"]["id"] not in drive.files
+
+
+def test_03_competing_object_under_key_refused_before_any_upload(custody, tmp_path):
+    """Objek lain dengan archiveKey yang sama sudah terindeks: tolak sebelum ID cadangan peran itu ditulis."""
+    drive, pin = provision(custody, tmp_path)
+    plan = json.loads(drive.files[pin["id"]]["data"])
+    window = plan["window"]
+    role = sorted(plan["ids"])[0]
+    key = hashlib.sha256(canonical([window, role])).hexdigest()
+    drive.put_object("competitor01", key, b"other writer")
+    drive.files["competitor01"]["t"] = -10**6
+    with pytest.raises(RemoteError, match="identity conflict"):
+        publish(archive_for(tmp_path, drive, reservation=pin), custody)
+    assert plan["ids"][role] not in drive.files
+    assert not [fid for fid in drive.files if fid == plan["ids"]["publication"]]
