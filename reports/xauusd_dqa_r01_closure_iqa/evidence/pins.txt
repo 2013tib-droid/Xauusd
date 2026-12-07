@@ -1,0 +1,25 @@
+# Pins (git rev-parse / ls-remote at 2026-12-07T12:43:18Z)
+1f04100b13d0946c5969476ad4bcb4a4f45f6009	refs/heads/claude/xauusd-qa-release-readiness-3emfij
+829528b5afb49cf329c2c74c704bdc330cfb5ad0	refs/heads/codex/targeted-final-research
+ed4bcbe36c27e6f7d57ff1c0f466ed41afa8289f	refs/heads/codex/xauusd-cr-iqa-01
+904ec5cf4f52c90cd13b5bd1c65aef2bb8b49687	refs/heads/codex/xauusd-ls-iqa-consolidation
+c9d25401f1b85ea4282645b421615fd8bd1583bd	refs/heads/codex/xauusd-release-integration
+b9d81272ea9702db475bcaa81abe8787bbb28e1e	refs/heads/codex/xauusd-release-readiness-docs
+5914c7e9166af72d7d1f57eb8793e6d10108e91c	refs/heads/docs/xauusd-canonical-progress-v119
+0515bd5d52366452fd3c7a2b7616e387e828df86	refs/heads/main
+
+# Blob IDs, first 12 hex (R research ed4bcbe / I integration c9d2540 / B baseline 829528b / Q QA ref 1f04100; '-' absent)
+xauusd/research/replay.py                                      R=46cbba111be7 I=46cbba111be7 B=991f4c3074bd Q=-
+xauusd/research/phase03c/execution.py                          R=8541e82398ba I=8541e82398ba B=5efa3b8a44eb Q=-
+scripts/consolidated_release_iqa/test_dqa_r01_consecutive.py   R=205d6563c862 I=205d6563c862 B=- Q=205d6563c862
+scripts/consolidated_release_iqa/test_stop_coverage.py         R=8b92287aea6a I=8b92287aea6a B=- Q=-
+scripts/consolidated_release_iqa/conftest.py                   R=46764df97e9d I=46764df97e9d B=- Q=46764df97e9d
+scripts/coordinated_delta_iqa/mutate_delta.py                  R=346868e2d08f I=2465a6d1d2dc B=71f3e58efc7f Q=-
+.github/workflows/cr-iqa-01.yml                                R=b8e8b8228e61 I=b8e8b8228e61 B=- Q=-
+
+# Execution diff baseline 829528b -> research ed4bcbe (stat)
+ xauusd/research/phase03c/execution.py | 16 +++++++++++++---
+ xauusd/research/replay.py             | 15 +++++++++++----
+ 2 files changed, 24 insertions(+), 7 deletions(-)
+# Execution diff research -> integration (should be empty)
+(end)

@@ -1,0 +1,91 @@
+# S19/S20 local reproduction (candidate runner mutate_delta.py --group research --only S19,S20), research ed4bcbe
+{
+  "summary": {
+    "implementer": 2,
+    "independent": 2,
+    "either": 2,
+    "total": 2
+  },
+  "results": [
+    {
+      "name": "S19 03B stop coverage stalls",
+      "file": "xauusd/research/replay.py",
+      "implementer": "KILLED",
+      "implementer_secs": 203.6,
+      "implementer_tail": "1 failed, 9 passed in 202.87s (0:03:22)",
+      "independent": "KILLED",
+      "independent_secs": 1.2,
+      "independent_tail": "1 failed in 0.21s"
+    },
+    {
+      "name": "S20 03C M1 stop coverage stalls",
+      "file": "xauusd/research/phase03c/execution.py",
+      "implementer": "KILLED",
+      "implementer_secs": 204.9,
+      "implementer_tail": "1 failed, 8 passed in 204.51s (0:03:24)",
+      "independent": "KILLED",
+      "independent_secs": 0.9,
+      "independent_tail": "1 failed, 10 passed in 0.20s"
+    }
+  ]
+}
+
+# S19/S20 applied by IQA against the six QA-reference probes alone, and against this IQA's suite (reopen tests deselected)
+== S19
+test_03b_two_non_timely_opens_then_breach[kinds0]
+test_03b_two_non_timely_opens_then_breach[kinds1]
+test_03b_two_non_timely_opens_then_breach[kinds2]
+test_03b_two_non_timely_opens_then_breach[kinds3]
+4 failed, 2 passed, 3 warnings in 0.34s
+-- own suite:
+132 failed, 277 passed, 10 deselected in 1.20s
+== S20
+test_03c_m1_two_non_timely_opens_then_breach[kinds0]
+test_03c_m1_two_non_timely_opens_then_breach[kinds1]
+2 failed, 4 passed, 3 warnings in 0.34s
+-- own suite:
+63 failed, 346 passed, 10 deselected in 1.12s
+
+# Own mutants Q1-Q10 against this IQA's suite (reopen tests deselected): see own_mutants_research.json
+Q1 03B through-stop ignores open              KILLED  25 failed, 384 passed, 10 deselected in 0.90s
+Q2 03B target on unconfirmed open             KILLED  119 failed, 290 passed, 10 deselected in 2.02s
+Q3 03B target beats stop                      KILLED  31 failed, 378 passed, 10 deselected in 1.54s
+Q4 03B delayed bar admitted                   KILLED  9 failed, 400 passed, 10 deselected in 1.09s
+Q5 M1 timely ignores ordinary coverage        SURVIVED  409 passed, 10 deselected in 0.91s
+Q6 M1 through-stop ignores open               KILLED  25 failed, 384 passed, 10 deselected in 1.13s
+Q7 M1 target beats stop                       KILLED  31 failed, 378 passed, 10 deselected in 1.29s
+Q8 M1 delayed bar admitted                    KILLED  9 failed, 400 passed, 10 deselected in 1.18s
+Q9 03B stop cursor not checked                KILLED  20 failed, 389 passed, 10 deselected in 1.21s
+Q10 M1 stop cursor not checked                KILLED  20 failed, 389 passed, 10 deselected in 1.17s
+
+# S19/S20 local reproduction, integration c9d2540
+{
+  "summary": {
+    "implementer": 2,
+    "independent": 2,
+    "either": 2,
+    "total": 2
+  },
+  "results": [
+    {
+      "name": "S19 03B stop coverage stalls",
+      "file": "xauusd/research/replay.py",
+      "implementer": "KILLED",
+      "implementer_secs": 207.0,
+      "implementer_tail": "1 failed, 9 passed in 206.67s (0:03:26)",
+      "independent": "KILLED",
+      "independent_secs": 0.7,
+      "independent_tail": "1 failed in 0.12s"
+    },
+    {
+      "name": "S20 03C M1 stop coverage stalls",
+      "file": "xauusd/research/phase03c/execution.py",
+      "implementer": "KILLED",
+      "implementer_secs": 200.4,
+      "implementer_tail": "1 failed, 8 passed in 199.77s (0:03:19)",
+      "independent": "KILLED",
+      "independent_secs": 1.5,
+      "independent_tail": "1 failed, 10 passed in 0.28s"
+    }
+  ]
+}

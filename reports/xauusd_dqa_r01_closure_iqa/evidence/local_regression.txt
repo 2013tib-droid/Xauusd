@@ -1,0 +1,9 @@
+# Local runs, Python 3.12.3, pinned requirements-data.txt + jsonschema 4.26.0, PYTHONTZPATH='' PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+research ed4bcbe  tests/                                         550 passed, 3 xfailed, 133 warnings in 178.18s
+research ed4bcbe  six probes + test_stop_coverage.py             278 passed
+research ed4bcbe  --dense scripts/coordinated_delta_iqa/research  46 passed in 682.85s
+research ed4bcbe  mutate_delta.py --only S19,S20                 {"implementer": 2, "independent": 2, "either": 2, "total": 2}
+integration c9d2540  six probes + test_stop_coverage.py          278 passed
+integration c9d2540  --dense scripts/coordinated_delta_iqa/research  46 passed in 710.67s
+integration c9d2540  mutate_delta.py --only S19,S20              {"implementer": 2, "independent": 2, "either": 2, "total": 2}
+integration c9d2540  tests/ (1,187)                              not re-run locally (needs realtime extras); hosted only, see hosted_ci.txt
