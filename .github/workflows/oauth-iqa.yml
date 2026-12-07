@@ -1,0 +1,54 @@
+name: Drive OAuth independent QA (synthetic)
+on:
+  push:
+    branches: [claude/xauusd-oauth-independent-qa-1i5983]
+    paths: [scripts/oauth_iqa/**, .github/workflows/oauth-iqa.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CANDIDATE_SHA: 9764fb857adeb21c1c323bf265278d3fae4729ab
+jobs:
+  iqa:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify candidate pin and baseline ancestry
+        shell: bash
+        working-directory: candidate
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          git merge-base --is-ancestor 00f5b015f7d9eee7529f46463f2db29b8bf3524a HEAD
+          echo "CANDIDATE_PIN_OK $(git rev-parse HEAD)"
+      - name: Install pinned synthetic dependencies
+        working-directory: candidate
+        run: python -m pip install -r requirements-drive-oauth.txt "numpy==2.3.5" "pandas==2.2.3" "pytest==8.4.2" "pyarrow==21.0.0" "duckdb==1.4.3" "PyYAML==6.0.3" "tzdata==2026.6"
+      - name: Independent OAuth adversarial suite
+        shell: bash
+        working-directory: candidate
+        run: OAUTH_IQA_CANDIDATE="$PWD" python -m pytest -q -rs -p no:cacheprovider ../qa/scripts/oauth_iqa
+      - name: Inherited engineering OAuth suite (skip report)
+        working-directory: candidate
+        run: python -m pytest -q -rs -p no:cacheprovider scripts/low_storage/test_drive_diagnostic.py
+      - name: Inherited low-storage delta regression
+        if: runner.os == 'Linux'
+        working-directory: candidate
+        run: python -m pytest -q -p no:cacheprovider scripts/low_storage/test_low_storage.py scripts/low_storage_iqa/test_c_archive.py -k "not sweep"
