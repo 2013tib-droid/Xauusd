@@ -59,9 +59,12 @@ def verify_receipt(backup, trust, primary, folder, records):
     try:
         from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from nacl.bindings import crypto_core_ed25519_is_valid_point
     except ImportError:
         return None
     try:
+        if not crypto_core_ed25519_is_valid_point(trust.public_key):
+            return None
         encoded = canonical(receipt)
         if canonical(receipt["restored"]) != canonical(expected):
             return None

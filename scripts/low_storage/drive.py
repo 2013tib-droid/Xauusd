@@ -117,7 +117,7 @@ class Drive:
     def verify_reservation_anchor(self, reservation_id):
         info = self.metadata(self.config.folder_id)
         properties = info.get("appProperties") if isinstance(info, dict) else None
-        if (not isinstance(properties, dict)
+        if (not isinstance(properties, dict) or info.get("id") != self.config.folder_id
                 or properties.get("archiveReservationId") != identifier(reservation_id)):
             raise RemoteError("RECONCILIATION_REQUIRED: folder has no matching creation-time reservation anchor")
 

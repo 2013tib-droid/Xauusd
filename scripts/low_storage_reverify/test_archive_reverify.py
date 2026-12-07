@@ -432,3 +432,13 @@ def test_01_verifier_uses_sts_and_owner_bound_s3_readback():
     sts.get_caller_identity = lambda: {"Account": "999999999999"}
     with pytest.raises(ValueError, match="canonical AWS"):
         restore_receipt(*args)
+
+
+def test_01_invalid_verifier_public_point_refuses_forged_signature(custody, tmp_path):
+    drive, pin = provision(custody, tmp_path)
+    identity_point = b"\x01" + bytes(31)
+    trust = BackupTrust(TRUST.destination_id, TRUST.account_id, TRUST.failure_domain, identity_point)
+    archive = archive_for(tmp_path, drive, reservation=pin, trust=trust)
+    publish(archive, custody)
+    forged = {"receipt": receipt(drive, pin["id"]), "ed25519": (identity_point + bytes(32)).hex()}
+    assert publish(archive, custody, backup=forged)["backup_status"] == "BACKUP_NOT_ESTABLISHED"
