@@ -54,6 +54,8 @@ class CekZona:
     minggu_meleset: list[str]
     sumber: str
     asia_paling_sepi: bool
+    # Range rata-rata per bar (high − low, USD) per sesi, per tahun kalender.
+    rentang_sesi: pd.DataFrame = field(default_factory=pd.DataFrame)
 
 
 # ---------------------------------------------------------------- celah waktu
@@ -128,9 +130,10 @@ def cek_zona(df: pd.DataFrame, tz: str, tf: pd.Timedelta) -> CekZona:
         waktu = pd.DatetimeIndex(buka.akhir)
         harapan, sumber = BUKA_MINGGU_NY, "pembukaan Minggu 18:00 New York"
     else:
-        sesi = add_session(df)
-        rng = (sesi.high - sesi.low).groupby(sesi.session).mean()
-        return CekZona(tz, None, None, [], "tidak ada celah untuk dicek", _asia_sepi(rng))
+        rng, per_tahun = _rentang_sesi(df)
+        return CekZona(
+            tz, None, None, [], "tidak ada celah untuk dicek", _asia_sepi(rng), per_tahun
+        )
 
     selisih = _selisih_jam(_menit_ny(waktu), harapan)
     panas = _musim_panas_ny(waktu)
@@ -143,9 +146,17 @@ def cek_zona(df: pd.DataFrame, tz: str, tf: pd.Timedelta) -> CekZona:
     meleset = waktu[selisih != acuan]
     minggu = sorted({f"{t.isocalendar().year}-W{t.isocalendar().week:02d}" for t in meleset})
 
+    rng, per_tahun = _rentang_sesi(df)
+    return CekZona(tz, off_panas, off_dingin, minggu, sumber, _asia_sepi(rng), per_tahun)
+
+
+def _rentang_sesi(df: pd.DataFrame) -> tuple[pd.Series, pd.DataFrame]:
     sesi = add_session(df)
-    rng = (sesi.high - sesi.low).groupby(sesi.session).mean()
-    return CekZona(tz, off_panas, off_dingin, minggu, sumber, _asia_sepi(rng))
+    lebar = sesi.high - sesi.low
+    rng = lebar.groupby(sesi.session).mean()
+    per_tahun = lebar.groupby([sesi.index.year, sesi.session]).mean().unstack()
+    kolom = [k for k in ("asia", "london", "ny") if k in per_tahun.columns]
+    return rng, per_tahun[kolom]
 
 
 def _asia_sepi(rng: pd.Series) -> bool:
@@ -361,11 +372,30 @@ def temuan_zona(c: CekZona, rentang_tahun: float) -> Temuan:
     if per_tahun > 8:
         level = STOP
         detail.append("Terlalu banyak minggu yang bergeser — zona ini tidak cocok.")
-    if not c.asia_paling_sepi:
-        level = STOP
-        detail.append("Cek sesi gagal: Asia BUKAN sesi paling sepi.")
-    else:
+    if c.asia_paling_sepi:
         detail.append("Cek sesi: Asia paling sepi, London dan NY lebih ramai — sesuai.")
+        return Temuan(level, "Zona waktu", detail)
+
+    # Sampai di sini, celah pasar sudah jatuh di jam New York yang benar di kedua
+    # musim. Itu bukti zona waktu yang kuat. Pola volatilitas per sesi adalah sifat
+    # pasar yang bisa berubah (2025–2026: emas sering bergerak besar di jam Asia),
+    # jadi kegagalannya dilaporkan, bukan dijadikan alasan menolak data.
+    if level == OK:
+        level = CATATAN
+    detail.append(
+        "Cek sesi: Asia BUKAN sesi paling sepi. Celah pasar di atas sudah cocok dengan "
+        "jadwal New York, jadi ini bukan tanda zona waktu salah — ini pola pasarnya."
+    )
+    if not c.rentang_sesi.empty:
+        detail.append("Range rata-rata per bar (USD), per tahun:")
+        for tahun, baris in c.rentang_sesi.iterrows():
+            isi = "  ".join(f"{k} {v:5.2f}" for k, v in baris.items() if pd.notna(v))
+            detail.append(f"  {tahun}  {isi}")
+    detail.append(
+        "Strategi yang bergantung pada sesi (breakout di London/NY open, liquidity pool "
+        "Asia di smc) dirancang dengan anggapan Asia sepi. Ingat ini saat membaca hasil "
+        "backtest-nya; aturan strategi tidak diubah karena catatan ini."
+    )
     return Temuan(level, "Zona waktu", detail)
 
 
@@ -408,7 +438,8 @@ def pilih_zona(path: Path) -> tuple[str | None, list[CekZona]]:
         hasil.append((_skor(c := cek_zona(df, tz, deteksi_tf(df)), tahun), c))
     hasil.sort(key=lambda x: x[0])
     terbaik_skor, terbaik = hasil[0]
-    cocok = not terbaik_skor[0] and not terbaik_skor[1]
+    # Yang menentukan adalah celah pasar; pola sesi hanya pemecah seri.
+    cocok = not terbaik_skor[0]
     return (terbaik.tz if cocok else None), [c for _, c in hasil]
 
 
@@ -461,7 +492,7 @@ def main(argv=None) -> int:
         tz, semua = pilih_zona(path)
         print("\nPerbandingan zona waktu (pergeseran celah pasar terhadap jadwal New York):")
         for c in semua:
-            sesi = "Asia paling sepi" if c.asia_paling_sepi else "sesi TIDAK sesuai"
+            sesi = "Asia paling sepi" if c.asia_paling_sepi else "Asia tidak paling sepi"
             print(
                 f"  {c.tz:<14} {_ringkas_offset(c):<26} "
                 f"{len(c.minggu_meleset):>3} minggu meleset  {sesi}"

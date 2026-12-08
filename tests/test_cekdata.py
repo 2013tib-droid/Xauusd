@@ -140,3 +140,32 @@ def test_konsol_cp1252_tidak_crash(berkas, tmp_path):
     )
     assert hasil.returncode == 0, hasil.stderr.decode("cp1252", "replace")
     assert b"VERDIKT DATA" in hasil.stdout
+
+
+def test_asia_ramai_tidak_menolak_zona_yang_benar(palsu, tmp_path):
+    # Pola 2025–2026: range per bar di jam Asia setara atau lebih besar dari London.
+    df = palsu.copy()
+    jam = df.index.tz_convert("Asia/Jakarta")
+    jam = jam.hour + jam.minute / 60
+    asia = (jam >= 7) & (jam < 12)
+    tengah = (df.high + df.low) / 2
+    df.loc[asia, "high"] = (tengah[asia] + (df.high - tengah)[asia] * 6).round(2)
+    df.loc[asia, "low"] = (tengah[asia] - (tengah - df.low)[asia] * 6).round(2)
+    df["high"] = df[["open", "high", "close"]].max(axis=1)
+    df["low"] = df[["open", "low", "close"]].min(axis=1)
+    path = mt5_palsu.tulis(tmp_path / "asia_ramai.csv", df)
+
+    tz, semua = cekdata.pilih_zona(path)
+    assert tz == "Europe/Athens"
+    assert not next(c for c in semua if c.tz == tz).asia_paling_sepi
+
+    temuan, _ = cekdata.periksa(path, "Europe/Athens", pd.Timestamp(SEKARANG, tz="UTC"))
+    zona = next(t for t in temuan if t.judul == "Zona waktu")
+    assert zona.level == cekdata.CATATAN
+    assert any("BUKAN sesi paling sepi" in d for d in zona.detail)
+    assert any(d.strip().startswith("2026") for d in zona.detail)
+
+    # Zona yang salah tetap ditolak: celah pasar yang menentukan, bukan pola sesi.
+    for salah in ("Etc/GMT-3", "UTC"):
+        temuan, _ = cekdata.periksa(path, salah, pd.Timestamp(SEKARANG, tz="UTC"))
+        assert _level(temuan, "Zona waktu") == cekdata.STOP

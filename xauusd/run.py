@@ -3,7 +3,7 @@
 Contoh:
     python -m xauusd.run --data data/XAUUSD_M15.csv --strategy all
     python -m xauusd.run --synthetic --strategy trend --equity 1000 --risk 1.0
-    python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
+    python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens \
         --strategy smc --sessions asia,london --export hasil.csv
 """
 
@@ -32,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="pakai data sintetis untuk menguji engine (BUKAN untuk mengambil keputusan trading)",
     )
 
-    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel di CSV, mis. Etc/GMT-3")
+    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel di CSV, mis. Europe/Athens (lihat saran xauusd.cekdata)")
     p.add_argument("--bars", type=int, default=8000, help="jumlah bar sintetis")
     p.add_argument("--seed", type=int, default=7, help="seed data sintetis")
 
