@@ -1,5 +1,8 @@
 # Handoff QA independen — simulator akun USD 100 (RQ-01)
 
+> **Diperbarui 8 Des 2026 (v1.23):** pin di dokumen ini sudah usang. Kode yang ditinjau kini ada di `main`.
+> Pakai [handoff gabungan B1/B16](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) di commit `933cce5`.
+
 **Kandidat:** `88ab68a` di `claude/xauusd-quantlab-takeover-eb6z1c`. Penulis: Claude (engineering sementara). Belum
 ada QA independen. Self-test penulis tidak dihitung sebagai QA.
 

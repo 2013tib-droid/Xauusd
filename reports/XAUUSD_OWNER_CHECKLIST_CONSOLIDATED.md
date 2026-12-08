@@ -1,5 +1,11 @@
 # Checklist owner — satu putaran (log v1.21, 7 Desember 2026)
 
+> **v1.23 (8 Des):** kode riset 03B/03C, termasuk perbaikan CR-IQA-01, sudah masuk `main` lewat PR #31. Cabang
+> integrasinya disiapkan dengan catatan "menunggu D5". Tolong tegaskan: apakah merge itu memang keputusan D5-mu?
+> Jawab "D5 ya" atau "D5 tidak, kembalikan". Untuk D1, paket review B1/B16 sudah siap di
+> [handoff gabungan](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md). Cari peninjau yang memenuhi syarat, atau catat
+> bahwa kamu menerima verifikasi lintas-agen beserta risikonya.
+
 > **v1.21:** keputusanmu "pakai akun cent, kalau tidak bisa tambah modal" sudah dicatat sebagai
 > [amandemen 01](XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md). Yang berubah di checklist ini: langkah B4b, C2, dan D6.
 

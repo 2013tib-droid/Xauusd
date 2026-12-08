@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.22, 8 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.23, 8 December 2026)
+
+> **v1.23 delta.** B15: the 03B/03C research stack, including the CR-IQA-01 fix, **is now on `main`**. It arrived through PR #31 (merge `6a54fdf`), which carried integration commit `9eb3ec4`. The two execution-file blobs on `main` are identical to candidate `ed4bcbe`. The integration was prepared "pending D5", so the owner still needs to confirm that the merge was the intended D5 decision. B1 and B16 now share one [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) pinned to `main` `933cce5`. Neither is closed. CI: `uji` checks were being cancelled by the workflow-level concurrency group, which blocked PR #33. This was fixed in PR #34.
 
 > **v1.22 delta.** B16: author tests now kill 23/23 recorded mutants, but this is same-author work and B16 stays HANDOFF READY, pending an independent reviewer. OA-IQA-02 implemented and OA-IQA-03 documented, both pending independent QA.
 
@@ -8,11 +10,11 @@
 
 | # | Blocker | Owner of action | Status (v1.20) | Evidence | HR | LC | LT |
 |---|---|---|---|---|---|---|---|
-| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | REPRODUCED, CROSS-AGENT VERIFIED; independent closure pending | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md) | ✔ | — | ✔ |
+| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | REPRODUCED, CROSS-AGENT VERIFIED; independent closure pending | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md); v1.23 [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` | ✔ | — | ✔ |
 | B10 | Main branch protection | — | **CLOSED** | Ruleset 28935160 active: PR + `uji` required, force-push/deletion blocked | — | — | — |
 | B12 | Bootstrap provenance on a real PR | Owner (A1–A2) | PR #18 green at `7b29014` on old base; trial merge on `997f378` clean, checker inapplicable (exit 0); refresh + approval pending | Log v1.20 | merge only | — | — |
-| B15 | 03B/03C research stack (incl. CR-IQA-01 fix) is not on `main` | Owner decision (D5), then Claude prepares integration branch | OPEN | `codex/xauusd-release-integration` `c9d2540` | ✔ | — | ✔ |
-| B16 | USD 100 simulator independent QA | Independent reviewer | HANDOFF READY | [Handoff](XAUUSD_SMALLCAP_SIMULATOR_QA_HANDOFF.md), `88ab68a`, run 47835169482 | ✔ (research) | — | — |
+| B15 | 03B/03C research stack (incl. CR-IQA-01 fix) is not on `main` | Owner confirms D5 | **ON MAIN (v1.23)**: merged via PR #31 (`6a54fdf`, carrying `9eb3ec4`); owner confirmation of D5 pending | Blobs `46cbba1`/`8541e82` on `933cce5` match `ed4bcbe`; DQA-R-01 workflow run 47975376266 green | ✔ | — | ✔ |
+| B16 | USD 100 simulator independent QA | Independent reviewer | HANDOFF READY | [Review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` (supersedes `88ab68a`) | ✔ (research) | — | — |
 | B17 | Qualified broker spec (contract, min lot, margin, stop-out, commission, swap) | Owner (B4, C1–C2), then IQA | NOT STARTED; read-only exporter ready | `tools/owner/export_mt5_symbol_spec.py` | ✔ (research) | — | ✔ |
 
 ## v1.17 snapshot (retained)
