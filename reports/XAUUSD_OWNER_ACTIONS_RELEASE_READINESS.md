@@ -69,8 +69,10 @@ berbeda di `30ef676`. Kode di kedua SHA sama, jadi pakai SHA engineering.
 **O-D6. Laporkan hasil** ke peninjau hanya dalam bentuk kode keluaran (mis. `SYNTHETIC_SHA256_VERIFIED`), versi
 Windows/Python, dan tanggal. Jangan sertakan ID, email, atau isi folder privat.
 
-Kalau muncul `AUTHORIZATION_REQUIRED_OR_REFUSED` saat `refresh`, coba lagi sekali setelah koneksi internet stabil
-sebelum memutuskan otorisasi ulang. Pesan yang sama juga muncul untuk gangguan jaringan sesaat (OA-IQA-02).
+Kalau muncul `TOKEN_ENDPOINT_UNAVAILABLE_RETRY` (kode keluar 4), endpoint token sedang gangguan sesaat. Grant
+tersimpan tidak berubah. Jangan otorisasi ulang; ulangi setelah koneksi stabil (OA-IQA-02, runbook OAuth §5). Versi
+sebelum perubahan ini menampilkan gangguan yang sama sebagai `AUTHORIZATION_REQUIRED_OR_REFUSED`. Pada versi itu,
+coba lagi sekali sebelum memutuskan otorisasi ulang.
 
 ## C. Data historis — butuh keputusanmu
 
