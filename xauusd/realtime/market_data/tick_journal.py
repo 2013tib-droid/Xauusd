@@ -241,13 +241,22 @@ class TickJournal:
         self.db.execute("INSERT OR REPLACE INTO clock_trust VALUES (1, ?, ?, ?)",
                         (status, at_ms, encode(evidence)))
 
-    def attest(self, observation, now_ms, observed_ns):
+    def attest(self, observation, now_ms, observed_ns, *, renew=False):
+        """Record a checked external UTC observation.
+
+        A first attestation claims a new writer epoch (fencing older writers).
+        A renewal keeps the epoch, is accepted only from the current owner of a
+        trusted journal, and never clears a latch.
+        """
         checkpoint = self.checkpoint()
         evidence = observation.check(now_ms, observed_ns, checkpoint[3])
-        self.writer_epoch = self.append("CLOCK_ATTESTED", now_ms, evidence, expected=checkpoint, _attesting=True)
+        if renew:
+            evidence = dict(evidence, renewal=True)
+        self.writer_epoch = self.append("CLOCK_ATTESTED", now_ms, evidence, expected=checkpoint,
+                                        _attesting=True, _renewing=renew)
 
     def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False,
-               deadline_ns=None, timer_ns=None):
+               _renewing=False, deadline_ns=None, timer_ns=None):
         claimed_epoch = None
         with self.db:
             check_capture_deadline(deadline_ns, timer_ns)
@@ -292,13 +301,21 @@ class TickJournal:
                     raise ValueError("Clock attestation requires an evidence source")
                 if at_ms < checkpoint[3]:
                     raise ValueError("Clock attestation precedes accepted journal time")
+                if _renewing and not (_attesting and required and owner):
+                    raise RuntimeError("Stale batch collector")
+                if _renewing and self.clock_untrusted():
+                    raise ValueError("CLOCK_UNTRUSTED")
                 if _attesting:
                     try:
                         self.db.execute("INSERT INTO pilot_utc_challenges VALUES (?)", (payload["challenge"],))
                     except sqlite3.IntegrityError:
                         raise ClockAnomaly("CLOCK_ATTESTATION_REPLAY") from None
-                    claimed_epoch = 1 if epoch is None else epoch[0] + 1
-                    self.db.execute("INSERT OR REPLACE INTO pilot_writer_epoch VALUES (1, ?)", (claimed_epoch,))
+                    if _renewing:
+                        claimed_epoch = epoch[0]
+                    else:
+                        claimed_epoch = 1 if epoch is None else epoch[0] + 1
+                        self.db.execute("INSERT OR REPLACE INTO pilot_writer_epoch VALUES (1, ?)",
+                                        (claimed_epoch,))
                 self._clock_state("TRUSTED", at_ms, payload)
                 self.db.execute("UPDATE state SET recovery_until_ms=max(recovery_until_ms, ?)", (at_ms,))
             elif kind == "NATIVE":

@@ -20,7 +20,9 @@ from .sdk_worker import (
     RECOVERY_SCHEDULING_RESERVE, SDKWorker, SupervisedBatchAdapter,
 )
 from .storage_limits import MIB, StorageLimits, check_replay_space
-from .utc_reference import acquire
+from .utc_reference import (
+    DEFAULT_PROVIDERS, REATTEST_DEFAULT_S, Provider, acquire, check_providers, check_reattest_seconds,
+)
 from .tick_journal import (
     OVERLAP_MS, RECOVERY_ATTEMPTS, CaptureDeadlineExpired, TickJournal, minute, private_path, replay_ticks,
 )
@@ -45,14 +47,19 @@ def recovery_budget(poll_seconds):
     return budget
 
 
-def collect(adapter, path, stop, *, closures=(), reconcile=False, storage_limits):
-    """Run the pilot with an in-process external UTC observation and storage limits."""
+def collect(adapter, path, stop, *, closures=(), reconcile=False, storage_limits,
+            providers=DEFAULT_PROVIDERS, reattest_seconds=REATTEST_DEFAULT_S):
+    """Run the pilot with periodic in-process external UTC consensus and storage limits."""
     if not isinstance(storage_limits, StorageLimits):
         raise ValueError("Pilot storage limits are required")
     if adapter.source.environment != "DEMO LIVE":
         raise ValueError("The diagnostic pilot requires a demo account")
+    providers = check_providers(providers)
+    reattest_seconds = check_reattest_seconds(reattest_seconds)
+    LOG.info("utc_providers=%s reattest_s=%s", ",".join(p.url for p in providers), reattest_seconds)
     return _collect(adapter, path, stop, closures=closures, reconcile=reconcile,
-                    reference_provider=acquire, storage_limits=storage_limits)
+                    reference_provider=lambda timer: acquire(timer, providers),
+                    reattest_ns=int(reattest_seconds * 1e9), storage_limits=storage_limits)
 
 
 def collect_synthetic(adapter, path, stop, **kwargs):
@@ -61,8 +68,10 @@ def collect_synthetic(adapter, path, stop, **kwargs):
 
 
 def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=monotonic_ns,
-             clock_attestation=None, reference_provider=None, storage_limits=None):
+             clock_attestation=None, reference_provider=None, storage_limits=None,
+             reattest_ns=REATTEST_DEFAULT_S * 1_000_000_000):
     journal = None
+    attested_ns = None
     clock = ReadClock(adapter.clock, timer_ns)
     previous_clock = None
     commit_reserve = RECOVERY_COMMIT_RESERVE
@@ -98,6 +107,15 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
     def capture_stale(at_ns):
         return capture_started_ns is not None and at_ns >= capture_deadline()
 
+    def observe_utc():
+        # Any provider failure is a clock fault: the caller latches the journal.
+        try:
+            return reference_provider(timer_ns)
+        except ClockAnomaly:
+            raise
+        except Exception:
+            raise ClockAnomaly("CLOCK_REFERENCE_UNAVAILABLE") from None
+
     def safe_stop(reason, now, *, window=None, expected=None):
         LOG.error("collector_stopped reason=%s", reason)
         if journal is not None and not journal.clock_untrusted() and storage_ok():
@@ -123,11 +141,22 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                     now, _ = clock.sample()
                     return safe_stop("CAPTURE_STALE", now)
                 if pilot and journal is None:
-                    observation = reference_provider(timer_ns)
+                    observation = observe_utc()
                     clock.sample()
 
                 if pilot and journal is not None:
                     clock.sample()
+                    if attested_ns is None:
+                        raise ClockAnomaly("CLOCK_ATTESTATION_REQUIRED")
+                    if timer_ns() - attested_ns >= reattest_ns:
+                        # Due: no BATCH/RECOVERY until fresh external UTC is
+                        # accepted. Failure raises a clock fault (latch).
+                        observation = observe_utc()
+                        now, observed_ns = clock.sample()
+                        journal.attest(observation, now, observed_ns, renew=True)
+                        clock.reanchor(clock.previous)
+                        attested_ns = observed_ns
+                        LOG.info("clock_trust=TRUSTED renewal=true")
                 if adapter.api is None:
                     if not storage_ok():
                         return False
@@ -147,7 +176,10 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
                         if pilot:
                             if not storage_ok():
                                 return False
-                            journal.attest(observation, now, clock.previous[1])
+                            attested = clock.previous
+                            journal.attest(observation, now, attested[1])
+                            clock.reanchor(attested)
+                            attested_ns = attested[1]
                             LOG.info("clock_trust=TRUSTED")
                         elif supervised:
                             reference, measured_ns, evidence = clock_attestation
@@ -389,6 +421,12 @@ def main():
     capture.add_argument("--reconcile-bid", action="store_true")
     capture.add_argument("--min-free-mib", required=True, type=int)
     capture.add_argument("--journal-budget-mib", required=True, type=int)
+    capture.add_argument("--utc-provider", action="append", dest="utc_providers", metavar="URL",
+                         help="HTTPS URL whose HTTP Date is read; repeat for each provider "
+                              "(at least two distinct hosts, all must agree). Default: "
+                              + ", ".join(p.url for p in DEFAULT_PROVIDERS))
+    capture.add_argument("--reattest-seconds", type=int, default=REATTEST_DEFAULT_S,
+                         help="Interval between external UTC re-attestations (60-900 s)")
     replay = commands.add_parser("replay")
     replay.add_argument("--db", required=True, type=Path)
     replay.add_argument("--output", required=True, type=Path)
@@ -412,9 +450,13 @@ def main():
             limits = StorageLimits(args.min_free_mib * MIB, args.journal_budget_mib * MIB)
             if not 0.1 <= args.poll_seconds <= 10:
                 raise ValueError("Invalid polling interval")
+            providers = check_providers(
+                [Provider.parse(url) for url in args.utc_providers] if args.utc_providers else DEFAULT_PROVIDERS)
+            check_reattest_seconds(args.reattest_seconds)
             adapter = SupervisedBatchAdapter(args.symbol, args.environment, args.poll_seconds, stop)
             if collect(adapter, path, stop, closures=closures, reconcile=args.reconcile_bid,
-                       storage_limits=limits) is False:
+                       storage_limits=limits, providers=providers,
+                       reattest_seconds=args.reattest_seconds) is False:
                 return 1
     except (AdapterError, OSError, ValueError, TypeError, sqlite3.Error, RuntimeError) as error:
         LOG.error("Batch collector stopped: %s", error)

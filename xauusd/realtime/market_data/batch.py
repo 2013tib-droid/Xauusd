@@ -11,7 +11,21 @@ from .mt5 import MT5SnapshotAdapter
 
 SECOND = 1000
 MINUTE = 60 * SECOND
-CLOCK_TOLERANCE_NS = 2_000_000_000
+# Wall-vs-monotonic envelopes are symmetric: the wall clock may neither run
+# ahead of nor fall behind the monotonic clock by more than the bound.
+# Per step (against the previous sample): consecutive samples are at most one
+# poll/back-off cycle apart (<= ~30 s). Even a maximal NTP/W32Time slew of
+# 500 ppm moves the wall clock by 15 ms in that time; one Windows timer tick
+# is ~15.6 ms. 100 ms leaves headroom for preemption between the two reads and
+# treats anything larger as a clock step.
+STEP_TOLERANCE_NS = 100_000_000
+# Cumulative (against the anchor, i.e. the sample of the last successful
+# external UTC attestation): 250 ms over the default 300 s re-attestation
+# interval admits ~833 ppm of slew, above the 500 ppm NTP slew ceiling. Longer
+# intervals stay fail-closed: legitimate slew may then trip CLOCK_SKEW.
+ANCHOR_TOLERANCE_NS = 250_000_000
+# Retained name for earlier imports; it now denotes the cumulative bound.
+CLOCK_TOLERANCE_NS = ANCHOR_TOLERANCE_NS
 READ_BUDGET_NS = 10_000_000_000
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
@@ -87,16 +101,24 @@ class ReadClock:
                 raise ClockAnomaly("CLOCK_REGRESSION")
             if current[1] < self.previous[1]:
                 raise ClockAnomaly("CLOCK_MONOTONIC_REGRESSION")
-            if any(abs((current[0] - prior[0]) * 1000 - (current[1] - prior[1]))
-                   > CLOCK_TOLERANCE_NS for prior in (self.previous, self.anchor)):
-                raise ClockAnomaly("CLOCK_SKEW")
-            if any((current[1] - prior[1]) - (current[0] - prior[0]) * 1000 > 250_000_000
-                   for prior in (self.previous, self.anchor)):
+            if any(abs((current[0] - prior[0]) * 1000 - (current[1] - prior[1])) > limit
+                   for prior, limit in ((self.previous, STEP_TOLERANCE_NS),
+                                        (self.anchor, ANCHOR_TOLERANCE_NS))):
                 raise ClockAnomaly("CLOCK_SKEW")
         else:
             self.anchor = current
         self.previous = current
         return current[0] // 1000, current[1]
+
+    def reanchor(self, attested):
+        """Reset the cumulative envelope to a sample that was just attested.
+
+        Call only after an external UTC attestation of exactly the latest
+        sample has been durably accepted; anything else fails closed.
+        """
+        if attested is None or attested != self.previous:
+            raise ClockAnomaly("CLOCK_REANCHOR_UNATTESTED")
+        self.anchor = attested
 
 
 class MT5TickBatchAdapter(MT5SnapshotAdapter):

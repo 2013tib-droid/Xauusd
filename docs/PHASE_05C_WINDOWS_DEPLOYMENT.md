@@ -108,7 +108,10 @@ stop the writer before moving a capture. Track available disk space and
 apply the retention period authorized by the provider.
 
 Treat every MT5 batch coverage interval as unverified. Clock faults use the
-`CLOCK_REGRESSION`, `CLOCK_MONOTONIC_REGRESSION` and `CLOCK_SKEW` codes.
+`CLOCK_REGRESSION`, `CLOCK_MONOTONIC_REGRESSION` and `CLOCK_SKEW` codes, and
+in the pilot also `CLOCK_REFERENCE_UNAVAILABLE`, `CLOCK_ATTESTATION_MISMATCH`,
+`CLOCK_ATTESTATION_DISAGREEMENT`, `CLOCK_ATTESTATION_QUORUM` and
+`CLOCK_ATTESTATION_REPLAY`.
 Inspect the coverage journal and host time synchronization after a clock fault.
 
 Batch replay defaults to a new destination on a local filesystem supporting
@@ -126,15 +129,34 @@ demo account. Disable algorithmic trading and trading through the external
 Python API. Take an authorized capture duration and a dedicated local volume
 into account when setting the two example limits.
 
-The collector itself obtains the HTTPS UTC observation after Python startup.
-It uses a fresh TLS request to Google's `www.google.com/generate_204` endpoint
-and checks the server's HTTP Date and the monotonic latency. The host must
-reach that endpoint directly with certificate and hostname verification and
+The collector itself obtains the HTTPS UTC observations after Python startup
+and again every `--reattest-seconds` (default 300, allowed 60-900) while it
+runs. Each attestation sends one fresh challenge to every configured provider
+and reads each server's HTTP Date and the monotonic latency. The default,
+disclosed providers are:
+
+- `https://www.google.com/generate_204` (Google, expects HTTP 204)
+- `https://www.cloudflare.com/cdn-cgi/trace` (Cloudflare, expects HTTP 200)
+
+Replace them with `--utc-provider URL`, repeated once per provider; at least
+two distinct hosts are required. Every provider must answer within 500 ms,
+the providers must agree with one another, and each must place the host clock
+within its own uncertainty (±(750 ms + RTT/2)). There is no fallback: one
+unavailable, slow or disagreeing provider rejects the attestation. The URLs
+of all providers are stored in the `CLOCK_ATTESTED` evidence. The host must
+reach those endpoints directly with certificate and hostname verification and
 without a TLS-intercepting proxy. A local ISO timestamp or evidence label
-cannot be supplied. Audit outbound connectivity, trust roots, latency and the
+cannot be supplied. Audit outbound connectivity, trust roots, latency and each
 source's measured offset from a qualified reference before authorizing a
-pilot. The endpoint's clock quality and availability on the target workstation
+pilot. The endpoints' clock quality and availability on the target workstation
 remain unverified.
+
+Between attestations the wall clock must track the monotonic clock within
+±100 ms per sample and within ±250 ms of the sample taken at the last
+successful attestation. A failed, mismatching, replayed or unreachable
+re-attestation is a clock fault: the journal is latched `UNTRUSTED` and the
+command stops before any further batch or recovery. Captured time remains
+adequate for M15 diagnostics only and is not tick-precise.
 
 On a clock fault, the command terminates with an error and leaves the latch in
 the journal. Stop and investigate the host clock and accepted timestamp before
