@@ -1,0 +1,28 @@
+ignore-late-stop KILLED
+=========================== short test summary info ============================
+FAILED tests/test_phase_03bc_stop_remediation.py::test_late_open_preserves_observed_stop[False-1-1]
+FAILED tests/test_phase_03bc_stop_remediation.py::test_late_open_preserves_observed_stop[False--1-1]
+FAILED tests/test_phase_03bc_stop_remediation.py::test_late_open_preserves_observed_stop[True-1-1]
+FAILED tests/test_phase_03bc_stop_remediation.py::test_late_open_preserves_observed_stop[True--1-1]
+4 failed, 4 passed, 2 deselected in 0.32s
+bypass-content-proof KILLED
+E       Failed: DID NOT RAISE Blocked
+
+tests/test_phase_03c_walk_forward.py:85: Failed
+=========================== short test summary info ============================
+FAILED tests/test_phase_03c_walk_forward.py::test_synthetic_content_news_training_isolation_and_floor
+1 failed, 4 deselected in 1.06s
+reallow-single-trade KILLED
+E       AssertionError: assert ('S01-M15' is None)
+
+tests/test_phase_03c_walk_forward.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_phase_03c_walk_forward.py::test_synthetic_content_news_training_isolation_and_floor
+1 failed, 4 deselected in 2.19s
+allow-expiry-equality KILLED
+tests/realtime/test_phase_05a_timing_v2.py:29: Failed
+=========================== short test summary info ============================
+FAILED tests/realtime/test_phase_05a_timing_v2.py::test_expiry_at_queue_validation_or_commit[values0-phases0]
+FAILED tests/realtime/test_phase_05a_timing_v2.py::test_expiry_at_queue_validation_or_commit[values1-phases1]
+FAILED tests/realtime/test_phase_05a_timing_v2.py::test_expiry_at_queue_validation_or_commit[values2-phases2]
+3 failed, 6 deselected in 0.28s

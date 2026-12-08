@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 03C integrated walk-forward frozen manifest",
+  "description": "Runtime validation enforces canonical JSON, hashes, unique sorted IDs, source SHA equality and common initial equity.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "scoring": {
+      "const": "CLOSED_TRADE_EXPECTANCY_USD"
+    },
+    "news_fixture": {
+      "const": "CONSTANT_CLEAR_V1"
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          },
+          "strategy_id": {
+            "enum": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05"
+            ]
+          },
+          "timeframe": {
+            "type": "integer",
+            "enum": [
+              5,
+              15
+            ]
+          },
+          "source_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "strategy_config_json": {
+            "type": "string",
+            "contentMediaType": "application/json"
+          },
+          "strategy_config_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "execution_config_json": {
+            "type": "string",
+            "contentMediaType": "application/json"
+          },
+          "execution_config_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "strategy_id",
+          "timeframe",
+          "source_sha",
+          "strategy_config_json",
+          "strategy_config_hash",
+          "execution_config_json",
+          "execution_config_hash"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "manifest_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "source_sha",
+    "scoring",
+    "news_fixture",
+    "candidates",
+    "manifest_hash"
+  ],
+  "additionalProperties": false
+}

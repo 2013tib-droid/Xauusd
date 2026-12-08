@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "XAUUSD Phase 03B signal decision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "timestamp",
+    "strategy_id",
+    "timeframe",
+    "regime",
+    "feature_snapshot",
+    "reason_codes",
+    "candidates",
+    "source_strategy_id",
+    "direction",
+    "score",
+    "sl",
+    "tp",
+    "risk",
+    "config_version",
+    "config_hash",
+    "entry_at",
+    "session_end"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "strategy_id": {
+      "enum": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05"
+      ]
+    },
+    "timeframe": {
+      "enum": [
+        "M5",
+        "M15"
+      ]
+    },
+    "regime": {
+      "enum": [
+        "UNKNOWN",
+        "DISLOCATED",
+        "TRENDING",
+        "RANGING",
+        "VOLATILITY_EXPANSION"
+      ]
+    },
+    "feature_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candle_closed_at"
+      ],
+      "properties": {
+        "ema_fast": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ema_slow": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "atr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "adx": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "h1_ema_fast": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "h1_ema_slow": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "h1_adx": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "close": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "spread": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bb_upper": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bb_lower": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "donchian_high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "donchian_low": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "contraction": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expansion": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "prev_close": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "prev_ema_fast": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "prev_bb_upper": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "prev_bb_lower": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "asian_high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "asian_low": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "h1_closed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asian_closed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "candle_closed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "reason_codes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9_]+$"
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "strategy_id",
+          "side",
+          "reason"
+        ],
+        "properties": {
+          "strategy_id": {
+            "enum": [
+              "S01",
+              "S02",
+              "S03",
+              "S04"
+            ]
+          },
+          "side": {
+            "enum": [
+              -1,
+              1
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]+$"
+          }
+        }
+      }
+    },
+    "source_strategy_id": {
+      "enum": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        null
+      ]
+    },
+    "direction": {
+      "enum": [
+        "LONG",
+        "SHORT",
+        "NO_TRADE"
+      ]
+    },
+    "score": {
+      "enum": [
+        1,
+        null
+      ],
+      "description": "Rule passed, uncalibrated and not a probability."
+    },
+    "sl": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tp": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "risk": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reference_price",
+            "sl",
+            "tp",
+            "stop_distance",
+            "equity",
+            "budget_usd",
+            "planned_loss_usd",
+            "lot"
+          ],
+          "properties": {
+            "reference_price": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sl": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tp": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "stop_distance": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "equity": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "budget_usd": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "planned_loss_usd": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lot": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "config_version": {
+      "const": "1.0.0"
+    },
+    "config_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "entry_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "session_end": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "direction": {
+        "const": "NO_TRADE"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "sl": {
+        "type": "null"
+      },
+      "tp": {
+        "type": "null"
+      },
+      "risk": {
+        "type": "null"
+      },
+      "score": {
+        "type": "null"
+      },
+      "entry_at": {
+        "type": "null"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "sl": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "tp": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "risk": {
+        "type": "object"
+      },
+      "score": {
+        "const": 1
+      },
+      "entry_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "source_strategy_id": {
+        "enum": [
+          "S01",
+          "S02",
+          "S03",
+          "S04"
+        ]
+      }
+    }
+  }
+}
