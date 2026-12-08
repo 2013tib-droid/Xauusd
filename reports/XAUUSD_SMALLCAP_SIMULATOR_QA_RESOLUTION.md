@@ -128,3 +128,70 @@ Simulator **belum memenuhi syarat** untuk dipakai sebagai dasar angka probabilit
 
 TRADING_PLAN §3.2 dan §8 tetap berlaku: angka sintetis bukan bukti edge, dan risiko 5–7% adalah skenario riset,
 bukan izin live.
+
+## Pembaruan 8 Desember 2026: tes untuk mutan yang lolos
+
+**Yang diubah:** hanya `tests/test_smallcap.py` (6 tes baru) dan `scripts/smallcap_qa/mutation_probe.py`.
+Logika simulator (`xauusd/smallcap/`) **tidak disentuh**. Tes dan probe ini juga ditulis Claude, jadi ini tetap
+**bukan QA independen** dan **tidak menutup B16**.
+
+Tes baru, masing-masing dengan angka hitungan tangan:
+
+| Tes | Perilaku yang dikunci |
+|---|---|
+| `test_m02_min_lot_is_checked_before_margin` | Peluang yang gagal lot minimum **dan** margin dicatat `MIN_LOT`, bukan `MARGIN`. |
+| `test_m05_half_capital_threshold_is_half_of_initial_equity_not_50_usd` | Modal 1.000, ekuitas terendah 384,40: kena 50% (ambang 500), padahal masih jauh di atas USD 50. |
+| `test_m08_commission_is_charged_on_both_sides_in_sizing` | Komisi 2 × 20 masuk risiko per lot: 0,01 lot (bukan 0,02), risiko rencana 3,60%. Kasus short lama: 6,81%, bukan 6,705%. |
+| `test_m09_bootstrap_uses_preregistered_seed` | `SEED = 20261207`, dan awal blok sama dengan draw PCG64 ber-seed itu. Dibandingkan dengan NumPy di proses yang sama, bukan dengan angka beku. |
+| `test_m10_leverage_stress_halves_leverage_in_margin_check` | Di 1:25 trade masuk; stress `leverage_x0.5` membuatnya skip `MARGIN`. |
+| `test_m13_hwm_is_raised_by_best_mark_before_worst_mark` | Mengunci tafsiran yang **sudah terdokumentasi** (`docs/SMALL_CAPITAL_SIMULATOR.md`, "Batas yang disengaja"), yang diterima QA lintas-agen sebagai INFO-6. MaxDD MTM dihitung dari HWM mark terbaik 123,40, dan sizing adaptive berikutnya dipotong ×0,75. |
+
+`mutation_probe.py` diperbaiki dengan tiga perubahan. M12 sekarang menunjuk gerbang baru (`if problems:` →
+`if False:`). Mutan N01–N08 ditambahkan. Mutan juga boleh berisi beberapa suntingan sekaligus, karena N05 membuang
+cek berhingga di tiga tempat: `Unit.validate`, `load_csv`, dan `BrokerSpec`. Definisi N01–N08 ditulis ulang dari
+deskripsi di atas, karena salinan sebelumnya tidak di-commit. Jumlah tes yang gagal per mutan N bisa berbeda dari
+tabel sebelumnya (N01, N05, N08), tetapi status tertangkap/lolos sama.
+
+Hasil `python3 scripts/smallcap_qa/mutation_probe.py` (baseline: tes penulis gagal 0, probe QA gagal 4):
+
+| Mutan | Tes penulis | Probe QA |
+|---|---|---|
+| M01 lot dibulatkan ke atas | TERTANGKAP (17) | TERTANGKAP (15) |
+| M02 urutan MIN_LOT/MARGIN dibalik | TERTANGKAP (1) | TERTANGKAP (2) |
+| M03 batas censored dibuang | TERTANGKAP (1) | TERTANGKAP (1) |
+| M04 stop-out dinilai di harga exit | TERTANGKAP (26) | TERTANGKAP (37) |
+| M05 ambang 50% tetap USD 50 | TERTANGKAP (1) | TERTANGKAP (6) |
+| M06 blok menyeberang segmen | TERTANGKAP (1) | TERTANGKAP (3) |
+| M07 spread dihitung dua kali di exit | TERTANGKAP (4) | TERTANGKAP (3) |
+| M08 komisi satu sisi | TERTANGKAP (1) | TERTANGKAP (1) |
+| M09 seed bergeser | TERTANGKAP (1) | TERTANGKAP (3) |
+| M10 stress leverage diabaikan | TERTANGKAP (1) | TERTANGKAP (1) |
+| M11 Wilson z = 1,645 | TERTANGKAP (1) | TERTANGKAP (11) |
+| M12 gerbang sintetis dibuang | TERTANGKAP (1) | lolos |
+| M13 HWM tidak dinaikkan mark terbaik | TERTANGKAP (1) | lolos |
+| M14 slippage keluar tak masuk risiko | TERTANGKAP (2) | TERTANGKAP (8) |
+| M15 bootstrap tidak dipangkas | TERTANGKAP (2) | TERTANGKAP (1) |
+| N01 HIGH-1 bukti asal sintetis diabaikan | TERTANGKAP (2) | TERTANGKAP (1) |
+| N02 HIGH-1 CLI menerima --units dengan --synthetic | TERTANGKAP (1) | TERTANGKAP (1) |
+| N03 MED-1 margin kembali ke harga entry | TERTANGKAP (1) | TERTANGKAP (1) |
+| N04 MED-2 stress kronologis dibuang | TERTANGKAP (3) | lolos |
+| N05 MED-3 cek berhingga dibuang | TERTANGKAP (17) | TERTANGKAP (8) |
+| N06 MED-4 jalur < floor tidak dihitung | TERTANGKAP (1) | lolos |
+| N07 MED-5 hash unit tidak dicek | TERTANGKAP (1) | lolos |
+| N08 MED-5 manifest tidak diverifikasi | TERTANGKAP (1) | lolos |
+
+**Tertangkap: tes penulis 23/23 (sebelumnya 17/23), probe QA 17/23 (tidak berubah), gabungan 23/23 (sebelumnya
+22/23).** `tests/test_smallcap.py`: 71 passed. `tests/` penuh: **529 passed, 3 xfailed**. `xauusd/` tidak diubah,
+jadi parity web tidak dijalankan ulang.
+
+Batas hasil ini:
+- **Mutan M02–M13 sekarang tertangkap hanya oleh satu tes masing-masing.** Tes itu ditulis setelah mutannya
+  diketahui, oleh penulis yang sama. 23/23 berarti 23 bug *yang sudah dibayangkan* tertangkap. Itu bukan bukti
+  bahwa tidak ada bug lain.
+- **M13:** tes mengunci tafsiran yang terdokumentasi, bukan membuktikan tafsiran itu benar. Kalau owner atau
+  peninjau memilih tafsiran lain (misalnya urutan mark tidak diketahui sehingga HWM tidak dinaikkan dalam trade),
+  tes ini harus diubah lewat keputusan yang tercatat, bukan diam-diam.
+- **Probe QA masih melewatkan M12, M13, N04, N06, N07, N08.** Itu wilayah peninjau independen. `scripts/smallcap_qa/`
+  selain `mutation_probe.py` tidak diubah, termasuk probe P4 yang gagal karena MED-2.
+- Yang masih terbuka sama seperti di atas: B16, keputusan MED-4, LOW-1b vs generator, LOW-2 vs fuzz P1, dan
+  LOW-3. Status simulator tidak berubah: **belum memenuhi syarat** untuk angka probabilitas profit atau risk of ruin.
