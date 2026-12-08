@@ -176,10 +176,11 @@ Pertanyaan terpisah untuk Dukascopy (C3), bisa dikirim lewat formulir kontak res
 5. Spesifikasi baru boleh berstatus `qualified` setelah ada ekspor demo dan bukti biaya, lalu ditinjau (B17).
    Urutan backtest → demo → live 0,25% → risiko penuh tetap berlaku. Akun Micro tidak mempercepatnya.
 
-## 8. Usulan delta untuk dokumen induk (BELUM DITERAPKAN)
+## 8. Delta untuk dokumen induk (DITERAPKAN atas persetujuan owner)
 
-Owner melarang perubahan pada log master, blocker matrix, checklist, dan `progres.html`. Karena itu teks berikut
-**hanya usulan** dan belum ditulis ke dokumen induknya.
+Awalnya teks di bawah hanya usulan, karena owner melarang perubahan pada dokumen induk. Setelah owner menyetujui,
+keduanya diterapkan ke log master v1.24 dan blocker matrix (B17). Checklist dan `web/progres.html` tetap tidak
+diubah.
 
 Usulan baris delta untuk `XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md` (B17):
 

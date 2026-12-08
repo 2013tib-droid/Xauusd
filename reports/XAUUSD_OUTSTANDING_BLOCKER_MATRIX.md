@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.23, 8 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.24, 8 December 2026)
+
+> **v1.24 delta.** B17: preliminary broker research (C1–C3) is recorded in [XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md](XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md). XM and Dukascopy primary pages returned HTTP 403 to the cloud container. Only unverified search leads exist (XM Micro: 1 lot GOLD = 1 oz; min 0.01 lot). C2 is UNANSWERED, C1 and C3 are NOT FOUND. B17 stays NOT STARTED and still needs the owner's demo exports (B4, B4b) and written XM answers.
 
 > **v1.23 delta.** B15: the 03B/03C research stack, including the CR-IQA-01 fix, **is now on `main`**. It arrived through PR #31 (merge `6a54fdf`), which carried integration commit `9eb3ec4`. The two execution-file blobs on `main` are identical to candidate `ed4bcbe`. The integration was prepared "pending D5", so the owner still needs to confirm that the merge was the intended D5 decision. B1 and B16 now share one [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) pinned to `main` `933cce5`. Neither is closed. CI: `uji` checks were being cancelled by the workflow-level concurrency group, which blocked PR #33. This was fixed in PR #34.
 
@@ -15,7 +17,7 @@
 | B12 | Bootstrap provenance on a real PR | Owner (A1–A2) | PR #18 green at `7b29014` on old base; trial merge on `997f378` clean, checker inapplicable (exit 0); refresh + approval pending | Log v1.20 | merge only | — | — |
 | B15 | 03B/03C research stack (incl. CR-IQA-01 fix) is not on `main` | Owner confirms D5 | **ON MAIN (v1.23)**: merged via PR #31 (`6a54fdf`, carrying `9eb3ec4`); owner confirmation of D5 pending | Blobs `46cbba1`/`8541e82` on `933cce5` match `ed4bcbe`; DQA-R-01 workflow run 47975376266 green | ✔ | — | ✔ |
 | B16 | USD 100 simulator independent QA | Independent reviewer | HANDOFF READY | [Review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` (supersedes `88ab68a`) | ✔ (research) | — | — |
-| B17 | Qualified broker spec (contract, min lot, margin, stop-out, commission, swap) | Owner (B4, C1–C2), then IQA | NOT STARTED; read-only exporter ready | `tools/owner/export_mt5_symbol_spec.py` | ✔ (research) | — | ✔ |
+| B17 | Qualified broker spec (contract, min lot, margin, stop-out, commission, swap) | Owner (B4, C1–C2), then IQA | NOT STARTED; read-only exporter ready; pre-evidence C1–C3 recorded (v1.24, nothing verified) | `tools/owner/export_mt5_symbol_spec.py`; [prelim C1–C3](XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md) | ✔ (research) | — | ✔ |
 
 ## v1.17 snapshot (retained)
 
