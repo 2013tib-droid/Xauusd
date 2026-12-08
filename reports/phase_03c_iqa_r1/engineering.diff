@@ -1,0 +1,820 @@
+diff --git a/.github/workflows/phase-03c.yml b/.github/workflows/phase-03c.yml
+index 98426b570dd1ed175e037681ea515e458abb209c..0373bcf109ed57f98e5555e01a927a277e2879cf 100644
+--- a/.github/workflows/phase-03c.yml
++++ b/.github/workflows/phase-03c.yml
+@@ -16,6 +16,7 @@ jobs:
+     env:
+       PYTHONTZPATH: ""
+       PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
++      ENGINEERING_BASELINE: 529cbda3bad1b8c01f9c6e1821684097de294d2c
+       APPROVED_IQA: e30c5b858e33864d0147e0abd68bfdbbdf36a53d
+     steps:
+       - uses: actions/checkout@v4
+@@ -32,7 +33,9 @@ jobs:
+         run: |
+           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+           git merge-base --is-ancestor "$APPROVED_IQA" HEAD
+-          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' ':!tests/test_phase_03c_iqa.py' schemas '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
++          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' ':!tests/test_phase_03c_iqa.py' ':!tests/test_phase_03c_walk_forward.py' schemas ':!schemas/phase_03c_walk_forward_manifest.v1.schema.json' '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
++          git merge-base --is-ancestor "$ENGINEERING_BASELINE" HEAD
++          git diff --exit-code "$ENGINEERING_BASELINE" HEAD -- xauusd/research/phase03c/execution.py xauusd/research/phase03c/portfolio.py xauusd/research/phase03c/metrics.py xauusd/research/phase03c/statistics.py xauusd/research/phase03c/registry.py
+           python scripts/check_dataset_commit.py
+       - name: Install pinned project test dependencies
+         run: python -m pip install -r requirements-data.txt jsonschema==4.26.0
+@@ -50,9 +53,12 @@ jobs:
+           python -m xauusd.research.phase03c.registry --source-sha "$GITHUB_SHA" --output "$evidence/experiment-registry.json"
+           python -m xauusd.research.phase03c.registry --source-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/repeated-registry.json"
+           cmp "$evidence/experiment-registry.json" "$RUNNER_TEMP/repeated-registry.json"
++          python -m xauusd.research.phase03c.walk_forward_registry --source-sha "$GITHUB_SHA" --output "$evidence/walk-forward-registry.json"
++          python -m xauusd.research.phase03c.walk_forward_registry --source-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/repeated-walk-forward-registry.json"
++          cmp "$evidence/walk-forward-registry.json" "$RUNNER_TEMP/repeated-walk-forward-registry.json"
+           printf '%s\n' "$GITHUB_SHA" > "$evidence/candidate.sha"
+           cd "$evidence"
+-          sha256sum experiment-registry.json candidate.sha > SHA256SUMS
++          sha256sum experiment-registry.json walk-forward-registry.json candidate.sha > SHA256SUMS
+       - uses: actions/upload-artifact@v4
+         with:
+           name: phase-03c-${{ github.sha }}
+diff --git a/docs/PHASE_03C_VALIDATION_PROTOCOL.md b/docs/PHASE_03C_VALIDATION_PROTOCOL.md
+index 7ac8c144235deb2f8008bddfdb20dc170cfbba73..6ffd7d62571f8dfee35da6c17ca897ef2353120d 100644
+--- a/docs/PHASE_03C_VALIDATION_PROTOCOL.md
++++ b/docs/PHASE_03C_VALIDATION_PROTOCOL.md
+@@ -10,9 +10,48 @@
+ 
+ The default plan uses 12 calendar months of training and three calendar months of test, shifted by three months for eight folds. Train labels and trades must be fully known before the train boundary minus embargo. Test scoring begins at the test boundary plus embargo. Test outcomes must finish strictly before fold end. Default embargo is one calendar day on either side of the boundary. Use the final label/fill availability as outcome end. Warmup receives raw features available strictly before the first scored instant, bounded by seven days by default. Initialize a fresh test account and do not score warmup observations. A caller must carry enough causal lookback for each feature or allow v1 readiness gates to withhold signals.
+ 
+-Freeze candidate IDs, scoring metric, configurations and input hashes before evaluation. Select the greatest finite training score and use ascending candidate ID for ties. Empty or entirely undefined training scores yield no selection. Test scores never choose the winner in their fold. Use the generated registry's canonical SHA-256 digests over the research JSON, v1 configuration, and serialized synthetic events, plus the Git candidate SHA. A new configuration or changed event stream changes the experiment identity.
++The integrated entry point is `xauusd.research.phase03c.walk_forward.run_fold`.
++Freeze the candidate manifest before passing in market events. The v1 JSON
++schema is `schemas/phase_03c_walk_forward_manifest.v1.schema.json`. The runtime
++verifies all canonical SHA-256 hashes, ordered unique IDs, shared initial
++equity, and each candidate's source SHA against the manifest SHA field. The
++manifest binds each ID to a built-in S01–S05 strategy, M5 or M15, and canonical
++strategy and execution configurations. A changed configuration requires a newly
++frozen manifest. The evidence command supplies the checked-out Git SHA.
+ 
+-Only generated sources pass the current qualification gate. Historical runs and final holdout access remain blocked before iterating data. Historical activation requires an explicit future implementation tied to an approved Phase 02B dataset inventory, lineage, license, provenance, and verified hashes. The fold adapter accepts in-memory observations and callbacks. It has no historical loader or holdout unlock surface.
++Each training candidate gets a new standalone replay account. Training uses
++only its scored window and starts with empty feature history. Testing
++instantiates a separate account for the training winner. Its warmup updates only
++features using strategy candles available strictly before test scoring. It
++does not feed quotes or minute execution candles, run strategy decisions, or
++submit orders. Each account uses the same explicitly declared starting equity.
++Risk lockout is a portfolio feature outside this standalone execution path.
++
++Score by net USD expectancy over closed trades. A remaining open position
++makes the attempt unsuccessful. Zero closed trades leave the score undefined.
++Select the greatest finite training score and use ascending candidate ID for
++ties. Every frozen candidate produces one training attempt record. When no
++training score is finite, the test is skipped. The registry records the score
++status, input and execution trace hashes, fold boundaries, initial account
++state, and selection reason. Only the winning candidate is replayed in test.
++Attempt counts support multiple-testing audit. They do not estimate the
++effective independent trial count used by DSR.
++
++Input is a per-timeframe stream of typed candles and quotes with UTC
++availability, explicit outcome end, and quote sequence when needed. Use the
++latest information required by any supplied label as its outcome end. Warmup
++uses raw candles, never label values. Closed trade outcomes use in-window
++execution events. An account is finished within the exclusive cutoff and
++cannot consume subsequent events to close a position. Input hashes cover the
++ordered warmup and scored events actually used by each replay.
++
++Only generated sources pass the qualification gate. Historical runs and
++explicit final holdout requests are blocked before iterating inputs. The
++runner rejects supplied events with availability or outcome end at or after
++the locked holdout boundary. There is no historical loader. Future activation
++requires lineage, license, provenance and verified hashes tied to an approved
++Phase 02B inventory. The former `protocol.run_fold` remains a
++non-authoritative callback utility. It cannot produce integrated evidence.
+ 
+ ## Statistical methods
+ 
+@@ -37,7 +76,7 @@ Formal qualification is a separate closed decision. Any future qualification
+ must verify dataset lineage, commit SHA, configuration digest, registered
+ experiment identity and genuinely out-of-sample evidence through a trusted
+ verification path. A source label or metadata assertion conveys no authority.
+-The fold adapter accepts only the eight approved default fold definitions.
++The integrated runner accepts only the eight approved default fold definitions.
+ DSR requires the trial Sharpe annualization basis. Use 1 for per-observation
+ trial Sharpe and 365 for annualized daily Sharpe on the default calendar grid.
+ The caller remains responsible for matching observation intervals and sample
+diff --git a/schemas/phase_03c_walk_forward_manifest.v1.schema.json b/schemas/phase_03c_walk_forward_manifest.v1.schema.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e857f6053eb49a3ab206afd1a9764eb46fe6891
+--- /dev/null
++++ b/schemas/phase_03c_walk_forward_manifest.v1.schema.json
+@@ -0,0 +1,94 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "title": "Phase 03C integrated walk-forward frozen manifest",
++  "description": "Runtime validation enforces canonical JSON, hashes, unique sorted IDs, source SHA equality and common initial equity.",
++  "type": "object",
++  "properties": {
++    "schema_version": {
++      "const": "1.0.0"
++    },
++    "source_sha": {
++      "type": "string",
++      "pattern": "^[a-f0-9]{40}$"
++    },
++    "scoring": {
++      "const": "CLOSED_TRADE_EXPECTANCY_USD"
++    },
++    "news_fixture": {
++      "const": "CONSTANT_CLEAR_V1"
++    },
++    "candidates": {
++      "type": "array",
++      "minItems": 1,
++      "items": {
++        "type": "object",
++        "properties": {
++          "candidate_id": {
++            "type": "string",
++            "pattern": "^[A-Za-z0-9_.-]+$"
++          },
++          "strategy_id": {
++            "enum": [
++              "S01",
++              "S02",
++              "S03",
++              "S04",
++              "S05"
++            ]
++          },
++          "timeframe": {
++            "type": "integer",
++            "enum": [
++              5,
++              15
++            ]
++          },
++          "source_sha": {
++            "type": "string",
++            "pattern": "^[a-f0-9]{40}$"
++          },
++          "strategy_config_json": {
++            "type": "string",
++            "contentMediaType": "application/json"
++          },
++          "strategy_config_hash": {
++            "type": "string",
++            "pattern": "^[a-f0-9]{64}$"
++          },
++          "execution_config_json": {
++            "type": "string",
++            "contentMediaType": "application/json"
++          },
++          "execution_config_hash": {
++            "type": "string",
++            "pattern": "^[a-f0-9]{64}$"
++          }
++        },
++        "required": [
++          "candidate_id",
++          "strategy_id",
++          "timeframe",
++          "source_sha",
++          "strategy_config_json",
++          "strategy_config_hash",
++          "execution_config_json",
++          "execution_config_hash"
++        ],
++        "additionalProperties": false
++      }
++    },
++    "manifest_hash": {
++      "type": "string",
++      "pattern": "^[a-f0-9]{64}$"
++    }
++  },
++  "required": [
++    "schema_version",
++    "source_sha",
++    "scoring",
++    "news_fixture",
++    "candidates",
++    "manifest_hash"
++  ],
++  "additionalProperties": false
++}
+diff --git a/tests/test_phase_03c_walk_forward.py b/tests/test_phase_03c_walk_forward.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..98d3caf94949358229c0be78a844e18c96041bda
+--- /dev/null
++++ b/tests/test_phase_03c_walk_forward.py
+@@ -0,0 +1,236 @@
++"""Adversarial integration tests using generated market events only."""
++
++from dataclasses import FrozenInstanceError, replace
++from datetime import timedelta
++import json
++from pathlib import Path
++
++import pytest
++from jsonschema import validate
++
++from xauusd.research.config import load_config as load_strategy
++from xauusd.research.market import Quote
++from xauusd.research.phase03c.execution import Replay
++from xauusd.research.phase03c.manifest import Candidate, CandidateManifest, ExecutionConfig
++from xauusd.research.phase03c.protocol import (
++    Blocked, HOLDOUT_START, digest, evaluate, folds, formal_qualification, load_config,
++)
++from xauusd.research.phase03c.walk_forward import Input, run_fold
++from xauusd.research.phase03c.walk_forward_registry import scenario_inputs
++from xauusd.research.synthetic import clear_synthetic_news
++
++SHA = "a" * 40
++DEFAULT_FOLDS = tuple(folds(load_config()))
++FOLD = DEFAULT_FOLDS[1]
++TEST_START = FOLD.test_start + FOLD.embargo
++ONE_US = timedelta(microseconds=1)
++
++
++def candidate(name="a", strategy="S01", config=None, execution=None):
++    return Candidate.freeze(name, strategy, 15, config or load_strategy(),
++                            execution or ExecutionConfig(10_000), source_sha=SHA)
++
++
++def freeze(*entries):
++    return CandidateManifest.freeze(entries, source_sha=SHA)
++
++
++def quote(stamp, *, end=None):
++    return Input(Quote(stamp, 2000.0, 2000.02), end or stamp)
++
++
++def run(rows, *entries, fold=FOLD):
++    return run_fold(fold, {15: rows}, source="synthetic", manifest=freeze(*entries))
++
++
++@pytest.fixture(scope="module")
++def training():
++    return scenario_inputs(FOLD.train_start, 15)
++
++
++@pytest.fixture(scope="module")
++def testing():
++    return scenario_inputs(TEST_START, 15)
++
++
++def test_repeat_order_and_unrelated_prior_run(training, testing):
++    rows = training + testing
++    entry = candidate()
++    other_fold = DEFAULT_FOLDS[2]
++    other_rows = scenario_inputs(other_fold.train_start, 15)
++    forward = [run(rows, entry), run(other_rows, entry, fold=other_fold)]
++    # Change a preceding run's input and account configuration.
++    assert run(rows, candidate(execution=ExecutionConfig(2000))) != forward[0]
++    backward = [run(other_rows, entry, fold=other_fold), run(reversed(rows), entry)]
++    assert forward == backward[::-1]
++    assert forward[0] == run(rows, entry)
++
++
++def test_candidates_and_test_account_start_clean_after_real_losses(training, testing):
++    result = run(training + testing, candidate("b"), candidate("a"))
++    first, second = result["training"]
++    assert first["terminal_balance"] != 10_000
++    assert result["winner"] == "a"
++    assert result["selection_reason"] == "HIGHEST_TRAINING_SCORE_ASCENDING_ID_TIE_BREAK"
++    assert first["trace_hash"] == second["trace_hash"]
++    assert second["trace_hash"] == run(training, candidate("b"))["training"][0]["trace_hash"]
++    for attempt in (first, second, result["test"]):
++        assert attempt["account_initialization"] == dict(
++            equity=10_000, balance=10_000, open_positions=0, pending_orders=0,
++            realized_pnl=0, closed_trades=0, recorded_events=0, next_trade_id=1,
++            clock=None, valuation=None, opening_quote=None,
++            risk_lockout="NOT_APPLICABLE_STANDALONE")
++        assert attempt["first_entry"]["trade_id"] == 1
++        assert attempt["first_entry"]["plan"]["equity"] == 10_000
++
++
++def test_open_losing_candidate_cannot_contaminate_winner_or_test(training, testing):
++    rows = training + testing
++    bad = candidate("0-bad", execution=ExecutionConfig(10_000, tick_gap_seconds=86400))
++    # The terminal quote is after a gap but before the time stop for the larger gap setting.
++    result = run(rows, candidate(), bad, candidate("undefined", "S02"))
++    attempts = {row["candidate_id"]: row for row in result["training"]}
++    assert result["training_attempt_count"] == 3
++    assert attempts["0-bad"]["status"] == "UNSUCCESSFUL"
++    assert attempts["0-bad"]["terminal_open_positions"] == 1
++    assert attempts["undefined"]["status"] == "UNDEFINED_SCORE"
++    assert result["test"]["candidate_id"] == "a"
++    assert result["test"] == run(rows, candidate())["test"]
++
++
++def test_warmup_cannot_score_even_with_trade_trigger(training):
++    # Move an actionable scenario wholly into the seven days before scoring.
++    start = TEST_START - timedelta(days=7)
++    fixture = scenario_inputs(start, 15)
++    end = max(row.available_at for row in fixture)
++    shift = TEST_START - timedelta(minutes=5) - end
++
++    def shifted(row):
++        event = row.event
++        if isinstance(event, Quote):
++            event = replace(event, timestamp=event.timestamp + shift)
++        else:
++            event = replace(event, opens_at=event.opens_at + shift, closes_at=event.closes_at + shift,
++                            available_at=event.available_at + shift)
++        return replace(row, event=event, outcome_end=row.outcome_end + shift)
++
++    # Preserve the candle grid and put the final warmup quote strictly before the boundary.
++    shift -= timedelta(seconds=shift.total_seconds() % 900)
++    warmup = [shifted(row) for row in fixture]
++    assert min(row.available_at for row in warmup) >= start
++    assert max(row.available_at for row in warmup) < TEST_START
++    oracle = Replay(load_strategy(), 15, "S01", initial_equity=10_000, news=clear_synthetic_news)
++    for row in warmup:
++        oracle.feed(row.event)
++    assert oracle.trades  # Identical warmup inputs would trade if fed to execution.
++    outcome = run(training + warmup + [quote(TEST_START)], candidate())["test"]
++    assert outcome["warmup_candles"] > 200
++    assert outcome["scoring_events"] == 1
++    assert outcome["closed_trade_count"] == 0 and outcome["first_entry"] is None
++    assert outcome["terminal_open_positions"] == 0
++    assert outcome["terminal_balance"] == 10_000
++    assert outcome["status"] == "UNDEFINED_SCORE"
++
++
++def test_test_suffix_cannot_change_selection(training, testing):
++    entries = (candidate("a"), candidate("b"), candidate("unused", "S02"))
++    original = run(training + testing, *entries)
++    modified = run(training + testing[:1], *entries)
++    assert original["training"] == modified["training"]
++    assert original["winner"] == modified["winner"] == "a"
++    assert original["selection_reason"] == modified["selection_reason"]
++    assert original["test"]["input_hash"] != modified["test"]["input_hash"]
++    assert original["test"]["score"] != modified["test"]["score"]
++
++
++def test_manifest_schema_freeze_snapshot_and_canonical_order():
++    cfg = load_strategy()
++    a, z = candidate(config=cfg), candidate("z")
++    manifest = freeze(z, a)
++    schema = Path(__file__).resolve().parents[1] / "schemas/phase_03c_walk_forward_manifest.v1.schema.json"
++    payload = manifest.as_dict()
++    validate(payload, json.loads(schema.read_text()))
++    assert payload == freeze(a, z).as_dict()
++    assert manifest.manifest_hash == digest({k: v for k, v in payload.items() if k != "manifest_hash"})
++    assert a.strategy_config_hash == cfg.hash
++    with pytest.raises(FrozenInstanceError):
++        a.strategy_config_json = "{}"
++    payload["candidates"][0]["strategy_config_json"] = "{}"
++    assert manifest.resolve("a").strategy_config_json != "{}"
++
++
++def test_external_and_duplicate_candidates_are_rejected_before_replay():
++    entry = candidate()
++    with pytest.raises(ValueError, match="unregistered"):
++        freeze(entry).resolve("external")
++    with pytest.raises(ValueError, match="duplicate"):
++        freeze(entry, candidate(strategy="S02"))
++    with pytest.raises(ValueError, match="invalid candidate identity"):
++        freeze(replace(entry, strategy_id="external"))
++    with pytest.raises(ValueError, match="same initial equity"):
++        freeze(entry, candidate("b", execution=ExecutionConfig(1)))
++
++
++@pytest.mark.parametrize("field", ["strategy_config_json", "execution_config_json",
++                                  "strategy_config_hash", "execution_config_hash"])
++def test_config_mutation_and_hash_mismatch(field):
++    entry = candidate()
++    changed = replace(entry, **{field: "{}"})
++    with pytest.raises(ValueError, match="configuration hash mismatch"):
++        freeze(changed)
++    with pytest.raises(ValueError, match="manifest hash mismatch"):
++        replace(freeze(entry), candidates=(candidate(strategy="S02"),)).validate()
++
++
++def test_historical_source_and_holdout_gate_precede_input_access():
++    class Unreadable:
++        def __getitem__(self, key):
++            pytest.fail("input consumed before gate")
++    manifest = freeze(candidate())
++    with pytest.raises(Blocked, match="HISTORICAL_QUALIFICATION_UNAVAILABLE"):
++        run_fold(FOLD, Unreadable(), source="historical", manifest=manifest)
++    with pytest.raises(Blocked, match="FINAL_HOLDOUT_LOCKED"):
++        run_fold(FOLD, Unreadable(), source="synthetic", manifest=manifest, holdout=True)
++    with pytest.raises(Blocked, match="UNAPPROVED_FOLD"):
++        run_fold(replace(FOLD, test_end=HOLDOUT_START), Unreadable(),
++                 source="synthetic", manifest=manifest)
++    with pytest.raises(Blocked, match="FINAL_HOLDOUT_LOCKED"):
++        run([quote(HOLDOUT_START)], candidate())
++    with pytest.raises(Blocked, match="FINAL_HOLDOUT_LOCKED"):
++        run([quote(FOLD.train_start, end=HOLDOUT_START)], candidate())
++
++
++def test_purge_embargo_and_exclusive_end(training, testing):
++    entry = candidate()
++    cutoff = FOLD.test_start - FOLD.embargo
++    last = FOLD.test_end
++    only_valid = training + testing + [quote(cutoff - ONE_US), quote(TEST_START), quote(last - ONE_US)]
++    baseline = run(only_valid, entry)
++    extraneous = [quote(cutoff - 2 * ONE_US, end=cutoff), quote(cutoff),
++                  quote(TEST_START - ONE_US), quote(last - 2 * ONE_US, end=last), quote(last)]
++    assert run(only_valid + extraneous, entry) == baseline
++    assert baseline["training"][0]["scoring_events"] == len(training) + 1
++    assert baseline["test"]["scoring_events"] == len(testing) + 2
++
++
++def test_each_default_fold_and_synthetic_qualification_gate():
++    records = [run([quote(fold.train_start), quote(fold.test_start + fold.embargo)],
++                   candidate(), fold=fold) for fold in DEFAULT_FOLDS]
++    assert len({row["fold_id"] for row in records}) == 8
++    assert all(row["training_attempt_count"] == 1 and row["winner"] is None
++               and row["test"] is None for row in records)
++    thresholds = load_config()["acceptance"]
++    metrics = dict(thresholds, expectancy=1, expectancy_lower=1, stress_expectancy=1)
++    assert evaluate(metrics, thresholds)[0] == "THRESHOLDS MET"
++    assert {row["qualification"] for row in records} == {formal_qualification()} == {"NO QUALIFIED STRATEGY"}
++
++
++def test_m1_execution_on_owned_accounts():
++    entry = candidate(execution=ExecutionConfig(10_000, resolution="M1"))
++    training = scenario_inputs(FOLD.train_start, 15, resolution="M1")
++    testing = scenario_inputs(TEST_START, 15, resolution="M1")
++    result = run(training + testing, entry)
++    assert result["training"][0]["scoring_events"] == len(training)
++    assert result["test"]["scoring_events"] == len(testing)
++    assert result["test"]["first_entry"]["resolution"] == "M1"
++    assert result["test"]["first_entry"]["plan"]["equity"] == 10_000
+diff --git a/xauusd/research/phase03c/manifest.py b/xauusd/research/phase03c/manifest.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..84e4f62683fe26dd8d561773b8a1e7bf188c6516
+--- /dev/null
++++ b/xauusd/research/phase03c/manifest.py
+@@ -0,0 +1,116 @@
++"""Immutable canonical declarations for integrated synthetic candidate selection."""
++
++from dataclasses import asdict, dataclass
++import json
++import re
++
++from ..config import Config, EXPERIMENTS, TIMEFRAMES, canonical_json, positive_number
++from .protocol import digest
++
++VERSION = "1.0.0"
++SCORING = "CLOSED_TRADE_EXPECTANCY_USD"
++NEWS = "CONSTANT_CLEAR_V1"
++
++
++@dataclass(frozen=True)
++class ExecutionConfig:
++    initial_equity: float
++    resolution: str = "tick"
++    entry_wait_seconds: int = 60
++    tick_gap_seconds: int = 60
++
++    def __post_init__(self):
++        if (not positive_number(self.initial_equity)
++                or type(self.resolution) is not str or self.resolution not in ("tick", "M1")
++                or any(type(n) is not int or not 0 < n <= 86400
++                       for n in (self.entry_wait_seconds, self.tick_gap_seconds))):
++            raise ValueError("invalid walk-forward execution configuration")
++
++
++@dataclass(frozen=True)
++class Candidate:
++    candidate_id: str
++    strategy_id: str
++    timeframe: int
++    source_sha: str
++    strategy_config_json: str
++    strategy_config_hash: str
++    execution_config_json: str
++    execution_config_hash: str
++
++    @classmethod
++    def freeze(cls, candidate_id, strategy_id, timeframe, cfg, execution, *, source_sha):
++        if type(cfg) is not Config or type(execution) is not ExecutionConfig:
++            raise ValueError("expected strategy and execution configurations")
++        strategy_config = asdict(cfg)
++        execution_config = asdict(execution)
++        return cls(candidate_id, strategy_id, timeframe, source_sha,
++                   canonical_json(strategy_config), digest(strategy_config),
++                   canonical_json(execution_config), digest(execution_config))
++
++    def configurations(self):
++        strategy = json.loads(self.strategy_config_json)
++        execution = json.loads(self.execution_config_json)
++        if (canonical_json(strategy) != self.strategy_config_json
++                or canonical_json(execution) != self.execution_config_json
++                or digest(strategy) != self.strategy_config_hash
++                or digest(execution) != self.execution_config_hash):
++            raise ValueError("candidate configuration hash mismatch")
++        return Config(**strategy), ExecutionConfig(**execution)
++
++
++@dataclass(frozen=True)
++class CandidateManifest:
++    source_sha: str
++    candidates: tuple[Candidate, ...]
++    manifest_hash: str
++
++    @classmethod
++    def freeze(cls, candidates, *, source_sha):
++        entries = tuple(candidates)
++        if any(type(entry) is not Candidate or type(entry.candidate_id) is not str for entry in entries):
++            raise ValueError("invalid manifest candidate")
++        entries = tuple(sorted(entries, key=lambda entry: entry.candidate_id))
++        manifest = cls(source_sha, entries, digest(cls._payload(source_sha, entries)))
++        manifest.validate()
++        return manifest
++
++    @staticmethod
++    def _payload(source_sha, entries):
++        return dict(schema_version=VERSION, source_sha=source_sha, scoring=SCORING,
++                    news_fixture=NEWS, candidates=[asdict(entry) for entry in entries])
++
++    def as_dict(self):
++        return dict(self._payload(self.source_sha, self.candidates), manifest_hash=self.manifest_hash)
++
++    def validate(self):
++        if (type(self.source_sha) is not str or not re.fullmatch(r"[0-9a-f]{40}", self.source_sha)
++                or type(self.candidates) is not tuple or not self.candidates
++                or any(type(entry) is not Candidate for entry in self.candidates)):
++            raise ValueError("invalid candidate manifest")
++        ids, equities = [], set()
++        for entry in self.candidates:
++            if (type(entry.candidate_id) is not str
++                    or not re.fullmatch(r"[A-Za-z0-9_.-]+", entry.candidate_id)
++                    or type(entry.strategy_id) is not str or entry.strategy_id not in EXPERIMENTS
++                    or type(entry.timeframe) is not int or entry.timeframe not in TIMEFRAMES
++                    or entry.source_sha != self.source_sha
++                    or any(type(field) is not str for field in (
++                        entry.source_sha, entry.strategy_config_json, entry.strategy_config_hash,
++                        entry.execution_config_json, entry.execution_config_hash))):
++                raise ValueError("invalid candidate identity")
++            ids.append(entry.candidate_id)
++            _, config = entry.configurations()
++            equities.add(config.initial_equity)
++        if len(set(ids)) != len(ids):
++            raise ValueError("duplicate candidate ID")
++        if ids != sorted(ids) or digest(self._payload(self.source_sha, self.candidates)) != self.manifest_hash:
++            raise ValueError("candidate manifest hash mismatch")
++        if len(equities) != 1:
++            raise ValueError("all accounts require the same initial equity")
++
++    def resolve(self, candidate_id):
++        for entry in self.candidates:
++            if entry.candidate_id == candidate_id:
++                return entry
++        raise ValueError("unregistered candidate ID")
+diff --git a/xauusd/research/phase03c/protocol.py b/xauusd/research/phase03c/protocol.py
+index b4610e01caf22362b51d8250cd1976f093bb2f74..2f4902d592aefe62f8d6f77da4ec8559560cad4e 100644
+--- a/xauusd/research/phase03c/protocol.py
++++ b/xauusd/research/phase03c/protocol.py
+@@ -172,7 +172,7 @@ def warmup_inputs(fold, events, *, availability, source):
+ 
+ 
+ def run_fold(fold, observations, *, source, train_score, test_score):
+-    """Callbacks receive chronological data; selection occurs before scoring test rows."""
++    """Non-authoritative legacy callback utility. Use walk_forward.run_fold for evidence."""
+     training, testing, _ = partition(fold, observations, source=source)
+     winner = select(train_score(tuple(training))) if training else None
+     return dict(winner=winner, score=test_score(winner, tuple(testing)) if winner and testing else None,
+diff --git a/xauusd/research/phase03c/walk_forward.py b/xauusd/research/phase03c/walk_forward.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..994195c54fc081140f9979dc7e794c336e26986d
+--- /dev/null
++++ b/xauusd/research/phase03c/walk_forward.py
+@@ -0,0 +1,163 @@
++"""Integrated synthetic walk-forward evaluation with owned replay accounts."""
++
++from dataclasses import asdict, dataclass
++from datetime import datetime, timedelta
++import json
++
++from ..market import Candle, OHLC, Quote, utc
++from ..synthetic import clear_synthetic_news
++from .execution import Replay
++from .manifest import CandidateManifest
++from .metrics import trade_metrics
++from .protocol import HOLDOUT_START, digest, formal_qualification, guard_fold, partition, qualification_gate, select
++
++
++@dataclass(frozen=True)
++class Input:
++    """A market event with explicit outcome availability for purging."""
++
++    event: Candle | Quote
++    outcome_end: datetime
++    sequence: int = 0
++
++    @property
++    def available_at(self):
++        return self.event.observed_at if type(self.event) is Quote else self.event.available_at
++
++    @property
++    def kind(self):
++        if type(self.event) is Quote:
++            return "quote"
++        return "minute" if self.event.closes_at - self.event.opens_at == timedelta(minutes=1) else "candle"
++
++    @property
++    def order(self):
++        stamp = self.event.timestamp if self.kind == "quote" else self.event.opens_at
++        return self.available_at, ("minute", "candle", "quote").index(self.kind), stamp, self.sequence
++
++
++def _serialize(value):
++    return json.loads(json.dumps(value, default=datetime.isoformat, allow_nan=False))
++
++
++def _inputs(rows, timeframe):
++    result = []
++    for row in rows:
++        if (type(row) is not Input or type(row.event) not in (Candle, Quote)
++                or type(row.sequence) is not int or row.sequence < 0):
++            raise ValueError("expected typed market input")
++        event = row.event
++        end = utc(row.outcome_end)
++        if max(row.available_at, end) >= HOLDOUT_START:
++            qualification_gate("synthetic", holdout=True)
++        if end < row.available_at:
++            raise ValueError("outcome availability precedes observation")
++        if type(event) is Candle:
++            if (type(event.bid) is not OHLC or type(event.ask) is not OHLC
++                    or row.sequence != 0 or not event.valid_interval(1 if row.kind == "minute" else timeframe)):
++                raise ValueError("invalid candle interval or representation")
++        result.append(Input(event, end, row.sequence))
++    ordered = sorted(result, key=lambda row: row.order)
++    if any(a.order == b.order for a, b in zip(ordered, ordered[1:])):
++        raise ValueError("duplicate event identity")
++    return ordered
++
++
++def _attempt(candidate, warmup, scoring, start, end):
++    cfg, execution = candidate.configurations()
++    account = Replay(cfg, candidate.timeframe, candidate.strategy_id,
++                     initial_equity=execution.initial_equity, news=clear_synthetic_news,
++                     resolution=execution.resolution,
++                     entry_wait=timedelta(seconds=execution.entry_wait_seconds),
++                     tick_gap=timedelta(seconds=execution.tick_gap_seconds))
++    # Only the owned feature engine sees warmup. It cannot create signals or orders.
++    for row in warmup:
++        account.engine.features.update(row.event)
++    initial = dict(equity=account.equity(), balance=account.balance,
++                   open_positions=int(account.position is not None),
++                   pending_orders=int(account.pending is not None), realized_pnl=0,
++                   closed_trades=len(account.trades), recorded_events=len(account.events),
++                   next_trade_id=len(account.trades) + 1, clock=account.clock,
++                   valuation=account.valuation, opening_quote=account.opening,
++                   risk_lockout="NOT_APPLICABLE_STANDALONE")
++    used = [row for row in scoring if row.kind != "minute" or execution.resolution == "M1"]
++    result = dict(
++        candidate_id=candidate.candidate_id, candidate_hash=digest(asdict(candidate)),
++        strategy_id=candidate.strategy_id, timeframe=candidate.timeframe,
++        strategy_config_hash=candidate.strategy_config_hash,
++        execution_config_hash=candidate.execution_config_hash, source_sha=candidate.source_sha,
++        scoring_start=start.isoformat(), scoring_end_exclusive=end.isoformat(),
++        input_hash=digest(_serialize({"warmup": [asdict(row) for row in warmup],
++                                      "scoring": [asdict(row) for row in used]})),
++        warmup_candles=len(warmup), scoring_events=len(used), account_initialization=initial,
++    )
++    score, reason = None, None
++    try:
++        for row in used:
++            if row.kind == "minute":
++                account.feed_minute(row.event)
++            else:
++                account.feed(row.event, sequence=row.sequence)
++        account.finish(end - timedelta(microseconds=1))
++        if account.position is not None:
++            reason = "INCOMPLETE_POSITION"
++        else:
++            score = trade_metrics(account.trades)["expectancy_usd"]
++    except (ValueError, OverflowError) as exc:
++        reason = type(exc).__name__
++    entries = [event for event in account.events if event["event"] == "ENTRY"]
++    return dict(result, score=score, status="UNSUCCESSFUL" if reason else
++                ("UNDEFINED_SCORE" if score is None else "SCORED"), failure_reason=reason,
++                terminal_balance=account.balance, closed_trade_count=len(account.trades),
++                terminal_open_positions=int(account.position is not None),
++                first_entry=entries[0] if entries else None,
++                trace_hash=digest(_serialize([account.events, account.trades])))
++
++
++def _train(manifest, training, fold):
++    attempts = [_attempt(entry, (), training[entry.timeframe], fold.train_start,
++                         fold.test_start - fold.embargo) for entry in manifest.candidates]
++    scores = {row["candidate_id"]: row["score"] for row in attempts}
++    winner = select(scores)
++    if winner is None:
++        reason = "NO_FINITE_TRAINING_SCORE"
++    elif sum(score == scores[winner] for score in scores.values()) > 1:
++        reason = "HIGHEST_TRAINING_SCORE_ASCENDING_ID_TIE_BREAK"
++    else:
++        reason = "HIGHEST_TRAINING_SCORE"
++    return attempts, winner, reason
++
++
++def _test(entry, fold, testing, inputs):
++    start = fold.test_start + fold.embargo
++    warmup = [row for row in inputs if row.kind == "candle"
++              and start - fold.warmup <= row.available_at < start]
++    return _attempt(entry, warmup, testing, start, fold.test_end)
++
++
++def run_fold(fold, inputs_by_timeframe, *, source, manifest, holdout=False):
++    """Evaluate the entire frozen manifest, then replay only its training winner."""
++    qualification_gate(source, holdout=holdout)
++    guard_fold(fold, source)
++    if type(manifest) is not CandidateManifest:
++        raise ValueError("expected frozen candidate manifest")
++    manifest.validate()
++    timeframes = sorted({entry.timeframe for entry in manifest.candidates})
++    inputs = {tf: _inputs(inputs_by_timeframe[tf], tf) for tf in timeframes}
++    partitions = {tf: partition(fold, rows, source=source) for tf, rows in inputs.items()}
++    training, winner, reason = _train(manifest, {tf: parts[0] for tf, parts in partitions.items()}, fold)
++    test = None
++    if winner is not None:
++        entry = manifest.resolve(winner)
++        test = _test(entry, fold, partitions[entry.timeframe][1], inputs[entry.timeframe])
++    boundaries = dict(train_start=fold.train_start.isoformat(),
++                      train_end_exclusive=(fold.test_start - fold.embargo).isoformat(),
++                      test_boundary=fold.test_start.isoformat(),
++                      test_start=(fold.test_start + fold.embargo).isoformat(),
++                      test_end_exclusive=fold.test_end.isoformat(),
++                      warmup_start=(fold.test_start + fold.embargo - fold.warmup).isoformat())
++    return dict(fold_id=digest(boundaries), boundaries=boundaries, manifest_hash=manifest.manifest_hash,
++                source="synthetic", purpose="SYNTHETIC_SOFTWARE_CORRECTNESS",
++                historical_validation="BLOCKED", qualification=formal_qualification(),
++                winner=winner, selection_reason=reason, training_attempt_count=len(training),
++                training=training, test=test)
+diff --git a/xauusd/research/phase03c/walk_forward_registry.py b/xauusd/research/phase03c/walk_forward_registry.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..854b53007d28dabce55ea9f53a046fedcea2ec0d
+--- /dev/null
++++ b/xauusd/research/phase03c/walk_forward_registry.py
+@@ -0,0 +1,67 @@
++"""Reproduce the integrated walk-forward registry on generated data only."""
++
++from argparse import ArgumentParser
++from dataclasses import replace
++from datetime import timedelta
++import json
++from pathlib import Path
++
++from ..config import EXPERIMENTS, TIMEFRAMES, load_config as load_strategy
++from ..market import Quote
++from ..synthetic import INITIAL_EQUITY, START, fixtures
++from .manifest import Candidate, CandidateManifest, ExecutionConfig
++from .protocol import folds, formal_qualification, load_config
++from .registry import generated_stream
++from .walk_forward import Input, run_fold
++
++
++def scenario_inputs(anchor, timeframe, *, scenario="bullish_reclaim", resolution="tick", complete=True):
++    # Whole weeks preserve session weekdays. The clock and prices are generated.
++    shift = timedelta(weeks=(anchor - START) // timedelta(weeks=1) + 1)
++    bars = [replace(bar, opens_at=bar.opens_at + shift, closes_at=bar.closes_at + shift,
++                    available_at=bar.available_at + shift) for bar in fixtures(scenario, timeframe)]
++    rows = [Input(event, observed) for observed, _, event in generated_stream(bars, resolution)]
++    if complete:
++        last = bars[-1]
++        stamp = last.closes_at + timedelta(minutes=2)
++        # A fresh post-gap quote closes any leftover position through normal execution.
++        rows.append(Input(Quote(stamp, last.bid.close, last.ask.close), stamp))
++    return rows
++
++
++def registry(source_sha):
++    config = load_config()
++    cfg = load_strategy(Path(__file__).resolve().parents[3] / "configs" / config["strategy_config"])
++    execution = ExecutionConfig(INITIAL_EQUITY, **config["execution"])
++    manifest = CandidateManifest.freeze(
++        (Candidate.freeze(f"{strategy}-M{tf}", strategy, tf, cfg, execution, source_sha=source_sha)
++         for strategy in EXPERIMENTS for tf in TIMEFRAMES), source_sha=source_sha,
++    )
++    records = []
++    for fold in folds(config):
++        test_start = fold.test_start + fold.embargo
++        inputs = {tf: scenario_inputs(fold.train_start, tf, resolution=execution.resolution)
++                  + [row for row in scenario_inputs(test_start - fold.warmup, tf, resolution=execution.resolution)
++                     if row.available_at < test_start]
++                  + scenario_inputs(test_start + timedelta(weeks=1), tf, resolution=execution.resolution)
++                  for tf in TIMEFRAMES}
++        records.append(run_fold(fold, inputs, source="synthetic", manifest=manifest))
++    return dict(purpose="SYNTHETIC_SOFTWARE_CORRECTNESS", fixture_version="1.0.0",
++                manifest=manifest.as_dict(), folds=records,
++                training_attempt_count=sum(row["training_attempt_count"] for row in records),
++                test_attempt_count=sum(row["test"] is not None for row in records),
++                historical_validation="BLOCKED", qualification=formal_qualification(),
++                profitability="NOT VERIFIED")
++
++
++def main():
++    parser = ArgumentParser(description=__doc__)
++    parser.add_argument("--source-sha", required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    args.output.write_text(json.dumps(registry(args.source_sha), indent=2, sort_keys=True,
++                                      allow_nan=False) + "\n", encoding="utf-8")
++
++
++if __name__ == "__main__":
++    main()
