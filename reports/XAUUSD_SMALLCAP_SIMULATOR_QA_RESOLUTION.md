@@ -92,7 +92,7 @@ Baseline: tes penulis gagal 0, probe QA gagal 4 (empat probe di atas).
 | N08 MED-5 manifest tidak diverifikasi | TERTANGKAP (2) | lolos |
 
 Angka dalam kurung adalah jumlah tes yang menjadi gagal. **Tertangkap: tes penulis 17/23, probe QA 17/23,
-gabungan 22/23.** Sebelum perbaikan, tes penulis menangkap 8/15 mutan asli. Sekarang 10/15.
+gabungan 22/23.** Sebelum perbaikan, tes penulis menangkap 8/15 mutan asli. Sekarang 9/15, dan 8/8 mutan baru N01–N08.
 
 Catatan:
 - **M13 masih lolos dari kedua suite**, sama seperti sebelumnya. Tafsiran "HWM dinaikkan mark terbaik sebelum
