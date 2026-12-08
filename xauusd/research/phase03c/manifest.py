@@ -4,12 +4,12 @@ from dataclasses import asdict, dataclass
 import json
 import re
 
-from ..config import Config, EXPERIMENTS, TIMEFRAMES, canonical_json, positive_number
-from .protocol import digest
+from ..config import Config, EXPERIMENTS, TIMEFRAMES, canonical_json, load_config, positive_number
+from .protocol import digest, load_config as load_protocol
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 SCORING = "CLOSED_TRADE_EXPECTANCY_USD"
-NEWS = "CONSTANT_CLEAR_V1"
+NEWS = "SYNTHETIC_VERSIONED_BLACKOUT_V1"
 
 
 @dataclass(frozen=True)
@@ -85,10 +85,12 @@ class CandidateManifest:
 
     def validate(self):
         if (type(self.source_sha) is not str or not re.fullmatch(r"[0-9a-f]{40}", self.source_sha)
-                or type(self.candidates) is not tuple or not self.candidates
+                or type(self.candidates) is not tuple
+                or not 1 <= len(self.candidates) <= len(EXPERIMENTS) * len(TIMEFRAMES)
                 or any(type(entry) is not Candidate for entry in self.candidates)):
             raise ValueError("invalid candidate manifest")
-        ids, equities = [], set()
+        ids, identities, equities = [], set(), set()
+        strategy_hash = load_config().hash
         for entry in self.candidates:
             if (type(entry.candidate_id) is not str
                     or not re.fullmatch(r"[A-Za-z0-9_.-]+", entry.candidate_id)
@@ -100,7 +102,12 @@ class CandidateManifest:
                         entry.execution_config_json, entry.execution_config_hash))):
                 raise ValueError("invalid candidate identity")
             ids.append(entry.candidate_id)
-            _, config = entry.configurations()
+            cfg, config = entry.configurations()
+            identity = (entry.strategy_id, entry.timeframe)
+            if (identity in identities or entry.candidate_id != f"{entry.strategy_id}-M{entry.timeframe}"
+                    or cfg.hash != strategy_hash or config != ExecutionConfig(10_000, **load_protocol()["execution"])):
+                raise ValueError("candidate outside frozen family")
+            identities.add(identity)
             equities.add(config.initial_equity)
         if len(set(ids)) != len(ids):
             raise ValueError("duplicate candidate ID")

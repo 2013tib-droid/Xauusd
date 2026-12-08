@@ -1,0 +1,49 @@
+{
+  "Dukascopy": {
+    "account": "Existing authorized JForex desktop session",
+    "docs": [
+      "https://www.dukascopy.com/client/javadoc3/com/dukascopy/api/IHistory.html",
+      "https://www.dukascopy.com/client/javadoc3/com/dukascopy/api/ITick.html",
+      "https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/"
+    ],
+    "documented": [
+      "IHistory.getTicks",
+      "IHistory.getBars",
+      "IContext.getFilesDir"
+    ],
+    "history_extent": null,
+    "implementation_runtime": "NOT VERIFIED",
+    "instrument": "Instrument.XAUUSD",
+    "returns": [
+      "paired bid/ask and side-specific volumes",
+      "documented side-specific bars"
+    ],
+    "sdk_determination": {
+      "api": "com.dukascopy.api:JForex-API:2.13.99",
+      "client": "com.dukascopy.dds2:DDS2-jClient-JForex:3.6.51",
+      "compile": "PASS"
+    },
+    "storage_and_research_rights_verified": false
+  },
+  "XM": {
+    "account": "Owner-authenticated XM Windows terminal",
+    "docs": [
+      "https://www.mql5.com/en/docs/python_metatrader5/mt5copyticksrange_py",
+      "https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesrange_py"
+    ],
+    "documented": [
+      "copy_ticks_range",
+      "copy_rates_range",
+      "symbol_info",
+      "symbols_get"
+    ],
+    "exact_account_symbol_verified": false,
+    "history_extent": null,
+    "implementation_runtime": "MOCK TESTED",
+    "returns": [
+      "raw tick bid/ask/last, epoch seconds and milliseconds, flags and volumes",
+      "native chart M1 and metadata"
+    ],
+    "storage_and_research_rights_verified": false
+  }
+}

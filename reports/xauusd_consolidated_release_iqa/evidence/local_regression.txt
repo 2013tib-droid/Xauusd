@@ -1,0 +1,4 @@
+# Local regression reproduction (Linux, Python 3.13, CI dependency pins)
+research 829528b: tests/ 550 passed, 3 xfailed (inherited INT); scripts/coordinated_delta_iqa/research 41 passed, 5 skipped (dense; not counted as passed)
+realtime 81d6d7c: v2/timing/writer/handoff 324 passed; test_dqa_realtime_writer.py 49 passed
+oauth 81fde6f: pin/ancestry/diff-check/secret-scan/protected-path gate OK; test_drive_diagnostic.py 22 passed, 5 skipped (Windows-only)

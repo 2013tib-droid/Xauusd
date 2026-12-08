@@ -1,6 +1,6 @@
 """Synthetic event replay for executable bid/ask brackets."""
 
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
 
 from xauusd.engine import CONTRACT_SIZE
@@ -20,6 +20,10 @@ class Position:
     deadline: datetime
     covered_until: datetime
     plan: RiskPlan
+    stop_covered_until: datetime = field(init=False)
+
+    def __post_init__(self):
+        self.stop_covered_until = self.covered_until
 
 
 class Execution:
@@ -46,7 +50,7 @@ class Execution:
             for p in self.positions
         )
 
-    def _exit(self, position, price, reason, observed_at, *, at_open=False):
+    def _exit(self, position, price, reason, observed_at, *, at_open=False, modeled=False):
         plan = position.plan
         self.balance += plan.lot * (
             position.side * (price - plan.reference_price) * CONTRACT_SIZE - self.cfg.commission_per_lot
@@ -55,6 +59,7 @@ class Execution:
         self.events.append({
             "event": "EXIT", "trade_id": position.trade_id, "reason": reason, "price": price,
             "observed_at": observed_at.isoformat(), "at_open": at_open,
+            **({"fill_basis": "OHLC_STOP_MODEL"} if modeled else {}),
         })
 
     def on_candle(self, bar):
@@ -63,18 +68,24 @@ class Execution:
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)):
             return
         q = self.last_open
-        if (q is None or not q.valid() or q.timestamp != bar.opens_at
-                or (q.bid, q.ask) != (bar.bid.open, bar.ask.open)):
-            return
+        timely = (q is not None and q.valid() and q.timestamp == bar.opens_at
+                  and (q.bid, q.ask) == (bar.bid.open, bar.ask.open))
         for position in self.positions[:]:
-            if position.covered_until != bar.opens_at or bar.opens_at >= position.deadline:
+            if position.stop_covered_until != bar.opens_at or bar.opens_at >= position.deadline:
                 continue
             side, plan = position.side, position.plan
             adverse = bar.bid.low if side == 1 else bar.ask.high
             favorable = bar.bid.high if side == 1 else bar.ask.low
             if side * (adverse - plan.sl) <= 0:
-                self._exit(position, plan.sl - side * self.cfg.slippage, "STOP", bar.available_at)
-            elif side * (favorable - plan.tp) >= 0:
+                opening = bar.bid.open if side == 1 else bar.ask.open
+                base = opening if side * (opening - plan.sl) < 0 else plan.sl
+                self._exit(position, base - side * self.cfg.slippage, "STOP", bar.available_at, modeled=True)
+                continue
+            # Contiguous OHLC evidence rules out a stop even without a timely open.
+            position.stop_covered_until = bar.closes_at
+            if not timely or position.covered_until != bar.opens_at:
+                continue
+            if side * (favorable - plan.tp) >= 0:
                 self._exit(position, plan.tp, "TARGET", bar.available_at)
             else:
                 position.covered_until = bar.closes_at
@@ -182,12 +193,12 @@ class Replay:
                 self.execution.on_quote(event, self.pending)
                 self.pending = None
             return
+        self.execution.on_candle(event)
         opening = self.execution.last_open
         if (event.valid(self.execution.timeframe) and opening is not None
                 and opening.timestamp == event.opens_at
                 and (not opening.valid() or (opening.bid, opening.ask) != (event.bid.open, event.ask.open))):
             event = replace(event, complete=False)
-        self.execution.on_candle(event)
         equity = (self.execution.equity(event.bid.close, event.ask.close)
                   if event.valid(self.execution.timeframe) else self.execution.balance)
         signal = self.signal_engine.on_candle(event, equity=equity, positions=len(self.execution.positions))

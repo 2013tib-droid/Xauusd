@@ -1,0 +1,564 @@
+{
+  "gates": {
+    "G01": "Verified provenance and instrument semantics",
+    "G02": "Verified usage rights",
+    "G03": "Actual complete target period",
+    "G04": "Timestamp integrity and zero accepted ambiguity",
+    "G05": "Zero critical structural errors, conflicts and synthetic prices",
+    "G06": "Verified historical calendar, <=0.5% missing per month and overall, investigate >=5-minute gaps",
+    "G07": "Independent cross-provider validation",
+    "G08": "Deterministic aggregation, no lookahead, no unresolved active-frame gaps",
+    "G09": "Execution realism",
+    "G10": "Manifest integrity, deterministic replay and accepted export isolation"
+  },
+  "independent_qa": "PENDING",
+  "inherited_from": "7760a1c0cb155641b3e9a9c0a2d8b46e581ed6f8",
+  "overall": "NO QUALIFIED PROVIDER",
+  "phase_04_authorized": false,
+  "providers": {
+    "Dukascopy": {
+      "gates": {
+        "G01": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "EV Trading Labs": {
+      "gates": {
+        "G01": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "403 on public replay; usage and upstream redistribution authority unresolved",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "FXCM": {
+      "gates": {
+        "G01": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "public gold tick entitlement not established",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "HistData": {
+      "gates": {
+        "G01": {
+          "evidence": "November truncation and conflicts; upstream, rights and verified calendar open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "November truncation and conflicts; upstream, rights and verified calendar open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "Both reacquired November inputs stop on November 13.",
+          "verdict": "FAILED"
+        },
+        "G04": {
+          "evidence": "Raw order violations in November M1 and tick. Fixed UTC\u221205 conversion is documented.",
+          "verdict": "FAILED"
+        },
+        "G05": {
+          "evidence": "749 raw M1 conflicting timestamps in November.",
+          "verdict": "FAILED"
+        },
+        "G06": {
+          "evidence": "November truncation and conflicts; upstream, rights and verified calendar open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "Sepaul overlap calculated. Upstream independence and discrepancy attribution unresolved.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "Diagnostic aggregation and cutoff tests ran. Accepted coverage is unverified.",
+          "verdict": "PILOT VERIFIED \u2014 FULL QUALIFICATION PENDING"
+        },
+        "G09": {
+          "evidence": "Pilot paired quotes show variable spread; target session, sequencing and execution inputs are unverified.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "Pilot inputs and replay checksums verified. Full dataset version unavailable.",
+          "verdict": "PILOT VERIFIED \u2014 FULL QUALIFICATION PENDING"
+        }
+      },
+      "verdict": "FAILED"
+    },
+    "Market Data Lab": {
+      "gates": {
+        "G01": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "No November in unchanged pinned catalog.",
+          "verdict": "FAILED"
+        },
+        "G04": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "November absent in pinned tree, unexplained weekends, provenance and rights open",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "FAILED"
+    },
+    "Massive": {
+      "gates": {
+        "G01": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "401 in prior control; sparse quote coverage",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "OANDA": {
+      "gates": {
+        "G01": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "401, rights and extent unknown",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "Sepaul Research": {
+      "gates": {
+        "G01": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "Pinned release prior verified M1 extent excludes January 2020 and November 2026.",
+          "verdict": "FAILED"
+        },
+        "G04": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "Bid OHLC and reported spread points cannot establish paired executable prices.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "incomplete target; CC BY publisher grant, upstream authority unknown",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "FAILED"
+    },
+    "Tick Data Suite": {
+      "gates": {
+        "G01": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "underlying rights and independence apply",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "TrueFX": {
+      "gates": {
+        "G01": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "no XAUUSD in reviewed official product description",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "Twelve Data": {
+      "gates": {
+        "G01": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "401 in prior control; bid/ask not verified",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    },
+    "XM": {
+      "gates": {
+        "G01": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G02": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G03": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G04": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G05": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G06": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G07": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G08": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G09": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        },
+        "G10": {
+          "evidence": "No attributable authenticated broker export was available.",
+          "verdict": "NOT VERIFIED"
+        }
+      },
+      "verdict": "NOT VERIFIED"
+    }
+  },
+  "target_utc": {
+    "end_exclusive": "2026-12-01T00:00:00Z",
+    "start": "2020-01-01T00:00:00Z"
+  }
+}

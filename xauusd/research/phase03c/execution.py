@@ -1,6 +1,6 @@
 """Availability-ordered execution of unchanged v1 signals on independent accounts."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from math import isfinite
 from zoneinfo import ZoneInfo
@@ -25,6 +25,10 @@ class OpenTrade:
     mae: float = 0
     mfe: float = 0
     used_m1: bool = False
+    stop_covered_until: datetime = field(init=False)
+
+    def __post_init__(self):
+        self.stop_covered_until = self.covered
 
 
 class Replay:
@@ -137,6 +141,17 @@ class Replay:
     def _quote(self, q):
         now = q.observed_at
         if now != q.timestamp or not q.valid():
+            p = self.position
+            if (self.resolution == "tick" and p is not None and q.valid()
+                    and p.quote.timestamp <= q.timestamp < now
+                    and not self.calendar.overlaps(q.timestamp, q.timestamp + timedelta(microseconds=1), now)):
+                price = q.bid if p.side == 1 else q.ask
+                if p.side * (price - p.plan.sl) <= 0:
+                    # The historical side price bounds the model; no receipt-time fill is known.
+                    self._mark(price)
+                    self._exit(price, "STOP", slip=self.cfg.slippage,
+                               fallback="LATE_TICK_STOP_MODEL")
+                    return
             self._record("QUOTE_IGNORED", reason="LATE_QUOTE" if now != q.timestamp else "INVALID_QUOTE")
             return
         if self.calendar.overlaps(now, now + timedelta(microseconds=1), now):
@@ -166,6 +181,8 @@ class Replay:
                 self._exit(price, "TIME_STOP", slip=self.cfg.slippage, midpoint=mid)
             else:
                 p.covered = now
+                if self.resolution == "M1":
+                    p.stop_covered_until = now
         if not self.pending or now < max(self.pending.timestamp, self.pending.entry_at):
             return
         if q.timestamp < self.pending.timestamp:
@@ -199,10 +216,12 @@ class Replay:
         p, q = self.position, self.opening
         if not p:
             return
+        timely = (q is not None and q.timestamp == bar.opens_at
+                  and (q.bid, q.ask) == (bar.bid.open, bar.ask.open)
+                  and p.covered == bar.opens_at)
         if (not bar.valid(1) or bar.available_at != bar.closes_at
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)
-                or p.covered != bar.opens_at or q is None or q.timestamp != bar.opens_at
-                or (q.bid, q.ask) != (bar.bid.open, bar.ask.open)
+                or p.stop_covered_until != bar.opens_at
                 or bar.closes_at > p.quote.timestamp + timedelta(minutes=self.cfg.max_hold_minutes)):
             self._record("MINUTE_IGNORED", reason="M1_COVERAGE_UNVERIFIED", resolution="M1")
             return
@@ -211,13 +230,20 @@ class Replay:
         adverse, favorable = (series.low, series.high) if p.side == 1 else (series.high, series.low)
         stop = p.side * (adverse - p.plan.sl) <= 0
         target = p.side * (favorable - p.plan.tp) >= 0
+        if not stop:
+            # Advance only stop evidence until the opening quote is corroborated.
+            p.stop_covered_until = bar.closes_at
+        if not timely and not stop:
+            self._record("MINUTE_IGNORED", reason="M1_COVERAGE_UNVERIFIED", resolution="M1")
+            return
         # Whole-bar extremes bound excursions, including extrema that may follow the exit.
         self._mark(adverse)
         self._mark(favorable)
         if stop or target:
-            self._exit(p.plan.sl if stop else p.plan.tp, "STOP" if stop else "TARGET",
+            stop_model = series.open if p.side * (series.open - p.plan.sl) < 0 else p.plan.sl
+            self._exit(stop_model if stop else p.plan.tp, "STOP" if stop else "TARGET",
                        slip=self.cfg.slippage if stop else 0, ambiguous=stop and target,
-                       fallback="TICK_ORDER_UNAVAILABLE")
+                       fallback="TICK_ORDER_UNAVAILABLE" if timely else "OHLC_STOP_MODEL")
         else:
             p.covered = bar.closes_at
             self.valuation = (bar.bid.close, bar.ask.close)

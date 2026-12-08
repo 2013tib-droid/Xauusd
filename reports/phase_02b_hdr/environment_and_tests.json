@@ -1,0 +1,40 @@
+{
+  "architecture": "x86_64",
+  "dependencies": {
+    "PyYAML": "6.0.3",
+    "Pygments": "2.21.0",
+    "duckdb": "1.4.3",
+    "iniconfig": "2.3.1",
+    "numpy": "2.5.5",
+    "packaging": "26.4",
+    "pandas": "3.1.2",
+    "pluggy": "1.7.0",
+    "pyarrow": "21.0.0",
+    "pytest": "9.2.0",
+    "python-dateutil": "4.0.0",
+    "tzdata": "2026.6"
+  },
+  "node": "v24.22.3",
+  "platform": "Linux",
+  "python": "3.12.14",
+  "regression": {
+    "alt2_ev_hdr_tests_passed": 56,
+    "dataset_guard": "PASS",
+    "detached_sq_r_tests_passed": 3,
+    "fixture_regeneration": "PASS",
+    "focused_overlapping_slices": {
+      "calendar": 6,
+      "pipeline": 12,
+      "qa_resolution": 14
+    },
+    "hdr_tests_passed": 6,
+    "pages_build": "PASS",
+    "parity": {
+      "bars": 30000,
+      "cases": 9,
+      "fills": 487,
+      "trades": 420
+    },
+    "tests_passed": 161
+  }
+}

@@ -18,8 +18,9 @@ from pathlib import Path
 import pandas as pd
 
 from . import brief_html
-from .brief import build, drop_forming_bar, load_news
+from .brief import CONTRACT_PRESETS, build, contract_spec, drop_forming_bar, load_news
 from .data import load_csv
+from .konsol import amankan
 from .macro import parse_macro
 from .strategies import REGISTRY
 
@@ -42,7 +43,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--strategy", default="all", help="breakout | trend | smc | all (pisah koma)")
     p.add_argument("--equity", type=float, default=1000.0)
     p.add_argument("--risk", type=float, default=1.0, help="persen risiko per trade")
-    p.add_argument("--min-lot", type=float, default=0.01)
+    p.add_argument(
+        "--account-type",
+        choices=list(CONTRACT_PRESETS),
+        default="standard",
+        help="preset kontrak: standard (1 lot = 100 oz) atau cent (1 lot = 100 cent-oz "
+        "= 1 oz dalam USD, ILUSTRASI — cek spesifikasi broker)",
+    )
+    p.add_argument(
+        "--contract-size",
+        type=float,
+        help="oz per 1,00 lot, dinilai dalam USD (menimpa preset --account-type)",
+    )
+    p.add_argument("--min-lot", type=float, help="lot minimum broker (menimpa preset)")
+    p.add_argument("--lot-step", type=float, help="kelipatan lot broker (menimpa preset)")
+    p.add_argument(
+        "--commission",
+        type=float,
+        help="komisi round-turn USD per 1,00 lot (default: $7 per 100 oz, diskalakan "
+        "ke --contract-size)",
+    )
     p.add_argument("--undersized", choices=["skip", "min"], default="skip")
     p.add_argument("--out", default="briefing.html", help="berkas HTML yang ditulis")
     p.add_argument("--json", help="tulis juga briefing mentah sebagai JSON")
@@ -57,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    amankan()
     args = build_parser().parse_args(argv)
 
     now = (
@@ -88,13 +109,25 @@ def main(argv=None) -> int:
         print(str(exc), file=sys.stderr)
         return 2
 
+    try:
+        contract = contract_spec(
+            args.account_type,
+            contract_size=args.contract_size,
+            min_lot=args.min_lot,
+            lot_step=args.lot_step,
+            commission_per_lot=args.commission,
+        )
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
     brief = build(
         df,
         macro_readings=readings,
         news=load_news(args.news),
         equity=args.equity,
         risk_pct=args.risk,
-        min_lot=args.min_lot,
+        contract=contract,
         undersized=args.undersized,
         strategies=names,
         now=now,
@@ -106,12 +139,19 @@ def main(argv=None) -> int:
     # Ringkasan singkat di terminal, supaya tidak perlu buka HTML kalau jawabannya "tidak ada".
     print(f"\nBar terakhir: {brief.bar_time_wib:%d %b %Y %H:%M} WIB | sesi {brief.session} "
           f"| harga {brief.price:,.2f}")
+    print(f"Akun {contract.account_type}: {contract.contract_size:g} oz/lot, "
+          f"min lot {contract.min_lot:g}, step {contract.lot_step:g}")
     if brief.setups:
         for s in brief.setups:
-            status = "" if s.tradable else "  [lot < minimum — tidak terjangkau]"
+            status = (
+                ""
+                if s.affordable
+                else f"  [TIDAK TERJANGKAU — butuh {s.lot_raw:.4f} lot < min {s.min_lot:g}; "
+                f"di min lot risiko {s.min_lot_risk_pct:.2f}%]"
+            )
             print(
                 f"  {s.side_label:4} {s.strategy:9} entry {s.entry_ref:,.2f} "
-                f"SL {s.sl:,.2f} TP {s.tp:,.2f} RR {s.rr:.2f} {s.lot:.2f} lot{status}"
+                f"SL {s.sl:,.2f} TP {s.tp:,.2f} RR {s.rr:.2f} {s.lot:g} lot{status}"
             )
     else:
         print("  Tidak ada setup di bar terakhir.")

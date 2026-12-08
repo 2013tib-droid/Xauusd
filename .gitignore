@@ -8,6 +8,9 @@ venv/
 data/*.csv
 data/*.tsv
 !data/.gitkeep
+# Output owner dari halaman Tugas (web/tugas.html)
+data/*.txt
+data/spec*/
 
 # Hasil backtest
 *.out.csv
@@ -32,3 +35,12 @@ data/exports/
 data/manifests/
 data/reports/
 data/diagnostics/
+
+# Local Google Desktop credentials and resumable upload state
+client.oauth.json
+client_secret*.json
+token.json
+*.dpapi
+*.journal.json
+.env
+.secrets/

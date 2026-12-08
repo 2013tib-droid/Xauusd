@@ -17,6 +17,20 @@ python3 -m xauusd.now \
     --news data/news.json --equity 1000 --out briefing.html --open
 ```
 
+Akun utama owner (log v1.21, amandemen 01) adalah **USD 100 di akun cent/micro**.
+Untuk akun itu tambahkan spesifikasi kontraknya:
+
+```bash
+python3 -m xauusd.now \
+    --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
+    --equity 100 --account-type cent \
+    --contract-size 1 --min-lot 0.01 --lot-step 0.01 \
+    --news data/news.json --out briefing.html
+```
+
+Angka `--contract-size/--min-lot/--lot-step` di atas hanya contoh — ambil dari
+spesifikasi akun cent/micro broker (`tools/owner/export_mt5_symbol_spec.py`).
+
 Lebih gampang: buka sesi Claude di repo ini dan ketik **`/brief`** — skill-nya akan
 menanyakan yang perlu, mencarikan berita terkini, menjalankan perintah di atas, dan
 menampilkan hasilnya.
@@ -29,9 +43,55 @@ menampilkan hasilnya.
 | `--source-tz` | zona waktu server broker, mis. `Etc/GMT-3`. Salah isi = semua filter sesi meleset |
 | `--macro` | boleh diulang. Format `SIMBOL=harga:perubahan_persen` |
 | `--news` | berkas JSON kalender + judul berita (format di bawah) |
-| `--equity`, `--risk` | untuk menghitung lot. Default $1.000 dan 1% |
+| `--equity`, `--risk` | untuk menghitung lot. Default $1.000 dan 1%. Equity selalu dalam **USD**, juga di akun cent |
+| `--account-type` | preset kontrak: `standard` (default) atau `cent`. Lihat bagian *Spesifikasi kontrak* |
+| `--contract-size` | oz per 1,00 lot, dinilai dalam USD. Menimpa preset |
+| `--min-lot`, `--lot-step` | lot minimum dan kelipatan lot broker. Menimpa preset |
+| `--commission` | komisi round-turn USD per 1,00 lot. Default $7 per 100 oz, diskalakan ke `--contract-size` |
+| `--undersized` | `skip` (default) atau `min`. `min` hanya menampilkan lot minimum yang dipaksakan — setup tetap dinyatakan **tidak terjangkau** |
 | `--out`, `--json` | halaman HTML, dan opsional briefing mentah sebagai JSON |
 | `--open` | langsung buka di browser |
+
+## Spesifikasi kontrak dan keterjangkauan lot (§3.2)
+
+Rumus lot bergantung pada berapa oz yang diwakili 1,00 lot. Di akun standar 1 lot =
+100 oz; di akun cent 1 lot = 100 *cent*-oz, yang nilainya dalam USD setara 1 oz.
+Briefing menghitung semuanya dalam USD:
+
+| Preset `--account-type` | oz per lot (USD) | Lot min | Lot step | Komisi default / lot |
+|---|---|---|---|---|
+| `standard` | 100 | 0,01 | 0,01 | $7,00 |
+| `cent` | 1 (**ilustrasi**) | 0,01 | 0,01 | $0,07 |
+
+Preset `cent` adalah **ilustrasi** (amandemen 01 §2). Selama `--contract-size` tidak
+diisi, halaman menampilkan peringatan supaya kamu mengambil angka sebenarnya dari
+spesifikasi broker. Biaya akun cent (spread, komisi) juga bisa berbeda — isi
+`--commission` kalau angkanya sudah ada.
+
+Di kartu tiap setup, halaman menampilkan:
+
+- **Lot dihitung** — lot sebelum dibulatkan, untuk risiko target.
+- **Lot minimum** — dari spesifikasi kontrak.
+- **Terjangkau** — *Ya* kalau lot hasil pembulatan ≥ lot minimum.
+- **Lot dipakai** dan **Risiko** — hanya kalau terjangkau.
+- **Risiko di min lot** — risiko nyata (USD dan % equity) kalau terpaksa memakai lot
+  minimum. Untuk setup yang tak terjangkau angka ini **di atas** risiko target.
+
+Kalau tidak ada setup yang terjangkau, verdikt di atas halaman berbunyi
+**"ADA SETUP, TAPI TIDAK TERJANGKAU — JANGAN ENTRY"**. Itu berlaku juga dengan
+`--undersized min`: memaksa lot minimum berarti menaikkan risiko, dan briefing tidak
+pernah memperlakukannya sebagai setup yang sah.
+
+Semua angka lot dan risiko berasal dari `engine.size_position` — fungsi yang sama
+dengan backtester. Parameter `contract_size` di fungsi itu default 100, jadi backtester
+dan port web tidak berubah.
+
+Contoh dari tes: setup dengan SL ±$3,63, risiko 1%, equity $100.
+
+| Akun | Lot dihitung | Terjangkau | Risiko di min lot |
+|---|---|---|---|
+| Standar (100 oz/lot) | 0,0027 | ❌ | $3,70 = **3,70%** |
+| Cent (1 oz/lot) | 0,27 | ✅ (0,27 lot, risiko ≈ $1,00) | $0,04 = 0,04% |
 
 ## Angka makro diisi manual — kenapa
 
@@ -115,7 +175,11 @@ Dijamin — dikunci oleh `tests/test_brief.py`:
   jadi angka yang kamu lihat sebelum entry = angka yang diuji.
 - Setup dengan RR di bawah 1,5 tidak akan pernah muncul.
 - Setup yang lot-nya di bawah minimum broker tetap ditampilkan, tapi ditandai tidak
-  terjangkau — bukan disembunyikan.
+  terjangkau — bukan disembunyikan — lengkap dengan risiko nyata di lot minimum.
+  `--undersized min` tidak mengubah status itu.
+- Opsi kontrak (`--account-type`, `--contract-size`, `--min-lot`, `--lot-step`) masuk
+  ke `engine.size_position`, bukan ke rumus tersendiri. Tanpa opsi itu hasilnya sama
+  dengan sebelumnya (kontrak standar).
 - Judul berita dari luar di-escape; URL non-`http(s)` tidak dijadikan tautan.
 
 Tidak dijamin:

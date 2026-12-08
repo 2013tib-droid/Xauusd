@@ -17,6 +17,8 @@ rm -rf "$out"
 mkdir -p "$out"
 
 cp "$root/web/index.html" "$out/"
+cp "$root/web/progres.html" "$out/"
+cp "$root/web/tugas.html" "$out/"
 cp "$root/web/app.css" "$out/"
 cp -r "$root/web/js" "$out/"
 cp -r "$root/docs" "$out/"

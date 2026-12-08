@@ -1,0 +1,10 @@
+{
+  "actual_broker_raw_bytes": 0,
+  "actual_broker_raw_records": 0,
+  "new_actual_broker_data": {
+    "Dukascopy": [],
+    "XM": []
+  },
+  "prior_pins": "../../reports/phase_02b_hdr/acquisition_manifest.json",
+  "synthetic_test_scope": "Byte stability, receipt matching, tamper rejection and prefix replay verified"
+}

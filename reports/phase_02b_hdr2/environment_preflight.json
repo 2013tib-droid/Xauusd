@@ -1,0 +1,22 @@
+{
+  "authorized_jforex_session_available": false,
+  "authorized_mt5_terminal_available": false,
+  "java": "OpenJDK 21.0.13",
+  "mt5_cli_exit_code": 2,
+  "mt5_cli_observed": {
+    "environment": {
+      "architecture": "x86_64",
+      "os": "Linux",
+      "os_release": "6.18.64",
+      "python": "3.12.14",
+      "python_bits": 64
+    },
+    "status": "UNSUPPORTED_PLATFORM"
+  },
+  "node": "24.22.3",
+  "windows_target": "Windows x64 and CPython 3.12 x64",
+  "windows_wheel_downloads_verified": [
+    "metatrader5-5.0.6231-cp312-cp312-win_amd64.whl",
+    "numpy-2.5.5-cp312-cp312-win_amd64.whl"
+  ]
+}

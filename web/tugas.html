@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD QuantLab — Tugas Owner</title>
+<meta name="description" content="Daftar tugas owner XAUUSD QuantLab, langkah demi langkah: data MT5, backtest pertama, spesifikasi kontrak, dan keputusan yang menunggu.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪙</text></svg>">
+<link rel="stylesheet" href="app.css">
+<style>
+  .topnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0 14px; }
+  .topnav a {
+    border: 1px solid var(--border); background: var(--surface-raised);
+    color: var(--text-secondary); border-radius: 999px; padding: 6px 16px;
+    font-size: .9rem; text-decoration: none;
+  }
+  .topnav a.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  .progress { display: flex; align-items: center; gap: 12px; font-size: .9rem; color: var(--text-secondary); }
+  .progress .bar { flex: 1; height: 10px; border-radius: 999px; background: var(--surface-sunken); overflow: hidden; }
+  .progress .bar span { display: block; height: 100%; width: 0; background: var(--pos-fg); transition: width .2s; }
+
+  .task { border-top: 1px solid var(--border); padding: 14px 0 6px; }
+  .task:first-of-type { border-top: none; padding-top: 4px; }
+  .task-head { display: flex; gap: 10px; align-items: flex-start; }
+  .task-head input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--pos-fg); cursor: pointer; }
+  .task-head label { cursor: pointer; }
+  .task-head h3 { margin: 0; font-size: 1rem; display: inline; }
+  .task.checked h3 { color: var(--text-muted); text-decoration: line-through; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0 30px; }
+  .tag { display: inline-block; font-size: .74rem; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag.where { background: var(--chip-bg); color: var(--text-secondary); }
+  .tag.crit { background: var(--warn-bg); color: var(--warn-fg); }
+  .tag.lock { background: var(--neg-bg); color: var(--neg-fg); }
+  .body { margin: 8px 0 0 30px; font-size: .9rem; }
+  .body ol, .body ul { margin: 6px 0; padding-left: 20px; }
+  .body li { margin-bottom: 6px; }
+  .body p { margin: 6px 0; }
+  .why { color: var(--text-secondary); font-size: .86rem; }
+  .expect { color: var(--text-secondary); font-size: .86rem; }
+  .expect::before { content: "Hasil yang benar: "; font-weight: 650; color: var(--text-primary); }
+
+  .cmd { position: relative; margin: 6px 0 10px; }
+  .cmd pre {
+    margin: 0; padding: 10px 12px; padding-right: 64px; border-radius: 8px;
+    background: var(--surface-sunken); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: .8rem; overflow-x: auto; white-space: pre;
+  }
+  .cmd button {
+    position: absolute; top: 6px; right: 6px; font-size: .74rem; padding: 3px 9px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-raised);
+    color: var(--text-secondary); cursor: pointer;
+  }
+  kbd { font-family: var(--mono); font-size: .8rem; padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-raised); }
+  table.tz { border-collapse: collapse; font-size: .86rem; margin: 6px 0; width: 100%; }
+  .tzwrap { overflow-x: auto; }
+  table.tz td:nth-child(2) { white-space: normal; min-width: 140px; }
+  table.tz td:last-child, table.tz td:first-child { white-space: nowrap; }
+  table.tz th, table.tz td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  table.tz th { font-size: .76rem; color: var(--text-secondary); background: var(--surface-sunken); }
+  .source { font-size: .8rem; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>XAUUSD QuantLab — Tugas Owner</h1>
+  <p>Hal-hal yang hanya bisa kamu kerjakan (butuh laptop, MT5, atau keputusanmu), diurutkan dari yang paling penting.</p>
+</header>
+
+<nav class="topnav">
+  <a href="./">Backtester &amp; Trading plan</a>
+  <a href="progres.html">Progres proyek</a>
+  <a href="tugas.html" class="active" aria-current="page">Tugas owner</a>
+</nav>
+
+<div class="card">
+  <h2>Kenapa ini penting</h2>
+  <p>Sampai hari ini <strong>belum ada satu pun backtest pada data XAUUSD asli</strong>. Artinya tahap 1
+    TRADING_PLAN §8 (backtest ≥ 200 trade / 12 bulan, PF ≥ 1,3, drawdown ≤ 15%, expectancy &gt; 0,15R)
+    belum dimulai, dan demo maupun live belum boleh dipertimbangkan. Tugas 1–6 di bawah menyelesaikan itu
+    dalam satu malam (± 1 jam).</p>
+  <div class="progress"><div class="bar"><span id="progbar"></span></div><span id="progtext">0 dari 0 selesai</span></div>
+  <p class="hint" style="margin-top:8px">Centang tersimpan di browser ini saja (tidak dikirim ke mana pun).
+    <button class="ghost" id="reset" type="button" style="font-size:.78rem;padding:2px 10px">Hapus centang</button></p>
+</div>
+
+<!-- ============================================================ MALAM INI -->
+<div class="card">
+  <h2>Malam ini — backtest pertama</h2>
+  <p class="hint">Kerjakan berurutan. Semua langkah hanya <strong>membaca</strong> data; tidak ada order yang dikirim ke broker.</p>
+
+  <div class="task" data-id="t0">
+    <div class="task-head"><input type="checkbox" id="t0"><label for="t0"><h3>0. Merge PR perbaikan loader</h3></label></div>
+    <div class="meta"><span class="tag where">HP / browser · 2 menit</span><span class="tag crit">wajib sebelum tugas 5</span></div>
+    <div class="body">
+      <ol>
+        <li>Buka <a href="https://github.com/2013tib-droid/Xauusd/pulls" target="_blank" rel="noopener">daftar PR</a>, pilih PR dari cabang <code>claude/festive-hamilton-gw8bor</code>.</li>
+        <li>Tunggu check <code>uji</code> hijau, lalu <strong>Merge</strong>.</li>
+      </ol>
+      <p class="why">Tanpa ini, file export MT5 yang asli membuat backtest crash (kolom <code>&lt;TICKVOL&gt;</code> dan <code>&lt;VOL&gt;</code> bentrok). PR yang sama juga menambah dukungan file UTF-16 dan zona waktu ber-DST, serta halaman ini.</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="t1">
+    <div class="task-head"><input type="checkbox" id="t1"><label for="t1"><h3>1. Siapkan laptop</h3></label></div>
+    <div class="meta"><span class="tag where">Laptop Windows · PowerShell · 10–15 menit</span></div>
+    <div class="body">
+      <p>Prasyarat: <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python 3.12</a> (centang <em>Add to PATH</em> saat instal) dan <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">Git</a>. Buka <strong>PowerShell</strong>, lalu jalankan:</p>
+      <div class="cmd"><pre>cd $env:USERPROFILE
+git clone https://github.com/2013tib-droid/Xauusd.git
+cd Xauusd
+py -3.12 -m venv .venv
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\.venv\Scripts\Activate.ps1
+$env:PYTHONUTF8 = '1'; [Console]::OutputEncoding = [Text.Encoding]::UTF8
+python -m pip install -r requirements-data.txt MetaTrader5
+python -m pytest tests -q</pre><button type="button">Salin</button></div>
+      <p class="expect">baris terakhir berbunyi <code>… passed, 3 xfailed</code>. Kalau ada yang <em>failed</em>, kirim 30 baris terakhirnya.</p>
+      <p class="why">Sudah pernah clone? Cukup <code>cd $env:USERPROFILE\Xauusd</code>, <code>git pull</code>, lalu aktifkan <code>.venv</code> lagi. Setiap membuka PowerShell baru, ulangi tiga baris <code>Set-ExecutionPolicy</code>, <code>Activate.ps1</code>, dan <code>PYTHONUTF8</code> (tanpa yang terakhir, output dengan simbol seperti → bisa crash di Windows).</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="t2">
+    <div class="task-head"><input type="checkbox" id="t2"><label for="t2"><h3>2. Export data M15 dari MT5</h3></label></div>
+    <div class="meta"><span class="tag where">MT5 XM demo · 10 menit</span></div>
+    <div class="body">
+      <ol>
+        <li>Buka MT5, login ke akun <strong>demo</strong>.</li>
+        <li><kbd>Tools</kbd> → <kbd>Options</kbd> → tab <kbd>Charts</kbd> → <em>Max bars in chart</em>: pilih <strong>Unlimited</strong> → OK. (Kalau tidak, riwayat bisa terpotong diam-diam.)</li>
+        <li>Tekan <kbd>Ctrl</kbd>+<kbd>U</kbd> (Symbols) → cari <code>GOLD</code> (atau <code>XAUUSD</code>) → tab <strong>Bars</strong>.</li>
+        <li>Pilih timeframe <strong>M15</strong>, tanggal awal <strong>2023.01.01</strong> (minimal 12 bulan, lebih panjang lebih baik), tanggal akhir hari ini → <strong>Request</strong>. Tunggu sampai tabel terisi.</li>
+        <li>Klik <strong>Export Bars</strong> → simpan sebagai <code>C:\Users\&lt;namamu&gt;\Xauusd\data\XAUUSD_M15.csv</code>.</li>
+      </ol>
+      <p class="expect">file beberapa MB, baris pertama berisi <code>&lt;DATE&gt; &lt;TIME&gt; &lt;OPEN&gt; …</code>. Lihat tanggal paling awal di tabel: kalau jauh lebih baru dari yang diminta, broker hanya menyimpan riwayat sependek itu — catat dan laporkan.</p>
+      <p class="why">File ini <strong>jangan</strong> di-commit atau diunggah ke GitHub (sudah diblokir <code>.gitignore</code>).</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="t3">
+    <div class="task-head"><input type="checkbox" id="t3"><label for="t3"><h3>3. Cek zona waktu server</h3></label></div>
+    <div class="meta"><span class="tag where">MT5 + HP · 2 menit</span><span class="tag crit">kesalahan paling mahal</span></div>
+    <div class="body">
+      <ol>
+        <li>Di MT5, lihat jam di judul panel <strong>Market Watch</strong> (jam server).</li>
+        <li>Bandingkan dengan jam WIB di HP-mu. Hitung selisihnya.</li>
+      </ol>
+      <div class="tzwrap"><table class="tz">
+        <tr><th>Selisih ke WIB (Des)</th><th>Artinya</th><th>Pakai <code>--source-tz</code></th></tr>
+        <tr><td>5 jam</td><td>Server UTC+2 sekarang; kemungkinan besar UTC+3 di musim panas (ikut DST)</td><td><code>Europe/Athens</code></td></tr>
+        <tr><td>4 jam</td><td>Server UTC+3 tetap</td><td><code>Etc/GMT-3</code></td></tr>
+        <tr><td>7 jam</td><td>Server UTC</td><td><code>UTC</code></td></tr>
+      </table></div>
+      <p class="why">Salah zona = filter sesi salah = hasil backtest tidak berarti apa-apa. Tugas 4 punya cek untuk memastikannya. Kalau selisihnya bukan salah satu di atas, berhenti dan kabari dulu.</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="t4">
+    <div class="task-head"><input type="checkbox" id="t4"><label for="t4"><h3>4. Cek kualitas data dan zona waktu</h3></label></div>
+    <div class="meta"><span class="tag where">PowerShell · 1 menit</span></div>
+    <div class="body">
+      <p>Satu perintah memeriksa semuanya: struktur berkas, rentang tanggal, celah, bar rusak, lonjakan, spread, dan <strong>zona waktu</strong>. Zona waktu dicek dengan membandingkan <code>Europe/Athens</code>, <code>Etc/GMT-2</code>, <code>Etc/GMT-3</code>, dan <code>UTC</code>, lalu memilih yang cocok:</p>
+      <div class="cmd"><pre>python -m xauusd.cekdata --data data/XAUUSD_M15.csv | Tee-Object data/cek_data.txt</pre><button type="button">Salin</button></div>
+      <p class="expect">baris <code>Paling cocok: …</code> sama dengan hasil tugas 3, dan baris terakhir <code>VERDIKT DATA: LAYAK</code> atau <code>BOLEH LANJUT</code>. Di bawahnya ada perintah tugas 5 dengan <code>--source-tz</code> yang sudah terisi.</p>
+      <p>Kalau hasilnya <code>JANGAN LANJUT</code>, atau zona yang dipilih berbeda dari tugas 3, <strong>berhenti</strong>: kirim <code>data\cek_data.txt</code> ke Claude. Backtest di atas zona yang salah tidak berarti apa-apa.</p>
+      <p>Catatan yang wajar muncul untuk <code>Europe/Athens</code>: ±4 minggu per tahun bergeser 1 jam, karena Eropa dan AS pindah DST di tanggal berbeda.</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="t5">
+    <div class="task-head"><input type="checkbox" id="t5"><label for="t5"><h3>5. Jalankan backtest semua strategi</h3></label></div>
+    <div class="meta"><span class="tag where">PowerShell · 1–5 menit</span></div>
+    <div class="body">
+      <p>Ganti <code>Europe/Athens</code> dengan zona yang dipilih tugas 4 bila berbeda:</p>
+      <div class="cmd"><pre>python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --export data/hasil_trade.csv | Tee-Object data/hasil_backtest.txt</pre><button type="button">Salin</button></div>
+      <p class="expect">tiga blok laporan (<code>breakout</code>, <code>trend</code>, <code>smc</code>), masing-masing diakhiri <code>VERDIKT: …</code>. Output tersimpan di <code>data\hasil_backtest.txt</code>.</p>
+      <p class="why">Kemungkinan besar satu atau semua strategi <strong>BELUM LOLOS</strong>. Itu hasil yang sah dan berguna — jangan mengubah parameter sampai lolos; itu namanya overfitting. Perhatikan juga peringatan <em>"setup dilewati karena lot &lt; 0.01"</em>: itu jawaban jujur soal §3.2 di modalmu.</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="t6">
+    <div class="task-head"><input type="checkbox" id="t6"><label for="t6"><h3>6. Ekspor spesifikasi kontrak GOLD</h3></label></div>
+    <div class="meta"><span class="tag where">PowerShell + MT5 terbuka · 5 menit</span></div>
+    <div class="body">
+      <p>MT5 harus terbuka dan login ke demo. Skrip ini hanya membaca spesifikasi simbol dan aturan margin — tidak menulis login, nama, server, atau email.</p>
+      <div class="cmd"><pre>python tools\owner\export_mt5_symbol_spec.py --out data\spec
+Get-Content data\spec\mt5_symbol_spec.json</pre><button type="button">Salin</button></div>
+      <p class="expect"><code>SPEC_EXPORTED symbol=GOLD mode=DEMO</code>. Kalau keluar <code>SYMBOL_NOT_FOUND</code>, ulangi dengan <code>--symbol &lt;nama persis di Market Watch&gt;</code>.</p>
+      <p><strong>Kalau XM punya akun Micro/cent untuk GOLD:</strong> buka akun demo jenis itu, login di MT5, lalu ulangi dengan <code>--out data\spec_cent</code>. Nilai <code>trade_contract_size</code> dan <code>volume_min</code> menentukan apakah setup terjangkau di modal kecil (§3.2).</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="t7">
+    <div class="task-head"><input type="checkbox" id="t7"><label for="t7"><h3>7. Kirim hasilnya ke Claude</h3></label></div>
+    <div class="meta"><span class="tag where">Chat</span></div>
+    <div class="body">
+      <p><strong>Kirim:</strong></p>
+      <ul>
+        <li>Selisih jam dari tugas 3 dan isi <code>data\cek_data.txt</code> (tugas 4).</li>
+        <li>Isi <code>data\hasil_backtest.txt</code> (tugas 5).</li>
+        <li>Isi <code>mt5_symbol_spec.json</code> (dan versi cent bila ada) dari tugas 6 — periksa sendiri dulu isinya.</li>
+      </ul>
+      <p><strong>Jangan kirim:</strong> file CSV data mentah, login/password/server MT5, email, token, atau tangkapan layar yang memperlihatkan nomor akun.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ BUKAN MALAM INI -->
+<div class="card">
+  <h2>Setelah itu — tidak mendesak</h2>
+  <p class="hint">Bisa dikerjakan kapan saja; tidak menghalangi backtest pertama.</p>
+
+  <div class="task" data-id="c1">
+    <div class="task-head"><input type="checkbox" id="c1"><label for="c1"><h3>Cari biaya kontrak GOLD di situs XM</h3></label></div>
+    <div class="meta"><span class="tag where">Browser · 15 menit</span></div>
+    <div class="body">
+      <p>Untuk jenis akunmu (standar dan, bila ada, micro/cent): <strong>komisi per lot</strong>, <strong>swap long/short</strong>, jam trading, dan berapa oz per lot. Simpan URL + tanggal aksesnya. Skrip MT5 tidak bisa membaca komisi, jadi angka ini harus dari halaman resmi.</p>
+      <p class="why">Backtest memakai asumsi default spread USD 0,25 dan komisi USD 7/lot. Kalau angka XM berbeda, hasil backtest harus diulang dengan <code>--spread</code> dan <code>--commission</code> yang benar.</p>
+    </div>
+  </div>
+
+  <div class="task" data-id="d1">
+    <div class="task-head"><input type="checkbox" id="d1"><label for="d1"><h3>Keputusan tertulis yang masih menunggu</h3></label></div>
+    <div class="meta"><span class="tag where">Satu pesan chat</span></div>
+    <div class="body">
+      <p>Cukup jawab dalam satu pesan; rinciannya di <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_OWNER_CHECKLIST_CONSOLIDATED.md" target="_blank" rel="noopener">checklist owner bagian D</a>.</p>
+      <ol>
+        <li><strong>CR-IQA-01</strong> — terima verifikasi lintas-agen sebagai penutupan, atau minta peninjau independen.</li>
+        <li><strong>AWS S3</strong> — setuju ditunda? Apakah gerbang backup N6 untuk pilot historis tetap berlaku?</li>
+        <li><strong>Sumber kalender berita</strong> — setujui satu dari rekomendasi, atau minta evaluasi ulang.</li>
+        <li><strong>Ambang amandemen 01</strong> — varian cent gugur bila &gt; 20% setup ter-skip di risiko 1%; tangga modal 100 → 250 → 500 → 1.000 → 2.000. Setuju atau ubah?</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="task" data-id="o1">
+    <div class="task-head"><input type="checkbox" id="o1"><label for="o1"><h3>Google Drive OAuth (arsip data tick)</h3></label></div>
+    <div class="meta"><span class="tag where">Laptop · 30–60 menit</span></div>
+    <div class="body">
+      <p>Hanya diperlukan untuk riset data tick jangka panjang, bukan untuk backtest M15. Ikuti
+        <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_GOOGLE_DRIVE_OAUTH_OWNER_RUNBOOK.md" target="_blank" rel="noopener">runbook OAuth</a>
+        tahap demi tahap; kirim hanya kode keluarannya (<code>OFFLINE_PREFLIGHT_OK</code>, <code>AUTHORIZATION_BOUND</code>, …), jangan pernah token atau <code>client.oauth.json</code>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ TERKUNCI -->
+<div class="card">
+  <h2>Terkunci — belum boleh</h2>
+  <div class="task">
+    <div class="meta" style="margin-left:0"><span class="tag lock">menunggu backtest lolos</span></div>
+    <div class="body" style="margin-left:0">
+      <ul>
+        <li><strong>Demo forward test</strong> (1 bulan / 30 trade, kepatuhan checklist ≥ 90%) — hanya untuk strategi yang lolos backtest.</li>
+        <li><strong>Live risiko 0,25%</strong> selama 30 trade — hanya setelah demo lolos.</li>
+        <li><strong>Risiko penuh 1%</strong> — paling akhir.</li>
+      </ul>
+      <p class="why">Urutan TRADING_PLAN §8 tidak boleh dilompati. Kalau satu tahap gagal, turun satu tahap. Risiko 5–7% hanya skenario riset, bukan izin live.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p class="source">Disusun 7 Desember 2026 dari <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_OWNER_CHECKLIST_CONSOLIDATED.md" target="_blank" rel="noopener">checklist owner v1.21</a>
+    dan TRADING_PLAN §8. Tugas GitHub lama di checklist (PR #13, #14, #16, #18) sudah selesai — semuanya ter-merge.
+    Halaman ini tidak berubah otomatis; kabari Claude kalau ada tugas yang selesai atau baru.</p>
+</footer>
+
+</div>
+<script>
+(() => {
+  const KEY = 'xauusd-tugas-v1';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const boxes = [...document.querySelectorAll('.task-head input[type=checkbox]')];
+  const render = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    document.getElementById('progbar').style.width = `${(100 * done) / boxes.length}%`;
+    document.getElementById('progtext').textContent = `${done} dari ${boxes.length} selesai`;
+    boxes.forEach((b) => b.closest('.task').classList.toggle('checked', b.checked));
+  };
+  boxes.forEach((b) => {
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', () => {
+      saved[b.id] = b.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      render();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    localStorage.removeItem(KEY);
+    boxes.forEach((b) => { b.checked = false; delete saved[b.id]; });
+    render();
+  });
+  document.querySelectorAll('.cmd button').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.previousElementSibling.textContent);
+        btn.textContent = 'Tersalin';
+      } catch { btn.textContent = 'Gagal'; }
+      setTimeout(() => { btn.textContent = 'Salin'; }, 1500);
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

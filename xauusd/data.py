@@ -30,12 +30,16 @@ _COLUMN_ALIASES = {
 
 
 def _normalise_columns(df: pd.DataFrame) -> pd.DataFrame:
+    # Satu kolom per target, yang pertama cocok menang (sama dengan web/js/data.js).
+    # Export MT5 memuat <TICKVOL> dan <VOL> sekaligus; tanpa aturan ini keduanya
+    # jadi "volume" ganda dan pemuatan gagal.
     rename = {}
     for col in df.columns:
         key = str(col).strip().lower()
         for target, aliases in _COLUMN_ALIASES.items():
             if key == target or key in aliases:
-                rename[col] = target
+                if target not in rename.values():
+                    rename[col] = target
                 break
     df = df.rename(columns=rename)
 
@@ -75,6 +79,16 @@ def _build_index(raw: pd.DataFrame, df: pd.DataFrame) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(pd.to_datetime(stamp, errors="coerce", utc=True))
 
 
+def _sniff_encoding(path: Path) -> str:
+    """Kenali BOM. Sebagian versi MT5 menyimpan export dalam UTF-16."""
+    head = path.open("rb").read(4)
+    if head.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return "utf-16"
+    if head.startswith(b"\xef\xbb\xbf"):
+        return "utf-8-sig"
+    return "utf-8"
+
+
 def load_csv(path: str | Path, source_tz: str = "UTC") -> pd.DataFrame:
     """Muat CSV OHLC M15 menjadi DataFrame ber-index UTC.
 
@@ -85,7 +99,9 @@ def load_csv(path: str | Path, source_tz: str = "UTC") -> pd.DataFrame:
             menggeser seluruh filter sesi.
     """
     path = Path(path)
-    raw = pd.read_csv(path, sep=None, engine="python", skipinitialspace=True)
+    raw = pd.read_csv(
+        path, sep=None, engine="python", skipinitialspace=True, encoding=_sniff_encoding(path)
+    )
 
     df = _normalise_columns(raw.copy())
     naive = _build_index(raw, df)

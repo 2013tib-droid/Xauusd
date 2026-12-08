@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.xauusd-quantlab.invalid/phase02b-int/source-receipts.schema.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "feed": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original_symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "canonical_symbol": {
+            "const": "XAUUSD"
+          },
+          "format": {
+            "enum": [
+              "xm-mt5",
+              "jforex",
+              "histdata",
+              "bi5",
+              "sepaul-zip",
+              "mdl-m1",
+              "m1-csv",
+              "paired-m1-csv"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "tick",
+              "m1"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timestamp_evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stamp": {
+            "enum": [
+              "instant",
+              "open",
+              "close"
+            ]
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "tick_size": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(?:\\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?$"
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "epoch_offset_ms": {
+            "type": "integer",
+            "minimum": -86399999,
+            "maximum": 86399999
+          },
+          "partition_start": {
+            "type": "string"
+          },
+          "price_divisor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scale_evidence": {
+            "type": "string"
+          },
+          "ordered_same_ms_ticks": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "feed",
+          "original_symbol",
+          "format",
+          "kind",
+          "sha256",
+          "timezone",
+          "timestamp_evidence",
+          "stamp",
+          "precision",
+          "tick_size",
+          "synthetic"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "path",
+      "source"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 1
+}

@@ -23,7 +23,13 @@ Yang dibutuhkan, tanyakan sekaligus dalam satu pesan (jangan satu per satu):
   ini atau tercatat di `docs/DATA.md`, pakai itu, jangan tanya ulang.
 - **Angka makro dari TradingView** — DXY, US10Y, US20Y: harga terakhir + perubahan
   harian dalam persen. Minta apa adanya, mis. "DXY 99.30 turun 0,25%".
-- **Equity akun**, kalau berubah dari sebelumnya. Default $1.000, risiko 1%.
+- **Equity akun dan jenis akun**, kalau berubah dari sebelumnya. Akun utama owner
+  sejak log v1.21 (amandemen 01): **USD 100 di akun cent/micro**, risiko 1%. Equity
+  selalu ditulis dalam USD, juga untuk akun cent (10.000 USC = $100).
+- **Spesifikasi kontrak akun cent** — oz per lot, lot minimum, lot step dari spesifikasi
+  broker (hasil `tools/owner/export_mt5_symbol_spec.py`). Kalau belum ada, jalankan
+  dengan preset `--account-type cent` dan sampaikan bahwa angkanya masih ilustrasi —
+  halaman juga akan memperingatkannya. Jangan mengarang spesifikasi broker.
 
 Kalau user tidak mengisi bagian makro, tetap lanjut — briefing tetap sah, blok
 makronya saja yang kosong. Jangan mengarang angka DXY atau yield. **Tidak pernah.**
@@ -79,15 +85,23 @@ yang paling sering salah, dan user sudah memilih untuk tidak memakainya.
 python3 -m xauusd.now \
     --data <csv> --source-tz <tz> \
     --macro DXY=99.30:-0.25 --macro US10Y=4.12:1.8 --macro US20Y=4.61:1.4 \
-    --news news.json --equity 1000 --out briefing.html
+    --news news.json --equity 100 --account-type cent \
+    --contract-size <oz/lot dari spec> --min-lot <min> --lot-step <step> \
+    --out briefing.html
 ```
 
 Format makro: `SIMBOL=harga:perubahan_persen`. Turun = negatif.
+
+Untuk akun standar, pakai `--account-type standard` (default) dan equity-nya. Jangan
+pakai `--undersized min` untuk "membuat setup muat" — briefing tetap menyatakannya
+tidak terjangkau, dan memang begitu seharusnya. Detail opsi kontrak ada di
+`docs/BRIEFING.md` bagian *Spesifikasi kontrak*.
 
 ### 4. Sampaikan
 
 Kirim `briefing.html` ke user dengan SendUserFile (`display: "render"`), lalu
 ringkas dalam **maksimal 4 kalimat**: ada setup atau tidak, arah dan levelnya,
+terjangkau atau tidak di lot minimum (kalau tidak: sebut risiko nyata di min lot),
 dan peringatan paling penting kalau ada.
 
 Jangan mengulang seluruh isi halaman dalam bentuk teks — halamannya sudah ada.
@@ -98,7 +112,8 @@ Jangan mengulang seluruh isi halaman dalam bentuk teks — halamannya sudah ada.
 - **Jangan bilang "ada setup" kalau `--strategy` tidak mengeluarkan sinyal.** Tidak
   ada setup adalah jawaban yang sah dan paling sering benar. Sampaikan apa adanya.
 - **Jangan menutupi lot yang di bawah minimum.** Kalau setup tak terjangkau modal,
-  itu fakta penting (§3.2), bukan detail yang disembunyikan.
+  itu fakta penting (§3.2), bukan detail yang disembunyikan. Jangan menyarankan
+  memaksa min lot, mempersempit SL, atau menaikkan risiko supaya muat.
 - **Jangan pakai bar M15 yang belum close.** CLI sudah membuangnya otomatis; jangan
   pakai `--keep-forming-bar` kecuali user memintanya eksplisit.
 - **Jangan menaikkan risiko** di atas yang ada di rulebook karena "setup-nya bagus".

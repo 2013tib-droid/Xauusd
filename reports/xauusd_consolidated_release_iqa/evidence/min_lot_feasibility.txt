@@ -1,0 +1,16 @@
+CONTRACT_SIZE=100.0; equity USD 100; spread+slippage cost per lot assumed USD 30 (0.30/oz)
+max SL distance (USD/oz) tradable at 0.01 lot under 'skip':
+  risk  0.5% budget $0.50 -> SL <= $0.20
+  risk    1% budget $1.00 -> SL <= $0.70
+  risk    2% budget $2.00 -> SL <= $1.70
+  risk    3% budget $3.00 -> SL <= $2.70
+  risk    5% budget $5.00 -> SL <= $4.70
+  risk    7% budget $7.00 -> SL <= $6.70
+stop distance -> lot/planned loss for each risk (skip policy):
+  SL$          0.5%           1%           2%           3%           5%           7%
+    1          SKIP         SKIP   0.01/$1.30   0.02/$2.60   0.03/$3.90   0.05/$6.50
+    2          SKIP         SKIP         SKIP   0.01/$2.30   0.02/$4.60   0.03/$6.90
+    3          SKIP         SKIP         SKIP         SKIP   0.01/$3.30   0.02/$6.60
+    5          SKIP         SKIP         SKIP         SKIP         SKIP   0.01/$5.30
+    8          SKIP         SKIP         SKIP         SKIP         SKIP         SKIP
+   12          SKIP         SKIP         SKIP         SKIP         SKIP         SKIP
