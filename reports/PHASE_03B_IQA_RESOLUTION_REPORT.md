@@ -1,0 +1,18 @@
+# Phase 03B-IQA — Resolusi
+
+| ID | Perubahan terbatas | Bukti |
+| --- | --- | --- |
+| IQA-01 | Tambahkan `MarketCalendar` opsional dengan interval UTC `[start,end)` dan `known_at`. Klasifikasikan gap sebagai terjadwal hanya jika interval yang diketahui mencakup seluruh gap. Catat `SCHEDULED_MARKET_REOPEN` dan `MARKET_CLOSED_ENTRY`. | Kedua timeframe mencapai warmup H1 dan menghasilkan reclaim long setelah reopening. Satu slot yang sengaja dibuang tetap memicu `MISSING_CANDLE` dan reset. |
+| IQA-02 | Salin snapshot saat pembuatan dan expose sebagai mapping read-only. Serialisasi tetap memakai object pada skema signal v1. | Mutasi langsung ditolak. ATR dan bracket yang dipakai entry stabil. |
+| IQA-03 | Validasi grid quote sebelum mengubah clock/pending. Pisahkan geometri interval candle dari validasi OHLC dan tolak interval mustahil sebelum mengubah cursor. Pending pada boundary sama hanya diganti oleh sinyal actionable yang valid. | Quote off-grid dan candle future yang mustahil tidak menggugurkan entry sah. Duplikat dan event mundur tetap ditolak sesuai kontrak. |
+| IQA-04 | Quote dapat membawa `available_at` terpisah. Replay mengurutkan menurut ketersediaan dan hanya menggunakan quote boundary yang tepat waktu. Quote terlambat tidak dieksekusi. Jika quote itu mengakhiri pending pada boundary-nya, emit `STALE_ENTRY_QUOTE`. | Quote tiba +1 detik gagal entry. Quote lama pada availability yang sama tidak menghapus pending yang lebih baru. Kontrak tiga argumen berarti quote sudah tersedia pada timestamp-nya. |
+| IQA-05 | Ukur spread dari harga desimal yang disuplai. Lakukan floor lot secara rasional terhadap anggaran, langkah, serta biaya round-turn. Sizing baru berlaku pada lapisan research. | Spread tepat 0,15 diterima. Spread 0,15001 ditolak. Oracle menemukan lot 0,01 tepat di bawah batas lot 0,02. |
+| IQA-06 | Tolak bracket nonfinite atau jarak yang tidak dapat direpresentasikan hingga toleransi relatif `1e-9`. Validasi OHLC malformed dan integer terlalu besar. Jadikan overflow indikator `NONFINITE_FEATURE` dengan reset. | ULP kecil, overflow bracket, nilai ekstrem, NaN, infinity, dan struktur OHLC invalid gagal tertutup. |
+
+## Kebijakan kalender yang dipilih
+
+Penutupan terjadwal meneruskan seed EMA/ATR/ADX dan buffer observasi valid tanpa menambah candle. True range pembukaan kembali memasukkan selisih terhadap close terakhir yang sah. Donchian dan Bollinger memakai observasi valid terakhir. Reopen menghapus konteks pola close-ke-close pada candle pertama, membuang bucket H1 parsial, menahan akses H1 sampai bucket penuh pertama selesai, dan mengosongkan buffer Asian range sebelum pengisian kembali. Tutup terjadwal yang memotong calon interval entry juga menutup gate. Penutupan tidak diklasifikasikan ulang secara retroaktif.
+
+Tanpa kalender eksplisit, setiap gap tetap mengikuti perlakuan konservatif lama. Gap campuran yang hanya tercakup sebagian, serta penutupan yang belum diketahui pada waktu keputusan, tetap mereset semua window. Posisi yang melewati gap terjadwal dan memiliki cakupan lengkap sebelum closure memakai aturan gap stop/target dan time stop pada kuotasi reopening pertama. Data loss yang tidak tercakup tetap berakhir dengan `DATA_GAP` pada kuotasi valid pertama. Penjadwalan operasional broker tidak disimpulkan dari fixture ini.
+
+Keputusan tersebut bersifat opt-in dan dicatat dengan SHA sumber, hash kalender, dan daftar interval berwaktu publikasi dalam registry IQA. Parameter strategi v1 dan hash konfigurasi tetap sama. Engine Python dan JavaScript legacy, Phase 02B gate, serta branch Phase 03B asli dilindungi oleh pemeriksaan diff. IQA tidak memasang eksekusi M1/tick atau cap risiko agregat baru karena keduanya akan mengubah model riset. [Limitasi](PHASE_03B_IQA_LIMITATIONS.md)

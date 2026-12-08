@@ -1,0 +1,269 @@
+{
+  "artifact": {
+    "artifacts": [
+      {
+        "id": 15802531426,
+        "name": "phase-05c-r5-4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+        "size_in_bytes": 46718,
+        "url": "https://api.github.com/repos/2013tib-droid/Xauusd/actions/artifacts/15802531426",
+        "archive_download_url": "https://api.github.com/repos/2013tib-droid/Xauusd/actions/artifacts/15802531426/zip",
+        "expired": false,
+        "created_at": "2026-12-04T02:31:58Z",
+        "expires_at": "2027-03-04T02:18:41Z",
+        "updated_at": "2026-12-04T02:31:58Z",
+        "digest": "sha256:b9d394bb921dbe095ea94817bad8f2251f1fd03460361e4543ce2bcd97794f14",
+        "workflow_run": {
+          "id": 47250575670,
+          "repository_id": 1321796175,
+          "head_repository_id": 1321796175,
+          "head_branch": "codex/phase-05c-r5-capture-isolation",
+          "head_sha": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4"
+        }
+      }
+    ]
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 144764953302,
+        "name": "regression",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47250575670,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify candidate and protected baseline",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install pinned dependencies and build dashboard",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Preserve test identities and reproduce the five R4 defects",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Measure independent R4 and R5 synthetic workloads",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Run Python suite and legacy parity checks",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify dashboard contracts and browser flows",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Record JUnit artifact identity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          }
+        ]
+      }
+    ]
+  },
+  "compare": {
+    "repository_full_name": "2013tib-droid/Xauusd",
+    "base": "1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+    "head": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "too_large": null,
+    "base_commit": {
+      "sha": "1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+      "url": "https://api.github.com/repos/2013tib-droid/Xauusd/commits/1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+      "html_url": "https://github.com/2013tib-droid/Xauusd/commit/1e0516822102aa7d7aa4e8b513e2d4110bfe97be"
+    },
+    "merge_base_commit": {
+      "sha": "1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+      "url": "https://api.github.com/repos/2013tib-droid/Xauusd/commits/1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+      "html_url": "https://github.com/2013tib-droid/Xauusd/commit/1e0516822102aa7d7aa4e8b513e2d4110bfe97be"
+    },
+    "files": [
+      {
+        "filename": ".github/workflows/phase-05c-r5.yml",
+        "status": "added",
+        "additions": 165,
+        "deletions": 0,
+        "changes": 165,
+        "previous_filename": null
+      },
+      {
+        "filename": "reports/PHASE_05C_R5_ARCHITECTURE_DECISION.md",
+        "status": "added",
+        "additions": 42,
+        "deletions": 0,
+        "changes": 42,
+        "previous_filename": null
+      },
+      {
+        "filename": "reports/PHASE_05C_R5_FINDING_RESOLUTION.json",
+        "status": "added",
+        "additions": 14,
+        "deletions": 0,
+        "changes": 14,
+        "previous_filename": null
+      },
+      {
+        "filename": "reports/PHASE_05C_R5_PILOT_SAFETY.md",
+        "status": "added",
+        "additions": 21,
+        "deletions": 0,
+        "changes": 21,
+        "previous_filename": null
+      },
+      {
+        "filename": "reports/PHASE_05C_R5_REMEDIATION_REPORT.md",
+        "status": "added",
+        "additions": 28,
+        "deletions": 0,
+        "changes": 28,
+        "previous_filename": null
+      },
+      {
+        "filename": "reports/PHASE_05C_R5_TEST_REPORT.md",
+        "status": "added",
+        "additions": 37,
+        "deletions": 0,
+        "changes": 37,
+        "previous_filename": null
+      },
+      {
+        "filename": "reports/PHASE_05C_R5_WORKLOAD_QUALIFICATION.md",
+        "status": "added",
+        "additions": 90,
+        "deletions": 0,
+        "changes": 90,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/check_phase_05c_r5_freeze.py",
+        "status": "added",
+        "additions": 49,
+        "deletions": 0,
+        "changes": 49,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/qualify_phase_05c_r5.py",
+        "status": "added",
+        "additions": 202,
+        "deletions": 0,
+        "changes": 202,
+        "previous_filename": null
+      },
+      {
+        "filename": "tests/realtime/test_phase_05c_r5_isolation.py",
+        "status": "added",
+        "additions": 310,
+        "deletions": 0,
+        "changes": 310,
+        "previous_filename": null
+      },
+      {
+        "filename": "xauusd/realtime/market_data/batch.py",
+        "status": "modified",
+        "additions": 4,
+        "deletions": 1,
+        "changes": 5,
+        "previous_filename": null
+      },
+      {
+        "filename": "xauusd/realtime/market_data/sdk_worker.py",
+        "status": "modified",
+        "additions": 81,
+        "deletions": 22,
+        "changes": 103,
+        "previous_filename": null
+      },
+      {
+        "filename": "xauusd/realtime/market_data/tick_capture.py",
+        "status": "modified",
+        "additions": 101,
+        "deletions": 17,
+        "changes": 118,
+        "previous_filename": null
+      },
+      {
+        "filename": "xauusd/realtime/market_data/tick_journal.py",
+        "status": "modified",
+        "additions": 51,
+        "deletions": 10,
+        "changes": 61,
+        "previous_filename": null
+      }
+    ]
+  }
+}

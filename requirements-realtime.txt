@@ -1,0 +1,5 @@
+# Python 3.12. The optional MT5 terminal package is intentionally isolated.
+fastapi==0.141.1
+starlette==0.52.1
+pydantic==2.14.4
+uvicorn==0.52.1

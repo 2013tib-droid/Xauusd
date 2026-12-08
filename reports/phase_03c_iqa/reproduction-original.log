@@ -1,0 +1,411 @@
+FFFFFFFF.FF.FF.....FFFFFFFF.F.FFFFF                                      [100%]
+=================================== FAILURES ===================================
+________ test_synthetic_threshold_result_has_no_qualification_authority ________
+
+    def test_synthetic_threshold_result_has_no_qualification_authority():
+        result, criteria = evaluate(dict(passing_metrics(), qualified=True, source="historical",
+                                        lineage={"verified": True}, source_sha="a" * 40,
+                                        config_hash="b" * 64, experiment_id="c" * 64,
+                                        oos_evidence={"verified": True}), load_config()["acceptance"])
+>       assert result == "THRESHOLDS MET"
+E       AssertionError: assert 'QUALIFIED' == 'THRESHOLDS MET'
+E         
+E         - THRESHOLDS MET
+E         + QUALIFIED
+
+tests/test_phase_03c_iqa.py:35: AssertionError
+____________ test_invalid_acceptance_metric_domains[drawdown--0.1] _____________
+
+key = 'drawdown', value = -0.1
+
+    @pytest.mark.parametrize("key,value", [("drawdown", -.1), ("dsr", 1.01),
+                                           ("trades", 300.5), ("leakage", False)])
+    def test_invalid_acceptance_metric_domains(key, value):
+        _, criteria = evaluate(dict(passing_metrics(), **{key: value}), load_config()["acceptance"])
+>       assert criteria[key] == NOT_COMPUTABLE
+E       AssertionError: assert 'PASS' == 'NOT COMPUTABLE'
+E         
+E         - NOT COMPUTABLE
+E         + PASS
+
+tests/test_phase_03c_iqa.py:43: AssertionError
+_______________ test_invalid_acceptance_metric_domains[dsr-1.01] _______________
+
+key = 'dsr', value = 1.01
+
+    @pytest.mark.parametrize("key,value", [("drawdown", -.1), ("dsr", 1.01),
+                                           ("trades", 300.5), ("leakage", False)])
+    def test_invalid_acceptance_metric_domains(key, value):
+        _, criteria = evaluate(dict(passing_metrics(), **{key: value}), load_config()["acceptance"])
+>       assert criteria[key] == NOT_COMPUTABLE
+E       AssertionError: assert 'PASS' == 'NOT COMPUTABLE'
+E         
+E         - NOT COMPUTABLE
+E         + PASS
+
+tests/test_phase_03c_iqa.py:43: AssertionError
+_____________ test_invalid_acceptance_metric_domains[trades-300.5] _____________
+
+key = 'trades', value = 300.5
+
+    @pytest.mark.parametrize("key,value", [("drawdown", -.1), ("dsr", 1.01),
+                                           ("trades", 300.5), ("leakage", False)])
+    def test_invalid_acceptance_metric_domains(key, value):
+        _, criteria = evaluate(dict(passing_metrics(), **{key: value}), load_config()["acceptance"])
+>       assert criteria[key] == NOT_COMPUTABLE
+E       AssertionError: assert 'PASS' == 'NOT COMPUTABLE'
+E         
+E         - NOT COMPUTABLE
+E         + PASS
+
+tests/test_phase_03c_iqa.py:43: AssertionError
+____________ test_invalid_acceptance_metric_domains[leakage-False] _____________
+
+key = 'leakage', value = False
+
+    @pytest.mark.parametrize("key,value", [("drawdown", -.1), ("dsr", 1.01),
+                                           ("trades", 300.5), ("leakage", False)])
+    def test_invalid_acceptance_metric_domains(key, value):
+        _, criteria = evaluate(dict(passing_metrics(), **{key: value}), load_config()["acceptance"])
+>       assert criteria[key] == NOT_COMPUTABLE
+E       AssertionError: assert 'PASS' == 'NOT COMPUTABLE'
+E         
+E         - NOT COMPUTABLE
+E         + PASS
+
+tests/test_phase_03c_iqa.py:43: AssertionError
+_____________________ test_invalid_thresholds[drawdown--1] _____________________
+
+key = 'drawdown', value = -1
+
+    @pytest.mark.parametrize("key,value", [("drawdown", -1), ("dsr", 1.1),
+                                           ("trades", -1), ("profit_factor", nan)])
+    def test_invalid_thresholds(key, value):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:49: Failed
+_______________________ test_invalid_thresholds[dsr-1.1] _______________________
+
+key = 'dsr', value = 1.1
+
+    @pytest.mark.parametrize("key,value", [("drawdown", -1), ("dsr", 1.1),
+                                           ("trades", -1), ("profit_factor", nan)])
+    def test_invalid_thresholds(key, value):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:49: Failed
+______________________ test_invalid_thresholds[trades--1] ______________________
+
+key = 'trades', value = -1
+
+    @pytest.mark.parametrize("key,value", [("drawdown", -1), ("dsr", 1.1),
+                                           ("trades", -1), ("profit_factor", nan)])
+    def test_invalid_thresholds(key, value):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:49: Failed
+___________ test_arbitrary_fold_refused_before_observation_iteration ___________
+
+    def test_arbitrary_fold_refused_before_observation_iteration():
+        last = list(folds(load_config()))[-1]
+        forged = replace(last, test_end=last.test_end + DAY)
+    
+        def inaccessible():
+            pytest.fail("forged fold accessed observations")
+            yield
+    
+        for source in ("synthetic", {"synthetic": True}, "historical"):
+            with pytest.raises(Blocked):
+>               partition(forged, inaccessible(), source=source)
+
+tests/test_phase_03c_iqa.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+xauusd/research/phase03c/protocol.py:87: in partition
+    rows = list(observations)
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def inaccessible():
+>       pytest.fail("forged fold accessed observations")
+E       Failed: forged fold accessed observations
+
+tests/test_phase_03c_iqa.py:58: Failed
+___________________ test_config_cannot_move_holdout_boundary ___________________
+
+    def test_config_cannot_move_holdout_boundary():
+        cfg = deepcopy(load_config())
+        cfg["validation"][1] = cfg["holdout"][0] = "2025-04-01"
+>       with pytest.raises(Blocked):
+             ^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Blocked
+
+tests/test_phase_03c_iqa.py:71: Failed
+________ test_m1_conflicting_opening_cannot_close_same_minute_position _________
+
+    def test_m1_conflicting_opening_cannot_close_same_minute_position():
+        run, t = ready("M1")
+        run.feed(Quote(t, 2010, 2010.02), sequence=1)
+        sl = run.position.plan.sl
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:99: Failed
+______________ test_bad_native_sequence_rejected_without_mutation ______________
+
+    def test_bad_native_sequence_rejected_without_mutation():
+        run, t = ready()
+        before = run.clock
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:107: Failed
+______________________ test_invalid_trade_record[change0] ______________________
+
+change = {'risk': 0}
+
+    @pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
+                                        dict(net=inf), dict(closed=START - MINUTE),
+                                        dict(mae=1), dict(net=2)])
+    def test_invalid_trade_record(change):
+        with pytest.raises(ValueError):
+>           trade_metrics([dict(trade(), **change)])
+
+tests/test_phase_03c_iqa.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+trades = [{'opened': datetime.datetime(2030, 1, 6, 23, 55, tzinfo=datetime.timezone.utc), 'closed': datetime.datetime(2030, 1, 6, 23, 56, tzinfo=datetime.timezone.utc), 'risk': 0, 'mae': -1, ...}]
+
+    def trade_metrics(trades):
+        trades = sorted(trades, key=lambda row: row["closed"])
+        net = [t["net"] for t in trades]
+        wins, losses = [n for n in net if n > 0], [n for n in net if n < 0]
+        streak = maximum = 0
+        for n in net:
+            streak = streak + 1 if n < 0 else 0
+            maximum = max(maximum, streak)
+    
+        def total(key):
+            return sum(t[key] for t in trades) if all(t[key] is not None for t in trades) else None
+    
+        return dict(
+            trades=len(net), net_pnl=sum(net), gross_pnl=total("executable_gross"),
+            midpoint_gross_pnl=total("gross"),
+            win_rate=len(wins) / len(net) if net else None,
+            average_win=average(wins), average_loss=average(losses),
+>           expectancy_usd=average(net), expectancy_r=average([t["net"] / t["risk"] for t in trades]),
+                                                               ^^^^^^^^^^^^^^^^^^^^
+            profit_factor=sum(wins) / -sum(losses) if losses else None,
+            profit_factor_status="DEFINED" if losses else ("UNBOUNDED" if wins else "UNDEFINED"),
+            consecutive_losses=maximum, spread=total("spread"), slippage=total("slippage"),
+            commission=total("commission"), average_mae=average([t["mae"] for t in trades]),
+            average_mfe=average([t["mfe"] for t in trades]),
+            excursion_resolutions=sorted({t["excursion_resolution"] for t in trades}),
+            mean_trade_seconds=average([(t["closed"] - t["opened"]).total_seconds() for t in trades]),
+        )
+E       ZeroDivisionError: division by zero
+
+xauusd/research/phase03c/metrics.py:32: ZeroDivisionError
+______________________ test_invalid_trade_record[change1] ______________________
+
+change = {'risk': -1}
+
+    @pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
+                                        dict(net=inf), dict(closed=START - MINUTE),
+                                        dict(mae=1), dict(net=2)])
+    def test_invalid_trade_record(change):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:155: Failed
+______________________ test_invalid_trade_record[change2] ______________________
+
+change = {'risk': nan}
+
+    @pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
+                                        dict(net=inf), dict(closed=START - MINUTE),
+                                        dict(mae=1), dict(net=2)])
+    def test_invalid_trade_record(change):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:155: Failed
+______________________ test_invalid_trade_record[change3] ______________________
+
+change = {'net': inf}
+
+    @pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
+                                        dict(net=inf), dict(closed=START - MINUTE),
+                                        dict(mae=1), dict(net=2)])
+    def test_invalid_trade_record(change):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:155: Failed
+______________________ test_invalid_trade_record[change4] ______________________
+
+change = {'closed': datetime.datetime(2030, 1, 6, 23, 54, tzinfo=datetime.timezone.utc)}
+
+    @pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
+                                        dict(net=inf), dict(closed=START - MINUTE),
+                                        dict(mae=1), dict(net=2)])
+    def test_invalid_trade_record(change):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:155: Failed
+______________________ test_invalid_trade_record[change5] ______________________
+
+change = {'mae': 1}
+
+    @pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
+                                        dict(net=inf), dict(closed=START - MINUTE),
+                                        dict(mae=1), dict(net=2)])
+    def test_invalid_trade_record(change):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:155: Failed
+______________________ test_invalid_trade_record[change6] ______________________
+
+change = {'net': 2}
+
+    @pytest.mark.parametrize("change", [dict(risk=0), dict(risk=-1), dict(risk=nan),
+                                        dict(net=inf), dict(closed=START - MINUTE),
+                                        dict(mae=1), dict(net=2)])
+    def test_invalid_trade_record(change):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:155: Failed
+_____________________ test_duplicates_and_metric_overflow ______________________
+
+    def test_duplicates_and_metric_overflow():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:160: Failed
+_______ test_dsr_requires_declared_trial_units_and_matches_skewed_oracle _______
+
+    def test_dsr_requires_declared_trial_units_and_matches_skewed_oracle():
+        xs = [-1, 0, 0, 0, 3] * 8
+        trials = [-.2, -.1, 0, .1, .2]
+>       assert deflated_sharpe(xs, trials, effective_trials=3) == NOT_COMPUTABLE
+E       AssertionError: assert 0.8784870965280898 == 'NOT COMPUTABLE'
+E        +  where 0.8784870965280898 = deflated_sharpe([-1, 0, 0, 0, 3, -1, ...], [-0.2, -0.1, 0, 0.1, 0.2], effective_trials=3)
+
+tests/test_phase_03c_iqa.py:181: AssertionError
+_____________ test_cost_stress_missing_component_is_not_computable _____________
+
+    def test_cost_stress_missing_component_is_not_computable():
+>       assert cost_stress([dict(trade(), commission=None)]) == NOT_COMPUTABLE
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase_03c_iqa.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+xauusd/research/phase03c/statistics.py:44: in cost_stress
+    return {str(factor): mean(t["net"] - (factor - 1) *
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/statistics.py:484: in mean
+    T, total, n = _sum(data)
+                  ^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/statistics.py:191: in _sum
+    for typ, values in groupby(data, type):
+                       ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7f2138752950>
+
+    return {str(factor): mean(t["net"] - (factor - 1) *
+>                            (t["spread"] + t["slippage"] + t["commission"]) for t in trades)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            for factor in (1.0, 1.5, 2.0)}
+E   TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
+
+xauusd/research/phase03c/statistics.py:45: TypeError
+___________ test_portfolio_float_cancellation_at_exact_risk_boundary ___________
+
+    def test_portfolio_float_cancellation_at_exact_risk_boundary():
+        p = Portfolio()
+        p.mark(START, .03, -.02)
+>       assert p.reserve(START, [Request("tiny", "S01", "M5", .000025)]) == {"tiny": None}
+E       AssertionError: assert {'tiny': 'TRADE_RISK'} == {'tiny': None}
+E         
+E         Differing items:
+E         {'tiny': 'TRADE_RISK'} != {'tiny': None}
+E         Use -v to get more diff
+
+tests/test_phase_03c_iqa.py:226: AssertionError
+_______________ test_malformed_portfolio_mark_preserves_account ________________
+
+    def test_malformed_portfolio_mark_preserves_account():
+        p = Portfolio()
+        p.mark(START, 100, 0)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:232: Failed
+_________________ test_non_grid_m1_open_does_not_advance_clock _________________
+
+    def test_non_grid_m1_open_does_not_advance_clock():
+        run, t = ready("M1")
+        before = run.clock
+        with pytest.raises(ValueError):
+            run.feed(Quote(t + timedelta(seconds=1), 2010, 2010.02))
+>       assert run.clock == before
+E       assert (datetime.dat...ezone.utc), 0) == (datetime.dat...ezone.utc), 0)
+E         
+E         At index 0 diff: datetime.datetime(2026, 3, 29, 7, 10, 1, tzinfo=datetime.timezone.utc) != datetime.datetime(2026, 3, 29, 7, 10, tzinfo=datetime.timezone.utc)
+E         Use -v to get more diff
+
+tests/test_phase_03c_iqa.py:242: AssertionError
+_________ test_overflowing_pbo_panel_rejects_unrepresentable_block_sum _________
+
+    def test_overflowing_pbo_panel_rejects_unrepresentable_block_sum():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_phase_03c_iqa.py:246: Failed
+=========================== short test summary info ============================
+FAILED tests/test_phase_03c_iqa.py::test_synthetic_threshold_result_has_no_qualification_authority
+FAILED tests/test_phase_03c_iqa.py::test_invalid_acceptance_metric_domains[drawdown--0.1]
+FAILED tests/test_phase_03c_iqa.py::test_invalid_acceptance_metric_domains[dsr-1.01]
+FAILED tests/test_phase_03c_iqa.py::test_invalid_acceptance_metric_domains[trades-300.5]
+FAILED tests/test_phase_03c_iqa.py::test_invalid_acceptance_metric_domains[leakage-False]
+FAILED tests/test_phase_03c_iqa.py::test_invalid_thresholds[drawdown--1] - Fa...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_thresholds[dsr-1.1] - Failed...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_thresholds[trades--1] - Fail...
+FAILED tests/test_phase_03c_iqa.py::test_arbitrary_fold_refused_before_observation_iteration
+FAILED tests/test_phase_03c_iqa.py::test_config_cannot_move_holdout_boundary
+FAILED tests/test_phase_03c_iqa.py::test_m1_conflicting_opening_cannot_close_same_minute_position
+FAILED tests/test_phase_03c_iqa.py::test_bad_native_sequence_rejected_without_mutation
+FAILED tests/test_phase_03c_iqa.py::test_invalid_trade_record[change0] - Zero...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_trade_record[change1] - Fail...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_trade_record[change2] - Fail...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_trade_record[change3] - Fail...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_trade_record[change4] - Fail...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_trade_record[change5] - Fail...
+FAILED tests/test_phase_03c_iqa.py::test_invalid_trade_record[change6] - Fail...
+FAILED tests/test_phase_03c_iqa.py::test_duplicates_and_metric_overflow - Fai...
+FAILED tests/test_phase_03c_iqa.py::test_dsr_requires_declared_trial_units_and_matches_skewed_oracle
+FAILED tests/test_phase_03c_iqa.py::test_cost_stress_missing_component_is_not_computable
+FAILED tests/test_phase_03c_iqa.py::test_portfolio_float_cancellation_at_exact_risk_boundary
+FAILED tests/test_phase_03c_iqa.py::test_malformed_portfolio_mark_preserves_account
+FAILED tests/test_phase_03c_iqa.py::test_non_grid_m1_open_does_not_advance_clock
+FAILED tests/test_phase_03c_iqa.py::test_overflowing_pbo_panel_rejects_unrepresentable_block_sum
+26 failed, 9 passed in 1.19s

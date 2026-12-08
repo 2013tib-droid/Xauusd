@@ -1,0 +1,68 @@
+name: Phase 03B IQA synthetic checks
+
+on:
+  push:
+    branches: [codex/phase-03b-iqa]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iqa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONTZPATH: ""
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      ORIGINAL_SHA: cc58fcf5732d23196eb13f0b31852509fc5683ef
+      APPROVED_BASELINE: 41931c4adb58baa4f4113821d7865f4b6c14b573
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify candidate and protected engine and Phase 02B paths
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$ORIGINAL_SHA" "$GITHUB_SHA"
+          test "$(git rev-parse "$ORIGINAL_SHA^")" = "$APPROVED_BASELINE"
+          git diff --exit-code "$APPROVED_BASELINE" HEAD -- xauusd/engine.py xauusd/indicators.py             xauusd/strategies web xauusd/data_pipeline configs/historical_data.yaml             '.github/workflows/phase-02b*.yml' tests/data_pipeline scripts
+          python scripts/check_dataset_commit.py
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-data.txt jsonschema==4.26.0
+      - name: Adversarial, engineering and baseline Python regressions
+        run: python -m pytest -q tests/ scripts/test_phase_02b_alt2.py
+      - name: Existing JavaScript regression and Python parity
+        run: |
+          node web/tests/parity.mjs
+          python web/tests/make_fixture.py
+          git diff --exit-code -- web/tests/
+          bash web/build.sh
+      - name: Reproduce original registry and publish revised evidence
+        run: |
+          evidence="$RUNNER_TEMP/phase-03b-iqa"
+          original_checkout="$RUNNER_TEMP/phase-03b-original"
+          mkdir -p "$evidence" "$original_checkout"
+          git archive "$ORIGINAL_SHA" | tar -x -C "$original_checkout"
+          (
+            cd "$original_checkout"
+            python -m xauusd.research.synthetic --source-sha "$ORIGINAL_SHA"               --output "$evidence/original-registry.json"
+          )
+          printf '%s  %s\n' d28550dffb0921ea08e05066f105b6b4fffdfd3d30292e35c49db666e2af80e4             "$evidence/original-registry.json" | sha256sum -c -
+          python -m xauusd.research.synthetic_closures --source-sha "$GITHUB_SHA"             --original-sha "$ORIGINAL_SHA" --output "$evidence/updated-experiment-registry.json"
+          git diff --binary --full-index "$ORIGINAL_SHA" "$GITHUB_SHA" > "$evidence/candidate.diff"
+          printf '%s\n' "$GITHUB_SHA" > "$evidence/candidate.sha"
+          cd "$evidence"
+          sha256sum original-registry.json updated-experiment-registry.json candidate.diff candidate.sha > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase-03b-iqa-${{ github.sha }}
+          path: ${{ runner.temp }}/phase-03b-iqa/
+          if-no-files-found: error

@@ -1,0 +1,39 @@
+{
+  "repository": "2013tib-droid/Xauusd",
+  "repository_id": 1321796175,
+  "candidate_branch": "codex/phase-05c-r-market-data-reliability",
+  "candidate_sha": "74648128f17e15bd7afa704b7f4a94dda088f5ed",
+  "verified_parent_sha": "d6931bd0c1e76dccd4144f8946eb75631354a684",
+  "qa_branch": "codex/phase-05c-r-independent-qa",
+  "ci": {
+    "run_id": 47083889552,
+    "head_sha": "74648128f17e15bd7afa704b7f4a94dda088f5ed",
+    "status": "completed",
+    "conclusion": "success",
+    "junit_artifact_id": 15708620535,
+    "python_passed": 742,
+    "phase_05c_r_passed": 14
+  },
+  "overall_engineering_verdict": "FAIL",
+  "approval": "WITHHELD",
+  "gates": [
+    {"name": "tick_ingestion_engineering", "verdict": "FAIL", "finding_ids": ["IQA-04"], "evidence": "Successful short and empty terminal observations advanced scan progress across missing data; diagnostic qualification flags remain false."},
+    {"name": "temporal_integrity", "verdict": "FAIL", "finding_ids": ["IQA-01", "IQA-02"], "evidence": "Clock regression and unflagged ambiguity in diagnostic correction; candidate M1 immutability and deterministic replay preserved."},
+    {"name": "transactional_durability", "verdict": "FAIL", "finding_ids": ["IQA-03"], "evidence": "Capture cursor and tick state are atomic under local process termination, but replay exposes a partial destination."},
+    {"name": "recovery_safety", "verdict": "PASS WITH LIMITATIONS", "finding_ids": ["IQA-04"], "evidence": "Persistent quarantine and bounded page attempts on synthetic failures; retained history boundary remains unverified on MT5."},
+    {"name": "candle_reconciliation", "verdict": "PASS WITH LIMITATIONS", "evidence": "Independent synthetic bid and ask OHLC aggregation; stub-native BID comparison only, ask status NOT_VALIDATED."},
+    {"name": "execution_isolation", "verdict": "PASS", "evidence": "Separate journal contracts, synthetic gate and API path tests."},
+    {"name": "live_connectivity", "verdict": "NOT VERIFIED"},
+    {"name": "tick_completeness", "verdict": "NOT VERIFIED", "finding_ids": ["IQA-04"]},
+    {"name": "provider_qualification", "verdict": "NOT VERIFIED"},
+    {"name": "production_readiness", "verdict": "FAIL", "finding_ids": ["IQA-01", "IQA-02", "IQA-03", "IQA-04"]}
+  ],
+  "external_gates": {
+    "live_broker_agreement": "NOT VERIFIED",
+    "native_ask_validation": "NOT VERIFIED",
+    "live_deployment_readiness": "NOT VERIFIED",
+    "historical_strategy_validation": "NOT VERIFIED",
+    "trading_profitability": "NOT VERIFIED",
+    "owner_uat": "NOT VERIFIED"
+  }
+}

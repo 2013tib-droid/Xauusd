@@ -1,0 +1,44 @@
+[
+  {
+    "events": 128,
+    "candles": 39,
+    "signals": 40,
+    "database_bytes": 200704,
+    "wal_bytes_before_writer_close": 2459672,
+    "ingest_seconds": 0.140328,
+    "recovery_seconds": [
+      0.027536,
+      0.027475,
+      0.025797
+    ],
+    "median_recovery_seconds": 0.027475
+  },
+  {
+    "events": 2048,
+    "candles": 655,
+    "signals": 680,
+    "database_bytes": 2199552,
+    "wal_bytes_before_writer_close": 4190072,
+    "ingest_seconds": 1.801532,
+    "recovery_seconds": [
+      0.581016,
+      0.510364,
+      0.44858
+    ],
+    "median_recovery_seconds": 0.510364
+  },
+  {
+    "events": 19062,
+    "candles": 6114,
+    "signals": 6350,
+    "database_bytes": 19980288,
+    "wal_bytes_before_writer_close": 4280712,
+    "ingest_seconds": 14.601767,
+    "recovery_seconds": [
+      5.204815,
+      4.677022,
+      4.676501
+    ],
+    "median_recovery_seconds": 4.677022
+  }
+]
