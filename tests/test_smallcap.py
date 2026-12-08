@@ -231,3 +231,240 @@ def test_half_capital_threshold_scales_with_initial_equity():
     assert not r["hit50"][0]
     # Trade yang sama di modal 100 USD melewati ambang 50 USD.
     assert simulate(arr, np.zeros((1, 1), int), SPEC, 0.50, "fixed", BASE, 100.0)["hit50"][0]
+
+
+# --- Perbaikan temuan QA lintas-agen (HIGH-1, MED-1..MED-5) -----------------------------------
+
+import json
+import math
+
+from xauusd.smallcap import MIN_CLOSED_TRADES
+from xauusd.smallcap import run as run_mod
+from xauusd.smallcap.qualification import verify_manifest
+from xauusd.smallcap.synthetic import SyntheticStream, verify_synthetic
+from xauusd.smallcap.units import load_csv, units_digest, write_csv
+
+
+def _market_like(n=60):
+    """Aliran bertanggal 2024 yang bukan keluaran generator sintetis."""
+    out = []
+    for i in range(n):
+        s = 1 if i % 2 else -1
+        win = i % 3 != 0
+        out.append(replace(unit(side=s, entry=2300.0, stop=2300.0 - s * 3.0,
+                                exit_mid=2300.0 + s * (4.5 if win else -3.0),
+                                reason="TARGET" if win else "STOP", segment=i // 20),
+                           opened=f"2024-03-{i // 20 + 1:02d}T{i % 20:02d}:00:00+00:00",
+                           closed=f"2024-03-{i // 20 + 1:02d}T{i % 20:02d}:30:00+00:00"))
+    return out
+
+
+def test_high1_synthetic_mode_refuses_foreign_stream():
+    with pytest.raises(PermissionError):
+        evaluate(_market_like(), SPEC, paths=10, synthetic=True)
+    with pytest.raises(PermissionError):  # isi sintetis asli, tetapi kehilangan bukti asal
+        evaluate(list(make_units(n=60)), SPEC, paths=10, synthetic=True)
+
+
+def test_high1_tampered_or_forged_synthetic_stream_is_refused():
+    s = make_units(n=60)
+    swapped = list(s)
+    swapped[5] = replace(s[5], exit_mid=s[5].exit_mid + s[5].side * 10)
+    with pytest.raises(PermissionError):  # isi diubah, hash lama dibawa
+        verify_synthetic(SyntheticStream(swapped, s.params, s.digest))
+    forged = _market_like()
+    with pytest.raises(PermissionError):  # hash dihitung ulang, tetapi tak bisa dibangkitkan ulang
+        verify_synthetic(SyntheticStream(forged, s.params, units_digest(forged)))
+    assert verify_synthetic(s)["units_sha256"] == units_digest(s)
+
+
+def test_high1_cli_refuses_units_with_synthetic(tmp_path):
+    write_csv(_market_like(), tmp_path / "u.csv")
+    with pytest.raises(SystemExit):
+        run_mod.main(["--synthetic", "--units", str(tmp_path / "u.csv"), "--paths", "10",
+                      "--out", str(tmp_path / "o")])
+    assert not (tmp_path / "o").exists()
+
+
+def test_med1_short_stop_out_uses_margin_at_mark():
+    # Short 0,02 lot, 1:40, stop-out 50%. Ekuitas di ask+slip 2024,70 = 50,30.
+    # Margin entry 100 -> level 50,3% (lolos); margin di mark 101,235 -> 49,69% -> stop-out.
+    spec = replace(SPEC, leverage=40, stop_out_level=50)
+    u = unit(side=-1, entry=2000.0, stop=2003.0, exit_mid=2024.55, reason="STOP", adverse=2024.55)
+    r = run([u, unit(i=1)], 0.07, spec=spec)
+    assert r["lots"][0, 0] == pytest.approx(0.02)
+    assert r["stop_out"][0] and r["terminal"][0] == pytest.approx(50.30)
+    # Tepat di atas ambang tetap tidak stop-out (gap lebih kecil).
+    u2 = replace(u, exit_mid=2024.0, adverse_mid=2024.0)
+    assert not run([u2], 0.07, spec=spec)["stop_out"][0]
+
+
+def test_med1_long_keeps_entry_margin_conservative():
+    # Long: margin di mark lebih kecil; simulator tetap memakai margin entry (level lebih rendah).
+    spec = replace(SPEC, leverage=40, stop_out_level=50)
+    u = unit(side=1, entry=2000.0, stop=1997.0, exit_mid=1975.0, reason="STOP", adverse=1975.0)
+    r = run([u], 0.07, spec=spec)
+    worst = 100 + (1975.0 - 0.1 - 0.05 - (2000.0 + 0.1 + 0.05)) * 2
+    assert r["stop_out"][0] == (worst / (0.02 * 100 * 2000.0 / 40) * 100 <= 50)
+
+
+def test_med2_chronological_streams_are_stressed_for_every_arm():
+    rep = evaluate(make_units(), SPEC, paths=20, synthetic=True)
+    names = [s.name for s in stress_set()[1:]]
+    for a in rep["arms"]:
+        cs = a["chronological_stress"]
+        assert list(cs) == names
+        for n in names:
+            assert cs[n]["opportunities"] == 300 and "skips" in cs[n] and "terminal_equity" in cs[n]
+    # Arm NOT EVALUABLE tetap punya angka stress deskriptif, tanpa metrik inferensial.
+    low = next(a for a in rep["arms"] if a["chronological"]["status"] == "NOT EVALUABLE")
+    assert all("win_rate" not in c for c in low["chronological_stress"].values()
+               if c["status"] == "NOT EVALUABLE")
+
+
+def test_med2_stressed_chronology_matches_direct_simulation():
+    units = make_units(n=120, seed=3)
+    rep = evaluate(units, SPEC, paths=10, synthetic=True)
+    arr = to_arrays(units)
+    for a in rep["arms"][:4]:
+        for st in stress_set()[1:]:
+            r = simulate(arr, np.arange(len(units))[None, :], SPEC, a["base_rate"], a["policy"], st)
+            c = a["chronological_stress"][st.name]
+            assert c["executed"] == int(r["executed"][0])
+            assert c["terminal_equity"] == pytest.approx(float(r["terminal"][0]))
+            assert c["skips"] == {k: int(v[0]) for k, v in r["skips"].items()}
+
+
+def test_med2_bootstrap_still_uses_common_draws_from_executed_trades(monkeypatch):
+    captured = []
+    real = run_mod.simulate
+
+    def spy(arr, idx, spec, rate, policy, stress, initial_equity=100.0):
+        captured.append((rate, policy, stress.name, idx.copy()))
+        return real(arr, idx, spec, rate, policy, stress, initial_equity)
+
+    monkeypatch.setattr(run_mod, "simulate", spy)
+    units = make_units()
+    rep = evaluate(units, SPEC, paths=50, synthetic=True)
+    for a in rep["arms"]:
+        if "bootstrap" not in a:
+            continue
+        calls = [c for c in captured if c[:2] == (a["base_rate"], a["policy"])]
+        chrono = [c for c in calls if c[3].shape[0] == 1]
+        boots = [c for c in calls if c[3].shape[0] == 50]
+        assert [c[2] for c in chrono] == [s.name for s in stress_set()]
+        assert [c[2] for c in boots] == [s.name for s in stress_set()]
+        assert all(np.array_equal(boots[0][3], c[3]) for c in boots)
+        assert boots[0][3].shape == (50, a["chronological"]["executed"])
+        r = real(to_arrays(units), chrono[0][3], SPEC, a["base_rate"], a["policy"], BASE)
+        assert set(np.unique(boots[0][3]).tolist()) <= set(np.flatnonzero(r["lots"][0] > 0).tolist())
+
+
+@pytest.mark.parametrize("field", ["entry_mid", "entry_spread", "stop", "exit_mid", "exit_spread",
+                                   "adverse_mid", "adverse_spread", "favorable_mid", "favorable_spread"])
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_med3_non_finite_values_are_rejected(field, bad):
+    with pytest.raises(ValueError):
+        validate_stream([replace(unit(), **{field: bad})])
+
+
+def test_med3_csv_with_nan_text_is_rejected(tmp_path):
+    p = tmp_path / "u.csv"
+    write_csv([unit(), unit(i=1)], p)
+    text = p.read_text(encoding="utf-8").splitlines()
+    cols = text[0].split(",")
+    row = text[2].split(",")
+    row[cols.index("exit_mid")] = "nan"
+    p.write_text("\n".join([text[0], text[1], ",".join(row)]) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="baris 3"):
+        load_csv(p)
+
+
+def test_med3_spec_rejects_non_finite():
+    with pytest.raises(ValueError):
+        replace(SPEC, slippage=math.nan)
+    with pytest.raises(ValueError):
+        replace(SPEC, leverage=math.inf)
+
+
+def test_med4_bootstrap_reports_closed_trades_per_path():
+    units = make_units()
+    rep = evaluate(units, SPEC, paths=500, synthetic=True)
+    arm = next(a for a in rep["arms"] if a["base_rate"] == 0.02 and a["policy"] == "fixed")
+    arr = to_arrays(units)
+    _, executed_idx = run_mod.chronological(arr, SPEC, 0.02, "fixed", BASE)
+    idx = executed_idx[block_indices(arr["segment"][executed_idx], 500)]
+    for st in stress_set():
+        b = arm["bootstrap"][st.name]
+        closed = simulate(arr, idx, SPEC, 0.02, "fixed", st)["executed"]
+        assert b["floor_closed_trades"] == MIN_CLOSED_TRADES
+        assert b["paths_under_floor"] == int(np.sum(closed < MIN_CLOSED_TRADES))
+        assert b["share_paths_under_floor"] == pytest.approx(np.mean(closed < MIN_CLOSED_TRADES))
+        assert b["closed_trades_per_path"]["min"] == int(closed.min())
+        assert b["closed_trades_per_path"]["max"] <= arm["chronological"]["executed"]
+    # Di data sintetis bawaan, arm 2% memang punya jalur di bawah floor: angka ini harus terlihat.
+    assert arm["bootstrap"]["base"]["paths_under_floor"] > 0
+    assert "bootstrap_trim" in rep
+
+
+def _qualified(tmp_path=None):
+    spec = replace(SPEC, qualified=True, source="uji", effective_date="2026-12-01")
+    units = _market_like()
+    manifest = {"units_sha256": units_digest(units), "spec_sha256": spec.digest(), "data_source": "uji",
+                "reviewer": "peninjau uji", "reviewer_independent": True, "reviewed_at": "2026-12-02",
+                "effective_date": "2026-12-02", "phase04_authorization": "keputusan uji"}
+    return spec, units, manifest
+
+
+def test_med5_qualified_path_requires_bound_manifest():
+    spec, units, manifest = _qualified()
+    with pytest.raises(PermissionError):  # flag saja tidak cukup
+        evaluate(units, spec, paths=10, units_qualified=True)
+    rep = evaluate(units, spec, paths=10, units_qualified=True, manifest=manifest)
+    assert rep["label"] == "QUALIFIED INPUT" and rep["qualification"]["reviewer"] == "peninjau uji"
+    other = list(units)
+    other[0] = replace(units[0], exit_mid=units[0].exit_mid + 0.01)
+    with pytest.raises(PermissionError, match="units_sha256"):
+        evaluate(other, spec, paths=10, units_qualified=True, manifest=manifest)
+    with pytest.raises(PermissionError, match="spec_sha256"):
+        evaluate(units, replace(spec, leverage=1000), paths=10, units_qualified=True, manifest=manifest)
+    for k, v in [("reviewer_independent", False), ("reviewer", " "), ("reviewed_at", "kemarin"),
+                 ("phase04_authorization", ""), ("units_sha256", "abc")]:
+        with pytest.raises(PermissionError):
+            verify_manifest({**manifest, k: v}, units, spec)
+
+
+def test_med5_spec_qualified_needs_source_and_effective_date(tmp_path):
+    spec, units, manifest = _qualified()
+    with pytest.raises(PermissionError, match="effective_date"):
+        evaluate(units, replace(spec, effective_date=""), paths=10, units_qualified=True, manifest=manifest)
+    raw = dict(spec.to_dict(), source="")
+    (tmp_path / "s.json").write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match="source"):
+        BrokerSpec.load(tmp_path / "s.json")
+
+
+def test_med5_cli_requires_manifest(tmp_path):
+    spec, units, manifest = _qualified()
+    (tmp_path / "s.json").write_text(json.dumps(spec.to_dict()), encoding="utf-8")
+    write_csv(units, tmp_path / "u.csv")
+    with pytest.raises(SystemExit):
+        run_mod.main(["--units", str(tmp_path / "u.csv"), "--spec", str(tmp_path / "s.json"),
+                      "--paths", "10", "--out", str(tmp_path / "o")])
+    (tmp_path / "m.json").write_text(json.dumps(manifest), encoding="utf-8")
+    run_mod.main(["--units", str(tmp_path / "u.csv"), "--spec", str(tmp_path / "s.json"),
+                  "--manifest", str(tmp_path / "m.json"), "--paths", "10", "--out", str(tmp_path / "o")])
+    rep = json.loads((tmp_path / "o" / "smallcap.json").read_text(encoding="utf-8"))
+    assert rep["label"] == "QUALIFIED INPUT" and rep["qualification"]["units_sha256"] == manifest["units_sha256"]
+
+
+def test_low4_wilson_is_exact_at_the_edges():
+    for n in (3, 10, 13, 10_000):
+        assert wilson(0, n)[0] == 0.0 and wilson(n, n)[1] == 1.0
+
+
+def test_low1_stop_inside_entry_spread_and_negative_nights_rejected():
+    with pytest.raises(ValueError):
+        unit(stop=1999.95).validate()  # bid entry 1999,90 sudah di bawah stop
+    with pytest.raises(ValueError):
+        unit(nights=-1).validate()

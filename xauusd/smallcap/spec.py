@@ -1,7 +1,13 @@
 """Spesifikasi akun/instrumen broker dan skenario stress."""
 
 from dataclasses import dataclass, asdict, replace
+from datetime import date
+import hashlib
 import json
+import math
+
+NUMERIC = ("contract_size", "min_lot", "lot_step", "max_lot", "leverage", "stop_out_level",
+           "commission_per_lot_side", "slippage", "financing_per_lot_night")
 
 
 @dataclass(frozen=True)
@@ -20,10 +26,12 @@ class BrokerSpec:
     qualified: bool = False       # True hanya dengan bukti broker yang sudah diverifikasi
 
     def __post_init__(self):
-        for name in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage", "stop_out_level",
-                     "commission_per_lot_side", "slippage", "financing_per_lot_night"):
-            if getattr(self, name) is None:
+        for name in NUMERIC:
+            v = getattr(self, name)
+            if v is None:
                 raise ValueError(f"{name} belum diketahui (None): lengkapi dari dokumen broker")
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                raise ValueError(f"{name} harus angka berhingga, bukan {v!r}")
         for name in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage"):
             if not getattr(self, name) > 0:
                 raise ValueError(f"{name} harus > 0")
@@ -35,15 +43,41 @@ class BrokerSpec:
         if self.commission_per_lot_side < 0 or self.slippage < 0:
             raise ValueError("biaya tidak boleh negatif")
 
+    def qualification_problems(self):
+        """Alasan spec ini belum boleh dipakai sebagai input qualified (kosong = lengkap).
+
+        `qualified: true` saja tidak cukup: spec harus menyebut sumber dan tanggal efektif,
+        dan tetap harus diikat oleh manifest kualifikasi (lihat qualification.py).
+        """
+        out = []
+        if not self.qualified:
+            out.append("spec tidak berstatus qualified")
+        if not self.source.strip():
+            out.append("source spec kosong")
+        try:
+            date.fromisoformat(self.effective_date)
+        except (TypeError, ValueError):
+            out.append(f"effective_date spec bukan tanggal ISO: {self.effective_date!r}")
+        return out
+
     @classmethod
     def load(cls, path):
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
         raw.pop("_note", None)
-        return cls(**raw)
+        spec = cls(**raw)
+        if spec.qualified and spec.qualification_problems():
+            raise ValueError("spec qualified: true tetapi tidak lengkap: " + "; ".join(spec.qualification_problems()))
+        return spec
 
     def to_dict(self):
         return asdict(self)
+
+    def digest(self):
+        """SHA-256 kanonik isi spec; dipakai manifest kualifikasi."""
+        d = {k: (float(v) if k in NUMERIC else v) for k, v in self.to_dict().items()}
+        raw = json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        return hashlib.sha256(raw.encode("ascii")).hexdigest()
 
 
 @dataclass(frozen=True)

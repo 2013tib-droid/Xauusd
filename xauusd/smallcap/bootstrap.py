@@ -43,7 +43,8 @@ def wilson(k, n, z=1.959963984540054):
     d = 1 + z * z / n
     c = (p + z * z / (2 * n)) / d
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return (max(0.0, c - h), min(1.0, c + h))
+    # k = 0 dan k = n diberi batas eksak: float bisa membuat interval tak membungkus p.
+    return (0.0 if k == 0 else max(0.0, c - h), 1.0 if k == n else min(1.0, c + h))
 
 
 def probability(hit, censored):

@@ -11,8 +11,10 @@ Urutan per peluang, sesuai preregistrasi:
      MIN_LOT (bukan trade nol, dan risiko tidak pernah dibesarkan untuk mencapai minimum).
   4. Margin yang dibutuhkan > ekuitas -> skip MARGIN.
   5. Mark terburuk yang teramati dinilai pada harga eksekusi penutupan termasuk biaya
-     tutup. Margin level <= stop_out_level atau ekuitas <= 0 -> STOP_OUT paksa di mark itu
-     (konservatif: broker bisa melikuidasi lebih awal di harga yang lebih baik).
+     tutup. Margin dinilai ulang di harga mark itu (untuk long dipakai yang lebih besar
+     antara margin entry dan margin mark). Margin level <= stop_out_level atau ekuitas <= 0
+     -> STOP_OUT paksa di mark itu (konservatif: broker bisa melikuidasi lebih awal di
+     harga yang lebih baik).
   6. Exit pada harga eksekusi; komisi dan financing dibebankan.
 """
 
@@ -107,7 +109,11 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         fin = arr["nights"][u] * spec.financing_per_lot_night * lots
         worst = eq + side * (adv_px - entry_px) * size - 2 * comm * lots - fin
         best = eq + side * (fav_px - entry_px) * size - 2 * comm * lots - fin
-        level = np.where(margin > 0, worst / np.where(margin > 0, margin, 1) * 100, np.inf)
+        # Margin level dinilai dengan margin di harga mark (MT5: kontrak x harga berjalan /
+        # leverage). Untuk short, mark adverse > entry sehingga margin membesar dan level
+        # turun. Untuk long, margin di entry dipertahankan (lebih besar = konservatif).
+        margin_mark = lots * cs * np.maximum(arr["entry_mid"][u], adv_px) / lev
+        level = np.where(margin_mark > 0, worst / np.where(margin_mark > 0, margin_mark, 1) * 100, np.inf)
         so_hit = go & ((worst <= 0) | (level <= so))
         final = eq + side * (exit_px - entry_px) * size - 2 * comm * lots - fin
         final = np.where(so_hit, worst, final)
