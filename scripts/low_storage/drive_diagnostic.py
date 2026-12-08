@@ -10,7 +10,8 @@ from urllib.parse import parse_qs, urlsplit
 from .archive import Archive
 from .drive import API, CHUNK, FIELDS, UPLOAD, AuthorizationExpired, Drive, DriveConfig, RemoteError, identifier
 from .http_transport import HttpsTransport
-from .oauth_windows import ProtectionError, TokenProvider, WindowsStore, browser_grant, desktop_client, exchange_token
+from .oauth_windows import (ProtectionError, TokenEndpointUnavailable, TokenProvider, WindowsStore, browser_grant,
+                            desktop_client, exchange_token)
 from .storage import Admission, canonical, cloud_admit, digest, drive_sha, durable
 
 FOLDER = "application/vnd.google-apps.folder"
@@ -18,6 +19,9 @@ FIXTURE_BYTES = 25 * 1024 * 1024
 BUDGET = 40 * 1024 * 1024
 # Includes bounded allowance for reservations, manifests and other small objects.
 TOTAL_REMOTE = FIXTURE_BYTES + 1024 * 1024
+# Exit codes: 0 success, 2 refused (fail closed), 3 synthetic interruption,
+# 4 token endpoint temporarily unavailable (saved grant kept; retry, do not reauthorize).
+TOKEN_ENDPOINT_RETRY_EXIT = 4
 WRITE_GRANTS = {"provision": "CREATE_PRIVATE_ROOT", "upload": "WRITE_SYNTHETIC",
                 "interrupt": "INTERRUPT_SYNTHETIC", "resume": "RESUME_SYNTHETIC"}
 
@@ -320,6 +324,9 @@ def main():
     except Interrupted:
         print("SYNTHETIC_INTERRUPTED_RUN_RESUME")
         return 3
+    except TokenEndpointUnavailable:
+        print("TOKEN_ENDPOINT_UNAVAILABLE_RETRY", file=sys.stderr)
+        return TOKEN_ENDPOINT_RETRY_EXIT
     except AuthorizationExpired:
         print("AUTHORIZATION_REQUIRED_OR_REFUSED", file=sys.stderr)
         return 2
