@@ -102,7 +102,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.21, 7 Desember 2026 (keputusan owner: akun cent dulu, tambah modal sebagai cadangan; sebelumnya v1.20 pengambilalihan engineering oleh Claude).</p>
+  <p class="hint">Per log versi 1.22, 8 Desember 2026 (tes mutan simulator 23/23 dan OA-IQA-02/03, semuanya menunggu QA independen; sebelumnya v1.21 keputusan owner: akun cent dulu, tambah modal sebagai cadangan).</p>
 
   <div class="summary">
     <div class="tile">
@@ -282,11 +282,11 @@
     <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: di akun standar tidak ada skenario 0,5–7% yang muat pada SL wajar. *Dampak desain riset, bukan bug. v1.21: diputuskan memakai akun cent dulu, lalu tambah modal; menunggu bukti broker dan konfirmasi ambang (D6).</span>
     <span class="tag cond">MED</span><span><strong>GOV-IQA-01</strong> Cabang low-storage/OAuth membawa salinan log master yang berbeda; merge akan merusak log kanonik. (Codex)</span>
     <span class="tag cond">MED</span><span><strong>B15 Integrasi riset</strong> Kode 03B/03C (termasuk perbaikan CR-IQA-01) belum ada di <code>main</code>. Butuh keputusanmu (D5).</span>
-    <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified.</span>
+    <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified. 8 Des: tes penulis kini menangkap 23/23 mutan (sebelumnya 17/23), tapi itu bukan QA independen. Simulator belum layak dipakai untuk angka peluang profit atau risk of ruin.</span>
     <span class="tag cond">TINJAU</span><span><strong>FA-01</strong> Riwayat kedua log v1.17 dipertahankan dalam versi kanonik. Pin log untuk CI penyimpanan perlu diselaraskan saat PR implementasi ditinjau.</span>
     <span class="tag lock">INFO</span><span><strong>Backup independen</strong> NOT ESTABLISHED. Usulan penundaan AWS S3 (FA-02) menunggu keputusan owner. N6 tetap tercantum sebagai syarat pilot. Simpan semua data sumber; penghapusan dan eviksi tetap nonaktif.</span>
     <span class="tag cond">MED</span><span><strong>DC-IQA-01</strong> Timing pemulihan collector perlu diukur di Windows/MT5. (kamu, native)</span>
-    <span class="tag lock">LOW</span><span><strong>GOV-IQA-02</strong> PR #13 basi, sebaiknya ditutup. <strong>OA-IQA-01</strong> adopsi tes independen OAuth.</span>
+    <span class="tag lock">LOW</span><span><strong>GOV-IQA-02</strong> PR #13 basi, sebaiknya ditutup. <strong>OA-IQA-01</strong> adopsi tes independen OAuth. 8 Des: <strong>OA-IQA-02</strong> dikerjakan (kode keluar 4 saat endpoint token terganggu sementara, jadi tidak perlu login ulang) dan <strong>OA-IQA-03</strong> didokumentasikan (reset manual setelah crash saat instalasi pertama, runbook §6). Keduanya menunggu QA independen; prosedur PowerShell belum dicoba di Windows.</span>
     <span class="tag ok">TUTUP</span><span>Proteksi <code>main</code> (v1.20, ruleset aktif), RT-DQA-01 (sintetis), LS-IQA-01–05 (engineering), R51-IQA-01/02/03, HDR2 R3, engineering OAuth.</span>
   </div>
 </div>
@@ -454,10 +454,19 @@
       <li>Praregistrasi riset USD 100 dan usulan kalender siap ditinjau. Akuisisi historis, Phase 04, pilot diagnostik, paper trading, dan live trading tetap <strong>NO-GO</strong>.</li>
     </ul>
   </details>
+
+  <details class="hist">
+    <summary>8 Des — Dua perbaikan paralel <span class="code">23446be · 1664e26</span></summary>
+    <ul>
+      <li><strong>Simulator akun kecil:</strong> tes baru menangkap mutan M02, M05, M08, M09, M10, M13. Tes penulis sekarang menangkap 23/23 mutan (sebelumnya 17/23). <code>mutation_probe.py</code> diperbaiki (M12) dan mutan N01–N08 ditambahkan. Logika simulator tidak diubah. Tiap mutan baru dikunci oleh satu tes yang ditulis setelah mutannya diketahui, jadi angka ini tidak membuktikan simulator bebas bug. B16 tetap terbuka.</li>
+      <li><strong>OAuth Drive:</strong> OA-IQA-02 dikerjakan (kode keluar 4, <code>TOKEN_ENDPOINT_UNAVAILABLE_RETRY</code>; token yang dicabut tetap minta otorisasi ulang). OA-IQA-03 ditulis sebagai prosedur reset manual di runbook owner §6. Belum dicoba di Windows sungguhan.</li>
+      <li>Tes: <code>tests/</code> 529 lulus, 3 xfail; suite diagnostik OAuth 37 lulus, 5 dilewati (khusus Windows). Status di blocker matrix: menunggu QA independen, tidak diklaim selesai.</li>
+    </ul>
+  </details>
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.21.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.22.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -466,7 +475,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.21 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.22 · diperbarui 8 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 

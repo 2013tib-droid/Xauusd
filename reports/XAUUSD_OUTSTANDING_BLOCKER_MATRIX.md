@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.21, 7 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.22, 8 December 2026)
+
+> **v1.22 delta.** B16: author tests now kill 23/23 recorded mutants, but this is same-author work and B16 stays HANDOFF READY, pending an independent reviewer. OA-IQA-02 implemented and OA-IQA-03 documented, both pending independent QA.
 
 > **v1.21 delta.** B6 (RQ-01): the owner decided on a cent/micro account at USD 100, with a capital-ladder fallback ([amendment 01](XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md)). Its status is DECIDED, PENDING BROKER EVIDENCE AND THRESHOLD CONFIRMATION (D6). B17 now needs both the standard and the cent/micro spec exports (B4, B4b).
 
