@@ -468,3 +468,86 @@ def test_low1_stop_inside_entry_spread_and_negative_nights_rejected():
         unit(stop=1999.95).validate()  # bid entry 1999,90 sudah di bawah stop
     with pytest.raises(ValueError):
         unit(nights=-1).validate()
+
+
+# --- Mutan yang lolos dari tes penulis di uji mutasi (M02, M05, M08, M09, M10, M13) ------------
+# Lihat reports/XAUUSD_SMALLCAP_SIMULATOR_QA_RESOLUTION.md, bagian "Uji mutasi". Tes ini hanya
+# mengunci perilaku yang sudah ada dan terdokumentasi; logika simulator tidak diubah.
+
+from xauusd.smallcap import SEED
+
+
+def test_m02_min_lot_is_checked_before_margin():
+    # Anggaran 1 USD tidak cukup untuk 0,01 lot (stop 10 USD/oz) DAN margin 0,01 lot di 1:10
+    # (200 USD) melebihi ekuitas. Preregistrasi: lot dihitung dulu, jadi alasannya MIN_LOT.
+    r = run([unit(stop=1990.0)], 0.01, spec=replace(SPEC, leverage=10))
+    assert r["skips"]["MIN_LOT"][0] == 1
+    assert r["skips"]["MARGIN"][0] == 0
+    assert r["executed"][0] == 0
+
+
+def test_m05_half_capital_threshold_is_half_of_initial_equity_not_50_usd():
+    # Modal 1.000, risiko 50%: 500 / 40,20 per oz -> 12 oz (0,12 lot), margin 48 USD.
+    # Mark terburuk bid 1948,90 - 0,05 = 1948,85 -> rugi 51,30 x 12 = 615,60 -> ekuitas 384,40:
+    # di bawah 500 (50% modal awal), jauh di atas 50 USD.
+    u = unit(stop=1960.0, exit_mid=2010.0, adverse=1949.0)
+    r = simulate(to_arrays([u]), np.zeros((1, 1), int), SPEC, 0.50, "fixed", BASE, 1000.0)
+    assert r["lots"][0, 0] == pytest.approx(0.12)
+    assert r["min_equity"][0] == pytest.approx(384.40)
+    assert r["hit50"][0] and not r["stop_out"][0]
+
+
+def test_m08_commission_is_charged_on_both_sides_in_sizing():
+    # Long biasa: 3,20 USD/oz -> 320 per lot + komisi 2 x 20 = 360 per lot = 3,60 per step.
+    # Anggaran 7% x 100 = 7 -> 1 step (dengan komisi satu sisi: 3,40 per step -> 2 step).
+    spec = replace(SPEC, commission_per_lot_side=20.0)
+    r = run([unit()], 0.07, spec=spec)
+    assert r["lots"][0, 0] == pytest.approx(0.01)
+    assert r["planned_pct"][0, 0] == pytest.approx(3.60)
+    assert r["terminal"][0] == pytest.approx(100 + 4.20 - 0.40)
+    # Kasus short tangan di atas: risiko rencana 0,03 x (220 + 7) = 6,81, bukan 0,03 x 223,5.
+    r = run([unit(side=-1, stop=2002.0, exit_mid=2001.9, reason="STOP")], 0.07,
+            spec=replace(SPEC, commission_per_lot_side=3.5))
+    assert r["planned_pct"][0, 0] == pytest.approx(6.81)
+
+
+def test_m09_bootstrap_uses_preregistered_seed():
+    # Preregistrasi: PCG64 seed 20261207. Dengan satu segmen, posisi awal tiap blok sama
+    # dengan draw `integers(0, n)` dari generator ber-seed itu. Tes membandingkan dengan
+    # generator NumPy yang sama di proses ini, bukan dengan angka yang dibekukan (aliran
+    # PCG64 -> integers tidak dijamin stabil lintas versi NumPy).
+    assert SEED == 20261207
+    n, paths, block = 23, 40, 5
+    idx = block_indices(np.zeros(n, int), paths)
+    first = np.random.Generator(np.random.PCG64(20261207)).integers(0, n, size=(paths, -(-n // block)))
+    assert np.array_equal(idx[:, ::block], first)
+
+
+def test_m10_leverage_stress_halves_leverage_in_margin_check():
+    # 1:25 -> margin 0,01 lot = 80 USD (masuk). Stress leverage x0,5 -> 1:12,5 -> 160 USD > 100.
+    spec = replace(SPEC, leverage=25)
+    assert run([unit()], 0.05, spec=spec)["executed"][0] == 1
+    lev = next(s for s in stress_set() if s.name == "leverage_x0.5")
+    r = run([unit()], 0.05, spec=spec, stress=lev)
+    assert r["skips"]["MARGIN"][0] == 1 and r["executed"][0] == 0
+
+
+def test_m13_hwm_is_raised_by_best_mark_before_worst_mark():
+    # Tafsiran terdokumentasi (docs/SMALL_CAPITAL_SIMULATOR.md, "Batas yang disengaja"; diterima
+    # QA lintas-agen sebagai INFO-6): di dalam satu trade HWM dinaikkan dulu oleh mark terbaik,
+    # lalu mark terburuk dinilai terhadap HWM itu.
+    # Long 7% x 100 = 7 / 3,20 -> 0,02 lot (2 oz). Entry ask+slip 2000,15.
+    # Mark terbaik bid 2011,90 - 0,05 = 2011,85 -> 123,40; terburuk 1997,85 -> 95,40;
+    # exit 2000,35 -> 100,40.
+    swing = unit(0, stop=1997.0, exit_mid=2000.5, reason="TIME", adverse=1998.0, favorable=2012.0)
+    probe = unit(1)
+    f = run([swing, probe], 0.07, "fixed")
+    a = run([swing, probe], 0.07, "adaptive")
+    assert f["lots"][0, 0] == pytest.approx(0.02) and a["lots"][0, 0] == pytest.approx(0.02)
+    assert a["terminal"][0] != f["terminal"][0]  # ukuran trade kedua memang berbeda
+    # Drawdown MTM dari HWM 123,40 (bukan dari 100): (123,40 - 95,40) / 123,40.
+    assert f["max_dd"][0] == pytest.approx((123.40 - 95.40) / 123.40)
+    # Sizing trade kedua: fixed 100,40 x 7% = 7,028 -> 2 step. Adaptive: DD dari HWM 123,40 =
+    # 18,6% -> x0,75 -> 5,271 -> 1 step. Kalau HWM tidak dinaikkan mark terbaik, DD = 0 -> 2 step.
+    assert f["lots"][0, 1] == pytest.approx(0.02)
+    assert a["lots"][0, 1] == pytest.approx(0.01)

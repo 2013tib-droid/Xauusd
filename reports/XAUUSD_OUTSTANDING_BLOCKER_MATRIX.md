@@ -51,8 +51,8 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 | ID | Improvement |
 |---|---|
 | OA-IQA-01 | Adopted into the OAuth workflow with a union threshold of 22/24. See the exact-commit CI register. |
-| OA-IQA-02 | Give transient token-endpoint failures their own exit message, so the owner is not prompted to reauthorize needlessly. |
-| OA-IQA-03 | Document a manual reset procedure for a first-install crash between marker write and state write. |
+| OA-IQA-02 | **IMPLEMENTED, pending independent QA.** Token-endpoint timeout, connection loss and HTTP 408/429/5xx now print `TOKEN_ENDPOINT_UNAVAILABLE_RETRY` with exit code 4 and leave the saved state unchanged. `invalid_grant` and other refusals still print `AUTHORIZATION_REQUIRED_OR_REFUSED` (exit 2). Synthetic tests are in `scripts/low_storage/test_drive_diagnostic.py`. The owner runbook §5 documents this. |
+| OA-IQA-03 | **DOCUMENTED, pending independent QA.** The code does not recover this case automatically. It deliberately refuses with `CREDENTIAL_PROTECTION_REFUSED`. Owner runbook §6 gives the preconditions, the files to inspect and delete (`installation.locked`, leftover `.part`), and the verification steps. The procedure has not been exercised on native Windows. |
 | GOV-IQA-02 | Close draft PR #13 as superseded by `b1d5288`; close PR #14 after the bootstrap merges. |
 | LS reverify O2 | Adopted with separate journal-loss/search-lag sweep jobs. |
 | 03BC-06 | Sizing consolidation (LOW, deferred by owner decision). |

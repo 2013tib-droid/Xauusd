@@ -39,15 +39,49 @@ MUTANTS = [
     ("M09 seed bergeser", "bootstrap.py", "np.random.PCG64(seed)", "np.random.PCG64(seed + 1)"),
     ("M10 stress leverage diabaikan", "simulate.py", "lev = spec.leverage * stress.leverage", "lev = spec.leverage"),
     ("M11 Wilson z = 1,645", "bootstrap.py", "z=1.959963984540054", "z=1.6448536269514722"),
-    ("M12 gerbang sintetis dibuang", "run.py", "if not synthetic and not (spec.qualified and units_qualified):",
-     "if False:"),
+    # Gerbang lama `if not synthetic and not (spec.qualified and units_qualified):` diganti
+    # perbaikan MED-5 menjadi daftar `problems`; mutan ini membuang gerbang yang baru.
+    ("M12 gerbang sintetis dibuang", "run.py", "        if problems:\n", "        if False:\n"),
     ("M13 HWM tidak dinaikkan mark terbaik", "simulate.py",
      "hwm = np.where(go, np.maximum(hwm, best), hwm)", "pass"),
     ("M14 slippage keluar tak masuk risiko", "simulate.py", "per_oz = side * (entry_px - stop) + slip",
      "per_oz = side * (entry_px - stop)"),
     ("M15 bootstrap tidak dipangkas", "bootstrap.py", "return idx.reshape(paths, nblocks * block)[:, :n]",
      "return idx.reshape(paths, nblocks * block)"),
+    # Mutan N membatalkan masing-masing perbaikan temuan QA (commit 7931602). Mutan dengan
+    # beberapa suntingan ditulis sebagai (nama, [(berkas, lama, baru), ...]).
+    ("N01 HIGH-1 bukti asal sintetis diabaikan", "synthetic.py",
+     "    if not isinstance(units, SyntheticStream):\n",
+     "    return {\"generator\": GENERATOR, \"params\": dict(getattr(units, \"params\", {})),\n"
+     "            \"units_sha256\": units_digest(units)}\n    if not isinstance(units, SyntheticStream):\n"),
+    ("N02 HIGH-1 CLI menerima --units dengan --synthetic", "run.py", "        if a.units or a.manifest:\n",
+     "        if False:\n"),
+    ("N03 MED-1 margin kembali ke harga entry", "simulate.py",
+     "margin_mark = lots * cs * np.maximum(arr[\"entry_mid\"][u], adv_px) / lev", "margin_mark = margin"),
+    ("N04 MED-2 stress kronologis dibuang", "run.py",
+     "\"chronological_stress\": {st.name: chronological(arr, spec, rate, policy, st, initial_equity)[0]\n"
+     "                                            for st in stresses[1:]}}",
+     "\"chronological_stress\": {}}"),
+    ("N05 MED-3 cek berhingga dibuang", [
+        ("units.py", "if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):",
+         "if isinstance(v, bool) or not isinstance(v, (int, float)):"),
+        ("units.py", "    if not math.isfinite(x):\n", "    if False:\n"),
+        ("spec.py", "if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):",
+         "if isinstance(v, bool) or not isinstance(v, (int, float)):"),
+    ]),
+    ("N06 MED-4 jalur < floor tidak dihitung", "run.py",
+     "under = int(np.sum(closed < MIN_CLOSED_TRADES))", "under = 0"),
+    ("N07 MED-5 hash unit tidak dicek", "qualification.py",
+     "if manifest[\"units_sha256\"] != units_digest(units):", "if False:"),
+    ("N08 MED-5 manifest tidak diverifikasi", "run.py",
+     "provenance = {\"qualification\": verify_manifest(manifest, units, spec)}",
+     "provenance = {\"qualification\": dict(manifest or {})}"),
 ]
+
+
+def edits(mutant):
+    """Daftar (berkas, lama, baru) untuk satu mutan, dalam dua bentuk definisi."""
+    return mutant[1] if len(mutant) == 2 else [mutant[1:]]
 
 
 def failures(root, target):
@@ -62,12 +96,11 @@ def build(tmp, mutant=None):
     shutil.copytree(REPO / "xauusd", root / "xauusd", ignore=shutil.ignore_patterns("__pycache__"))
     (root / "tests").mkdir()
     shutil.copy(REPO / "tests" / "test_smallcap.py", root / "tests" / "test_smallcap.py")
-    if mutant:
-        _, fname, old, new = mutant
+    for fname, old, new in (edits(mutant) if mutant else []):
         f = root / "xauusd" / "smallcap" / fname
         src = f.read_text(encoding="utf-8")
         if src.count(old) != 1:
-            raise SystemExit(f"mutasi tidak bisa diterapkan: {mutant[0]}")
+            raise SystemExit(f"mutasi tidak bisa diterapkan: {mutant[0]} ({fname})")
         f.write_text(src.replace(old, new), encoding="utf-8")
     return root
 

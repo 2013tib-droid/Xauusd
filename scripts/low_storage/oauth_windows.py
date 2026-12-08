@@ -15,16 +15,26 @@ import webbrowser
 from google_auth_oauthlib.flow import Flow
 
 from scripts.mt5_history_export import private_root
-from .drive import AuthorizationExpired, SCOPE
+from .drive import AuthorizationExpired, RemoteError, SCOPE
 from .storage import canonical, durable
 
 AUTH = "https://accounts.google.com/o/oauth2/auth"
 TOKEN = "https://oauth2.googleapis.com/token"
 MAX_STATE = 1024 * 1024
+# Token endpoint statuses that say "try again later", not "this grant is invalid".
+TRANSIENT_STATUS = frozenset({408, 429, 500, 502, 503, 504})
 
 
 class ProtectionError(OSError):
     pass
+
+
+class TokenEndpointUnavailable(RemoteError):
+    """Transport failure or temporary unavailability at the token endpoint.
+
+    Deliberately not AuthorizationExpired: the saved grant is neither replaced
+    nor invalidated, and the owner is told to retry instead of reauthorizing.
+    """
 
 
 def _check_path(path):
@@ -253,12 +263,17 @@ def exchange_token(exchange, client, grant, previous=None, *, now=time.time):
     payload = {**grant, "client_id": client["installed"]["client_id"],
                "client_secret": client["installed"]["client_secret"]}
     try:
-        response = exchange("POST", TOKEN, headers={"Content-Type": "application/x-www-form-urlencoded"},
-                            params=None, document=None, data=urlencode(payload).encode())
+        try:
+            response = exchange("POST", TOKEN, headers={"Content-Type": "application/x-www-form-urlencoded"},
+                                params=None, document=None, data=urlencode(payload).encode())
+        except (TimeoutError, ConnectionError):
+            raise TokenEndpointUnavailable("OAuth token endpoint unreachable; retry later") from None
         body = response.document or {}
         if response.status != 200:
             if body.get("error") == "invalid_grant":
                 raise AuthorizationExpired("OAuth invalid_grant; explicit reauthorization required")
+            if response.status in TRANSIENT_STATUS:
+                raise TokenEndpointUnavailable("OAuth token endpoint temporarily unavailable; retry later")
             raise AuthorizationExpired("OAuth token endpoint refused the request")
         # RFC 6749 permits omission when scope is unchanged. Initial grant evidence
         # is required here. Refresh can inherit only the previously verified scope.
@@ -272,7 +287,7 @@ def exchange_token(exchange, client, grant, previous=None, *, now=time.time):
                        for token in (access, refresh))):
             raise ValueError
         return {"access": access, "refresh": refresh, "scope": scope, "expires": now() + seconds}
-    except AuthorizationExpired:
+    except (AuthorizationExpired, TokenEndpointUnavailable):
         raise
     except Exception:
         raise AuthorizationExpired("OAuth grant could not be verified") from None
