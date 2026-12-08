@@ -1,5 +1,7 @@
 """Transactional capture and deterministic replay for unqualified batch observations."""
 
+import base64
+import binascii
 from contextlib import closing
 from dataclasses import asdict
 import json
@@ -7,6 +9,7 @@ import os
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
+import zlib
 
 from .batch import ClockAnomaly, MINUTE, SECOND, Tick
 
@@ -135,6 +138,81 @@ def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
+# R5.2: halaman tick BATCH/RECOVERY disimpan ringkas. Teks payload tetap JSON
+# yang valid; daftar halaman kanonik dikompres zlib lalu base64. Baris lama
+# (daftar halaman JSON polos) tetap dibaca apa adanya.
+PAGES_CODEC = "zlib-b64-json/1"
+PAGES_CODEC_LEVEL = 9
+MAX_DECODED_PAGES_BYTES = 64 * 1024 * 1024
+COMPACT_KINDS = ("BATCH", "RECOVERY")
+_COMPACT_KEYS = {"pages_codec", "pages_z"}
+
+
+def _compact_pages(text):
+    return {"pages_codec": PAGES_CODEC,
+            "pages_z": base64.b64encode(zlib.compress(text.encode("ascii"), PAGES_CODEC_LEVEL)).decode("ascii")}
+
+
+def _expand_pages(value):
+    if value.get("pages_codec") != PAGES_CODEC:
+        raise ValueError("JOURNAL_PAYLOAD_CODEC_UNKNOWN")
+    data = value.get("pages_z")
+    if not isinstance(data, str):
+        raise ValueError("JOURNAL_PAYLOAD_CORRUPT")
+    try:
+        packed = base64.b64decode(data.encode("ascii"), validate=True)
+        inflater = zlib.decompressobj()
+        raw = inflater.decompress(packed, MAX_DECODED_PAGES_BYTES)
+        if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
+            raise ValueError
+        text = raw.decode("ascii")
+        pages = json.loads(text)
+    except (UnicodeError, binascii.Error, zlib.error, ValueError):
+        raise ValueError("JOURNAL_PAYLOAD_CORRUPT") from None
+    # Hanya bentuk kanonik yang diterima, jadi teks hasil dekode sama persis
+    # dengan yang akan dihasilkan journal format lama untuk input yang sama.
+    if not isinstance(pages, list) or encode(pages) != text:
+        raise ValueError("JOURNAL_PAYLOAD_CORRUPT")
+    return pages
+
+
+def store_payload(kind, payload):
+    """Teks yang disimpan di ``inputs.payload``; BATCH/RECOVERY memakai kodek ringkas."""
+    canonical = encode(payload)
+    if isinstance(payload, dict) and _COMPACT_KEYS & payload.keys():
+        raise ValueError("Journal payload uses reserved codec keys")
+    if kind == "BATCH" and isinstance(payload, (list, tuple)):
+        stored = encode(_compact_pages(canonical))
+    elif (kind == "RECOVERY" and isinstance(payload, dict)
+          and isinstance(payload.get("pages"), (list, tuple))):
+        rest = {key: item for key, item in payload.items() if key != "pages"}
+        stored = encode({**rest, **_compact_pages(encode(payload["pages"]))})
+    else:
+        return canonical
+    if len(stored) >= len(canonical):
+        # Halaman kecil (mis. recovery satu detik) tidak diuntungkan kompresi.
+        return canonical
+    # Tolak tulis bila baris ringkas tidak mengembalikan payload kanonik.
+    if encode(decode_payload(kind, stored)) != canonical:
+        raise ValueError("JOURNAL_PAYLOAD_ROUNDTRIP")
+    return stored
+
+
+def decode_payload(kind, text):
+    """Kebalikan ``store_payload``; juga membaca baris format lama (JSON polos)."""
+    value = json.loads(text)
+    if kind not in COMPACT_KINDS or not isinstance(value, dict) or not _COMPACT_KEYS & value.keys():
+        return value
+    if kind == "BATCH":
+        if value.keys() != _COMPACT_KEYS:
+            raise ValueError("JOURNAL_PAYLOAD_CORRUPT")
+        return _expand_pages(value)
+    if "pages" in value or not _COMPACT_KEYS <= value.keys():
+        raise ValueError("JOURNAL_PAYLOAD_CORRUPT")
+    rest = {key: item for key, item in value.items() if key not in _COMPACT_KEYS}
+    return {**rest, "pages": _expand_pages(value)}
+
+
 def minute(ms):
     return ms // MINUTE * MINUTE
 
@@ -247,7 +325,7 @@ class TickJournal:
         self.writer_epoch = self.append("CLOCK_ATTESTED", now_ms, evidence, expected=checkpoint, _attesting=True)
 
     def append(self, kind, at_ms, payload, *, expected=None, _replay=False, _attesting=False,
-               deadline_ns=None, timer_ns=None):
+               deadline_ns=None, timer_ns=None, _stored=None):
         claimed_epoch = None
         with self.db:
             check_capture_deadline(deadline_ns, timer_ns)
@@ -272,8 +350,15 @@ class TickJournal:
                 raise ValueError("CLOCK_UNTRUSTED")
             if required and epoch is not None and not (owner or _attesting):
                 raise RuntimeError("Stale batch collector")
+            if _stored is None:
+                stored = store_payload(kind, payload)
+            elif _replay and encode(decode_payload(kind, _stored)) == encode(payload):
+                # Replay menyalin teks input sumber apa adanya (format lama atau baru).
+                stored = _stored
+            else:
+                raise ValueError("Stored payload does not match the replayed input")
             input_id = self.db.execute("INSERT INTO inputs(kind, at_ms, payload) VALUES (?, ?, ?)",
-                                       (kind, at_ms, encode(payload))).lastrowid
+                                       (kind, at_ms, stored)).lastrowid
             if kind == "BATCH":
                 self._apply(input_id, at_ms, payload, checkpoint)
             elif kind == "RECOVERY":
@@ -438,7 +523,7 @@ class TickJournal:
         """)
         for input_id, kind, at_ms, payload in self.db.execute(
                 "SELECT id, kind, at_ms, payload FROM inputs WHERE kind IN ('BATCH','FAULT') ORDER BY id"):
-            value = json.loads(payload)
+            value = decode_payload(kind, payload)
             if kind == "FAULT":
                 self._record_fault(input_id, at_ms, value)
                 continue
@@ -733,7 +818,7 @@ def replay_ticks(source, output, *, replace=False):
             journal = TickJournal(staged, **config)
             try:
                 for kind, at_ms, payload in db.execute("SELECT kind, at_ms, payload FROM inputs ORDER BY id"):
-                    journal.append(kind, at_ms, json.loads(payload), _replay=True)
+                    journal.append(kind, at_ms, decode_payload(kind, payload), _replay=True, _stored=payload)
                 _finish_replay(journal, db)
             finally:
                 journal.close()

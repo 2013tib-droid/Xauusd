@@ -19,7 +19,9 @@ from .sdk_worker import (
     RECOVERY_CALLS, RECOVERY_COMMIT_RESERVE, RECOVERY_FRACTION, RECOVERY_TIMEOUT,
     RECOVERY_SCHEDULING_RESERVE, SDKWorker, SupervisedBatchAdapter,
 )
-from .storage_limits import MIB, StorageLimits, check_replay_space
+from .storage_limits import (
+    MIB, StorageLimits, check_replay_space, measured_bytes_per_poll, recommend_limits,
+)
 from .utc_reference import acquire
 from .tick_journal import (
     OVERLAP_MS, RECOVERY_ATTEMPTS, CaptureDeadlineExpired, TickJournal, minute, private_path, replay_ticks,
@@ -393,10 +395,25 @@ def main():
     replay.add_argument("--db", required=True, type=Path)
     replay.add_argument("--output", required=True, type=Path)
     replay.add_argument("--replace", action="store_true", help="Replace a completed replay artifact")
+    sizing = commands.add_parser("sizing", help="Recommend pilot storage limits; offline only")
+    measured = sizing.add_mutually_exclusive_group(required=True)
+    measured.add_argument("--bytes-per-poll", type=float)
+    measured.add_argument("--from-journal", type=Path, help="Measure an existing (stopped) journal")
+    sizing.add_argument("--poll-seconds", type=float, default=1.0)
+    sizing.add_argument("--hours", required=True, type=float)
+    sizing.add_argument("--margin", type=float, default=2.0)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     try:
-        if args.command == "replay":
+        if args.command == "sizing":
+            batches = None
+            per_poll = args.bytes_per_poll
+            if args.from_journal is not None:
+                per_poll, batches = measured_bytes_per_poll(args.from_journal)
+            print(json.dumps({**recommend_limits(per_poll, poll_seconds=args.poll_seconds, hours=args.hours,
+                                                 margin=args.margin), "measured_batches": batches},
+                             sort_keys=True))
+        elif args.command == "replay":
             check_replay_space(args.db, private_path(args.output))
             replay_ticks(args.db, args.output, replace=args.replace)
         else:

@@ -1,13 +1,19 @@
 """Conservative headroom checks for the single-writer diagnostic pilot."""
 
+from contextlib import closing
 from dataclasses import dataclass
+import math
 from pathlib import Path
+import sqlite3
 from shutil import disk_usage
 
 MIB = 1024 * 1024
 # Reserve for a transaction, its WAL frames, SQLite sidecars and checkpoint
 # growth. This is admission headroom, not a filesystem quota.
 WRITE_RESERVE = 128 * MIB
+# Ruang untuk WAL yang belum di-checkpoint; ikut dihitung dalam budget journal.
+WAL_ALLOWANCE = 32 * MIB
+MIN_SIZING_MARGIN = 1.5
 
 
 @dataclass(frozen=True)
@@ -46,3 +52,47 @@ def check_replay_space(source, destination):
     free = disk_usage(Path(destination).parent).free
     if free < 2 * sum(journal_sizes(source)) + WRITE_RESERVE:
         raise OSError(f"STORAGE_REPLAY_HEADROOM free_bytes={free}")
+
+
+def _mib(value):
+    return math.ceil(value / MIB)
+
+
+def recommend_limits(bytes_per_poll, *, poll_seconds, hours, margin=2.0):
+    """Hitung --journal-budget-mib dan --min-free-mib untuk satu pilot berdurasi tetap.
+
+    budget   = byte per poll x poll x margin + WAL_ALLOWANCE + WRITE_RESERVE
+    min_free = 2 x budget, supaya replay pasca-pilot (check_replay_space) muat
+               di volume yang sama bahkan bila journal tumbuh sampai batas budget
+    awal     = min_free + WRITE_RESERVE + budget ruang kosong saat collector mulai
+    """
+    values = (bytes_per_poll, poll_seconds, hours, margin)
+    if (not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values)
+            or bytes_per_poll <= 0 or not 0.1 <= poll_seconds <= 10 or hours <= 0
+            or margin < MIN_SIZING_MARGIN):
+        raise ValueError("Invalid sizing input")
+    polls = math.ceil(hours * 3600 / poll_seconds)
+    projected = bytes_per_poll * polls
+    budget = _mib(projected * margin + WAL_ALLOWANCE + WRITE_RESERVE)
+    min_free = 2 * budget
+    StorageLimits(min_free * MIB, budget * MIB)
+    return {
+        "bytes_per_poll": bytes_per_poll, "poll_seconds": poll_seconds, "hours": hours,
+        "margin": margin, "polls": polls, "projected_journal_mib": round(projected / MIB, 1),
+        "journal_budget_mib": budget, "min_free_mib": min_free,
+        "required_free_at_start_mib": min_free + _mib(WRITE_RESERVE) + budget,
+    }
+
+
+def measured_bytes_per_poll(path):
+    """Byte journal (db + wal + shm) per input BATCH dari journal yang sudah ada.
+
+    Konservatif: overhead skema dan poll tanpa BATCH ikut dibebankan ke BATCH.
+    """
+    path = Path(path).expanduser().resolve()
+    total = sum(journal_sizes(path))
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        batches = db.execute("SELECT count(*) FROM inputs WHERE kind='BATCH'").fetchone()[0]
+    if batches == 0:
+        raise ValueError("Journal has no BATCH input to measure")
+    return math.ceil(total / batches), batches
