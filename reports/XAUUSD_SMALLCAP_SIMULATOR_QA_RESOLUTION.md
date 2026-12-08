@@ -63,7 +63,49 @@ lama yang sudah tidak ada. Uji ulang memakai **salinan** skrip di luar repo deng
 diarahkan ke gerbang baru (`if problems:` → `if False:`). Kedua, ditambah 8 mutan N01–N08 yang membatalkan
 masing-masing perbaikan. Hasilnya:
 
-_(Uji mutasi sedang berjalan; tabel ditambahkan di commit berikutnya.)_
+Baseline: tes penulis gagal 0, probe QA gagal 4 (empat probe di atas).
+
+| Mutan | Tes penulis | Probe QA |
+|---|---|---|
+| M01 lot dibulatkan ke atas | TERTANGKAP (12) | TERTANGKAP (15) |
+| M02 urutan MIN_LOT/MARGIN dibalik | lolos | TERTANGKAP (2) |
+| M03 batas censored dibuang | TERTANGKAP (1) | TERTANGKAP (1) |
+| M04 stop-out dinilai di harga exit | TERTANGKAP (21) | TERTANGKAP (37) |
+| M05 ambang 50% tetap USD 50 | lolos | TERTANGKAP (6) |
+| M06 blok menyeberang segmen | TERTANGKAP (1) | TERTANGKAP (3) |
+| M07 spread dihitung dua kali di exit | TERTANGKAP (3) | TERTANGKAP (3) |
+| M08 komisi satu sisi | lolos | TERTANGKAP (1) |
+| M09 seed bergeser | lolos | TERTANGKAP (3) |
+| M10 stress leverage diabaikan | lolos | TERTANGKAP (1) |
+| M11 Wilson z = 1,645 | TERTANGKAP (1) | TERTANGKAP (11) |
+| M12 gerbang sintetis dibuang | TERTANGKAP (1) | lolos |
+| M13 HWM tidak dinaikkan mark terbaik | lolos | lolos |
+| M14 slippage keluar tak masuk risiko | TERTANGKAP (1) | TERTANGKAP (8) |
+| M15 bootstrap tidak dipangkas | TERTANGKAP (2) | TERTANGKAP (1) |
+| N01 HIGH-1 bukti asal sintetis diabaikan | TERTANGKAP (1) | TERTANGKAP (2) |
+| N02 HIGH-1 CLI menerima --units dengan --synthetic | TERTANGKAP (1) | TERTANGKAP (1) |
+| N03 MED-1 margin kembali ke harga entry | TERTANGKAP (1) | TERTANGKAP (1) |
+| N04 MED-2 stress kronologis dibuang | TERTANGKAP (3) | lolos |
+| N05 MED-3 cek berhingga dibuang | TERTANGKAP (15) | TERTANGKAP (8) |
+| N06 MED-4 jalur < floor tidak dihitung | TERTANGKAP (1) | lolos |
+| N07 MED-5 hash unit tidak dicek | TERTANGKAP (1) | lolos |
+| N08 MED-5 manifest tidak diverifikasi | TERTANGKAP (2) | lolos |
+
+Angka dalam kurung adalah jumlah tes yang menjadi gagal. **Tertangkap: tes penulis 17/23, probe QA 17/23,
+gabungan 22/23.** Sebelum perbaikan, tes penulis menangkap 8/15 mutan asli. Sekarang 10/15.
+
+Catatan:
+- **M13 masih lolos dari kedua suite**, sama seperti sebelumnya. Tafsiran "HWM dinaikkan mark terbaik sebelum
+  mark terburuk" (INFO-6) belum dikunci tes mana pun. Itu di luar cakupan HIGH/MED dan tetap terbuka.
+- **M02, M05, M08, M09, M10 hanya tertangkap probe QA.** Tes penulis belum mengunci urutan skip, ambang 50% yang
+  diskalakan, komisi dua sisi, seed, dan stress leverage. Tidak ditambah di sini karena di luar cakupan.
+- **M12, N04, N06, N07, N08 hanya tertangkap tes penulis.** Probe QA tidak punya kasus untuk perilaku baru
+  (manifest dengan hash yang benar atau salah, isi `chronological_stress`, angka `paths_under_floor`). Untuk
+  M12, manifest masih memblokir input tak-qualified sebagai lapisan kedua, sehingga probe gerbang tetap PASS.
+  Untuk N04, probe MED-2 hanya memeriksa adanya kunci bernama "stress", dan mutan menyisakan kunci itu kosong.
+  Peninjau independen sebaiknya menambah probe untuk kelima perilaku ini.
+- Salinan skrip yang dipakai tidak di-commit. Perubahannya hanya definisi M12 dan tambahan N01–N08 seperti
+  dijelaskan di atas. `mutation_probe.py` di repo perlu disesuaikan peninjau untuk M12.
 
 ## Keputusan yang masih dibutuhkan
 
