@@ -157,12 +157,14 @@ python -m pytest tests -q</pre><button type="button">Salin</button></div>
   </div>
 
   <div class="task" data-id="t4">
-    <div class="task-head"><input type="checkbox" id="t4"><label for="t4"><h3>4. Verifikasi zona waktu dengan data</h3></label></div>
+    <div class="task-head"><input type="checkbox" id="t4"><label for="t4"><h3>4. Cek kualitas data dan zona waktu</h3></label></div>
     <div class="meta"><span class="tag where">PowerShell · 1 menit</span></div>
     <div class="body">
-      <p>Ganti <code>Europe/Athens</code> dengan hasil tugas 3 bila berbeda:</p>
-      <div class="cmd"><pre>python -c "from xauusd.data import load_csv, add_session; df = add_session(load_csv('data/XAUUSD_M15.csv', source_tz='Europe/Athens')); print(len(df), df.index[0], df.index[-1]); print((df.high - df.low).groupby(df.session).mean().round(3))"</pre><button type="button">Salin</button></div>
-      <p class="expect"><code>london</code> dan <code>ny</code> punya angka jelas lebih besar daripada <code>asia</code>. Kalau <code>asia</code> paling besar, zona waktunya salah — jangan lanjut.</p>
+      <p>Satu perintah memeriksa semuanya: struktur berkas, rentang tanggal, celah, bar rusak, lonjakan, spread, dan <strong>zona waktu</strong>. Zona waktu dicek dengan membandingkan <code>Europe/Athens</code>, <code>Etc/GMT-2</code>, <code>Etc/GMT-3</code>, dan <code>UTC</code>, lalu memilih yang cocok:</p>
+      <div class="cmd"><pre>python -m xauusd.cekdata --data data/XAUUSD_M15.csv | Tee-Object data/cek_data.txt</pre><button type="button">Salin</button></div>
+      <p class="expect">baris <code>Paling cocok: …</code> sama dengan hasil tugas 3, dan baris terakhir <code>VERDIKT DATA: LAYAK</code> atau <code>BOLEH LANJUT</code>. Di bawahnya ada perintah tugas 5 dengan <code>--source-tz</code> yang sudah terisi.</p>
+      <p>Kalau hasilnya <code>JANGAN LANJUT</code>, atau zona yang dipilih berbeda dari tugas 3, <strong>berhenti</strong>: kirim <code>data\cek_data.txt</code> ke Claude. Backtest di atas zona yang salah tidak berarti apa-apa.</p>
+      <p>Catatan yang wajar muncul untuk <code>Europe/Athens</code>: ±4 minggu per tahun bergeser 1 jam, karena Eropa dan AS pindah DST di tanggal berbeda.</p>
     </div>
   </div>
 
@@ -170,6 +172,7 @@ python -m pytest tests -q</pre><button type="button">Salin</button></div>
     <div class="task-head"><input type="checkbox" id="t5"><label for="t5"><h3>5. Jalankan backtest semua strategi</h3></label></div>
     <div class="meta"><span class="tag where">PowerShell · 1–5 menit</span></div>
     <div class="body">
+      <p>Ganti <code>Europe/Athens</code> dengan zona yang dipilih tugas 4 bila berbeda:</p>
       <div class="cmd"><pre>python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --export data/hasil_trade.csv | Tee-Object data/hasil_backtest.txt</pre><button type="button">Salin</button></div>
       <p class="expect">tiga blok laporan (<code>breakout</code>, <code>trend</code>, <code>smc</code>), masing-masing diakhiri <code>VERDIKT: …</code>. Output tersimpan di <code>data\hasil_backtest.txt</code>.</p>
       <p class="why">Kemungkinan besar satu atau semua strategi <strong>BELUM LOLOS</strong>. Itu hasil yang sah dan berguna — jangan mengubah parameter sampai lolos; itu namanya overfitting. Perhatikan juga peringatan <em>"setup dilewati karena lot &lt; 0.01"</em>: itu jawaban jujur soal §3.2 di modalmu.</p>
@@ -194,7 +197,7 @@ Get-Content data\spec\mt5_symbol_spec.json</pre><button type="button">Salin</but
     <div class="body">
       <p><strong>Kirim:</strong></p>
       <ul>
-        <li>Selisih jam dari tugas 3 dan output tugas 4.</li>
+        <li>Selisih jam dari tugas 3 dan isi <code>data\cek_data.txt</code> (tugas 4).</li>
         <li>Isi <code>data\hasil_backtest.txt</code> (tugas 5).</li>
         <li>Isi <code>mt5_symbol_spec.json</code> (dan versi cent bila ada) dari tugas 6 — periksa sendiri dulu isinya.</li>
       </ul>
