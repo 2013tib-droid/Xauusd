@@ -1,15 +1,38 @@
-"""Aliran unit SINTETIS untuk uji mekanika. Bukan data pasar, bukan bukti edge."""
+"""Aliran unit SINTETIS untuk uji mekanika. Bukan data pasar, bukan bukti edge.
+
+`make_units` mengembalikan `SyntheticStream`: tuple unit yang membawa parameter generator
+dan hash isinya. Mode sintetis di `run.evaluate` hanya menerima aliran yang lolos
+`verify_synthetic`, yaitu aliran yang bisa dibangkitkan ulang dari parameter itu dan
+hasilnya identik byte-per-nilai. Data lain (misalnya ekspor broker yang belum qualified)
+tidak bisa diberi label SYNTHETIC hanya dengan menambah flag.
+"""
 
 import math
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
-from .units import Unit
+from .units import Unit, units_digest
+
+GENERATOR = "xauusd.smallcap.synthetic.make_units/v1"
+DEFAULTS = dict(n=300, win_rate=0.6, rr=1.5, stop_mean=3.0, stop_sd=1.0, spread=0.25,
+                segments=4, seed=7, price=2650.0)
 
 
-def make_units(n=300, win_rate=0.6, rr=1.5, stop_mean=3.0, stop_sd=1.0, spread=0.25,
-               segments=4, seed=7, price=2650.0):
+class SyntheticStream(tuple):
+    """Tuple unit sintetis + bukti asal (parameter generator dan SHA-256 isi)."""
+
+    def __new__(cls, units, params, digest):
+        obj = super().__new__(cls, units)
+        obj.params = dict(params)
+        obj.digest = digest
+        return obj
+
+    def provenance(self):
+        return {"generator": GENERATOR, "params": dict(self.params), "units_sha256": self.digest}
+
+
+def _generate(n, win_rate, rr, stop_mean, stop_sd, spread, segments, seed, price):
     rng = np.random.Generator(np.random.PCG64(seed))
     t = datetime(2030, 1, 7, 8, tzinfo=timezone.utc)  # tanggal fiktif: jelas bukan histori
     out = []
@@ -34,3 +57,32 @@ def make_units(n=300, win_rate=0.6, rr=1.5, stop_mean=3.0, stop_sd=1.0, spread=0
             favorable_spread=spread,
         ))
     return out
+
+
+def make_units(**kw):
+    unknown = set(kw) - set(DEFAULTS)
+    if unknown:
+        raise TypeError(f"parameter tidak dikenal: {sorted(unknown)}")
+    params = {**DEFAULTS, **kw}
+    units = _generate(**params)
+    return SyntheticStream(units, params, units_digest(units))
+
+
+def verify_synthetic(units):
+    """Pastikan `units` benar-benar keluaran generator ini; kalau tidak, PermissionError.
+
+    Tiga syarat: bertipe SyntheticStream, hash isinya cocok dengan hash yang dibawa, dan
+    pembangkitan ulang dari parameter yang dibawa menghasilkan hash yang sama.
+    """
+    if not isinstance(units, SyntheticStream):
+        raise PermissionError(
+            "Mode sintetis hanya menerima aliran dari synthetic.make_units. Aliran ini tidak membawa "
+            "bukti asal sintetis; data pasar tidak boleh diberi label SYNTHETIC.")
+    if units_digest(units) != units.digest:
+        raise PermissionError("Isi aliran sintetis sudah berubah dari yang dibangkitkan generator.")
+    params = units.params
+    if set(params) != set(DEFAULTS):
+        raise PermissionError("Parameter generator sintetis tidak lengkap atau tidak dikenal.")
+    if units_digest(_generate(**params)) != units.digest:
+        raise PermissionError("Aliran tidak bisa dibangkitkan ulang dari parameter generatornya.")
+    return units.provenance()
