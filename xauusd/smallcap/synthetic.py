@@ -14,9 +14,11 @@ import numpy as np
 
 from .units import Unit, units_digest
 
-GENERATOR = "xauusd.smallcap.synthetic.make_units/v1"
+# v2 (LOW-1b): exit STOP dibulatkan ke sen yang PASTI menyentuh stop di harga tutup. v1 membulatkan
+# stop + ½ spread ke 2 desimal, sehingga 58/116 unit STOP berselisih ±0,005 dari stop.
+GENERATOR = "xauusd.smallcap.synthetic.make_units/v2"
 DEFAULTS = dict(n=300, win_rate=0.6, rr=1.5, stop_mean=3.0, stop_sd=1.0, spread=0.25,
-                segments=4, seed=7, price=2650.0)
+                segments=4, seed=7, price=2650.0, folds=1)
 
 
 class SyntheticStream(tuple):
@@ -32,7 +34,9 @@ class SyntheticStream(tuple):
         return {"generator": GENERATOR, "params": dict(self.params), "units_sha256": self.digest}
 
 
-def _generate(n, win_rate, rr, stop_mean, stop_sd, spread, segments, seed, price):
+def _generate(n, win_rate, rr, stop_mean, stop_sd, spread, segments, seed, price, folds):
+    if not 1 <= folds <= segments:
+        raise ValueError("folds harus 1..segments (segmen bersarang di dalam fold)")
     rng = np.random.Generator(np.random.PCG64(seed))
     t = datetime(2030, 1, 7, 8, tzinfo=timezone.utc)  # tanggal fiktif: jelas bukan histori
     out = []
@@ -43,14 +47,18 @@ def _generate(n, win_rate, rr, stop_mean, stop_sd, spread, segments, seed, price
         entry = round(price + float(rng.normal(0, 5)), 2)
         stop = round(entry - side * dist, 2)
         win = rng.random() < win_rate
-        exit_mid = round(entry + side * dist * rr if win else stop + side * 0.5 * spread, 2)
+        if win:
+            exit_mid = round(entry + side * dist * rr, 2)
+        else:
+            # Harga tutup = mid - side x ½ spread harus berada di/ melewati stop: dibulatkan dalam sen.
+            exit_mid = (round(stop * 100) + side * math.floor(50 * spread + 1e-9)) / 100
         adverse = (min if side == 1 else max)(entry - side * dist * float(rng.uniform(0.1, 0.9)), exit_mid)
         if not win:
             adverse = exit_mid
         favorable = (max if side == 1 else min)(entry + side * float(rng.uniform(0, 1)) * dist, exit_mid, entry)
         opened = t + timedelta(hours=6 * i)
         out.append(Unit(
-            segment=i // per, opened=opened.isoformat(), closed=(opened + timedelta(hours=2)).isoformat(),
+            segment=i // per, fold=(i // per) * folds // segments, opened=opened.isoformat(), closed=(opened + timedelta(hours=2)).isoformat(),
             side=side, entry_mid=round(entry, 2), entry_spread=spread, stop=stop,
             exit_mid=round(exit_mid, 2), exit_spread=spread, exit_reason="TARGET" if win else "STOP",
             adverse_mid=(math.floor if side == 1 else math.ceil)(adverse * 100) / 100, adverse_spread=spread, favorable_mid=(math.ceil if side == 1 else math.floor)(favorable * 100) / 100,

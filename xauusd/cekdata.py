@@ -491,12 +491,20 @@ def main(argv=None) -> int:
         print("VERDIKT DATA: BOLEH LANJUT — baca dan laporkan yang bertanda !.")
     else:
         print("VERDIKT DATA: LAYAK.")
+    from .run import DEVELOPMENT_END
+
     opsi_tf = " --timeframe 5" if tf == pd.Timedelta(minutes=5) else ""
     print(
-        "\nLangkah berikut:\n"
+        "\nLangkah berikut (backtest diagnostik, hanya jendela development Phase 04):\n"
         f"  python -m xauusd.run --data {args.data} --source-tz {tz}{opsi_tf} --strategy all "
-        "--export data/hasil_trade.csv"
+        f"--until {DEVELOPMENT_END} --export data/hasil_trade.csv"
     )
+    if load_csv(path, source_tz=tz).index[0] >= pd.Timestamp(DEVELOPMENT_END, tz="UTC"):
+        print(
+            f"  ! Data tidak punya bar sebelum {DEVELOPMENT_END}: perintah di atas tidak akan punya data.\n"
+            "    Backtest di periode sesudahnya membuka jendela validasi/holdout Phase 04 —\n"
+            "    tunggu keputusan owner, jangan jalankan tanpa --until."
+        )
     return 0
 
 

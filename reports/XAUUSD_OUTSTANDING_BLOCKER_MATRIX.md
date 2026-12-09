@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.24, 8 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.25, 9 December 2026)
+
+> **v1.25 delta.** B16: the fixes for MED-A, MED-B, LOW-A/B/C, LOW-1b and LOW-2, plus the MED-4 text, are on [PR #42](https://github.com/2013tib-droid/Xauusd/pull/42) (`02d3dc6`). Status is **FIX IMPLEMENTED, RE-REVIEW PENDING**. Reviewer probes pass 124/124 unchanged; this is not independent QA. Owner decisions D-B16-1..3 are open ([completion report](XAUUSD_B16_FIX_COMPLETION.md)). B1: the F0 fix candidate is PR #41, written by the B1 reviewer, so it needs another reviewer and a re-freeze delta. F1/F2 need owner decisions. B12: corrected to **CLOSED** (PR #18 merged 7 Dec; `int-cal-provenance` green on every PR). New B18: the owner's revised `cekdata` is not published, so the data verdict cannot be reproduced. New B19: the 29 Jan 2026 17:15 candle (range ≈ USD 282) is unverified. See the [v1.25 report](XAUUSD_CONSOLIDATED_REMEDIATION_V125.md) and the [historical readiness matrix](XAUUSD_HISTORICAL_VALIDATION_READINESS.md).
 
 > **v1.24 delta.** B17: preliminary broker research (C1–C3) is recorded in [XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md](XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md). XM and Dukascopy primary pages returned HTTP 403 to the cloud container. Only unverified search leads exist (XM Micro: 1 lot GOLD = 1 oz; min 0.01 lot). C2 is UNANSWERED, C1 and C3 are NOT FOUND. B17 stays NOT STARTED and still needs the owner's demo exports (B4, B4b) and written XM answers.
 
@@ -12,12 +14,14 @@
 
 | # | Blocker | Owner of action | Status (v1.20) | Evidence | HR | LC | LT |
 |---|---|---|---|---|---|---|---|
-| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | REPRODUCED, CROSS-AGENT VERIFIED; independent closure pending | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md); v1.23 [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` | ✔ | — | ✔ |
+| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | REPRODUCED, CROSS-AGENT VERIFIED; review OPEN on F0 (fix candidate PR #41, needs a reviewer other than its author), F1/F2 await owner (v1.25) | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md); v1.23 [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` | ✔ | — | ✔ |
 | B10 | Main branch protection | — | **CLOSED** | Ruleset 28935160 active: PR + `uji` required, force-push/deletion blocked | — | — | — |
-| B12 | Bootstrap provenance on a real PR | Owner (A1–A2) | PR #18 green at `7b29014` on old base; trial merge on `997f378` clean, checker inapplicable (exit 0); refresh + approval pending | Log v1.20 | merge only | — | — |
+| B12 | Bootstrap provenance on a real PR | — | **CLOSED (v1.25 correction)**: PR #18 merged 7 Dec; `int-cal-provenance.yml` green on PRs #41/#42 | GitHub API, log v1.25 | — | — | — |
 | B15 | 03B/03C research stack (incl. CR-IQA-01 fix) is not on `main` | Owner confirms D5 | **ON MAIN (v1.23)**: merged via PR #31 (`6a54fdf`, carrying `9eb3ec4`); owner confirmation of D5 pending | Blobs `46cbba1`/`8541e82` on `933cce5` match `ed4bcbe`; DQA-R-01 workflow run 47975376266 green | ✔ | — | ✔ |
-| B16 | USD 100 simulator independent QA | Independent reviewer | HANDOFF READY | [Review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` (supersedes `88ab68a`) | ✔ (research) | — | — |
+| B16 | USD 100 simulator independent QA | B16 reviewer (re-review), owner (D-B16-1..3) | FIX IMPLEMENTED ON PR #42 (`02d3dc6`), RE-REVIEW PENDING | [Review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` (supersedes `88ab68a`) | ✔ (research) | — | — |
 | B17 | Qualified broker spec (contract, min lot, margin, stop-out, commission, swap) | Owner (B4, C1–C2), then IQA | NOT STARTED; read-only exporter ready; pre-evidence C1–C3 recorded (v1.24, nothing verified) | `tools/owner/export_mt5_symbol_spec.py`; [prelim C1–C3](XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md) | ✔ (research) | — | ✔ |
+| B18 | Owner's revised `cekdata` (NY-peak heuristic) not published | Owner | OPEN | `main` has only `4186bd8` (Asia-quietest check); no branch has the revision | ✔ | — | ✔ |
+| B19 | Candle 29 Jan 2026 17:15 server time, range ≈ USD 282, unverified | Owner (cross-check with a second source) | OPEN; do not delete or correct without evidence | Owner report; steps in the [readiness matrix](XAUUSD_HISTORICAL_VALIDATION_READINESS.md) | ✔ | — | ✔ |
 
 ## v1.17 snapshot (retained)
 
