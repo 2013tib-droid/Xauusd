@@ -84,6 +84,24 @@ def recommend_limits(bytes_per_poll, *, poll_seconds, hours, margin=2.0):
     }
 
 
+def open_readonly(path):
+    """Koneksi baca-saja ke journal, tanpa menulis apa pun ke folder pilot.
+
+    ``mode=ro`` biasa pada journal WAL yang sudah berhenti bersih tetap membuat
+    berkas ``-wal`` (0 B) dan ``-shm`` (32 KiB) baru yang tertinggal setelah
+    koneksi ditutup, sehingga pengukuran berikutnya ikut menghitungnya. Bila
+    belum ada berkas pendamping, journal dibuka ``immutable=1``: tidak ada
+    berkas yang dibuat. Bila ada (collector masih jalan atau berhenti tidak
+    bersih), dibuka ``mode=ro`` biasa supaya isi WAL ikut terbaca; journal
+    rollback yang masih ``-journal`` panas gagal tertutup di SQLite.
+    """
+    path = Path(path).expanduser().resolve()
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    sidecars = any(Path(f"{path}{suffix}").exists() for suffix in ("-wal", "-shm", "-journal"))
+    return sqlite3.connect(path.as_uri() + ("?mode=ro" if sidecars else "?mode=ro&immutable=1"), uri=True)
+
+
 def measured_bytes_per_poll(path):
     """Byte journal (db + wal + shm) per input BATCH dari journal yang sudah ada.
 
@@ -91,7 +109,7 @@ def measured_bytes_per_poll(path):
     """
     path = Path(path).expanduser().resolve()
     total = sum(journal_sizes(path))
-    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+    with closing(open_readonly(path)) as db:
         batches = db.execute("SELECT count(*) FROM inputs WHERE kind='BATCH'").fetchone()[0]
     if batches == 0:
         raise ValueError("Journal has no BATCH input to measure")

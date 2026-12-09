@@ -32,6 +32,11 @@ jobs:
       - name: Periksa dataset yang dilacak Git
         run: python scripts/check_dataset_commit.py
 
+      # Pemindai rahasia OAuth sebelumnya hanya jalan di workflow cabang codex/…; check wajib
+      # ini memindai seluruh pohon yang dilacak (token Google, kunci privat, berkas kredensial).
+      - name: Periksa kredensial yang dilacak Git
+        run: python scripts/check_secrets_tracked.py
+
       - name: Install dependensi
         run: |
           python -m pip install -r requirements-data.txt jsonschema==4.26.0
