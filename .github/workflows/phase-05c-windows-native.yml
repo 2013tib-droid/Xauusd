@@ -34,7 +34,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,10 +55,14 @@ jobs:
         run: |
           npm ci --prefix web/quantlab
           npm run build --prefix web/quantlab
+      # Tanpa faulthandler_timeout: di Windows dump traceback saat tes lambat ikut
+      # memicu access violation (run 48358395819). Tes 05A di Windows lambat karena
+      # setiap commit SQLite synchronous=FULL memanggil FlushFileBuffers; itu
+      # karakteristik durability, bukan hang, dan tidak dilonggarkan.
       - name: Suite realtime (termasuk regresi W-NAT)
         run: >
           python -m pytest tests/realtime -v -rfE -p no:cacheprovider
-          -o faulthandler_timeout=180 --durations=25
+          --durations=40
           --junitxml=pytest-realtime-${{ matrix.os }}.xml
       - if: always()
         uses: actions/upload-artifact@v4
