@@ -1,6 +1,6 @@
 # Review B1 — CR-IQA-01 (kursor bukti stop) di `933cce5`
 
-**Tanggal:** 8 Desember 2026. **Disposisi: OPEN** (alasan di bagian akhir). Perbaikan CR-IQA-01 sendiri
+**Tanggal:** 8 Desember 2026. **Disposisi akhir (9 Des, sesudah adendum): CLOSED WITH LIMITATIONS, diterima owner lewat D1.** Disposisi saat review: **OPEN** (alasan di bagian akhir). Perbaikan CR-IQA-01 sendiri
 terverifikasi. Namun review menemukan satu jalur HIGH yang sudah ada sebelumnya (pra-ada) dan masih dalam lingkup
 butir 4 handoff. Tanda ekonominya sama dengan cacat aslinya: stop yang teramati dilewati, lalu exit DATA_GAP
 justru menguntungkan.
@@ -333,6 +333,37 @@ harga quote itu. Konsekuensinya harus tetap terlihat saat hasil dipakai:
 `ff38fa3`) ditinjau sesi yang tidak menulisnya, atau diterima owner lewat D1. Setelah itu disposisi yang wajar
 adalah **CLOSED WITH LIMITATIONS** (F1, F2, INFO-1, INFO-2). Log master, blocker matrix, checklist, dan
 `progres.html` tidak diubah oleh sesi ini. Pembaruan di sana diserahkan ke sesi engineering.
+
+## Adendum 9 Desember 2026 — penerimaan owner atas F0 (D1) dan disposisi akhir
+
+Owner **menerima perbaikan F0 lewat jalur D1** (PR #41, di `main` sejak `ff38fa3`). Perbaikan itu ditulis oleh
+sesi yang sama dengan peninjau dan **tidak ditinjau secara independen**. Statusnya karena itu dicatat sebagai
+**"diterima owner"**, bukan "diverifikasi independen".
+
+Risiko yang diterima owner secara eksplisit:
+
+- Penulis dan peninjau perbaikan F0 adalah sesi dan model yang sama (Claude). Kesalahan yang luput dari penulis
+  bisa luput juga dari pemeriksaan ini.
+- Bukti perbaikan berasal dari penulisnya sendiri:
+  - 6 tes regresi yang gagal tanpa perbaikan dan lolos dengan perbaikan;
+  - probe F0 kini STOP −24,96 di 03B, sama dengan M1;
+  - `tests/` 1.630 passed;
+  - suite dense 46 passed;
+  - CI PR #41 hijau.
+
+**Disposisi B1: CLOSED WITH LIMITATIONS (diterima owner lewat D1).**
+
+| Butir | Status |
+|---|---|
+| Cacat CR-IQA-01 (rantai open tidak tepat waktu) | diperbaiki, diverifikasi peninjau di `933cce5` |
+| F0 (HIGH) — 03B sesudah penutupan terjadwal | diperbaiki di `ff38fa3`, **diterima owner (D1)**, tanpa review independen |
+| F1 (MEDIUM), F2 (LOW) | keterbatasan tercatat, diterima owner; P&L DATA_GAP cenderung optimistis |
+| INFO-1, INFO-2 | tercatat, tanpa tindakan |
+| INFO-3 (perintah mutasi handoff tanpa `--out`), INFO-4 (conftest probe konsolidasi tidak fail-closed) | tercatat untuk sesi engineering |
+
+Menutup B1 **tidak** mengotorisasi Phase 04. Phase 04 masih butuh data dan kalender yang qualified, spec broker
+(B17), dan otorisasi tertulis owner (B5). Urutan TRADING_PLAN §8 tetap berlaku. Log master, blocker matrix,
+checklist, dan `progres.html` tidak diubah oleh sesi ini; pembaruannya diserahkan ke sesi engineering.
 
 ## Cara mengulang
 
