@@ -1,6 +1,8 @@
 name: Phase 02B low-storage synthetic verification
 # Hanya jalan bila kode low-storage atau yang dipakainya berubah. Backtester
 # (xauusd/ selain data_pipeline), web/, docs/ dan log tidak memicu workflow ini.
+# configs/historical_data.yaml dibaca test_d_replay.py dan test_replay_reverify.py,
+# jadi perubahannya ikut memicu (temuan rekonsiliasi v1.25).
 on:
   push:
     branches: [main, codex/phase-02b-low-storage-implementation, codex/phase-02b-low-storage-remediation, codex/ls-iqa-final-targeted-remediation]
@@ -21,6 +23,7 @@ on:
       - tests/data_pipeline/**
       - tests/phase02b_int*/**
       - data/**
+      - configs/historical_data.yaml
       - requirements-drive-oauth.txt
       - requirements-low-storage-backup.txt
   pull_request:
@@ -42,6 +45,7 @@ on:
       - tests/data_pipeline/**
       - tests/phase02b_int*/**
       - data/**
+      - configs/historical_data.yaml
       - requirements-drive-oauth.txt
       - requirements-low-storage-backup.txt
   workflow_dispatch:
