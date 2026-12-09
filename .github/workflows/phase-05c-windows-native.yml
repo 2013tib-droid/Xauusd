@@ -14,7 +14,6 @@ on:
       - xauusd/data_pipeline/**
       - xauusd/durable.py
       - tests/realtime/**
-      -
       - requirements-realtime.txt
       - requirements-data.txt
       - scripts/windows/uji_native_05c.ps1
