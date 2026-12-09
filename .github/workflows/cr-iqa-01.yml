@@ -36,6 +36,15 @@ jobs:
           if test -f requirements-realtime.txt && test "${{ matrix.suite }}" = regression; then
             python -m pip install -r requirements-realtime.txt httpx==0.28.1
           fi
+      # Four dashboard API tests in tests/ serve web/quantlab/dist, as in pages.yml.
+      - if: matrix.suite == 'regression'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - if: matrix.suite == 'regression'
+        run: |
+          npm ci --prefix web/quantlab
+          npm run build --prefix web/quantlab
       - if: matrix.suite == 'regression'
         run: python -m pytest -q tests/
       - if: matrix.suite == 'independent'
