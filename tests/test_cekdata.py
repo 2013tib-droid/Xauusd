@@ -69,6 +69,39 @@ def test_zona_salah_dihentikan(berkas, tz):
     assert _level(temuan, "Zona waktu") == cekdata.STOP
 
 
+def test_asia_lebih_ramai_dari_london_tetap_lolos(palsu, tmp_path):
+    # Data riil 2025–2026: sesi Asia sudah lebih ramai dari London. Dulu cek
+    # "Asia paling sepi" menolak semua zona karena ini; jam puncak NY tidak terpengaruh.
+    df = palsu.copy()
+    wib = df.index.tz_convert("Asia/Jakarta")
+    jam = wib.hour + wib.minute / 60
+    for awal, akhir, kali in ((7, 12, 3.0), (19.5, 23, 2.0)):  # Asia ×3, NY ×2
+        m = (jam >= awal) & (jam < akhir)
+        lebar = (df.high - df.low)[m] * (kali - 1) / 2
+        df.loc[m, "high"] += lebar
+        df.loc[m, "low"] -= lebar
+    path = mt5_palsu.tulis(tmp_path / "asia_ramai.csv", df)
+
+    from xauusd.data import add_session
+
+    sesi = add_session(load_csv(path, source_tz="Europe/Athens"))
+    rng = (sesi.high - sesi.low).groupby(sesi.session).mean()
+    assert rng["asia"] > rng["london"]  # prasyarat skenario
+
+    tz, _ = cekdata.pilih_zona(path)
+    assert tz == "Europe/Athens"
+    temuan, _ = cekdata.periksa(path, "Europe/Athens", pd.Timestamp(SEKARANG, tz="UTC"))
+    assert _level(temuan, "Zona waktu") == cekdata.CATATAN
+
+
+@pytest.mark.parametrize("jam, lolos", [(7, False), (8, True), (10, True), (11, False), (3, False)])
+def test_jam_puncak_di_luar_jam_data_as_dihentikan(jam, lolos):
+    c = cekdata.CekZona("Europe/Athens", 0, 0, [], "uji", jam)
+    assert c.puncak_sesuai is lolos
+    level = cekdata.temuan_zona(c, 1.0).level
+    assert (level != cekdata.STOP) is lolos
+
+
 def test_cli_exit_code(berkas, capsys):
     assert cekdata.main(["--data", str(berkas), "--now", SEKARANG]) == 0
     out = capsys.readouterr().out
@@ -108,12 +141,9 @@ def test_data_pendek_dan_basi(palsu, tmp_path):
 
 
 def test_alur_malam_ini_end_to_end(berkas, tmp_path, capsys):
-    # Tugas 4: verifikasi sesi dengan perintah yang ada di tugas.html.
-    from xauusd.data import add_session
-
-    df = add_session(load_csv(berkas, source_tz="Europe/Athens"))
-    rng = (df.high - df.low).groupby(df.session).mean()
-    assert rng["asia"] < rng["london"] and rng["asia"] < rng["ny"]
+    # Tugas 4: zona terpilih dan pasar memuncak di jam rilis data AS.
+    df = load_csv(berkas, source_tz="Europe/Athens")
+    assert cekdata.cek_zona(df, "Europe/Athens", pd.Timedelta(minutes=15)).puncak_sesuai
 
     # Tugas 5: backtest semua strategi, dengan --export.
     export = tmp_path / "hasil_trade.csv"
