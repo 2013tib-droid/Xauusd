@@ -152,6 +152,39 @@ Spec broker: `configs/smallcap_spec.illustrative.json` hanya ilustrasi (asumsi t
 diambil owner dengan `tools/owner/export_mt5_symbol_spec.py` (baca saja). Komisi, slippage dan financing harus
 dilengkapi dari dokumen broker. Spec dengan nilai `None` ditolak.
 
+## Profil akun Standard dan Micro (v1.26)
+
+Simulator tidak mengenal "jenis akun": Standard dan Micro hanyalah dua `BrokerSpec` berbeda (ukuran kontrak, lot
+minimum, step, leverage, stop-out, biaya). Yang ditambahkan di v1.26 adalah jalur bukti untuk kedua spec itu:
+
+- **Exporter** `tools/owner/export_mt5_symbol_spec.py` kini menemukan simbol bersufiks XM (`GOLD.i#` di Ultra Low,
+  `GOLDmicro` di Micro) lewat `symbols_get`, menerima `--symbol` berulang, dan `--all` untuk mengekspor setiap
+  simbol emas yang terlihat ke berkas terpisah. Setiap export membawa `checks`: `ACCOUNT_CURRENCY_NOT_USD:USC`
+  (akun cent; simulator menghitung dalam USD), `TICK_VALUE_MISMATCH`, `MARGIN_MODEL_MISMATCH` (margin terminal
+  `order_calc_margin` berbeda > 1% dari model simulator `lot × kontrak × harga ÷ leverage`), `STOP_OUT_NOT_PERCENT`,
+  dan `*_UNCHECKED` bila datanya tidak ada. Kode cek yang tidak kosong harus diselesaikan peninjau sebelum spec
+  boleh `qualified`.
+- **Profil** di `configs/smallcap_profiles/`: `xm_ultra_low_standard_gold_i.reported.json` berisi angka yang
+  *dilaporkan* owner (kontrak 100, min 0,01, step 0,001, maks 50, leverage 1:1000; stop-out dan biaya `null`), dan
+  `xm_micro_goldmicro.template.json` semuanya `null`. Keduanya `qualified: false` dan ditolak `BrokerSpec.load`
+  karena ada `null`: profil ini tidak bisa masuk simulator sampai diganti hasil export yang dilengkapi biaya.
+  Kunci berawalan `_` adalah anotasi dan tidak ikut digest spec.
+- **Kelayakan modal** (aritmetika spec, bukan backtest):
+
+```bash
+python3 -m xauusd.smallcap.kelayakan \
+    --profile configs/smallcap_profiles/xm_ultra_low_standard_gold_i.reported.json \
+    --profile configs/smallcap_profiles/xm_micro_goldmicro.template.json \
+    --equity 100 --stop 12 --stop 21 --round-trip-cost 0.30 --price 3750
+```
+
+  Untuk setiap base rate 0,5–7% dan jarak stop, alat ini memberi lot yang muat (dibulatkan ke bawah ke `lot_step`,
+  sama dengan `simulate`), status lot minimum, modal minimum (`spec.required_equity`), anak tangga modal amandemen
+  01 terkecil yang lolos, dan margin di harga `--price`. Field `null` membuat hitungan yang bergantung padanya
+  berstatus TIDAK DAPAT DIHITUNG, tidak pernah diisi tebakan. Dengan profil Standard yang dilaporkan owner, hasilnya
+  mereproduksi tabel amandemen 01: di USD 100 tidak ada arm 0,5–7% yang memuat 0,01 lot untuk SL 12–21.
+  Step 0,001 tidak menolong di bawah lot minimum; ia hanya memperhalus ukuran di atas 0,01 lot.
+
 ## Fakta kelayakan yang tidak bergantung pada edge
 
 Dengan spec ilustratif dan jarak stop sintetis sekitar N(3, 1) USD/oz, jumlah peluang yang di-skip karena lot

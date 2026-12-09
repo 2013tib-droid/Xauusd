@@ -70,7 +70,9 @@ class BrokerSpec:
     def load(cls, path):
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
-        raw.pop("_note", None)
+        # Kunci berawalan "_" adalah anotasi (catatan, simbol, hasil cek export), bukan parameter spec;
+        # tidak ikut digest. Kunci lain yang tak dikenal tetap ditolak dataclass (TypeError).
+        raw = {k: v for k, v in raw.items() if not k.startswith("_")}
         if not isinstance(raw.get("qualified", False), bool):
             raise ValueError(f"qualified harus boolean true/false, bukan {raw['qualified']!r}")
         spec = cls(**raw)

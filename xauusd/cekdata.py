@@ -3,6 +3,9 @@
 Contoh:
     python -m xauusd.cekdata --data data/XAUUSD_M15.csv
     python -m xauusd.cekdata --data data/XAUUSD_M15.csv --source-tz Europe/Athens
+    python -m xauusd.cekdata --data data/XAUUSD_M15.csv --source-tz NY+7
+
+"NY+7" adalah zona semu untuk server konvensi NY close (jam New York + 7, DST tanggal AS).
 
 Tanpa --source-tz, beberapa zona yang umum dibandingkan dan yang paling cocok
 dipilih. Cara memeriksa zona waktu: pasar emas (CME, dan broker yang mengikuti
@@ -27,11 +30,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .data import _sniff_encoding, add_session, load_csv
+from .data import _sniff_encoding, add_session, load_csv, utc_to_server
 from .konsol import amankan
 
 NY = "America/New_York"
-KANDIDAT = ("Europe/Athens", "Etc/GMT-2", "Etc/GMT-3", "UTC")
+KANDIDAT = ("NY+7", "Europe/Athens", "Etc/GMT-2", "Etc/GMT-3", "UTC")
 JEDA_NY = 17 * 60  # menit sejak tengah malam New York
 BUKA_MINGGU_NY = 18 * 60
 JEDA_MAKS = pd.Timedelta(hours=2)
@@ -224,7 +227,7 @@ def cek_rentang(df: pd.DataFrame, sekarang: pd.Timestamp, tz: str) -> Temuan:
     awal, akhir = df.index[0], df.index[-1]
     hari = (akhir - awal).days
     detail = [
-        f"{awal.tz_convert(tz):%Y-%m-%d %H:%M} → {akhir.tz_convert(tz):%Y-%m-%d %H:%M} "
+        f"{utc_to_server(awal, tz):%Y-%m-%d %H:%M} → {utc_to_server(akhir, tz):%Y-%m-%d %H:%M} "
         f"jam server ({hari / 30.44:.1f} bulan)."
     ]
     level = OK
@@ -260,7 +263,7 @@ def cek_ohlc(df: pd.DataFrame, tz: str) -> Temuan:
     n = int(salah.sum())
     if n == 0:
         return Temuan(OK, "Konsistensi OHLC", ["Semua bar: low ≤ open/close ≤ high, harga > 0."])
-    contoh = [f"  {t.tz_convert(tz):%Y-%m-%d %H:%M}" for t in df.index[salah][:5]]
+    contoh = [f"  {utc_to_server(t, tz):%Y-%m-%d %H:%M}" for t in df.index[salah][:5]]
     level = STOP if n > 0.001 * len(df) else CATATAN
     return Temuan(level, "Konsistensi OHLC", [f"{n} bar tidak konsisten, mis.:", *contoh])
 
@@ -277,7 +280,7 @@ def cek_lonjakan(df: pd.DataFrame, tf: pd.Timedelta, tz: str) -> Temuan:
         return Temuan(OK, "Lonjakan harga", ["Tidak ada bar dengan range > 15× median."])
     top = rasio[tanda].sort_values(ascending=False).head(5)
     contoh = [
-        f"  {t.tz_convert(tz):%Y-%m-%d %H:%M}  range {rng[t]:.2f} (≈{r:.0f}× median)"
+        f"  {utc_to_server(t, tz):%Y-%m-%d %H:%M}  range {rng[t]:.2f} (≈{r:.0f}× median)"
         for t, r in top.items()
     ]
     return Temuan(
@@ -304,7 +307,7 @@ def cek_celah(df: pd.DataFrame, tf: pd.Timedelta, tz: str) -> Temuan:
         detail.append("Penutupan panjang terbesar (libur wajar; selain itu, data hilang):")
         for _, r in panjang.head(8).iterrows():
             detail.append(
-                f"  {r.mulai.tz_convert(tz):%Y-%m-%d %a %H:%M} selama "
+                f"  {utc_to_server(r.mulai, tz):%Y-%m-%d %a %H:%M} selama "
                 f"{r.durasi.total_seconds() / 3600:.1f} jam"
             )
     hilang_bar = int((lubang.durasi / tf).sum())
