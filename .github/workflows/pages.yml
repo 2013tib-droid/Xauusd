@@ -32,6 +32,11 @@ jobs:
       - name: Periksa dataset yang dilacak Git
         run: python scripts/check_dataset_commit.py
 
+      # Pemindai rahasia OAuth sebelumnya hanya jalan di workflow cabang codex/…; check wajib
+      # ini memindai seluruh pohon yang dilacak (token Google, kunci privat, berkas kredensial).
+      - name: Periksa kredensial yang dilacak Git
+        run: python scripts/check_secrets_tracked.py
+
       - name: Install dependensi
         run: |
           python -m pip install -r requirements-data.txt jsonschema==4.26.0
@@ -51,6 +56,11 @@ jobs:
 
       - name: Uji paritas JavaScript ↔ Python
         run: node web/tests/parity.mjs
+
+      # Padanan JS dari tests/test_no_lookahead.py. Sebelumnya tidak dipanggil workflow
+      # mana pun, jadi kebocoran lookahead di port web tidak akan memerahkan CI.
+      - name: Uji tanpa lookahead JavaScript
+        run: node web/tests/no_lookahead.mjs
 
       # Fixture dibangkitkan ulang lalu dibandingkan: kalau engine Python berubah
       # tapi fixture-nya lupa diperbarui, uji paritas di atas akan lolos padahal

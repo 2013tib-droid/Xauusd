@@ -1,6 +1,6 @@
 # Review B1 — CR-IQA-01 (kursor bukti stop) di `933cce5`
 
-**Tanggal:** 8 Desember 2026. **Disposisi: OPEN** (alasan di bagian akhir). Perbaikan CR-IQA-01 sendiri
+**Tanggal:** 8 Desember 2026. **Disposisi akhir (9 Des, sesudah adendum): CLOSED WITH LIMITATIONS, diterima owner lewat D1.** Disposisi saat review: **OPEN** (alasan di bagian akhir). Perbaikan CR-IQA-01 sendiri
 terverifikasi. Namun review menemukan satu jalur HIGH yang sudah ada sebelumnya (pra-ada) dan masih dalam lingkup
 butir 4 handoff. Tanda ekonominya sama dengan cacat aslinya: stop yang teramati dilewati, lalu exit DATA_GAP
 justru menguntungkan.
@@ -283,6 +283,93 @@ Jalan menuju penutupan, semuanya keputusan owner atau engineering, bukan peninja
    dengan F1, F2, INFO-1, dan INFO-2 tercatat.
 
 Laporan ini tidak mengotorisasi Phase 04. Urutan TRADING_PLAN §8 tetap berlaku.
+
+## Adendum 9 Desember 2026 — perbaikan F0
+
+Atas permintaan owner, sesi yang sama memperbaiki F0. **Akibatnya, sesi ini kini juga penulis perbaikan F0**,
+sehingga tidak bisa lagi menjadi peninjau untuk perbaikan itu. Bagian review di atas tetap catatan bertanggal
+untuk `933cce5`. F1, F2, dan INFO tidak diubah, karena itu keputusan spesifikasi milik owner.
+
+**Perubahan.** Di `xauusd/research/replay.py` (`Execution.on_quote`): quote valid yang tidak memicu exit kini
+memajukan `covered_until` dan `stop_covered_until` ke waktu quote. Ini meniru perilaku 03C M1
+(`p.covered = now`). Dampaknya hanya ke jalur penutupan terjadwal, karena di jalur lain kedua kursor sudah sama
+dengan waktu quote. Tes regresi engineering ditambahkan di
+`tests/test_phase_03bc_stop_remediation.py::test_03b_resumes_stop_evidence_after_scheduled_reopen`
+(stop/target/lanjut × long/short). Tanpa perbaikan: 6 gagal. Dengan perbaikan: lolos. Probe F0 di
+`scripts/b1_review/test_b1_findings.py` diubah dari xfail menjadi tes biasa: 03B kini STOP −24,96, sama dengan M1.
+
+**Hasil di cabang perbaikan** (Python 3.12.3, lingkungan sama):
+
+| Suite | Hasil |
+|---|---|
+| `tests/` | **1.630 passed**, 5 skipped, 3 xfailed (sebelumnya 1.624 + 6 tes baru) |
+| Paritas JS↔Python | cocok, 9 kasus, 420 trade, 30.000 bar (fixture web tidak menyentuh kode riset) |
+| Probe konsekutif + stop coverage + fuzz takeover | 678 passed |
+| `--dense scripts/coordinated_delta_iqa/research` | 46 passed (11 m 00 d) |
+| `scripts/b1_review` | 7.968 passed, 13 xfailed (F1 ×11, F2 ×2) |
+| `mutate_b1.py` | 20/22 killed; B04, B09 ekuivalen seperti sebelumnya |
+| `mutate_delta.py --group research` (20 mutan) | either 20/20, implementer 16, independen 17. S07, S08, S15 (ambang seleksi walk-forward) selamat dari suite independen tanpa `--dense`, **identik di `933cce5`**, jadi bukan akibat perbaikan ini |
+
+**Status.** F0 diperbaiki tetapi **belum ditinjau**. B1 tetap OPEN sampai: (a) perbaikan F0 ditinjau sesi yang
+tidak menulisnya, atau diterima owner lewat D1; (b) owner memutuskan F1/F2.
+
+## Adendum 9 Desember 2026 — keputusan owner atas F1 dan F2
+
+Owner memutuskan **F1 (MEDIUM) dan F2 (LOW) diterima sebagai keterbatasan yang tercatat**. Semantik DATA_GAP
+tidak diubah: sesudah bukti stop putus, tidak ada fill dari bar basi, dan quote valid berikutnya menutup posisi di
+harga quote itu. Konsekuensinya harus tetap terlihat saat hasil dipakai:
+
+- **F1.** P&L DATA_GAP bisa lebih baik dari −rugi rencana walau bar sah sesudahnya menyentuh SL. Termasuk
+  variannya di 03B: bar telat-tapi-ditoleransi yang tiba sesudah quote batas.
+- **F2.** P&L DATA_GAP bisa melebihi TP sesudah bukti target-saja.
+- Kedua keterbatasan ini membuat P&L DATA_GAP **cenderung optimistis**. Diagnostik Phase 04 sebaiknya
+  melaporkan jumlah dan porsi P&L dari exit DATA_GAP secara terpisah, sehingga bias ini tidak tersembunyi di
+  angka total.
+- Reproduksi persisnya tetap dikunci sebagai xfail strict di `scripts/b1_review/test_b1_findings.py`. Bila
+  perilakunya berubah, tes itu menjadi XPASS dan gagal, sehingga keterbatasan ini tidak bisa hilang atau berubah
+  diam-diam.
+
+**Status B1 sesudah keputusan ini: tetap OPEN.** Satu syarat tersisa: perbaikan F0 (PR #41, di `main` sejak
+`ff38fa3`) ditinjau sesi yang tidak menulisnya, atau diterima owner lewat D1. Setelah itu disposisi yang wajar
+adalah **CLOSED WITH LIMITATIONS** (F1, F2, INFO-1, INFO-2). Log master, blocker matrix, checklist, dan
+`progres.html` tidak diubah oleh sesi ini. Pembaruan di sana diserahkan ke sesi engineering.
+
+## Adendum 9 Desember 2026 — penerimaan owner atas F0 (D1) dan disposisi akhir
+
+Owner **menerima perbaikan F0 lewat jalur D1** (PR #41, di `main` sejak `ff38fa3`). Perbaikan itu ditulis oleh
+sesi yang sama dengan peninjau dan **tidak ditinjau secara independen**. Statusnya karena itu dicatat sebagai
+**"diterima owner"**, bukan "diverifikasi independen".
+
+Risiko yang diterima owner secara eksplisit:
+
+- Penulis dan peninjau perbaikan F0 adalah sesi dan model yang sama (Claude). Kesalahan yang luput dari penulis
+  bisa luput juga dari pemeriksaan ini.
+- Bukti perbaikan berasal dari penulisnya sendiri:
+  - 6 tes regresi yang gagal tanpa perbaikan dan lolos dengan perbaikan;
+  - probe F0 kini STOP −24,96 di 03B, sama dengan M1;
+  - `tests/` 1.630 passed;
+  - suite dense 46 passed;
+  - CI PR #41 hijau.
+
+**Disposisi B1: CLOSED WITH LIMITATIONS (diterima owner lewat D1).**
+
+| Butir | Status |
+|---|---|
+| Cacat CR-IQA-01 (rantai open tidak tepat waktu) | diperbaiki, diverifikasi peninjau di `933cce5` |
+| F0 (HIGH) — 03B sesudah penutupan terjadwal | diperbaiki di `ff38fa3`, **diterima owner (D1)**; sesudahnya diterima review independen (PR #46, lihat catatan di bawah) |
+| F1 (MEDIUM), F2 (LOW) | keterbatasan tercatat, diterima owner; P&L DATA_GAP cenderung optimistis |
+| INFO-1, INFO-2 | tercatat, tanpa tindakan |
+| INFO-3 (perintah mutasi handoff tanpa `--out`), INFO-4 (conftest probe konsolidasi tidak fail-closed) | tercatat untuk sesi engineering |
+
+Menutup B1 **tidak** mengotorisasi Phase 04. Phase 04 masih butuh data dan kalender yang qualified, spec broker
+(B17), dan otorisasi tertulis owner (B5). Urutan TRADING_PLAN §8 tetap berlaku. Log master, blocker matrix,
+checklist, dan `progres.html` tidak diubah oleh sesi ini; pembaruannya diserahkan ke sesi engineering.
+
+**Catatan sesudahnya (v1.27, 9 Des).** Sesudah adendum ini ditulis, sesi lain yang tidak menulis perbaikan F0
+meninjaunya ([XAUUSD_B1_F0_B16_REREVIEW.md](XAUUSD_B1_F0_B16_REREVIEW.md), PR #46). Verdict sesi itu: **DITERIMA**.
+Perbaikan dinilai setara dengan 03C M1, dan mutan yang mencabut perbaikan maupun mutan yang hanya memajukan satu kursor
+tertangkap. Peninjau itu masih model yang sama (Claude), jadi risiko kesalahan bersama tidak hilang sepenuhnya. Disposisi B1
+tidak berubah: CLOSED WITH LIMITATIONS. Log master, blocker matrix, dan `progres.html` diperbarui di v1.27.
 
 ## Cara mengulang
 

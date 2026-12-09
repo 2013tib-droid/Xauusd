@@ -98,7 +98,8 @@ def test_info2_m1_ambiguous_label_on_unconfirmed_bar():
     assert eng.pnl() == pytest.approx(-24.96, abs=1e-6)
 
 
-# F0 (HIGH, pra-ada) — 03B tidak pernah melanjutkan cakupan sesudah penutupan pasar terjadwal.
+# F0 (HIGH, pra-ada di 933cce5; DIPERBAIKI di cabang perbaikan) — 03B tidak pernah melanjutkan cakupan
+# sesudah penutupan pasar terjadwal.
 # on_quote tidak memajukan covered_until/stop_covered_until saat celah tertutup kalender (scheduled), jadi bar
 # PERTAMA sesudah buka kembali — lengkap, tepat waktu, open terkonfirmasi — dilewati, termasuk sentuhan SL-nya,
 # lalu quote berikutnya menutup DATA_GAP. Engine M1 (03C) di skenario yang sama memberi STOP -24.96.
@@ -117,18 +118,16 @@ def _closure_run(engine_cls):
     return eng
 
 
-@pytest.mark.xfail(strict=True, reason="F0: 03B melewatkan SL di bar pertama sesudah penutupan; DATA_GAP +21.04")
 def test_f0_03b_stop_after_scheduled_reopen():
+    # Diperbaiki sesudah review (replay.py: quote valid sesudah penutupan memajukan kedua kursor).
     eng = _closure_run(Engine03B)
     assert eng.exits()[0]["reason"] == "STOP", eng.exits()
     assert eng.pnl() == pytest.approx(-24.96, abs=1e-6)
 
 
-def test_f0_control_m1_and_03b_magnitude():
-    m1 = _closure_run(EngineM1)
-    assert m1.exits()[0]["reason"] == "STOP" and m1.pnl() == pytest.approx(-24.96, abs=1e-6)
-    b = _closure_run(Engine03B)
-    e = b.exits()
-    assert len(e) == 1 and e[0]["reason"] == "DATA_GAP"
-    assert e[0]["observed_at"] == (T0 + 4 * Engine03B.step).isoformat()
-    assert b.pnl() == pytest.approx(21.04, abs=1e-6)
+def test_f0_control_m1_and_03b_agree():
+    m1, b = _closure_run(EngineM1), _closure_run(Engine03B)
+    for eng in (m1, b):
+        e = eng.exits()
+        assert len(e) == 1 and e[0]["reason"] == "STOP" and eng.pnl() == pytest.approx(-24.96, abs=1e-6)
+    assert b.exits()[0]["observed_at"] == (T0 + 4 * Engine03B.step).isoformat()

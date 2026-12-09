@@ -22,7 +22,8 @@ Yang dibutuhkan, tanyakan sekaligus dalam satu pesan (jangan satu per satu):
 - **Zona waktu server broker** — mis. `Europe/Athens` (UTC+2 musim dingin, UTC+3 musim
   panas). Kalau sudah pernah disebut di sesi ini atau tercatat di `docs/DATA.md`, pakai itu,
   jangan tanya ulang. Kalau ragu, `python3 -m xauusd.cekdata --data <csv>` tanpa
-  `--source-tz` membandingkan kandidat dan menyebut yang cocok. Offset tetap seperti
+  `--source-tz` membandingkan kandidat (termasuk `NY+7` untuk server konvensi NY close)
+  dan menyebut yang cocok. Offset tetap seperti
   `Etc/GMT-3` menggeser semua bar musim dingin 1 jam kalau server ikut DST.
 - **Angka makro dari TradingView** — DXY, US10Y, US20Y: harga terakhir + perubahan
   harian dalam persen. Minta apa adanya, mis. "DXY 99.30 turun 0,25%".

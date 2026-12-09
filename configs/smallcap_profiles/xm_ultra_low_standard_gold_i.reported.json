@@ -1,0 +1,18 @@
+{
+ "_profile": "XM Ultra Low Standard — GOLD.i# (DILAPORKAN OWNER)",
+ "_note": "Angka dilaporkan owner 9 Des 2026 dari jendela spesifikasi MT5, BELUM dari export tools/owner/export_mt5_symbol_spec.py dan BELUM ditinjau. Margin indikatif owner: USD 375,48/lot buy, 375,46/lot sell (konsisten dengan 100 x harga / 1000). Stop-out, komisi, slippage, dan swap belum diketahui (null). Ganti seluruh berkas dengan hasil export bila sudah ada.",
+ "_symbol": "GOLD.i#",
+ "_account_currency": null,
+ "contract_size": 100,
+ "min_lot": 0.01,
+ "lot_step": 0.001,
+ "max_lot": 50,
+ "leverage": 1000,
+ "stop_out_level": null,
+ "commission_per_lot_side": null,
+ "slippage": null,
+ "financing_per_lot_night": null,
+ "effective_date": "2026-12-09",
+ "source": "DILAPORKAN OWNER (MT5 GOLD.i#, Ultra Low Standard) — belum diverifikasi export",
+ "qualified": false
+}

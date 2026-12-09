@@ -35,6 +35,10 @@ class BrokerSpec:
         for name in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage"):
             if not getattr(self, name) > 0:
                 raise ValueError(f"{name} harus > 0")
+        if self.max_lot < self.min_lot:
+            # LOW-2: spec seperti ini tidak bisa membuka posisi apa pun; kalau diterima, semua
+            # peluang tercatat MIN_LOT seolah modalnya yang kurang (menyesatkan pembacaan §3.2).
+            raise ValueError("max_lot harus >= min_lot")
         steps = self.min_lot / self.lot_step
         if abs(steps - round(steps)) > 1e-9:
             raise ValueError("min_lot harus kelipatan lot_step")
@@ -50,8 +54,10 @@ class BrokerSpec:
         dan tetap harus diikat oleh manifest kualifikasi (lihat qualification.py).
         """
         out = []
-        if not self.qualified:
-            out.append("spec tidak berstatus qualified")
+        # LOW-A: hanya boolean True yang sah. String "false"/"no" atau angka bernilai benar di
+        # Python, tetapi bukan pernyataan qualified.
+        if self.qualified is not True:
+            out.append("spec tidak berstatus qualified (harus boolean true)")
         if not self.source.strip():
             out.append("source spec kosong")
         try:
@@ -64,7 +70,11 @@ class BrokerSpec:
     def load(cls, path):
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
-        raw.pop("_note", None)
+        # Kunci berawalan "_" adalah anotasi (catatan, simbol, hasil cek export), bukan parameter spec;
+        # tidak ikut digest. Kunci lain yang tak dikenal tetap ditolak dataclass (TypeError).
+        raw = {k: v for k, v in raw.items() if not k.startswith("_")}
+        if not isinstance(raw.get("qualified", False), bool):
+            raise ValueError(f"qualified harus boolean true/false, bukan {raw['qualified']!r}")
         spec = cls(**raw)
         if spec.qualified and spec.qualification_problems():
             raise ValueError("spec qualified: true tetapi tidak lengkap: " + "; ".join(spec.qualification_problems()))

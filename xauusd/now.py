@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Briefing pra-entry XAUUSD M15 sesuai docs/TRADING_PLAN.md",
     )
     p.add_argument("--data", required=True, help="CSV M15 terbaru dari MT5 (lihat docs/DATA.md)")
-    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel CSV, mis. Europe/Athens (lihat saran xauusd.cekdata)")
+    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel CSV, mis. Europe/Athens atau NY+7 (lihat saran xauusd.cekdata)")
     p.add_argument(
         "--macro",
         action="append",
