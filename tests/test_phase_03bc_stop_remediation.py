@@ -76,3 +76,43 @@ def test_model_lot_floors_at_one_lot_step_without_upward_tolerance(side):
     above, reason = gate.plan(stamp, 2000, 2000.2, side, 2, nextafter(1200.0, 2000), 0)
     assert reason is None and above.lot == exact.lot
     assert above.planned_loss_usd <= above.budget_usd
+
+
+@pytest.mark.parametrize("side", (1, -1))
+@pytest.mark.parametrize("outcome", ("stop", "target", "continue"))
+def test_03b_resumes_stop_evidence_after_scheduled_reopen(side, outcome):
+    """B1 F0: the first complete bar after a scheduled closure is stop/target evidence in 03B, as in M1."""
+    from xauusd.research.calendar import Closure, MarketCalendar
+
+    t = datetime(2025, 2, 11, 9, tzinfo=timezone.utc)
+    step = timedelta(minutes=15)
+    cfg = load_config()
+    reopen = t + 3 * step
+    calendar = MarketCalendar((Closure(t + step, reopen, t - timedelta(days=1)),))
+    signal = SimpleNamespace(entry_at=t, timestamp=t, session_end=None, feature_snapshot={"atr": 2.0},
+                             strategy_id="S01", source_strategy_id="S01", config_hash=cfg.hash,
+                             regime="TRENDING", timeframe="M15", direction="LONG" if side == 1 else "SHORT")
+
+    def news(_):
+        return NewsStatus.CLEAR
+
+    def bar(start, o, h, l, c):
+        return Candle(start, start + step, start + step, OHLC(o, h, l, c),
+                      OHLC(o + .2, h + .2, l + .2, c + .2))
+
+    ex = Execution(cfg, 15, 10_000, news, calendar)
+    ex.on_quote(Quote(t, 2000.0, 2000.2), signal)
+    plan = ex.positions[0].plan
+    ex.on_candle(bar(t, 2000.0, 2000.5, 1999.5, 2000.0))
+    ex.on_quote(Quote(reopen, 2000.0, 2000.2), None)
+    assert ex.positions and ex.positions[0].covered_until == ex.positions[0].stop_covered_until == reopen
+    far = {"stop": 2000.0 - side * 10, "target": 2000.0 + side * 10, "continue": 2000.0}[outcome]
+    ex.on_candle(bar(reopen, 2000.0, max(2000.5, far), min(1999.5, far), 2000.0))
+    exits = [e for e in ex.events if e["event"] == "EXIT"]
+    if outcome == "continue":
+        assert not exits and ex.positions[0].covered_until == reopen + step
+        return
+    assert len(exits) == 1
+    assert exits[0]["reason"] == outcome.upper()
+    assert exits[0]["observed_at"] == (reopen + step).isoformat()
+    assert exits[0]["price"] == pytest.approx(plan.sl - side * cfg.slippage if outcome == "stop" else plan.tp)

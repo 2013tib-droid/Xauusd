@@ -122,6 +122,10 @@ class Execution:
                     self._exit(position, plan.tp, "TARGET_GAP", stamp, at_open=True)
                 elif stamp >= position.deadline:
                     self._exit(position, market_exit, "TIME_STOP", stamp, at_open=True)
+                else:
+                    # A valid quote after a known closure resumes both evidence cursors, as in 03C M1;
+                    # otherwise the first bar after the reopen would be skipped, stop included.
+                    position.covered_until = position.stop_covered_until = stamp
             if not actionable:
                 return
             reason = None
