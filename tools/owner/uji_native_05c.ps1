@@ -77,6 +77,7 @@ if ($LASTEXITCODE -ne 0) { throw "npm build gagal" }
   "sha=$head", "branch=$Branch", "waktu_lokal=$(Get-Date -Format o)",
   "os=$((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version)",
   "python=$(& $py -c "import sys, platform; print(sys.version.split()[0], platform.machine())")",
+  "clock=$(& $py -c "import time; print({n: time.get_clock_info(n).resolution for n in ('monotonic', 'perf_counter', 'time')})")",
   "node=$(node --version)", "powershell=$($PSVersionTable.PSVersion)"
 ) | Out-File -Encoding utf8 (Join-Path $evidence 'environment.txt')
 

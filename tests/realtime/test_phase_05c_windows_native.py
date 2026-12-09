@@ -241,3 +241,45 @@ def test_replacement_identity_guard_refuses_any_change(tmp_path, change):
         sidecars[0].write_bytes(b"")
     with pytest.raises(FileExistsError):
         tick_journal._verify_unchanged(original, current, sidecars)
+
+
+# ---------------------------------------------------------------------------
+# W-NAT-10: resolusi jam untuk batas BAWAH durasi di tes
+# ---------------------------------------------------------------------------
+
+def test_harness_lower_bound_clock_is_fine_grained():
+    """Batas bawah durasi (>= 20 ms) di tes harus diukur dengan perf_counter.
+
+    Python 3.12 di Windows: monotonic() ~15,6 ms (GetTickCount64), sehingga
+    tunggu 25 ms bisa terbaca 16 ms (run 48373964821). perf_counter memakai
+    QueryPerformanceCounter. Kalau asumsi ini pecah, tes batas bawah tidak sah.
+    """
+    import time
+    assert time.get_clock_info("perf_counter").resolution <= 1e-3
+    import threading
+    path = None
+    import tempfile
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "lock.db")
+        held, release = threading.Event(), threading.Event()
+
+        def holder():
+            with closing(sqlite3.connect(path)) as db:
+                db.execute("BEGIN IMMEDIATE")
+                held.set()
+                release.wait(5)
+                time.sleep(.025)
+                db.rollback()
+        thread = threading.Thread(target=holder)
+        thread.start()
+        try:
+            assert held.wait(5)
+            with closing(sqlite3.connect(path, timeout=5)) as db:
+                release.set()
+                start = time.perf_counter()
+                db.execute("BEGIN IMMEDIATE")
+                assert time.perf_counter() - start >= .020
+                db.rollback()
+        finally:
+            release.set()
+            thread.join(5)

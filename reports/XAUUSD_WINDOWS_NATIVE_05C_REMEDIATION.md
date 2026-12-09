@@ -46,10 +46,11 @@ untuk 9 dari 10 berkas; satu-satunya selisih adalah 1 tes di `test_phase_05c_r4_
 | **W-NAT-07** | `xauusd/data_pipeline/ingest.py` mengimpor `fcntl` (khusus POSIX) di tingkat modul → 11 dari 17 error koleksi `tests/` penuh di laptop owner | **Batasan platform / environment** (bukan bagian 33/6) | — | `ingest.py:3` | Tidak diubah (dipatok freeze yang sama). Keputusan: pipeline akuisisi dinyatakan Linux-only, atau dibuka untuk port Windows lewat audit |
 | **W-NAT-08** | Kegagalan ke-33 hanya di laptop owner, `r4_hardening` (owner: "SDK_INTERRUPTED_IPC (1)"). Lulus di Windows hosted | **Belum terklasifikasi — butuh artefak** | 0 (hosted) | `test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown` | Lihat §5 |
 | **W-NAT-09** | Suite 05A di Windows jauh lebih lambat (tes `test_offline_replay…` 28 dt di Linux, > 3 menit di Windows hosted): setiap commit SQLite `synchronous=FULL` memanggil `FlushFileBuffers` | **Karakteristik environment, bukan cacat** | 0 | `xauusd/realtime/storage.py` | Tidak dilonggarkan. Relevan untuk DC-IQA-01 (timing native) — perlu diukur di laptop owner |
+| **W-NAT-10** | Tes `test_foreground_transaction_deadline[lock]` mengukur batas **bawah** (tertahan lock ≥ 20 ms) dengan `time.monotonic()`. Di Python 3.12 Windows resolusinya ±15,6 ms (`GetTickCount64`), jadi 25 ms nyata terbaca 16 ms. Muncul terputus-putus setelah kegagalan lain hilang (run 48373964821) | **Cacat test harness** | 1 F (intermiten) | `test_phase_05c_r5_1_publication.py` | Diukur dengan `perf_counter()`; ambang 20 ms tidak diubah. Catatan produksi: tenggat di `sdk_worker`/`tick_capture` juga memakai `monotonic` sehingga di Python 3.12 Windows terkuantisasi ±15,6 ms (cadangan seperti `RECOVERY_SCHEDULING_RESERVE` 5 ms lebih kecil dari satu tick). Tidak diubah di PR ini; masuk DC-IQA-01. Skrip owner kini merekam resolusi jam |
 
 Ringkas: **2 cacat production code diperbaiki** (W-NAT-01, -02), **1 cacat production code dicatat tapi dipatok freeze** (W-NAT-06),
 **2 cacat test harness diperbaiki** (W-NAT-03, -04), **1 cacat dependensi diperbaiki** (W-NAT-05), **1 batasan platform** (W-NAT-07),
-**1 belum terkonfirmasi** (W-NAT-08), **1 karakteristik environment** (W-NAT-09).
+**1 belum terkonfirmasi** (W-NAT-08), **1 karakteristik environment** (W-NAT-09), **1 cacat harness intermiten** (W-NAT-10) yang juga membuka catatan timing produksi untuk DC-IQA-01.
 
 ## 4. Matriks per tes (baseline Windows hosted + kegagalan owner yang tidak tereproduksi)
 
@@ -144,6 +145,7 @@ mengganti jurnal").
 | W-NAT-05 | Workflow W-NAT memasang **hanya** requirements (tanpa `httpx` terpisah) + `pip check`; error koleksi akan muncul lagi kalau pin hilang |
 | W-NAT-06 | `test_atomic_storage_publishes_under_windows_fsync_rules` `xfail(strict=True)` |
 | W-NAT-08 | Belum ada; menunggu artefak |
+| W-NAT-10 | `test_foreground_transaction_deadline` memakai `perf_counter`; `test_harness_lower_bound_clock_is_fine_grained` mengunci asumsi resolusi ≤ 1 ms dan batas bawah 20 ms pada lock SQLite nyata |
 
 ## 8. CI
 
