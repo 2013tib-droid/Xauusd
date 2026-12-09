@@ -163,7 +163,8 @@ pandas 3.1.2), Node 22, dashboard `web/quantlab` dibangun.
 | `node web/tests/no_lookahead.mjs` | 4.308 pemeriksaan, lolos |
 | `python web/tests/make_fixture.py` | fixture tidak berubah |
 | `python scripts/check_secrets_tracked.py` | `SECRET_TRACKED_OK` |
-| CI hosted | CI_RESULT |
+| `python -m pytest tests/realtime` (sesi ini, keadaan `17381e5`, dashboard dibangun) | **596 passed, 5 skipped, 0 failed** (14 menit 42 detik) |
+| CI hosted, PR [#48](https://github.com/2013tib-droid/Xauusd/pull/48) di `7ad7f55` | `Situs & Uji` (check wajib `uji`, termasuk tes penuh, paritas, no-lookahead, fixture, dataset, kredensial) [48294151152](https://github.com/2013tib-droid/Xauusd/actions/runs/48294151152) **success**; `Main INT-CAL provenance` 48294150996 **success**; `Phase 02B INT-CAL` 48294151160 **success** |
 
 ## 7. Commit dan PR
 
@@ -173,7 +174,7 @@ pandas 3.1.2), Node 22, dashboard `web/quantlab` dibangun.
 | `64fd905` | R5.3: `tick_density`, perbaikan `storage_limits` baca-saja, runbook pilot 2 jam, laporan R5.3 (cherry-pick dari `0aab2a4`, worktree sub-agen). |
 | commit dokumentasi | Laporan ini, lembar tugas laptop, log master v1.26, `web/progres.html`. |
 
-PR: lihat deskripsi PR cabang `claude/xauusd-quantlab-engineering-2fbhe6` (dibuka sesi ini, **tidak** di-merge).
+PR: [#48](https://github.com/2013tib-droid/Xauusd/pull/48), dibuka sesi ini, **tidak** di-merge. Merge = keputusan owner.
 
 ## 8. Blocker tersisa
 
