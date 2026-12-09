@@ -11,6 +11,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 import zlib
 
+from ...durable import fsync_directory, fsync_file
 from .batch import ClockAnomaly, MINUTE, SECOND, Tick
 
 
@@ -788,12 +789,7 @@ def _finish_replay(journal, source):
 
 
 def _sync_directory(path):
-    if os.name == "posix":
-        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+    fsync_directory(path)
 
 
 def _publish_replay(staged, output, replace):
@@ -839,7 +835,7 @@ def replay_ticks(source, output, *, replace=False):
                 _finish_replay(journal, db)
             finally:
                 journal.close()
-        with staged.open("rb") as handle:
-            os.fsync(handle.fileno())
+        # W-NAT-01: handle baca-saja gagal di FlushFileBuffers Windows (EBADF).
+        fsync_file(staged)
         _publish_replay(staged, output, replace)
         _sync_directory(output.parent)

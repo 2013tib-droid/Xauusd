@@ -9,6 +9,8 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
+from ..durable import fsync_file
+
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -43,8 +45,8 @@ def atomic(path, *, immutable=False):
     temp = Path(name)
     try:
         yield temp
-        with temp.open("rb") as stream:
-            os.fsync(stream.fileno())
+        # W-NAT-01: handle baca-saja gagal di FlushFileBuffers Windows (EBADF).
+        fsync_file(temp)
         if immutable:
             # Never overwrite, including when two processes publish concurrently.
             try:

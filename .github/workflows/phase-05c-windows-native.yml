@@ -14,7 +14,7 @@ on:
       - xauusd/data_pipeline/**
       - xauusd/durable.py
       - tests/realtime/**
-      - tests/test_durable.py
+      -
       - requirements-realtime.txt
       - requirements-data.txt
       - scripts/windows/uji_native_05c.ps1
@@ -35,7 +35,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,20 +43,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install (persis seperti runbook owner, tanpa paket tambahan)
-        run: python -m pip install -r requirements-data.txt -r requirements-realtime.txt
-      - name: "Baseline A: lingkungan runbook (tanpa httpx), seperti owner"
-        continue-on-error: true
-        run: >
-          python -m pytest tests/realtime -q -rfE -p no:cacheprovider
-          --continue-on-collection-errors --junitxml=baseline-a-${{ matrix.os }}.xml
-      - name: "Baseline B: suite penuh (httpx seperti CI hosted)"
-        continue-on-error: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Persis seperti runbook owner (docs/PHASE_05C_WINDOWS_DEPLOYMENT.md): tanpa
+      # paket tambahan di luar requirements, supaya celah dependensi ikut tertangkap.
+      - name: Install (persis seperti runbook owner)
         run: |
-          python -m pip install httpx==0.28.1
-          python -m pytest tests/realtime -q -rfE -p no:cacheprovider --junitxml=baseline-b-${{ matrix.os }}.xml
+          python -m pip install -r requirements-data.txt -r requirements-realtime.txt
+          python -m pip check
+      - name: Build dashboard (dibutuhkan tes API dashboard)
+        run: |
+          npm ci --prefix web/quantlab
+          npm run build --prefix web/quantlab
+      - name: Suite realtime (termasuk regresi W-NAT)
+        run: >
+          python -m pytest tests/realtime -v -rfE -p no:cacheprovider
+          -o faulthandler_timeout=180 --durations=25
+          --junitxml=pytest-realtime-${{ matrix.os }}.xml
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: baseline-${{ matrix.os }}
-          path: baseline-*.xml
+          name: pytest-realtime-${{ matrix.os }}
+          path: pytest-realtime-${{ matrix.os }}.xml

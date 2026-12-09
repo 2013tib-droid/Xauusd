@@ -1,0 +1,158 @@
+"""Regresi Windows native (W-NAT) untuk Phase 05C, uji owner 9 Des 2026.
+
+W-NAT-01: fsync harus jalan di Windows tanpa melemahkan durability.
+
+Di Windows tes ini memakai ``os.fsync`` asli (FlushFileBuffers). Di POSIX,
+fixture ``windows_fsync`` meniru aturan Windows: ``fsync`` pada descriptor
+baca-saja gagal dengan EBADF. Dengan begitu CI Linux ikut menangkap regresi
+yang sebelumnya hanya muncul di laptop owner.
+"""
+
+import errno
+import os
+import sqlite3
+from contextlib import closing
+
+import pytest
+
+from xauusd import durable
+
+
+@pytest.fixture
+def windows_fsync(monkeypatch):
+    """Tegakkan semantik FlushFileBuffers: descriptor wajib punya akses tulis."""
+    calls = []
+    if os.name == "nt":
+        real = os.fsync
+
+        def record(fd):
+            calls.append(fd)
+            return real(fd)
+        monkeypatch.setattr(os, "fsync", record)
+        return calls
+
+    import fcntl
+    real = os.fsync
+
+    def strict(fd):
+        calls.append(fd)
+        mode = fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE
+        import stat
+        if mode == os.O_RDONLY and not stat.S_ISDIR(os.fstat(fd).st_mode):
+            raise OSError(errno.EBADF, "Bad file descriptor (emulasi Windows)")
+        return real(fd)
+    monkeypatch.setattr(os, "fsync", strict)
+    return calls
+
+
+def test_emulation_reproduces_the_owner_failure(tmp_path, windows_fsync):
+    """Pola lama (handle baca-saja) harus gagal di bawah aturan Windows."""
+    path = tmp_path / "x.bin"
+    path.write_bytes(b"abc")
+    with pytest.raises(OSError) as caught:
+        with path.open("rb") as handle:
+            os.fsync(handle.fileno())
+    assert caught.value.errno == errno.EBADF
+
+
+def test_fsync_file_flushes_through_a_writable_handle(tmp_path, windows_fsync):
+    path = tmp_path / "x.bin"
+    path.write_bytes(b"abc")
+    durable.fsync_file(path)
+    assert len(windows_fsync) == 1
+    assert path.read_bytes() == b"abc"
+
+
+def test_fsync_file_does_not_modify_or_truncate(tmp_path):
+    path = tmp_path / "x.bin"
+    payload = os.urandom(4096)
+    path.write_bytes(payload)
+    before = os.stat(path)
+    durable.fsync_file(path)
+    assert path.read_bytes() == payload and os.stat(path).st_size == before.st_size
+
+
+def test_fsync_file_failure_propagates(tmp_path, monkeypatch):
+    """Fail-closed: kegagalan fsync tidak boleh ditelan."""
+    path = tmp_path / "x.bin"
+    path.write_bytes(b"abc")
+
+    def disk_full(_):
+        raise OSError(errno.ENOSPC, "disk full")
+    monkeypatch.setattr(os, "fsync", disk_full)
+    with pytest.raises(OSError) as caught:
+        durable.fsync_file(path)
+    assert caught.value.errno == errno.ENOSPC
+
+
+def test_fsync_file_refuses_missing_file(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        durable.fsync_file(tmp_path / "missing.bin")
+    assert not (tmp_path / "missing.bin").exists()
+
+
+def test_fsync_directory_posix_failure_propagates(tmp_path, monkeypatch):
+    calls = []
+
+    def fail(fd):
+        calls.append(fd)
+        raise OSError(errno.EIO, "injected")
+    monkeypatch.setattr(os, "fsync", fail)
+    if os.name == "posix":
+        with pytest.raises(OSError):
+            durable.fsync_directory(tmp_path)
+        assert calls
+    else:
+        durable.fsync_directory(tmp_path)  # batasan residual yang terdokumentasi
+        assert calls == []
+
+
+def test_atomic_storage_publishes_under_windows_fsync_rules(tmp_path, windows_fsync):
+    storage = pytest.importorskip("xauusd.data_pipeline.storage",
+                                  reason="pyarrow wajib dari requirements-data.txt")
+    target = tmp_path / "out" / "data.json"
+    with storage.atomic(target) as temp:
+        temp.write_text("{}")
+    assert target.read_text() == "{}" and windows_fsync
+
+
+START = 1_800_000_000_000
+BINDING = ["W-NAT fixture", "XAUUSD"]
+
+
+def _tick_journal(tmp_path):
+    from xauusd.realtime.market_data import tick_journal
+    from xauusd.realtime.market_data.batch import Page
+    journal = tick_journal.TickJournal(tmp_path / "capture.db", BINDING, START)
+    observation = Page(START, START + 5000, START + 7000, 0, ())
+    journal.ingest((observation,), observation.retrieved_ms, journal.checkpoint())
+    return tick_journal, journal
+
+
+def test_tick_replay_publishes_under_windows_fsync_rules(tmp_path, windows_fsync):
+    """Reproduksi langsung tick_journal.py:842–843 (kelompok kegagalan native terbesar)."""
+    tick_journal, journal = _tick_journal(tmp_path)
+    journal.close()
+    output = tmp_path / "published.db"
+    tick_journal.replay_ticks(tmp_path / "capture.db", output)
+    assert windows_fsync
+    with closing(sqlite3.connect(output)) as db:
+        assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+        assert db.execute("SELECT count(*) FROM replay_complete").fetchone() == (1,)
+    assert not list(tmp_path.glob(".tick-replay-*"))
+
+
+def test_tick_replay_fsync_failure_publishes_nothing(tmp_path, monkeypatch):
+    """Fail-closed: kalau fsync staged gagal, output tidak boleh muncul."""
+    tick_journal, journal = _tick_journal(tmp_path)
+    journal.close()
+
+    def disk_full(_):
+        raise OSError(errno.ENOSPC, "disk full")
+    monkeypatch.setattr(durable, "fsync_file", disk_full)
+    monkeypatch.setattr(tick_journal, "fsync_file", disk_full)
+    output = tmp_path / "published.db"
+    with pytest.raises(OSError):
+        tick_journal.replay_ticks(tmp_path / "capture.db", output)
+    assert not output.exists()
+    assert not list(tmp_path.glob(".tick-replay-*"))
