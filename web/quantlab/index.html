@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Experimental XAUUSD signal dashboard for Phase 05A execution v2.">
+  <meta name="poll-ms" content="1600">
+  <title>XAUUSD QuantLab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main-content">Skip to content</a>
+  <aside class="rail">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">Au</span><span><b>QuantLab</b><small>XAUUSD TERMINAL</small></span></a>
+    <nav aria-label="Dashboard">
+      <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span>Overview</a>
+      <a href="#signals" data-view="signals"><span aria-hidden="true">⌁</span>Signals</a>
+      <a href="#history" data-view="history"><span aria-hidden="true">◴</span>History</a>
+      <a href="#research" data-view="research"><span aria-hidden="true">◇</span>Research</a>
+      <a href="/market-data" id="market-data-link" hidden>Market data</a>
+      <a href="#system" data-view="system"><span aria-hidden="true">⌘</span>System</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="scope"><span class="kicker">EXECUTION SCOPE</span><strong>Signal only</strong><span>Live trading disabled</span></div>
+      <div class="release"><span>PHASE 05B</span><span id="rail-version">API v2</span></div>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="toolbar">
+      <div class="toolbar-context"><span class="context-asset">XAUUSD</span><span class="context-divider"></span><span id="environment-label">Experimental desk</span></div>
+      <div class="toolbar-actions">
+        <span id="feed-chip" class="badge neutral">Connecting</span>
+        <label class="zone-label"><span class="sr-only">Display timezone</span>
+          <select id="timezone"><option value="Asia/Jakarta" selected>Asia/Jakarta</option><option value="UTC">UTC</option></select>
+        </label>
+        <button class="refresh" id="refresh" title="Refresh from server" aria-label="Refresh from server">↻</button>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <div class="view-heading">
+        <div><div class="kicker gold" id="view-kicker">MARKET TERMINAL</div><h1 id="view-title">Market overview</h1><p id="view-description">Gold spot pricing, closed candles and experimental setups.</p></div>
+        <span class="badge scope-badge">EXPERIMENTAL</span>
+      </div>
+      <div id="notice" class="notice" role="status"></div>
+
+      <section id="overview" class="view" aria-labelledby="view-title">
+        <div class="metrics" id="metrics">
+          <article class="metric"><div>Bid <span>USD</span></div><strong id="bid">—</strong><small>Last received</small></article>
+          <article class="metric"><div>Ask <span>USD</span></div><strong id="ask">—</strong><small>Last received</small></article>
+          <article class="metric"><div>Spread <span>USD</span></div><strong id="spread">—</strong><small>Ask − bid</small></article>
+          <article class="metric"><div>Data age <span id="source-kind">—</span></div><strong id="data-age">—</strong><small id="market-time">Awaiting quote</small></article>
+        </div>
+        <div class="overview-grid" id="overview-grid">
+          <article class="panel chart-panel" id="chart-panel">
+            <header class="panel-heading">
+              <div><h2>Price action</h2><p id="chart-source">XAUUSD · Bid OHLC</p></div>
+              <div class="segmented" role="group" aria-label="Candle timeframe">
+                <button data-frame="M1" aria-pressed="false">M1</button><button data-frame="M5" aria-pressed="true">M5</button>
+                <button data-frame="M15" aria-pressed="false">M15</button><button data-frame="H1" aria-pressed="false">H1</button>
+              </div>
+            </header>
+            <div class="plot-host">
+              <canvas id="chart" hidden aria-hidden="true"></canvas>
+              <div id="chart-empty" class="empty chart-empty" role="status">Loading closed candles…</div>
+            </div>
+            <div class="chart-foot"><span><i class="square up"></i>Up <i class="square down"></i>Down</span><span id="chart-count">Closed candles</span></div>
+            <details id="candle-details" class="candle-details" hidden><summary>Inspect candle data</summary>
+              <div class="candle-controls"><button id="older-candle" type="button">Previous candle</button><button id="newer-candle" type="button">Next candle</button></div>
+              <dl id="candle-values" class="value-grid" aria-live="polite"></dl>
+            </details>
+          </article>
+          <article class="panel setup-panel" id="setup-panel">
+            <header class="panel-heading"><div><h2>Latest setups</h2><p>Published direction · Current eligibility</p></div><a class="text-link" href="#signals">All series</a></header>
+            <div id="overview-setups" class="setup-list"><div class="empty">Loading signal series…</div></div>
+          </article>
+        </div>
+        <article class="panel feed-panel">
+          <header class="panel-heading"><div><h2>Feed summary</h2><p>Source and freshness from the execution API</p></div><a class="text-link" href="#system">System diagnostics</a></header>
+          <dl id="feed-summary" class="value-grid"></dl>
+        </article>
+      </section>
+
+      <section id="signals" class="view" aria-labelledby="view-title" hidden>
+        <div id="series-grid" class="series-grid"></div>
+      </section>
+
+      <section id="history" class="view" aria-labelledby="view-title" hidden>
+        <article class="panel">
+          <div class="panel-heading history-heading">
+            <div><h2>Published decisions</h2><p id="history-snapshot">Loading publication journal…</p></div>
+            <div class="history-filters">
+              <label>Timeframe <select id="history-frame"><option value="">All timeframes</option><option>M5</option><option>M15</option></select></label>
+              <label>Strategy <select id="history-strategy"><option value="">All strategies</option><option>S01</option><option>S02</option><option>S03</option><option>S04</option><option>S05</option></select></label>
+            </div>
+          </div>
+          <div id="history-results" class="history-results"></div>
+          <footer class="pager"><span id="page-number">Page 1</span><div><button id="prev-page">Previous</button><button id="next-page">Next</button></div></footer>
+        </article>
+      </section>
+
+      <section id="research" class="view" aria-labelledby="view-title" hidden>
+        <article class="panel research-panel">
+          <header class="panel-heading"><div><h2>Research gates</h2><p>Phase 05B scope and qualification record</p></div></header>
+          <dl class="research-gates">
+            <div><dt>Research engineering</dt><dd><span class="badge good">Ready</span></dd></div>
+            <div><dt>Historical data qualification</dt><dd><span class="badge warning">Blocked</span></dd></div>
+            <div><dt>Historical validation</dt><dd><span class="badge warning">Blocked</span></dd></div>
+            <div><dt>Strategy qualification</dt><dd><span class="badge neutral">No qualified strategy</span></dd></div>
+            <div><dt>Live broker connectivity</dt><dd><span class="badge neutral">Not verified</span></dd></div>
+            <div><dt>Live trading</dt><dd><span class="badge neutral">Disabled</span></dd></div>
+            <div><dt>Profitability</dt><dd><span class="badge neutral">Not verified</span></dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="system" class="view" aria-labelledby="view-title" hidden>
+        <div id="system-grid" class="system-grid"></div>
+      </section>
+      <footer class="main-foot"><span>XAUUSD QuantLab</span><span>Experimental · Live trading disabled</span></footer>
+    </main>
+  </div>
+
+  <dialog id="details" aria-labelledby="detail-title">
+    <header class="panel-heading"><div><h2 id="detail-title">Publication detail</h2><p>Immutable journal record</p></div><button id="close-detail" aria-label="Close publication detail">Close</button></header>
+    <div id="detail-content"></div>
+  </dialog>
+</body>
+</html>

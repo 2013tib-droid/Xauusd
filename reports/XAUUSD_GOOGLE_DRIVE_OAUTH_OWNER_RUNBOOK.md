@@ -95,9 +95,62 @@ Harapkan `REFRESH_VERIFIED`, `READ_ONLY_RECONCILED` atau `REAUTHORIZED_RECONCILE
 
 | Keluaran atau gejala | Tindakan |
 |---|---|
-| `AUTHORIZATION_REQUIRED_OR_REFUSED` | Periksa pilihan akun, status Testing, pencabutan izin dan callback localhost. Jalankan otorisasi ulang hanya dengan persetujuan dan klien asli. |
-| `CREDENTIAL_PROTECTION_REFUSED` | Periksa pemilik dan ACL NTFS, lokasi dan kondisi state DPAPI. Pulihkan state asli lewat prosedur privat. |
+| `TOKEN_ENDPOINT_UNAVAILABLE_RETRY` (kode keluar 4) | Endpoint token Google sedang tidak bisa dijangkau atau sementara gagal (timeout, koneksi putus, HTTP 408/429/5xx). State dan grant tersimpan tidak diubah. Jangan otorisasi ulang. Tunggu koneksi stabil, jalankan `refresh` sampai `REFRESH_VERIFIED`, lalu ulangi perintah. Bila yang terputus adalah perintah tulis, jalankan `reconcile` dulu dan lanjutkan dengan `resume` (izin terpisah) bila jendela sintetis sudah dimulai. Bila terus berulang selama berjam-jam, periksa jaringan, proxy dan status layanan Google sebelum eskalasi. |
+| `AUTHORIZATION_REQUIRED_OR_REFUSED` | Grant ditolak secara definitif: `invalid_grant` (token dicabut, kedaluwarsa pada mode Testing, kata sandi diganti), penolakan lain dari endpoint token, atau persetujuan dibatalkan. Periksa pilihan akun, status Testing, pencabutan izin dan callback localhost. Jalankan otorisasi ulang hanya dengan persetujuan dan klien asli. |
+| `CREDENTIAL_PROTECTION_REFUSED` | Periksa pemilik dan ACL NTFS, lokasi dan kondisi state DPAPI. Pulihkan state asli lewat prosedur privat. Bila muncul sejak `authorize` pertama yang terputus, ikuti bagian 6. |
 | `DIAGNOSTIC_REFUSED_CHECK_CAPACITY_BINDING_AND_LOCAL_STATE` | Periksa cadangan kedua volume, folder, izin owner-only dan akses ke ID yang sudah dicatat. Simpan state. Eskalasikan ID hilang, duplikasi atau ketidakcocokan hash ke peninjau. |
 | Peramban tidak terbuka atau kembali | Gunakan peramban default pada komputer yang menjalankan perintah, pastikan klien bertipe Desktop dan callback 127.0.0.1 diizinkan. |
+
+Kode keluar: `0` berhasil, `2` ditolak (fail-closed, lihat keluaran di atas), `3` interupsi sintetis yang disengaja (`SYNTHETIC_INTERRUPTED_RUN_RESUME`), `4` endpoint token sementara tidak tersedia (`TOKEN_ENDPOINT_UNAVAILABLE_RETRY`). Hanya `AUTHORIZATION_REQUIRED_OR_REFUSED` yang dapat berujung pada otorisasi ulang.
+
+## 6. Reset manual: crash saat instalasi pertama (OA-IQA-03)
+
+Penyimpanan menulis penanda `installation.locked` lebih dulu, baru `state.dpapi`. Bila `authorize` pertama terputus tepat di antara kedua penulisan itu (listrik padam, proses dihentikan paksa, sistem crash), folder privat berisi penanda tanpa state. **Kasus ini tidak dipulihkan otomatis.** Kode sengaja menolak setiap perintah, termasuk `preflight` dan `authorize`, dengan `CREDENTIAL_PROTECTION_REFUSED`, karena dari isi folder saja alat tidak dapat membedakan crash instalasi pertama dari state asli yang hilang atau dihapus. Reset hanya sah bila semua syarat di bawah terpenuhi.
+
+**Syarat (semua harus benar):**
+
+1. `authorize` pada instalasi ini belum pernah mencetak `AUTHORIZATION_BOUND`. Jika keluaran itu pernah muncul, state asli pernah tersimpan. Jangan reset. Eskalasikan ke peninjau.
+2. `provision`, `upload`, `interrupt` atau `resume` belum pernah dijalankan pada instalasi ini.
+3. `preflight` sekarang menghasilkan `CREDENTIAL_PROTECTION_REFUSED`.
+4. `installation.locked` ada, `state.dpapi` tidak ada, dan folder hanya berisi `client.oauth.json`, `installation.guard`, `installation.locked` serta sisa tulis atomik `.state.dpapi.<32 heksa>.part` atau `.installation.locked.<32 heksa>.part`.
+
+Syarat ini aman karena state pertama hanya ditulis di akhir `authorize`, setelah persetujuan dan pertukaran token. Sebelum titik itu alat hanya membaca identitas akun dari Drive. Belum ada folder, reservasi atau objek Drive yang perlu direkonsiliasi.
+
+Jalankan dari terminal tempat `$python` sudah diset seperti pada bagian 1. Pastikan tidak ada jendela lain yang sedang menjalankan diagnostik.
+
+```powershell
+$priv = Join-Path $env:LOCALAPPDATA 'XAUUSD QuantLab\DriveOAuth'
+& $python -m scripts.low_storage.drive_diagnostic preflight   # harapkan CREDENTIAL_PROTECTION_REFUSED
+$items = Get-ChildItem -LiteralPath $priv -Force
+if ($items | Where-Object { ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $_.PSIsContainer }) {
+    throw 'Ada link atau subfolder. Jangan reset; eskalasikan ke peninjau.' }
+if (Test-Path -LiteralPath (Join-Path $priv 'state.dpapi')) { throw 'state.dpapi ada. Ini bukan kasus OA-IQA-03.' }
+$marker = Join-Path $priv 'installation.locked'
+if (-not (Test-Path -LiteralPath $marker)) { throw 'Penanda tidak ada. Ini bukan kasus OA-IQA-03.' }
+if ((Get-Content -LiteralPath $marker -Raw) -cne "XAUUSD Drive diagnostic installation`n") {
+    throw 'Isi penanda tidak dikenal. Jangan reset; eskalasikan ke peninjau.' }
+$allowed = 'client.oauth.json', 'installation.guard', 'installation.locked'
+$other = $items | Where-Object { $_.Name -cnotin $allowed -and
+    $_.Name -cnotmatch '^\.(state\.dpapi|installation\.locked)\.[0-9a-f]{32}\.part$' }
+if ($other) { throw 'Ada file lain. Bukan crash instalasi pertama. Jangan reset; eskalasikan ke peninjau.' }
+$items | Where-Object Name -cmatch '\.part$' | Remove-Item -Force
+Remove-Item -LiteralPath $marker -Force
+```
+
+Yang dihapus hanya penanda dan sisa `.part`. Sisa `.state.dpapi.*.part` bisa berisi token terenkripsi DPAPI yang tidak lengkap, jadi ikut dihapus. Jangan hapus atau ganti `client.oauth.json`, `installation.guard`, folder privat atau ACL-nya. Jangan buat folder ulang. Jangan menyalin daftar file atau isinya ke mana pun.
+
+Refresh token dari percobaan yang terputus sudah diterbitkan Google tetapi tidak pernah tersimpan. Bila ingin membersihkannya, cabut akses aplikasi ini di **Akun Google → Keamanan → Koneksi pihak ketiga** *sebelum* otorisasi ulang. Pencabutan itu berlaku untuk semua token klien ini, jadi jangan lakukan setelah `authorize` berikutnya berhasil.
+
+**Verifikasi:**
+
+```powershell
+icacls "$priv"
+& $python -m scripts.low_storage.drive_diagnostic preflight
+& $python -m scripts.low_storage.drive_diagnostic authorize
+& $python -m scripts.low_storage.drive_diagnostic inspect
+Test-Path -LiteralPath (Join-Path $priv 'state.dpapi'), (Join-Path $priv 'installation.locked')
+```
+
+Harapkan ACL tetap hanya pengguna Windows saat ini, lalu `OFFLINE_PREFLIGHT_OK`, `AUTHORIZATION_BOUND`, `READ_ONLY_OK free_bytes=… folder=pending`, dan `True` dua kali. Jika salah satu langkah gagal, berhenti dan eskalasikan ke peninjau hanya dengan kode keluaran.
 
 `BACKUP_NOT_ESTABLISHED` dan `HISTORICAL_PILOT_NO_GO` tetap berlaku. Pemeriksaan Windows CI memakai data sintetis. Pengujian akun, perangkat pemilik, transfer native dan pemulihan independen mengikuti gerbang terpisah.

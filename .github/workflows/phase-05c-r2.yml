@@ -1,0 +1,86 @@
+name: Phase 05C-R2 market data integrity
+
+on:
+  push:
+    branches: [codex/phase-05c-r2-market-data-integrity]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONTZPATH: ""
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify candidate and protected baseline
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python scripts/check_phase_05c_r2_freeze.py
+          git worktree add --detach "$RUNNER_TEMP/phase-05c-r-failed" 74648128f17e15bd7afa704b7f4a94dda088f5ed
+          (cd "$RUNNER_TEMP/phase-05c-r-failed" && python scripts/check_phase_05c_r_freeze.py)
+          git worktree add --detach "$RUNNER_TEMP/phase-05c-base" d6931bd0c1e76dccd4144f8946eb75631354a684
+          (cd "$RUNNER_TEMP/phase-05c-base" && python scripts/check_phase_05c_freeze.py)
+          python scripts/check_dataset_commit.py
+          printf 'Tested SHA %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned dependencies and build dashboard
+        run: |
+          python -m pip install -r requirements-data.txt -r requirements-realtime.txt jsonschema==4.26.0 httpx==0.28.1 playwright==1.62.0
+          python -m pip check
+          npm ci --prefix web/quantlab
+          npm test --prefix web/quantlab
+          python -m playwright install --with-deps chromium
+      - name: Run Python suite and legacy parity checks
+        run: |
+          python -m pytest -q tests/ scripts/test_phase_02b_alt2.py --junitxml="$RUNNER_TEMP/phase-05c-r2-regression.xml"
+          python tests/realtime/smoke_phase_05a_iqa.py
+          python tests/realtime/smoke_phase_05a_latency_v2.py
+          node web/tests/parity.mjs
+          node web/tests/engine_regression.mjs
+          python web/tests/make_fixture.py
+          git diff --exit-code -- web/tests/
+          bash web/build.sh
+      - name: Verify dashboard contracts and browser flows
+        run: |
+          python -m xauusd.realtime replay --source mock --execution-contract v2 --db "$RUNNER_TEMP/execution.sqlite3"
+          python -m xauusd.realtime.market_data fixture --db "$RUNNER_TEMP/capture.sqlite3"
+          python -m xauusd.realtime.market_data replay --db "$RUNNER_TEMP/capture.sqlite3" --output "$RUNNER_TEMP/replay.sqlite3"
+          python -m web.quantlab.tests.expired_fixture "$RUNNER_TEMP/expired.sqlite3"
+          python -m web.quantlab.serve --db "$RUNNER_TEMP/execution.sqlite3" --market-data-db "$RUNNER_TEMP/capture.sqlite3" > "$RUNNER_TEMP/dashboard.log" 2>&1 &
+          dashboard=$!
+          python -m web.quantlab.serve --db "$RUNNER_TEMP/expired.sqlite3" --port 3001 > "$RUNNER_TEMP/expired.log" 2>&1 &
+          expired=$!
+          trap 'kill "$dashboard" "$expired" 2>/dev/null || true' EXIT
+          for port in 3000 3001; do
+            for attempt in {1..50}; do
+              if curl -fsS "http://127.0.0.1:$port/openapi.json" -o /dev/null; then break; fi
+              sleep 0.2
+            done
+            curl -fsS "http://127.0.0.1:$port/openapi.json" -o /dev/null
+          done
+          python web/quantlab/tests/browser.py --expired-base http://127.0.0.1:3001
+          python -m web.quantlab.tests.signal_browser
+          python -m web.quantlab.tests.market_data_browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-05c-r2-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/phase-05c-r2-regression.xml
+            ${{ runner.temp }}/dashboard.log
+            ${{ runner.temp }}/expired.log
+          if-no-files-found: ignore

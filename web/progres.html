@@ -102,7 +102,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.21, 7 Desember 2026 (keputusan owner: akun cent dulu, tambah modal sebagai cadangan; sebelumnya v1.20 pengambilalihan engineering oleh Claude).</p>
+  <p class="hint">Per log versi 1.26, 9 Desember 2026 (spec Standard/Micro dan kelayakan modal; zona <code>NY+7</code>; backtest diagnostik reproducible dengan holdout terkunci; penjaga kredensial di check wajib; alat kepadatan tick dan runbook pilot 2 jam; koreksi: perbaikan R51-IQA belum di <code>main</code>; sebelumnya v1.25: perbaikan simulator B16 di PR #42 menunggu tinjauan ulang; tiga celah CI ditutup; pelindung holdout <code>--until</code>; revisi <code>cekdata</code> milikmu belum ada di GitHub; sebelumnya v1.24: riset bukti broker C1–C3 tercatat sebagai pra-bukti: situs XM dan Dukascopy menolak akses dari cloud, jadi C2 belum terjawab; sebelumnya v1.23: kode riset 03B/03C kini ada di <code>main</code> lewat PR #31; paket review independen B1/B16 siap; perbaikan CI check <code>uji</code> yang saling membatalkan; sebelumnya v1.22 tes mutan simulator 23/23 dan OA-IQA-02/03).</p>
 
   <div class="summary">
     <div class="tile">
@@ -143,6 +143,57 @@
     backtest terlalu optimis pada kondisi data bolong, jadi validasi historis belum boleh mulai.
     Yang paling menentukan sekarang ada di tanganmu: konfigurasi Google, hak data, dan izin pilot.
     Belum ada strategi yang boleh dipakai, belum ada sinyal yang boleh diikuti, dan belum ada izin trading live.
+  </div>
+</div>
+
+<!-- ============================================================ PAPAN KERJA v1.26 -->
+<div class="card" id="papan-kerja">
+  <h2>Papan kerja v1.26 — siapa mengerjakan apa</h2>
+  <p class="hint">9 Desember 2026, sesi engineering lanjutan. Semua angka simulator dan backtest di sini <strong>sintetis</strong>. Status di kolom "Selesai" adalah engineering yang diuji penulisnya sendiri, bukan QA independen. Bukti: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_ENGINEERING_V126.md">laporan v1.26</a>.</p>
+  <div class="tablewrap">
+    <table class="reg">
+      <thead><tr><th>Kolom</th><th>Butir</th></tr></thead>
+      <tbody>
+        <tr><td>Claude / cloud</td><td>
+          Menunggu merge PR v1.26 lalu cek CI <code>uji</code> di <code>main</code>.
+          Menggabungkan revisi <code>cekdata</code> owner (L1) dengan kandidat zona <code>NY+7</code> bila owner sudah push.
+          Menyambungkan simulator RQ-01 ke keluaran trade Phase 04 (kode saja, tanpa hasil sebelum izin B5).
+          <strong>Menggabungkan perbaikan R51-IQA-01/02/03</strong> dari cabang <code>codex/coordinated-collector</code> ke atas R5.2 (v1.26: ternyata belum pernah masuk <code>main</code>).
+          Retensi/rotasi journal tick dan alat rebuild karantina.
+          Workflow CI dan pemeriksa bukti khusus R5.2 (masih menunggu; R5.2 tetap diuji di <code>uji</code>).
+        </td></tr>
+        <tr><td>Owner / laptop</td><td>
+          <strong>L1</strong> push revisi <code>cekdata</code> lokal ·
+          <strong>L2</strong> pilih zona <code>NY+7</code> vs <code>Europe/Athens</code> dari tabel <code>cekdata</code> ·
+          <strong>L3</strong> verifikasi candle 29 Jan 2026 17:15 server ·
+          <strong>L4</strong> export spec GOLD.i# (Ultra Low) dan GOLDmicro (demo Micro) dengan <code>--all</code> ·
+          <strong>L5</strong> <code>xauusd.diagnostik</code> 2020–2022, kirim manifest saja ·
+          <strong>L6</strong> OAuth Drive native ·
+          <strong>L7</strong> pilot 2 jam hanya dengan izin tertulis.
+          Rincian: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_OWNER_LAPTOP_TASKS_V126.md">lembar tugas laptop</a>.
+          Keputusan tertulis: lembar keputusan owner (PR #47) dan D-TZ baru.
+        </td></tr>
+        <tr><td>QA independen</td><td>
+          Review PR v1.26: exporter spec (simbol bersufiks, cek USC/margin/tick value), <code>xauusd.smallcap.kelayakan</code>, zona <code>NY+7</code> dan statistik baris dibuang, <code>xauusd.diagnostik</code> (penolakan holdout, gate <code>cekdata</code>, digest reproduksi), penjaga kredensial di <code>uji</code>, alat kepadatan tick dan runbook pilot.
+          PR #46 (review independen F0 dan B16) menunggu merge owner.
+        </td></tr>
+        <tr><td>Selesai (bukti)</td><td>
+          B1 CLOSED WITH LIMITATIONS lewat D1 (PR #44/#45; #45 menunggu merge). B16: perbaikan <code>02d3dc6</code> di <code>main</code> (PR #42), review ulang PR #46 menyatakan DITERIMA.
+          Temuan HIGH/MED simulator dari QA lintas-agen (19 probe gagal) sudah diperbaiki; sisa 3 probe gagal adalah probe usang yang sudah dicatat.
+          v1.26 (<code>17381e5</code>, <code>64fd905</code>): dukungan spec Standard/Micro, kelayakan modal, <code>NY+7</code>, pipeline diagnostik reproducible, penjaga kredensial di check wajib, alat kepadatan tick, runbook pilot 2 jam.
+        </td></tr>
+        <tr><td>Menunggu verifikasi</td><td>
+          Spec GOLD.i# yang kamu laporkan (kontrak 100, min 0,01, step 0,001, leverage 1:1000): NOT VERIFIED sampai ada export.
+          Akun Micro/GOLDmicro (C2) dan izin broker (C3): NOT VERIFIED. Data 2020–2022: tersedia menurut owner, belum qualified.
+          OA-IQA-02/03, R5.2 storage/jam di Windows, DC-IQA-01: menunggu verifikasi native.
+          Kepadatan tick asli: belum ada angka dari journal sungguhan (alat sudah siap, butuh pilot berizin).
+        </td></tr>
+        <tr><td>Blocker ke backtest historis</td><td>
+          Diagnostik (2020–2022, export M15): L1–L3 dulu, lalu L5. <br>
+          Phase 04 formal: data tick bid/ask berkualifikasi (B2/H1), kalender berita point-in-time (B3/H3), spec broker qualified termasuk biaya (B17/H4/H9), izin tertulis Phase 04 (B5/H11), keputusan D-B16-1..3. Tidak ada optimasi historis sebelum semua gerbang ini terpenuhi.
+        </td></tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -206,8 +257,7 @@
   </ol>
 
   <div class="here">
-    📍 <strong>Kamu di sini (v1.20).</strong> <code>main</code> kini dilindungi (ruleset aktif, check <code>uji</code> wajib). Kandidat CR-IQA-01 sudah direproduksi dan di-fuzz oleh Claude (lintas-agen, <em>bukan</em> QA independen). Kode riset 03B/03C belum ada di <code>main</code>. Simulator akun USD 100 sudah dibangun (sintetis saja). Semua tugasmu ada di satu <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/xauusd-quantlab-takeover-eb6z1c/reports/XAUUSD_OWNER_CHECKLIST_CONSOLIDATED.md">checklist</a>. Jalur kritis tetap: konfigurasi Google OAuth di laptopmu,
-    hak data, dan izin tertulis untuk pilot data historis terbatas.
+    📍 <strong>Kamu di sini (v1.26).</strong> Simulator USD 100 lengkap untuk mekanika (tidak ada temuan HIGH/MED terbuka); review ulang B16 di PR #46 menyatakan perbaikannya diterima, tinggal keputusanmu D-B16-1..3. Dengan spec GOLD.i# yang kamu laporkan, USD 100 tidak memuat 0,01 lot pada SL 12–21 di risiko 0,5–7% (TRADING_PLAN §3.2); akun Micro belum ada buktinya. Alat backtest diagnostik 2020–2022 sudah siap dan menolak membuka holdout. Langkah berikutnya ada di <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_OWNER_LAPTOP_TASKS_V126.md">lembar tugas laptop</a> (L1–L7). Pilot realtime dan Phase 04 tetap butuh izin tertulismu. Belum ada strategi yang terbukti, dan belum ada izin trading live.
   </div>
 
   <div class="subhead">Masih di depan</div>
@@ -278,16 +328,17 @@
   <h2>Temuan yang masih terbuka</h2>
   <p class="hint">Dari QA konsolidasi independen dan penerimaan final LS-IQA-01, 7 Desember 2026 (log v1.19), diperbarui v1.20. Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
   <div class="find">
-    <span class="tag cond">MED</span><span><strong>CR-IQA-01</strong> Dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. v1.20: kandidat <span class="code">ed4bcbe</span> direproduksi dan di-fuzz lintas-agen; menunggu QA independen atau keputusanmu.</span>
-    <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: di akun standar tidak ada skenario 0,5–7% yang muat pada SL wajar. *Dampak desain riset, bukan bug. v1.21: diputuskan memakai akun cent dulu, lalu tambah modal; menunggu bukti broker dan konfirmasi ambang (D6).</span>
+    <span class="tag cond">MED</span><span><strong>CR-IQA-01</strong> Dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. v1.20: kandidat <span class="code">ed4bcbe</span> direproduksi dan di-fuzz lintas-agen; menunggu QA independen atau keputusanmu. v1.23: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md">paket review</a> dipin ke <span class="code">933cce5</span>.</span>
+    <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: di akun standar tidak ada skenario 0,5–7% yang muat pada SL wajar. *Dampak desain riset, bukan bug. v1.21: diputuskan memakai akun cent dulu, lalu tambah modal; menunggu bukti broker dan konfirmasi ambang (D6). v1.24: riset web belum menemukan bukti primer (situs XM menolak akses dari cloud); petunjuk yang belum terverifikasi menyebut 1 lot GOLD di akun Micro = 1 oz.</span>
     <span class="tag cond">MED</span><span><strong>GOV-IQA-01</strong> Cabang low-storage/OAuth membawa salinan log master yang berbeda; merge akan merusak log kanonik. (Codex)</span>
-    <span class="tag cond">MED</span><span><strong>B15 Integrasi riset</strong> Kode 03B/03C (termasuk perbaikan CR-IQA-01) belum ada di <code>main</code>. Butuh keputusanmu (D5).</span>
-    <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified.</span>
+    <span class="tag cond">TINJAU</span><span><strong>B15 Integrasi riset</strong> v1.23: kode 03B/03C (termasuk perbaikan CR-IQA-01) sudah masuk <code>main</code> lewat PR #31. Cabang integrasinya disiapkan dengan catatan "menunggu D5", jadi kamu perlu menegaskan bahwa merge itu memang keputusan D5-mu.</span>
+    <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> v1.26: review ulang independen PR #46 menyatakan perbaikan B16 diterima (menunggu merge dan keputusan D-B16-1..3); spec GOLD.i# masih dilaporkan, belum diekspor; Micro belum ada bukti. v1.25: perbaikan MED-A (reset akun per fold), MED-B (skip hulu dihitung di penyebut) dan LOW ada di PR #42; probe peninjau lolos 124/124 tanpa diubah, tapi itu bukan QA independen dan B16 tetap terbuka. Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified. 8 Des: tes penulis kini menangkap 23/23 mutan (sebelumnya 17/23), tapi itu bukan QA independen. Simulator belum layak dipakai untuk angka peluang profit atau risk of ruin. v1.24: B17 tetap belum dimulai; <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md">laporan pra-bukti C1–C3</a> tidak memuat satu angka pun yang terverifikasi.</span>
     <span class="tag cond">TINJAU</span><span><strong>FA-01</strong> Riwayat kedua log v1.17 dipertahankan dalam versi kanonik. Pin log untuk CI penyimpanan perlu diselaraskan saat PR implementasi ditinjau.</span>
     <span class="tag lock">INFO</span><span><strong>Backup independen</strong> NOT ESTABLISHED. Usulan penundaan AWS S3 (FA-02) menunggu keputusan owner. N6 tetap tercantum sebagai syarat pilot. Simpan semua data sumber; penghapusan dan eviksi tetap nonaktif.</span>
     <span class="tag cond">MED</span><span><strong>DC-IQA-01</strong> Timing pemulihan collector perlu diukur di Windows/MT5. (kamu, native)</span>
-    <span class="tag lock">LOW</span><span><strong>GOV-IQA-02</strong> PR #13 basi, sebaiknya ditutup. <strong>OA-IQA-01</strong> adopsi tes independen OAuth.</span>
-    <span class="tag ok">TUTUP</span><span>Proteksi <code>main</code> (v1.20, ruleset aktif), RT-DQA-01 (sintetis), LS-IQA-01–05 (engineering), R51-IQA-01/02/03, HDR2 R3, engineering OAuth.</span>
+    <span class="tag lock">LOW</span><span><strong>GOV-IQA-02</strong> PR #13 basi, sebaiknya ditutup. <strong>OA-IQA-01</strong> adopsi tes independen OAuth. 8 Des: <strong>OA-IQA-02</strong> dikerjakan (kode keluar 4 saat endpoint token terganggu sementara, jadi tidak perlu login ulang) dan <strong>OA-IQA-03</strong> didokumentasikan (reset manual setelah crash saat instalasi pertama, runbook §6). Keduanya menunggu QA independen; prosedur PowerShell belum dicoba di Windows.</span>
+    <span class="tag cond">LOW</span><span><strong>R51-IQA-01/02/03</strong> v1.26 koreksi: ditutup di cabang <code>codex/coordinated-collector</code>, tetapi perbaikannya <em>tidak pernah</em> digabung ke <code>main</code>. Di <code>main</code> masih terbuka (R51-IQA-01 direproduksi tes xfail strict). Penggabungan = tugas engineering; runbook pilot menegakkan satu writer dan satu checkout terpatok.</span>
+    <span class="tag ok">TUTUP</span><span>Proteksi <code>main</code> (v1.20, ruleset aktif), RT-DQA-01 (sintetis), LS-IQA-01–05 (engineering), HDR2 R3, engineering OAuth, B1 (CLOSED WITH LIMITATIONS lewat D1).</span>
   </div>
 </div>
 
@@ -454,10 +505,62 @@
       <li>Praregistrasi riset USD 100 dan usulan kalender siap ditinjau. Akuisisi historis, Phase 04, pilot diagnostik, paper trading, dan live trading tetap <strong>NO-GO</strong>.</li>
     </ul>
   </details>
+
+  <details class="hist">
+    <summary>8 Des — Dua perbaikan paralel <span class="code">23446be · 1664e26</span></summary>
+    <ul>
+      <li><strong>Simulator akun kecil:</strong> tes baru menangkap mutan M02, M05, M08, M09, M10, M13. Tes penulis sekarang menangkap 23/23 mutan (sebelumnya 17/23). <code>mutation_probe.py</code> diperbaiki (M12) dan mutan N01–N08 ditambahkan. Logika simulator tidak diubah. Tiap mutan baru dikunci oleh satu tes yang ditulis setelah mutannya diketahui, jadi angka ini tidak membuktikan simulator bebas bug. B16 tetap terbuka.</li>
+      <li><strong>OAuth Drive:</strong> OA-IQA-02 dikerjakan (kode keluar 4, <code>TOKEN_ENDPOINT_UNAVAILABLE_RETRY</code>; token yang dicabut tetap minta otorisasi ulang). OA-IQA-03 ditulis sebagai prosedur reset manual di runbook owner §6. Belum dicoba di Windows sungguhan.</li>
+      <li>Tes: <code>tests/</code> 529 lulus, 3 xfail; suite diagnostik OAuth 37 lulus, 5 dilewati (khusus Windows). Status di blocker matrix: menunggu QA independen, tidak diklaim selesai.</li>
+    </ul>
+  </details>
+  <details class="hist">
+    <summary>8 Des — Merge PR #31–#34, paket review, perbaikan CI <span class="code">v1.23 · 933cce5</span></summary>
+    <ul>
+      <li>PR #31, #32, #33 dan #34 sudah di-merge; tidak ada PR terbuka. <code>main</code> = <span class="code">933cce5</span>.</li>
+      <li>Kode riset 03B/03C ikut masuk lewat PR #31 (commit integrasi <span class="code">9eb3ec4</span>). Dua file eksekusi di <code>main</code> identik dengan kandidat CR-IQA-01 <span class="code">ed4bcbe</span>. Cabang itu disiapkan "menunggu D5", jadi penegasanmu masih dibutuhkan.</li>
+      <li>CI: check <code>uji</code> PR #33 dibatalkan oleh run PR lain karena grup concurrency berlaku untuk seluruh workflow. PR #34 membatasi grup itu ke job deploy saja.</li>
+      <li>Paket review independen gabungan B1 (CR-IQA-01) dan B16 (simulator) dipin ke <span class="code">933cce5</span>. Bukti lokal di commit itu: probe stop 278 lolos, paritas cocok, probe simulator 81 lolos / 4 gagal (keempatnya sudah tercatat). Semua ini <strong>bukan</strong> QA independen.</li>
+      <li>Verdict tidak berubah. Phase 04: <strong>belum diotorisasi</strong>. Profitabilitas strategi: <strong>belum diketahui</strong>. Live trading: <strong>NO-GO</strong>.</li>
+    </ul>
+  </details>
+  <details class="hist" open>
+    <summary>8 Des — Bukti broker C1–C3, masih pra-bukti <span class="code">v1.24 · 8bc86ef</span></summary>
+    <ul>
+      <li>Riset web untuk C1 (biaya, jam trading), C2 (akun Micro/cent GOLD di XM) dan C3 (izin unduh riwayat harga XM dan Dukascopy), hanya dari sumber primer. Hasilnya di <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md">laporan pra-bukti</a> (PR #36).</li>
+      <li>Situs XM dan Dukascopy membalas HTTP 403 ke kontainer cloud, walaupun host-nya sudah diizinkan. <strong>Tidak ada dokumen primer yang terbaca.</strong> C2 belum terjawab; semua butir C1 dan C3 "TIDAK DITEMUKAN". O-H1 tetap <strong>BLOCKED</strong>.</li>
+      <li>Petunjuk yang belum terverifikasi dan tidak boleh dikutip: di akun Micro XM, 1 lot GOLD = 1 oz (Standard 100 oz); lot minimum 0,01 di kebijakan eksekusi lama; stop-out 20% vs 50% bertentangan antar-entitas.</li>
+      <li>Aritmetika spec (bukan backtest), modal minimum arm 1% untuk SL 12–21 USD/oz: Standard USD 1.230–2.130; Micro dengan lot minimum 0,01 USD 12,30–21,30; Micro dengan lot minimum 0,1 USD 123–213. Dua baris Micro bergantung pada petunjuk di atas.</li>
+      <li>Tugasmu: kirim pertanyaan di bagian 6 laporan ke support XM, simpan tangkapan layar spesifikasi GOLD dari browsermu, dan jalankan B4b kalau ada akun demo Micro. B17, D6 dan semua verdict tidak berubah.</li>
+    </ul>
+  </details>
+  <details class="hist" open>
+    <summary>9 Des — Remediasi konsolidasi: perbaikan B16, celah CI, pelindung holdout <span class="code">v1.25 · PR #42</span></summary>
+    <ul>
+      <li>Rekonsiliasi ulang dari GitHub: <code>main</code> = <span class="code">d274123</span>; PR #19–#28 sudah merge (#28 tanggal 8 Des), jadi catatan lama yang menyebut #28 masih terbuka sudah usang. B12 dikoreksi menjadi <strong>CLOSED</strong>.</li>
+      <li>Simulator B16 (<span class="code">02d3dc6</span>): saldo direset per fold, dan hasil tanpa reset diberi label <code>continuity</code> (MED-A). Skip BLACKOUT/EXPOSURE_CAP/MISSING_EVIDENCE kini masuk penyebut (MED-B). Teks keputusan MED-4 dan perbaikan LOW juga masuk. Ada 25 tes baru; semuanya gagal di <code>main</code> lama. Probe peninjau lolos 124/124. <strong>Ini bukan QA independen.</strong></li>
+      <li>Tiga celah CI ditutup: (1) tes JavaScript tanpa lookahead tidak pernah dijalankan CI, sekarang masuk check wajib <code>uji</code>; (2) perubahan <code>configs/historical_data.yaml</code> tidak memicu suite low-storage; (3) job regresi DQA-R-01 gagal karena dashboard tidak dibangun. Tidak ada gate yang dilemahkan.</li>
+      <li>Holdout 2025-01-01 – 2026-12-01 terkunci. <code>xauusd.run</code> kini punya opsi <code>--until</code> dan memberi peringatan; tugas 5 dibatasi sampai 2023-01-01.</li>
+      <li>Data MT5: verdict BOLEH LANJUT dengan <code>Europe/Athens</code> konsisten dengan selisih 5 jam ke WIB. Tapi revisi heuristik puncak NY tidak ada di GitHub, jadi hasilnya belum bisa diulang dari repo. Candle 29 Jan 2026 17:15 (range ≈ USD 282) belum diverifikasi; jangan dihapus atau dikoreksi tanpa bukti.</li>
+      <li>B1: kandidat perbaikan F0 ada di PR #41, ditulis oleh peninjau B1 sendiri, jadi perlu peninjau lain. F1/F2 menunggu keputusanmu. Semua verdict tetap: Phase 04, sinyal, paper dan live <strong>NO-GO</strong>; profitabilitas <strong>belum diketahui</strong>.</li>
+    </ul>
+  </details>
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.21.
+  <strong>9 Des 2026 — Engineering v1.26.</strong>
+  <p>Exporter spec MT5 kini menemukan <code>GOLD.i#</code>/<code>GOLDmicro</code> dan memeriksa mata uang akun (USC), margin terminal vs model simulator, dan tick value. Profil spec Ultra Low (dilaporkan, belum diverifikasi) dan template Micro (kosong) disimpan dengan <code>qualified: false</code>. Alat <code>xauusd.smallcap.kelayakan</code> mereproduksi tabel amandemen 01. Zona <code>NY+7</code> menghapus ±4 minggu/tahun yang bergeser 1 jam pada <code>Europe/Athens</code> bila server XM memang konvensi NY close (keputusanmu, D-TZ). <code>xauusd.diagnostik</code> menjalankan backtest diagnostik dengan gate <code>cekdata</code>, menolak <code>--until</code> sesudah 2023-01-01, dan menulis manifest provenance yang bisa diverifikasi ulang. Check wajib <code>uji</code> kini menolak kredensial yang ikut di-commit. Realtime: alat kepadatan tick offline dan runbook pilot 2 jam; koreksi status R51-IQA-01/02/03 (belum di <code>main</code>). Semua angka sintetis. Commit <code>17381e5</code>, <code>64fd905</code>.</p>
+</div>
+
+<div class="note info">
+  <strong>9 Des 2026 — Keputusan owner: data XM dan agenda malam.</strong>
+  <p>Owner menyatakan data 2020–2022 tersedia; cakupan dan kualitas belum diverifikasi independen. Spesifikasi MT5 GOLD.i# akun Ultra Low Standard dilaporkan owner: contract size 100, minimum lot 0,01, step 0,001, maksimum 50, tick size 0,01, tick value USD 1 per lot, leverage akun 1:1000, margin indikatif USD 375,48/lot buy dan 375,46/lot sell. Profil Micro masih sementara; verifikasi lewat akun demo dan Python MT5, termasuk M1/M5/M15 dan raw tick Bid/Ask. Verifikasi candle 29 Jan 2026 17:15 server tetap tertunda.</p>
+  <p>Data hanya untuk riset/backtesting pribadi, backup Google Drive pribadi, tanpa publikasi data mentah atau distribusi/penjualan. GitHub hanya memuat kode, metodologi, metadata dan hasil yang tidak mengungkap data mentah. Penghapusan direncanakan setelah riset selesai, bukan sekarang; kebijakan retensi, bukti audit dan gate penghapusan/eviksi yang berlaku tetap dipertahankan. Izin broker C3 tetap NOT VERIFIED; O-H1 tetap BLOCKED. Tidak ada izin akuisisi historis resmi, Phase 04, pilot, sinyal, paper atau live trading baru.</p>
+  <p>Agenda owner: tidak perlu menghubungi CS XM lagi saat ini; cek spesifikasi Standard/Micro dan cakupan data secara mandiri sesuai gate, publikasikan revisi cekdata, verifikasi candle anomali, konfigurasi OAuth Drive dan native Windows/MT5. PR #42 sudah merged (43fdfc5); B16 tetap menunggu review independen.</p>
+</div>
+
+<div class="note info">
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.26.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -466,7 +569,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.21 · diperbarui 7 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.26 · diperbarui 9 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 

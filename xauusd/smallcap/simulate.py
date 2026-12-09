@@ -11,16 +11,27 @@ Urutan per peluang, sesuai preregistrasi:
      MIN_LOT (bukan trade nol, dan risiko tidak pernah dibesarkan untuk mencapai minimum).
   4. Margin yang dibutuhkan > ekuitas -> skip MARGIN.
   5. Mark terburuk yang teramati dinilai pada harga eksekusi penutupan termasuk biaya
-     tutup. Margin level <= stop_out_level atau ekuitas <= 0 -> STOP_OUT paksa di mark itu
-     (konservatif: broker bisa melikuidasi lebih awal di harga yang lebih baik).
+     tutup. Margin dinilai ulang di harga mark itu (untuk long dipakai yang lebih besar
+     antara margin entry dan margin mark). Margin level <= stop_out_level atau ekuitas <= 0
+     -> STOP_OUT paksa di mark itu (konservatif: broker bisa melikuidasi lebih awal di
+     harga yang lebih baik).
   6. Exit pada harga eksekusi; komisi dan financing dibebankan.
 """
+
+import math
 
 import numpy as np
 
 from . import INITIAL_EQUITY
 
 SKIP_REASONS = ("MIN_LOT", "MARGIN", "RUINED")
+
+
+def check_initial_equity(x):
+    """LOW-B: modal awal harus angka berhingga > 0 (NaN/inf/0/negatif ditolak)."""
+    if isinstance(x, bool) or not isinstance(x, (int, float, np.floating, np.integer)) \
+            or not math.isfinite(x) or not x > 0:
+        raise ValueError(f"initial_equity harus angka berhingga > 0, bukan {x!r}")
 
 
 def drawdown_multiplier(dd):
@@ -32,6 +43,10 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
     """arr: dict array dari units.to_arrays; idx: int array (P, L) indeks unit per jalur."""
     if policy not in ("fixed", "adaptive"):
         raise ValueError("policy harus fixed atau adaptive")
+    check_initial_equity(initial_equity)
+    if "upstream_skip" in arr and np.any(arr["upstream_skip"][idx]):
+        # Unit skip hulu tidak pernah dieksekusi; run.py memisahkannya sebelum memanggil simulate.
+        raise ValueError("simulate menerima unit skip hulu: pisahkan dulu (lihat run.chronological)")
     P, L = idx.shape
     cs = spec.contract_size
     step = spec.lot_step
@@ -107,7 +122,11 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         fin = arr["nights"][u] * spec.financing_per_lot_night * lots
         worst = eq + side * (adv_px - entry_px) * size - 2 * comm * lots - fin
         best = eq + side * (fav_px - entry_px) * size - 2 * comm * lots - fin
-        level = np.where(margin > 0, worst / np.where(margin > 0, margin, 1) * 100, np.inf)
+        # Margin level dinilai dengan margin di harga mark (MT5: kontrak x harga berjalan /
+        # leverage). Untuk short, mark adverse > entry sehingga margin membesar dan level
+        # turun. Untuk long, margin di entry dipertahankan (lebih besar = konservatif).
+        margin_mark = lots * cs * np.maximum(arr["entry_mid"][u], adv_px) / lev
+        level = np.where(margin_mark > 0, worst / np.where(margin_mark > 0, margin_mark, 1) * 100, np.inf)
         so_hit = go & ((worst <= 0) | (level <= so))
         final = eq + side * (exit_px - entry_px) * size - 2 * comm * lots - fin
         final = np.where(so_hit, worst, final)

@@ -1,0 +1,57 @@
+{
+  "added_identities": [
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_attested_handoff_rollback_restart_and_replay",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_bad_payload_does_not_latch_supervisor_clock[backward_receipts]",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_bad_payload_does_not_latch_supervisor_clock[future]",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_bad_payload_does_not_latch_supervisor_clock[sdk_clock]",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_blocked_foreground_preserves_capture_and_seal",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_blocked_recovery_does_not_put_capture_in_worker_cooldown",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_ipc_delivery_deadline_reports_child_completion",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_old_sqlite_protocol_cannot_publish_after_handoff",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_open_legacy_handle_cannot_publish_after_policy_activation",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_overload_stops_with_durable_backlog_limit",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_policy_transition_serializes_with_writer_transaction",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_quarter_second_configuration_is_rejected_before_connection",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_supervisor_staleness_stops_a_late_success",
+    "tests/realtime/test_phase_05c_r5_isolation.py::test_worker_exposes_latency_segments"
+  ],
+  "archive_member_sha256": {
+    "dashboard.log": "cc8468d93df9286424d218d991e95dcc51dc6cfb08468cd03bdbd575f6fb810c",
+    "expired.log": "0963a21d9128875ffff5924171c3945de2eee76f4465cfd322781f8507b639d5",
+    "phase-05c-r3-characterizations.xml": "64271c5d411605571e6197e5e11ea216bc71d3164cb8946a35acbc97f54f62dc",
+    "phase-05c-r4-delta.xml": "c2ab4619990eab6714b074d03cbf28f6db8b8b40d8c2ef458e8e1e841ff45bf1",
+    "phase-05c-r5-head.txt": "acdfd3ebaec2aee78c39947ce571131d225271f4b5bda0a05d2b6c96586712b0",
+    "phase-05c-r5-junit.sha256": "4d164605f7c784fd3a104da6b92fa073b98faa2caa9f944158a054267e264543",
+    "phase-05c-r5-regression.xml": "f6e51b4f36651e257b67147e78400f45796e620f579c3c5db8484429587de29d",
+    "r4-blocked.jsonl": "eea92973b3ba082b6a356b5651c7a01701d7b562cacdaabb748e54b549706af9",
+    "r4-deterministic.jsonl": "ff6bc556dca49fe18d893c1d82a35fc853553d1ddfc71b6977cf287097752ffd",
+    "r4-identities.txt": "d88ed9f5d9615ee62c1894a2fd61703b3f96b6b6c71d92b48837e05ebe9ad753",
+    "r5-blocked.jsonl": "ec07603408b2c73b56d8aa350bb00257f296904e54c3c076fc4f49a634fd0e95",
+    "r5-deterministic.jsonl": "a6668e03ad1adacfd004585d9246e7d49a0de38a383234d99e1c60f3165a3a4b",
+    "r5-identities.txt": "de38f29f6dfb4589f4c0cb4ad0027d645f1f932de3dc9b8637966b136f4569d8",
+    "r5-latency.jsonl": "f9d5ca1b4ede9191a182592e7c8ca61f21644c64b37919016350fc84eeefaf7b"
+  },
+  "archive_sha256": "b9d394bb921dbe095ea94817bad8f2251f1fd03460361e4543ce2bcd97794f14",
+  "candidate": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+  "junit": {
+    "phase-05c-r3-characterizations.xml": {
+      "fail": 0,
+      "pass": 5,
+      "sha256": "64271c5d411605571e6197e5e11ea216bc71d3164cb8946a35acbc97f54f62dc",
+      "skip": 0
+    },
+    "phase-05c-r4-delta.xml": {
+      "fail": 5,
+      "pass": 0,
+      "sha256": "c2ab4619990eab6714b074d03cbf28f6db8b8b40d8c2ef458e8e1e841ff45bf1",
+      "skip": 0
+    },
+    "phase-05c-r5-regression.xml": {
+      "fail": 0,
+      "pass": 882,
+      "sha256": "f6e51b4f36651e257b67147e78400f45796e620f579c3c5db8484429587de29d",
+      "skip": 5
+    }
+  },
+  "retained_r4_identities": 873
+}

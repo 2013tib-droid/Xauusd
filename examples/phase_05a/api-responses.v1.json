@@ -1,0 +1,234 @@
+{
+  "fixture": "MOCK_V1",
+  "as_of": "2026-12-03T00:00:00+00:00",
+  "responses": {
+    "/health": {
+      "status_code": 503,
+      "body": {
+        "experimental_status": "EXPERIMENTAL",
+        "historical_qualification": "NOT_QUALIFIED",
+        "ok": false,
+        "observed_at": "2026-12-03T00:00:00Z",
+        "blocking_reasons": [
+          "MARKET_DATA_STALE",
+          "CONNECTION_UNHEALTHY",
+          "CALENDAR_RECHECK_REQUIRED",
+          "NEWS_RECHECK_REQUIRED"
+        ]
+      }
+    },
+    "/api/v1/market": {
+      "status_code": 200,
+      "body": {
+        "experimental_status": "EXPERIMENTAL",
+        "source": {
+          "provider": "MOCK_V1",
+          "symbol": "XAUUSD",
+          "instrument": "XAUUSD",
+          "synthetic": true,
+          "contract_size": 100.0,
+          "tick_size": 0.01,
+          "min_lot": 0.01,
+          "lot_step": 0.01,
+          "max_lot": 100.0,
+          "quote_currency": "USD",
+          "stream_verified": true
+        },
+        "latest_quote": {
+          "kind": "QUOTE",
+          "provider": "MOCK_V1",
+          "symbol": "XAUUSD",
+          "bid": 2047.6,
+          "ask": 2047.62,
+          "market_at": "2026-03-29T07:24:45Z",
+          "received_at": "2026-03-29T07:24:45Z",
+          "sequence": null
+        },
+        "data_age_seconds": 21486915.0,
+        "usable": false
+      }
+    },
+    "/api/v1/candles?timeframe=H1&limit=1": {
+      "status_code": 200,
+      "body": {
+        "experimental_status": "EXPERIMENTAL",
+        "items": [
+          {
+            "timeframe": "H1",
+            "opens_at": "2026-03-26T00:00:00Z",
+            "closes_at": "2026-03-26T01:00:00Z",
+            "available_at": "2026-03-26T01:00:00Z",
+            "bid": {
+              "open": 2000.0,
+              "high": 2001.05,
+              "low": 1999.5,
+              "close": 2000.55
+            },
+            "ask": {
+              "open": 2000.02,
+              "high": 2001.07,
+              "low": 1999.52,
+              "close": 2000.57
+            },
+            "complete": true
+          }
+        ],
+        "next_after": 77,
+        "snapshot_id": 6114
+      }
+    },
+    "/api/v1/signals/latest?timeframe=M15&strategy_id=S01&limit=1": {
+      "status_code": 200,
+      "body": {
+        "experimental_status": "EXPERIMENTAL",
+        "items": [
+          {
+            "experimental_status": "EXPERIMENTAL",
+            "historical_qualification": "NOT_QUALIFIED",
+            "signal_id": "6505c23df90dbd925c0e3d201eb5f04b3776f80f98259ad395510aa7414a0fd9",
+            "account_id": "experimental-M15",
+            "generation": 1,
+            "timeframe": "M15",
+            "strategy_id": "S01",
+            "source_strategy_id": null,
+            "strategy_version": "1.0.0",
+            "strategy_hash": "6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2",
+            "config_hash": "e1652f807d36dbf4f43140102d025b6177f671150df82be433b03d1903ad6c42",
+            "engine_baseline": "4d0b52b1ef15fcc23638f6d2339f77d75a3d2120",
+            "reason_codes": [
+              "NO_SETUP"
+            ],
+            "direction": "NO_TRADE",
+            "entry_reference": null,
+            "sl": null,
+            "tp": null,
+            "risk_plan": null,
+            "expires_at": null,
+            "source": {
+              "provider": "MOCK_V1",
+              "symbol": "XAUUSD",
+              "instrument": "XAUUSD",
+              "synthetic": true
+            },
+            "candle_open_at": "2026-03-29T07:00:00Z",
+            "market_at": "2026-03-29T07:15:00Z",
+            "available_at": "2026-03-29T07:15:00Z",
+            "published_at": "2026-03-29T07:15:00Z",
+            "quote_market_at": "2026-03-29T07:15:00Z",
+            "quote_received_at": "2026-03-29T07:15:00Z",
+            "data_age_seconds": 0.0,
+            "regime": "TRENDING",
+            "actionable_now": false,
+            "eligibility_reason": "NO_DIRECTIONAL_SIGNAL",
+            "validated_entry_price": null
+          }
+        ],
+        "next_after": null,
+        "snapshot_id": 6350
+      }
+    },
+    "/api/v1/signals/history?timeframe=M5&strategy_id=S01&after=6325&limit=1": {
+      "status_code": 200,
+      "body": {
+        "experimental_status": "EXPERIMENTAL",
+        "items": [
+          {
+            "experimental_status": "EXPERIMENTAL",
+            "historical_qualification": "NOT_QUALIFIED",
+            "signal_id": "1f6ab8262100396fc4365c7aaaf2f2bf6a478693966c46e08149a4d52dc5ac72",
+            "account_id": "experimental-M5",
+            "generation": 1,
+            "timeframe": "M5",
+            "strategy_id": "S01",
+            "source_strategy_id": "S01",
+            "strategy_version": "1.0.0",
+            "strategy_hash": "6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2",
+            "config_hash": "e1652f807d36dbf4f43140102d025b6177f671150df82be433b03d1903ad6c42",
+            "engine_baseline": "4d0b52b1ef15fcc23638f6d2339f77d75a3d2120",
+            "reason_codes": [
+              "EMA_RECLAIM_LONG"
+            ],
+            "direction": "BUY",
+            "entry_reference": 2047.47,
+            "sl": 2045.4530357142858,
+            "tp": 2051.5039285714283,
+            "risk_plan": {
+              "reference_price": 2047.47,
+              "sl": 2045.4530357142858,
+              "tp": 2051.5039285714283,
+              "stop_distance": 2.0169642857142627,
+              "equity": 10000.0,
+              "budget_usd": 25.0,
+              "planned_loss_usd": 24.203571428571152,
+              "lot": 0.12
+            },
+            "expires_at": "2026-03-29T07:10:15Z",
+            "source": {
+              "provider": "MOCK_V1",
+              "symbol": "XAUUSD",
+              "instrument": "XAUUSD",
+              "synthetic": true
+            },
+            "candle_open_at": "2026-03-29T07:05:00Z",
+            "market_at": "2026-03-29T07:10:00Z",
+            "available_at": "2026-03-29T07:10:00Z",
+            "published_at": "2026-03-29T07:10:00Z",
+            "quote_market_at": "2026-03-29T07:10:00Z",
+            "quote_received_at": "2026-03-29T07:10:00Z",
+            "data_age_seconds": 0.0,
+            "regime": "TRENDING"
+          }
+        ],
+        "next_after": 6326,
+        "snapshot_id": 6350
+      }
+    },
+    "/api/v1/system/status": {
+      "status_code": 200,
+      "body": {
+        "experimental_status": "EXPERIMENTAL",
+        "historical_qualification": "NOT_QUALIFIED",
+        "ok": false,
+        "observed_at": "2026-12-03T00:00:00Z",
+        "blocking_reasons": [
+          "MARKET_DATA_STALE",
+          "CONNECTION_UNHEALTHY",
+          "CALENDAR_RECHECK_REQUIRED",
+          "NEWS_RECHECK_REQUIRED"
+        ],
+        "mode": "SIGNAL_ONLY",
+        "connection": "CONNECTED",
+        "circuit": "CLOSED",
+        "circuit_retry_at": null,
+        "generation": 1,
+        "processed_events": 19062,
+        "last_received_at": "2026-03-29T07:25:00Z",
+        "last_heartbeat_at": "2026-03-29T07:25:00Z",
+        "calendar": "UNKNOWN",
+        "news": "UNKNOWN",
+        "data_valid_until": "2026-03-29T07:25:15Z",
+        "quote_valid_until": "2026-03-29T07:25:15Z",
+        "heartbeat_valid_until": "2026-03-29T07:25:45Z",
+        "calendar_valid_until": "2026-04-02T00:00:00Z",
+        "news_valid_until": "2026-04-02T00:00:00Z",
+        "accounts": {
+          "M15": {
+            "warmup_ready": true,
+            "missing_data_lock": false,
+            "account_id": "experimental-M15",
+            "equity_usd": 10000.0
+          },
+          "M5": {
+            "warmup_ready": true,
+            "missing_data_lock": false,
+            "account_id": "experimental-M5",
+            "equity_usd": 10000.0
+          }
+        },
+        "config_hash": "e1652f807d36dbf4f43140102d025b6177f671150df82be433b03d1903ad6c42",
+        "strategy_hash": "6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2",
+        "engine_baseline": "4d0b52b1ef15fcc23638f6d2339f77d75a3d2120"
+      }
+    }
+  }
+}

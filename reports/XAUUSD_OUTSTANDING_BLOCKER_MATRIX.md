@@ -1,4 +1,12 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.21, 7 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.25, 9 December 2026)
+
+> **v1.25 delta.** B16: the fixes for MED-A, MED-B, LOW-A/B/C, LOW-1b and LOW-2, plus the MED-4 text, are on [PR #42](https://github.com/2013tib-droid/Xauusd/pull/42) (`02d3dc6`). Status is **FIX IMPLEMENTED, RE-REVIEW PENDING**. Reviewer probes pass 124/124 unchanged; this is not independent QA. Owner decisions D-B16-1..3 are open ([completion report](XAUUSD_B16_FIX_COMPLETION.md)). B1: the F0 fix candidate is PR #41, written by the B1 reviewer, so it needs another reviewer and a re-freeze delta. F1/F2 need owner decisions. B12: corrected to **CLOSED** (PR #18 merged 7 Dec; `int-cal-provenance` green on every PR). New B18: the owner's revised `cekdata` is not published, so the data verdict cannot be reproduced. New B19: the 29 Jan 2026 17:15 candle (range ≈ USD 282) is unverified. See the [v1.25 report](XAUUSD_CONSOLIDATED_REMEDIATION_V125.md) and the [historical readiness matrix](XAUUSD_HISTORICAL_VALIDATION_READINESS.md).
+
+> **v1.24 delta.** B17: preliminary broker research (C1–C3) is recorded in [XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md](XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md). XM and Dukascopy primary pages returned HTTP 403 to the cloud container. Only unverified search leads exist (XM Micro: 1 lot GOLD = 1 oz; min 0.01 lot). C2 is UNANSWERED, C1 and C3 are NOT FOUND. B17 stays NOT STARTED and still needs the owner's demo exports (B4, B4b) and written XM answers.
+
+> **v1.23 delta.** B15: the 03B/03C research stack, including the CR-IQA-01 fix, **is now on `main`**. It arrived through PR #31 (merge `6a54fdf`), which carried integration commit `9eb3ec4`. The two execution-file blobs on `main` are identical to candidate `ed4bcbe`. The integration was prepared "pending D5", so the owner still needs to confirm that the merge was the intended D5 decision. B1 and B16 now share one [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) pinned to `main` `933cce5`. Neither is closed. CI: `uji` checks were being cancelled by the workflow-level concurrency group, which blocked PR #33. This was fixed in PR #34.
+
+> **v1.22 delta.** B16: author tests now kill 23/23 recorded mutants, but this is same-author work and B16 stays HANDOFF READY, pending an independent reviewer. OA-IQA-02 implemented and OA-IQA-03 documented, both pending independent QA.
 
 > **v1.21 delta.** B6 (RQ-01): the owner decided on a cent/micro account at USD 100, with a capital-ladder fallback ([amendment 01](XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md)). Its status is DECIDED, PENDING BROKER EVIDENCE AND THRESHOLD CONFIRMATION (D6). B17 now needs both the standard and the cent/micro spec exports (B4, B4b).
 
@@ -6,12 +14,14 @@
 
 | # | Blocker | Owner of action | Status (v1.20) | Evidence | HR | LC | LT |
 |---|---|---|---|---|---|---|---|
-| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | REPRODUCED, CROSS-AGENT VERIFIED; independent closure pending | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md) | ✔ | — | ✔ |
+| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | REPRODUCED, CROSS-AGENT VERIFIED; review OPEN on F0 (fix candidate PR #41, needs a reviewer other than its author), F1/F2 await owner (v1.25) | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md); v1.23 [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` | ✔ | — | ✔ |
 | B10 | Main branch protection | — | **CLOSED** | Ruleset 28935160 active: PR + `uji` required, force-push/deletion blocked | — | — | — |
-| B12 | Bootstrap provenance on a real PR | Owner (A1–A2) | PR #18 green at `7b29014` on old base; trial merge on `997f378` clean, checker inapplicable (exit 0); refresh + approval pending | Log v1.20 | merge only | — | — |
-| B15 | 03B/03C research stack (incl. CR-IQA-01 fix) is not on `main` | Owner decision (D5), then Claude prepares integration branch | OPEN | `codex/xauusd-release-integration` `c9d2540` | ✔ | — | ✔ |
-| B16 | USD 100 simulator independent QA | Independent reviewer | HANDOFF READY | [Handoff](XAUUSD_SMALLCAP_SIMULATOR_QA_HANDOFF.md), `88ab68a`, run 47835169482 | ✔ (research) | — | — |
-| B17 | Qualified broker spec (contract, min lot, margin, stop-out, commission, swap) | Owner (B4, C1–C2), then IQA | NOT STARTED; read-only exporter ready | `tools/owner/export_mt5_symbol_spec.py` | ✔ (research) | — | ✔ |
+| B12 | Bootstrap provenance on a real PR | — | **CLOSED (v1.25 correction)**: PR #18 merged 7 Dec; `int-cal-provenance.yml` green on PRs #41/#42 | GitHub API, log v1.25 | — | — | — |
+| B15 | 03B/03C research stack (incl. CR-IQA-01 fix) is not on `main` | Owner confirms D5 | **ON MAIN (v1.23)**: merged via PR #31 (`6a54fdf`, carrying `9eb3ec4`); owner confirmation of D5 pending | Blobs `46cbba1`/`8541e82` on `933cce5` match `ed4bcbe`; DQA-R-01 workflow run 47975376266 green | ✔ | — | ✔ |
+| B16 | USD 100 simulator independent QA | B16 reviewer (re-review), owner (D-B16-1..3) | FIX IMPLEMENTED ON PR #42 (`02d3dc6`), RE-REVIEW PENDING | [Review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` (supersedes `88ab68a`) | ✔ (research) | — | — |
+| B17 | Qualified broker spec (contract, min lot, margin, stop-out, commission, swap) | Owner (B4, C1–C2), then IQA | NOT STARTED; read-only exporter ready; pre-evidence C1–C3 recorded (v1.24, nothing verified) | `tools/owner/export_mt5_symbol_spec.py`; [prelim C1–C3](XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md) | ✔ (research) | — | ✔ |
+| B18 | Owner's revised `cekdata` (NY-peak heuristic) not published | Owner | OPEN | `main` has only `4186bd8` (Asia-quietest check); no branch has the revision | ✔ | — | ✔ |
+| B19 | Candle 29 Jan 2026 17:15 server time, range ≈ USD 282, unverified | Owner (cross-check with a second source) | OPEN; do not delete or correct without evidence | Owner report; steps in the [readiness matrix](XAUUSD_HISTORICAL_VALIDATION_READINESS.md) | ✔ | — | ✔ |
 
 ## v1.17 snapshot (retained)
 
@@ -51,8 +61,8 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 | ID | Improvement |
 |---|---|
 | OA-IQA-01 | Adopted into the OAuth workflow with a union threshold of 22/24. See the exact-commit CI register. |
-| OA-IQA-02 | Give transient token-endpoint failures their own exit message, so the owner is not prompted to reauthorize needlessly. |
-| OA-IQA-03 | Document a manual reset procedure for a first-install crash between marker write and state write. |
+| OA-IQA-02 | **IMPLEMENTED, pending independent QA.** Token-endpoint timeout, connection loss and HTTP 408/429/5xx now print `TOKEN_ENDPOINT_UNAVAILABLE_RETRY` with exit code 4 and leave the saved state unchanged. `invalid_grant` and other refusals still print `AUTHORIZATION_REQUIRED_OR_REFUSED` (exit 2). Synthetic tests are in `scripts/low_storage/test_drive_diagnostic.py`. The owner runbook §5 documents this. |
+| OA-IQA-03 | **DOCUMENTED, pending independent QA.** The code does not recover this case automatically. It deliberately refuses with `CREDENTIAL_PROTECTION_REFUSED`. Owner runbook §6 gives the preconditions, the files to inspect and delete (`installation.locked`, leftover `.part`), and the verification steps. The procedure has not been exercised on native Windows. |
 | GOV-IQA-02 | Close draft PR #13 as superseded by `b1d5288`; close PR #14 after the bootstrap merges. |
 | LS reverify O2 | Adopted with separate journal-loss/search-lag sweep jobs. |
 | 03BC-06 | Sizing consolidation (LOW, deferred by owner decision). |

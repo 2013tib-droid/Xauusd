@@ -43,10 +43,15 @@ def test_berkas_tiruan_berbentuk_export_mt5(berkas):
     assert "\r\n" in teks
 
 
-def test_tanpa_source_tz_memilih_europe_athens(berkas):
+def test_tanpa_source_tz_memilih_ny_close_lalu_athens(berkas):
+    # Data tiruan = konvensi NY close (jam New York + 7). Sejak v1.26 zona semu "NY+7" ikut
+    # dibandingkan dan menang karena tidak ada minggu yang bergeser; Athens tetap urutan kedua.
     tz, semua = cekdata.pilih_zona(berkas)
-    assert tz == "Europe/Athens"
+    assert tz == "NY+7"
     per_tz = {c.tz: c for c in semua}
+    assert per_tz["NY+7"].offset_panas == 0 and per_tz["NY+7"].offset_dingin == 0
+    assert per_tz["NY+7"].minggu_meleset == []
+    assert len(per_tz["Europe/Athens"].minggu_meleset) == 4
     # Offset tetap salah di salah satu musim; UTC salah di keduanya.
     assert per_tz["Etc/GMT-3"].offset_dingin == -1 and per_tz["Etc/GMT-3"].offset_panas == 0
     assert per_tz["Etc/GMT-2"].offset_panas == 1 and per_tz["Etc/GMT-2"].offset_dingin == 0
@@ -88,9 +93,14 @@ def test_asia_lebih_ramai_dari_london_tetap_lolos(palsu, tmp_path):
     rng = (sesi.high - sesi.low).groupby(sesi.session).mean()
     assert rng["asia"] > rng["london"]  # prasyarat skenario
 
+    # Data tiruan = jam New York + 7, jadi NY+7 yang terpilih (sejak v1.26).
     tz, _ = cekdata.pilih_zona(path)
-    assert tz == "Europe/Athens"
-    temuan, _ = cekdata.periksa(path, "Europe/Athens", pd.Timestamp(SEKARANG, tz="UTC"))
+    assert tz == "NY+7"
+    sekarang = pd.Timestamp(SEKARANG, tz="UTC")
+    temuan, _ = cekdata.periksa(path, "NY+7", sekarang)
+    assert _level(temuan, "Zona waktu") == cekdata.OK
+    # Athens hanya kena catatan ±4 minggu DST, bukan STOP karena Asia ramai.
+    temuan, _ = cekdata.periksa(path, "Europe/Athens", sekarang)
     assert _level(temuan, "Zona waktu") == cekdata.CATATAN
 
 
@@ -105,8 +115,8 @@ def test_jam_puncak_di_luar_jam_data_as_dihentikan(jam, lolos):
 def test_cli_exit_code(berkas, capsys):
     assert cekdata.main(["--data", str(berkas), "--now", SEKARANG]) == 0
     out = capsys.readouterr().out
-    assert "Paling cocok: Europe/Athens" in out
-    assert "--source-tz Europe/Athens --strategy all" in out
+    assert "Paling cocok: NY+7" in out
+    assert "--source-tz NY+7 --strategy all" in out
     assert cekdata.main(["--data", str(berkas), "--source-tz", "UTC", "--now", SEKARANG]) == 1
     assert "JANGAN LANJUT" in capsys.readouterr().out
 
@@ -170,3 +180,43 @@ def test_konsol_cp1252_tidak_crash(berkas, tmp_path):
     )
     assert hasil.returncode == 0, hasil.stderr.decode("cp1252", "replace")
     assert b"VERDIKT DATA" in hasil.stdout
+
+
+def test_until_membuang_bar_dan_peringatan_holdout(berkas, capsys):
+    # Data tiruan 2026 seluruhnya di holdout terkunci Phase 04: CLI harus memperingatkan.
+    assert run.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--strategy", "smc"]) == 0
+    out = capsys.readouterr().out
+    assert "HOLDOUT TERKUNCI" in out and "--until 2023-01-01" in out
+    # --until memotong data (eksklusif, UTC); di 2026-03-01 tetap holdout.
+    assert run.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--strategy", "smc",
+                     "--until", "2026-03-01"]) == 0
+    out = capsys.readouterr().out
+    akhir = out.split("→", 1)[1].split("(UTC)", 1)[0].strip()
+    assert pd.Timestamp(akhir) < pd.Timestamp("2026-03-01", tz="UTC")
+    assert "HOLDOUT TERKUNCI" in out
+    # Tidak ada bar sebelum 2023: ditolak, bukan backtest kosong.
+    with pytest.raises(SystemExit):
+        run.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--until", "2023-01-01"])
+
+
+def test_cekdata_menyarankan_jendela_development(berkas, capsys):
+    cekdata.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--now", SEKARANG])
+    out = capsys.readouterr().out
+    assert "--strategy all --until 2023-01-01" in out
+    assert "tidak punya bar sebelum 2023-01-01" in out
+
+
+def test_ny_close_tanpa_catatan_dst_dan_utc_tepat(berkas, palsu):
+    temuan, _ = cekdata.periksa(berkas, "NY+7", pd.Timestamp(SEKARANG, tz="UTC"))
+    assert _level(temuan, "Zona waktu") == cekdata.OK
+    stats = {}
+    ny = load_csv(berkas, source_tz="NY+7", stats=stats)
+    athens = load_csv(berkas, source_tz="Europe/Athens")
+    assert stats["rows_kept"] == len(ny) and stats["dropped_dst_ambiguous_or_missing"] == 0
+    # Di minggu ketidakcocokan DST (9–27 Mar 2026), Athens menggeser bar 1 jam; NY+7 tidak.
+    minggu = ny.index[(ny.index >= pd.Timestamp("2026-03-10", tz="UTC"))
+                      & (ny.index < pd.Timestamp("2026-03-27", tz="UTC"))]
+    assert len(minggu) and not minggu.isin(athens.index).all()
+    # 00:00 server = 17:00 New York sepanjang tahun.
+    ny_time = ny.index.tz_convert("America/New_York")
+    assert not ((ny_time.hour == 17) & (ny_time.minute < 60)).any()  # jeda harian 17:00–18:00 NY kosong

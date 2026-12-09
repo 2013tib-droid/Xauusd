@@ -1,7 +1,13 @@
 """Spesifikasi akun/instrumen broker dan skenario stress."""
 
 from dataclasses import dataclass, asdict, replace
+from datetime import date
+import hashlib
 import json
+import math
+
+NUMERIC = ("contract_size", "min_lot", "lot_step", "max_lot", "leverage", "stop_out_level",
+           "commission_per_lot_side", "slippage", "financing_per_lot_night")
 
 
 @dataclass(frozen=True)
@@ -20,13 +26,19 @@ class BrokerSpec:
     qualified: bool = False       # True hanya dengan bukti broker yang sudah diverifikasi
 
     def __post_init__(self):
-        for name in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage", "stop_out_level",
-                     "commission_per_lot_side", "slippage", "financing_per_lot_night"):
-            if getattr(self, name) is None:
+        for name in NUMERIC:
+            v = getattr(self, name)
+            if v is None:
                 raise ValueError(f"{name} belum diketahui (None): lengkapi dari dokumen broker")
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                raise ValueError(f"{name} harus angka berhingga, bukan {v!r}")
         for name in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage"):
             if not getattr(self, name) > 0:
                 raise ValueError(f"{name} harus > 0")
+        if self.max_lot < self.min_lot:
+            # LOW-2: spec seperti ini tidak bisa membuka posisi apa pun; kalau diterima, semua
+            # peluang tercatat MIN_LOT seolah modalnya yang kurang (menyesatkan pembacaan §3.2).
+            raise ValueError("max_lot harus >= min_lot")
         steps = self.min_lot / self.lot_step
         if abs(steps - round(steps)) > 1e-9:
             raise ValueError("min_lot harus kelipatan lot_step")
@@ -35,15 +47,47 @@ class BrokerSpec:
         if self.commission_per_lot_side < 0 or self.slippage < 0:
             raise ValueError("biaya tidak boleh negatif")
 
+    def qualification_problems(self):
+        """Alasan spec ini belum boleh dipakai sebagai input qualified (kosong = lengkap).
+
+        `qualified: true` saja tidak cukup: spec harus menyebut sumber dan tanggal efektif,
+        dan tetap harus diikat oleh manifest kualifikasi (lihat qualification.py).
+        """
+        out = []
+        # LOW-A: hanya boolean True yang sah. String "false"/"no" atau angka bernilai benar di
+        # Python, tetapi bukan pernyataan qualified.
+        if self.qualified is not True:
+            out.append("spec tidak berstatus qualified (harus boolean true)")
+        if not self.source.strip():
+            out.append("source spec kosong")
+        try:
+            date.fromisoformat(self.effective_date)
+        except (TypeError, ValueError):
+            out.append(f"effective_date spec bukan tanggal ISO: {self.effective_date!r}")
+        return out
+
     @classmethod
     def load(cls, path):
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
-        raw.pop("_note", None)
-        return cls(**raw)
+        # Kunci berawalan "_" adalah anotasi (catatan, simbol, hasil cek export), bukan parameter spec;
+        # tidak ikut digest. Kunci lain yang tak dikenal tetap ditolak dataclass (TypeError).
+        raw = {k: v for k, v in raw.items() if not k.startswith("_")}
+        if not isinstance(raw.get("qualified", False), bool):
+            raise ValueError(f"qualified harus boolean true/false, bukan {raw['qualified']!r}")
+        spec = cls(**raw)
+        if spec.qualified and spec.qualification_problems():
+            raise ValueError("spec qualified: true tetapi tidak lengkap: " + "; ".join(spec.qualification_problems()))
+        return spec
 
     def to_dict(self):
         return asdict(self)
+
+    def digest(self):
+        """SHA-256 kanonik isi spec; dipakai manifest kualifikasi."""
+        d = {k: (float(v) if k in NUMERIC else v) for k, v in self.to_dict().items()}
+        raw = json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        return hashlib.sha256(raw.encode("ascii")).hexdigest()
 
 
 @dataclass(frozen=True)

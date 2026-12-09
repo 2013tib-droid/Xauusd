@@ -1,0 +1,13 @@
+{
+  "r2_candidate": "657f78d873df91be4016ef9df338a4176475be8e",
+  "r2_independent_qa": "08032f4661668533a8dcc00a877355e0a8dc6dee",
+  "r3_branch": "codex/phase-05c-r3-operational-reliability",
+  "independent_approval": "PENDING",
+  "findings": [
+    {"id": "IQA-R2-01", "status": "REMEDIATED_PENDING_IQA", "evidence": "Original forward-step assertion and new backward/forward restart cases."},
+    {"id": "IQA-R2-02", "status": "REMEDIATED_PENDING_IQA", "evidence": "Unchanged ten-minute assertion, four-slot SQLite qualification and calibrated thirty-day model."},
+    {"id": "IQA-R2-03", "status": "REMEDIATED_PENDING_IQA", "evidence": "Original recurring-clock assertion and mixed failure/backoff/restart checks."},
+    {"id": "IQA-R2-L01", "status": "CONTAINED_IN_SYNTHETIC_LINUX_TEST_PENDING_IQA", "evidence": "External timeout, kill, transport isolation and bounded restart."}
+  ],
+  "unverified": ["actual tick completeness", "live connectivity", "provider qualification", "Windows deployment readiness", "historical validation", "Owner UAT", "production readiness", "profitability"]
+}

@@ -1,0 +1,74 @@
+{
+  "failed_candidate": "74648128f17e15bd7afa704b7f4a94dda088f5ed",
+  "independent_qa": "fbe4252777305d3a1022fd9d36fb57ead9a6a0b6",
+  "boundary": "DELTA INDEPENDENT QA",
+  "independent_approval": "PENDING",
+  "findings": [
+    {
+      "finding_id": "IQA-01",
+      "severity": "MEDIUM",
+      "status": "RESOLVED",
+      "reproduction": "Strict assertion failed: late same-millisecond close correction omitted AMBIGUOUS_ORDER.",
+      "root_cause": "Sealing alone checked timestamp cohorts; corrections used sorted endpoints.",
+      "implementation": "Use shared timestamp cohorts and per-side indeterminate boundary values, persist quality and correction reasons, retain immutable candles and observed multiplicity.",
+      "tests": [
+        "test_late_conflicting_close_must_flag_unverified_order",
+        "test_late_endpoint_ambiguity_is_per_side_order_independent_and_replayable"
+      ],
+      "remaining_limitations": "MT5 provides no trusted market order or identity for identical copies.",
+      "regression": "Applicable original and new integrity assertions passed locally. Full suite and exact-SHA hosted evidence tracked in the test report and associated GitHub run."
+    },
+    {
+      "finding_id": "IQA-02",
+      "severity": "MEDIUM",
+      "status": "RESOLVED",
+      "reproduction": "Strict assertion failed: first page accepted a 500 ms UTC regression.",
+      "root_cause": "Absolute divergence tolerance admitted short backward steps on the first page.",
+      "implementation": "Explicit UTC and monotonic regression guards, two-second drift bound, monotonic page budget and checks through publication decision and restart.",
+      "tests": [
+        "test_wall_clock_regression_during_first_page_must_fail",
+        "test_read_clock_anomalies",
+        "test_identical_clock_samples_are_valid",
+        "test_clock_regression_between_saturated_parent_and_child",
+        "test_collector_blocks_decision_clock_regression_across_restart"
+      ],
+      "remaining_limitations": "A synchronous SDK call cannot be preempted; clock corrections inside tolerance and changes between samples can be invisible.",
+      "regression": "Applicable original and new integrity assertions passed locally. Full suite and exact-SHA hosted evidence tracked in the test report and associated GitHub run."
+    },
+    {
+      "finding_id": "IQA-03",
+      "severity": "HIGH",
+      "status": "RESOLVED",
+      "reproduction": "Strict assertion failed: first transaction was visible at the final file after process exit.",
+      "root_cause": "Replay wrote directly to the final destination and depended on exception cleanup.",
+      "implementation": "Sibling staging, snapshot and integrity validation, completion metadata, checkpoint, DELETE journaling, close, fsync, atomic publication and opt-in replacement.",
+      "tests": [
+        "test_interrupted_replay_must_not_publish_partial_output",
+        "test_kill_before_publication_and_restart",
+        "test_failed_replacement_preserves_completed_output",
+        "test_existing_output_replacement_and_concurrent_no_clobber",
+        "test_sqlite_disk_full_discards_staging_database"
+      ],
+      "remaining_limitations": "Local filesystem primitives required. Directory fsync can fail after publication. Power-loss and Windows replacement guarantees are unverified.",
+      "regression": "Applicable original and new integrity assertions passed locally. Full suite and exact-SHA hosted evidence tracked in the test report and associated GitHub run."
+    },
+    {
+      "finding_id": "IQA-04",
+      "severity": "HIGH",
+      "status": "PARTIALLY RESOLVED",
+      "reproduction": "Passing characterization demonstrated an omission persisting after the scan overlap passed it.",
+      "root_cause": "Only a scan frontier and rolling overlap persisted. No independent durable unresolved range or recovery schedule existed.",
+      "implementation": "Transactional requested and observed bounds, persistent unverified coverage, deterministic capped backfill and exhaustion, and quarantined recovered data.",
+      "tests": [
+        "test_empty_and_silent_short_reads_advance_with_unverified_coverage",
+        "test_unresolved_empty_and_missing_middle_and_tail_survive_restart",
+        "test_recovery_exhaustion_and_known_and_suspected_incomplete",
+        "test_scan_and_coverage_rollback_together",
+        "test_legacy_coverage_migration_preserves_published_rows",
+        "test_collector_recovers_outside_overlap_with_one_backfill_budget"
+      ],
+      "remaining_limitations": "Silent omissions can remain undetectable across all replies. MT5 lacks attested completeness and independently supported session/retention evidence.",
+      "regression": "Applicable original and new integrity assertions passed locally. Full suite and exact-SHA hosted evidence tracked in the test report and associated GitHub run."
+    }
+  ]
+}

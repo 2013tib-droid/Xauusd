@@ -44,3 +44,11 @@ token.json
 *.journal.json
 .env
 .secrets/
+
+# Worktree sesi agen dan kunci/kredensial lain (dijaga juga oleh scripts/check_secrets_tracked.py)
+.claude/worktrees/
+*.pem
+*.p12
+*.pfx
+credentials*.json
+service_account*.json

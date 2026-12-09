@@ -1,6 +1,7 @@
 """Engineering tests using synthetic OAuth, Drive and Windows DPAPI fixtures."""
 from base64 import urlsafe_b64encode
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from copy import deepcopy
 import hashlib
 import os
@@ -57,6 +58,7 @@ class Endpoint(MockDrive):
         self.hide = set()
         self.refreshes = 0
         self.token_error = None
+        self.token_fault = None
         self.bad_scope = None
         self.mutations = []
         self.wrong_folder = False
@@ -67,6 +69,10 @@ class Endpoint(MockDrive):
         if url == oauth.TOKEN:
             args = parse_qs(data.decode())
             assert method == "POST" and args["client_id"] == [CLIENT["installed"]["client_id"]]
+            if isinstance(self.token_fault, Exception):
+                raise self.token_fault
+            if self.token_fault is not None:
+                return Response(self.token_fault, {"content-type": "text/html"}, data=b"<html>unavailable</html>")
             if self.token_error:
                 return Response(400, {}, {"error": self.token_error})
             result = {"access_token": "synthetic-access", "expires_in": 3600, "token_type": "Bearer"}
@@ -193,6 +199,99 @@ def test_concurrent_expired_refresh_and_revocation(installation):
     provider.invalidate()
     with pytest.raises(AuthorizationExpired, match="invalid_grant"):
         provider()
+
+
+TRANSIENT = [TimeoutError("synthetic timeout"), ConnectionError("synthetic reset"),
+             ConnectionResetError("synthetic disconnect"), 408, 429, 500, 502, 503, 504]
+
+
+def run_main(monkeypatch, store, api, admission, command):
+    store.locked = nullcontext
+    monkeypatch.setattr(diagnostic, "WindowsStore", lambda _root: store)
+    monkeypatch.setattr(diagnostic, "Admission", lambda *_args, **_kwargs: admission)
+    monkeypatch.setattr(diagnostic, "HttpsTransport", lambda: api)
+    monkeypatch.setenv("LOCALAPPDATA", str(store.root))
+    monkeypatch.setenv("SystemDrive", "C:")
+    monkeypatch.setattr("sys.argv", ["diagnostic", command])
+    return diagnostic.main()
+
+
+@pytest.mark.parametrize("fault", TRANSIENT, ids=repr)
+def test_transient_token_endpoint_keeps_grant_and_asks_retry(installation, monkeypatch, capsys, fault):
+    store, api, run = installation
+    provision(run)
+    before = store.load()
+    mutations = list(api.mutations)
+    api.token_fault = fault
+    with pytest.raises(oauth.TokenEndpointUnavailable):
+        run("refresh")
+    assert store.load() == before
+    # An expiring grant on a read or write path must not be invalidated either.
+    store.saved["token"]["expires"] = 0
+    before = store.load()
+    for command, grant in (("inspect", None), ("upload", diagnostic.WRITE_GRANTS["upload"])):
+        with pytest.raises(oauth.TokenEndpointUnavailable) as raised:
+            run(command, grant=grant)
+        assert not isinstance(raised.value, AuthorizationExpired)
+        assert store.load() == before and api.mutations == mutations
+    admission = Admission(store.root, store.root, store.root, diagnostic.BUDGET, 0,
+                          probe=lambda _: ("disk", 100_000_000_000))
+    capsys.readouterr()
+    assert run_main(monkeypatch, store, api, admission, "refresh") == diagnostic.TOKEN_ENDPOINT_RETRY_EXIT == 4
+    err = capsys.readouterr().err
+    assert err.strip() == "TOKEN_ENDPOINT_UNAVAILABLE_RETRY"
+    assert store.load() == before and store.saved["token"]["refresh"] == "synthetic-refresh"
+    api.token_fault = None
+    assert run("refresh") == "REFRESH_VERIFIED"
+
+
+def test_transient_initial_exchange_saves_nothing(installation):
+    store, api, run = installation
+    api.token_fault = TimeoutError("synthetic timeout")
+    with pytest.raises(oauth.TokenEndpointUnavailable):
+        authorize(run)
+    assert store.saved == {}
+    api.token_fault = None
+    assert authorize(run) == "AUTHORIZATION_BOUND"
+
+
+@pytest.mark.parametrize("status", [400, 401, 403])
+def test_non_transient_token_refusal_still_requires_authorization(installation, status):
+    store, api, run = installation
+    authorize(run)
+    before = store.load()
+    api.token_fault = status
+    with pytest.raises(AuthorizationExpired) as raised:
+        run("refresh")
+    assert not isinstance(raised.value, oauth.TokenEndpointUnavailable)
+    assert store.load() == before
+
+
+@pytest.mark.parametrize("status", [400, 500])
+def test_invalid_grant_still_requires_reauthorization(installation, monkeypatch, capsys, status):
+    store, api, run = installation
+    authorize(run)
+    before = store.load()
+    api.token_error = "invalid_grant"
+    if status != 400:
+        original = api.__class__.__call__
+
+        def invalid_grant_5xx(self, method, url, **kwargs):
+            if url == oauth.TOKEN:
+                return Response(status, {}, {"error": "invalid_grant"})
+            return original(self, method, url, **kwargs)
+
+        monkeypatch.setattr(Endpoint, "__call__", invalid_grant_5xx)
+    with pytest.raises(AuthorizationExpired, match="invalid_grant"):
+        run("refresh")
+    assert store.load() == before
+    admission = Admission(store.root, store.root, store.root, diagnostic.BUDGET, 0,
+                          probe=lambda _: ("disk", 100_000_000_000))
+    capsys.readouterr()
+    assert run_main(monkeypatch, store, api, admission, "refresh") == 2
+    err = capsys.readouterr().err
+    assert err.strip() == "AUTHORIZATION_REQUIRED_OR_REFUSED"
+    assert "TOKEN_ENDPOINT" not in err
 
 
 @pytest.mark.parametrize("scope", ["", "https://www.googleapis.com/auth/drive", SCOPE + " openid"])
