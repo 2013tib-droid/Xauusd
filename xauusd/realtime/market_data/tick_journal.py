@@ -811,7 +811,7 @@ def _publish_replay(staged, output, replace):
             raise ValueError("Replacement requires a standalone completed replay")
         _verify_unchanged(original, output.stat(), sidecars)
         if os.name == "posix":
-            os.replace(staged, output)
+            _rename_replacement(staged, output)
             return
     # W-NAT-02 (Windows): MoveFileEx menolak mengganti file yang masih dibuka
     # SQLite tanpa FILE_SHARE_DELETE, sehingga replace di bawah BEGIN EXCLUSIVE
@@ -824,6 +824,14 @@ def _publish_replay(staged, output, replace):
     # secara atomik sementara handle penjaga kita masih terbuka.
     with _held_for_replacement(output) as held:
         _verify_unchanged(original, os.fstat(held), sidecars)
+        _rename_replacement(staged, output)
+
+
+def _rename_replacement(staged, output):
+    """Satu-satunya primitif rename untuk replace=True, di kedua OS."""
+    if os.name == "posix":
+        os.replace(staged, output)
+    else:
         _windows_posix_replace(staged, output)
 
 
