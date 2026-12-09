@@ -5,6 +5,8 @@ Contoh:
     python -m xauusd.run --synthetic --strategy trend --equity 1000 --risk 1.0
     python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
         --strategy smc --sessions asia,london --export hasil.csv
+    # backtest diagnostik: hanya jendela development, holdout tidak tersentuh
+    python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --until 2023-01-01
 """
 
 from __future__ import annotations
@@ -17,6 +19,11 @@ from .data import load_csv, synthetic
 from .engine import Backtest, Config
 from .konsol import amankan
 from .strategies import REGISTRY
+
+# Jendela beku protokol Phase 03C (docs/PHASE_03C_VALIDATION_PROTOCOL.md). Backtest di CLI ini
+# bukan validasi Phase 04, tetapi melihat hasil di jendela validasi/holdout tetap mengontaminasinya.
+DEVELOPMENT_END = "2023-01-01"
+HOLDOUT_START = "2025-01-01"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -33,6 +40,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     p.add_argument("--source-tz", default="UTC", help="zona waktu stempel di CSV, mis. Etc/GMT-3")
+    p.add_argument(
+        "--until",
+        help=f"buang bar sejak tanggal ini (UTC, YYYY-MM-DD, eksklusif). Backtest diagnostik: "
+             f"--until {DEVELOPMENT_END} (jendela development Phase 04)",
+    )
     p.add_argument("--bars", type=int, default=8000, help="jumlah bar sintetis")
     p.add_argument("--seed", type=int, default=7, help="seed data sintetis")
 
@@ -65,6 +77,24 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _peringatan_jendela(akhir) -> None:
+    import pandas as pd
+
+    if akhir >= pd.Timestamp(HOLDOUT_START, tz="UTC"):
+        print(
+            f"\n⚠️  Data mencakup HOLDOUT TERKUNCI Phase 04 (sejak {HOLDOUT_START}).\n"
+            "    Melihat hasil di periode ini membuka holdout sebelum Phase 04. Catat sebagai\n"
+            "    kontaminasi, dan jangan pakai hasilnya untuk memilih strategi atau mengubah\n"
+            f"    parameter. Backtest diagnostik: tambahkan --until {DEVELOPMENT_END}."
+        )
+    elif akhir >= pd.Timestamp(DEVELOPMENT_END, tz="UTC"):
+        print(
+            f"\n⚠️  Data mencakup jendela validasi bergulir Phase 04 ({DEVELOPMENT_END} → {HOLDOUT_START}).\n"
+            "    Hasil di periode ini bukan bukti out-of-sample lagi setelah dilihat. Backtest\n"
+            f"    diagnostik: tambahkan --until {DEVELOPMENT_END}."
+        )
+
+
 def main(argv=None) -> int:
     amankan()
     args = build_parser().parse_args(argv)
@@ -81,7 +111,20 @@ def main(argv=None) -> int:
     else:
         df = load_csv(args.data, source_tz=args.source_tz)
 
+    if args.until:
+        import pandas as pd
+
+        try:
+            batas = pd.Timestamp(args.until, tz="UTC")
+        except ValueError:
+            build_parser().error(f"--until bukan tanggal: {args.until!r}")
+        df = df[df.index < batas]
+        if df.empty:
+            build_parser().error(f"tidak ada bar sebelum --until {args.until}")
+
     print(f"\nData: {len(df)} bar M{args.timeframe} | {df.index[0]} → {df.index[-1]} (UTC)")
+    if not args.synthetic:
+        _peringatan_jendela(df.index[-1])
 
     names = list(REGISTRY) if args.strategy == "all" else args.strategy.split(",")
     unknown = [n for n in names if n not in REGISTRY]
