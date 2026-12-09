@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.25, 9 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.26, 9 December 2026)
+
+> **v1.26 delta.** B1: **CLOSED WITH LIMITATIONS, owner-accepted via D1**. The original CR-IQA-01 fix was verified by the reviewer at `933cce5`. Finding F0 (HIGH) was fixed in PR #41 by the reviewing session itself, so it was not independently verified. F1/F2 are accepted limitations (DATA_GAP P&L optimistic). See the [B1 review report](XAUUSD_B1_REVIEW.md). Closing B1 does not authorize Phase 04.
 
 > **v1.25 delta.** B16: the fixes for MED-A, MED-B, LOW-A/B/C, LOW-1b and LOW-2, plus the MED-4 text, are on [PR #42](https://github.com/2013tib-droid/Xauusd/pull/42) (`02d3dc6`). Status is **FIX IMPLEMENTED, RE-REVIEW PENDING**. Reviewer probes pass 124/124 unchanged; this is not independent QA. Owner decisions D-B16-1..3 are open ([completion report](XAUUSD_B16_FIX_COMPLETION.md)). B1: the F0 fix candidate is PR #41, written by the B1 reviewer, so it needs another reviewer and a re-freeze delta. F1/F2 need owner decisions. B12: corrected to **CLOSED** (PR #18 merged 7 Dec; `int-cal-provenance` green on every PR). New B18: the owner's revised `cekdata` is not published, so the data verdict cannot be reproduced. New B19: the 29 Jan 2026 17:15 candle (range ≈ USD 282) is unverified. See the [v1.25 report](XAUUSD_CONSOLIDATED_REMEDIATION_V125.md) and the [historical readiness matrix](XAUUSD_HISTORICAL_VALIDATION_READINESS.md).
 
@@ -14,7 +16,7 @@
 
 | # | Blocker | Owner of action | Status (v1.20) | Evidence | HR | LC | LT |
 |---|---|---|---|---|---|---|---|
-| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | REPRODUCED, CROSS-AGENT VERIFIED; review OPEN on F0 (fix candidate PR #41, needs a reviewer other than its author), F1/F2 await owner (v1.25) | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md); v1.23 [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` | ✔ | — | ✔ |
+| B1 | CR-IQA-01 | Independent reviewer or owner decision (D1) | **CLOSED WITH LIMITATIONS** (v1.26): owner-accepted via D1; F0 fixed in PR #41 without independent review; F1/F2 accepted limitations | [Cross-agent verification](XAUUSD_CR_IQA_01_CROSS_AGENT_VERIFICATION.md); v1.23 [review handoff](XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md) at `933cce5` | ✔ | — | ✔ |
 | B10 | Main branch protection | — | **CLOSED** | Ruleset 28935160 active: PR + `uji` required, force-push/deletion blocked | — | — | — |
 | B12 | Bootstrap provenance on a real PR | — | **CLOSED (v1.25 correction)**: PR #18 merged 7 Dec; `int-cal-provenance.yml` green on PRs #41/#42 | GitHub API, log v1.25 | — | — | — |
 | B15 | 03B/03C research stack (incl. CR-IQA-01 fix) is not on `main` | Owner confirms D5 | **ON MAIN (v1.23)**: merged via PR #31 (`6a54fdf`, carrying `9eb3ec4`); owner confirmation of D5 pending | Blobs `46cbba1`/`8541e82` on `933cce5` match `ed4bcbe`; DQA-R-01 workflow run 47975376266 green | ✔ | — | ✔ |
