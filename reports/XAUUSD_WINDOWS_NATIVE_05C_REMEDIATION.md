@@ -38,7 +38,7 @@ untuk 9 dari 10 berkas; satu-satunya selisih adalah 1 tes di `test_phase_05c_r4_
 | ID | Root cause | Kelas | Jumlah (hosted) | Lokasi | Perbaikan |
 |---|---|---|---|---|---|
 | **W-NAT-01** | `os.fsync()` pada handle baca-saja. `FlushFileBuffers` Windows mensyaratkan akses tulis → `OSError [Errno 9]`. Di Linux diterima, jadi tak pernah terlihat di CI | **Cacat production code** | 27 F (25 langsung + 2 lewat subprocess: `assert 1 == 19`, `'' == 'ready'`) | `tick_journal.py:842–843` | `xauusd/durable.py::fsync_file` membuka `O_RDWR` di semua OS; kegagalan fsync tetap diteruskan |
-| **W-NAT-02** | `replay_ticks(replace=True)`: `os.replace` dipanggil saat koneksi SQLite penjaga masih membuka tujuan. `MoveFileEx` menolak (`WinError 5`). **Laten**: baru muncul setelah W-NAT-01 diperbaiki | **Cacat production code** (fail-closed: output lama utuh, tapi fitur replace tak bisa dipakai di Windows) | 2 F (setelah W-NAT-01) | `tick_journal._publish_replay` | Jalur Windows: verifikasi di bawah `BEGIN EXCLUSIVE`, tutup SQLite, pegang tujuan via `CreateFile` share-mode **DELETE saja**, cek ulang identitas/ukuran/mtime/sidecar, baru `os.replace`. POSIX tidak berubah |
+| **W-NAT-02** | `replay_ticks(replace=True)`: `os.replace` dipanggil saat koneksi SQLite penjaga masih membuka tujuan. `MoveFileEx` menolak (`WinError 5`). **Laten**: baru muncul setelah W-NAT-01 diperbaiki | **Cacat production code** (fail-closed: output lama utuh, tapi fitur replace tak bisa dipakai di Windows) | 2 F (setelah W-NAT-01) | `tick_journal._publish_replay` | Jalur Windows: verifikasi di bawah `BEGIN EXCLUSIVE`, tutup SQLite, pegang tujuan via `CreateFile` share-mode **DELETE saja**, cek ulang identitas/ukuran/mtime/sidecar, lalu rename atomik **semantik POSIX** (`SetFileInformationByHandle` `FileRenameInfoEx`, `REPLACE_IF_EXISTS \| POSIX_SEMANTICS`) sementara handle penjaga masih terbuka. `MoveFileEx`/`os.replace` terbukti tetap menolak tujuan yang dibuka walau share-DELETE (run 48368521662). Satu primitif rename `_rename_replacement` untuk kedua OS. POSIX tidak berubah |
 | **W-NAT-03** | Tes parent-death memakai `signal.SIGKILL` dan `/proc` | **Cacat test harness** | 1 F | `test_phase_05c_r3_iqa_delta.py` | `Popen.kill()` (TerminateProcess) + liveness lintas OS (`OpenProcess`/`WaitForSingleObject`). Di Windows tes kini benar-benar menguji Job Object `KILL_ON_JOB_CLOSE` |
 | **W-NAT-04** | Harness `HostileSDK` khusus Linux: mencari `multiprocessing.connection.Connection` (Windows: `PipeConnection`), menulis mentah lewat `os.write` (Windows: `fileno()` = HANDLE), dan `ctypes.PyDLL(None).sleep` (tak ada libc). Child mati lebih awal → `SDK_INTERRUPTED_IPC`, bukan skenario yang dimaksud | **Cacat test harness** | 3 F ("regex tidak cocok": diharapkan `SDK_STALE_REPLY`/`SDK_TIMEOUT`/`SDK_STOPPING`, aktual `SDK_INTERRUPTED_IPC`) | `test_phase_05c_r3_iqa_delta.py::HostileSDK` | Kelas pipe lintas OS, `_winapi.WriteFile`, `PyDLL("kernel32").Sleep` (memegang GIL). Pada `low=2`, Windows (pipe mode pesan) memakai pesan nyata > `MAX_REPLY` |
 | **W-NAT-05** | `httpx` (wajib untuk `starlette.testclient`) tidak ada di `requirements-realtime.txt`; CI hosted memasangnya terpisah | **Cacat dependensi/runbook (environment)** | 6 E + 1 F | `requirements-realtime.txt` | `httpx==0.28.1` dipin di requirements (pin sama dengan CI) |
@@ -124,7 +124,7 @@ root cause W-NAT-01 (termasuk 2 di subprocess yang pesannya tidak menyebut fsync
 | fsync gagal = fail-closed | `fsync_file` meneruskan exception; tes `test_tick_replay_fsync_failure_publishes_nothing` memastikan output tidak muncul |
 | Directory fsync | POSIX tidak berubah. Windows: tetap no-op seperti sebelum W-NAT (Python tidak menyediakan handle direktori). Batasan residual, bukan pelonggaran |
 | Publikasi atomik no-clobber | `os.link` tidak berubah |
-| Replace atomik | POSIX tidak berubah. Windows: kini berfungsi; tujuan dipegang eksklusif (share DELETE saja) selama verifikasi dan rename |
+| Replace atomik | POSIX tidak berubah. Windows: kini berfungsi; tujuan dipegang eksklusif (share DELETE saja) selama verifikasi **dan** rename. Rename semantik POSIX butuh Windows 10 1709+ dan NTFS; di sistem berkas lain panggilan gagal dengan exception tanpa jalur cadangan (fail-closed) |
 | Containment child SDK | Linux `PDEATHSIG` dan Windows Job Object tidak diubah; tes parent-death kini menguji Job Object di Windows |
 | Recovery / restart budget | Tidak diubah |
 | Asumsi konservatif lain | Tidak ada assertion yang dilonggarkan, tidak ada tes yang di-skip untuk Windows. Satu-satunya cabang per-OS di tes adalah ekspektasi yang setara: pembaca yang membuka tujuan tidak pernah melihat file setengah jadi (Windows: replace ditolak; POSIX: pembaca tetap di snapshot lama) |
@@ -138,7 +138,7 @@ mengganti jurnal").
 | Root cause | Tes |
 |---|---|
 | W-NAT-01 | `test_phase_05c_windows_native.py`: emulasi aturan `FlushFileBuffers` di POSIX (fsync pada descriptor baca-saja → EBADF), `test_emulation_reproduces_the_owner_failure`, `test_fsync_file_*`, `test_tick_replay_publishes_under_windows_fsync_rules`, `test_tick_replay_fsync_failure_publishes_nothing`. Terbukti gagal di kode lama, lulus di kode baru (Linux) |
-| W-NAT-02 | `test_replacement_publishes_new_snapshot`, `test_replacement_with_open_reader_is_never_partial`, `test_replacement_identity_guard_refuses_any_change[identity/size/mtime/sidecar]` |
+| W-NAT-02 | `test_replacement_publishes_new_snapshot`, `test_replacement_with_open_reader_is_never_partial` (juga menuntut penggantian berhasil setelah pembaca menutup koneksi, jadi penolakan tidak bisa lulus secara trivial), `test_replacement_identity_guard_refuses_any_change[identity/size/mtime/sidecar]`; `test_rename_failure_preserves_preexisting_complete_output` kini menyuntikkan kegagalan di `_rename_replacement` (primitif yang dipakai kedua OS; mutan yang melewatinya di POSIX tertangkap) |
 | W-NAT-03 | `test_parent_death_reaps_worker_blocked_in_gil_holding_call` kini lintas OS (nama tes dipertahankan) |
 | W-NAT-04 | `HostileSDK` lintas OS; 5 tes yang ada (`hostile_transport[1..7]`, `stop_during_gil…`, `rolling_worker_budget…`) menjadi regresinya di Windows |
 | W-NAT-05 | Workflow W-NAT memasang **hanya** requirements (tanpa `httpx` terpisah) + `pip check`; error koleksi akan muncul lagi kalau pin hilang |
@@ -183,14 +183,14 @@ Reviewer harus bukan penulis PR ini. Yang perlu diperiksa:
 
 1. **W-NAT-02** (bagian paling berisiko): `_publish_replay` jalur Windows. Pastikan (a) tidak ada jendela di mana tujuan bisa
    diganti proses lain tanpa terdeteksi di antara `db.close()` dan `CreateFile`; jendela itu ditutup oleh `_verify_unchanged` pada
-   handle yang dipegang, (b) `os.replace` benar-benar berhasil saat handle share-DELETE dipegang di Windows 11 owner, bukan hanya di
-   Windows Server hosted, (c) kegagalan di setiap titik meninggalkan output lama utuh dan tanpa `.tick-replay-*`.
+   handle yang dipegang, (b) rename semantik POSIX (`_windows_posix_replace`: layout `FILE_RENAME_INFO` x64, prefiks `\\?\`,
+   akses `DELETE`) benar-benar berhasil di Windows 11 owner, bukan hanya di Windows Server hosted, (c) kegagalan di setiap titik meninggalkan output lama utuh dan tanpa `.tick-replay-*`.
 2. **W-NAT-01**: `fsync_file` membuka `O_RDWR` — pastikan tidak pernah membuat atau memotong file (tes `does_not_modify_or_truncate`)
    dan tidak dipanggil pada file yang bisa dibaca-saja secara sah.
 3. **W-NAT-03/04**: harness Windows benar-benar menjalankan skenario yang sama (frame parsial, header oversize, stale token,
    panggilan pemegang GIL), bukan skenario yang lebih lunak.
 4. Mutasi yang disarankan: kembalikan `staged.open("rb")` (W-NAT-01 harus gagal di Linux lewat emulasi); hapus `_verify_unchanged`
-   dari jalur Windows; ganti share mode ke `FILE_SHARE_READ|WRITE|DELETE` (tes pembaca terbuka harus gagal di Windows);
+   dari jalur Windows; hapus flag `POSIX_SEMANTICS` (penggantian harus gagal selama handle penjaga terbuka); ganti share mode ke `FILE_SHARE_READ|WRITE|DELETE` (tes pembaca terbuka harus gagal di Windows);
    kembalikan `ctypes.PyDLL(None)` (tes `[7-SDK_TIMEOUT]` harus gagal di Windows).
 5. Verifikasi native oleh owner (§10) tetap wajib sebelum DC-IQA-01 atau pilot dipertimbangkan.
 
