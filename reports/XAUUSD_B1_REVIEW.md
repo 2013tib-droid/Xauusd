@@ -365,6 +365,13 @@ Menutup B1 **tidak** mengotorisasi Phase 04. Phase 04 masih butuh data dan kalen
 (B17), dan otorisasi tertulis owner (B5). Urutan TRADING_PLAN §8 tetap berlaku. Log master, blocker matrix,
 checklist, dan `progres.html` tidak diubah oleh sesi ini; pembaruannya diserahkan ke sesi engineering.
 
+## Adendum 9 Desember 2026 (2) — review independen F0 menyusul
+
+Sesudah penerimaan D1 di atas, sesi yang tidak menulis perbaikan F0 meninjaunya secara independen (PR #46,
+[laporan](XAUUSD_B1_F0_B16_REREVIEW.md)). Verdictnya **DITERIMA**. Status F0 kini "diterima owner (D1) **dan**
+direview independen". Risiko pertama di daftar atas (penulis = peninjau) sudah tidak berlaku. Disposisi B1 tetap
+**CLOSED WITH LIMITATIONS**. Catatan re-freeze untuk perubahan `replay.py` masih harus ditulis sesi engineering.
+
 ## Cara mengulang
 
 ```bash

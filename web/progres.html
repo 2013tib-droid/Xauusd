@@ -102,7 +102,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.25, 9 Desember 2026 (perbaikan simulator B16 di PR #42 menunggu tinjauan ulang; tiga celah CI ditutup; pelindung holdout <code>--until</code>; revisi <code>cekdata</code> milikmu belum ada di GitHub; sebelumnya v1.24: riset bukti broker C1–C3 tercatat sebagai pra-bukti: situs XM dan Dukascopy menolak akses dari cloud, jadi C2 belum terjawab; sebelumnya v1.23: kode riset 03B/03C kini ada di <code>main</code> lewat PR #31; paket review independen B1/B16 siap; perbaikan CI check <code>uji</code> yang saling membatalkan; sebelumnya v1.22 tes mutan simulator 23/23 dan OA-IQA-02/03).</p>
+  <p class="hint">Per log versi 1.26, 9 Desember 2026 (review independen PR #46: B1 ditutup dengan keterbatasan, kode simulator B16 diterima, tinggal keputusan D-B16-1..3; sebelumnya v1.25: perbaikan simulator B16 di PR #42; tiga celah CI ditutup; pelindung holdout <code>--until</code>; revisi <code>cekdata</code> milikmu belum ada di GitHub; sebelumnya v1.24: riset bukti broker C1–C3 tercatat sebagai pra-bukti: situs XM dan Dukascopy menolak akses dari cloud, jadi C2 belum terjawab; sebelumnya v1.23: kode riset 03B/03C kini ada di <code>main</code> lewat PR #31; paket review independen B1/B16 siap; perbaikan CI check <code>uji</code> yang saling membatalkan; sebelumnya v1.22 tes mutan simulator 23/23 dan OA-IQA-02/03).</p>
 
   <div class="summary">
     <div class="tile">
@@ -206,7 +206,7 @@
   </ol>
 
   <div class="here">
-    📍 <strong>Kamu di sini (v1.25).</strong> Perbaikan simulator B16 sudah ditulis (PR #42), tapi baru diuji oleh penulisnya sendiri, jadi B16 tetap terbuka sampai peninjau mengulang review. Jangan jalankan backtest atas data 2023 ke atas: periode 2025–2026 adalah holdout terkunci. Revisi <code>cekdata</code> yang kamu jalankan belum ada di GitHub; publikasikan dulu. Ada keputusan untukmu di bagian J <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/zen-einstein-plidya/reports/XAUUSD_CONSOLIDATED_REMEDIATION_V125.md">laporan v1.25</a>. <code>main</code> dilindungi (ruleset aktif, check <code>uji</code> wajib). Kode riset 03B/03C, termasuk perbaikan CR-IQA-01, sudah ada di <code>main</code> (lewat PR #31). Perbaikan itu baru diverifikasi lintas-agen, <em>bukan</em> QA independen; paket untuk peninjau independen sudah siap. Simulator akun USD 100 sudah dibangun (sintetis saja). Semua tugasmu ada di satu <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/xauusd-quantlab-takeover-eb6z1c/reports/XAUUSD_OWNER_CHECKLIST_CONSOLIDATED.md">checklist</a>. Keputusan owner 9 Des: tidak perlu menghubungi support XM lagi saat ini; verifikasi teknis secara mandiri lewat MT5. Bukti akun Micro (C2) dan izin broker (C3) belum terverifikasi. Jalur kritis tetap: konfigurasi Google OAuth di laptopmu,
+    📍 <strong>Kamu di sini (v1.26).</strong> B1 sudah ditutup dengan keterbatasan, dan kode simulator B16 diterima setelah review independen (<a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_B1_F0_B16_REREVIEW.md">laporan</a>). Untuk B16 tinggal tiga keputusanmu: D-B16-1, D-B16-2, D-B16-3. Jangan jalankan backtest atas data 2023 ke atas: periode 2025–2026 adalah holdout terkunci. Revisi <code>cekdata</code> yang kamu jalankan belum ada di GitHub; publikasikan dulu. Ada keputusan untukmu di bagian J <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/zen-einstein-plidya/reports/XAUUSD_CONSOLIDATED_REMEDIATION_V125.md">laporan v1.25</a>. <code>main</code> dilindungi (ruleset aktif, check <code>uji</code> wajib). Kode riset 03B/03C, termasuk perbaikan CR-IQA-01, sudah ada di <code>main</code> (lewat PR #31). Perbaikan itu baru diverifikasi lintas-agen, <em>bukan</em> QA independen; paket untuk peninjau independen sudah siap. Simulator akun USD 100 sudah dibangun (sintetis saja). Semua tugasmu ada di satu <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/xauusd-quantlab-takeover-eb6z1c/reports/XAUUSD_OWNER_CHECKLIST_CONSOLIDATED.md">checklist</a>. Keputusan owner 9 Des: tidak perlu menghubungi support XM lagi saat ini; verifikasi teknis secara mandiri lewat MT5. Bukti akun Micro (C2) dan izin broker (C3) belum terverifikasi. Jalur kritis tetap: konfigurasi Google OAuth di laptopmu,
     hak data, dan izin tertulis untuk pilot data historis terbatas.
   </div>
 
@@ -278,11 +278,11 @@
   <h2>Temuan yang masih terbuka</h2>
   <p class="hint">Dari QA konsolidasi independen dan penerimaan final LS-IQA-01, 7 Desember 2026 (log v1.19), diperbarui v1.20. Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
   <div class="find">
-    <span class="tag cond">MED</span><span><strong>CR-IQA-01</strong> Dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. v1.20: kandidat <span class="code">ed4bcbe</span> direproduksi dan di-fuzz lintas-agen; menunggu QA independen atau keputusanmu. v1.23: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md">paket review</a> dipin ke <span class="code">933cce5</span>.</span>
+    <span class="tag ok">TUTUP</span><span><strong>CR-IQA-01 / B1</strong> v1.26: <strong>ditutup dengan keterbatasan.</strong> Perbaikan F0 kamu terima lewat D1 dan sudah direview independen (PR #46). Keterbatasan F1/F2 tetap berlaku: P&amp;L dari exit DATA_GAP cenderung optimistis. Catatan re-freeze F0 belum ditulis. Riwayat: dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. v1.20: kandidat <span class="code">ed4bcbe</span> direproduksi dan di-fuzz lintas-agen; menunggu QA independen atau keputusanmu. v1.23: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md">paket review</a> dipin ke <span class="code">933cce5</span>.</span>
     <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: di akun standar tidak ada skenario 0,5–7% yang muat pada SL wajar. *Dampak desain riset, bukan bug. v1.21: diputuskan memakai akun cent dulu, lalu tambah modal; menunggu bukti broker dan konfirmasi ambang (D6). v1.24: riset web belum menemukan bukti primer (situs XM menolak akses dari cloud); petunjuk yang belum terverifikasi menyebut 1 lot GOLD di akun Micro = 1 oz.</span>
     <span class="tag cond">MED</span><span><strong>GOV-IQA-01</strong> Cabang low-storage/OAuth membawa salinan log master yang berbeda; merge akan merusak log kanonik. (Codex)</span>
     <span class="tag cond">TINJAU</span><span><strong>B15 Integrasi riset</strong> v1.23: kode 03B/03C (termasuk perbaikan CR-IQA-01) sudah masuk <code>main</code> lewat PR #31. Cabang integrasinya disiapkan dengan catatan "menunggu D5", jadi kamu perlu menegaskan bahwa merge itu memang keputusan D5-mu.</span>
-    <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> v1.25: perbaikan MED-A (reset akun per fold), MED-B (skip hulu dihitung di penyebut) dan LOW ada di PR #42; probe peninjau lolos 124/124 tanpa diubah, tapi itu bukan QA independen dan B16 tetap terbuka. Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified. 8 Des: tes penulis kini menangkap 23/23 mutan (sebelumnya 17/23), tapi itu bukan QA independen. Simulator belum layak dipakai untuk angka peluang profit atau risk of ruin. v1.24: B17 tetap belum dimulai; <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md">laporan pra-bukti C1–C3</a> tidak memuat satu angka pun yang terverifikasi.</span>
+    <span class="tag cond">TINJAU</span><span><strong>B16/B17</strong> v1.26: kode perbaikan B16 <strong>diterima</strong> setelah review ulang independen. Angka penulis cocok saat dijalankan ulang, dan 21 probe baru menangkap 8/8 mutan peninjau (<a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_B1_F0_B16_REREVIEW.md">laporan</a>). Tinggal keputusanmu: D-B16-1 (cara menggabungkan probabilitas lintas fold), D-B16-2 (pemetaan alasan 03C), D-B16-3 (urutan skip). Semua angka simulator masih sintetis. v1.25: perbaikan MED-A (reset akun per fold), MED-B (skip hulu dihitung di penyebut) dan LOW ada di PR #42; probe peninjau lolos 124/124 tanpa diubah, tapi itu bukan QA independen dan B16 tetap terbuka. Simulator USD 100 menunggu QA independen; spec broker (komisi, swap, stop-out) belum qualified. 8 Des: tes penulis kini menangkap 23/23 mutan (sebelumnya 17/23), tapi itu bukan QA independen. Simulator belum layak dipakai untuk angka peluang profit atau risk of ruin. v1.24: B17 tetap belum dimulai; <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md">laporan pra-bukti C1–C3</a> tidak memuat satu angka pun yang terverifikasi.</span>
     <span class="tag cond">TINJAU</span><span><strong>FA-01</strong> Riwayat kedua log v1.17 dipertahankan dalam versi kanonik. Pin log untuk CI penyimpanan perlu diselaraskan saat PR implementasi ditinjau.</span>
     <span class="tag lock">INFO</span><span><strong>Backup independen</strong> NOT ESTABLISHED. Usulan penundaan AWS S3 (FA-02) menunggu keputusan owner. N6 tetap tercantum sebagai syarat pilot. Simpan semua data sumber; penghapusan dan eviksi tetap nonaktif.</span>
     <span class="tag cond">MED</span><span><strong>DC-IQA-01</strong> Timing pemulihan collector perlu diukur di Windows/MT5. (kamu, native)</span>
@@ -484,6 +484,15 @@
     </ul>
   </details>
   <details class="hist" open>
+    <summary>9 Des — Review independen F0 (B1) dan perbaikan B16 <span class="code">v1.26 · PR #46</span></summary>
+    <ul>
+      <li>Peninjau adalah sesi yang tidak menulis kedua perbaikan itu. Semua angka laporan penulis keluar sama persis saat dijalankan ulang.</li>
+      <li><strong>F0 diterima.</strong> Perilakunya sama dengan engine M1. Tiga mutan tertangkap. Celah data yang tidak terjadwal tetap ditutup DATA_GAP, begitu juga penutupan pasar yang baru diketahui sesudah pasar buka. Jadi celah data tidak pernah dianggap aman diam-diam. <strong>B1: CLOSED WITH LIMITATIONS.</strong></li>
+      <li><strong>Kode B16 diterima.</strong> Tiap fold mulai dari akun baru USD 100, termasuk bootstrap-nya. Ruin tidak terbawa ke fold berikutnya. Skip hulu hanya menambah penyebut. Probe peninjau menangkap 8/8 mutan, termasuk satu bug ringkasan yang luput dari probe B16 lama.</li>
+      <li>Masih terbuka: keputusan D-B16-1..3, catatan re-freeze F0, dan tugas laptopmu (revisi <code>cekdata</code>, candle 29 Jan, data sebelum 2023). Verdict tidak berubah: Phase 04, sinyal, paper dan live <strong>NO-GO</strong>; profitabilitas <strong>belum diketahui</strong>.</li>
+    </ul>
+  </details>
+  <details class="hist">
     <summary>9 Des — Remediasi konsolidasi: perbaikan B16, celah CI, pelindung holdout <span class="code">v1.25 · PR #42</span></summary>
     <ul>
       <li>Rekonsiliasi ulang dari GitHub: <code>main</code> = <span class="code">d274123</span>; PR #19–#28 sudah merge (#28 tanggal 8 Des), jadi catatan lama yang menyebut #28 masih terbuka sudah usang. B12 dikoreksi menjadi <strong>CLOSED</strong>.</li>
@@ -504,7 +513,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.25.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.26.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -513,7 +522,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.25 · diperbarui 9 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.26 · diperbarui 9 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 

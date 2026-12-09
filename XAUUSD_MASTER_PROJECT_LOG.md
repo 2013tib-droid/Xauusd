@@ -1,12 +1,14 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.25 | Updated: 9 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.26 | Updated: 9 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
 Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH LIMITATIONS (synthetic/Linux only); all merge and operational gates NO-GO. 03B/03C independent QA PASS WITH LIMITATIONS; coordinated remediation published, protocol v2 reproduced; 13/13 archived research failure dispositions independently accepted. Coordinated delta IQA PASS WITH LIMITATIONS; DQA-R-01 stop-coverage follow-up published for CR-IQA-01; independent closure pending; Phase 04 remains blocked. Actual realtime writer independently verified synthetic; RT-DQA-01 synthetic external watermark fix published, independent and native qualification pending; recovery/bridge remain open. Realtime v2 independent QA PASS WITH LIMITATIONS (synthetic only); CI repair and PR #11 engineering checks passed hosted verification; main adoption, repository-wide provenance enforcement, protection, targeted DQA-R-01 remediation and collector availability remain open. Owner confirms Jalur C already started; prior work must be reconciled, not repeated indiscriminately. Engineering has advanced substantially; six parallel readiness plans and three low-storage plans published; Google Drive private archive low-storage implementation published; independent QA PASS WITH LIMITATIONS; LS-IQA-01–05 CLOSED in their verified engineering scope; native qualification pending; real data qualification and operational verification are the critical path. Native realtime qualification is a separate path from Phase 04. HDR2 R3 independent engineering QA is PASS WITH LIMITATIONS; no R4 required on reported evidence. Historical Pilot NO-GO; provider qualification BLOCKED; Phase 04 NOT AUTHORIZED; no qualified strategy; profitability NOT VERIFIED. No merge or operational approval is implied by QA.
+
+**v1.26 (independent re-review B1/B16, 9 Dec):** PR #45 recorded the owner's D1 acceptance of the F0 fix, which closed B1 as CLOSED WITH LIMITATIONS without independent review. PR #46 then added that review: session `016CYgmzg3T…` wrote neither fix and **accepted** F0 (`9515ce1`) and the B16 fixes (`02d3dc6`). Author figures reproduced (96 / 124 / 82+3 stale). F0: 3/3 mutants killed, and new probes show a missing pre-closure bar or a closure known only after reopen still yields `DATA_GAP`. B16: 21 independent probes (scalar oracle, fold independence including bootstrap, upstream-skip invariance) kill 8/8 reviewer mutants. B1 is now CLOSED WITH LIMITATIONS, accepted by the owner (D1) and independently reviewed. B16 code is accepted; only owner decisions D-B16-1..3 remain. The F0 re-freeze delta (`replay.py` is in the frozen `source_tree` digest) is still not recorded. [Report](reports/XAUUSD_B1_F0_B16_REREVIEW.md). Verdicts unchanged: Phase 04, historical acquisition, signals, paper and live NO-GO; profitability unknown.
 
 **v1.25 (consolidated remediation, 9 Dec):** Repository re-reconciled from GitHub: `main` = `d274123` (PR #38), PRs #19–#28 all merged (#28 on 8 Dec 00:25 UTC), open PRs #39, #40, #41. B16 simulator fixes implemented on [PR #42](https://github.com/2013tib-droid/Xauusd/pull/42) (`02d3dc6`): per-fold account reset with a labelled `continuity` simulation (MED-A), upstream BLACKOUT/EXPOSURE_CAP/MISSING_EVIDENCE skips in the denominator (MED-B), MED-4 owner decision text, LOW-A/B/C, LOW-1b, LOW-2. Reviewer probes 124/124 pass unchanged; B16 stays OPEN pending re-review. Three CI gaps closed on #42: JS no-lookahead never ran in CI (now in required `uji`), `configs/historical_data.yaml` did not trigger low-storage, DQA-R-01 regression failed without a dashboard build. Holdout protection: `xauusd.run --until` plus warnings; owner task 5 limited to the development window. The owner's revised `cekdata` (NY-peak heuristic) is **not on GitHub**. B1 F0 fix candidate is PR #41 (another session, unreviewed). [Report](reports/XAUUSD_CONSOLIDATED_REMEDIATION_V125.md). Verdicts unchanged: Phase 04, historical acquisition, signals, paper and live trading NO-GO; profitability unknown.
 
@@ -340,7 +342,29 @@ Source: Claude independent QA, branch claude/xauusd-ls-iqa-final-acceptance-777x
 - **B1.** The review stays OPEN on F0 (HIGH, pre-existing). PR #41 fixes F0, but its author is the B1 reviewer, so it needs another reviewer. It also changes `xauusd/research/replay.py`, which the `source_tree` digest in the frozen walk-forward registry covers, so a re-freeze delta must be recorded. F1/F2 await owner specification decisions. This session did not modify research code.
 - Reports: [v1.25 consolidated](reports/XAUUSD_CONSOLIDATED_REMEDIATION_V125.md), [B16 completion](reports/XAUUSD_B16_FIX_COMPLETION.md), [historical readiness](reports/XAUUSD_HISTORICAL_VALIDATION_READINESS.md). Verdicts: engineering PARTIAL (synthetic); historical data BLOCKED; simulator NOT READY for non-synthetic input; profitability UNKNOWN; native realtime, paper and live NO-GO.
 
+### 9 December 2026 — Independent re-review: F0 (B1) and B16 fixes (v1.26)
+- **Reviewer independence.** Session `016CYgmzg3ThuQuYrG1ULpz7` wrote neither the F0 fix (`9515ce1`, session `…QFrQNP`) nor the B16 fixes (`02d3dc6`, session `…sra8i`). Object: `main` `d439f64`. Merged as PR #46 (`c8e80f3`), after PR #45 (`dd6cda4`) had recorded the owner's D1 acceptance of F0.
+- **F0.** The cursor advance in `Execution.on_quote` is a no-op unless known closures cover the whole gap, as of the quote time. It matches 03C M1. Three mutants were killed: fix removed, only `covered_until`, only `stop_covered_until`. New probes: a missing bar before the closure, and a closure known only after reopen, both still exit `DATA_GAP`. `tests/test_phase_03bc_stop_remediation.py` + `scripts/b1_review`: 7984 passed, 13 xfailed.
+- **B16.** Author figures reproduced: `tests/test_smallcap.py` 96, `scripts/b16_review` 124, `scripts/smallcap_qa` 82 + the same 3 stale. Probes in `scripts/rereview_b1_b16/` (21 + 3 F0) cover:
+  - a scalar account oracle written from the `simulate.py` docstring;
+  - fold 1 unchanged when fold 0 flips from all-win to all-loss, for all 12 arms, bootstrap included;
+  - no RUINED carry across folds;
+  - equality with evaluating each fold alone;
+  - upstream skips changing only denominators;
+  - a skip-only fold reported NOT EVALUABLE;
+  - CSV round-trip with empty cells;
+  - validation.
+  Reviewer mutants G1–G8 are all killed. G6 (`fold_summary` opportunities) was missed by the old `scripts/b16_review` probes and is now covered.
+- **Status.** B1 is CLOSED WITH LIMITATIONS (F1, F2, INFO-1, INFO-2): owner D1 plus independent review. B16: code ACCEPTED; owner decisions D-B16-1 (cross-fold aggregation), D-B16-2 (03C reason mapping) and D-B16-3 (skip order) are open. Still open: the re-freeze delta for the F0 change to `replay.py`. All simulator figures remain synthetic. Report: [XAUUSD_B1_F0_B16_REREVIEW.md](reports/XAUUSD_B1_F0_B16_REREVIEW.md).
+
 ## 5. Next actions — ordered gates
+
+0a. **v1.26 delta.** B1 is closed and the B16 code is accepted. Remaining before any diagnostic backtest:
+    - owner decisions D-B16-1..3, D-H1 and B5;
+    - publish the local `cekdata` revision (B18);
+    - verify the 29 Jan 2026 17:15 candle (B19);
+    - confirm the MT5 export has bars before 2023-01-01;
+    - engineering: record the F0 re-freeze delta.
 
 0. **v1.25 delta.** Merge PR #42 after CI (it also carries #39 and #40). Then the B16 reviewer re-reviews `02d3dc6` against the [completion report](reports/XAUUSD_B16_FIX_COMPLETION.md). An eligible reviewer (not the B1 reviewer who wrote it) reviews PR #41 (F0). The owner answers the decisions in section J of the [v1.25 report](reports/XAUUSD_CONSOLIDATED_REMEDIATION_V125.md) (D-B16-1..3, D-F0, D-F1/F2, D-H1, D-CI, LOW-3), publishes the local `cekdata` revision, and verifies the 29 Jan 2026 17:15 candle. Any diagnostic backtest stays before 2023-01-01. See the [historical readiness matrix](reports/XAUUSD_HISTORICAL_VALIDATION_READINESS.md).
 
@@ -400,6 +424,7 @@ Use this file as the canonical project log. On each new audit or engineering rep
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.26 | 2026-12-09 | Independent re-review (PR #46): F0 accepted (3/3 mutants, point-in-time probes) and B16 fixes accepted (author figures reproduced, 21 probes, 8/8 reviewer mutants); B1 CLOSED WITH LIMITATIONS (owner D1 + independent review); B16 awaits owner D-B16-1..3; F0 re-freeze delta still open. |
 | 1.25 | 2026-12-09 | Consolidated remediation (PR #42): B16 fixes MED-A/MED-B/LOW-A/B/C/1b/2 and MED-4 text, pending re-review; CI gaps (JS no-lookahead, low-storage config trigger, DQA-R-01 dashboard build); holdout `--until` guard; owner `cekdata` revision unpublished; B12 corrected to CLOSED; historical readiness matrix. |
 | 1.24 | 2026-12-08 | Preliminary broker evidence C1–C3 (pre-evidence): XM/Dukascopy returned 403 to the cloud; all figures NOT FOUND; conditional cent/micro capital arithmetic; XM support question list. B17 unchanged. |
 | 1.23 | 2026-12-08 | PRs #31–#34 merged; research stack on `main` via PR #31 (B15 pending owner D5 confirmation); B1/B16 review handoff at `933cce5`; `uji` concurrency cancellation fixed (#34). |
