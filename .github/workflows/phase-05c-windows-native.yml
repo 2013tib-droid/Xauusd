@@ -33,6 +33,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+        suite: [05c, lain]
+        include:
+          - suite: 05c
+            filter: "phase_05c or collector_v2"
+          - suite: lain
+            filter: "not (phase_05c or collector_v2)"
+    name: ${{ matrix.suite }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     steps:
@@ -59,19 +66,14 @@ jobs:
       # memicu access violation (run 48358395819). Tes 05A di Windows lambat karena
       # setiap commit SQLite synchronous=FULL memanggil FlushFileBuffers; itu
       # karakteristik durability, bukan hang, dan tidak dilonggarkan.
-      - name: "Suite 05C + regresi W-NAT (cakupan uji native owner)"
+      # suite 05c = cakupan uji native owner + regresi W-NAT; suite lain = 05A dan API dashboard.
+      - name: Suite realtime ${{ matrix.suite }}
         run: >
-          python -m pytest tests/realtime -k "phase_05c or collector_v2" -v -rfE
+          python -m pytest tests/realtime -k "${{ matrix.filter }}" -v -rfE
           -p no:cacheprovider --durations=25
-          --junitxml=pytest-05c-${{ matrix.os }}.xml
-      - name: "Suite realtime lain (05A, dashboard API)"
-        if: always()
-        run: >
-          python -m pytest tests/realtime -k "not (phase_05c or collector_v2)" -v -rfE
-          -p no:cacheprovider --durations=25
-          --junitxml=pytest-lain-${{ matrix.os }}.xml
+          --junitxml=pytest-${{ matrix.suite }}-${{ matrix.os }}.xml
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pytest-realtime-${{ matrix.os }}
+          name: pytest-${{ matrix.suite }}-${{ matrix.os }}
           path: pytest-*.xml
