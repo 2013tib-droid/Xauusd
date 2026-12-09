@@ -792,3 +792,40 @@ def test_med4_owner_decision_recorded():
     rep = evaluate(make_units(n=60), ILLUSTRATIVE_SPEC, paths=4, synthetic=True)
     assert "Diputuskan owner 9 Desember 2026: v1.1 dipertahankan" in rep["bootstrap_trim"]
     assert "Belum diputuskan" not in rep["bootstrap_trim"]
+
+
+# --- v1.26: lot step lebih halus dari lot minimum (GOLD.i# dilaporkan owner) dan kontrak micro -----
+
+def test_fine_lot_step_below_min_lot_is_floored_by_step_not_min_lot():
+    # Spec yang dilaporkan owner untuk GOLD.i# (belum diverifikasi export): kontrak 100, min 0,01, step 0,001.
+    fine = replace(SPEC, lot_step=0.001)
+    # risiko/oz 3,20 -> 320 per lot. 7% x 100 = 7,00 -> floor(7 / 0,32) = 21 step = 0,021 lot.
+    r = run([unit()], 0.07, spec=fine)
+    assert r["lots"][0, 0] == pytest.approx(0.021)
+    assert r["terminal"][0] == pytest.approx(100 + 4.20 * 2.1)   # 108,82
+    # Step 0,01 untuk unit yang sama: hanya 0,02 lot.
+    assert run([unit()], 0.07)["lots"][0, 0] == pytest.approx(0.02)
+    # 0,5%: anggaran 0,50 -> 1 step < 10 step minimum -> skip MIN_LOT, risiko tidak dibesarkan.
+    r = run([unit()], 0.005, spec=fine)
+    assert r["skips"]["MIN_LOT"][0] == 1 and r["executed"][0] == 0
+
+
+def test_micro_contract_one_oz_per_lot():
+    # Kontrak HIPOTETIS 1 oz/lot (lead tak terverifikasi untuk XM Micro); hanya mekanika.
+    micro = replace(SPEC, contract_size=1)
+    # 3,20 per lot; 1% x 100 = 1,00 -> floor(1 / 0,032) = 31 step = 0,31 lot = 0,31 oz.
+    r = run([unit()], 0.01, spec=micro)
+    assert r["lots"][0, 0] == pytest.approx(0.31)
+    assert r["terminal"][0] == pytest.approx(100 + 4.20 * 0.31)
+    assert r["planned_pct"][0, 0] == pytest.approx(0.31 * 3.20)  # 0,992% <= 1%
+
+
+def test_spec_load_ignores_annotations_but_rejects_unknown_keys(tmp_path):
+    import json as _json
+    base = {k: v for k, v in SPEC.to_dict().items()}
+    p = tmp_path / "s.json"
+    p.write_text(_json.dumps({**base, "_note": "x", "_checks": ["A"], "_symbol": "GOLD.i#"}))
+    assert BrokerSpec.load(p).digest() == SPEC.digest()
+    p.write_text(_json.dumps({**base, "margin_rate": 1.0}))
+    with pytest.raises(TypeError):
+        BrokerSpec.load(p)

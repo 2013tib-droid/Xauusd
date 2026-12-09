@@ -1,0 +1,18 @@
+{
+ "_profile": "XM Micro — GOLDmicro (TEMPLATE, BELUM ADA BUKTI)",
+ "_note": "Semua null: spesifikasi akun Micro belum diverifikasi (C2). Lead tak terverifikasi menyebut 1 lot Micro = 1 oz; TIDAK dipakai di sini. Isi dari export: py -3.12 tools\\owner\\export_mt5_symbol_spec.py --out <folder> --symbol GOLDmicro (login akun demo Micro). Periksa _checks hasil export, terutama ACCOUNT_CURRENCY_NOT_USD.",
+ "_symbol": "GOLDmicro",
+ "_account_currency": null,
+ "contract_size": null,
+ "min_lot": null,
+ "lot_step": null,
+ "max_lot": null,
+ "leverage": null,
+ "stop_out_level": null,
+ "commission_per_lot_side": null,
+ "slippage": null,
+ "financing_per_lot_night": null,
+ "effective_date": "",
+ "source": "",
+ "qualified": false
+}

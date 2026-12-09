@@ -123,6 +123,10 @@ require separate qualification.
 
 ## Phase 05C-R4 diagnostic pilot procedure
 
+For a bounded two-hour owner pilot (written approval, pinned checkout, abort
+criteria, offline density measurement and the evidence to send back), follow
+`docs/PHASE_05C_PILOT_2JAM_RUNBOOK.md`.
+
 Run the batch command above in a Python 3.12 environment on the approved
 diagnostic Windows host, with a dedicated MT5 installation already open on a
 demo account. Disable algorithmic trading and trading through the external
