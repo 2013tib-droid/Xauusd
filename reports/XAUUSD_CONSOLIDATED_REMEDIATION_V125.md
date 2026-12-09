@@ -201,3 +201,12 @@ di jalur kritis dan tidak menggantikan langkah mana pun.
 | Native realtime readiness | **NO-GO.** DC-IQA-01 (timing native) BLOCKED, dan pilot belum diotorisasi. |
 | Paper trading readiness | **NO-GO.** Belum diotorisasi; TRADING_PLAN §8 mensyaratkan backtest lolos lebih dulu. |
 | Live trading readiness | **NO-GO.** |
+
+## Adendum 9 Desember 2026 — status merge
+
+- **PR #42 sudah merge** pukul 06:18 UTC dengan commit merge `43fdfc5`. #39 dan #40 ikut masuk. Semua check di `main` pada `43fdfc5` sukses (`uji` dan 9 job low-storage). Merge tidak menutup temuan apa pun: **B16 tetap OPEN** sampai peninjau B16 meninjau ulang, dan keputusan D-B16-1..3 masih terbuka.
+- **PR #41 (perbaikan F0) sudah merge** pukul 07:29 UTC (`ff38fa3`). PR ini merge **tanpa review dari sesi selain penulisnya**; API GitHub tidak mencatat review apa pun. Syarat B1 yang tersisa adalah review itu, atau penerimaan owner lewat D1. `replay.py` termasuk berkas yang membentuk digest `source_tree` walk-forward, jadi delta re-freeze wajib dicatat sebelum Phase 04 dipakai.
+- **PR #44:** owner menerima F1 dan F2 sebagai keterbatasan yang tercatat. Dengan begitu D-F1/F2 di bagian J sudah diputuskan. D-F0 kini berarti "siapa yang meninjau perbaikan F0 yang sudah merge".
+- **PR #43:** owner mencatat data XM 2020–2022 tersedia, spesifikasi GOLD.i# Standard, dan agenda. Semua itu laporan owner, belum dikualifikasi, jadi B17 tetap belum qualified.
+- `main` sekarang `d439f64`. Semua verdict di atas tidak berubah.
+
