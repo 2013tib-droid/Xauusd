@@ -16,7 +16,7 @@ on:
       - tests/realtime/**
       - requirements-realtime.txt
       - requirements-data.txt
-      - scripts/windows/uji_native_05c.ps1
+      - tools/owner/uji_native_05c.ps1
       - .github/workflows/phase-05c-windows-native.yml
   workflow_dispatch:
 
@@ -77,3 +77,26 @@ jobs:
         with:
           name: pytest-${{ matrix.suite }}-${{ matrix.os }}
           path: pytest-*.xml
+
+  # Menguji perintah satu-baris owner apa adanya di Windows PowerShell 5.1
+  # (versi yang dipakai owner), pada commit yang sama dengan job di atas.
+  owner-command:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: uji_native_05c.ps1 -Hanya05C (PowerShell 5.1)
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion
+          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.sha }}" -Hanya05C -TanpaFetch
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem "$env:USERPROFILE\xauusd_evidence" -Recurse -File | Select-Object FullName, Length
