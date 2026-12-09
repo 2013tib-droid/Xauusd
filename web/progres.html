@@ -102,7 +102,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.26, 9 Desember 2026 (spec Standard/Micro dan kelayakan modal; zona <code>NY+7</code>; backtest diagnostik reproducible dengan holdout terkunci; penjaga kredensial di check wajib; alat kepadatan tick dan runbook pilot 2 jam; koreksi: perbaikan R51-IQA belum di <code>main</code>; sebelumnya v1.25: perbaikan simulator B16 di PR #42 menunggu tinjauan ulang; tiga celah CI ditutup; pelindung holdout <code>--until</code>; revisi <code>cekdata</code> milikmu belum ada di GitHub; sebelumnya v1.24: riset bukti broker C1–C3 tercatat sebagai pra-bukti: situs XM dan Dukascopy menolak akses dari cloud, jadi C2 belum terjawab; sebelumnya v1.23: kode riset 03B/03C kini ada di <code>main</code> lewat PR #31; paket review independen B1/B16 siap; perbaikan CI check <code>uji</code> yang saling membatalkan; sebelumnya v1.22 tes mutan simulator 23/23 dan OA-IQA-02/03).</p>
+  <p class="hint">Per log versi 1.28, 9 Desember 2026 (laporan eksekusi owner di laptop Windows dicatat apa adanya; PR #52 terbuka dengan <code>uji</code> hijau tetapi belum direview dan belum merge; lima temuan review independen masih berstatus <em>usulan</em>). Sebelumnya, v1.26: spec Standard/Micro dan kelayakan modal; zona <code>NY+7</code>; backtest diagnostik reproducible dengan holdout terkunci; penjaga kredensial di check wajib; alat kepadatan tick dan runbook pilot 2 jam; koreksi: perbaikan R51-IQA belum di <code>main</code>; sebelumnya v1.25: perbaikan simulator B16 di PR #42 menunggu tinjauan ulang; tiga celah CI ditutup; pelindung holdout <code>--until</code>; revisi <code>cekdata</code> milikmu belum ada di GitHub; sebelumnya v1.24: riset bukti broker C1–C3 tercatat sebagai pra-bukti: situs XM dan Dukascopy menolak akses dari cloud, jadi C2 belum terjawab; sebelumnya v1.23: kode riset 03B/03C kini ada di <code>main</code> lewat PR #31; paket review independen B1/B16 siap; perbaikan CI check <code>uji</code> yang saling membatalkan; sebelumnya v1.22 tes mutan simulator 23/23 dan OA-IQA-02/03).</p>
 
   <div class="summary">
     <div class="tile">
@@ -144,6 +144,46 @@
     Yang paling menentukan sekarang ada di tanganmu: konfigurasi Google, hak data, dan izin pilot.
     Belum ada strategi yang boleh dipakai, belum ada sinyal yang boleh diikuti, dan belum ada izin trading live.
   </div>
+</div>
+
+<!-- ============================================================ EKSEKUSI OWNER v1.28 -->
+<div class="card" id="eksekusi-owner">
+  <h2>Eksekusi owner 9 Des — status v1.28</h2>
+  <p class="hint">Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/1c00e89db295bc1863be4f38637f54c7ced66baf/reports/XAUUSD_OWNER_EXECUTION_20261209.md" target="_blank" rel="noopener">laporan eksekusi owner</a> (commit <span class="code">1c00e89</span>, cabang <code>owner/laporan-eksekusi-20261209</code>; <strong>belum ada PR, belum di <code>main</code>, tanpa CI</strong>). Status sembilan tugas di bawah <strong>sama persis</strong> dengan laporan asli; kolom bukti membedakan apa yang hanya dilaporkan owner, apa yang dicek ke repositori, dan apa yang dihitung ulang secara independen.</p>
+  <div class="tablewrap">
+    <table class="reg">
+      <thead><tr><th>#</th><th>Tugas</th><th>Status (laporan owner)</th><th>Kelas bukti</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Sinkronisasi repo</td><td><span class="tag ok">PASS</span></td><td>Dicek repo: <code>main</code> = <span class="code">0c36cda</span>; PR #41/#42/#43 ada di riwayat <code>main</code>. Isi stash/patch lokal: laporan owner.</td></tr>
+        <tr><td>2</td><td>Publikasi revisi cekdata</td><td><span class="tag wip">PR CREATED — PENDING CI &amp; REVIEW</span></td><td>Dicek repo: PR #52 <strong>terbuka, belum merge</strong>, head <span class="code">751c599</span>, check <code>uji</code> <strong>sukses</strong> (run 48332593403), <strong>0 review</strong>. Hitungan tes Windows: laporan owner.</td></tr>
+        <tr><td>3</td><td>Candle 29 Jan 2026 17:15</td><td><span class="tag cond">PARTIAL</span></td><td>Laporan owner (OHLC, 7.712 tick, sumber berita). Screenshot chart belum ada.</td></tr>
+        <tr><td>4</td><td>Cakupan data MT5</td><td><span class="tag cond">PARTIAL</span></td><td>Laporan owner. Dua insiden di luar cakupan (I1, I2).</td></tr>
+        <tr><td>5</td><td>Spesifikasi Standard</td><td><span class="tag ok">PASS (dengan catatan)</span></td><td>Laporan owner (export MT5). Simbol <code>GOLD</code>, bukan <code>GOLD.i#</code>; jenis akun tidak terbaca. Aritmetika kelayakan USD 100: <strong>dihitung ulang independen</strong>, cocok.</td></tr>
+        <tr><td>6</td><td>Akun Micro</td><td><span class="tag cond" style="white-space:normal">PARTIAL — MICRO DEMO NOT AVAILABLE IN OWNER PORTAL</span></td><td>Laporan owner (K5). Hanya berlaku untuk portal owner, bukan kesimpulan umum.</td></tr>
+        <tr><td>7</td><td>Google Drive OAuth</td><td><span class="tag cond">PARTIAL</span></td><td>Laporan owner: langkah 1 + <code>OFFLINE_PREFLIGHT_OK</code>. Dicek repo: SHA <span class="code">1664e26</span> ada di riwayat <code>main</code>.</td></tr>
+        <tr><td>8</td><td>Native Windows + MT5</td><td><span class="tag cond">PARTIAL</span></td><td>Laporan owner (33 tes gagal, jam +0,93 s). Dicek repo: <code>tick_journal.py:842-843</code> memang membuka berkas <code>"rb"</code> lalu <code>os.fsync</code>. Perilaku Windows belum direproduksi.</td></tr>
+        <tr><td>9</td><td>Kesiapan backtest diagnostik</td><td><span class="tag no">BLOCKED</span></td><td>Dicek repo: penolakan <code>--until</code> sesudah 2023-01-01 ada di <code>xauusd/diagnostik.py</code>. Backtest tidak dijalankan.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subhead">Gerbang — tidak ada yang naik</div>
+  <div class="find">
+    <span class="tag no">BLOCKED</span><span><strong>Phase 04</strong></span>
+    <span class="tag no">NO-GO</span><span><strong>Pilot realtime</strong> — collector gagal di Windows dan jam belum tersinkron, selain belum ada izin tertulis.</span>
+    <span class="tag no">NOT QUALIFIED</span><span><strong>Data historis</strong> — <code>cekdata</code> BOLEH LANJUT hanya cek format/zona, bukan kualifikasi.</span>
+    <span class="tag no">BLOCKED</span><span><strong>Backtest diagnostik</strong> — menunggu review + merge PR #52, keputusan D-TZ, dan otorisasi tertulis L5.</span>
+    <span class="tag no">NOT ESTABLISHED</span><span><strong>Backup (B7)</strong> — <code>OFFLINE_PREFLIGHT_OK</code> hanya preflight lokal, bukan backup. Izin broker atas penyimpanan data: <strong>NOT VERIFIED</strong>.</span>
+    <span class="tag no">UNKNOWN</span><span><strong>Profitabilitas</strong></span>
+  </div>
+
+  <div class="subhead">Cakupan data (laporan owner, belum qualified)</div>
+  <ul style="margin:0;padding-left:20px;color:var(--text-secondary);font-size:.86rem">
+    <li>Bar M1 dan M15 2020–2022 diakuisisi lokal (izin K2): M15 70.905 bar, M1 1.062.423 bar, 36/36 bulan terisi.</li>
+    <li>M15 2023–2026 berasal dari export lama yang terpotong <em>Max bars in chart</em> = 100.000; belum diekspor ulang sesudah batasnya dinaikkan.</li>
+    <li>Tick bid/ask: cache mulai Januari 2022, jadi cakupan tick sejak Jan 2022 hanya <strong>indikatif</strong>. Tick 2020–2021 tidak tersedia dari sumber ini.</li>
+    <li>M5: <strong>belum diukur</strong>.</li>
+  </ul>
 </div>
 
 <!-- ============================================================ PAPAN KERJA v1.26 -->
@@ -257,7 +297,7 @@
   </ol>
 
   <div class="here">
-    📍 <strong>Kamu di sini (v1.26).</strong> Simulator USD 100 lengkap untuk mekanika (tidak ada temuan HIGH/MED terbuka); review ulang B16 di PR #46 menyatakan perbaikannya diterima, tinggal keputusanmu D-B16-1..3. Dengan spec GOLD.i# yang kamu laporkan, USD 100 tidak memuat 0,01 lot pada SL 12–21 di risiko 0,5–7% (TRADING_PLAN §3.2); akun Micro belum ada buktinya. Alat backtest diagnostik 2020–2022 sudah siap dan menolak membuka holdout. Langkah berikutnya ada di <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_OWNER_LAPTOP_TASKS_V126.md">lembar tugas laptop</a> (L1–L7). Pilot realtime dan Phase 04 tetap butuh izin tertulismu. Belum ada strategi yang terbukti, dan belum ada izin trading live.
+    📍 <strong>Kamu di sini (v1.28).</strong> Eksekusi laptop 9 Des selesai sebagian: sinkronisasi repo dan spec Standard lolos, revisi <code>cekdata</code> sudah jadi PR #52 (<code>uji</code> hijau, <strong>belum direview, belum merge</strong>), bar 2020–2022 sudah ada di laptopmu tetapi <strong>belum qualified</strong>. Native Windows belum siap (33 tes realtime gagal, jam +0,93 s), OAuth baru preflight, backup belum ada. Backtest diagnostik masih <strong>BLOCKED</strong> sampai PR #52 direview dan merge, D-TZ, dan izin tertulis L5. Pilot realtime dan Phase 04 tetap terkunci. Belum ada strategi yang terbukti, dan belum ada izin trading live.
   </div>
 
   <div class="subhead">Masih di depan</div>
@@ -274,6 +314,7 @@
       <div class="step-head"><h3>7 · Verifikasi di laptop kamu (Jalur C)</h3><span class="tag cond">Sebagian sudah</span></div>
       <p>Menurut laporan sudah jalan: setup Windows, Python 3.12.10, MT5, akun demo XM $10.000, koneksi Python–MT5 &amp; broker, simbol GOLD, dashboard jalan, UAT desktop 12/12, 5 halaman mobile.</p>
       <p>Belum: bukti mentahnya dicocokkan ke versi kode terbaru, lalu cek UTC/pemulihan. Dukascopy/JForex terblokir jaringan.</p>
+      <p>v1.28 (laporan owner 9 Des): tugas 1 dan 5 PASS, tugas 2 menunggu review PR #52, tugas 3/4/6/7/8 PARTIAL, tugas 9 BLOCKED. Rincian di kartu <a href="#eksekusi-owner">Eksekusi owner 9 Des</a>.</p>
       <p><strong>Boleh mulai sekarang:</strong> konfigurasi Google OAuth mengikuti runbook di SHA 81fde6f (preflight → authorize/inspect → provision + transfer sintetis, masing-masing dengan persetujuanmu). Checklist ada di <code>reports/XAUUSD_OWNER_ACTIONS_RELEASE_READINESS.md</code>.</p>
     </li>
     <li class="next">
@@ -326,8 +367,13 @@
 <!-- ============================================================ BLOCKER -->
 <div class="card">
   <h2>Temuan yang masih terbuka</h2>
-  <p class="hint">Dari QA konsolidasi independen dan penerimaan final LS-IQA-01, 7 Desember 2026 (log v1.19), diperbarui v1.20. Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini.</p>
+  <p class="hint">Dari QA konsolidasi independen dan penerimaan final LS-IQA-01, 7 Desember 2026 (log v1.19), diperbarui v1.20. Temuan F-01…F-14 lama sudah ditangani atau digantikan oleh daftar ini. v1.28 menambah IQA-1209-01..05 sebagai <em>usulan</em> sampai buktinya diverifikasi.</p>
   <div class="find">
+    <span class="tag no">HIGH</span><span><strong>IQA-1209-02</strong> <em>Usulan, v1.28.</em> Native Windows belum siap: 33 tes <code>tests/realtime</code> gagal (laporan owner). 13 karena <code>os.fsync</code> pada handle read-only di <code>tick_journal.py:842</code> (baris ini dicek di repo); 20 sisanya perlu diklasifikasi. Perbaikan wajib mempertahankan jaminan durability. Jam +0,93 s belum beres.</span>
+    <span class="tag cond">MED</span><span><strong>IQA-1209-01</strong> <em>Usulan, v1.28.</em> Insiden I1 (±1.337 MB tick) dan I2 (±69 MB bar M1 2016–2019) di luar cakupan izin K2. Dilaporkan hanya di cache lokal MT5, tidak dibaca, tidak dipakai. K2b diputuskan dengan angka awal 0,66 MB, jadi perlu kamu konfirmasi ulang dengan volume sebenarnya. <strong>Jangan hapus data tanpa otorisasi tertulis.</strong></span>
+    <span class="tag cond">MED</span><span><strong>IQA-1209-03</strong> <em>Usulan, v1.28.</em> USD 100 di akun Standard tidak memenuhi lot minimum untuk semua skenario risiko 0,5–7% pada SL USD 12/21 (aritmetika dihitung ulang, cocok). Target riset USD 100 tetap. "Micro demo tidak tersedia" hanya berlaku untuk portal owner, bukan kesimpulan umum.</span>
+    <span class="tag cond">MED</span><span><strong>IQA-1209-04</strong> <em>Usulan, v1.28.</em> PR #52 butuh review independen: heuristik zona waktu diganti sesudah heuristik lama menolak data aslimu (risiko validasi post-hoc), perilaku DST, dan negative control. <code>uji</code> hijau bukan review. BOLEH LANJUT ≠ data qualified.</span>
+    <span class="tag lock">LOW</span><span><strong>IQA-1209-05</strong> <em>Usulan, v1.28.</em> Candle 29 Jan 2026 17:15 server kemungkinan besar volatilitas riil, tetapi screenshot dan verifikasi harga independen belum ada. Jangan ubah atau hapus candle itu.</span>
     <span class="tag cond">MED</span><span><strong>CR-IQA-01</strong> Dua bar berturut-turut tanpa harga pembukaan tepat waktu → stop di bar kedua terlewat, backtest jadi terlalu optimis. Memblokir Phase 04. v1.20: kandidat <span class="code">ed4bcbe</span> direproduksi dan di-fuzz lintas-agen; menunggu QA independen atau keputusanmu. v1.23: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_INDEPENDENT_REVIEW_HANDOFF_B1_B16.md">paket review</a> dipin ke <span class="code">933cce5</span>.</span>
     <span class="tag no">HIGH*</span><span><strong>RQ-01</strong> Modal USD 100 + lot minimum 0,01: di akun standar tidak ada skenario 0,5–7% yang muat pada SL wajar. *Dampak desain riset, bukan bug. v1.21: diputuskan memakai akun cent dulu, lalu tambah modal; menunggu bukti broker dan konfirmasi ambang (D6). v1.24: riset web belum menemukan bukti primer (situs XM menolak akses dari cloud); petunjuk yang belum terverifikasi menyebut 1 lot GOLD di akun Micro = 1 oz.</span>
     <span class="tag cond">MED</span><span><strong>GOV-IQA-01</strong> Cabang low-storage/OAuth membawa salinan log master yang berbeda; merge akan merusak log kanonik. (Codex)</span>
@@ -545,6 +591,16 @@
       <li>B1: kandidat perbaikan F0 ada di PR #41, ditulis oleh peninjau B1 sendiri, jadi perlu peninjau lain. F1/F2 menunggu keputusanmu. Semua verdict tetap: Phase 04, sinyal, paper dan live <strong>NO-GO</strong>; profitabilitas <strong>belum diketahui</strong>.</li>
     </ul>
   </details>
+  <details class="hist" open>
+    <summary>9 Des — Laporan eksekusi owner di laptop + review dokumentasi independen <span class="code">v1.28 · 1c00e89</span></summary>
+    <ul>
+      <li>Laporan owner dicatat tanpa mengubah satu pun dari sembilan status tugas. Laporan itu ada di cabang <code>owner/laporan-eksekusi-20261209</code>, belum ada PR, belum di <code>main</code>.</li>
+      <li>Dicek ulang dari GitHub: <code>main</code> = <span class="code">0c36cda</span>; PR #52 terbuka, head <span class="code">751c599</span>, <code>uji</code> sukses, belum ada review, belum merge. Sesi ini tidak me-merge apa pun.</li>
+      <li>Hampir semua angka (hitungan tes Windows, spec MT5, cakupan data, SHA-256 data lokal, ukuran cache, offset jam) masih <strong>laporan owner</strong>. Yang dihitung ulang secara independen hanya aritmetika kelayakan modal USD 100.</li>
+      <li>Lima temuan usulan IQA-1209-01..05 (lihat "Temuan yang masih terbuka"). Nomor 1.27 dilewati karena sudah dipakai PR #49 yang belum merge.</li>
+      <li>Verdict tidak naik: Phase 04 <strong>BLOCKED</strong>, pilot realtime <strong>NO-GO</strong>, data historis <strong>NOT QUALIFIED</strong>, backtest diagnostik <strong>BLOCKED</strong>, backup <strong>NOT ESTABLISHED</strong>, profitabilitas <strong>UNKNOWN</strong>.</li>
+    </ul>
+  </details>
 </div>
 
 <div class="note info">
@@ -560,7 +616,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.26.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.28.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -569,7 +625,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.26 · diperbarui 9 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.28 · diperbarui 9 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
