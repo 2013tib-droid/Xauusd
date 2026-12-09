@@ -59,13 +59,19 @@ jobs:
       # memicu access violation (run 48358395819). Tes 05A di Windows lambat karena
       # setiap commit SQLite synchronous=FULL memanggil FlushFileBuffers; itu
       # karakteristik durability, bukan hang, dan tidak dilonggarkan.
-      - name: Suite realtime (termasuk regresi W-NAT)
+      - name: "Suite 05C + regresi W-NAT (cakupan uji native owner)"
         run: >
-          python -m pytest tests/realtime -v -rfE -p no:cacheprovider
-          --durations=40
-          --junitxml=pytest-realtime-${{ matrix.os }}.xml
+          python -m pytest tests/realtime -k "phase_05c or collector_v2" -v -rfE
+          -p no:cacheprovider --durations=25
+          --junitxml=pytest-05c-${{ matrix.os }}.xml
+      - name: "Suite realtime lain (05A, dashboard API)"
+        if: always()
+        run: >
+          python -m pytest tests/realtime -k "not (phase_05c or collector_v2)" -v -rfE
+          -p no:cacheprovider --durations=25
+          --junitxml=pytest-lain-${{ matrix.os }}.xml
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pytest-realtime-${{ matrix.os }}
-          path: pytest-realtime-${{ matrix.os }}.xml
+          path: pytest-*.xml
