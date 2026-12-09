@@ -56,7 +56,7 @@ def bangkitkan(
     wib = idx.tz_convert("Asia/Jakarta")
     jam = (wib.hour + wib.minute / 60).to_numpy()
 
-    # Asia sepi, London dan New York ramai. Pola ini yang dipakai cek sesi.
+    # Asia sepi, London dan New York ramai; puncak di jam rilis data AS (cek jam puncak).
     vol = np.full(n, 0.45)
     vol[(jam >= 7) & (jam < 12)] = 0.60
     vol[(jam >= 14) & (jam < 18)] = 1.50

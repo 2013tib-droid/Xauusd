@@ -83,7 +83,10 @@ dan `UTC`, lalu memilih yang cocok. Acuannya jadwal pasar emas yang mengikuti CM
 jeda harian 17:00–18:00 jam New York, tutup Jumat 17:00, buka Minggu 18:00, sepanjang
 tahun. Kalau zona benar, celah-celah itu jatuh di jam New York yang sama di musim panas
 dan musim dingin. Offset tetap pada server yang ikut DST akan meleset 1 jam di salah satu
-musim, dan itu langsung terlihat. Sebagai cek kedua, sesi Asia harus yang paling sepi.
+musim, dan itu langsung terlihat. Sebagai cek kedua, jam paling ramai (range rata-rata
+per jam) harus jatuh di 08:00–10:59 New York: rilis data AS 08:30, pembukaan saham 09:30,
+rilis 10:00. Dulu cek keduanya "sesi Asia paling sepi", tapi sejak 2025 Asia sering lebih
+ramai dari London sehingga cek itu menolak zona yang benar.
 
 Selain zona waktu, skrip ini memeriksa:
 - rentang tanggal: kurang dari 3 bulan berarti berhenti, kurang dari 12 bulan diberi catatan
