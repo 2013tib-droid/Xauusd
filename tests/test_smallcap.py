@@ -551,3 +551,244 @@ def test_m13_hwm_is_raised_by_best_mark_before_worst_mark():
     # 18,6% -> x0,75 -> 5,271 -> 1 step. Kalau HWM tidak dinaikkan mark terbaik, DD = 0 -> 2 step.
     assert f["lots"][0, 1] == pytest.approx(0.02)
     assert a["lots"][0, 1] == pytest.approx(0.01)
+
+
+# --- B16 perbaikan: MED-A (reset per fold), MED-B (skip hulu), LOW-A/B/C, LOW-1b, LOW-2 -------------
+
+QSPEC = replace(SPEC, qualified=True, source="uji", effective_date="2026-12-01")
+
+
+def _q(units, spec=QSPEC, paths=10, **kw):
+    """Evaluasi lewat jalur qualified dengan manifest uji yang terikat ke `units`."""
+    manifest = {"units_sha256": units_digest(units), "spec_sha256": spec.digest(), "data_source": "uji",
+                "reviewer": "peninjau uji", "reviewer_independent": True, "reviewed_at": "2026-12-02",
+                "effective_date": "2026-12-02", "phase04_authorization": "keputusan uji"}
+    return evaluate(units, spec, paths=paths, units_qualified=True, manifest=manifest, **kw)
+
+
+def _arm_of(rep, rate, policy="fixed"):
+    return next(a for a in rep["arms"] if a["base_rate"] == rate and a["policy"] == policy)
+
+
+def _loss(i, **kw):
+    # Long kena stop: mid exit 1997,1 -> bid 1997,0 = stop (menyentuh, LOW-1b).
+    return unit(i, stop=1997.0, exit_mid=1997.1, reason="STOP", **kw)
+
+
+def skip(i, reason, signal=True, minute=10, **kw):
+    t = f"2030-01-01T{i:02d}:{minute:02d}:00+00:00"
+    nan = math.nan
+    e, sp, st = (2000.0, 0.2, 1997.0) if signal else (nan, nan, nan)
+    base = dict(segment=0, opened=t, closed=t, side=1, entry_mid=e, entry_spread=sp, stop=st, exit_mid=nan,
+                exit_spread=nan, exit_reason="SKIPPED", adverse_mid=nan, adverse_spread=nan, favorable_mid=nan,
+                favorable_spread=nan, skip_reason=reason)
+    base.update(kw)
+    return Unit(**base)
+
+
+def test_meda_fold_scoring_resets_account_hand_numbers():
+    # 7% fixed, 0,02 lot (7 / 3,20 = 2,19 step).
+    # Fold 0: kalah 2 x (1996,95 - 2000,15) = -6,40 -> 93,60.
+    # Fold 1 akun baru: menang 2 x (2004,35 - 2000,15) = +8,40 -> 108,40.
+    # Kontinuitas: 93,60 x 7% = 6,552 / 3,20 = 2,05 -> 0,02 lot -> 93,60 + 8,40 = 102,00.
+    units = [_loss(0, fold=0, segment=0), unit(1, fold=1, segment=1)]
+    a = _arm_of(_q(units), 0.07)
+    f0, f1 = a["fold_scoring"]
+    assert (f0["fold"], f1["fold"]) == (0, 1)
+    assert f0["chronological"]["terminal_equity"] == pytest.approx(93.60)
+    assert f1["chronological"]["terminal_equity"] == pytest.approx(108.40)
+    assert a["simulation"] == "continuity"
+    assert a["chronological"]["terminal_equity"] == pytest.approx(102.00)
+    s = a["fold_summary"]
+    assert (s["folds"], s["folds_evaluated"], s["folds_not_evaluable"], s["executed"]) == (2, 0, 2, 2)
+    assert "TIDAK DIHITUNG" in s["cross_fold_probability"]
+
+
+def test_meda_ruin_in_one_fold_does_not_carry_into_next_fold():
+    # Fold 0: gap ke 1940 -> mark terburuk 100 + 2 x (1939,85 - 2000,15) = -20,60 -> ruin.
+    gap = unit(0, stop=1997.0, exit_mid=1940.0, reason="STOP", fold=0, segment=0)
+    units = [gap, unit(1, fold=1, segment=1)]
+    a = _arm_of(_q(units), 0.07)
+    f0, f1 = (f["chronological"] for f in a["fold_scoring"])
+    assert f0["ruin"] and f0["stop_out"]
+    assert not f1["ruin"] and f1["executed"] == 1 and f1["terminal_equity"] == pytest.approx(108.40)
+    c = a["chronological"]  # kontinuitas: akun mati, peluang fold 1 tercatat RUINED
+    assert c["ruin"] and c["skips"]["RUINED"] == 1 and c["executed"] == 1
+
+
+def test_meda_fold_bootstrap_uses_only_that_folds_trades_and_fresh_account():
+    units = make_units(n=300, folds=2)
+    rep = evaluate(units, ILLUSTRATIVE_SPEC, paths=30, synthetic=True)
+    assert rep["folds"] == [0, 1]
+    a = _arm_of(rep, 0.05)
+    for f in a["fold_scoring"]:
+        sub = [u for u in units if u.fold == f["fold"]]
+        arr = to_arrays(sub)
+        chrono, ex = run_mod.chronological(arr, ILLUSTRATIVE_SPEC, 0.05, "fixed", BASE)
+        assert f["chronological"] == chrono and chrono["opportunities"] == 150
+        local = block_indices(arr["segment"][ex], 30)
+        assert f["bootstrap"] == run_mod.monte_carlo(arr, ILLUSTRATIVE_SPEC, 0.05, "fixed", ex[local])
+    # Fold 1 dimulai dari modal awal, kontinuitas membawa ekuitas fold 0.
+    assert a["fold_scoring"][1]["chronological"]["terminal_equity"] != a["chronological"]["terminal_equity"]
+    assert a["fold_summary"]["opportunities"] == 300
+
+
+def test_meda_single_fold_equals_continuity():
+    rep = evaluate(make_units(n=120), ILLUSTRATIVE_SPEC, paths=8, synthetic=True)
+    for a in rep["arms"]:
+        (f,) = a["fold_scoring"]
+        assert f["chronological"] == a["chronological"]
+        assert f.get("bootstrap") == a.get("bootstrap")
+
+
+def test_meda_fold_and_segment_validation():
+    with pytest.raises(ValueError, match="fold"):
+        validate_stream([unit(0, fold=1, segment=0), unit(1, fold=0, segment=1)])
+    with pytest.raises(ValueError, match="segmen menyeberang"):
+        validate_stream([unit(0, fold=0, segment=0), unit(1, fold=1, segment=0)])
+    for bad in (-1, True, 1.0):
+        with pytest.raises(ValueError, match="fold"):
+            unit(fold=bad).validate()
+
+
+def test_meda_csv_without_fold_column_is_refused(tmp_path):
+    p = tmp_path / "u.csv"
+    write_csv([unit(0), unit(1)], p)
+    lines = p.read_text(encoding="utf-8").splitlines()
+    cut = [",".join(line.split(",")[:-2]) for line in lines]  # buang fold dan skip_reason
+    p.write_text("\n".join(cut) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="kolom unit hilang"):
+        load_csv(p)
+
+
+def test_meda_continuity_is_labelled_in_json_and_markdown():
+    rep = _q([_loss(0, fold=0, segment=0), unit(1, fold=1, segment=1)])
+    assert "TIDAK dipakai untuk seleksi, DSR/PBO" in rep["continuity"]
+    assert "akun baru" in rep["scoring"]
+    md = run_mod.to_markdown(rep)
+    assert "## Skor per fold" in md and "## Simulasi kontinuitas (`continuity`)" in md
+    assert "TIDAK dipakai untuk seleksi" in md
+    assert md.index("## Skor per fold") < md.index("## Simulasi kontinuitas")
+
+
+def test_medb_upstream_skip_in_denominator_never_executed():
+    with_skip = [unit(0), skip(0, "BLACKOUT"), unit(1)]
+    a = _arm_of(_q(with_skip), 0.07)["chronological"]
+    b = _arm_of(_q([unit(0), unit(1)]), 0.07)["chronological"]
+    assert (a["opportunities"], a["executed"]) == (3, 2)
+    assert a["upstream_skips"] == {"BLACKOUT": 1, "EXPOSURE_CAP": 0, "MISSING_EVIDENCE": 0}
+    assert a["skip_rates"]["BLACKOUT"] == pytest.approx(1 / 3)
+    assert a["skip_rates"]["MIN_LOT"] == 0
+    assert set(a["skips"]) == {"MIN_LOT", "MARGIN", "RUINED"}
+    assert a["terminal_equity"] == pytest.approx(b["terminal_equity"])
+    assert a["max_drawdown_mtm"] == pytest.approx(b["max_drawdown_mtm"])
+
+
+def test_medb_upstream_skip_does_not_break_losing_streak_and_may_sit_inside_open_trade():
+    # EXPOSURE_CAP di menit 10, di dalam posisi unit 0 (00:00-00:30): sah untuk unit skip.
+    units = [_loss(0), skip(0, "EXPOSURE_CAP"), _loss(1)]
+    validate_stream(units)
+    c = _arm_of(_q(units), 0.07)["chronological"]
+    assert c["longest_losing_streak"] == 2 and c["upstream_skips"]["EXPOSURE_CAP"] == 1
+
+
+def test_medb_upstream_reason_precedes_ruined():
+    gap = unit(0, stop=1997.0, exit_mid=1940.0, reason="STOP")
+    c = _arm_of(_q([gap, skip(0, "BLACKOUT", minute=45), unit(1)]), 0.07)["chronological"]
+    assert c["upstream_skips"]["BLACKOUT"] == 1 and c["skips"]["RUINED"] == 1 and c["opportunities"] == 3
+
+
+def test_medb_skip_unit_validation():
+    skip(0, "MISSING_EVIDENCE", signal=False).validate()  # harga sinyal boleh kosong semua
+    bad = [
+        skip(0, "NEWS"),                                   # alasan tidak dikenal
+        skip(0, "BLACKOUT", exit_mid=2001.0),              # skip dengan harga eksekusi
+        skip(0, "BLACKOUT", exit_reason="TARGET"),
+        skip(0, "BLACKOUT", stop=math.nan),                # harga sinyal sebagian
+        skip(0, "BLACKOUT", censored=True),
+        skip(0, "BLACKOUT", closed="2030-01-01T00:20:00+00:00"),
+        skip(0, "BLACKOUT", stop=2001.0),                  # stop di sisi yang salah
+        replace(unit(0), exit_reason="SKIPPED"),          # SKIPPED tanpa skip_reason
+    ]
+    for u in bad:
+        with pytest.raises(ValueError):
+            u.validate()
+
+
+def test_medb_simulate_refuses_upstream_skip_units():
+    arr = to_arrays([unit(0), skip(0, "BLACKOUT")])
+    with pytest.raises(ValueError, match="skip hulu"):
+        simulate(arr, np.arange(2)[None, :], SPEC, 0.07, "fixed", BASE)
+
+
+def test_medb_csv_round_trip_and_empty_cell_only_for_skip_units(tmp_path):
+    units = [unit(0), skip(0, "MISSING_EVIDENCE", signal=False), unit(1)]
+    p = tmp_path / "u.csv"
+    write_csv(units, p)
+    back = load_csv(p)
+    validate_stream(back)
+    assert units_digest(back) == units_digest(units)
+    write_csv([unit(0)], p)
+    lines = p.read_text(encoding="utf-8").splitlines()
+    cols = lines[1].split(",")
+    cols[lines[0].split(",").index("exit_mid")] = ""
+    p.write_text(lines[0] + "\n" + ",".join(cols) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        validate_stream(load_csv(p))
+
+
+def test_medb_markdown_shows_upstream_skips():
+    md = run_mod.to_markdown(_q([unit(0), skip(0, "BLACKOUT"), unit(1)]))
+    assert "Skip hulu BLACKOUT/EXPOSURE_CAP/MISSING_EVIDENCE" in md
+    assert "| 7% | fixed | NOT EVALUABLE | 2/3 | 1 / 0 / 0 |" in md
+
+
+def test_low1b_stop_exit_must_touch_stop_and_generator_complies():
+    with pytest.raises(ValueError, match="STOP"):
+        unit(stop=1990.0, exit_mid=1995.0, reason="STOP", adverse=1995.0).validate()
+    stops = [u for u in make_units() if u.exit_reason == "STOP"]
+    assert stops and all(u.side * (u.adverse_mid - u.side * 0.5 * u.adverse_spread - u.stop) <= 1e-9 for u in stops)
+
+
+def test_low2_spec_rejects_max_lot_below_min_lot():
+    with pytest.raises(ValueError, match="max_lot"):
+        replace(SPEC, min_lot=0.1, max_lot=0.05)
+
+
+def test_lowa_qualified_must_be_boolean_true(tmp_path):
+    for flag in ("false", "no", 1, "true"):
+        assert replace(QSPEC, qualified=flag).qualification_problems()
+    raw = dict(QSPEC.to_dict(), qualified="true")
+    (tmp_path / "s.json").write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match="boolean"):
+        BrokerSpec.load(tmp_path / "s.json")
+
+
+@pytest.mark.parametrize("ie", [math.nan, math.inf, 0.0, -100.0, True])
+def test_lowb_initial_equity_must_be_positive_finite(ie, tmp_path):
+    with pytest.raises(ValueError, match="initial_equity"):
+        evaluate(make_units(n=40), ILLUSTRATIVE_SPEC, paths=4, synthetic=True, initial_equity=ie)
+    with pytest.raises(ValueError, match="initial_equity"):
+        simulate(to_arrays([unit()]), np.zeros((1, 1), int), SPEC, 0.05, "fixed", BASE, ie)
+
+
+def test_lowb_cli_rejects_nan_initial_equity(tmp_path):
+    with pytest.raises(ValueError):
+        run_mod.main(["--synthetic", "--initial-equity", "nan", "--paths", "4", "--out", str(tmp_path / "o")])
+    assert not (tmp_path / "o").exists()
+
+
+def test_lowc_censored_chronological_stress_marked_in_markdown():
+    # Long TARGET, adverse mid 1997,12: base bid 1997,02 > stop; spread x1,5: 1996,97 <= stop -> censored.
+    rep = _q([unit(adverse=1997.12)])
+    a = _arm_of(rep, 0.07)
+    assert a["chronological_stress"]["spread_x1.5"]["censored"] and not a["chronological"]["censored"]
+    row = next(line for line in run_mod.to_markdown(rep).split("## Stress kronologis", 1)[1].splitlines()
+               if line.startswith("| 7% | fixed |"))
+    assert "cens" in row.split("|")[3] and "cens" not in row.split("|")[2]
+
+
+def test_med4_owner_decision_recorded():
+    rep = evaluate(make_units(n=60), ILLUSTRATIVE_SPEC, paths=4, synthetic=True)
+    assert "Diputuskan owner 9 Desember 2026: v1.1 dipertahankan" in rep["bootstrap_trim"]
+    assert "Belum diputuskan" not in rep["bootstrap_trim"]
