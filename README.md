@@ -198,6 +198,9 @@ Jangan lompati satu pun (TRADING_PLAN §8):
 4. Baru naik ke risiko penuh
 
 Backtester mencetak verdikt LOLOS/BELUM LOLOS untuk kriteria tahap 1 secara otomatis.
+Untuk tahap 2 dan 3, `python3 -m xauusd.forward` membaca jurnalmu, menandai pelanggaran aturan,
+dan membandingkannya dengan ringkasan `xauusd.run --summary-json` — lihat
+[docs/FORWARD_TEST.md](docs/FORWARD_TEST.md). Alat ini tidak menaruh order.
 
 ---
 

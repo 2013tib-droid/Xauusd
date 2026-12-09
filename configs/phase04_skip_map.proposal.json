@@ -1,0 +1,25 @@
+{
+ "_note": "USULAN, BELUM DISETUJUI (keputusan owner D-B16-2). Memetakan alasan REJECTED Phase 03C ke kategori skip hulu simulator USD 100. NOT_AN_OPPORTUNITY = dikeluarkan dari penyebut skip rate dan dihitung terpisah. Untuk menyetujui: salin ke berkas baru, ubah approved ke true, isi approved_at dan decision_ref. Tanpa itu jalur non-sintetis menolak peta ini.",
+ "version": 1,
+ "approved": false,
+ "approved_at": null,
+ "decision_ref": "",
+ "mapping": {
+  "NEWS_BLACKOUT": "BLACKOUT",
+  "NEWS_UNAVAILABLE": "BLACKOUT",
+  "POSITION_RESERVED_AT_QUOTE": "EXPOSURE_CAP",
+  "POSITION_LIMIT": "EXPOSURE_CAP",
+  "ENTRY_QUOTE_MISSING": "MISSING_EVIDENCE",
+  "INVALID_QUOTE": "MISSING_EVIDENCE",
+  "MARKET_CLOSED_ENTRY": "MISSING_EVIDENCE",
+  "INPUT_ENDED_PENDING": "MISSING_EVIDENCE",
+  "INPUT_ENDED_OPEN": "MISSING_EVIDENCE",
+  "UNDERSIZED_OR_OVER_BUDGET": "MISSING_EVIDENCE",
+  "EQUITY_UNAVAILABLE": "MISSING_EVIDENCE",
+  "ATR_UNAVAILABLE": "MISSING_EVIDENCE",
+  "SUPERSEDED": "NOT_AN_OPPORTUNITY",
+  "SESSION_EXPIRED": "NOT_AN_OPPORTUNITY",
+  "SPREAD_ATR_LIMIT": "NOT_AN_OPPORTUNITY",
+  "INVALID_BRACKET": "NOT_AN_OPPORTUNITY"
+ }
+}
