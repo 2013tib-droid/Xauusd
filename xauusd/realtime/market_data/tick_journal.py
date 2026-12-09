@@ -2,7 +2,7 @@
 
 import base64
 import binascii
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import asdict
 import json
 import os
@@ -809,9 +809,44 @@ def _publish_replay(staged, output, replace):
                 or not db.execute("SELECT 1 FROM sqlite_master WHERE name='replay_complete'").fetchone()
                 or db.execute("SELECT * FROM replay_complete").fetchall() != [_ids(db)]):
             raise ValueError("Replacement requires a standalone completed replay")
-        if not os.path.samestat(original, output.stat()):
-            raise FileExistsError("Replay destination changed during replacement")
+        _verify_unchanged(original, output.stat(), sidecars)
+        if os.name == "posix":
+            os.replace(staged, output)
+            return
+    # W-NAT-02 (Windows): MoveFileEx menolak mengganti file yang masih dibuka
+    # SQLite tanpa FILE_SHARE_DELETE, sehingga replace di bawah BEGIN EXCLUSIVE
+    # selalu gagal (WinError 5). Penjagaan eksklusif dipindah ke handle Windows:
+    # dibuka dengan share mode DELETE saja, jadi selama handle dipegang tidak ada
+    # proses lain yang bisa membuka tujuan untuk baca/tulis, dan pembuka yang
+    # sudah ada membuat CreateFile gagal (sharing violation -> fail-closed).
+    with _held_for_replacement(output) as held:
+        _verify_unchanged(original, os.fstat(held), sidecars)
         os.replace(staged, output)
+
+
+def _verify_unchanged(original, current, sidecars):
+    """Tujuan harus file yang sama, tidak berubah, dan tanpa sidecar SQLite."""
+    if (not os.path.samestat(original, current)
+            or (current.st_size, current.st_mtime_ns) != (original.st_size, original.st_mtime_ns)
+            or any(path.exists() for path in sidecars)):
+        raise FileExistsError("Replay destination changed during replacement")
+
+
+@contextmanager
+def _held_for_replacement(path):
+    import _winapi
+    import msvcrt
+    handle = _winapi.CreateFile(str(path), _winapi.GENERIC_READ, 0x00000004,  # FILE_SHARE_DELETE
+                                _winapi.NULL, _winapi.OPEN_EXISTING, 0x80, _winapi.NULL)
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY)
+    except BaseException:
+        _winapi.CloseHandle(handle)
+        raise
+    try:
+        yield fd
+    finally:
+        os.close(fd)
 
 
 def replay_ticks(source, output, *, replace=False):

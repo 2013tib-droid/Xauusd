@@ -161,3 +161,78 @@ def test_tick_replay_fsync_failure_publishes_nothing(tmp_path, monkeypatch):
         tick_journal.replay_ticks(tmp_path / "capture.db", output)
     assert not output.exists()
     assert not list(tmp_path.glob(".tick-replay-*"))
+
+
+# ---------------------------------------------------------------------------
+# W-NAT-02: replace=True di Windows (cacat laten di balik W-NAT-01)
+# ---------------------------------------------------------------------------
+
+def _published_pair(tmp_path):
+    from xauusd.realtime.market_data.batch import Page
+    tick_journal, journal = _tick_journal(tmp_path)
+    source, output = tmp_path / "capture.db", tmp_path / "published.db"
+    tick_journal.replay_ticks(source, output)
+    observation = Page(START + 5000, START + 10_000, START + 12_000, 0, ())
+    journal.ingest((observation,), observation.retrieved_ms, journal.checkpoint())
+    journal.close()
+    return tick_journal, source, output
+
+
+def _completed(path):
+    with closing(sqlite3.connect(path)) as db:
+        return db.execute("SELECT * FROM replay_complete").fetchall()
+
+
+def test_replacement_publishes_new_snapshot(tmp_path):
+    """Di main 0c36cda ini gagal di Windows dengan WinError 5."""
+    tick_journal, source, output = _published_pair(tmp_path)
+    before = _completed(output)
+    tick_journal.replay_ticks(source, output, replace=True)
+    after = _completed(output)
+    assert after != before and after == [(2, 2)]
+    assert not list(tmp_path.glob(".tick-replay-*"))
+
+
+def test_replacement_with_open_reader_is_never_partial(tmp_path):
+    """Pembaca yang masih membuka tujuan tidak pernah melihat file setengah jadi.
+
+    Windows: penggantian ditolak (sharing violation) dan output lama utuh.
+    POSIX: penggantian atomik; pembaca tetap memegang snapshot lama yang utuh.
+    """
+    tick_journal, source, output = _published_pair(tmp_path)
+    before_bytes = output.read_bytes()
+    with closing(sqlite3.connect(output)) as reader:
+        assert reader.execute("SELECT * FROM replay_complete").fetchall() == [(1, 1)]
+        if os.name == "nt":
+            with pytest.raises(PermissionError):
+                tick_journal.replay_ticks(source, output, replace=True)
+            assert output.read_bytes() == before_bytes
+        else:
+            tick_journal.replay_ticks(source, output, replace=True)
+            assert reader.execute("SELECT * FROM replay_complete").fetchall() == [(1, 1)]
+        assert reader.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+    assert not list(tmp_path.glob(".tick-replay-*"))
+
+
+@pytest.mark.parametrize("change", ["identity", "size", "mtime", "sidecar"])
+def test_replacement_identity_guard_refuses_any_change(tmp_path, change):
+    from xauusd.realtime.market_data import tick_journal
+    first, second = tmp_path / "a.db", tmp_path / "b.db"
+    first.write_bytes(b"x" * 64)
+    second.write_bytes(b"x" * 64)
+    original = first.stat()
+    sidecars = (tmp_path / "a.db-wal",)
+    tick_journal._verify_unchanged(original, first.stat(), sidecars)
+    current = first.stat()
+    if change == "identity":
+        current = second.stat()
+    elif change == "size":
+        first.write_bytes(b"x" * 65)
+        current = first.stat()
+    elif change == "mtime":
+        os.utime(first, ns=(original.st_atime_ns, original.st_mtime_ns + 1_000_000_000))
+        current = first.stat()
+    else:
+        sidecars[0].write_bytes(b"")
+    with pytest.raises(FileExistsError):
+        tick_journal._verify_unchanged(original, current, sidecars)
