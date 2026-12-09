@@ -107,6 +107,11 @@ def test_fsync_directory_posix_failure_propagates(tmp_path, monkeypatch):
         assert calls == []
 
 
+@pytest.mark.xfail(strict=True, raises=OSError, reason=(
+    "W-NAT-06: xauusd/data_pipeline/storage.py:46-47 memakai pola fsync baca-saja yang sama. "
+    "Kode itu dipatok gerbang freeze low-storage (phase-02b-low-storage.yml) sehingga perbaikannya "
+    "butuh keputusan audit/owner. strict=True: tes ini akan GAGAL begitu cacatnya diperbaiki, "
+    "supaya penanda ini ikut dicabut."))
 def test_atomic_storage_publishes_under_windows_fsync_rules(tmp_path, windows_fsync):
     storage = pytest.importorskip("xauusd.data_pipeline.storage",
                                   reason="pyarrow wajib dari requirements-data.txt")
