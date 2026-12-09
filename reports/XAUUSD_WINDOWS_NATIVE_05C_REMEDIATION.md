@@ -177,7 +177,22 @@ Zscaler tidak perlu dimatikan untuk perintah ini: tesnya sintetis dan hanya pip/
 
 ## 11. Hasil CI hosted setelah perbaikan
 
-(diisi di commit berikutnya setelah run selesai)
+Run [48377043483](https://github.com/2013tib-droid/Xauusd/actions/runs/48377043483) (PR #55, head `614ab96`, merge commit `83cef69`), lingkungan persis runbook:
+
+| Job | Hasil |
+|---|---|
+| `05c (windows-latest)` — cakupan uji native owner + regresi W-NAT | **300 passed, 5 skipped, 2 xfailed, 0 failed** (12 m 33 d) |
+| `owner-command` — `tools/owner/uji_native_05c.ps1 -Hanya05C` di Windows PowerShell 5.1 | **300 passed, 5 skipped, 2 xfailed** (exit 0), artefak tersimpan |
+| `05c (ubuntu-latest)` | 300 passed, 5 skipped, 2 xfailed |
+| `lain (ubuntu-latest)` — 05A, API dashboard | 336 passed |
+| `lain (windows-latest)` | **336 passed** (43 m 05 d; run [48373964821](https://github.com/2013tib-droid/Xauusd/actions/runs/48373964821) di `0a3a760`, kode suite ini identik dengan `614ab96`). Tes terlama: `test_offline_replay_and_realtime_fixture_transport_have_identical_journal` 363 dt (Linux 28 dt); setup `test_observed_receipt_contains_actual_processing_and_commit_time` 762 dt — angka W-NAT-09 |
+| `uji` (check wajib, Situs & Uji) | success |
+
+5 skipped identik dengan baseline Linux dan Windows di `0c36cda` (tidak ada skip baru). 2 xfailed = R51-IQA-01 (sudah ada,
+strict) dan W-NAT-06 (baru, strict). Riwayat iterasi yang gagal di hosted dan diperbaiki: W-NAT-02 dengan `MoveFileEx` biasa
+(run 48368521662, 3 gagal), injeksi rename (run 48370409514, 1 gagal), W-NAT-10 flake timing (run 48373964821, 1 gagal).
+
+Hijau di runner hosted **bukan** verifikasi native: Windows Server hosted bukan laptop owner (Windows 11 Home, 8 GB RAM, Zscaler).
 
 ## 12. Handoff QA independen
 
