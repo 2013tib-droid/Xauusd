@@ -284,6 +284,35 @@ Jalan menuju penutupan, semuanya keputusan owner atau engineering, bukan peninja
 
 Laporan ini tidak mengotorisasi Phase 04. Urutan TRADING_PLAN §8 tetap berlaku.
 
+## Adendum 9 Desember 2026 — perbaikan F0
+
+Atas permintaan owner, sesi yang sama memperbaiki F0. **Akibatnya, sesi ini kini juga penulis perbaikan F0**,
+sehingga tidak bisa lagi menjadi peninjau untuk perbaikan itu. Bagian review di atas tetap catatan bertanggal
+untuk `933cce5`. F1, F2, dan INFO tidak diubah, karena itu keputusan spesifikasi milik owner.
+
+**Perubahan.** Di `xauusd/research/replay.py` (`Execution.on_quote`): quote valid yang tidak memicu exit kini
+memajukan `covered_until` dan `stop_covered_until` ke waktu quote. Ini meniru perilaku 03C M1
+(`p.covered = now`). Dampaknya hanya ke jalur penutupan terjadwal, karena di jalur lain kedua kursor sudah sama
+dengan waktu quote. Tes regresi engineering ditambahkan di
+`tests/test_phase_03bc_stop_remediation.py::test_03b_resumes_stop_evidence_after_scheduled_reopen`
+(stop/target/lanjut × long/short). Tanpa perbaikan: 6 gagal. Dengan perbaikan: lolos. Probe F0 di
+`scripts/b1_review/test_b1_findings.py` diubah dari xfail menjadi tes biasa: 03B kini STOP −24,96, sama dengan M1.
+
+**Hasil di cabang perbaikan** (Python 3.12.3, lingkungan sama):
+
+| Suite | Hasil |
+|---|---|
+| `tests/` | **1.630 passed**, 5 skipped, 3 xfailed (sebelumnya 1.624 + 6 tes baru) |
+| Paritas JS↔Python | cocok, 9 kasus, 420 trade, 30.000 bar (fixture web tidak menyentuh kode riset) |
+| Probe konsekutif + stop coverage + fuzz takeover | 678 passed |
+| `--dense scripts/coordinated_delta_iqa/research` | 46 passed (11 m 00 d) |
+| `scripts/b1_review` | 7.968 passed, 13 xfailed (F1 ×11, F2 ×2) |
+| `mutate_b1.py` | 20/22 killed; B04, B09 ekuivalen seperti sebelumnya |
+| `mutate_delta.py --group research` (20 mutan) | either 20/20, implementer 16, independen 17. S07, S08, S15 (ambang seleksi walk-forward) selamat dari suite independen tanpa `--dense`, **identik di `933cce5`**, jadi bukan akibat perbaikan ini |
+
+**Status.** F0 diperbaiki tetapi **belum ditinjau**. B1 tetap OPEN sampai: (a) perbaikan F0 ditinjau sesi yang
+tidak menulisnya, atau diterima owner lewat D1; (b) owner memutuskan F1/F2.
+
 ## Cara mengulang
 
 ```bash
