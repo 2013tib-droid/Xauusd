@@ -313,6 +313,27 @@ dengan waktu quote. Tes regresi engineering ditambahkan di
 **Status.** F0 diperbaiki tetapi **belum ditinjau**. B1 tetap OPEN sampai: (a) perbaikan F0 ditinjau sesi yang
 tidak menulisnya, atau diterima owner lewat D1; (b) owner memutuskan F1/F2.
 
+## Adendum 9 Desember 2026 — keputusan owner atas F1 dan F2
+
+Owner memutuskan **F1 (MEDIUM) dan F2 (LOW) diterima sebagai keterbatasan yang tercatat**. Semantik DATA_GAP
+tidak diubah: sesudah bukti stop putus, tidak ada fill dari bar basi, dan quote valid berikutnya menutup posisi di
+harga quote itu. Konsekuensinya harus tetap terlihat saat hasil dipakai:
+
+- **F1.** P&L DATA_GAP bisa lebih baik dari −rugi rencana walau bar sah sesudahnya menyentuh SL. Termasuk
+  variannya di 03B: bar telat-tapi-ditoleransi yang tiba sesudah quote batas.
+- **F2.** P&L DATA_GAP bisa melebihi TP sesudah bukti target-saja.
+- Kedua keterbatasan ini membuat P&L DATA_GAP **cenderung optimistis**. Diagnostik Phase 04 sebaiknya
+  melaporkan jumlah dan porsi P&L dari exit DATA_GAP secara terpisah, sehingga bias ini tidak tersembunyi di
+  angka total.
+- Reproduksi persisnya tetap dikunci sebagai xfail strict di `scripts/b1_review/test_b1_findings.py`. Bila
+  perilakunya berubah, tes itu menjadi XPASS dan gagal, sehingga keterbatasan ini tidak bisa hilang atau berubah
+  diam-diam.
+
+**Status B1 sesudah keputusan ini: tetap OPEN.** Satu syarat tersisa: perbaikan F0 (PR #41, di `main` sejak
+`ff38fa3`) ditinjau sesi yang tidak menulisnya, atau diterima owner lewat D1. Setelah itu disposisi yang wajar
+adalah **CLOSED WITH LIMITATIONS** (F1, F2, INFO-1, INFO-2). Log master, blocker matrix, checklist, dan
+`progres.html` tidak diubah oleh sesi ini. Pembaruan di sana diserahkan ke sesi engineering.
+
 ## Cara mengulang
 
 ```bash
