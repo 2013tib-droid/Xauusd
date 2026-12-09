@@ -819,9 +819,12 @@ def _publish_replay(staged, output, replace):
     # dibuka dengan share mode DELETE saja, jadi selama handle dipegang tidak ada
     # proses lain yang bisa membuka tujuan untuk baca/tulis, dan pembuka yang
     # sudah ada membuat CreateFile gagal (sharing violation -> fail-closed).
+    # MoveFileEx (os.replace) tetap menolak tujuan yang sedang dibuka walau dengan
+    # FILE_SHARE_DELETE, jadi rename memakai semantik POSIX Windows: tujuan diganti
+    # secara atomik sementara handle penjaga kita masih terbuka.
     with _held_for_replacement(output) as held:
         _verify_unchanged(original, os.fstat(held), sidecars)
-        os.replace(staged, output)
+        _windows_posix_replace(staged, output)
 
 
 def _verify_unchanged(original, current, sidecars):
@@ -830,6 +833,40 @@ def _verify_unchanged(original, current, sidecars):
             or (current.st_size, current.st_mtime_ns) != (original.st_size, original.st_mtime_ns)
             or any(path.exists() for path in sidecars)):
         raise FileExistsError("Replay destination changed during replacement")
+
+
+def _windows_posix_replace(source, destination):
+    """Rename atomik ``source`` -> ``destination`` dengan FILE_RENAME_FLAG_POSIX_SEMANTICS.
+
+    Butuh Windows 10 1709+ dan NTFS. Sistem berkas yang tidak mendukungnya
+    membuat panggilan gagal dengan exception (fail-closed), tanpa jalur cadangan.
+    """
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                                   wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    kernel.CreateFileW.restype = wintypes.HANDLE
+    kernel.SetFileInformationByHandle.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p,
+                                                  wintypes.DWORD]
+    kernel.SetFileInformationByHandle.restype = wintypes.BOOL
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    target = "\\\\?\\" + str(Path(destination).resolve())
+
+    class RenameInfo(ctypes.Structure):
+        _fields_ = [("flags", wintypes.DWORD), ("root", wintypes.HANDLE),
+                    ("length", wintypes.DWORD), ("name", ctypes.c_wchar * (len(target) + 1))]
+
+    info = RenameInfo(0x1 | 0x2, None, len(target) * ctypes.sizeof(ctypes.c_wchar), target)
+    handle = kernel.CreateFileW(str(source), 0x00010000 | 0x00100000,  # DELETE | SYNCHRONIZE
+                                0x1 | 0x2 | 0x4, None, 3, 0x80, None)
+    if handle in (None, wintypes.HANDLE(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        if not kernel.SetFileInformationByHandle(handle, 22, ctypes.byref(info), ctypes.sizeof(info)):
+            raise ctypes.WinError(ctypes.get_last_error())  # FileRenameInfoEx = 22
+    finally:
+        kernel.CloseHandle(handle)
 
 
 @contextmanager

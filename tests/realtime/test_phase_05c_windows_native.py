@@ -211,6 +211,11 @@ def test_replacement_with_open_reader_is_never_partial(tmp_path):
             tick_journal.replay_ticks(source, output, replace=True)
             assert reader.execute("SELECT * FROM replay_complete").fetchall() == [(1, 1)]
         assert reader.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+    # Begitu pembaca menutup koneksinya, penggantian harus berhasil di kedua OS;
+    # ini memastikan penolakan di Windows memang karena pembaca, bukan karena
+    # penggantian selalu gagal.
+    tick_journal.replay_ticks(source, output, replace=True)
+    assert _completed(output) == [(2, 2)]
     assert not list(tmp_path.glob(".tick-replay-*"))
 
 
