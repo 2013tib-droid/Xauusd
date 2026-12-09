@@ -52,6 +52,11 @@ jobs:
       - name: Uji paritas JavaScript ↔ Python
         run: node web/tests/parity.mjs
 
+      # Padanan JS dari tests/test_no_lookahead.py. Sebelumnya tidak dipanggil workflow
+      # mana pun, jadi kebocoran lookahead di port web tidak akan memerahkan CI.
+      - name: Uji tanpa lookahead JavaScript
+        run: node web/tests/no_lookahead.mjs
+
       # Fixture dibangkitkan ulang lalu dibandingkan: kalau engine Python berubah
       # tapi fixture-nya lupa diperbarui, uji paritas di atas akan lolos padahal
       # web dan CLI sudah berbeda. Langkah ini yang menutup celah itu.

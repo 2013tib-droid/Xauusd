@@ -140,3 +140,27 @@ def test_konsol_cp1252_tidak_crash(berkas, tmp_path):
     )
     assert hasil.returncode == 0, hasil.stderr.decode("cp1252", "replace")
     assert b"VERDIKT DATA" in hasil.stdout
+
+
+def test_until_membuang_bar_dan_peringatan_holdout(berkas, capsys):
+    # Data tiruan 2026 seluruhnya di holdout terkunci Phase 04: CLI harus memperingatkan.
+    assert run.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--strategy", "smc"]) == 0
+    out = capsys.readouterr().out
+    assert "HOLDOUT TERKUNCI" in out and "--until 2023-01-01" in out
+    # --until memotong data (eksklusif, UTC); di 2026-03-01 tetap holdout.
+    assert run.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--strategy", "smc",
+                     "--until", "2026-03-01"]) == 0
+    out = capsys.readouterr().out
+    akhir = out.split("→", 1)[1].split("(UTC)", 1)[0].strip()
+    assert pd.Timestamp(akhir) < pd.Timestamp("2026-03-01", tz="UTC")
+    assert "HOLDOUT TERKUNCI" in out
+    # Tidak ada bar sebelum 2023: ditolak, bukan backtest kosong.
+    with pytest.raises(SystemExit):
+        run.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--until", "2023-01-01"])
+
+
+def test_cekdata_menyarankan_jendela_development(berkas, capsys):
+    cekdata.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--now", SEKARANG])
+    out = capsys.readouterr().out
+    assert "--strategy all --until 2023-01-01" in out
+    assert "tidak punya bar sebelum 2023-01-01" in out
