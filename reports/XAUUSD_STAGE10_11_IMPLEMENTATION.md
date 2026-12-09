@@ -42,7 +42,10 @@ non-sintetis. Holdout tetap terkunci.
 - Probe peninjau simulator tidak berubah: `scripts/b16_review` 124 passed; `scripts/smallcap_qa`
   82 passed / 3 failed, tiga probe usang yang sama dengan baseline v1.25.
 - Paritas JS 9 kasus / 420 trade cocok; JS no-lookahead 4.308 pemeriksaan; fixture tidak berubah.
-- Regresi penuh `tests/` dan CI hosted: lihat bagian 6 (diisi sesudah run).
+- Regresi penuh `tests/` lokal: 1701 passed, 5 skipped, 3 xfailed (15 menit 52 detik).
+- CI hosted `Situs & Uji` (workflow_dispatch di branch ini, SHA `bcfc9b7`): run
+  [48301372298](https://github.com/2013tib-droid/Xauusd/actions/runs/48301372298). `uji` success,
+  `build` success, `deploy` skipped (hanya di `main`).
 
 Hasil sintetis `python -m xauusd.phase04 sintetis`: 30 peluang di 5 fold, semuanya trade, semuanya
 exit `DATA_GAP` (fixture berakhir mendadak) sehingga censored. Di USD 100 dengan spec ilustratif
