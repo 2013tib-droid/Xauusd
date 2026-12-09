@@ -165,6 +165,7 @@ python -m pytest tests -q</pre><button type="button">Salin</button></div>
       <p class="expect">baris <code>Paling cocok: …</code> sama dengan hasil tugas 3, dan baris terakhir <code>VERDIKT DATA: LAYAK</code> atau <code>BOLEH LANJUT</code>. Di bawahnya ada perintah tugas 5 dengan <code>--source-tz</code> yang sudah terisi.</p>
       <p>Kalau hasilnya <code>JANGAN LANJUT</code>, atau zona yang dipilih berbeda dari tugas 3, <strong>berhenti</strong>: kirim <code>data\cek_data.txt</code> ke Claude. Backtest di atas zona yang salah tidak berarti apa-apa.</p>
       <p>Catatan yang wajar muncul untuk <code>Europe/Athens</code>: ±4 minggu per tahun bergeser 1 jam, karena Eropa dan AS pindah DST di tanggal berbeda.</p>
+      <p class="why"><strong>Catatan 9 Des:</strong> hasil BOLEH LANJUT yang kamu kirim berasal dari <code>cekdata.py</code> versi lokal (heuristik puncak New York). Versi itu belum ada di GitHub; <code>main</code> masih memakai cek "Asia paling sepi". Lihat tugas 8.</p>
     </div>
   </div>
 
@@ -172,8 +173,9 @@ python -m pytest tests -q</pre><button type="button">Salin</button></div>
     <div class="task-head"><input type="checkbox" id="t5"><label for="t5"><h3>5. Jalankan backtest semua strategi</h3></label></div>
     <div class="meta"><span class="tag where">PowerShell · 1–5 menit</span></div>
     <div class="body">
-      <p>Ganti <code>Europe/Athens</code> dengan zona yang dipilih tugas 4 bila berbeda:</p>
-      <div class="cmd"><pre>python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --export data/hasil_trade.csv | Tee-Object data/hasil_backtest.txt</pre><button type="button">Salin</button></div>
+      <p>Ganti <code>Europe/Athens</code> dengan zona yang dipilih tugas 4 bila berbeda. <strong>Wajib pakai <code>--until 2023-01-01</code>.</strong> Periode 2025-01-01 sampai 2026-12-01 adalah holdout terkunci; 2023–2024 dicadangkan untuk validasi bergulir. Kalau holdout sudah pernah dilihat, holdout itu tidak lagi bisa menguji apa pun. Opsi <code>--until</code> butuh versi repo setelah PR #42 merge (<code>git pull</code> dulu).</p>
+      <div class="cmd"><pre>python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --until 2023-01-01 --export data/hasil_trade.csv | Tee-Object data/hasil_backtest.txt</pre><button type="button">Salin</button></div>
+      <p>Ini backtest <strong>diagnostik</strong>, bukan validasi historis formal (Phase 04 belum diotorisasi). Kalau data-mu tidak punya bar sebelum 2023, berhenti dan kabari Claude.</p>
       <p class="expect">tiga blok laporan (<code>breakout</code>, <code>trend</code>, <code>smc</code>), masing-masing diakhiri <code>VERDIKT: …</code>. Output tersimpan di <code>data\hasil_backtest.txt</code>.</p>
       <p class="why">Kemungkinan besar satu atau semua strategi <strong>BELUM LOLOS</strong>. Itu hasil yang sah dan berguna — jangan mengubah parameter sampai lolos; itu namanya overfitting. Perhatikan juga peringatan <em>"setup dilewati karena lot &lt; 0.01"</em>: itu jawaban jujur soal §3.2 di modalmu.</p>
     </div>
@@ -204,6 +206,18 @@ Get-Content data\spec\mt5_symbol_spec.json</pre><button type="button">Salin</but
       <p><strong>Jangan kirim:</strong> file CSV data mentah, login/password/server MT5, email, token, atau tangkapan layar yang memperlihatkan nomor akun.</p>
     </div>
   </div>
+
+  <div class="task" data-id="t8">
+    <div class="task-head"><input type="checkbox" id="t8"><label for="t8"><h3>8. Publikasikan revisi cekdata dan cek candle 29 Jan</h3></label></div>
+    <div class="meta"><span class="tag where">PowerShell + MT5 · 15 menit</span></div>
+    <div class="body">
+      <p><strong>a. Revisi cekdata.</strong> Hasil "BOLEH LANJUT" belum bisa diulang dari repo karena revisinya hanya ada di laptopmu. Kirim diff-nya (tanpa data CSV):</p>
+      <div class="cmd"><pre>git status
+git diff -- xauusd/cekdata.py tests/test_cekdata.py docs/DATA.md tests/mt5_palsu.py | Out-File data\cekdata_diff.txt</pre><button type="button">Salin</button></div>
+      <p><strong>b. Candle 29 Jan 2026 17:15 (jam server), range ≈ USD 282.</strong> Buka chart GOLD M15 di MT5, lihat candle itu, lalu bandingkan dengan sumber kedua (broker lain atau chart publik). <strong>Jangan hapus atau ubah candle itu</strong> walaupun terlihat aneh. Cukup catat high, low, dan apakah sumber kedua menunjukkan gerakan serupa.</p>
+      <p class="why">Langkah lengkapnya ada di <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/zen-einstein-plidya/reports/XAUUSD_HISTORICAL_VALIDATION_READINESS.md" target="_blank" rel="noopener">matriks kesiapan historis</a> bagian 4.</p>
+    </div>
+  </div>
 </div>
 
 <!-- ============================================================ BUKAN MALAM INI -->
@@ -230,6 +244,14 @@ Get-Content data\spec\mt5_symbol_spec.json</pre><button type="button">Salin</but
         <li><strong>AWS S3</strong> — setuju ditunda? Apakah gerbang backup N6 untuk pilot historis tetap berlaku?</li>
         <li><strong>Sumber kalender berita</strong> — setujui satu dari rekomendasi, atau minta evaluasi ulang.</li>
         <li><strong>Ambang amandemen 01</strong> — varian cent gugur bila &gt; 20% setup ter-skip di risiko 1%; tangga modal 100 → 250 → 500 → 1.000 → 2.000. Setuju atau ubah?</li>
+      </ol>
+      <p><strong>Baru (9 Des, v1.25)</strong> — rinciannya dan rekomendasi Claude ada di bagian J <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/zen-einstein-plidya/reports/XAUUSD_CONSOLIDATED_REMEDIATION_V125.md" target="_blank" rel="noopener">laporan v1.25</a>:</p>
+      <ol start="5">
+        <li><strong>D-B16-1</strong> — aturan menggabungkan peluang lintas fold (belum ada di preregistrasi, jadi belum dihitung).</li>
+        <li><strong>D-B16-2 / D-B16-3</strong> — pemetaan alasan penolakan 03C ke skip simulator, dan urutan evaluasinya.</li>
+        <li><strong>D-F0 / D-F1 / D-F2</strong> — perbaikan F0 di PR #41 (perlu peninjau selain penulisnya), dan spesifikasi F1/F2 CR-IQA-01.</li>
+        <li><strong>D-H1</strong> — apakah <code>--until</code> dijadikan wajib secara default, bukan hanya peringatan.</li>
+        <li><strong>D-CI</strong> — opsi review independen di ruleset (saat ini 0 approval). Claude tidak mengubah ruleset.</li>
       </ol>
     </div>
   </div>
