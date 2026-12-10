@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.37, 10 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.38, 10 December 2026)
+
+> **v1.38 delta (Q7 independent review of C1).** B13 (native realtime): the R51-IQA-01/02/03 integration on `main` (PR #60) was reviewed independently ([report](XAUUSD_Q7_C1_INDEPENDENT_REVIEW.md), separate Claude session, synthetic, Linux): R51-IQA-01 ACCEPTED, R51-IQA-02 ACCEPTED WITH LIMITATIONS (raw-table readers; quarantines made before `75dd179` and never reopened by C1 code are still exported by pre-R5.1 replay — owner evidence needed that none exist), R51-IQA-03 ACCEPTED → **CLOSED WITH LIMITATIONS**. New Q7-F1 LOW (a failed FAULT write with `DatabaseError` escapes as a raw exception; fail-closed) → task C8. Not a native or timing result: B8 (DC-IQA-01) and B20 unchanged; single-writer and pinned-checkout runbook rules stay mandatory. No gate changed.
 
 > **v1.37 delta (Q8 independent review).** B13 (native realtime): C4 `journal_rebuild` reviewed independently ([report](XAUUSD_Q8_C4_INDEPENDENT_REVIEW.md), separate Claude session, synthetic, Linux): **ACCEPTED WITH FINDINGS**. `rebuild` passes (prefix rule exact at `<`, ACK-failed BATCH excluded, source bytes and marker unchanged, no-clobber, no valid-looking output after disk full, link/fsync failure or a killed process). `inventaris` is not yet a safe basis for retention: Q8-F1 MEDIUM (a writer that just opened a journal escapes `MUNGKIN_AKTIF`), Q8-F2 MEDIUM (a corrupt replay artefact still yields `TERCADANG`); LOW F3/F4/F5. Fixes are engineering task C9, then review Q11. Windows native not tested. IQA-R3-07 unchanged (no rotation); B7 (backup) unchanged: a replay artefact on the same disk is not an independent backup. No gate changed.
 
@@ -65,7 +67,7 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 | B10 | Main branch protection and required checks | Owner (GitHub admin) | OPEN | API: `protected:false`, rulesets `[]` | merge only | merge only | ✔ |
 | B11 | **GOV-IQA-01** divergent master log on `00f5b01`/`81fde6f` | Codex + owner | IMPLEMENTED ON CANDIDATES, MAIN ENFORCEMENT PENDING | [Governance implementation](XAUUSD_RELEASE_REMEDIATION_IMPLEMENTATION.md) | merge only | — | — |
 | B12 | Bootstrap `b1d5288` hosted run on a real PR | Owner opens PR (Codex prepared) | NOT VERIFIED hosted | Local simulation passes | merge only | — | — |
-| B13 | Native realtime: trusted watermark provider, liveness, incremental recovery, collector bridge, clock | Codex + owner | OPEN | RT-DQA-01 closed synthetic only; C1 (R51-IQA) on `main`, Q7 pending; C4 rebuild/inventory Q8 ACCEPTED WITH FINDINGS (v1.37, inventory F1/F2 MEDIUM → C9) | — | — (diagnostic pilot does not publish signals) | ✔ |
+| B13 | Native realtime: trusted watermark provider, liveness, incremental recovery, collector bridge, clock | Codex + owner | OPEN | RT-DQA-01 closed synthetic only; R51-IQA-01/02/03 CLOSED WITH LIMITATIONS by independent Q7 (v1.38, synthetic Linux; Q7-F1 LOW → C8); C4 rebuild/inventory Q8 ACCEPTED WITH FINDINGS (v1.37, inventory F1/F2 MEDIUM → C9); native NOT VERIFIED | — | — (diagnostic pilot does not publish signals) | ✔ |
 | B14 | TRADING_PLAN §8 sequence: demo ≥ 1 month / 30 trades, then live 0.25% for 30 trades | Owner | NOT STARTED | — | — | — | ✔ |
 
 ## Closed this cycle
