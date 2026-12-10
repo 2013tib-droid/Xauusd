@@ -6,7 +6,7 @@
 
 **Kode produksi tidak diubah.** Yang ditambahkan: laporan ini, tes
 `tests/realtime/test_phase_05c_q7_c1_independent.py` (37 tes, 1 di antaranya xfail strict), runner mutan
-`tests/independent/q7_c1_mutants.py`, dan pembaruan catatan proyek (log v1.36 — v1.35 sudah dipakai PR #64 milik sesi Q9 yang dibuka saat review ini berjalan —, blocker matrix B13, `web/progres.html`).
+`tests/independent/q7_c1_mutants.py`, dan pembaruan catatan proyek (log v1.38, karena v1.35–1.37 sudah dipakai PR #64, #66 dan #67 yang muncul saat review ini berjalan; blocker matrix B13, `web/progres.html`).
 
 **Independensi.** Peninjau adalah sesi Claude Code cloud terpisah yang tidak menulis C1 (PR #60) maupun C4. Peninjau
 **bukan manusia** dan berasal dari keluarga model yang sama dengan penulis, jadi independensinya hanya independensi sesi
