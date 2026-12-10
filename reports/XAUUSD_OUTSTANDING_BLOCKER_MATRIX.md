@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.38, 10 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.42, 10 December 2026)
+
+> **v1.42 delta (owner laptop evidence).** B13 (native realtime): first native run on `main` `808c9b3` ([evidence](owner_evidence_20261210/README.md)) **FAILED** — 05c 2 failures (Q7 tests loading historical R5 code with the W-NAT-01 read-only `fsync`), 05A 2 setup errors (recovery budget exhausted); Windows clock still not NTP-synchronized (resync needs admin). B13 stays OPEN, native NOT VERIFIED. B17: GOLD spec export JSON available (DEMO, `checks=OK`, commission/slippage unknown), still NOT STARTED as a qualified spec. No gate changed.
 
 > **v1.38 delta (Q7 independent review of C1).** B13 (native realtime): the R51-IQA-01/02/03 integration on `main` (PR #60) was reviewed independently ([report](XAUUSD_Q7_C1_INDEPENDENT_REVIEW.md), separate Claude session, synthetic, Linux): R51-IQA-01 ACCEPTED, R51-IQA-02 ACCEPTED WITH LIMITATIONS (raw-table readers; quarantines made before `75dd179` and never reopened by C1 code are still exported by pre-R5.1 replay — owner evidence needed that none exist), R51-IQA-03 ACCEPTED → **CLOSED WITH LIMITATIONS**. New Q7-F1 LOW (a failed FAULT write with `DatabaseError` escapes as a raw exception; fail-closed) → task C8. Not a native or timing result: B8 (DC-IQA-01) and B20 unchanged; single-writer and pinned-checkout runbook rules stay mandatory. No gate changed.
 

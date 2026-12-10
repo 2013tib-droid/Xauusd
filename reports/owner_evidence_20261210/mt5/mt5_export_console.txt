@@ -1,0 +1,3 @@
+﻿mt5_symbol_spec.json sha256=4f57be8c62d1920f6c799134bc9b40811f5347952e5263e5cbbc40d6e11c070d
+smallcap_spec.draft.json sha256=08721f72fcb9e8d8a191d1233b923bce86df1e4de79f5e37a556fd4dd4b78ac6
+SPEC_EXPORTED symbol=GOLD mode=DEMO checks=OK

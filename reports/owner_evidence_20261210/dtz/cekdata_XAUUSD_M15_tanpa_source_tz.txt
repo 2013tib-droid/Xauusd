@@ -1,0 +1,66 @@
+﻿perintah=python -m xauusd.cekdata --data data/XAUUSD_M15.csv
+commit=808c9b3feb00790fdf632f3b53744b4ba551c1a2
+csv_sha256=df7bcb698fe7464d7c1d11476380ec19b12de68aa254571c52dc11673d77a022
+waktu_lokal=2026-12-10T21:47:14.7508723+07:00
+----
+
+Perbandingan zona waktu (pergeseran celah pasar terhadap jadwal New York):
+  Europe/Athens  panas +0 j, dingin +0 j      0 minggu meleset  puncak 09:00 NY
+  NY+7           panas +0 j, dingin +0 j     15 minggu meleset  puncak 09:00 NY
+  Etc/GMT-2      panas +1 j, dingin +0 j     85 minggu meleset  puncak 10:00 NY
+  Etc/GMT-3      panas +0 j, dingin -1 j     85 minggu meleset  puncak 09:00 NY
+  UTC            panas +3 j, dingin +2 j     85 minggu meleset  puncak 12:00 NY TIDAK sesuai
+
+Paling cocok: Europe/Athens. Pemeriksaan lengkap memakai zona ini.
+
+Berkas: data\XAUUSD_M15.csv  |  --source-tz Europe/Athens
+
+[✓] Struktur berkas
+    92,934 baris di berkas, 92,934 bar terbaca setelah parsing.
+
+[✓] Timeframe
+    M15.
+
+[✓] Rentang data
+    2023-01-03 01:00 → 2026-12-08 17:15 jam server (47.1 bulan).
+
+[✓] Zona waktu
+    Acuan: jeda harian 17:00 New York. Pergeseran terhadap acuan: panas +0 j, dingin +0 j.
+    Cek jam puncak: pasar paling ramai di 09:00 New York, jam rilis data AS — sesuai.
+
+[✓] Celah data
+    201 akhir pekan, 781 jeda harian, 33 penutupan panjang di luar akhir pekan, 0 lubang kecil.
+    Penutupan panjang terbesar (libur wajar; selain itu, data hilang):
+      2023-04-07 Fri 00:00 selama 73.0 jam
+      2025-04-18 Fri 00:00 selama 73.0 jam
+      2024-03-28 Thu 23:00 selama 73.0 jam
+      2026-04-03 Fri 00:00 selama 73.0 jam
+      2025-12-24 Wed 20:00 selama 36.0 jam
+      2025-12-31 Wed 20:00 selama 36.0 jam
+      2024-12-24 Tue 20:15 selama 35.8 jam
+      2024-12-31 Tue 20:15 selama 35.8 jam
+
+[✓] Konsistensi OHLC
+    Semua bar: low ≤ open/close ≤ high, harga > 0.
+
+[!] Lonjakan harga
+    11 bar dengan range atau loncatan jauh di atas normal. Bisa rilis berita (asli), bisa data rusak. Cocokkan beberapa dengan chart MT5:
+      2023-12-04 01:15  range 63.93 (≈37× median)
+      2026-01-29 17:15  range 282.13 (≈22× median)
+      2023-12-04 01:30  range 35.45 (≈21× median)
+      2023-05-04 01:00  range 35.28 (≈19× median)
+      2024-03-21 00:15  range 29.87 (≈18× median)
+
+[·] Spread (kolom <SPREAD>, satuan point)
+    Median 29 point, persentil 95 49 point.
+    Kalau 1 point = 0.01 (GOLD 2 desimal): median ≈ $0.29, p95 ≈ $0.49. Pastikan dengan field `point` di spec (tugas 6).
+    Default backtest --spread 0.25. Spread export ini adalah spread di awal bar, bukan saat berita — jangan memakai median sebagai angka yang lebih optimis.
+
+VERDIKT DATA: BOLEH LANJUT — baca dan laporkan yang bertanda !.
+
+Langkah berikut (backtest diagnostik, hanya jendela development Phase 04):
+  python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --until 2023-01-01 --export data/hasil_trade.csv
+  ! Data tidak punya bar sebelum 2023-01-01: perintah di atas tidak akan punya data.
+    Backtest di periode sesudahnya membuka jendela validasi/holdout Phase 04 —
+    tunggu keputusan owner, jangan jalankan tanpa --until.
+exit=0

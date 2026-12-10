@@ -1,0 +1,40 @@
+﻿waktu_lokal=2026-12-10T21:44:57.9674332+07:00
+== w32tm /query /source ==
+The following error occurred: Access is denied. (0x80070005)
+== w32tm /query /status /verbose ==
+Leap Indicator: 3(not synchronized)
+Stratum: 0 (unspecified)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0000000s
+Root Dispersion: 0.0000000s
+ReferenceId: 0x00000000 (unspecified)
+Last Successful Sync Time: unspecified
+Source: Local CMOS Clock
+Poll Interval: 10 (1024s)
+
+Phase Offset: 0.0000000s
+ClockRate: 0.0156250s
+State Machine: 0 (Unset)
+Time Source Flags: 0 (None)
+Server Role: 0 (None)
+Last Sync Error: 1 (The computer did not resync because no time data was available.)
+Time since Last Good Sync Time: 1014.9272695s
+
+== w32tm /stripchart /computer:time.windows.com /samples:5 /dataonly ==
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 10/12/2026 21:44:58.
+21:44:58, +00.0145783s
+21:45:00, +00.0191878s
+21:45:02, +00.0151435s
+21:45:04, +00.0146308s
+21:45:06, +00.0146286s
+== w32tm /stripchart /computer:pool.ntp.org /samples:5 /dataonly ==
+Tracking pool.ntp.org [103.155.191.184:123].
+Collecting 5 samples.
+The current time is 10/12/2026 21:45:07.
+21:45:07, +00.0160238s
+21:45:09, +00.0209488s
+21:45:11, +00.0180062s
+21:45:13, +00.0168129s
+21:45:15, +00.0166528s

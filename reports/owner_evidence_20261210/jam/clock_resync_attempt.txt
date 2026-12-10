@@ -1,0 +1,17 @@
+﻿waktu_lokal=2026-12-10T21:45:27.2844710+07:00
+== w32tm /resync /force ==
+Sending resync command to local computer
+The following error occurred: Access is denied. (0x80070005)
+exit=-2147024891
+== sc query w32time ==
+
+SERVICE_NAME: w32time 
+        TYPE               : 30  WIN32  
+        STATE              : 4  RUNNING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+== Zscaler process ==
+

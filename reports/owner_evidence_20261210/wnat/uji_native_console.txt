@@ -1,0 +1,1036 @@
+﻿[W-NAT] Ambil main dan patok ke 808c9b3feb00790fdf632f3b53744b4ba551c1a2
+powershell.exe : From https://github.com/2013tib-droid/Xauusd
+At line:1 char:302
++ ... tch {} } }; powershell.exe -NoProfile -ExecutionPolicy Bypass -File t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (From https://gi...ib-droid/Xauusd:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ * branch            main       -> FETCH_HEAD
+Preparing worktree (detached HEAD 808c9b3)
+Updating files:   8% (75/872)
+Updating files:   9% (79/872)
+Updating files:  10% (88/872)
+Updating files:  11% (96/872)
+Updating files:  12% (105/872)
+Updating files:  13% (114/872)
+Updating files:  14% (123/872)
+Updating files:  15% (131/872)
+Updating files:  15% (135/872)
+Updating files:  16% (140/872)
+Updating files:  17% (149/872)
+Updating files:  18% (157/872)
+Updating files:  19% (166/872)
+Updating files:  20% (175/872)
+Updating files:  21% (184/872)
+Updating files:  22% (192/872)
+Updating files:  23% (201/872)
+Updating files:  24% (210/872)
+Updating files:  25% (218/872)
+Updating files:  26% (227/872)
+Updating files:  27% (236/872)
+Updating files:  28% (245/872)
+Updating files:  29% (253/872)
+Updating files:  30% (262/872)
+Updating files:  31% (271/872)
+Updating files:  32% (280/872)
+Updating files:  33% (288/872)
+Updating files:  34% (297/872)
+Updating files:  35% (306/872)
+Updating files:  36% (314/872)
+Updating files:  37% (323/872)
+Updating files:  38% (332/872)
+Updating files:  39% (341/872)
+Updating files:  40% (349/872)
+Updating files:  41% (358/872)
+Updating files:  42% (367/872)
+Updating files:  43% (375/872)
+Updating files:  44% (384/872)
+Updating files:  45% (393/872)
+Updating files:  46% (402/872)
+Updating files:  47% (410/872)
+Updating files:  48% (419/872)
+Updating files:  49% (428/872)
+Updating files:  50% (436/872)
+Updating files:  51% (445/872)
+Updating files:  52% (454/872)
+Updating files:  53% (463/872)
+Updating files:  54% (471/872)
+Updating files:  54% (473/872)
+Updating files:  55% (480/872)
+Updating files:  56% (489/872)
+Updating files:  57% (498/872)
+Updating files:  58% (506/872)
+Updating files:  59% (515/872)
+Updating files:  60% (524/872)
+Updating files:  61% (532/872)
+Updating files:  62% (541/872)
+Updating files:  63% (550/872)
+Updating files:  64% (559/872)
+Updating files:  65% (567/872)
+Updating files:  66% (576/872)
+Updating files:  67% (585/872)
+Updating files:  68% (593/872)
+Updating files:  69% (602/872)
+Updating files:  69% (610/872)
+Updating files:  70% (611/872)
+Updating files:  71% (620/872)
+Updating files:  72% (628/872)
+Updating files:  73% (637/872)
+Updating files:  74% (646/872)
+Updating files:  75% (654/872)
+Updating files:  76% (663/872)
+Updating files:  77% (672/872)
+Updating files:  78% (681/872)
+Updating files:  79% (689/872)
+Updating files:  80% (698/872)
+Updating files:  81% (707/872)
+Updating files:  82% (716/872)
+Updating files:  83% (724/872)
+Updating files:  84% (733/872)
+Updating files:  85% (742/872)
+Updating files:  86% (750/872)
+Updating files:  87% (759/872)
+Updating files:  88% (768/872)
+Updating files:  89% (777/872)
+Updating files:  90% (785/872)
+Updating files:  91% (794/872)
+Updating files:  92% (803/872)
+Updating files:  93% (811/872)
+Updating files:  94% (820/872)
+Updating files:  95% (829/872)
+Updating files:  96% (838/872)
+Updating files:  97% (846/872)
+Updating files:  98% (855/872)
+Updating files:  99% (864/872)
+Updating files: 100% (872/872)
+Updating files: 100% (872/872), done.
+HEAD is now at 808c9b3 Merge pull request #65 from 2013tib-droid/claude/q7-xauusd-r51-iqa-review-phb55k
+[W-NAT] venv baru + dependensi persis dari requirements (tanpa paket tambahan)
+No broken requirements found.
+[W-NAT] Build dashboard (dibutuhkan tes API dashboard)
+
+added 4 packages in 6s
+
+> build
+> tsc --noEmit && node build.mjs
+
+[W-NAT] pytest suite 05c
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Scripts\python.exe
+rootdir: C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00
+collecting ... collected 694 items / 336 deselected / 358 selected
+
+tests/realtime/test_collector_v2_handoff.py::test_contiguous_acknowledged_minutes PASSED [  0%]
+tests/realtime/test_collector_v2_handoff.py::test_fault_cannot_produce_heartbeat_or_recover_same_generation[changes0-ACKNOWLEDGEMENT_FAILED] PASSED [  0%]
+tests/realtime/test_collector_v2_handoff.py::test_fault_cannot_produce_heartbeat_or_recover_same_generation[changes1-RECOVERY_SESSION_LOST] PASSED [  0%]
+tests/realtime/test_collector_v2_handoff.py::test_fault_cannot_produce_heartbeat_or_recover_same_generation[changes2-COMPLETENESS_UNVERIFIED] PASSED [  1%]
+tests/realtime/test_collector_v2_handoff.py::test_fault_cannot_produce_heartbeat_or_recover_same_generation[changes3-EVENT_ORDER_OR_COVERAGE_INVALID] PASSED [  1%]
+tests/realtime/test_collector_v2_handoff.py::test_fault_cannot_produce_heartbeat_or_recover_same_generation[changes4-EVENT_ORDER_OR_COVERAGE_INVALID] PASSED [  1%]
+tests/realtime/test_collector_v2_handoff.py::test_fault_cannot_produce_heartbeat_or_recover_same_generation[changes5-COMPLETENESS_UNVERIFIED] PASSED [  1%]
+tests/realtime/test_collector_v2_handoff.py::test_fault_cannot_produce_heartbeat_or_recover_same_generation[changes6-STALE_GENERATION] PASSED [  2%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_rebuild_equals_replay_of_the_journal_just_before_quarantine[overrun] PASSED [  2%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_rebuild_equals_replay_of_the_journal_just_before_quarantine[ack] PASSED [  2%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_rebuild_refuses_a_journal_that_is_not_quarantined PASSED [  3%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_rebuild_never_overwrites_an_existing_output PASSED [  3%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_rebuild_refuses_marker_without_eligible_prefix PASSED [  3%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_rebuild_refuses_unknown_settings PASSED [  3%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_inventory_classifies_without_touching_files PASSED [  4%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_cli_exit_codes_and_manifest PASSED [  4%]
+tests/realtime/test_phase_05c_c4_rebuild.py::test_rebuild_refuses_a_replay_that_drops_an_input PASSED [  4%]
+tests/realtime/test_phase_05c_market_data.py::test_boundary_ohlc_prefix_and_replay PASSED [  5%]
+tests/realtime/test_phase_05c_market_data.py::test_duplicates_conflicts_out_of_order_and_strict_freshness PASSED [  5%]
+tests/realtime/test_phase_05c_market_data.py::test_validation_discards_unclosed_bucket PASSED [  5%]
+tests/realtime/test_phase_05c_market_data.py::test_restart_continuity_and_atomic_writes PASSED [  5%]
+tests/realtime/test_phase_05c_market_data.py::test_disconnect_reconnect_and_bounded_retries PASSED [  6%]
+tests/realtime/test_phase_05c_market_data.py::test_mt5_stub_read_only_demo_and_account_guard PASSED [  6%]
+tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[SYNTHETIC] PASSED [  6%]
+tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[DEMO LIVE] PASSED [  6%]
+tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[LIVE] PASSED [  7%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[begin-OperationalError] PASSED [  7%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[begin-DatabaseError] PASSED [  7%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[begin-IntegrityError] PASSED [  8%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[begin-ProgrammingError] PASSED [  8%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[delete-OperationalError] PASSED [  8%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[delete-DatabaseError] PASSED [  8%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[delete-IntegrityError] PASSED [  9%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[delete-ProgrammingError] PASSED [  9%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[settings-OperationalError] PASSED [  9%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[settings-DatabaseError] PASSED [ 10%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[settings-IntegrityError] PASSED [ 10%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[settings-ProgrammingError] PASSED [ 10%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[commit-OperationalError] PASSED [ 10%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[commit-DatabaseError] PASSED [ 11%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[commit-IntegrityError] PASSED [ 11%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_every_sqlite_error_inside_ack_is_classified[commit-ProgrammingError] PASSED [ 11%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_non_sqlite_error_inside_ack_is_unclassified_but_fails_closed PASSED [ 12%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_timely_ack_leaves_no_marker_and_plain_settings PASSED [ 12%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_collector_recovery_ack_failure_is_classified PASSED [ 12%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_collector_recovery_commit_overrun_is_quarantined PASSED [ 12%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_fault_write_failure_after_ack_failure_still_fails_closed PASSED [ 13%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_f1_fault_write_failure_is_a_classified_stop XFAIL [ 13%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_r5_signature_rejects_gated_settings_before_reading_inputs PASSED [ 13%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_reopen_upgrade_is_idempotent_and_never_clears_marker PASSED [ 13%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_gated_settings_without_marker_is_refused_not_trusted PASSED [ 14%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_limitation_raw_tables_remain_readable PASSED [ 14%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_real_r5_replay_refuses_c1_quarantine PASSED [ 14%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_limitation_unreopened_old_quarantine_is_exported_by_r5[r5_1] FAILED [ 15%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_limitation_unreopened_old_quarantine_is_exported_by_r5[r5_2_polos] FAILED [ 15%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_limitation_unreopened_old_quarantine_is_exported_by_r5[r5_2_ringkas] PASSED [ 15%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_recovery_deadline_expired_before_begin_writes_nothing PASSED [ 15%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_failed_recovery_without_pages_has_no_deadline_and_publishes_nothing PASSED [ 16%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_collector_passes_deadline_only_to_successful_operational_recovery PASSED [ 16%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_compact_payload_quarantine_refused_without_staging_or_fsync PASSED [ 16%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_replace_onto_existing_artifact_is_refused_and_artifact_untouched PASSED [ 17%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_no_production_path_clears_the_marker PASSED [ 17%]
+tests/realtime/test_phase_05c_q7_c1_independent.py::test_q7_quarantine_survives_fault_and_reopen_with_compact_payload PASSED [ 17%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_both_boundaries_share_no_inferred_market_order[False] PASSED [ 17%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_both_boundaries_share_no_inferred_market_order[True] PASSED [ 18%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_duplicate_counts_are_maximum_of_replies PASSED [ 18%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_detector_rejects_persistent_forward_step_across_reconnect PASSED [ 18%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_synchronous_read_waits_for_sdk_even_after_budget PASSED [ 18%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_persistent_recovery_clock_failure_starves_later_intervals PASSED [ 19%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_recovery_capacity_keeps_up_with_default_poll PASSED [ 19%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_overlapping_fault_and_scan_ranges_survive_restart PASSED [ 19%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_recovery_loses_race_to_capture_without_partial_writes PASSED [ 20%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_persistent_silent_omission_stays_unverified_after_exhaustion PASSED [ 20%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_replay_reads_uncheckpointed_source_and_rejects_destination_sidecars PASSED [ 20%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_directory_sync_failure_occurs_after_complete_publication PASSED [ 20%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_thirty_day_scheduler_model_matches_short_sqlite_run PASSED [ 21%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_orphan_can_be_removed_after_producer_exits PASSED [ 21%]
+tests/realtime/test_phase_05c_r2_delta_iqa.py::test_rename_failure_preserves_preexisting_complete_output PASSED [ 21%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_unresolved_empty_and_missing_middle_and_tail_survive_restart PASSED [ 22%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_recovery_exhaustion_and_known_and_suspected_incomplete PASSED [ 22%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_scan_and_coverage_rollback_together PASSED [ 22%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_late_endpoint_ambiguity_is_per_side_order_independent_and_replayable PASSED [ 22%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_legacy_coverage_migration_preserves_published_rows PASSED [ 23%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_read_clock_anomalies[wall0-elapsed0-CLOCK_REGRESSION] PASSED [ 23%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_read_clock_anomalies[wall1-elapsed1-CLOCK_SKEW] PASSED [ 23%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_read_clock_anomalies[wall2-elapsed2-CLOCK_MONOTONIC_REGRESSION] PASSED [ 24%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_read_clock_anomalies[wall3-elapsed3-PAGE_TIMEOUT] PASSED [ 24%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_identical_clock_samples_are_valid PASSED [ 24%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_clock_regression_between_saturated_parent_and_child PASSED [ 24%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_kill_before_publication_and_restart PASSED [ 25%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_failed_replacement_preserves_completed_output[validation] PASSED [ 25%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_failed_replacement_preserves_completed_output[disk] PASSED [ 25%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_failed_replacement_preserves_completed_output[lock] PASSED [ 25%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_existing_output_replacement_and_concurrent_no_clobber PASSED [ 26%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_collector_blocks_decision_clock_regression_across_restart PASSED [ 26%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_collector_recovers_outside_overlap_with_one_backfill_budget PASSED [ 26%]
+tests/realtime/test_phase_05c_r2_integrity.py::test_sqlite_disk_full_discards_staging_database PASSED [ 27%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_one_hour_forward_step_latches_without_progress_or_candles PASSED [ 27%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_backward_500ms_step_between_samples_of_a_poll_latches PASSED [ 27%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_backward_500ms_step_during_poll_sleep_is_accepted_limitation SKIPPED [ 27%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_cumulative_sub_tolerance_forward_steps_are_unbounded_limitation SKIPPED [ 28%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_reconnect_does_not_clear_latch PASSED [ 28%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_supervised_restart_with_wrong_clock_and_true_reference_stays_latched PASSED [ 28%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_supervised_stale_or_replayed_attestation_is_rejected PASSED [ 29%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_supervised_attestation_cannot_precede_accepted_time PASSED [ 29%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_self_attestation_from_wrong_local_clock_is_accepted_limitation SKIPPED [ 29%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_valid_attestation_restores_and_repeated_fault_relatches PASSED [ 29%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_clock_step_immediately_before_publication_commits_nothing PASSED [ 30%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_worker_is_not_reconnected_while_latched PASSED [ 30%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_latch_write_is_atomic_with_fault_evidence_under_process_death[before] PASSED [ 30%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_latch_write_is_atomic_with_fault_evidence_under_process_death[after] PASSED [ 31%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_trusted_utc_must_carry_an_explicit_utc_offset PASSED [ 31%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_capture_cli_requires_trusted_utc_and_evidence SKIPPED [ 31%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_four_slot_policy_service_rate_matches_arrival_rate PASSED [ 31%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_mixed_failures_book_attempts_and_preserve_rates PASSED [ 32%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_repeatedly_failing_oldest_interval_cannot_starve_later_work PASSED [ 32%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_deferred_backlog_drains_oldest_first_when_service_exceeds_arrival PASSED [ 32%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_active_bound_and_no_idle_capacity_while_deferred_exists PASSED [ 32%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_restart_during_backoff_preserves_due_time_and_deferred_state PASSED [ 33%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_exhaustion_never_implies_completeness_and_recovered_ticks_are_quarantined PASSED [ 33%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_global_clock_fault_during_recovery_does_not_book_an_attempt PASSED [ 33%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_shutdown_during_recovery_must_not_consume_interval_attempt PASSED [ 34%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_scheduler_queries_use_partial_indexes_not_table_scans PASSED [ 34%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_large_deferred_backlog_keeps_restart_and_scheduling_bounded PASSED [ 34%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_disk_exhaustion_fails_closed_with_consistent_journal PASSED [ 34%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_database_lock_fails_closed_without_partial_input PASSED [ 35%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_replay_reconstructs_trust_and_deferred_state PASSED [ 35%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_hostile_transport_is_contained_and_worker_replaced[1-SDK_INTERRUPTED_IPC] PASSED [ 35%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_hostile_transport_is_contained_and_worker_replaced[2-SDK_INTERRUPTED_IPC] PASSED [ 36%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_hostile_transport_is_contained_and_worker_replaced[3-SDK_INTERRUPTED_IPC] PASSED [ 36%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_hostile_transport_is_contained_and_worker_replaced[5-SDK_STALE_REPLY] PASSED [ 36%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_hostile_transport_is_contained_and_worker_replaced[7-SDK_TIMEOUT] PASSED [ 36%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_oversized_result_is_refused_without_replacing_worker PASSED [ 37%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_worker_startup_failure_is_bounded PASSED [ 37%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_restart_budget_never_replenishes_after_success_limitation PASSED [ 37%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_structurally_malformed_reply_is_a_transport_failure PASSED [ 37%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_unknown_reply_status_is_rejected PASSED [ 38%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_parent_death_reaps_worker_blocked_in_gil_holding_call PASSED [ 38%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_stop_during_gil_holding_call_is_bounded PASSED [ 38%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts PASSED [ 39%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_clock_step_with_worker_timeout_books_no_attempt_and_latches PASSED [ 39%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_clock_step_during_reconnect_storm_is_detected_on_reconnection PASSED [ 39%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_process_restart_without_attestation_accepts_stepped_clock_limitation SKIPPED [ 39%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_recovery_saturation_with_worker_replacement_keeps_bounds PASSED [ 40%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_database_full_during_worker_replacement_fails_closed PASSED [ 40%]
+tests/realtime/test_phase_05c_r3_iqa_delta.py::test_restart_with_untrusted_clock_and_deferred_backlog PASSED [ 40%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT] PASSED [ 41%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC] PASSED [ 41%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_rejects_stale_frame PASSED [ 41%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_stop_interrupts_never_returning_call PASSED [ 41%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_restart_exhaustion PASSED [ 42%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_clock_latch_survives_reconnect_restart_and_stable_plateau[7500] PASSED [ 42%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_clock_latch_survives_reconnect_restart_and_stable_plateau[3608000] PASSED [ 42%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_deferred_work_is_durable_and_promoted_without_losing_history PASSED [ 43%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_poll_sleep_clock_fault_is_durable[steps0] PASSED [ 43%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_poll_sleep_clock_fault_is_durable[steps1] PASSED [ 43%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_poll_sleep_clock_fault_is_durable[steps2] PASSED [ 43%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_gradual_negative_offset_accumulates PASSED [ 44%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_attestation_contract_rejects_bad_observations[-3600000-0-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 44%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_attestation_contract_rejects_bad_observations[0-15000000001-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 44%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_attestation_contract_rejects_bad_observations[0--1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 44%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_attestation_contract_rejects_bad_observations[0-0-bad] PASSED [ 45%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_pilot_journal_requires_fresh_attestation_on_every_open PASSED [ 45%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown PASSED [ 45%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_storage_limits_stop_before_connect[STORAGE_FREE_SPACE] PASSED [ 46%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_storage_limits_stop_before_connect[STORAGE_JOURNAL_BUDGET] PASSED [ 46%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_pilot_cli_rejects_live_and_caller_supplied_attestation[args0] PASSED [ 46%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_pilot_cli_rejects_live_and_caller_supplied_attestation[args1] PASSED [ 46%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_timed_admission_does_not_accumulate_overdue_first_retries PASSED [ 47%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[begin] PASSED [ 47%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[lock] PASSED [ 47%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[staged] PASSED [ 48%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[precommit] PASSED [ 48%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[equal] PASSED [ 48%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_foreground_transaction_deadline[timely] PASSED [ 48%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_in_flight_commit_overrun_is_ineligible PASSED [ 49%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_deadline_keeps_attested_writer_fencing PASSED [ 49%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_ack_lock_failure_stops_and_records_fault_when_lock_releases PASSED [ 49%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_recovery_publication_obeys_capture_deadline[before_commit] PASSED [ 50%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_recovery_publication_obeys_capture_deadline[inside_commit] PASSED [ 50%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_reopen_upgrades_an_existing_quarantine_without_publishing PASSED [ 50%]
+tests/realtime/test_phase_05c_r5_1_publication.py::test_timely_ack_restores_plain_settings PASSED [ 50%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_step_envelope_is_symmetric_at_the_boundary[limit_minus_1ns-wall_ahead] PASSED [ 51%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_step_envelope_is_symmetric_at_the_boundary[limit_minus_1ns-wall_behind] PASSED [ 51%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_step_envelope_is_symmetric_at_the_boundary[limit_exact-wall_ahead] PASSED [ 51%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_step_envelope_is_symmetric_at_the_boundary[limit_exact-wall_behind] PASSED [ 51%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_step_envelope_is_symmetric_at_the_boundary[limit_plus_1ns-wall_ahead] PASSED [ 52%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_step_envelope_is_symmetric_at_the_boundary[limit_plus_1ns-wall_behind] PASSED [ 52%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_cumulative_envelope_against_anchor_is_symmetric_at_the_boundary[limit_minus_1ns-wall_ahead] PASSED [ 52%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_cumulative_envelope_against_anchor_is_symmetric_at_the_boundary[limit_minus_1ns-wall_behind] PASSED [ 53%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_cumulative_envelope_against_anchor_is_symmetric_at_the_boundary[limit_exact-wall_ahead] PASSED [ 53%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_cumulative_envelope_against_anchor_is_symmetric_at_the_boundary[limit_exact-wall_behind] PASSED [ 53%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_cumulative_envelope_against_anchor_is_symmetric_at_the_boundary[limit_plus_1ns-wall_ahead] PASSED [ 53%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_cumulative_envelope_against_anchor_is_symmetric_at_the_boundary[limit_plus_1ns-wall_behind] PASSED [ 54%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_ahead_and_behind_have_identical_verdicts[0] PASSED [ 54%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_ahead_and_behind_have_identical_verdicts[1] PASSED [ 54%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_ahead_and_behind_have_identical_verdicts[50000000] PASSED [ 55%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_ahead_and_behind_have_identical_verdicts[100000000] PASSED [ 55%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_ahead_and_behind_have_identical_verdicts[100000001] PASSED [ 55%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_ahead_and_behind_have_identical_verdicts[1999999999] PASSED [ 55%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_ahead_and_behind_have_identical_verdicts[3600000000000] PASSED [ 56%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_previously_tolerated_forward_steps_are_now_rejected PASSED [ 56%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_wall_regression_is_rejected_regardless_of_envelope PASSED [ 56%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_reanchor_resets_cumulative_envelope_only_for_the_latest_sample PASSED [ 56%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_consensus_records_every_disclosed_provider PASSED [ 57%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_disagreeing_providers_reject_even_if_one_matches_the_host_clock PASSED [ 57%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_agreeing_providers_reject_a_wrong_host_clock PASSED [ 57%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_consensus_requires_two_distinct_hosts_sharing_one_challenge[single] PASSED [ 58%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_consensus_requires_two_distinct_hosts_sharing_one_challenge[same_host] PASSED [ 58%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_consensus_requires_two_distinct_hosts_sharing_one_challenge[split_challenge] PASSED [ 58%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_provider_and_interval_configuration_is_validated PASSED [ 58%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_acquire_queries_all_providers_with_one_challenge_without_network PASSED [ 59%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_any_unavailable_provider_rejects_the_attestation[status] PASSED [ 59%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_any_unavailable_provider_rejects_the_attestation[transport] PASSED [ 59%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_any_unavailable_provider_rejects_the_attestation[no_date] PASSED [ 60%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_any_unavailable_provider_rejects_the_attestation[bad_date] PASSED [ 60%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_renewing_writer_stays_owner_and_other_writers_stay_fenced PASSED [ 60%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_renewal_rejects_replayed_challenge_and_does_not_clear_a_latch PASSED [ 60%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_slow_drift_latches_without_reattestation PASSED [ 61%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_successful_reattestation_reanchors_and_keeps_ownership PASSED [ 61%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_due_reattestation_failure_latches_before_any_new_publication[provider_unavailable] PASSED [ 61%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_due_reattestation_failure_latches_before_any_new_publication[mismatch] PASSED [ 62%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_replayed_challenge_at_reattestation_latches PASSED [ 62%]
+tests/realtime/test_phase_05c_r5_2_clock.py::test_pilot_entrypoint_validates_providers_and_interval_before_connecting PASSED [ 62%]
+tests/realtime/test_phase_05c_r5_2_integration.py::test_compressed_pilot_journal_with_renewals_replays_identically PASSED [ 62%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_workload_exercises_every_compacted_shape PASSED [ 63%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_compact_encoding_builds_byte_identical_state PASSED [ 63%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_replay_is_identical_and_copies_input_text_verbatim[compact] PASSED [ 63%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_replay_is_identical_and_copies_input_text_verbatim[legacy] PASSED [ 63%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_replay_is_identical_and_copies_input_text_verbatim[mixed] PASSED [ 64%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_mixed_journal_holds_both_formats PASSED [ 64%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_restore_coverage_decodes_compact_rows PASSED [ 64%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_recovery_failure_and_interval_stay_queryable PASSED [ 65%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_store_payload_roundtrips_and_leaves_other_kinds_plain PASSED [ 65%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[data_not_string] PASSED [ 65%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[extra_key] PASSED [ 65%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[missing_data] PASSED [ 66%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[non_canonical] PASSED [ 66%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[not_base64] PASSED [ 66%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[not_list] PASSED [ 67%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[not_zlib] PASSED [ 67%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[recovery_both] PASSED [ 67%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[recovery_half] PASSED [ 67%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[recovery_unknown] PASSED [ 68%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[trailing] PASSED [ 68%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[truncated] PASSED [ 68%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_rejects_corrupt_or_unknown_payloads[unknown_codec] PASSED [ 68%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_decoder_bounds_expansion PASSED [ 69%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_replay_refuses_tampered_compact_rows[unknown_codec] PASSED [ 69%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_replay_refuses_tampered_compact_rows[truncated] PASSED [ 69%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_replay_refuses_tampered_compact_rows[non_canonical] PASSED [ 70%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_codec_is_not_an_integrity_seal_replay_follows_stored_input PASSED [ 70%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_write_fails_closed_when_roundtrip_does_not_match PASSED [ 70%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_formula_is_consistent_with_storage_limits PASSED [ 70%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args0] PASSED [ 71%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args1] PASSED [ 71%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args2] PASSED [ 71%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args3] PASSED [ 72%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args4] PASSED [ 72%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args5] PASSED [ 72%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args6] PASSED [ 72%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_rejects_invalid_inputs[args7] PASSED [ 73%]
+tests/realtime/test_phase_05c_r5_2_storage.py::test_sizing_measures_existing_journal_and_cli PASSED [ 73%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_percentile_is_nearest_rank PASSED [ 73%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_hand_counted_density_across_an_hour_boundary PASSED [ 74%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_hand_counted_storage_and_projection PASSED [ 74%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_collector_journal_density_matches_generator PASSED [ 74%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_read_only_file_is_measurable PASSED [ 74%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_report_carries_no_prices_or_account_identity PASSED [ 75%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_budget_comparison PASSED [ 75%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_pilot_shaped_journal_is_labelled_measured_unless_marked_synthetic PASSED [ 75%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_pilot_policy_without_quorum_attestation_stays_synthetic PASSED [ 75%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_empty_journals_fail_closed PASSED [ 76%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[bukan_sqlite] PASSED [ 76%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[jenis_input_asing] PASSED [ 76%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[json_rusak] PASSED [ 77%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[karantina_publikasi] PASSED [ 77%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[kodek_tak_dikenal] PASSED [ 77%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[multiplicity_diubah] PASSED [ 77%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[nol_byte] PASSED [ 78%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[payload_bitflip] PASSED [ 78%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[settings_rusak] PASSED [ 78%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[terpotong] PASSED [ 79%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[tick_hilang] PASSED [ 79%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_corrupt_journals_fail_closed_without_numbers[tidak_ada] PASSED [ 79%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_cli_exit_codes_and_outputs PASSED [ 79%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_sizing_measurement_leaves_no_sidecars_and_is_repeatable PASSED [ 80%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_open_readonly_reads_committed_wal_of_a_running_writer PASSED [ 80%]
+tests/realtime/test_phase_05c_r5_3_density.py::test_r51_iqa_01_ack_failure_after_timely_commit_is_classified PASSED [ 80%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_blocked_recovery_does_not_put_capture_in_worker_cooldown PASSED [ 81%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_quarter_second_configuration_is_rejected_before_connection PASSED [ 81%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_open_legacy_handle_cannot_publish_after_policy_activation PASSED [ 81%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_worker_exposes_latency_segments PASSED [ 81%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_bad_payload_does_not_latch_supervisor_clock[future] PASSED [ 82%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_bad_payload_does_not_latch_supervisor_clock[backward_receipts] PASSED [ 82%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_bad_payload_does_not_latch_supervisor_clock[sdk_clock] PASSED [ 82%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_blocked_foreground_preserves_capture_and_seal PASSED [ 82%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_attested_handoff_rollback_restart_and_replay PASSED [ 83%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_policy_transition_serializes_with_writer_transaction PASSED [ 83%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_overload_stops_with_durable_backlog_limit PASSED [ 83%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_old_sqlite_protocol_cannot_publish_after_handoff PASSED [ 84%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_ipc_delivery_deadline_reports_child_completion PASSED [ 84%]
+tests/realtime/test_phase_05c_r5_isolation.py::test_supervisor_staleness_stops_a_late_success PASSED [ 84%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_reordered_overlap_preserves_observed_multiset PASSED [ 84%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_reject_bad_prices_and_precision[patch0] PASSED [ 85%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_reject_bad_prices_and_precision[patch1] PASSED [ 85%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_reject_bad_prices_and_precision[patch2] PASSED [ 85%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_reject_bad_prices_and_precision[patch3] PASSED [ 86%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_reject_bad_prices_and_precision[patch4] PASSED [ 86%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_reject_bad_prices_and_precision[patch5] PASSED [ 86%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_full_page_failure_is_bounded[4-2-SATURATED_SECOND] PASSED [ 86%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_full_page_failure_is_bounded[7-2-SATURATED_SECOND] PASSED [ 87%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_full_page_failure_is_bounded[7-1-PAGE_BUDGET] PASSED [ 87%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_full_page_with_boundary_witness PASSED [ 87%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_empty_and_silent_short_reads_advance_with_unverified_coverage PASSED [ 87%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_terminal_disconnect_after_return_holds_cursor PASSED [ 88%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_independent_bid_ask_oracle_and_availability PASSED [ 88%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_future_and_timezone_are_rejected PASSED [ 88%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_late_conflicting_close_must_flag_unverified_order PASSED [ 89%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_wall_clock_regression_during_first_page_must_fail PASSED [ 89%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_restart_after_partial_historical_recovery PASSED [ 89%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_writer_lock_and_stale_checkpoint PASSED [ 89%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_hard_process_exit_and_resume[before_commit] PASSED [ 90%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_hard_process_exit_and_resume[after_commit] PASSED [ 90%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_late_correction_is_deterministic_and_prefix_immutable PASSED [ 90%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_interrupted_replay_must_not_publish_partial_output PASSED [ 91%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_batch_db_cannot_feed_dashboard_or_execution_api PASSED [ 91%]
+tests/realtime/test_phase_05c_r_independent_qa.py::test_inherited_frames_are_aligned_and_causal PASSED [ 91%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_snapshot_misses_intermediate_spike PASSED [ 91%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_equal_timestamps_and_ambiguous_multiplicity PASSED [ 92%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_pagination_uses_whole_seconds_and_preserves_boundary_duplicates PASSED [ 92%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_saturation_leaves_cursor_unchanged[4-32-SATURATED_SECOND] PASSED [ 92%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_saturation_leaves_cursor_unchanged[20-1-PAGE_BUDGET] PASSED [ 93%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_out_of_order_and_late_correction_preserve_published_prefix PASSED [ 93%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_atomicity_and_restart PASSED [ 93%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_recovery_is_journaled_without_publishing_recovered_minutes PASSED [ 93%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_partial_start_and_open_candle PASSED [ 94%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_native_reconciliation_distinguishes_bid_and_ask PASSED [ 94%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_timestamp_skew_and_invalid_source_epoch PASSED [ 94%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_explicit_closure_and_unexplained_gap PASSED [ 94%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_prefix_replay_and_execution_isolation PASSED [ 95%]
+tests/realtime/test_phase_05c_r_tick_capture.py::test_collector_reconnect_and_batch_api_only PASSED [ 95%]
+tests/realtime/test_phase_05c_windows_native.py::test_emulation_reproduces_the_owner_failure PASSED [ 95%]
+tests/realtime/test_phase_05c_windows_native.py::test_fsync_file_flushes_through_a_writable_handle PASSED [ 96%]
+tests/realtime/test_phase_05c_windows_native.py::test_fsync_file_does_not_modify_or_truncate PASSED [ 96%]
+tests/realtime/test_phase_05c_windows_native.py::test_fsync_file_failure_propagates PASSED [ 96%]
+tests/realtime/test_phase_05c_windows_native.py::test_fsync_file_refuses_missing_file PASSED [ 96%]
+tests/realtime/test_phase_05c_windows_native.py::test_fsync_directory_posix_failure_propagates PASSED [ 97%]
+tests/realtime/test_phase_05c_windows_native.py::test_atomic_storage_publishes_under_windows_fsync_rules XFAIL [ 97%]
+tests/realtime/test_phase_05c_windows_native.py::test_tick_replay_publishes_under_windows_fsync_rules PASSED [ 97%]
+tests/realtime/test_phase_05c_windows_native.py::test_tick_replay_fsync_failure_publishes_nothing PASSED [ 98%]
+tests/realtime/test_phase_05c_windows_native.py::test_replacement_publishes_new_snapshot PASSED [ 98%]
+tests/realtime/test_phase_05c_windows_native.py::test_replacement_with_open_reader_is_never_partial PASSED [ 98%]
+tests/realtime/test_phase_05c_windows_native.py::test_replacement_identity_guard_refuses_any_change[identity] PASSED [ 98%]
+tests/realtime/test_phase_05c_windows_native.py::test_replacement_identity_guard_refuses_any_change[size] PASSED [ 99%]
+tests/realtime/test_phase_05c_windows_native.py::test_replacement_identity_guard_refuses_any_change[mtime] PASSED [ 99%]
+tests/realtime/test_phase_05c_windows_native.py::test_replacement_identity_guard_refuses_any_change[sidecar] PASSED [ 99%]
+python.exe : Traceback (most recent call last):
+At C:\Users\Aitecf\Documents\COWORK OS\XAUUSD\tools\owner\uji_native_05c.ps1:93 char:3
++   & $py -m pytest tests/realtime -k $s.Filter -v -rfE -p no:cacheprov ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pytest\__main__.py", line 9, 
+in <module>
+    raise SystemExit(_console_main())
+                     ^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\config\__init__.py", 
+line 286, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\config\__init__.py", 
+line 262, in _main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_caller.py", line 197, 
+in __call__
+    return self._hookexec(
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_manager.py", line 
+183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+195, in _multicall
+    raise exception
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\main.py", line 380, 
+in pytest_cmdline_main
+    return wrap_session(config, _main)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\main.py", line 368, 
+in wrap_session
+    config.hook.pytest_sessionfinish(
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_caller.py", line 197, 
+in __call__
+    return self._hookexec(
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_manager.py", line 
+183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+195, in _multicall
+    raise exception
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+167, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\logging.py", line 
+901, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+167, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\terminal.py", line 
+992, in pytest_sessionfinish
+    result = yield
+             ^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+167, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\warnings.py", line 
+104, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\tmpdir.py", line 378, 
+in pytest_sessionfinish
+    tmp_path_factory._exit_stack.close()
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 618, in close
+    self.__exit__(None, None, None)
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 610, in __exit__
+    raise exc_details[1]
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 595, in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 478, in _exit_wrapper
+    callback(*args, **kwds)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\pathlib.py", line 
+415, in cleanup_numbered_dir
+    cleanup_dead_symlinks(root)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\pathlib.py", line 
+400, in cleanup_dead_symlinks
+    if not left_dir.resolve().exists():
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 860, in exists
+    self.stat(follow_symlinks=follow_symlinks)
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 
+'C:\\Users\\Aitecf\\AppData\\Local\\Temp\\pytest-of-Aitecf\\pytest-current'
+tests/realtime/test_phase_05c_windows_native.py::test_harness_lower_bound_clock_is_fine_grained PASSED [100%]
+[W-NAT] pytest suite lain
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Scripts\python.exe
+rootdir: C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00
+collecting ... collected 694 items / 358 deselected / 336 selected
+
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-spread] PASSED [  0%]
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-entry_drift] PASSED [  0%]
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-stop] PASSED [  0%]
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-target] PASSED [  1%]
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-spread] PASSED [  1%]
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-entry_drift] PASSED [  1%]
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-stop] PASSED [  2%]
+tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-target] PASSED [  2%]
+tests/realtime/test_phase_05a_iqa.py::test_boundary_quote_checks_published_risk_and_heartbeat_only[heartbeat] PASSED [  2%]
+tests/realtime/test_phase_05a_iqa.py::test_boundary_quote_checks_published_risk_and_heartbeat_only[wide-spread] PASSED [  2%]
+tests/realtime/test_phase_05a_iqa.py::test_boundary_quote_checks_published_risk_and_heartbeat_only[over-budget] PASSED [  3%]
+tests/realtime/test_phase_05a_iqa.py::test_normalized_latest_quote_cannot_revive_prior_signal PASSED [  3%]
+tests/realtime/test_phase_05a_iqa.py::test_numeric_sequence_uses_native_order_for_both_ohlc_sides PASSED [  3%]
+tests/realtime/test_phase_05a_iqa.py::test_fault_downgrades_market_health_without_rewriting_last_quote PASSED [  4%]
+tests/realtime/test_phase_05a_iqa.py::test_reopening_requires_a_new_open_session_quote[False] PASSED [  4%]
+tests/realtime/test_phase_05a_iqa.py::test_reopening_requires_a_new_open_session_quote[True] PASSED [  4%]
+tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[{] PASSED [  5%]
+tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[{}] PASSED [  5%]
+tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[[]] PASSED [  5%]
+tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[null] PASSED [  5%]
+tests/realtime/test_phase_05a_iqa.py::test_corrupt_paged_projection_is_503 PASSED [  6%]
+tests/realtime/test_phase_05a_iqa.py::test_recovery_rejects_modified_projection_cursor PASSED [  6%]
+tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata0-MT5_INVALID_SPECIFICATION] PASSED [  6%]
+tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata1-MT5_INVALID_SPECIFICATION] PASSED [  7%]
+tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata2-MT5_UNSUPPORTED_INSTRUMENT] PASSED [  7%]
+tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata3-MT5_UNSUPPORTED_INSTRUMENT] PASSED [  7%]
+tests/realtime/test_phase_05a_iqa.py::test_mt5_malformed_tick_yields_safe_fault PASSED [  8%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[stratgey_id=S01] PASSED [  8%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[timframe=M5] PASSED [  8%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[timeframe=M3&timeframe=M5] PASSED [  8%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[limit=1&limit=2] PASSED [  9%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[0-quote-5-bullish_reclaim-BUY] PASSED [  9%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[0-quote-15-bearish_reclaim-SELL] PASSED [  9%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[0-heartbeat-5-bullish_reclaim-BUY] PASSED [ 10%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[0-heartbeat-15-bearish_reclaim-SELL] PASSED [ 10%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1-quote-5-bullish_reclaim-BUY] PASSED [ 10%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1-quote-15-bearish_reclaim-SELL] PASSED [ 11%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1-heartbeat-5-bullish_reclaim-BUY] PASSED [ 11%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1-heartbeat-15-bearish_reclaim-SELL] PASSED [ 11%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[100000-quote-5-bullish_reclaim-BUY] PASSED [ 11%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[100000-quote-15-bearish_reclaim-SELL] PASSED [ 12%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[100000-heartbeat-5-bullish_reclaim-BUY] PASSED [ 12%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[100000-heartbeat-15-bearish_reclaim-SELL] PASSED [ 12%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[500000-quote-5-bullish_reclaim-BUY] PASSED [ 13%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[500000-quote-15-bearish_reclaim-SELL] PASSED [ 13%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[500000-heartbeat-5-bullish_reclaim-BUY] PASSED [ 13%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[500000-heartbeat-15-bearish_reclaim-SELL] PASSED [ 13%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1000000-quote-5-bullish_reclaim-BUY] PASSED [ 14%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1000000-quote-15-bearish_reclaim-SELL] PASSED [ 14%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1000000-heartbeat-5-bullish_reclaim-BUY] PASSED [ 14%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[1000000-heartbeat-15-bearish_reclaim-SELL] PASSED [ 15%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[2000000-quote-5-bullish_reclaim-BUY] PASSED [ 15%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[2000000-quote-15-bearish_reclaim-SELL] PASSED [ 15%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[2000000-heartbeat-5-bullish_reclaim-BUY] PASSED [ 16%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[2000000-heartbeat-15-bearish_reclaim-SELL] PASSED [ 16%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[5000000-quote-5-bullish_reclaim-BUY] PASSED [ 16%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[5000000-quote-15-bearish_reclaim-SELL] PASSED [ 16%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[5000000-heartbeat-5-bullish_reclaim-BUY] PASSED [ 17%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_v1_setup_at_each_publication_latency[5000000-heartbeat-15-bearish_reclaim-SELL] PASSED [ 17%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[bullish_reclaim-S01-S01-5] PASSED [ 17%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[bullish_reclaim-S01-S01-15] PASSED [ 18%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[bollinger_reentry-S02-S02-5] PASSED [ 18%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[bollinger_reentry-S02-S02-15] PASSED [ 18%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[donchian_expansion-S03-S03-5] PASSED [ 19%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[donchian_expansion-S03-S03-15] PASSED [ 19%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[london_only-S04-S04-5] PASSED [ 19%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[london_only-S04-S04-15] PASSED [ 19%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[bullish_reclaim-S05-S01-5] PASSED [ 20%]
+tests/realtime/test_phase_05a_iqa.py::test_actual_strategies_are_independent_and_equivalent_to_v1[bullish_reclaim-S05-S01-15] PASSED [ 20%]
+tests/realtime/test_phase_05a_iqa.py::test_simultaneous_opposite_signals_stay_independent PASSED [ 20%]
+tests/realtime/test_phase_05a_iqa.py::test_expired_and_superseded_cannot_revive_via_a_pinned_page PASSED [ 21%]
+tests/realtime/test_phase_05a_iqa.py::test_reconnect_invalidates_prior_generation_even_before_expiry PASSED [ 21%]
+tests/realtime/test_phase_05a_iqa.py::test_process_death_at_transaction_boundary[False] PASSED [ 21%]
+tests/realtime/test_phase_05a_iqa.py::test_process_death_at_transaction_boundary[True] PASSED [ 22%]
+tests/realtime/test_phase_05a_iqa.py::test_api_reader_observes_atomic_writer_commit PASSED [ 22%]
+tests/realtime/test_phase_05a_iqa.py::test_all_storage_routes_unavailable_without_valid_database[None] PASSED [ 22%]
+tests/realtime/test_phase_05a_iqa.py::test_all_storage_routes_unavailable_without_valid_database[not a sqlite database] PASSED [ 22%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[0-2000] PASSED [ 23%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[-1-2000] PASSED [ 23%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[2001-2000] PASSED [ 23%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[nan-2000] PASSED [ 24%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[2000-inf] PASSED [ 24%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[-inf-2000] PASSED [ 24%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[2000-2001] PASSED [ 25%]
+tests/realtime/test_phase_05a_iqa.py::test_invalid_numeric_quotes_are_rejected_before_journaling[True-2001] PASSED [ 25%]
+tests/realtime/test_phase_05a_iqa.py::test_future_quote_and_malformed_replay_inputs_rejected PASSED [ 25%]
+tests/realtime/test_phase_05a_iqa.py::test_mt5_initialization_retries_and_stale_poll_is_never_verified PASSED [ 25%]
+tests/realtime/test_phase_05a_iqa.py::test_mt5_missing_symbol_is_explicit PASSED [ 26%]
+tests/realtime/test_phase_05a_iqa.py::test_legacy_checkpoint_keeps_history_read_only PASSED [ 26%]
+tests/realtime/test_phase_05a_iqa.py::test_all_candle_frames_match_independent_tick_oracle PASSED [ 26%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-0-BUY-M5] PASSED [ 27%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-0-SELL-M15] PASSED [ 27%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-1-BUY-M5] PASSED [ 27%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-1-SELL-M15] PASSED [ 27%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-100000-BUY-M5] PASSED [ 28%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-100000-SELL-M15] PASSED [ 28%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-500000-BUY-M5] PASSED [ 28%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-500000-SELL-M15] PASSED [ 29%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-1000000-BUY-M5] PASSED [ 29%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-1000000-SELL-M15] PASSED [ 29%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-2000000-BUY-M5] PASSED [ 30%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-2000000-SELL-M15] PASSED [ 30%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-4999999-BUY-M5] PASSED [ 30%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-4999999-SELL-M15] PASSED [ 30%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000000-BUY-M5] PASSED [ 31%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000000-SELL-M15] PASSED [ 31%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000001-BUY-M5] PASSED [ 31%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[0-5000001-SELL-M15] PASSED [ 32%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-0-BUY-M5] PASSED [ 32%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-0-SELL-M15] PASSED [ 32%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-1-BUY-M5] PASSED [ 33%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-1-SELL-M15] PASSED [ 33%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-100000-BUY-M5] PASSED [ 33%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-100000-SELL-M15] PASSED [ 33%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-500000-BUY-M5] PASSED [ 34%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-500000-SELL-M15] PASSED [ 34%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-1000000-BUY-M5] PASSED [ 34%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-1000000-SELL-M15] PASSED [ 35%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-2000000-BUY-M5] PASSED [ 35%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-2000000-SELL-M15] PASSED [ 35%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-4999999-BUY-M5] PASSED [ 36%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-4999999-SELL-M15] PASSED [ 36%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-5000000-BUY-M5] PASSED [ 36%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-5000000-SELL-M15] PASSED [ 36%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-5000001-BUY-M5] PASSED [ 37%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1-5000001-SELL-M15] PASSED [ 37%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-0-BUY-M5] PASSED [ 37%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-0-SELL-M15] PASSED [ 38%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-1-BUY-M5] PASSED [ 38%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-1-SELL-M15] PASSED [ 38%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-100000-BUY-M5] PASSED [ 38%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-100000-SELL-M15] PASSED [ 39%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-500000-BUY-M5] PASSED [ 39%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-500000-SELL-M15] PASSED [ 39%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-1000000-BUY-M5] PASSED [ 40%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-1000000-SELL-M15] PASSED [ 40%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-2000000-BUY-M5] PASSED [ 40%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-2000000-SELL-M15] PASSED [ 41%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-4999999-BUY-M5] PASSED [ 41%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-4999999-SELL-M15] PASSED [ 41%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-5000000-BUY-M5] PASSED [ 41%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-5000000-SELL-M15] PASSED [ 42%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-5000001-BUY-M5] PASSED [ 42%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[100000-5000001-SELL-M15] PASSED [ 42%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-0-BUY-M5] PASSED [ 43%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-0-SELL-M15] PASSED [ 43%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-1-BUY-M5] PASSED [ 43%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-1-SELL-M15] PASSED [ 44%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-100000-BUY-M5] PASSED [ 44%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-100000-SELL-M15] PASSED [ 44%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-500000-BUY-M5] PASSED [ 44%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-500000-SELL-M15] PASSED [ 45%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-1000000-BUY-M5] PASSED [ 45%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-1000000-SELL-M15] PASSED [ 45%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-2000000-BUY-M5] PASSED [ 46%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-2000000-SELL-M15] PASSED [ 46%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-4999999-BUY-M5] PASSED [ 46%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-4999999-SELL-M15] PASSED [ 47%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-5000000-BUY-M5] PASSED [ 47%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-5000000-SELL-M15] PASSED [ 47%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-5000001-BUY-M5] PASSED [ 47%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[500000-5000001-SELL-M15] PASSED [ 48%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-0-BUY-M5] PASSED [ 48%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-0-SELL-M15] PASSED [ 48%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-1-BUY-M5] PASSED [ 49%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-1-SELL-M15] PASSED [ 49%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-100000-BUY-M5] PASSED [ 49%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-100000-SELL-M15] PASSED [ 50%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-500000-BUY-M5] PASSED [ 50%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-500000-SELL-M15] PASSED [ 50%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-1000000-BUY-M5] PASSED [ 50%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-1000000-SELL-M15] PASSED [ 51%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-2000000-BUY-M5] PASSED [ 51%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-2000000-SELL-M15] PASSED [ 51%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-4999999-BUY-M5] PASSED [ 52%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-4999999-SELL-M15] PASSED [ 52%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-5000000-BUY-M5] PASSED [ 52%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-5000000-SELL-M15] PASSED [ 52%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-5000001-BUY-M5] PASSED [ 53%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[1000000-5000001-SELL-M15] PASSED [ 53%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-0-BUY-M5] PASSED [ 53%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-0-SELL-M15] PASSED [ 54%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-1-BUY-M5] PASSED [ 54%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-1-SELL-M15] PASSED [ 54%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-100000-BUY-M5] PASSED [ 55%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-100000-SELL-M15] PASSED [ 55%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-500000-BUY-M5] PASSED [ 55%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-500000-SELL-M15] PASSED [ 55%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-1000000-BUY-M5] PASSED [ 56%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-1000000-SELL-M15] PASSED [ 56%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-2000000-BUY-M5] PASSED [ 56%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-2000000-SELL-M15] PASSED [ 57%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-4999999-BUY-M5] PASSED [ 57%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-4999999-SELL-M15] PASSED [ 57%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-5000000-BUY-M5] PASSED [ 58%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-5000000-SELL-M15] PASSED [ 58%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-5000001-BUY-M5] PASSED [ 58%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[2000000-5000001-SELL-M15] PASSED [ 58%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-0-BUY-M5] PASSED [ 59%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-0-SELL-M15] PASSED [ 59%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-1-BUY-M5] PASSED [ 59%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-1-SELL-M15] PASSED [ 60%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-100000-BUY-M5] PASSED [ 60%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-100000-SELL-M15] PASSED [ 60%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-500000-BUY-M5] PASSED [ 61%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-500000-SELL-M15] PASSED [ 61%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-1000000-BUY-M5] PASSED [ 61%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-1000000-SELL-M15] PASSED [ 61%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-2000000-BUY-M5] PASSED [ 62%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-2000000-SELL-M15] PASSED [ 62%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-4999999-BUY-M5] PASSED [ 62%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-4999999-SELL-M15] PASSED [ 63%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-5000000-BUY-M5] PASSED [ 63%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-5000000-SELL-M15] PASSED [ 63%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-5000001-BUY-M5] PASSED [ 63%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[4999999-5000001-SELL-M15] PASSED [ 64%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-0-BUY-M5] PASSED [ 64%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-0-SELL-M15] PASSED [ 64%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-1-BUY-M5] PASSED [ 65%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-1-SELL-M15] PASSED [ 65%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-100000-BUY-M5] PASSED [ 65%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-100000-SELL-M15] PASSED [ 66%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-500000-BUY-M5] PASSED [ 66%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-500000-SELL-M15] PASSED [ 66%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-1000000-BUY-M5] PASSED [ 66%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-1000000-SELL-M15] PASSED [ 67%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-2000000-BUY-M5] PASSED [ 67%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-2000000-SELL-M15] PASSED [ 67%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-4999999-BUY-M5] PASSED [ 68%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-4999999-SELL-M15] PASSED [ 68%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-5000000-BUY-M5] PASSED [ 68%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-5000000-SELL-M15] PASSED [ 69%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-5000001-BUY-M5] PASSED [ 69%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000000-5000001-SELL-M15] PASSED [ 69%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-0-BUY-M5] PASSED [ 69%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-0-SELL-M15] PASSED [ 70%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-1-BUY-M5] PASSED [ 70%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-1-SELL-M15] PASSED [ 70%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-100000-BUY-M5] PASSED [ 71%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-100000-SELL-M15] PASSED [ 71%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-500000-BUY-M5] PASSED [ 71%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-500000-SELL-M15] PASSED [ 72%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-1000000-BUY-M5] PASSED [ 72%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-1000000-SELL-M15] PASSED [ 72%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-2000000-BUY-M5] PASSED [ 72%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-2000000-SELL-M15] PASSED [ 73%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-4999999-BUY-M5] PASSED [ 73%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-4999999-SELL-M15] PASSED [ 73%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-5000000-BUY-M5] PASSED [ 74%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-5000000-SELL-M15] PASSED [ 74%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-5000001-BUY-M5] PASSED [ 74%]
+tests/realtime/test_phase_05a_latency_v2.py::test_independent_and_combined_latency_matrix[5000001-5000001-SELL-M15] PASSED [ 75%]
+tests/realtime/test_phase_05a_latency_v2.py::test_received_before_publication_is_never_reused_even_at_same_timestamp[BUY-M5] PASSED [ 75%]
+tests/realtime/test_phase_05a_latency_v2.py::test_received_before_publication_is_never_reused_even_at_same_timestamp[SELL-M15] PASSED [ 75%]
+tests/realtime/test_phase_05a_latency_v2.py::test_unsealed_previous_minute_uses_all_received_ticks_and_never_revises PASSED [ 75%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-1.0-0-SPREAD_ATR_LIMIT-BUY-M5] PASSED [ 76%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-1.0-0-SPREAD_ATR_LIMIT-SELL-M15] PASSED [ 76%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-None-0.01-ENTRY_PRICE_DRIFT-BUY-M5] PASSED [ 76%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-None-0.01-ENTRY_PRICE_DRIFT-SELL-M15] PASSED [ 77%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-None--0.01-ENTRY_PRICE_DRIFT-BUY-M5] PASSED [ 77%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[first-quote-None--0.01-ENTRY_PRICE_DRIFT-SELL-M15] PASSED [ 77%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-1.0-0-SPREAD_ATR_LIMIT-BUY-M5] PASSED [ 77%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-1.0-0-SPREAD_ATR_LIMIT-SELL-M15] PASSED [ 78%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-None-0.01-ENTRY_PRICE_DRIFT-BUY-M5] PASSED [ 78%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-None-0.01-ENTRY_PRICE_DRIFT-SELL-M15] PASSED [ 78%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-None--0.01-ENTRY_PRICE_DRIFT-BUY-M5] PASSED [ 79%]
+tests/realtime/test_phase_05a_latency_v2.py::test_adverse_quote_invalidates_signal_without_retry[after-validation-None--0.01-ENTRY_PRICE_DRIFT-SELL-M15] PASSED [ 79%]
+tests/realtime/test_phase_05a_latency_v2.py::test_risk_recomputation_rejects_infeasible_brackets_and_budgets[50.0-None-UNDERSIZED_OR_OVER_BUDGET] PASSED [ 79%]
+tests/realtime/test_phase_05a_latency_v2.py::test_risk_recomputation_rejects_infeasible_brackets_and_budgets[10.0-10.0-INVALID_BRACKET] PASSED [ 80%]
+tests/realtime/test_phase_05a_latency_v2.py::test_transport_break_cannot_be_recovered_by_later_quote[DISCONNECTED-TRANSPORT_DISCONNECTED-BUY-M5] PASSED [ 80%]
+tests/realtime/test_phase_05a_latency_v2.py::test_transport_break_cannot_be_recovered_by_later_quote[DISCONNECTED-TRANSPORT_DISCONNECTED-SELL-M15] PASSED [ 80%]
+tests/realtime/test_phase_05a_latency_v2.py::test_transport_break_cannot_be_recovered_by_later_quote[FAULT-FEED_INCOMPLETE-BUY-M5] PASSED [ 80%]
+tests/realtime/test_phase_05a_latency_v2.py::test_transport_break_cannot_be_recovered_by_later_quote[FAULT-FEED_INCOMPLETE-SELL-M15] PASSED [ 81%]
+tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[blackout-NEWS_BLACKOUT] PASSED [ 81%]
+tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[short-blackout-GATE_RECHECK_REQUIRED] PASSED [ 81%]
+tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[news-unavailable-NEWS_UNAVAILABLE] PASSED [ 82%]
+tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[session-boundary-MARKET_CLOSED_ENTRY] PASSED [ 82%]
+tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[calendar-unavailable-CALENDAR_UNKNOWN] PASSED [ 82%]
+tests/realtime/test_phase_05a_latency_v2.py::test_context_gates_on_warmed_setups[unverified-UNVERIFIED_MARKET_STREAM] PASSED [ 83%]
+tests/realtime/test_phase_05a_latency_v2.py::test_no_entry_quote_expires_at_the_exclusive_deadline PASSED [ 83%]
+tests/realtime/test_phase_05a_latency_v2.py::test_missing_minute_holds_data_lock PASSED [ 83%]
+tests/realtime/test_phase_05a_latency_v2.py::test_dashboard_restart_duplicate_and_prefix_invariance PASSED [ 83%]
+tests/realtime/test_phase_05a_latency_v2.py::test_offline_replay_and_realtime_fixture_transport_have_identical_journal[BUY-M5] PASSED [ 84%]
+tests/realtime/test_phase_05a_latency_v2.py::test_offline_replay_and_realtime_fixture_transport_have_identical_journal[SELL-M15] PASSED [ 84%]
+tests/realtime/test_phase_05a_latency_v2.py::test_contract_is_frozen_and_version_identity_separates_journals PASSED [ 84%]
+tests/realtime/test_phase_05a_timing_v2.py::test_expiry_at_queue_validation_or_commit[values0-phases0] PASSED [ 85%]
+tests/realtime/test_phase_05a_timing_v2.py::test_expiry_at_queue_validation_or_commit[values1-phases1] PASSED [ 85%]
+tests/realtime/test_phase_05a_timing_v2.py::test_expiry_at_queue_validation_or_commit[values2-phases2] PASSED [ 85%]
+tests/realtime/test_phase_05a_timing_v2.py::test_timely_commit_yields_receipt PASSED [ 86%]
+tests/realtime/test_phase_05a_timing_v2.py::test_clock_adjustment_uncertainty_and_stale_evidence[reading0-True-6000] PASSED [ 86%]
+tests/realtime/test_phase_05a_timing_v2.py::test_clock_adjustment_uncertainty_and_stale_evidence[reading1-True-6000] PASSED [ 86%]
+tests/realtime/test_phase_05a_timing_v2.py::test_clock_adjustment_uncertainty_and_stale_evidence[reading2-True-6000] PASSED [ 86%]
+tests/realtime/test_phase_05a_timing_v2.py::test_clock_adjustment_uncertainty_and_stale_evidence[reading3-False-6000] PASSED [ 87%]
+tests/realtime/test_phase_05a_timing_v2.py::test_clock_adjustment_uncertainty_and_stale_evidence[reading4-True-300] PASSED [ 87%]
+tests/realtime/test_phase_05a_writer_integration.py::test_observed_receipt_contains_actual_processing_and_commit_time PASSED [ 87%]
+tests/realtime/test_phase_05a_writer_integration.py::test_writer_never_releases_a_rejected_checkpoint[queue] ERROR [ 88%]
+tests/realtime/test_phase_05a_writer_integration.py::test_writer_never_releases_a_rejected_checkpoint[processing] PASSED [ 88%]
+tests/realtime/test_phase_05a_writer_integration.py::test_writer_never_releases_a_rejected_checkpoint[commit] PASSED [ 88%]
+tests/realtime/test_phase_05a_writer_integration.py::test_writer_never_releases_a_rejected_checkpoint[clock-untrusted] ERROR [ 88%]
+tests/realtime/test_phase_05a_writer_integration.py::test_writer_never_releases_a_rejected_checkpoint[backward] PASSED [ 89%]
+tests/realtime/test_phase_05a_writer_integration.py::test_writer_never_releases_a_rejected_checkpoint[forward] PASSED [ 89%]
+tests/realtime/test_phase_05a_writer_integration.py::test_observed_restart_cannot_republish_a_prior_entry PASSED [ 89%]
+tests/realtime/test_phase_05a_writer_integration.py::test_recovery_budget_exhaustion_withdraws_pre_restart_receipt PASSED [ 90%]
+tests/realtime/test_phase_05a_writer_integration.py::test_collector_fault_stops_actual_writer_projection[changes0-ACKNOWLEDGEMENT_FAILED] PASSED [ 90%]
+tests/realtime/test_phase_05a_writer_integration.py::test_collector_fault_stops_actual_writer_projection[changes1-RECOVERY_SESSION_LOST] PASSED [ 90%]
+tests/realtime/test_phase_05a_writer_integration.py::test_collector_fault_stops_actual_writer_projection[changes2-COMPLETENESS_UNVERIFIED] PASSED [ 91%]
+tests/realtime/test_phase_05a_writer_integration.py::test_collector_fault_stops_actual_writer_projection[changes3-STALE_GENERATION] PASSED [ 91%]
+tests/realtime/test_phase_05a_writer_integration.py::test_verified_collector_minute_creates_one_committed_heartbeat PASSED [ 91%]
+tests/realtime/test_realtime.py::test_recorded_bid_ask_out_of_order_and_recovery PASSED [ 91%]
+tests/realtime/test_realtime.py::test_no_partial_open_candles_or_forward_fill PASSED [ 92%]
+tests/realtime/test_realtime.py::test_stale_feed_detected_by_heartbeat_and_api_clock PASSED [ 92%]
+tests/realtime/test_realtime.py::test_missing_intervals_while_connected_and_quote_unavailable PASSED [ 92%]
+tests/realtime/test_realtime.py::test_late_quote_never_revises_finalized_output PASSED [ 93%]
+tests/realtime/test_realtime.py::test_delayed_same_bucket_quote_is_discarded PASSED [ 93%]
+tests/realtime/test_realtime.py::test_same_sequence_conflict_and_wrong_source_lock_accounts PASSED [ 93%]
+tests/realtime/test_realtime.py::test_connection_circuit_cooldown_and_half_open_probes PASSED [ 94%]
+tests/realtime/test_realtime.py::test_transport_retries_are_bounded_and_shutdown_closes_adapter PASSED [ 94%]
+tests/realtime/test_realtime.py::test_transport_can_reconnect_and_resume_using_the_same_contract PASSED [ 94%]
+tests/realtime/test_realtime.py::test_session_boundaries_and_verified_closures PASSED [ 94%]
+tests/realtime/test_realtime.py::test_fail_closed_gates[calendar-CALENDAR_UNKNOWN] PASSED [ 95%]
+tests/realtime/test_realtime.py::test_fail_closed_gates[news-NEWS_UNAVAILABLE] PASSED [ 95%]
+tests/realtime/test_realtime.py::test_fail_closed_gates[blackout-NEWS_BLACKOUT] PASSED [ 95%]
+tests/realtime/test_realtime.py::test_fail_closed_gates[instrument-UNVERIFIED_MARKET_STREAM] PASSED [ 96%]
+tests/realtime/test_realtime.py::test_missing_exact_boundary_produces_no_trade PASSED [ 96%]
+tests/realtime/test_realtime.py::test_transaction_rolls_back_even_after_partial_projection_write PASSED [ 96%]
+tests/realtime/test_realtime.py::test_restart_rejects_inconsistent_config_and_projection PASSED [ 97%]
+tests/realtime/test_realtime.py::test_concurrent_writer_does_not_overwrite_checkpoint PASSED [ 97%]
+tests/realtime/test_realtime.py::test_approved_offline_equivalence_and_replay_prefix[5-bullish_reclaim-BUY] PASSED [ 97%]
+tests/realtime/test_realtime.py::test_approved_offline_equivalence_and_replay_prefix[15-bearish_reclaim-SELL] PASSED [ 97%]
+tests/realtime/test_realtime.py::test_h1_alignment_and_independent_tf_partitioning PASSED [ 98%]
+tests/realtime/test_realtime.py::test_api_contract_pagination_validation_and_read_only PASSED [ 98%]
+tests/realtime/test_realtime.py::test_historical_inputs_and_locked_holdout_are_rejected_before_iteration PASSED [ 98%]
+tests/realtime/test_realtime.py::test_mt5_import_is_isolated_and_read_only_calls_are_mocked PASSED [ 99%]
+tests/realtime/test_realtime.py::test_utc_normalization_and_invalid_quote_inputs PASSED [ 99%]
+tests/realtime/test_realtime.py::test_processor_refuses_strategy_parameter_drift PASSED [ 99%]
+python.exe : Traceback (most recent call last):
+At C:\Users\Aitecf\Documents\COWORK OS\XAUUSD\tools\owner\uji_native_05c.ps1:93 char:3
++   & $py -m pytest tests/realtime -k $s.Filter -v -rfE -p no:cacheprov ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pytest\__main__.py", line 9, 
+in <module>
+    raise SystemExit(_console_main())
+                     ^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\config\__init__.py", 
+line 286, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\config\__init__.py", 
+line 262, in _main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_caller.py", line 197, 
+in __call__
+    return self._hookexec(
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_manager.py", line 
+183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+195, in _multicall
+    raise exception
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\main.py", line 380, 
+in pytest_cmdline_main
+    return wrap_session(config, _main)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\main.py", line 368, 
+in wrap_session
+    config.hook.pytest_sessionfinish(
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_caller.py", line 197, 
+in __call__
+    return self._hookexec(
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_manager.py", line 
+183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+195, in _multicall
+    raise exception
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+167, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\logging.py", line 
+901, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+167, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\terminal.py", line 
+992, in pytest_sessionfinish
+    result = yield
+             ^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+167, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\warnings.py", line 
+104, in pytest_sessionfinish
+    return (yield)
+            ^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\tmpdir.py", line 378, 
+in pytest_sessionfinish
+    tmp_path_factory._exit_stack.close()
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 618, in close
+    self.__exit__(None, None, None)
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 610, in __exit__
+    raise exc_details[1]
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 595, in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 478, in _exit_wrapper
+    callback(*args, **kwds)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\pathlib.py", line 
+415, in cleanup_numbered_dir
+    cleanup_dead_symlinks(root)
+  File "C:\Users\Aitecf\AppData\Local\QuantLab\wnat-808c9b3feb00\.venv\Lib\site-packages\_pytest\pathlib.py", line 
+400, in cleanup_dead_symlinks
+    if not left_dir.resolve().exists():
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 860, in exists
+    self.stat(follow_symlinks=follow_symlinks)
+  File "C:\Users\Aitecf\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 
+'C:\\Users\\Aitecf\\AppData\\Local\\Temp\\pytest-of-Aitecf\\pytest-current'
+tests/realtime/test_realtime.py::test_news_outage_blocks_a_warmed_offline_buy PASSED [100%]
+[W-NAT] suite=05c exit=1; suite=lain exit=1
+[W-NAT] Artefak: C:\Users\Aitecf\xauusd_evidence\wnat_20261210-214603
+[W-NAT] Kirim seluruh folder itu (bukan screenshot). Tidak berisi kredensial atau data pasar.

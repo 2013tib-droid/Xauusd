@@ -1,0 +1,18 @@
+{
+ "_account_currency": "USD",
+ "_checks": [],
+ "_note": "Isi komisi/slippage/financing dari dokumen broker. None = belum diketahui; simulator menolak None.",
+ "_symbol": "GOLD",
+ "commission_per_lot_side": null,
+ "contract_size": 100.0,
+ "effective_date": "2026-12-10",
+ "financing_per_lot_night": null,
+ "leverage": 1000,
+ "lot_step": 0.001,
+ "max_lot": 50.0,
+ "min_lot": 0.01,
+ "qualified": false,
+ "slippage": null,
+ "source": "MT5 export GOLD (DEMO)",
+ "stop_out_level": 20.0
+}

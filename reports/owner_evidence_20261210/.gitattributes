@@ -1,0 +1,4 @@
+# Bukti disimpan byte-per-byte supaya SHA-256 di README tetap cocok.
+* -text
+README.md text
+.gitattributes text

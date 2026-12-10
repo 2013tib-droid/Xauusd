@@ -1,0 +1,16 @@
+﻿captured_local: 2026-12-10T22:03:32.3835687+07:00
+sumber: pernyataan owner dari Members Area XM (browser), 2026-12-10
+jenis_akun: Standard
+demo_atau_real: demo
+mata_uang: USD
+leverage: 1:1000
+server: XMGlobal-MT5 2
+nomor_akun: DISAMARKAN (berakhiran ...619; nomor lengkap sengaja tidak disimpan)
+
+pencocokan dengan ekspor akun_netting_20261209/probe3_GOLD_candle.json:
+- cocok: trade_mode=0 (demo), currency=USD, leverage=1000
+- TIDAK bisa dibuktikan dari file: ekspor tidak memuat field login maupun server
+- margin_mode=2 = ACCOUNT_MARGIN_MODE_RETAIL_HEDGING (hedging), bertentangan dengan nama folder "akun_netting"
+status: bukti awal; tautan akun<->ekspor menunggu konfirmasi di MT5 (Navigator/server) setelah W-NAT selesai
+komisi/slippage: belum dikonfirmasi, tidak ditebak
+qualified: false

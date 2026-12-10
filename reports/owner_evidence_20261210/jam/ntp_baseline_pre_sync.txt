@@ -1,0 +1,18 @@
+﻿captured_local: 2026-12-10T21:58:24.9216420+07:00
+note: read-only, sebelum sinkronisasi; W-NAT tahap pytest-lain sedang berjalan
+Leap Indicator: 3(not synchronized)
+Stratum: 0 (unspecified)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0000000s
+Root Dispersion: 0.0000000s
+ReferenceId: 0x00000000 (unspecified)
+Last Successful Sync Time: unspecified
+Source: Local CMOS Clock
+Poll Interval: 10 (1024s)
+
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 3 samples.
+The current time is 10/12/2026 21:58:25.
+21:58:25, +00.0347152s
+21:58:27, +00.0303679s
+21:58:29, +00.0265928s
