@@ -170,7 +170,7 @@ tumpang tindih di kedua berkas tes harus dilepas bersamaan, karena `strict=True`
   karena alasan yang dimaksud (`DID NOT RAISE RebuildError` ×2, `{'asing'}` alih-alih tabel artefak,
   `JOURNAL_TERTUTUP`/`BUKAN_JOURNAL` alih-alih `MUNGKIN_AKTIF`, `TypeError`, `FileExistsError`).
 - `tests/realtime/test_phase_05c_c4_rebuild.py`: 9 lolos (tidak diubah).
-- Suite penuh dan paritas: lihat entri log v1.39 §4.
+- Suite penuh `tests/`: 1839 lolos, 5 skip, 16 xfail (7 Q8B, 5 Q9, 4 lama). Paritas JS ↔ Python 9 kasus / 420 trade; `check_secrets_tracked.py` OK; `check_dataset_commit.py` exit 0.
 - Lokal, Linux, Python 3.13.18, SQLite 3.53.1, dashboard dibangun (`npm run build` di `web/quantlab`). Ini bukan pin CI
   dan bukan Windows native: perilaku `immutable=1`, `os.link` dan sidecar di NTFS belum diuji.
 
