@@ -6,7 +6,7 @@
 
 **Kode produksi tidak diubah.** Yang ditambahkan: laporan ini, tes
 `tests/realtime/test_phase_05c_q7_c1_independent.py` (37 tes, 1 di antaranya xfail strict), runner mutan
-`tests/independent/q7_c1_mutants.py`, dan pembaruan catatan proyek (log v1.35, blocker matrix B13, `web/progres.html`).
+`tests/independent/q7_c1_mutants.py`, dan pembaruan catatan proyek (log v1.36 — v1.35 sudah dipakai PR #64 milik sesi Q9 yang dibuka saat review ini berjalan —, blocker matrix B13, `web/progres.html`).
 
 **Independensi.** Peninjau adalah sesi Claude Code cloud terpisah yang tidak menulis C1 (PR #60) maupun C4. Peninjau
 **bukan manusia** dan berasal dari keluarga model yang sama dengan penulis, jadi independensinya hanya independensi sesi
@@ -253,11 +253,39 @@ karena transaksi implisit sqlite3 tetap membungkus DELETE dan UPDATE secara atom
 
 **Mutan yang lolos dari tes penulis, dijalankan ke `tests/realtime` penuh (tanpa berkas Q7):**
 
-<!-- WIDE -->
+Perintah: salinan pohon kerja dengan mutan diterapkan dan berkas tes Q7 dihapus, lalu
+`python3 -m pytest -q tests/realtime`. Baseline tanpa mutan di `a5a0c91`: `651 passed, 5 skipped, 1 xfailed`.
+
+| Mutan | `tests/realtime` penuh (tanpa Q7) | Arti |
+|---|---|---|
+| M02 | `651 passed, 5 skipped, 1 xfailed` — **lolos** | Celah repo nyata (Q7-F3), sekarang ditutup tes Q7 |
+| M03 | `651 passed, 5 skipped, 1 xfailed` — **lolos** | Hampir setara (¹) |
+| M09 | `651 passed, 5 skipped, 1 xfailed` — **lolos** | Celah repo nyata (Q7-F2), sekarang ditutup tes Q7 |
+| M10 | `651 passed, 5 skipped, 1 xfailed` — **lolos** | Celah repo nyata (Q7-F2), sekarang ditutup tes Q7 |
+| M16 | `1 failed, 650 passed, ...` — tertangkap | Tes kepadatan R5.3 lain sudah menguncinya |
+| M17 | `651 passed, 5 skipped, 1 xfailed` — **lolos** | Setara secara perilaku (O3) |
+
+Jadi sebelum review ini, `tests/realtime` di `main` tidak menangkap penghapusan sambungan deadline recovery di
+collector (M09), penghapusan penangkapan stop publikasi di jalur RECOVERY (M10), maupun penyempitan klasifikasi ACK
+(M02).
 
 ## 6. Suite penuh
 
-<!-- SUITE -->
+Lokal, Linux, Python 3.13.18, `requirements*.txt` terpasang, dashboard di-build. Bukan pin CI.
+
+| Suite | Hasil |
+|---|---|
+| `tests/realtime` di `a5a0c91` (baseline, tanpa berkas Q7) | 651 passed, 5 skipped, 1 xfailed (W-NAT-06) |
+| `tests/realtime` dengan berkas Q7 | **687 passed, 5 skipped, 2 xfailed** (W-NAT-06, Q7-F1) |
+| `tests/` penuh dengan berkas Q7 | **1861 passed, 5 skipped, 5 xfailed** (4 xfail lama: IQA-F01/F02/F03, W-NAT-06; 1 baru: Q7-F1), 12 m 26 s |
+| Berkas Q7 sendiri | 36 passed, 1 xfailed |
+| Tes penulis C1 (`test_phase_05c_r5_1_publication.py` + `test_r51_iqa_01_...`) | 14 passed |
+| `node web/tests/parity.mjs` | paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30.000 bar |
+| `scripts/check_secrets_tracked.py` | `SECRET_TRACKED_OK` |
+| `scripts/check_dataset_commit.py` | exit 0 |
+
+Tidak ada tes yang gagal. v1.34 mencatat `tests/` 1825 passed, 5 skipped, 4 xfailed. Selisih +36 passed dan +1 xfailed
+sama persis dengan berkas Q7.
 
 **Tidak dijalankan:** Windows native, timing DC-IQA-01, `qa/phase_05c_r5/test_independent.py` sebagai suite tersendiri
 (paket bukti historis yang butuh worktree R4/R5 terpatok; helper-nya tetap diimpor tes R5.1).
@@ -266,7 +294,7 @@ karena transaksi implisit sqlite3 tetap membungkus DELETE dan UPDATE secara atom
 
 | Pihak | Butir |
 |---|---|
-| Engineering (sesi lain) | Q7-F1: perluas `except` di `stop_publication` ke `sqlite3.Error`, lalu cabut xfail strict. LOW, tidak memblokir apa pun. |
+| Engineering (sesi lain) | C8 (Q7-F1): perluas `except` di `stop_publication` ke `sqlite3.Error`, lalu cabut xfail strict. LOW, tidak memblokir apa pun. |
 | Owner | L2: konfirmasi tidak ada journal collector buatan sebelum `75dd179` (10 Des 06:20 UTC) di laptop. Kalau ada, jangan buka dengan kode lama. Jangan hapus apa pun tanpa otorisasi tertulis. |
 | Owner | Uji ulang native W-NAT (L8). C1 juga belum pernah jalan di Windows native. |
 
