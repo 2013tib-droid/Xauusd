@@ -109,7 +109,9 @@ kontrol data normal; zona offset tetap (`Etc/GMT-2/-3`, `UTC`) STOP.
 
 ## 4. Hasil tes (lokal, Linux, Python 3.13.18, pin `requirements*.txt`; bukan CI)
 
-Lihat §7 log v1.39 dan deskripsi PR untuk angka akhir suite penuh dan run CI hosted pada SHA head.
+Suite penuh `tests/` pada `7c5a248`: **1866 passed, 4 failed, 5 skipped, 4 xfailed** (17 menit). Keempat kegagalan
+adalah tes API dashboard yang butuh `web/quantlab/dist`; setelah `npm run build` keempatnya lulus (4 passed). Penyebab
+lingkungan yang sama dengan yang dicatat Q9. CI hosted: lihat deskripsi PR #69.
 
 | Rangkaian | Hasil |
 |---|---|
