@@ -3,7 +3,7 @@
 Contoh:
     python -m xauusd.run --data data/XAUUSD_M15.csv --strategy all
     python -m xauusd.run --synthetic --strategy trend --equity 1000 --risk 1.0
-    python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
+    python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens \
         --strategy smc --sessions asia,london --export hasil.csv
     # backtest diagnostik: hanya jendela development, holdout tidak tersentuh
     python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --until 2023-01-01
@@ -39,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="pakai data sintetis untuk menguji engine (BUKAN untuk mengambil keputusan trading)",
     )
 
-    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel di CSV, mis. Etc/GMT-3")
+    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel di CSV, mis. Europe/Athens atau NY+7 (lihat saran xauusd.cekdata)")
     p.add_argument(
         "--until",
         help=f"buang bar sejak tanggal ini (UTC, YYYY-MM-DD, eksklusif). Backtest diagnostik: "
