@@ -1,6 +1,6 @@
 # Remediasi Q6-F1 dan C7 (Q9-F1/Q9-F2) — laporan implementasi dan handoff QA independen
 
-**Tanggal:** 10 Desember 2026. **Log:** v1.38. **Branch:** `claude/xauusd-quantlab-pr66-ru6vff`.
+**Tanggal:** 10 Desember 2026. **Log:** v1.39. **Branch:** `claude/xauusd-quantlab-pr66-ru6vff`.
 **Penulis:** sesi Claude Code `session_016CYgn11Bf22bcGQZ6QXtD6`. Sesi ini **bukan** peninjau Q6 (Codex), bukan
 peninjau Q9 (`session_016CYgmz8JkoNXecxvfFWGCb`), dan bukan penulis C6 atau PR #55. Karena sesi ini menulis
 perbaikannya, **laporan ini tidak memberi status PASS independen** untuk apa pun. Semua tes di sini adalah tes
@@ -20,8 +20,9 @@ Phase 04 **BLOCKED**, pilot realtime **NO-GO**, profitabilitas **UNKNOWN**.
 
 Status PR saat preflight (GitHub API, 10 Des): #63 dan #64 **merged**; #65 (Q7, log v1.36, `d1b0c76`) **open**,
 `mergeable=false`; #66 (Q6, draft, log v1.36, base = branch #64 yang sudah merged) **open**; #67 (Q8, log v1.37,
-`99f0699`) **open**. Nomor v1.36 dipakai dua PR (#65 dan #66) dan v1.37 dipakai #67, maka PR ini memakai **v1.38**.
-PR ini membawa commit #66 (`a5b701d`) sebagai leluhur supaya probe Codex ikut menjadi bukti regresi; #65 dan #67
+`99f0699`) **open**. Setelah push pertama muncul #68 (Q3 Codex, draft, log v1.38, `5d31688`), dan #65 naik ke v1.38
+(`8664224`). v1.36–v1.38 sudah diklaim PR terbuka (#66, #67, #65/#68), maka PR ini memakai **v1.39**.
+PR ini membawa commit #66 (`a5b701d`) sebagai leluhur supaya probe Codex ikut menjadi bukti regresi; #65, #67 dan #68
 tidak digabung dan tidak dicatat sebagai merged.
 
 ## 2. Q6-F1 — kontrak hasil publikasi replay
@@ -108,7 +109,7 @@ kontrol data normal; zona offset tetap (`Etc/GMT-2/-3`, `UTC`) STOP.
 
 ## 4. Hasil tes (lokal, Linux, Python 3.13.18, pin `requirements*.txt`; bukan CI)
 
-Lihat §7 log v1.38 dan deskripsi PR untuk angka akhir suite penuh dan run CI hosted pada SHA head.
+Lihat §7 log v1.39 dan deskripsi PR untuk angka akhir suite penuh dan run CI hosted pada SHA head.
 
 | Rangkaian | Hasil |
 |---|---|

@@ -97,7 +97,7 @@ class CompletedOutputChanged(AssertionError):
 
 
 @pytest.mark.skipif(os.name != "posix", reason="Windows has no directory fsync in this path")
-# Q6-F1 remediasi (log v1.38): penanda xfail ketat dilepas karena probe kini lulus.
+# Q6-F1 remediasi (log v1.39): penanda xfail ketat dilepas karena probe kini lulus.
 # Badan probe Codex tidak diubah. Status lulus ini BUKAN PASS independen: menunggu re-review Q6-F1.
 def test_directory_flush_error_preserves_completed_output(completed_output, monkeypatch):
     source, output = completed_output

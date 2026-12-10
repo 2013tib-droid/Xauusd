@@ -8,7 +8,7 @@ Isi:
   sendiri oleh peninjau: pasangan zona yang salah STOP di mode eksplisit dan di xauusd.diagnostik,
   zona yang benar dipilih di mode otomatis, dan mode otomatis tidak pernah bertentangan dengan mode
   eksplisit.
-- Temuan Q9-F1 dan Q9-F2, dulu dikunci sebagai xfail ketat; penandanya dilepas di C7 (log v1.38)
+- Temuan Q9-F1 dan Q9-F2, dulu dikunci sebagai xfail ketat; penandanya dilepas di C7 (log v1.39)
   setelah perbaikan. Verifikasi independen: Q10.
 """
 
@@ -128,24 +128,24 @@ def test_q9_f1_karakterisasi_pembacaan_pasangan_menggeser_puncak(puncak_tepi):
     assert len(ny7.minggu_meleset) > 0 and ny7.puncak_sesuai
 
 
-# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
+# C7 (log v1.39): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_mode_otomatis_tidak_memilih_pasangan_salah(puncak_tepi):
     tz, _ = cekdata.pilih_zona(puncak_tepi)
     assert tz != "NY+7"
 
 
-# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
+# C7 (log v1.39): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_eksplisit_pasangan_salah_stop(puncak_tepi):
     assert _zona(puncak_tepi, "NY+7").level == cekdata.STOP
 
 
-# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
+# C7 (log v1.39): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_diagnostik_menolak_pasangan_salah(puncak_tepi):
     m = diagnostik.diagnose(puncak_tepi, "NY+7", now=str(SEKARANG.date()), strategies="breakout")
     assert m["status"] == "DITOLAK_CEKDATA"
 
 
-# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
+# C7 (log v1.39): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_pesan_stop_tidak_menyebut_pasangan_salah_lebih_cocok(puncak_tepi):
     z = _zona(puncak_tepi, "Europe/Athens")
     assert z.level == cekdata.STOP  # benar: puncaknya memang gagal
@@ -167,7 +167,7 @@ def test_q9_musim_panas_seri_dan_ditolak_otomatis(musim_panas):
     assert cekdata.main(["--data", str(musim_panas), "--now", str(SEKARANG.date())]) == 1
 
 
-# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
+# C7 (log v1.39): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f2_pesan_ambigu_tidak_salah_menyebut_tanpa_celah(musim_panas, capsys):
     cekdata.main(["--data", str(musim_panas), "--now", str(SEKARANG.date())])
     keluaran = capsys.readouterr().out
