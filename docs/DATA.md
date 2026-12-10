@@ -88,6 +88,18 @@ per jam) harus jatuh di 08:00–10:59 New York: rilis data AS 08:30, pembukaan s
 rilis 10:00. Dulu cek keduanya "sesi Asia paling sepi", tapi sejak 2025 Asia sering lebih
 ramai dari London sehingga cek itu menolak zona yang benar.
 
+Sejak C6 (log v1.34, perbaikan temuan review Q1), aturan zona juga berlaku saat `--source-tz`
+diisi, termasuk di `xauusd.diagnostik`:
+- Zona yang diberikan tetap **dibandingkan dengan semua kandidat**. Kalau ada kandidat yang lebih
+  cocok (mis. `NY+7` dengan 0 minggu meleset melawan `Europe/Athens` dengan ±4/tahun), hasilnya
+  **STOP** dan kandidat itu disebut. Dulu hanya catatan, jadi pasangan Athens/`NY+7` yang salah
+  bisa lolos BOLEH LANJUT.
+- Kandidat yang **seri** (tidak bisa dibedakan dari data) dilaporkan **ambigu**. Tanpa
+  `--source-tz` hasilnya berhenti (exit 1); dengan `--source-tz` hasilnya catatan. Zona harus
+  dipastikan dengan cara lain dan diputuskan tertulis (D-TZ).
+- Data **tanpa celah** sama sekali tetap melewati cek jam puncak. Pergeseran besar dihentikan,
+  tetapi pergeseran ±1 jam tidak bisa diperiksa, dan ini disebut di catatannya.
+
 Selain zona waktu, skrip ini memeriksa:
 - rentang tanggal: kurang dari 3 bulan berarti berhenti, kurang dari 12 bulan diberi catatan
 - stempel ganda dan baris yang terbuang saat parsing
