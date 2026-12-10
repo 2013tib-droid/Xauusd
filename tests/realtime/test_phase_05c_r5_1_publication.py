@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from inspect import signature
+import json
 import sqlite3
 from threading import Event, Thread
 from time import perf_counter, sleep
@@ -194,4 +195,126 @@ def test_deadline_keeps_attested_writer_fencing(tmp_path):
         current.ingest(pages, START + 2000, checkpoint, **timing)
         assert bounds(path)[0] == START + 1000
         assert query(path, "SELECT qualified, execution_allowed FROM batch_health") == [(0, 0)]
+    replay_ticks(path, tmp_path / "replay.db")
+
+
+# ---------------------------------------------------------------------------
+# R51-IQA-01/02/03: diintegrasikan dari codex/coordinated-collector
+# (`9023a40`, `82f5177`) di atas R5.2. Tiga tes pertama dipindahkan dari cabang
+# itu; tes terakhir menambah kontrol bahwa ACK yang berhasil tidak meninggalkan
+# jejak gerbang skema.
+# ---------------------------------------------------------------------------
+
+def test_ack_lock_failure_stops_and_records_fault_when_lock_releases(tmp_path, monkeypatch):
+    path = tmp_path / "capture.db"
+    _, _, run = virtual(path, seed=63, polls=2)
+    append = TickJournal.append
+    connect = sqlite3.connect
+    locked = []
+
+    def contend(journal, kind, *args, **kwargs):
+        if kind != "BATCH":
+            return append(journal, kind, *args, **kwargs)
+        timer = kwargs["timer_ns"]
+        calls = 0
+
+        def lock_at_ack():
+            nonlocal calls
+            calls += 1
+            if calls == 4:  # sesudah COMMIT payload, sebelum transaksi ACK
+                holder = connect(path, timeout=0, isolation_level=None)
+                holder.execute("BEGIN IMMEDIATE")
+                locked.append(holder)
+            return timer()
+
+        try:
+            return append(journal, kind, *args, **dict(kwargs, timer_ns=lock_at_ack))
+        finally:
+            for holder in locked:
+                holder.close()
+
+    monkeypatch.setattr(TickJournal, "append", contend)
+    assert run() is False
+    assert len(locked) == 1
+    assert last_fault(path) == [("CAPTURE_ACK_FAILED",)]
+    assert query(path, "SELECT * FROM batch_health") == []
+    assert len(query(path, "SELECT * FROM capture_publication_pending")) == 1
+    with pytest.raises(ValueError, match="CAPTURE_PUBLICATION_UNCONFIRMED"):
+        replay_ticks(path, tmp_path / "refused.db")
+
+
+@pytest.mark.parametrize("late", ["before_commit", "inside_commit"])
+def test_recovery_publication_obeys_capture_deadline(tmp_path, monkeypatch, late):
+    from test_phase_05c_r3_iqa_delta import _due_backlog
+    from xauusd.realtime.market_data.tick_journal import CaptureDeadlineExpired
+
+    path = tmp_path / "capture.db"
+    sim = _due_backlog(path)
+    now = sim.wall_ms
+    output = tmp_path / "replay.db"
+    with closing(TickJournal(path, BINDING, START)) as journal:
+        before = journal.checkpoint()
+        interval = journal.next_recovery(now)
+        low, high, _ = interval
+        pages = (Page(low, high, now, 0, ()),)
+        deadline = sim.timer() + 1
+
+        def trace(sql):
+            if sql == "COMMIT" and late == "inside_commit":
+                sim.mono_ns = deadline
+            elif sql.startswith("INSERT INTO capture_publication_pending") and late == "before_commit":
+                sim.mono_ns = deadline
+
+        journal.db.set_trace_callback(trace)
+        with pytest.raises(CaptureDeadlineExpired) as caught:
+            journal.recover(interval, pages, now, before, deadline_ns=deadline, timer_ns=sim.timer)
+        assert journal.checkpoint()[:2] == before[:2]
+        if late == "before_commit":
+            assert not caught.value.committed
+            assert journal.checkpoint() == before
+            assert journal.next_recovery(now) == interval
+        else:
+            assert caught.value.committed
+            assert query(path, "SELECT * FROM batch_health") == []
+            # R51-IQA-02: R5 meneruskan settings apa adanya ke konstruktornya.
+            # Signature tanpa versi itu menolak sebelum membaca input apa pun.
+            config = json.loads(query(path, "SELECT value FROM settings")[0][0])
+            with pytest.raises(TypeError, match="publication_unconfirmed"):
+                TickJournal(output, **config)
+    if late == "inside_commit":
+        with pytest.raises(ValueError, match="CAPTURE_PUBLICATION_UNCONFIRMED"):
+            replay_ticks(path, output)
+        assert not output.exists()
+    else:
+        replay_ticks(path, output)
+        assert bounds(output) == before[:2]
+
+
+def test_reopen_upgrades_an_existing_quarantine_without_publishing(tmp_path):
+    path = tmp_path / "capture.db"
+    with closing(TickJournal(path, BINDING, START)) as journal, journal.db:
+        # Karantina R5.1/R5.2 punya marker dan bentuk settings asli.
+        journal.db.execute("INSERT INTO capture_publication_pending VALUES (1)")
+        assert "publication_unconfirmed" not in json.loads(journal.config)
+    with closing(TickJournal(path, BINDING, START)):
+        stored = query(path, "SELECT value FROM settings")[0][0]
+        assert json.loads(stored)["publication_unconfirmed"] is True
+        assert query(path, "SELECT * FROM capture_publication_pending") == [(1,)]
+        assert query(path, "SELECT * FROM batch_health") == []
+    with pytest.raises(ValueError, match="CAPTURE_PUBLICATION_UNCONFIRMED"):
+        replay_ticks(path, tmp_path / "refused.db")
+
+
+def test_timely_ack_restores_plain_settings(tmp_path):
+    sim = Sim(START)
+    path = tmp_path / "capture.db"
+    with closing(TickJournal(path, BINDING, START)) as journal:
+        pages = (Page(START, START + 1000, START + 2000, 0, ()),)
+        journal.ingest(pages, START + 2000, journal.checkpoint(), deadline_ns=sim.timer() + 10**9,
+                       timer_ns=sim.timer)
+        assert query(path, "SELECT value FROM settings") == [(journal.config,)]
+    assert query(path, "SELECT * FROM capture_publication_pending") == []
+    # Journal yang tidak dikarantina tetap terbuka dengan konstruktor tanpa kunci baru.
+    config = json.loads(query(path, "SELECT value FROM settings")[0][0])
+    assert "publication_unconfirmed" not in config
     replay_ticks(path, tmp_path / "replay.db")
