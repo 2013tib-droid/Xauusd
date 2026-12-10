@@ -244,6 +244,42 @@ Butuh ruang kosong ≥ 2 × ukuran journal + 128 MiB di volume yang sama.
 Replay memverifikasi sendiri bahwa state hasil rekonstruksi sama dengan sumber; exit 0 berarti cocok.
 Journal yang dikarantina ditolak (`CAPTURE_PUBLICATION_UNCONFIRMED`) — itu perilaku yang benar.
 
+### 5.4 Journal dikarantina: rebuild ke file baru (C4, opsional)
+
+Bila replay menolak dengan `CAPTURE_PUBLICATION_UNCONFIRMED`, **jangan** membersihkan marker,
+mengedit, atau menghapus journal itu. Untuk menyelamatkan data yang publikasinya sudah terkonfirmasi
+sebelum karantina, bangun artefak baru dari prefix input yang sah:
+
+```powershell
+& $py -m xauusd.realtime.market_data.journal_rebuild rebuild --source $journal `
+    --output (Join-Path $private "pilot-$stamp-rebuild.sqlite3") `
+    --json (Join-Path $private "rebuild-$stamp.json")
+"Exit code: $LASTEXITCODE"
+```
+
+- Yang di-replay hanya input **sebelum** marker karantina pertama. Input yang dikarantina dan
+  semua input sesudahnya (biasanya FAULT) tidak ikut; id, jenis, waktu dan alasan FAULT-nya tercatat
+  di manifest.
+- Sumber dibuka baca-saja dan **tetap dikarantina**. Rebuild bukan clearance dan tidak membuat
+  journal bisa dipakai capture lagi; sesi berikutnya tetap memakai journal baru.
+- Hasilnya artefak read-only (`replay_complete` + `rebuild_provenance`). Output yang sudah ada tidak
+  pernah ditimpa (exit 1, `OUTPUT_SUDAH_ADA`).
+- Manifest `rebuild-*.json` boleh dikirim balik (tanpa harga). Artefaknya sendiri tidak.
+
+### 5.5 Inventaris retensi (C4, baca-saja)
+
+```powershell
+& $py -m xauusd.realtime.market_data.journal_rebuild inventaris --folder $private `
+    --json (Join-Path $private "inventaris-$stamp.json")
+```
+
+Status per berkas: `MUNGKIN_AKTIF` (ada `-wal` berisi atau `-journal`: tidak dibuka sama sekali),
+`JOURNAL_TERTUTUP` dengan retensi `TERCADANG` (isi input identik dengan artefak replay di folder yang
+sama) atau `BELUM_TERCADANG`, `DIKARANTINA` (plus `rebuild_tersedia`), `ARTEFAK_REPLAY`,
+`ARTEFAK_REBUILD`, `BUKAN_JOURNAL`. Alat ini **tidak menghapus apa pun**. `TERCADANG` hanya berarti
+kandidat arsip/backup; penghapusan journal tetap butuh otorisasi tertulis owner dan dilakukan manual.
+Rotasi segmen journal aktif sengaja tidak ada: satu file journal per sesi pilot.
+
 ## 6. Apa yang diukur dan cara membacanya
 
 Dari `densitas-*.json` (semua agregat, tanpa harga dan tanpa login/server):
@@ -274,6 +310,7 @@ kosong (exit 3).
    hitungan baris `batch_committed`. Ganti path yang memuat nama user Windows dengan `<private>`.
 6. Versi: Windows, Python, paket `MetaTrader5`, build terminal MT5, nama broker (tanpa nomor akun).
 7. Hasil replay (exit code) bila dijalankan.
+8. Manifest rebuild `rebuild-*.json` dan `inventaris-*.json` bila dijalankan (tanpa harga).
 
 **Jangan pernah dikirim atau di-commit ke GitHub:** journal SQLite, sidecar `-wal`/`-shm`, hasil
 replay, tick atau harga mentah, login/password/investor password, nomor akun, nama server bila
