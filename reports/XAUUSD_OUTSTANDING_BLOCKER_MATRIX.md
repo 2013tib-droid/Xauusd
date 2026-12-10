@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.34, 10 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.37, 10 December 2026)
+
+> **v1.37 delta (Q8 independent review).** B13 (native realtime): C4 `journal_rebuild` reviewed independently ([report](XAUUSD_Q8_C4_INDEPENDENT_REVIEW.md), separate Claude session, synthetic, Linux): **ACCEPTED WITH FINDINGS**. `rebuild` passes (prefix rule exact at `<`, ACK-failed BATCH excluded, source bytes and marker unchanged, no-clobber, no valid-looking output after disk full, link/fsync failure or a killed process). `inventaris` is not yet a safe basis for retention: Q8-F1 MEDIUM (a writer that just opened a journal escapes `MUNGKIN_AKTIF`), Q8-F2 MEDIUM (a corrupt replay artefact still yields `TERCADANG`); LOW F3/F4/F5. Fixes are engineering task C9, then review Q11. Windows native not tested. IQA-R3-07 unchanged (no rotation); B7 (backup) unchanged: a replay artefact on the same disk is not an independent backup. No gate changed.
 
 > **v1.34 delta (C6).** B18: findings Q1-F1/F2/F3 are fixed in `xauusd/cekdata.py` (same session as the Q1 review, so a separate independent review Q9 is required). Explicit `--source-tz`, which `xauusd.diagnostik` uses, is now compared with every candidate. A zone beaten by another candidate is **STOP**, so the wrong Athens/NY+7 partner no longer passes. Ties are reported as ambiguous (auto mode exit 1). No-gap data still runs the peak check. The former strict xfails pass. PR #62 (v1.33) merged 10 Dec 09:45 UTC as `71f1865` with 0 reviews. No gate changed: D-TZ and L5 still block the diagnostic backtest.
 
@@ -61,7 +63,7 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 | B10 | Main branch protection and required checks | Owner (GitHub admin) | OPEN | API: `protected:false`, rulesets `[]` | merge only | merge only | ✔ |
 | B11 | **GOV-IQA-01** divergent master log on `00f5b01`/`81fde6f` | Codex + owner | IMPLEMENTED ON CANDIDATES, MAIN ENFORCEMENT PENDING | [Governance implementation](XAUUSD_RELEASE_REMEDIATION_IMPLEMENTATION.md) | merge only | — | — |
 | B12 | Bootstrap `b1d5288` hosted run on a real PR | Owner opens PR (Codex prepared) | NOT VERIFIED hosted | Local simulation passes | merge only | — | — |
-| B13 | Native realtime: trusted watermark provider, liveness, incremental recovery, collector bridge, clock | Codex + owner | OPEN | RT-DQA-01 closed synthetic only | — | — (diagnostic pilot does not publish signals) | ✔ |
+| B13 | Native realtime: trusted watermark provider, liveness, incremental recovery, collector bridge, clock | Codex + owner | OPEN | RT-DQA-01 closed synthetic only; C1 (R51-IQA) on `main`, Q7 pending; C4 rebuild/inventory Q8 ACCEPTED WITH FINDINGS (v1.37, inventory F1/F2 MEDIUM → C9) | — | — (diagnostic pilot does not publish signals) | ✔ |
 | B14 | TRADING_PLAN §8 sequence: demo ≥ 1 month / 30 trades, then live 0.25% for 30 trades | Owner | NOT STARTED | — | — | — | ✔ |
 
 ## Closed this cycle
