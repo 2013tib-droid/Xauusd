@@ -8,8 +8,8 @@ Isi:
   sendiri oleh peninjau: pasangan zona yang salah STOP di mode eksplisit dan di xauusd.diagnostik,
   zona yang benar dipilih di mode otomatis, dan mode otomatis tidak pernah bertentangan dengan mode
   eksplisit.
-- Temuan Q9-F1 dan Q9-F2, dikunci sebagai xfail ketat sampai diperbaiki (tugas terpisah, bukan oleh
-  peninjau).
+- Temuan Q9-F1 dan Q9-F2. Review Q9 menguncinya sebagai xfail ketat; C7 (log v1.38) memperbaikinya di
+  xauusd/cekdata.py, menghapus tandanya, dan menambah tes C7 di bawah. C7 menunggu review independen Q10.
 """
 
 from __future__ import annotations
@@ -128,28 +128,20 @@ def test_q9_f1_karakterisasi_pembacaan_pasangan_menggeser_puncak(puncak_tepi):
     assert len(ny7.minggu_meleset) > 0 and ny7.puncak_sesuai
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: _kunci menaruh cek jam puncak (jendela 3 jam, tidak membedakan "
-                   "±1 j, Q1-F4) di atas hitungan minggu meleset; pasangan zona yang salah dipilih otomatis")
 def test_q9_f1_mode_otomatis_tidak_memilih_pasangan_salah(puncak_tepi):
     tz, _ = cekdata.pilih_zona(puncak_tepi)
     assert tz != "NY+7"
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: --source-tz NY+7 di data Athens lolos BOLEH LANJUT "
-                   "(jalur xauusd.diagnostik) bila puncak zona yang benar jatuh di tepi jendela")
 def test_q9_f1_eksplisit_pasangan_salah_stop(puncak_tepi):
     assert _zona(puncak_tepi, "NY+7").level == cekdata.STOP
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: xauusd.diagnostik menjalankan backtest dengan zona pasangan "
-                   "yang salah, sedangkan zona yang benar ditolak")
 def test_q9_f1_diagnostik_menolak_pasangan_salah(puncak_tepi):
     m = diagnostik.diagnose(puncak_tepi, "NY+7", now=str(SEKARANG.date()), strategies="breakout")
     assert m["status"] == "DITOLAK_CEKDATA"
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: pesan STOP di zona yang benar menyebut NY+7 'lebih cocok' "
-                   "walau minggu melesetnya lebih banyak, tanpa menyebut bahwa alasannya cek jam puncak")
 def test_q9_f1_pesan_stop_tidak_menyebut_pasangan_salah_lebih_cocok(puncak_tepi):
     z = _zona(puncak_tepi, "Europe/Athens")
     assert z.level == cekdata.STOP  # benar: puncaknya memang gagal
@@ -171,10 +163,52 @@ def test_q9_musim_panas_seri_dan_ditolak_otomatis(musim_panas):
     assert cekdata.main(["--data", str(musim_panas), "--now", str(SEKARANG.date())]) == 1
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F2: pesan ambigu selalu menyebut 'tidak ada celah pasar', "
-                   "padahal di sini celahnya ada; yang tidak ada adalah minggu beda-DST")
 def test_q9_f2_pesan_ambigu_tidak_salah_menyebut_tanpa_celah(musim_panas, capsys):
     cekdata.main(["--data", str(musim_panas), "--now", str(SEKARANG.date())])
     keluaran = capsys.readouterr().out
     assert "✗ Ambigu:" in keluaran
     assert "tidak ada celah pasar" not in keluaran
+
+
+# ------------------------------------------------------------- tes tambahan C7
+
+
+def test_c7_tidak_ada_zona_lolos_kedua_cek_disebut(puncak_tepi):
+    z = _zona(puncak_tepi, "NY+7")
+    teks = " ".join(z.detail)
+    assert "celah pasarnya lebih konsisten" in teks
+    assert "Cek jam puncak Europe/Athens juga gagal" in teks
+
+
+def test_c7_mode_otomatis_berhenti_saat_zona_terbaik_gagal_puncak(puncak_tepi, capsys):
+    tz, semua = cekdata.pilih_zona(puncak_tepi)
+    assert tz is None
+    assert semua[0].tz == "Europe/Athens"  # bukti celah terbaik, tetapi puncaknya gagal
+    assert cekdata.main(["--data", str(puncak_tepi), "--now", str(SEKARANG.date())]) == 1
+    assert "Tidak ada zona kandidat yang cocok" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("kebenaran", list(PASANGAN))
+def test_c7_pesan_stop_menyebut_alasan(berkas, kebenaran):
+    salah = _zona(berkas[kebenaran], PASANGAN[kebenaran])
+    assert any("celah pasarnya lebih konsisten" in d for d in salah.detail)
+    assert not any("juga gagal" in d for d in salah.detail)
+
+
+def test_c7_urutan_kunci_mendahulukan_bukti_celah():
+    def zona(tz, minggu, puncak):
+        return cekdata.CekZona(tz, 0.0, 0.0, [f"2022-W{i:02d}" for i in range(minggu)], "uji", puncak)
+
+    benar_puncak_tepi = zona("A", 0, 11)
+    pasangan = zona("B", 6, 10)
+    assert cekdata._kunci(benar_puncak_tepi) < cekdata._kunci(pasangan)
+    assert not cekdata._cocok(benar_puncak_tepi) and cekdata._cocok(pasangan)
+    salah_offset = cekdata.CekZona("C", 1.0, 1.0, [], "uji", 9)
+    assert cekdata._kunci(pasangan) < cekdata._kunci(salah_offset)
+
+
+def test_c7_sebab_seri_tanpa_celah():
+    tanpa = [cekdata.CekZona(t, None, None, [], "tidak ada celah untuk dicek", 9) for t in ("A", "B")]
+    assert cekdata.sebab_seri(tanpa) == "tidak ada celah pasar untuk membedakannya"
+    ada = [cekdata.CekZona(t, 0.0, None, [], "uji", 9) for t in ("A", "B")]
+    assert "tidak mencakup minggu di antara pergantian DST" in cekdata.sebab_seri(ada)
