@@ -7,7 +7,7 @@ Urutan per peluang, sesuai preregistrasi:
   1. Ekuitas likuidasi pra-entry (posisi selalu flat karena positions = 1).
   2. Anggaran = base rate x ekuitas (x multiplier drawdown untuk adaptive).
   3. Risiko per lot dihitung dari harga eksekusi entry, level stop, slippage keluar dan
-     komisi dua sisi; lot dibulatkan KE BAWAH ke lot_step. Di bawah lot minimum -> skip
+     komisi dua sisi dan allowance carry sintetis; lot dibulatkan KE BAWAH ke lot_step. Di bawah lot minimum -> skip
      MIN_LOT (bukan trade nol, dan risiko tidak pernah dibesarkan untuk mencapai minimum).
   4. Margin yang dibutuhkan > ekuitas -> skip MARGIN.
   5. Mark terburuk yang teramati dinilai pada harga eksekusi penutupan termasuk biaya
@@ -18,6 +18,8 @@ Urutan per peluang, sesuai preregistrasi:
   6. Exit pada harga eksekusi; komisi dan financing dibebankan.
 """
 
+from decimal import Decimal
+from fractions import Fraction
 import math
 
 import numpy as np
@@ -39,6 +41,11 @@ def drawdown_multiplier(dd):
     return np.where(dd < 0.10, 1.0, np.where(dd < 0.20, 0.75, 0.50))
 
 
+def _fraction(value):
+    # Interpret the shortest round-trip decimal, including adjacent float values.
+    return Fraction(str(value))
+
+
 def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY):
     """arr: dict array dari units.to_arrays; idx: int array (P, L) indeks unit per jalur."""
     if policy not in ("fixed", "adaptive"):
@@ -50,8 +57,18 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
     P, L = idx.shape
     cs = spec.contract_size
     step = spec.lot_step
-    min_steps = int(round(spec.min_lot / step))
-    max_steps = int(np.floor(spec.max_lot / step + 1e-9))
+    exact_step = _fraction(step)
+    min_steps = math.ceil(_fraction(spec.min_lot) / exact_step)
+    max_steps = _fraction(spec.max_lot) // exact_step
+    # Canonical decimal grid avoids a second rounding from steps * binary float step.
+    if max_steps > np.iinfo(np.int64).max:
+        raise ValueError("jumlah lot_step broker melampaui kapasitas simulator")
+    # The decimal step has a power-of-ten denominator before reduction.
+    step_decimal = Decimal(str(step))
+    step_units = step_decimal.as_integer_ratio()
+    scale = 10 ** max(0, -step_decimal.as_tuple().exponent)
+    step_ticks = step_units[0] * scale // step_units[1]
+    carry = arr.get("carry_nights", arr["nights"])
     slip = spec.slippage * stress.slippage
     comm = spec.commission_per_lot_side * stress.commission
     lev = spec.leverage * stress.leverage
@@ -102,12 +119,41 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         dd_now = np.where(hwm > 0, (hwm - eq) / hwm, 0.0)
         mult = drawdown_multiplier(dd_now) if policy == "adaptive" else 1.0
         budget = rate * eq * mult
-        per_oz = side * (entry_px - stop) + slip
-        per_lot = per_oz * cs + 2 * comm
-        with np.errstate(divide="ignore", invalid="ignore"):
-            n_steps = np.floor(np.where(per_lot > 0, budget / (per_lot * step), 0) + 1e-9).astype(int)
-        n_steps = np.minimum(n_steps, max_steps)
-        lots = n_steps * step
+        nights = arr["nights"][u]
+        allowance = carry[u]
+        financing = spec.financing_per_lot_night
+        unresolved |= (financing > 0) & (nights > allowance)
+        entry_spread = arr["entry_spread"][u]
+        entry_mid = arr["entry_mid"][u]
+        # Nonnegative terms avoid cancellation from reconstructing entry_px then subtracting stop.
+        per_oz = side * (entry_mid - stop) + half * entry_spread + 2 * slip
+        per_lot = per_oz * cs + 2 * comm + allowance * max(0, financing)
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            n_steps = np.floor(np.where(per_lot > 0, budget / (per_lot * step), 0))
+            ratio = budget / (per_lot * step)
+        n_steps = np.clip(n_steps, 0, max_steps).astype(np.int64)
+        nearest = np.rint(ratio)
+        # Recompute near a grid boundary from the original cost/budget inputs.
+        # The tolerance selects the exact calculation only and never promotes a lot.
+        with np.errstate(invalid="ignore"):
+            near = alive & (nearest >= min_steps) & (nearest <= max_steps) & (
+                abs(ratio - nearest) <= 1e-12 * np.maximum(1, abs(nearest))
+            )
+        for i in np.flatnonzero(near):
+            distance = int(side[i]) * (_fraction(entry_mid[i]) - _fraction(stop[i]))
+            spread = _fraction(stress.spread) * _fraction(entry_spread[i]) / 2
+            exact_slip = _fraction(spec.slippage) * _fraction(stress.slippage)
+            exact_comm = _fraction(spec.commission_per_lot_side) * _fraction(stress.commission)
+            cost = (distance + spread + 2 * exact_slip) * _fraction(cs) + 2 * exact_comm
+            cost += int(allowance[i]) * _fraction(max(0, financing))
+            exact_budget = _fraction(rate) * _fraction(eq[i])
+            if policy == "adaptive":
+                exact_budget *= _fraction(mult[i])
+            n_steps[i] = min(max_steps, exact_budget // (cost * exact_step))
+        if step_ticks > 0 and max_steps * step_ticks <= 2**53 and scale <= 2**53:
+            lots = (n_steps * step_ticks) / scale
+        else:
+            lots = np.array([float(int(n) * exact_step) for n in n_steps])
 
         ruined_skip = ~alive
         min_skip = alive & (n_steps < min_steps)
@@ -119,7 +165,7 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         skips["MARGIN"] += margin_skip
 
         size = lots * cs
-        fin = arr["nights"][u] * spec.financing_per_lot_night * lots
+        fin = nights * financing * lots
         worst = eq + side * (adv_px - entry_px) * size - 2 * comm * lots - fin
         best = eq + side * (fav_px - entry_px) * size - 2 * comm * lots - fin
         # Margin level dinilai dengan margin di harga mark (MT5: kontrak x harga berjalan /

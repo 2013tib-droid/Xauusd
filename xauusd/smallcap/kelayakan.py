@@ -16,6 +16,7 @@ membutuhkannya ditandai TIDAK DAPAT DIHITUNG, tidak pernah diisi tebakan. Status
 """
 
 import argparse
+from fractions import Fraction
 import json
 import math
 import os
@@ -45,21 +46,31 @@ def missing(raw, fields):
     return [k for k in fields if not _num(raw.get(k))]
 
 
-def lots_at(raw, equity, rate, stop, rtc):
+def lots_at(raw, equity, rate, stop, rtc, *, nights=0):
     """Lot yang muat di anggaran: floor(anggaran / (risiko per lot x step)) x step (seperti simulate)."""
-    cs, step = raw["contract_size"], raw["lot_step"]
+    def f(value):
+        return Fraction(str(value))
+
+    cs, step = f(raw["contract_size"]), f(raw["lot_step"])
     comm = raw.get("commission_per_lot_side")
-    per_lot = (stop + rtc) * cs + (2 * comm if _num(comm) else 0.0)
-    n = math.floor(equity * rate / (per_lot * step) + 1e-9)
+    per_lot = (f(stop) + f(rtc)) * cs + (2 * f(comm) if _num(comm) else 0)
+    if nights:
+        financing = raw.get("financing_per_lot_night")
+        if not _num(financing):
+            raise ValueError("financing_per_lot_night belum diketahui")
+        per_lot += nights * f(max(0, financing))
+    n = f(equity) * f(rate) // (per_lot * step)
     if _num(raw.get("max_lot")):
-        n = min(n, math.floor(raw["max_lot"] / step + 1e-9))
-    return n * step, per_lot
+        n = min(n, f(raw["max_lot"]) // step)
+    return float(n * step), float(per_lot)
 
 
-def evaluate_profile(name, raw, equity, stops, rtc, price=None):
+def evaluate_profile(name, raw, equity, stops, rtc, price=None, *, nights=0):
     out = {"profile": name, "source": raw.get("source", ""), "qualified": raw.get("qualified") is True,
            "symbol": raw.get("_symbol"), "account_currency": raw.get("_account_currency")}
-    gaps = missing(raw, SIZING_FIELDS)
+    if type(nights) is not int or nights < 0:
+        raise ValueError("nights harus bilangan bulat >= 0")
+    gaps = missing(raw, SIZING_FIELDS + (("financing_per_lot_night",) if nights else ()))
     out["unknown_fields"] = [k for k in ("contract_size", "min_lot", "lot_step", "max_lot", "leverage",
                                          "stop_out_level", "commission_per_lot_side", "slippage",
                                          "financing_per_lot_night") if not _num(raw.get(k))]
@@ -77,17 +88,19 @@ def evaluate_profile(name, raw, equity, stops, rtc, price=None):
         out["warning"] = f"mata uang akun {out['account_currency']}: semua angka di sini dalam USD; konversi belum diverifikasi"
     comm = raw.get("commission_per_lot_side")
     cost_oz = rtc + (2 * comm / raw["contract_size"] if _num(comm) else 0.0)
+    if nights:
+        cost_oz += nights * max(0, raw["financing_per_lot_night"]) / raw["contract_size"]
     spec = SimpleNamespace(min_lot=raw["min_lot"], contract_size=raw["contract_size"])
     lev = raw.get("leverage")
     rows = []
     for stop in stops:
         for rate in BASE_RATES:
-            lot, per_lot = lots_at(raw, equity, rate, stop, rtc)
-            fits = lot >= raw["min_lot"] - 1e-12
+            lot, per_lot = lots_at(raw, equity, rate, stop, rtc, nights=nights)
+            fits = lot >= raw["min_lot"]
             need = required_equity(spec, stop, cost_oz, rate)
-            row = {"stop_usd_per_oz": stop, "rate": rate, "lots": round(lot, 10) if fits else 0.0,
+            row = {"stop_usd_per_oz": stop, "rate": rate, "lots": lot if fits else 0.0,
                    "min_lot_fits": fits, "required_equity_usd": need,
-                   "smallest_ladder_rung": next((c for c in CAPITAL_LADDER if c >= need - 1e-9), None),
+                   "smallest_ladder_rung": next((c for c in CAPITAL_LADDER if c >= need), None),
                    "planned_risk_pct": (lot * per_lot / equity * 100) if fits else None}
             if not fits:
                 row["skip"] = "MIN_LOT"
@@ -105,17 +118,17 @@ def evaluate_profile(name, raw, equity, stops, rtc, price=None):
     return out
 
 
-def report(profiles, equity, stops, rtc, price=None):
+def report(profiles, equity, stops, rtc, price=None, *, nights=0):
     return {"label": LABEL, "equity_usd": equity, "stops_usd_per_oz": list(stops),
             "round_trip_cost_usd_per_oz_assumed": rtc, "price_for_margin": price,
-            "capital_ladder_usd": list(CAPITAL_LADDER),
-            "profiles": [evaluate_profile(n, r, equity, stops, rtc, price) for n, r in profiles]}
+            "capital_ladder_usd": list(CAPITAL_LADDER), "carry_nights_assumed": nights,
+            "profiles": [evaluate_profile(n, r, equity, stops, rtc, price, nights=nights) for n, r in profiles]}
 
 
 def to_text(rep):
     L = [f"KELAYAKAN MODAL — {rep['label']}",
          f"Modal USD {rep['equity_usd']:g}; biaya pulang-pergi diasumsikan {rep['round_trip_cost_usd_per_oz_assumed']:g} "
-         f"USD/oz; harga margin {rep['price_for_margin'] if rep['price_for_margin'] is not None else '-'}.", ""]
+         f"USD/oz; asumsi rollover {rep['carry_nights_assumed']}; harga margin {rep['price_for_margin'] if rep['price_for_margin'] is not None else '-'}.", ""]
     for p in rep["profiles"]:
         L.append(f"## {p['profile']}  (qualified={p['qualified']}; sumber: {p['source'] or '-'})")
         if p["unknown_fields"]:
@@ -148,16 +161,19 @@ def main(argv=None):
     ap.add_argument("--round-trip-cost", type=float, default=0.30,
                     help="asumsi spread+slippage pulang-pergi USD/oz (default tabel preregistrasi)")
     ap.add_argument("--price", type=float, help="harga emas untuk hitung margin (opsional)")
+    ap.add_argument("--nights", type=int, default=0, help="allowance unit rollover (default 0 untuk matriks dasar)")
     ap.add_argument("--json", help="tulis laporan JSON ke path ini")
     a = ap.parse_args(argv)
     for name, v in (("--equity", a.equity), ("--round-trip-cost", a.round_trip_cost)):
         if not math.isfinite(v) or v < 0 or (name == "--equity" and v == 0):
             ap.error(f"{name} harus angka berhingga positif")
+    if a.nights < 0:
+        ap.error("--nights harus >= 0")
     stops = a.stop or [12.0, 21.0]
     if any(not math.isfinite(s) or s <= 0 for s in stops) or (a.price is not None and not (math.isfinite(a.price)
                                                                                            and a.price > 0)):
         ap.error("--stop dan --price harus angka berhingga > 0")
-    rep = report([load_profile(p) for p in a.profile], a.equity, stops, a.round_trip_cost, a.price)
+    rep = report([load_profile(p) for p in a.profile], a.equity, stops, a.round_trip_cost, a.price, nights=a.nights)
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump(rep, f, indent=1)

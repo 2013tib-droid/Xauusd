@@ -155,7 +155,6 @@ def test_bootstrap_and_identification_bounds():
     assert report["wilson95"] == pytest.approx((0.1500389892, 0.8499610108))
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F1: duplicate event collapses before reconciliation")
 @pytest.mark.parametrize("event_index", (0, 1))
 def test_bridge_rejects_duplicate_event(event_index):
     account = _account()
@@ -164,7 +163,6 @@ def test_bridge_rejects_duplicate_event(event_index):
         _convert(account)
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F1: event timestamp is ignored")
 def test_bridge_reconciles_exit_event_timestamp():
     account = _account()
     account.events[1]["observed_at"] = account.events[0]["observed_at"]
@@ -172,7 +170,6 @@ def test_bridge_reconciles_exit_event_timestamp():
         _convert(account)
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F2: self-declared synthetic negative control passes")
 def test_unqualified_forward_reference_is_refused(tmp_path):
     journal = _tulis(tmp_path / "journal.csv", _patuh(44))
     ref_file = _acuan(tmp_path / "reference.json", data={"jendela": "HOLDOUT"})
@@ -186,14 +183,12 @@ def test_unqualified_forward_reference_is_refused(tmp_path):
     assert report["kode_keluar"] != 0
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F3: identical journal rows counted twice")
 def test_duplicate_forward_trade_is_refused(tmp_path):
     row = _patuh(1)[0]
     with pytest.raises(forward.JurnalError):
         forward.baca_jurnal(_tulis(tmp_path / "journal.csv", [row, row]))
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F3: declared risk overrides calculated risk")
 def test_forward_catches_underreported_risk(tmp_path):
     row = _patuh(1)[0]
     row["risiko_usd"] = 1
@@ -202,7 +197,6 @@ def test_forward_catches_underreported_risk(tmp_path):
     assert trades[0].pelanggaran
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F4: rounding epsilon promotes an unaffordable lot")
 def test_adjacent_budget_below_minimum_is_skipped():
     rate = np.nextafter(0.02, 0)
     assert rate * 100 < 2
@@ -235,7 +229,6 @@ def test_forward_refuses_reversed_entry_order(tmp_path):
         forward.baca_jurnal(_tulis(tmp_path / "j.csv", _patuh(2)[::-1]))
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F3: a repeated audit appends duplicate violations")
 def test_forward_audit_is_repeatable(tmp_path):
     rows = _patuh(1)
     rows[0]["sl"] = 2100
@@ -260,7 +253,6 @@ def test_quotes_after_exit_do_not_change_bridge_output():
     assert ledger_before.as_dict() == ledger_after.as_dict()
 
 
-@pytest.mark.xfail(strict=True, reason="Q3-F5: known financing omitted from stop risk")
 def test_known_financing_stays_inside_all_in_budget():
     row = opportunity(2, -1.95, exit_reason="STOP", nights=1)
     result = execute([row], 0.05, spec=replace(SPEC, financing_per_lot_night=10))

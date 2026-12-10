@@ -1,22 +1,8 @@
-"""Evaluator gerbang forward test dan live 0,25% — TRADING_PLAN §8 tahap 2 dan 3 (tahap 11 roadmap).
+"""Audit jurnal forward dan gerbang kualifikasi §8.
 
-Membaca jurnal manual (`journal/template.csv`, §9), menghitung metrik dengan urutan §9,
-memeriksa pelanggaran aturan yang bisa dideteksi dari jurnal (§2, §3.4, §4, §5), lalu
-membandingkan hasil dengan acuan backtest tahap 1 dari `python -m xauusd.run --summary-json`.
-
-    python -m xauusd.forward --jurnal journal/forward.csv --strategi trend --tahap demo \
-        --acuan hasil/backtest.json --equity 1000 --out hasil/forward
-
-Kode keluar: 0 LOLOS, 4 BELUM CUKUP DATA, 5 GAGAL (turun satu tahap), 2 input tidak sah.
-
-Batas yang disengaja:
-* Alat ini tidak terhubung ke broker dan tidak menaruh order. Ia hanya membaca jurnal.
-* "Tidak menyimpang > 30% dari backtest" tidak didefinisikan lebih rinci di §8. Tafsiran di
-  sini KONSERVATIF dan menunggu konfirmasi owner: expectancy R, win rate DAN profit factor
-  masing-masing harus berada dalam ±30% dari nilai backtest.
-* Kepatuhan efektif = baris bertanda Y yang juga tidak punya pelanggaran terdeteksi. Baris Y
-  yang ternyata melanggar dihitung tidak patuh.
-* Verdict LOLOS bukan perintah naik tahap. Keputusan tetap di owner.
+Acuan tanpa provenance independen ditolak. Selama gerbang historis 03C tertutup,
+CLI mengembalikan 2 untuk acuan forward. analisis_sintetis menguji mekanika
+audit dan perbandingan secara terpisah, dengan status operasional BLOCKED.
 """
 
 from __future__ import annotations
@@ -24,18 +10,21 @@ from __future__ import annotations
 import argparse
 import calendar
 import csv
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
 import sys
 
 from .engine import CONTRACT_SIZE
+from .research.phase03c.protocol import Blocked, qualification_gate
 
-STATUS = "IMPLEMENTED — AWAITING VALIDATION"
 COLUMNS = ("tanggal", "waktu_wib", "sesi", "strategi", "arah", "bias_h4", "bias_h1", "entry", "sl", "tp",
            "lot", "risiko_usd", "hasil_r", "checklist_lolos", "alasan_exit", "screenshot", "catatan_emosi")
+FILL_COLUMNS = ("trade_id", "exit_time_wib", "exit_fill", "commission_usd", "financing_usd",
+                "planned_execution_cost_usd", "planned_financing_usd")
 SESI = {  # §2, jam WIB [mulai, selesai)
     "asia": (time(7, 0), time(12, 0)),
     "london": (time(14, 0), time(18, 0)),
@@ -50,12 +39,8 @@ MIN_TRADE = 30              # §8 tahap 2 dan 3
 RISIKO = {"demo": 1.0, "live025": 0.25}  # persen per trade
 RISIKO_DRAWDOWN = 0.5       # §3.4: drawdown -10% dari puncak -> 0,5%
 TAHAP = {
-    "demo": dict(nama="Tahap 2 — forward test demo", minimal_bulan=1,
-                 lolos="boleh maju ke tahap 3 (live risiko 0,25%) — keputusan tetap di owner",
-                 gagal="turun satu tahap: kembali ke backtest (§8)"),
-    "live025": dict(nama="Tahap 3 — live risiko 0,25%", minimal_bulan=0,
-                    lolos="boleh naik ke risiko penuh 1% — keputusan tetap di owner",
-                    gagal="turun satu tahap: kembali ke demo (§8)"),
+    "demo": dict(nama="Tahap 2 — forward test demo", minimal_bulan=1),
+    "live025": dict(nama="Tahap 3 — live risiko 0,25%", minimal_bulan=0),
 }
 
 
@@ -81,6 +66,13 @@ class Trade:
     checklist: bool
     pelanggaran: list = field(default_factory=list)
     catatan_data: list = field(default_factory=list)
+    trade_id: str = ""
+    exit_time: datetime | None = None
+    exit_fill: float | None = None
+    commission_usd: float = 0.0
+    financing_usd: float = 0.0
+    planned_execution_cost_usd: float = 0.0
+    planned_financing_usd: float = 0.0
 
 
 def _angka(v, nama, baris):
@@ -107,8 +99,16 @@ def baca_jurnal(path):
         if hilang:
             raise JurnalError(f"kolom jurnal hilang: {hilang}")
         out = []
+        headers = reader.fieldnames or []
+        if len(set(headers)) != len(headers):
+            raise JurnalError("nama kolom jurnal duplikat")
+        has_fills = any(c in headers for c in FILL_COLUMNS)
+        if has_fills and not all(c in headers for c in FILL_COLUMNS):
+            raise JurnalError("kolom rekonsiliasi fill wajib lengkap")
         for baris, row in enumerate(reader, start=2):
-            if not any((v or "").strip() for v in row.values()):
+            if None in row or any(v is None for v in row.values()):
+                raise JurnalError(f"baris {baris}: jumlah kolom jurnal tidak cocok")
+            if not any(v.strip() for v in row.values()):
                 continue
             try:
                 waktu = datetime.combine(date.fromisoformat(row["tanggal"].strip()),
@@ -129,12 +129,57 @@ def baca_jurnal(path):
             )
             if t.lot <= 0 or t.risiko_usd <= 0 or t.entry <= 0:
                 raise JurnalError(f"baris {baris}: entry, lot dan risiko_usd harus > 0")
+            if waktu.utcoffset() is not None:
+                raise JurnalError(f"baris {baris}: waktu_wib harus waktu lokal WIB tanpa offset")
+            if has_fills:
+                t.trade_id = row["trade_id"].strip()
+                try:
+                    t.exit_time = datetime.fromisoformat(row["exit_time_wib"].strip())
+                except ValueError:
+                    raise JurnalError(f"baris {baris}: exit_time_wib tidak sah") from None
+                for name in FILL_COLUMNS[2:]:
+                    setattr(t, name, _angka(row[name], name, baris))
+                if (not t.trade_id or t.exit_time.utcoffset() is not None or t.exit_time <= waktu
+                        or t.exit_fill <= 0 or min(t.commission_usd, t.planned_execution_cost_usd,
+                                                   t.planned_financing_usd) < 0):
+                    raise JurnalError(f"baris {baris}: identitas, waktu exit atau biaya fill tidak sah")
             out.append(t)
     if not out:
         raise JurnalError("jurnal kosong")
-    if any(b.waktu < a.waktu for a, b in zip(out, out[1:])):
-        raise JurnalError("jurnal harus urut menurut tanggal dan waktu entry")
+    _check_journal_order(out)
     return out
+
+
+def _check_journal_order(trades):
+    ids, entries = set(), set()
+    previous = None
+    for t in trades:
+        # One position, so two rows at the same entry instant are invalid even with distinct IDs.
+        if t.waktu in entries or (t.trade_id and t.trade_id in ids):
+            raise JurnalError(f"baris {t.baris}: transaksi duplikat")
+        if previous is not None:
+            if t.waktu < previous.waktu:
+                raise JurnalError("jurnal harus urut menurut tanggal dan waktu entry")
+            if previous.exit_time is not None and t.waktu < previous.exit_time:
+                raise JurnalError(f"baris {t.baris}: posisi tumpang-tindih")
+        entries.add(t.waktu)
+        ids.add(t.trade_id)
+        previous = t
+
+
+def _reconcile(t):
+    """Risiko stop dan P&L dari fill serta biaya USD, dengan aritmetika rasional."""
+    qty = Fraction(str(t.lot)) * CONTRACT_SIZE
+    entry = Fraction(str(t.entry))
+    risk = max(0, t.arah * (entry - Fraction(str(t.sl)))) * qty
+    risk += Fraction(str(t.planned_execution_cost_usd)) + Fraction(str(t.planned_financing_usd))
+    if t.exit_time is None:
+        # Legacy journal can show reported statistics for diagnosis only.
+        pnl = Fraction(str(t.hasil_r)) * Fraction(str(t.risiko_usd))
+        return risk, pnl, Fraction(str(t.hasil_r))
+    pnl = t.arah * (Fraction(str(t.exit_fill)) - entry) * qty
+    pnl -= Fraction(str(t.commission_usd)) + Fraction(str(t.financing_usd))
+    return risk, pnl, pnl / risk if risk else 0
 
 
 def _sesi_dari_jam(jam):
@@ -143,12 +188,26 @@ def _sesi_dari_jam(jam):
 
 def audit(trades, *, tahap, equity_awal=None):
     """Tandai pelanggaran yang bisa dideteksi dari jurnal. Mengubah trades di tempat."""
+    trades = list(trades)
+    _check_journal_order(trades)
     batas_pct = RISIKO[tahap]
-    equity = puncak = equity_awal
+    if equity_awal is not None and (not math.isfinite(equity_awal) or equity_awal <= 0):
+        raise JurnalError("--equity harus berhingga dan > 0")
+    equity = puncak = Fraction(str(equity_awal)) if equity_awal is not None else None
     hari_r, minggu_r, sesi_hari = {}, {}, {}
     kalah_beruntun, kalah_terakhir = 0, None
     for t in trades:
-        p = t.pelanggaran
+        t.pelanggaran = p = []
+        t.catatan_data = []
+        risk, pnl, hasil = _reconcile(t)
+        if t.exit_time is None:
+            t.catatan_data.append("jurnal legacy: waktu exit, fill dan biaya belum direkonsiliasi")
+        if equity is None:
+            t.catatan_data.append("equity awal belum tersedia")
+        if Fraction(str(t.risiko_usd)) < risk:
+            p.append(f"§3 risiko dilaporkan {t.risiko_usd:.2f} USD < risiko dihitung {float(risk):.2f} USD")
+        if t.exit_time is not None and abs(Fraction(str(t.hasil_r)) - hasil) > Fraction(1, 100):
+            p.append("hasil_r tidak cocok dengan P&L dan risiko yang dihitung dari fill")
         # §3.4 dan §3.1: SL wajib, di sisi yang benar; §5 RR minimum.
         jarak_sl = t.arah * (t.entry - t.sl)
         jarak_tp = t.arah * (t.tp - t.entry)
@@ -156,11 +215,6 @@ def audit(trades, *, tahap, equity_awal=None):
             p.append("§3.4 SL tidak ada atau di sisi yang salah")
         elif jarak_tp / jarak_sl < MIN_RR - 1e-9:
             p.append(f"§5 RR {jarak_tp / jarak_sl:.2f} < {MIN_RR}")
-        if jarak_sl > 0:
-            hitung = jarak_sl * t.lot * CONTRACT_SIZE
-            if abs(hitung - t.risiko_usd) > 0.05 * t.risiko_usd + 0.01:
-                t.catatan_data.append(f"risiko_usd {t.risiko_usd:.2f} ≠ |entry−SL|×lot×{CONTRACT_SIZE:g} "
-                                      f"= {hitung:.2f}")
         # §4: bias berlawanan -> hanya smc.
         if t.bias_h4 != t.bias_h1 and t.strategi != "smc":
             p.append("§4 bias H4/H1 tidak searah, hanya smc yang boleh")
@@ -184,26 +238,31 @@ def audit(trades, *, tahap, equity_awal=None):
         if len(sesi_hari[d]) > 2:
             p.append("§2 lebih dari 2 sesi dalam sehari")
         # §3.4 batas kerugian: trade baru sesudah batas tercapai adalah pelanggaran.
-        if hari_r.get(d, 0.0) <= -2 + 1e-9:
+        if hari_r.get(d, 0) <= -2:
             p.append("§3.4 entry sesudah −2R hari itu")
         minggu = tuple(d.isocalendar()[:2])
-        if minggu_r.get(minggu, 0.0) <= -4 + 1e-9:
+        if minggu_r.get(minggu, 0) <= -4:
             p.append("§3.4 entry sesudah −4R minggu itu")
         if kalah_beruntun >= 2 and t.waktu < kalah_terakhir + timedelta(hours=1):
-            p.append("§3.4 entry < 1 jam sesudah entry loss beruntun kedua")
+            p.append("§3.4 entry < 1 jam sesudah loss beruntun kedua")
         # §3.4 / §8 ukuran risiko terhadap equity berjalan.
         if equity is not None:
-            batas = RISIKO_DRAWDOWN if (puncak and equity <= 0.9 * puncak) else batas_pct
+            batas = RISIKO_DRAWDOWN if equity <= Fraction(9, 10) * puncak else batas_pct
             batas = min(batas, batas_pct)
-            if t.risiko_usd > equity * batas / 100 + 1e-9:
-                p.append(f"§3 risiko {t.risiko_usd:.2f} USD > {batas:g}% equity ({equity * batas / 100:.2f})")
-            equity += t.hasil_r * t.risiko_usd
+            limit = equity * Fraction(str(batas)) / 100
+            audited_risk = max(risk, Fraction(str(t.risiko_usd)))
+            if audited_risk > limit:
+                p.append(f"§3 risiko {float(audited_risk):.2f} USD > {batas:g}% equity ({float(limit):.2f})")
+            equity += pnl
             puncak = max(puncak, equity)
-        hari_r[d] = hari_r.get(d, 0.0) + t.hasil_r
-        minggu_r[minggu] = minggu_r.get(minggu, 0.0) + t.hasil_r
-        if t.hasil_r < 0:
+        settled = t.exit_time or t.waktu
+        settlement_day = settled.date()
+        settlement_week = tuple(settlement_day.isocalendar()[:2])
+        hari_r[settlement_day] = hari_r.get(settlement_day, 0) + hasil
+        minggu_r[settlement_week] = minggu_r.get(settlement_week, 0) + hasil
+        if hasil < 0:
             kalah_beruntun += 1
-            kalah_terakhir = t.waktu
+            kalah_terakhir = settled
         else:
             kalah_beruntun = 0
     return trades
@@ -212,7 +271,8 @@ def audit(trades, *, tahap, equity_awal=None):
 def metrik(trades):
     """Urutan §9: kepatuhan, expectancy R, profit factor, baru P/L."""
     n = len(trades)
-    r = [t.hasil_r for t in trades]
+    reconciled = [_reconcile(t) for t in trades]
+    r = [float(hasil) for _, _, hasil in reconciled]
     menang = sum(x for x in r if x > 0)
     kalah = -sum(x for x in r if x < 0)
     patuh_jurnal = sum(t.checklist for t in trades)
@@ -225,7 +285,7 @@ def metrik(trades):
         profit_factor=(menang / kalah if kalah else (math.inf if menang else 0.0)),
         win_rate_pct=100 * sum(x > 0 for x in r) / n if n else 0.0,
         total_r=sum(r),
-        pnl_usd=sum(t.hasil_r * t.risiko_usd for t in trades),
+        pnl_usd=float(sum(pnl for _, pnl, _ in reconciled)),
         mulai=trades[0].waktu.date().isoformat() if n else None,
         selesai=trades[-1].waktu.date().isoformat() if n else None,
         baris_melanggar=sum(bool(t.pelanggaran) for t in trades),
@@ -238,16 +298,36 @@ def tambah_bulan(d, n):
     return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
 
 
-def baca_acuan(path, strategi):
+def _read_summary(path, strategi):
     with open(path, encoding="utf-8") as f:
         a = json.load(f)
-    if a.get("format") != "xauusd.run/summary/v1":
+    if not isinstance(a, dict) or a.get("format") != "xauusd.run/summary/v1":
         raise JurnalError("acuan bukan keluaran python -m xauusd.run --summary-json")
-    if a["data"].get("synthetic"):
-        raise JurnalError("acuan backtest memakai DATA SINTETIS; tidak sah sebagai acuan §8")
     if strategi not in a.get("strategi", {}):
         raise JurnalError(f"acuan tidak memuat strategi {strategi!r}")
     return a
+
+
+def _require_qualified_reference(acuan):
+    data = acuan.get("data") if isinstance(acuan, dict) else None
+    if not isinstance(data, dict):
+        raise JurnalError("metadata acuan tidak sah")
+    if data.get("synthetic") is True or data.get("jendela") == "SINTETIS":
+        raise JurnalError("acuan memakai DATA SINTETIS")
+    if data.get("jendela") != "DEVELOPMENT":
+        raise JurnalError("acuan harus berasal dari jendela DEVELOPMENT yang diizinkan")
+    try:
+        qualification_gate("historical")
+    except Blocked as exc:
+        raise JurnalError(f"acuan forward BLOCKED: {exc}") from exc
+    # No independently governed trust root or approved, bound reference exists today.
+    # Opening 03C alone must never enable forward eligibility.
+    raise JurnalError("acuan forward BLOCKED: bukti kualifikasi dan provenance independen belum tersedia")
+
+
+def baca_acuan(path, strategi):
+    acuan = _read_summary(path, strategi)
+    _require_qualified_reference(acuan)
 
 
 def deviasi(nilai, acuan):
@@ -257,10 +337,15 @@ def deviasi(nilai, acuan):
 
 
 def evaluasi(trades, *, strategi, tahap, acuan, equity_awal=None):
+    _require_qualified_reference(acuan)
+
+
+def analisis_sintetis(trades, *, strategi, tahap, acuan, equity_awal=None):
+    """Diagnostik mekanika dengan fixture sintetis, tanpa kelayakan operasional."""
     if tahap not in TAHAP:
         raise JurnalError(f"tahap harus salah satu dari {tuple(TAHAP)}")
-    if tahap == "live025" and equity_awal is None:
-        raise JurnalError("tahap live025 wajib --equity untuk memeriksa batas risiko 0,25%")
+    if equity_awal is None:
+        raise JurnalError("audit perbandingan wajib --equity untuk memeriksa batas risiko")
     audit(trades, tahap=tahap, equity_awal=equity_awal)
     milik = [t for t in trades if t.strategi == strategi]
     m = metrik(milik)
@@ -299,17 +384,17 @@ def evaluasi(trades, *, strategi, tahap, acuan, equity_awal=None):
             gagal.append(f"risiko melebihi 0,25% di baris {lebih}")
     acuan_gagal = not ref.get("tahap1_lolos")
     if acuan_gagal:
-        verdict, langkah, kode = "GAGAL", "kembali ke tahap 1: backtest strategi ini belum lolos (§8)", 5
+        verdict, langkah, kode = "GAGAL", "kontrol tahap 1 gagal", 5
     elif gagal and m["trade"] >= MIN_TRADE:
-        verdict, langkah, kode = "GAGAL", info["gagal"], 5
+        verdict, langkah, kode = "GAGAL", "kontrol sintetis gagal", 5
     elif kurang or gagal:
         verdict, kode = "BELUM CUKUP DATA", 4
-        langkah = "lanjutkan tahap ini sampai syarat minimum terpenuhi"
+        langkah = "sampel sintetis belum memenuhi syarat minimum"
         if gagal:
             langkah += "; yang sudah tidak memenuhi: " + "; ".join(gagal)
     else:
-        verdict, langkah, kode = "LOLOS", info["lolos"], 0
-    return dict(status=STATUS, tahap=info["nama"], strategi=strategi, verdict=verdict, langkah=langkah,
+        verdict, langkah, kode = "LOLOS", "kontrol sintetis lulus", 0
+    return dict(status="BLOCKED", mode="SINTETIS", tahap=info["nama"], strategi=strategi, verdict=verdict, langkah=langkah,
                 kode_keluar=kode, gagal=gagal, kurang=kurang, catatan=catatan, metrik=m, metrik_akun=m_akun,
                 tafsiran_deviasi="konservatif: expectancy R, win rate dan profit factor masing-masing ≤ ±30% "
                                  "(menunggu konfirmasi owner)",
@@ -371,8 +456,9 @@ def main(argv=None):
     ap.add_argument("--out", help="folder keluaran (forward.json, forward.md)")
     a = ap.parse_args(argv)
     try:
+        acuan = baca_acuan(a.acuan, a.strategi)
         rep = evaluasi(baca_jurnal(a.jurnal), strategi=a.strategi, tahap=a.tahap,
-                       acuan=baca_acuan(a.acuan, a.strategi), equity_awal=a.equity)
+                       acuan=acuan, equity_awal=a.equity)
     except (JurnalError, OSError, KeyError, json.JSONDecodeError) as exc:
         print(f"Input tidak sah: {exc}", file=sys.stderr)
         return 2

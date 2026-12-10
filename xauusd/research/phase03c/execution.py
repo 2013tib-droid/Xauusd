@@ -272,7 +272,10 @@ class Replay:
         if self.pending:
             self._reject("ENTRY_QUOTE_MISSING" if self.clock[0] >= self._expiry() else "INPUT_ENDED_PENDING")
         if self.position:
-            self._record("INCOMPLETE", reason="INPUT_ENDED_OPEN", resolution=self.resolution)
+            signal = self.position.signal
+            self._record("INCOMPLETE", reason="INPUT_ENDED_OPEN", resolution=self.resolution,
+                         trade_id=len(self.trades) + 1, signal_timestamp=signal.timestamp.isoformat(),
+                         direction=signal.direction)
         self.finished = True
 
 

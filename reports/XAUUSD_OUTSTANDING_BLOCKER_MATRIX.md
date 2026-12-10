@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.38, 10 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.40, 10 December 2026)
+
+> **C10 / Q12.** Q3 failed on the reviewed baseline ([PR #68 report](XAUUSD_Q3_INDEPENDENT_REVIEW.md)). Q3-F1–F5 have engineering remediation and await independent Q12 ([handoff](XAUUSD_C10_Q3_REMEDIATION.md)). B5, B16 owner decisions D-B16-1..3, and B17 remain open. B18/C7 and B20/Q6-F1 are tracked in parallel draft #69 and await independent review. Phase 04 BLOCKED, pilot NO-GO, historical data NOT QUALIFIED, profitability UNKNOWN.
 
 > **v1.38 delta (Q7 independent review of C1).** B13 (native realtime): the R51-IQA-01/02/03 integration on `main` (PR #60) was reviewed independently ([report](XAUUSD_Q7_C1_INDEPENDENT_REVIEW.md), separate Claude session, synthetic, Linux): R51-IQA-01 ACCEPTED, R51-IQA-02 ACCEPTED WITH LIMITATIONS (raw-table readers; quarantines made before `75dd179` and never reopened by C1 code are still exported by pre-R5.1 replay — owner evidence needed that none exist), R51-IQA-03 ACCEPTED → **CLOSED WITH LIMITATIONS**. New Q7-F1 LOW (a failed FAULT write with `DatabaseError` escapes as a raw exception; fail-closed) → task C8. Not a native or timing result: B8 (DC-IQA-01) and B20 unchanged; single-writer and pinned-checkout runbook rules stay mandatory. No gate changed.
 

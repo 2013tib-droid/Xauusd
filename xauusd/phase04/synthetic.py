@@ -68,8 +68,10 @@ def _generate(timeframe, reps, rollover_hour_utc, triple_weekday):
     skip_map = SkipMap.load(PROPOSAL_MAP).require_for(synthetic=True)
     units, ledger = [], Ledger()
     week = 0
+    weeks_per_fold = timedelta(weeks=reps)
     for fold, scenario in enumerate(FOLD_SCENARIOS):
         strategy = SCENARIOS[scenario][0]
+        fold_start = START + timedelta(weeks=week)
         for _ in range(reps):
             rows = scenario_inputs(START + timedelta(weeks=week), timeframe, scenario=scenario,
                                    resolution=config["execution"]["resolution"])
@@ -100,7 +102,7 @@ def verify_bridged(units):
         raise PermissionError("Isi aliran jembatan sintetis sudah berubah dari yang dibangkitkan.")
     if set(units.params) != set(DEFAULTS):
         raise PermissionError("Parameter generator jembatan tidak lengkap atau tidak dikenal.")
-    again, _ = _generate(**units.params)
-    if units_digest(again) != units.digest:
+    again, ledger = _generate(**units.params)
+    if units_digest(again) != units.digest or ledger != units.ledger:
         raise PermissionError("Aliran jembatan tidak bisa dibangkitkan ulang dari parameternya.")
     return units.provenance()

@@ -27,12 +27,12 @@ Aturan konversi (semua harga USD/oz):
 """
 
 from bisect import bisect_right
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 import math
 
 from xauusd.engine import CONTRACT_SIZE
-from xauusd.smallcap.units import SKIPPED, Unit
+from xauusd.smallcap.units import SKIPPED, Unit, validate_stream
 
 from .skipmap import NOT_AN_OPPORTUNITY
 
@@ -51,6 +51,8 @@ class Ledger:
     excluded: dict = field(default_factory=dict)       # alasan 03C -> jumlah (NOT_AN_OPPORTUNITY)
     source_reasons: dict = field(default_factory=dict)  # alasan 03C (exit/reject) -> jumlah
 
+    sources: list = field(default_factory=list)  # satu baris per peluang, termasuk pengecualian
+
     def add(self, other):
         self.opportunities += other.opportunities
         self.trades += other.trades
@@ -59,12 +61,13 @@ class Ledger:
             mine = getattr(self, name)
             for k, v in getattr(other, name).items():
                 mine[k] = mine.get(k, 0) + v
+        self.sources.extend(other.sources)
         return self
 
     def as_dict(self):
         return dict(opportunities=self.opportunities, trades=self.trades, censored=self.censored,
                     skips=dict(sorted(self.skips.items())), excluded=dict(sorted(self.excluded.items())),
-                    source_reasons=dict(sorted(self.source_reasons.items())))
+                    source_reasons=dict(sorted(self.source_reasons.items())), sources=list(self.sources))
 
 
 def _bump(d, k):
@@ -72,7 +75,7 @@ def _bump(d, k):
 
 
 def _iso(stamp):
-    if stamp.tzinfo is None:
+    if stamp.utcoffset() is None:
         raise ValueError("stempel waktu harus timezone-aware (UTC)")
     return stamp.astimezone(timezone.utc).isoformat()
 
@@ -175,56 +178,124 @@ def _skip_unit(opened, direction, category, *, segment, fold):
     return unit
 
 
-def units_from_account(account, quotes, skip_map, *, segment, fold, rollover_hour_utc, triple_weekday):
-    """Kembalikan (unit urut menurut opened, Ledger) untuk satu akun 03C yang sudah selesai."""
+def _event_stamp(event, name="observed_at"):
+    try:
+        return _iso(datetime.fromisoformat(event[name]))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"stempel {name} event tidak sah") from exc
+
+
+def _by_trade_id(rows):
+    indexed = {}
+    for row in rows:
+        key = row.get("trade_id")
+        if type(key) is not int or key <= 0 or key in indexed:
+            raise ValueError(f"trade_id hilang, tidak sah atau duplikat: {key!r}")
+        indexed[key] = row
+    return indexed
+
+
+def units_from_account(account, quotes, skip_map, *, segment, fold, rollover_hour_utc, triple_weekday,
+                       fold_window=None):
+    """Konversi atomik. Akun yang gagal rekonsiliasi tidak menghasilkan unit."""
     if not getattr(account, "finished", False):
         raise ValueError("akun replay belum finish(): peluang yang masih pending tidak bisa dibukukan")
-    book = QuoteBook(quotes)
     events = account.events
-    entries = {e["trade_id"]: e for e in events if e["event"] == "ENTRY"}
-    exits = {e["trade_id"]: e for e in events if e["event"] == "EXIT"}
-    rejected = [e for e in events if e["event"] == "REJECTED"]
-    incomplete = [e for e in events if e["event"] == "INCOMPLETE"]
-    opportunities = sum(s.entry_at is not None for s in account.signals)
-    if opportunities != len(entries) + len(rejected):
-        raise ValueError(f"pembukuan peluang tidak cocok: {opportunities} sinyal ber-entry_at, "
-                         f"{len(entries)} ENTRY + {len(rejected)} REJECTED")
-    if set(exits) != {t["trade_id"] for t in account.trades} or len(exits) != len(account.trades):
-        raise ValueError("EXIT dan daftar trade 03C tidak cocok")
-    if len(entries) != len(exits) + len(incomplete) or len(incomplete) > 1:
-        raise ValueError("ENTRY harus = EXIT + posisi terbuka saat input habis (maksimal satu)")
-    signals = {}
-    for s in account.signals:
-        if s.entry_at is not None:
-            signals.setdefault(s.timestamp.isoformat(), s)
+    entries, exits, incomplete = (
+        _by_trade_id(e for e in events if e["event"] == kind)
+        for kind in ("ENTRY", "EXIT", "INCOMPLETE")
+    )
+    trades = _by_trade_id(account.trades)
+    if exits.keys() != trades.keys() or exits.keys() & incomplete.keys() or (
+        entries.keys() != exits.keys() | incomplete.keys() or len(incomplete) > 1
+    ):
+        raise ValueError("ENTRY, EXIT, INCOMPLETE dan daftar trade 03C tidak cocok")
 
-    ledger = Ledger(opportunities=opportunities)
-    out = []
-    for trade in account.trades:
-        unit, reason = _trade_unit(trade, entries[trade["trade_id"]], exits[trade["trade_id"]], book,
-                                   segment=segment, fold=fold, rollover_hour_utc=rollover_hour_utc,
-                                   triple_weekday=triple_weekday)
-        out.append(unit)
-        ledger.trades += 1
-        ledger.censored += unit.censored
-        _bump(ledger.source_reasons, f"EXIT:{reason}")
-    pending_skips = []
-    for e in rejected:
-        signal = signals.get(e["signal_timestamp"])
-        if signal is None:
-            raise ValueError(f"REJECTED tanpa sinyal asal: {e['signal_timestamp']}")
-        pending_skips.append((e["reason"], e["observed_at"], signal.direction))
-    if incomplete:
-        open_ids = sorted(set(entries) - set(exits))
-        entry = entries[open_ids[0]]
-        pending_skips.append(("INPUT_ENDED_OPEN", entry["observed_at"], entry["direction"]))
-    for reason, opened, direction in pending_skips:
-        _bump(ledger.source_reasons, f"REJECTED:{reason}")
-        category = skip_map.category(reason)
-        if category == NOT_AN_OPPORTUNITY:
-            _bump(ledger.excluded, reason)
+    signals = {}
+    for signal in account.signals:
+        if signal.entry_at is None:
             continue
-        _bump(ledger.skips, category)
-        out.append(_skip_unit(opened, direction, category, segment=segment, fold=fold))
+        identity = _iso(signal.timestamp)
+        if identity in signals or signal.direction not in ("LONG", "SHORT"):
+            raise ValueError(f"identitas atau arah sinyal tidak sah: {identity}")
+        signals[identity] = signal
+
+    ledger = Ledger(opportunities=len(signals))
+    book = QuoteBook(quotes)
+    out = []
+    used = set()
+    bounds = tuple(_iso(t) for t in fold_window) if fold_window is not None else None
+    if bounds is not None and (len(bounds) != 2 or bounds[0] >= bounds[1]):
+        raise ValueError("batas fold tidak sah")
+    for event in events:
+        kind = event["event"]
+        if kind not in ("ENTRY", "REJECTED"):
+            continue
+        identity = _event_stamp(event, "signal_timestamp")
+        opened = _event_stamp(event)
+        signal = signals.get(identity)
+        if (signal is None or identity in used or opened < identity
+                or (kind == "ENTRY" and opened < _iso(signal.entry_at))):
+            raise ValueError(f"{kind} tidak cocok dengan sinyal asal: {identity}")
+        used.add(identity)
+        trade_id = event.get("trade_id") if kind == "ENTRY" else None
+        source = dict(segment=segment, fold=fold, signal_timestamp=identity, trade_id=trade_id,
+                      opened=opened, direction=signal.direction)
+        end = opened
+        unit = None
+        if kind == "ENTRY":
+            if event.get("direction") != signal.direction:
+                raise ValueError(f"arah ENTRY tidak cocok: {trade_id}")
+            for attr, field in (("strategy_id", "strategy"), ("timeframe", "timeframe"),
+                                ("config_hash", "config_hash")):
+                if hasattr(signal, attr) and getattr(signal, attr) != event.get(field):
+                    raise ValueError(f"{field} ENTRY tidak cocok: {trade_id}")
+            if trade_id in trades:
+                trade, exit_event = trades[trade_id], exits[trade_id]
+                end = _event_stamp(exit_event)
+                if (opened != _iso(trade["opened"]) or end != _iso(trade["closed"])
+                        or end <= opened or trade.get("direction") != signal.direction):
+                    raise ValueError(f"waktu atau arah trade tidak cocok: {trade_id}")
+                unit, reason = _trade_unit(trade, event, exit_event, book, segment=segment, fold=fold,
+                                           rollover_hour_utc=rollover_hour_utc, triple_weekday=triple_weekday)
+                cfg = getattr(account, "cfg", None)
+                if cfg is not None:
+                    hold_limit = trade["opened"] + timedelta(minutes=cfg.max_hold_minutes)
+                    allowance = count_nights(trade["opened"], hold_limit, rollover_hour_utc=rollover_hour_utc,
+                                             triple_weekday=triple_weekday)
+                    unit = replace(unit, carry_nights=allowance)
+                ledger.trades += 1
+                ledger.censored += unit.censored
+                _bump(ledger.source_reasons, f"EXIT:{reason}")
+                source["category"] = "TRADE"
+            else:
+                terminal = incomplete[trade_id]
+                end = _event_stamp(terminal)
+                reason = terminal.get("reason")
+                if (end < opened or reason != "INPUT_ENDED_OPEN"
+                        or _event_stamp(terminal, "signal_timestamp") != identity
+                        or terminal.get("direction") != signal.direction):
+                    raise ValueError(f"INCOMPLETE tidak cocok: {trade_id}")
+        else:
+            reason = event["reason"]
+
+        if bounds is not None and not bounds[0] <= identity <= opened <= end < bounds[1]:
+            raise ValueError(f"peluang di luar batas fold: {identity}")
+        if unit is None:
+            _bump(ledger.source_reasons, f"REJECTED:{reason}")
+            category = skip_map.category(reason)
+            source["category"] = category
+            if category == NOT_AN_OPPORTUNITY:
+                _bump(ledger.excluded, reason)
+            else:
+                _bump(ledger.skips, category)
+                unit = _skip_unit(opened, signal.direction, category, segment=segment, fold=fold)
+        ledger.sources.append(dict(source, reason=reason, observed_end=end, fold_window=bounds))
+        if unit is not None:
+            out.append(replace(unit, source_id=identity))
+    if used != signals.keys():
+        raise ValueError("pembukuan peluang: ada sinyal ber-entry_at tanpa ENTRY atau REJECTED")
     out.sort(key=lambda u: (datetime.fromisoformat(u.opened), bool(u.skip_reason)))
+    if out:
+        validate_stream(out)
     return out, ledger
