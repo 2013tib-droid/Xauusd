@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.30, 10 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.31, 10 December 2026)
+
+> **v1.31 delta.** B13 (native realtime): the R51-IQA-01/02/03 fixes from `codex/coordinated-collector` are integrated over R5.2 (C1, [report](PHASE_05C_R51_IQA_INTEGRATION.md)): classified `CAPTURE_ACK_FAILED` stop, schema gate against pre-R5.1 replay, recovery commits bound to the capture deadline. Same-author tests only; independent QA (log §2a Q7) pending. Not a native or timing result: B8 (DC-IQA-01) and B20 unchanged. The pilot runbook's single-writer and pinned-checkout rules stay mandatory. No gate changed.
 
 > **v1.30 delta (catch-up from v1.27).** This matrix was not updated by v1.28, W-NAT's merge or v1.29. B18: the owner's `cekdata` revision **is published** (PR #52, `5b27e83`, merged 9 Dec 16:43 UTC with 0 reviews); the post-merge independent review (log §2a Q1, proposed finding IQA-1209-04) is open, and the diagnostic backtest relies on it. B20: the W-NAT fix **is on `main`** (PR #55, `b6fdd5c`, merged 10 Dec 00:16 UTC with 0 reviews); independent QA (Q6) and the owner native re-run (L8) are pending. v1.28's proposed findings IQA-1209-01..05 are not rows here until their evidence is verified (log §2a Q4). No gate changed: Phase 04 BLOCKED / NOT AUTHORIZED, realtime pilot NO-GO, historical data NOT QUALIFIED, backup NOT ESTABLISHED, profitability UNKNOWN.
 

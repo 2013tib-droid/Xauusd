@@ -102,7 +102,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p class="hint">Per log versi 1.30, 10 Desember 2026 (audit kelengkapan catatan PR #38–#58: semuanya sudah merge, tidak ada yang punya review GitHub; bagian log dan blocker matrix yang bolong atau basi sudah dilengkapi; tidak ada status, gate atau verdict yang berubah; sebelumnya v1.29: papan kerja resmi kini ada di log master §2a, halaman ini hanya ringkasan dan detail pelengkap; PR #50, #53, #55–#58 sudah merge; sebelumnya v1.28: laporan eksekusi owner di laptop Windows dicatat apa adanya; PR #52 dan PR #55 sudah merge tanpa review independen; lima temuan review independen masih berstatus <em>usulan</em>; sebelumnya v1.27: B1/CR-IQA-01 ditutup dengan keterbatasan: F0 diterima review independen PR #46, F1/F2 keterbatasan yang kamu terima; sebelumnya v1.26: spec Standard/Micro dan kelayakan modal; zona <code>NY+7</code>; backtest diagnostik reproducible dengan holdout terkunci; penjaga kredensial di check wajib; alat kepadatan tick dan runbook pilot 2 jam; koreksi: perbaikan R51-IQA belum di <code>main</code>; sebelumnya v1.25: perbaikan simulator B16 di PR #42 menunggu tinjauan ulang; tiga celah CI ditutup; pelindung holdout <code>--until</code>; revisi <code>cekdata</code> milikmu belum ada di GitHub; sebelumnya v1.24: riset bukti broker C1–C3 tercatat sebagai pra-bukti: situs XM dan Dukascopy menolak akses dari cloud, jadi C2 belum terjawab; sebelumnya v1.23: kode riset 03B/03C kini ada di <code>main</code> lewat PR #31; paket review independen B1/B16 siap; perbaikan CI check <code>uji</code> yang saling membatalkan; sebelumnya v1.22 tes mutan simulator 23/23 dan OA-IQA-02/03).</p>
+  <p class="hint">Per log versi 1.31, 10 Desember 2026 (C1: perbaikan R51-IQA-01/02/03 dari cabang Codex diintegrasikan ke atas R5.2, masih menunggu QA independen Q7; PR #59 sudah merge; sebelumnya v1.30: audit kelengkapan catatan PR #38–#58: semuanya sudah merge, tidak ada yang punya review GitHub; bagian log dan blocker matrix yang bolong atau basi sudah dilengkapi; tidak ada status, gate atau verdict yang berubah; sebelumnya v1.29: papan kerja resmi kini ada di log master §2a, halaman ini hanya ringkasan dan detail pelengkap; PR #50, #53, #55–#58 sudah merge; sebelumnya v1.28: laporan eksekusi owner di laptop Windows dicatat apa adanya; PR #52 dan PR #55 sudah merge tanpa review independen; lima temuan review independen masih berstatus <em>usulan</em>; sebelumnya v1.27: B1/CR-IQA-01 ditutup dengan keterbatasan: F0 diterima review independen PR #46, F1/F2 keterbatasan yang kamu terima; sebelumnya v1.26: spec Standard/Micro dan kelayakan modal; zona <code>NY+7</code>; backtest diagnostik reproducible dengan holdout terkunci; penjaga kredensial di check wajib; alat kepadatan tick dan runbook pilot 2 jam; koreksi: perbaikan R51-IQA belum di <code>main</code>; sebelumnya v1.25: perbaikan simulator B16 di PR #42 menunggu tinjauan ulang; tiga celah CI ditutup; pelindung holdout <code>--until</code>; revisi <code>cekdata</code> milikmu belum ada di GitHub; sebelumnya v1.24: riset bukti broker C1–C3 tercatat sebagai pra-bukti: situs XM dan Dukascopy menolak akses dari cloud, jadi C2 belum terjawab; sebelumnya v1.23: kode riset 03B/03C kini ada di <code>main</code> lewat PR #31; paket review independen B1/B16 siap; perbaikan CI check <code>uji</code> yang saling membatalkan; sebelumnya v1.22 tes mutan simulator 23/23 dan OA-IQA-02/03).</p>
 
   <div class="summary">
     <div class="tile">
@@ -194,7 +194,7 @@
     <table class="reg">
       <thead><tr><th>Siapa</th><th>Yang masih terbuka</th></tr></thead>
       <tbody>
-        <tr><td>Claude / cloud</td><td>C1 perbaikan R51-IQA ke atas R5.2 · C2 perbaikan W-NAT (PR #55, sudah merge tanpa review) menunggu uji ulang native di laptopmu · C3 cocokkan profil dengan simbol <code>GOLD</code> hasil export · C4 retensi journal · C5 jembatan Phase 04 (PR #51) menunggu validasi</td></tr>
+        <tr><td>Claude / cloud</td><td>C1 perbaikan R51-IQA ke atas R5.2 <span class="tag cond">MENUNGGU QA</span> (v1.31) · C2 perbaikan W-NAT (PR #55, sudah merge tanpa review) menunggu uji ulang native di laptopmu · C3 cocokkan profil dengan simbol <code>GOLD</code> hasil export · C4 retensi journal · C5 jembatan Phase 04 (PR #51) menunggu validasi</td></tr>
         <tr><td>Owner / laptop</td><td>L1 <span class="tag ok">SELESAI</span> (PR #52) · keputusan D-TZ · L3 screenshot candle · L5 butuh izin tertulis · L6 OAuth langkah 2–4 · uji ulang native W-NAT (<code>tools/owner/uji_native_05c.ps1</code>) dan sinkron jam · keputusan W-NAT-06/07 · L7 pilot <span class="tag no">NO-GO</span> · keputusan D-B16-1..3, D-H1, D-SCOPE, LOW-3, disposisi cache I1/I2</td></tr>
         <tr><td>QA independen</td><td>Q1 review PR #52 sesudah merge (paling dulu) · Q6 review PR #55 (W-NAT) · Q2 review v1.26 · Q3 review PR #51 · Q4 temuan IQA-1209 · Q5 verifikasi native</td></tr>
       </tbody>
@@ -277,7 +277,7 @@
   </ol>
 
   <div class="here">
-    📍 <strong>Kamu di sini (v1.30).</strong> Laporan eksekusi 9 Des sudah dicatat (<a href="#eksekusi-owner">rinciannya</a>): data 2020–2022 ada di laptopmu tetapi <strong>belum qualified</strong>, OAuth baru preflight, backup belum ada, dan PR #52 serta PR #55 sudah merge tanpa review independen. Tugas 8 sesi laptop 9 Des (native Windows 05C) <strong>FAIL</strong>: 33 tes realtime gagal di laptopmu; perbaikan engineering ada di PR #55 (sudah merge 10 Des, tanpa review) dan masih menunggu QA independen serta uji ulang di laptopmu (<a href="tugas.html">perintahnya di halaman tugas</a>). Tugas 9 (kesiapan backtest diagnostik) <strong>BLOCKED</strong>. B1 (CR-IQA-01) ditutup dengan keterbatasan, jadi tidak lagi memblokir Phase 04 — tapi Phase 04 tetap butuh data berkualifikasi dan izin tertulismu. Simulator USD 100 lengkap untuk mekanika (tidak ada temuan HIGH/MED terbuka); review ulang B16 di PR #46 menyatakan perbaikannya diterima, tinggal keputusanmu D-B16-1..3. Dengan spec GOLD.i# yang kamu laporkan, USD 100 tidak memuat 0,01 lot pada SL 12–21 di risiko 0,5–7% (TRADING_PLAN §3.2); akun Micro belum ada buktinya. Alat backtest diagnostik 2020–2022 sudah siap dan menolak membuka holdout. Langkah berikutnya ada di <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_OWNER_LAPTOP_TASKS_V126.md">lembar tugas laptop</a> (L1–L7). Pilot realtime dan Phase 04 tetap butuh izin tertulismu. Belum ada strategi yang terbukti, dan belum ada izin trading live.
+    📍 <strong>Kamu di sini (v1.31).</strong> Laporan eksekusi 9 Des sudah dicatat (<a href="#eksekusi-owner">rinciannya</a>): data 2020–2022 ada di laptopmu tetapi <strong>belum qualified</strong>, OAuth baru preflight, backup belum ada, dan PR #52 serta PR #55 sudah merge tanpa review independen. Tugas 8 sesi laptop 9 Des (native Windows 05C) <strong>FAIL</strong>: 33 tes realtime gagal di laptopmu; perbaikan engineering ada di PR #55 (sudah merge 10 Des, tanpa review) dan masih menunggu QA independen serta uji ulang di laptopmu (<a href="tugas.html">perintahnya di halaman tugas</a>). Tugas 9 (kesiapan backtest diagnostik) <strong>BLOCKED</strong>. B1 (CR-IQA-01) ditutup dengan keterbatasan, jadi tidak lagi memblokir Phase 04 — tapi Phase 04 tetap butuh data berkualifikasi dan izin tertulismu. Simulator USD 100 lengkap untuk mekanika (tidak ada temuan HIGH/MED terbuka); review ulang B16 di PR #46 menyatakan perbaikannya diterima, tinggal keputusanmu D-B16-1..3. Dengan spec GOLD.i# yang kamu laporkan, USD 100 tidak memuat 0,01 lot pada SL 12–21 di risiko 0,5–7% (TRADING_PLAN §3.2); akun Micro belum ada buktinya. Alat backtest diagnostik 2020–2022 sudah siap dan menolak membuka holdout. Langkah berikutnya ada di <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_OWNER_LAPTOP_TASKS_V126.md">lembar tugas laptop</a> (L1–L7). Pilot realtime dan Phase 04 tetap butuh izin tertulismu. Belum ada strategi yang terbukti, dan belum ada izin trading live.
     Papan kerja resmi: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md#2a-work-board-canonical-v129">log master §2a</a>.
   </div>
 
@@ -366,7 +366,7 @@
     <span class="tag cond">MED</span><span><strong>W-NAT-06/07</strong> Cacat fsync yang sama dan impor <code>fcntl</code> ada di <code>xauusd/data_pipeline</code> (dipatok gerbang freeze low-storage). Tidak diubah; butuh keputusanmu: buka freeze untuk port Windows atau nyatakan pipeline akuisisi khusus Linux.</span>
     <span class="tag cond">MED</span><span><strong>DC-IQA-01</strong> Timing pemulihan collector perlu diukur di Windows/MT5. (kamu, native) Baru bisa sesudah uji ulang W-NAT lulus. Catatan W-NAT-09: suite 05A jauh lebih lambat di Windows karena setiap commit SQLite <code>synchronous=FULL</code> memanggil <code>FlushFileBuffers</code>; ini tidak dilonggarkan.</span>
     <span class="tag lock">LOW</span><span><strong>GOV-IQA-02</strong> PR #13 basi, sebaiknya ditutup. <strong>OA-IQA-01</strong> adopsi tes independen OAuth. 8 Des: <strong>OA-IQA-02</strong> dikerjakan (kode keluar 4 saat endpoint token terganggu sementara, jadi tidak perlu login ulang) dan <strong>OA-IQA-03</strong> didokumentasikan (reset manual setelah crash saat instalasi pertama, runbook §6). Keduanya menunggu QA independen; prosedur PowerShell belum dicoba di Windows.</span>
-    <span class="tag cond">LOW</span><span><strong>R51-IQA-01/02/03</strong> v1.26 koreksi: ditutup di cabang <code>codex/coordinated-collector</code>, tetapi perbaikannya <em>tidak pernah</em> digabung ke <code>main</code>. Di <code>main</code> masih terbuka (R51-IQA-01 direproduksi tes xfail strict). Penggabungan = tugas engineering; runbook pilot menegakkan satu writer dan satu checkout terpatok.</span>
+    <span class="tag cond">LOW</span><span><strong>R51-IQA-01/02/03</strong> v1.31: perbaikan dari cabang <code>codex/coordinated-collector</code> kini diintegrasikan ke atas R5.2 (C1, <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/PHASE_05C_R51_IQA_INTEGRATION.md">laporan</a>). Tes xfail strict R51-IQA-01 kini lulus. Masih tes penulis sendiri, jadi <strong>menunggu QA independen (Q7)</strong>. Aturan satu writer dan satu checkout terpatok di runbook pilot tetap wajib.</span>
     <span class="tag ok">TUTUP</span><span>Proteksi <code>main</code> (v1.20, ruleset aktif), RT-DQA-01 (sintetis), LS-IQA-01–05 (engineering), HDR2 R3, engineering OAuth, B1 (CLOSED WITH LIMITATIONS lewat D1).</span>
   </div>
 </div>
@@ -630,6 +630,19 @@
       <li>Tabel lengkap per PR ada di <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md">log master</a> §4. Hanya dokumentasi: tidak ada kode, gate, verdict, status tugas atau keputusanmu yang berubah.</li>
     </ul>
   </details>
+
+  <details class="hist" open>
+    <summary>10 Des — C1: perbaikan R51-IQA digabung ke atas R5.2 <span class="code">v1.31</span></summary>
+    <ul>
+      <li>Sisa pekerjaan Codex dari 6–7 Des (<span class="code">9023a40</span>, <span class="code">82f5177</span>) tidak pernah digabung ke <code>main</code>. Sekarang logikanya dipindahkan ke kode R5.2 tanpa mengubah perilaku R5.2.</li>
+      <li><strong>R51-IQA-01:</strong> kalau konfirmasi (ACK) sesudah data tersimpan tepat waktu gagal, collector kini berhenti dengan alasan jelas <code>CAPTURE_ACK_FAILED</code> dan mencatat FAULT, bukan berhenti tanpa penjelasan. Data tetap dikarantina.</li>
+      <li><strong>R51-IQA-02:</strong> journal yang dikarantina diberi penanda di <code>settings</code>, sehingga kode replay versi lama gagal sebelum membaca isinya.</li>
+      <li><strong>R51-IQA-03:</strong> commit recovery kini tunduk pada batas waktu publikasi yang sama dengan batch biasa.</li>
+      <li>Bukti lokal (sintetis): suite realtime 642 lulus; tes lain 1150 lulus; kontrol negatif di kode lama 5 gagal, sesuai harapan. Ini tes penulis sendiri, <strong>bukan QA independen</strong>.</li>
+      <li>Tidak ikut digabung: perubahan IPC <code>sdk_worker</code> (urusan timing DC-IQA-01, dipisah supaya tidak tercampur dengan uji ulang native W-NAT), lock satu-writer tingkat OS, dan alat rebuild journal (C4). Aturan satu writer di runbook pilot tetap wajib.</li>
+      <li>Verdict tetap: pilot realtime <strong>NO-GO</strong>, DC-IQA-01 terbuka, native Windows belum terverifikasi, Phase 04 <strong>BLOCKED</strong>.</li>
+    </ul>
+  </details>
 </div>
 
 <div class="note info">
@@ -645,7 +658,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.30. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.31. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -654,7 +667,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.30 · diperbarui 10 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.31 · diperbarui 10 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 

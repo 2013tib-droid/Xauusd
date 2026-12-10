@@ -29,7 +29,7 @@ from xauusd.realtime.market_data.storage_limits import (
 from xauusd.realtime.market_data.tick_density import (
     EXIT_EMPTY, EXIT_INVALID, EXIT_OK, LABEL_JOURNAL, LABEL_SYNTHETIC, DensityError, measure, percentile,
 )
-from xauusd.realtime.market_data.tick_journal import TickJournal, encode
+from xauusd.realtime.market_data.tick_journal import CaptureAckFailed, TickJournal, encode
 
 ROOT = Path(__file__).resolve().parents[2]
 BINDING = ["DEMO LIVE", 7001, "uji-densitas-server", {"symbol": "XAUUSD", "tick_size": 0.01}]
@@ -361,11 +361,11 @@ def test_open_readonly_reads_committed_wal_of_a_running_writer(tmp_path):
         open_readonly(tmp_path / "tidak-ada.db")
 
 
-# ---------------------------------------------------------------- residual R5.1 yang masih terbuka di main
+# ---------------------------------------------------------------- residual R5.1 (R51-IQA-01)
+# Dulu xfail strict karena perbaikannya hanya ada di codex/coordinated-collector.
+# Perbaikan `9023a40`/`82f5177` kini diintegrasikan di atas R5.2, jadi tes ini wajib lulus.
 
 
-@pytest.mark.xfail(strict=True, reason="R51-IQA-01 masih terbuka di main: kegagalan ACK tidak diklasifikasi. "
-                                       "Remediasinya ada di branch codex/coordinated-collector (belum digabung).")
 def test_r51_iqa_01_ack_failure_after_timely_commit_is_classified(tmp_path):
     path = tmp_path / "ack.db"
     rows = ((Tick(T0 + 500, 2650.10, 2650.35, 0.0, 0, 6, 0.0), 1),)
@@ -392,4 +392,6 @@ def test_r51_iqa_01_ack_failure_after_timely_commit_is_classified(tmp_path):
     with closing(sqlite3.connect(path)) as db:
         # Payload ter-commit tepat waktu, tetapi journal tertahan karantina tanpa FAULT penjelas.
         assert db.execute("SELECT count(*) FROM capture_publication_pending").fetchone()[0] == 1
-    assert "CAPTURE_ACK" in str(raised.value), repr(raised.value)
+    assert isinstance(raised.value, CaptureAckFailed), repr(raised.value)
+    assert str(raised.value) == "CAPTURE_ACK_FAILED"
+    assert isinstance(raised.value.__cause__, sqlite3.OperationalError)

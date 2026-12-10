@@ -125,6 +125,10 @@ class CaptureDeadlineExpired(Exception):
         super().__init__("CAPTURE_COMMIT_OVERRUN" if committed else "CAPTURE_STALE")
 
 
+class CaptureAckFailed(Exception):
+    """A committed payload could not be acknowledged for publication (R51-IQA-01)."""
+
+
 def check_capture_deadline(deadline_ns, timer_ns):
     if deadline_ns is not None and timer_ns() >= deadline_ns:
         raise CaptureDeadlineExpired()
@@ -235,6 +239,11 @@ class TickJournal:
             raise ValueError("Invalid origin or closure interval")
         self.closures = tuple(sorted(closures))
         self.config = encode({"binding": binding, "origin_ms": origin_ms, "closures": self.closures})
+        # R51-IQA-02: selama karantina publikasi, settings memuat kunci tambahan
+        # ini. Replay pra-R5.1 meneruskan settings apa adanya ke konstruktornya
+        # dan menolak kunci yang tidak dikenal, jadi ia tidak bisa mengekspor
+        # journal yang dikarantina. Ditulis atomik bersama marker karantina.
+        self.pending_config = encode(dict(json.loads(self.config), publication_unconfirmed=True))
         self.writer_epoch = None
         self.db = sqlite3.connect(path, timeout=busy_timeout)
         self.db.create_function("r5_writer_protocol", 0, lambda: 1, deterministic=True)
@@ -270,9 +279,15 @@ class TickJournal:
                                     (minute(origin_ms), minute(origin_ms), 0))
                     if origin_ms % MINUTE:
                         self._mark(minute(origin_ms), "PARTIAL_START")
-                elif stored[0] != self.config:
+                elif stored[0] != self.config and not (
+                    stored[0] == self.pending_config and _publication_pending(self.db)
+                ):
                     raise RuntimeError("Batch journal binding or configuration changed")
                 self._install_publication_guard()
+                if stored is not None and stored[0] == self.config and _publication_pending(self.db):
+                    # Karantina lama (R5.1/R5.2) dinaikkan ke gerbang skema tanpa
+                    # menghapus marker; marker tidak pernah dibersihkan di tempat.
+                    self.db.execute("UPDATE settings SET value=?", (self.pending_config,))
                 self.db.execute("DROP INDEX IF EXISTS coverage_due")
                 if not self.db.execute("SELECT 1 FROM coverage_schema").fetchone():
                     self._restore_coverage(minute(origin_ms))
@@ -410,13 +425,22 @@ class TickJournal:
                 raise ValueError("Unknown journal input")
             if deadline_ns is not None:
                 self.db.execute("INSERT INTO capture_publication_pending VALUES (?)", (input_id,))
+                self.db.execute("UPDATE settings SET value=?", (self.pending_config,))
                 check_capture_deadline(deadline_ns, timer_ns)
                 self.db.commit()
                 if timer_ns() >= deadline_ns:
                     raise CaptureDeadlineExpired(committed=True)
                 # A durable payload commit was observed within the deadline.
                 # Until this acknowledgement commits, readers fail closed.
-                self.db.execute("DELETE FROM capture_publication_pending WHERE input_id=?", (input_id,))
+                # R51-IQA-01: any failure of the acknowledgement transaction is a
+                # distinct, classified stop; the marker stays and readers refuse.
+                try:
+                    self.db.execute("BEGIN IMMEDIATE")
+                    self.db.execute("DELETE FROM capture_publication_pending WHERE input_id=?", (input_id,))
+                    self.db.execute("UPDATE settings SET value=?", (self.config,))
+                    self.db.commit()
+                except sqlite3.Error as error:
+                    raise CaptureAckFailed("CAPTURE_ACK_FAILED") from error
         return claimed_epoch
 
     @staticmethod
@@ -486,10 +510,13 @@ class TickJournal:
         """, (deferred_limit,)).fetchone()[0]
         return max(0, now_ms - (oldest or now_ms)), max(0, now_ms - (due or now_ms)), deferred
 
-    def recover(self, interval, pages, at_ms, checkpoint, *, failure=None):
+    def recover(self, interval, pages, at_ms, checkpoint, *, failure=None,
+                deadline_ns=None, timer_ns=None):
+        # R51-IQA-03: an operational recovery commit obeys the same publication
+        # deadline and quarantine marker as a foreground BATCH.
         self.append("RECOVERY", at_ms, {
             "interval": list(interval), "pages": self._encode_pages(pages), "failure": failure,
-        }, expected=checkpoint)
+        }, expected=checkpoint, deadline_ns=deadline_ns, timer_ns=timer_ns)
 
     def _unresolved(self, low, high, at_ms):
         full = self.db.execute("""
