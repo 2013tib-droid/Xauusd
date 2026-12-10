@@ -1,5 +1,7 @@
 # Review independen Q1 dan Q4 — `cekdata` pasca-merge PR #52 dan verifikasi IQA-1209-01..05
 
+> **Pembaruan v1.34 (C6).** Temuan Q1-F1, Q1-F2 dan Q1-F3 sudah diperbaiki di `xauusd/cekdata.py` (log v1.34). Tanda xfail di `tests/test_cekdata_q1_kontrol_negatif.py` sudah dihapus. Perbaikan itu ditulis oleh sesi yang sama dengan review ini, jadi perlu review independen terpisah (log §2a Q9). Isi laporan di bawah ini tetap seperti saat review, pada basis `5b784f1`.
+
 **Tanggal:** 10 Desember 2026. **Basis:** `main` = `5b784f1` (PR #61, v1.32). **Branch review:** `claude/clever-ride-uoveh1`.
 **Lingkup:** log §2a Q1 dan Q4. **Kode produksi tidak diubah.** Yang ditambahkan hanya laporan ini, satu berkas tes
 (`tests/test_cekdata_q1_kontrol_negatif.py`), dan pembaruan catatan proyek (log v1.33, blocker matrix B18, `web/progres.html`).

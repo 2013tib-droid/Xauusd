@@ -9,8 +9,8 @@ Dua kebenaran dasar dibangkitkan:
              pasar tetap mengikuti New York (jeda 17:00 NY). Ini pola yang dilaporkan owner
              untuk XM (log v1.28: 2020–2022 Athens 1 minggu meleset, NY+7 11).
 
-Tes bertanda xfail(strict=True) mengunci cacat yang DITEMUKAN review ini tanpa mengubah kode
-produksi. Kalau engineering memperbaikinya, tes itu menjadi XPASS dan gagal — hapus tandanya.
+Review Q1 (v1.33) mengunci temuan Q1-F1/F2/F3 sebagai xfail ketat. C6 (v1.34) memperbaiki
+ketiganya di xauusd/cekdata.py; tandanya sudah dihapus dan tes di sini kini mengunci perbaikannya.
 """
 
 from __future__ import annotations
@@ -176,29 +176,28 @@ def test_minggu_transisi_simetris_untuk_server_ny7(palsu, folder):
 
 @pytest.mark.parametrize("kebenaran, salah", [("NY+7", "Europe/Athens"), ("Europe/Athens", "NY+7")])
 def test_pasangan_athens_ny7_tidak_sama_sama_ok(palsu, folder, kebenaran, salah):
-    """Zona pasangan yang salah tidak boleh OK tanpa catatan. Saat ini: CATATAN (BOLEH LANJUT)
-    dengan daftar minggu meleset; zona yang benar OK."""
+    """Zona pasangan yang salah tidak boleh lolos. Sejak C6: STOP karena pasangannya lebih
+    cocok (dulu hanya CATATAN, Q1-F2); zona yang benar OK."""
     path = _tulis(folder / f"pasangan_{kebenaran.replace('/', '_')}.csv", palsu, kebenaran)
     benar_z = _zona(cekdata.periksa(path, kebenaran, SEKARANG)[0])
     salah_z = _zona(cekdata.periksa(path, salah, SEKARANG)[0])
     assert benar_z.level == cekdata.OK
-    assert salah_z.level == cekdata.CATATAN
+    assert salah_z.level == cekdata.STOP
     assert any("minggu" in d and "bergeser 1 jam" in d for d in salah_z.detail)
+    assert any(d.startswith(f"Zona lain lebih cocok dengan data ini: {kebenaran}") for d in salah_z.detail)
     tz, _ = cekdata.pilih_zona(path)
     assert tz == kebenaran
 
 
-@pytest.mark.xfail(strict=True, reason="Q1-F2: catatan DST selalu menyebut 'Wajar untuk Europe/Athens', "
-                   "juga ketika zona yang dipakai NY+7 dan Athens-lah yang cocok")
-def test_catatan_dst_tidak_menyalahkan_zona_yang_salah(palsu, folder):
+def test_catatan_dst_menyebut_zona_yang_dipakai(palsu, folder):
+    # Q1-F2: dulu teksnya selalu "Wajar untuk Europe/Athens", juga saat zona yang dipakai NY+7.
     path = _tulis(folder / "pasangan_label.csv", palsu, "Europe/Athens")
     salah_z = _zona(cekdata.periksa(path, "NY+7", SEKARANG)[0])
     teks = " ".join(salah_z.detail)
     assert "Wajar untuk Europe/Athens" not in teks
+    assert "zona NY+7 dan jam server berganti DST di tanggal berbeda" in teks
 
 
-@pytest.mark.xfail(strict=True, reason="Q1-F2: mode --source-tz eksplisit (jalur xauusd.diagnostik) "
-                   "tidak membandingkan kandidat; zona pasangan yang lebih buruk hanya CATATAN")
 def test_zona_eksplisit_yang_kalah_dari_kandidat_lain_dihentikan(palsu, folder):
     path = _tulis(folder / "pasangan_eksplisit.csv", palsu, "Europe/Athens")
     temuan, _ = cekdata.periksa(path, "NY+7", SEKARANG)
@@ -215,27 +214,62 @@ def tanpa_celah(palsu):
     return palsu.reindex(idx).ffill()
 
 
-@pytest.mark.xfail(strict=True, reason="Q1-F1: tanpa celah, temuan_zona kembali CATATAN sebelum cek "
-                   "jam puncak; data tergeser +7 j lolos BOLEH LANJUT di mode eksplisit (sudah ada "
-                   "sebelum PR #52)")
 def test_tanpa_celah_geser_tujuh_jam_dihentikan(tanpa_celah, folder):
+    # Q1-F1: dulu temuan_zona kembali CATATAN sebelum cek jam puncak.
     path = _tulis(folder / "tanpa_celah_+7.csv", tanpa_celah, "NY+7", 7)
     temuan, _ = cekdata.periksa(path, "NY+7", SEKARANG)
-    assert _zona(temuan).level == cekdata.STOP
+    z = _zona(temuan)
+    assert z.level == cekdata.STOP
+    assert any("Cek jam puncak gagal" in d for d in z.detail)
+    assert cekdata.main(["--data", str(path), "--source-tz", "NY+7", "--now", "2026-12-07"]) == 1
+
+
+def test_tanpa_celah_zona_benar_catatan_ambigu_bukan_ok(tanpa_celah, folder):
+    """Tanpa celah, ±1 jam tidak bisa diperiksa: zona yang benar pun hanya CATATAN, dan
+    kandidat yang tidak terbedakan disebut."""
+    path = _tulis(folder / "tanpa_celah_eksplisit.csv", tanpa_celah, "Europe/Athens")
+    z = _zona(cekdata.periksa(path, "Europe/Athens", SEKARANG)[0])
+    assert z.level == cekdata.CATATAN
+    teks = " ".join(z.detail)
+    assert "TIDAK bisa diperiksa" in teks
+    assert "Ambigu: Europe/Athens tidak bisa dibedakan dari" in teks and "NY+7" in teks
 
 
 def test_tanpa_celah_mode_otomatis_menolak_geser_tujuh_jam(tanpa_celah, folder):
-    # Di mode otomatis cek puncak masih dipakai lewat _skor, jadi +7 j ditolak.
+    # Di mode otomatis cek puncak ikut menentukan urutan (_kunci), jadi +7 j ditolak.
     path = _tulis(folder / "tanpa_celah_auto_+7.csv", tanpa_celah, "NY+7", 7)
     tz, _ = cekdata.pilih_zona(path)
     assert tz is None
 
 
-@pytest.mark.xfail(strict=True, reason="Q1-F3: tanpa celah, empat kandidat seri; zona dipilih menurut "
-                   "urutan KANDIDAT (NY+7 dulu) tanpa peringatan ambigu")
-def test_tanpa_celah_kandidat_seri_dilaporkan_ambigu(tanpa_celah, folder):
+def test_tanpa_celah_kandidat_seri_dilaporkan_ambigu(tanpa_celah, folder, capsys):
+    # Q1-F3: dulu zona dipilih menurut urutan KANDIDAT (NY+7 dulu) tanpa peringatan.
     path = _tulis(folder / "tanpa_celah_benar.csv", tanpa_celah, "Europe/Athens")
     tz, semua = cekdata.pilih_zona(path)
     seri = [c.tz for c in semua if c.puncak_sesuai and not c.minggu_meleset]
     assert len(seri) >= 2  # prasyarat: NY+7, Athens, Etc/GMT-2, Etc/GMT-3 tidak terbedakan
     assert tz is None
+    assert {c.tz for c in cekdata.zona_seri(semua)} == set(seri)
+    assert cekdata.main(["--data", str(path), "--now", "2026-12-07"]) == 1
+    assert "✗ Ambigu:" in capsys.readouterr().out
+
+
+def test_zona_di_luar_kandidat_ikut_dibandingkan(palsu, folder):
+    """Europe/Helsinki = jam Athens sepanjang tahun: harus seri dengan Athens (ambigu), dan
+    tetap STOP di data server NY+7 karena NY+7 lebih cocok."""
+    athens = _tulis(folder / "luar_athens.csv", palsu, "Europe/Athens")
+    z = _zona(cekdata.periksa(athens, "Europe/Helsinki", SEKARANG)[0])
+    assert z.level == cekdata.CATATAN
+    assert any(d.startswith("Ambigu: Europe/Helsinki tidak bisa dibedakan dari Europe/Athens") for d in z.detail)
+    ny7 = _tulis(folder / "luar_ny7.csv", palsu, "NY+7")
+    assert _zona(cekdata.periksa(ny7, "Europe/Helsinki", SEKARANG)[0]).level == cekdata.STOP
+
+
+def test_diagnostik_menolak_zona_pasangan_yang_salah(palsu, folder, tmp_path):
+    """Jalur xauusd.diagnostik: zona pasangan yang salah kini DITOLAK_CEKDATA, bukan BOLEH LANJUT."""
+    from xauusd import diagnostik
+
+    path = _tulis(folder / "diag_athens.csv", palsu, "Europe/Athens")
+    m = diagnostik.diagnose(path, "NY+7", now="2026-12-07")
+    assert m["status"] == "DITOLAK_CEKDATA"
+    assert m["cekdata"]["verdict"] == "JANGAN LANJUT"

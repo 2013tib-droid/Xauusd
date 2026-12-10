@@ -16,6 +16,10 @@ panas maupun musim dingin. Kalau salah, celahnya bergeser. Cek kedua: jam
 paling ramai harus jatuh di 08:00–10:59 New York (rilis data AS 08:30, pembukaan
 saham 09:30, rilis 10:00).
 
+Dengan --source-tz pun zona itu tetap dibandingkan dengan kandidat lain (C6,
+temuan review Q1): kalau ada kandidat yang lebih cocok, hasilnya STOP, dan
+kandidat yang tidak bisa dibedakan dilaporkan sebagai ambigu.
+
 Exit code 0 berarti data boleh dipakai (baca catatannya). Exit code 1 berarti
 berhenti dulu: hasil backtest di atas data ini tidak akan berarti apa-apa.
 
@@ -167,9 +171,19 @@ def _jam_puncak_ny(df: pd.DataFrame) -> int | None:
     return int(rng.idxmax())
 
 
-def _skor(c: CekZona, rentang_tahun: float) -> tuple:
+def _kunci(c: CekZona) -> tuple:
+    """Urutan kecocokan zona untuk satu berkas: makin kecil makin cocok.
+
+    Dipakai untuk memilih zona dan untuk membandingkan zona yang diberikan dengan
+    --source-tz. Jumlah minggu (bukan per tahun) supaya dua zona di berkas yang sama
+    bisa dibandingkan persis: rentang tahun sedikit berbeda antarzona.
+    """
     benar = c.offset_panas in (0, None) and c.offset_dingin in (0, None)
-    return (not benar, not c.puncak_sesuai, len(c.minggu_meleset) / max(rentang_tahun, 0.1))
+    return (not benar, not c.puncak_sesuai, len(c.minggu_meleset))
+
+
+def _dapat_dicek(c: CekZona) -> bool:
+    return c.offset_panas is not None or c.offset_dingin is not None
 
 
 def _ringkas_offset(c: CekZona) -> str:
@@ -333,12 +347,22 @@ def cek_celah(df: pd.DataFrame, tf: pd.Timedelta, tz: str) -> Temuan:
     return Temuan(level, "Celah data", detail)
 
 
-def temuan_zona(c: CekZona, rentang_tahun: float) -> Temuan:
+def temuan_zona(
+    c: CekZona, rentang_tahun: float, pembanding: list[CekZona] | None = None
+) -> Temuan:
+    """Verdict zona waktu. `pembanding`: hasil cek_zona kandidat lain di berkas yang sama."""
     detail = [f"Acuan: {c.sumber}. Pergeseran terhadap acuan: {_ringkas_offset(c)}."]
     off = [x for x in (c.offset_panas, c.offset_dingin) if x is not None]
+    level = OK
     if not off:
-        return Temuan(CATATAN, "Zona waktu", ["Tidak ada celah yang bisa dipakai sebagai acuan."])
-    if len(set(off)) > 1:
+        # Q1-F1: tanpa celah, pergeseran ±1 jam tidak bisa diperiksa. Cek jam puncak
+        # di bawah tetap berjalan, jadi pergeseran besar masih dihentikan.
+        level = CATATAN
+        detail = [
+            "Tidak ada celah yang bisa dipakai sebagai acuan: pergeseran zona ±1 jam "
+            "TIDAK bisa diperiksa. Hanya cek jam puncak yang berlaku."
+        ]
+    elif len(set(off)) > 1:
         return Temuan(
             STOP,
             "Zona waktu",
@@ -348,7 +372,7 @@ def temuan_zona(c: CekZona, rentang_tahun: float) -> Temuan:
                 "yang dipilih tidak (atau sebaliknya). Data separuh tahun bergeser 1 jam.",
             ],
         )
-    if off[0] != 0:
+    elif off[0] != 0:
         arah = "terlalu besar" if off[0] < 0 else "terlalu kecil"
         return Temuan(
             STOP,
@@ -359,7 +383,6 @@ def temuan_zona(c: CekZona, rentang_tahun: float) -> Temuan:
                 f"{abs(off[0]):g} jam. Filter sesi akan salah.",
             ],
         )
-    level = OK
     per_tahun = len(c.minggu_meleset) / max(rentang_tahun, 0.1)
     if c.minggu_meleset:
         level = CATATAN
@@ -368,8 +391,9 @@ def temuan_zona(c: CekZona, rentang_tahun: float) -> Temuan:
             f"{', '.join(c.minggu_meleset[:6])}{' …' if len(c.minggu_meleset) > 6 else ''}."
         )
         detail.append(
-            "Wajar untuk Europe/Athens: Eropa pindah DST di tanggal berbeda dari AS "
-            "(Maret dan Oktober–November). Bar di minggu-minggu itu tergeser 1 jam."
+            "Minggu-minggu ini umumnya jatuh di antara pergantian DST Amerika dan Eropa "
+            f"(Maret dan Oktober–November): zona {c.tz} dan jam server berganti DST di "
+            "tanggal berbeda, jadi bar di minggu itu tergeser 1 jam dalam UTC."
         )
     if per_tahun > 8:
         level = STOP
@@ -388,6 +412,26 @@ def temuan_zona(c: CekZona, rentang_tahun: float) -> Temuan:
         detail.append(
             f"Cek jam puncak: pasar paling ramai di {c.jam_puncak_ny:02d}:00 New York, "
             "jam rilis data AS — sesuai."
+        )
+
+    # Q1-F2/F3: zona yang diberikan tidak boleh kalah dari kandidat lain di berkas yang sama.
+    lain = [p for p in (pembanding or []) if p.tz != c.tz]
+    lebih_baik = [p for p in lain if _kunci(p) < _kunci(c)]
+    seri = [p for p in lain if _kunci(p) == _kunci(c)]
+    if lebih_baik:
+        level = STOP
+        detail.append(
+            "Zona lain lebih cocok dengan data ini: "
+            + ", ".join(f"{p.tz} ({len(p.minggu_meleset)} minggu meleset)" for p in lebih_baik)
+            + f" dibanding {c.tz} ({len(c.minggu_meleset)}). Periksa lagi keputusan zona "
+            "(D-TZ) sebelum memakai data ini."
+        )
+    elif seri and level != STOP:
+        level = CATATAN
+        detail.append(
+            f"Ambigu: {c.tz} tidak bisa dibedakan dari "
+            + ", ".join(p.tz for p in seri)
+            + " di data ini. Zona harus dipastikan dengan cara lain (keputusan D-TZ)."
         )
     return Temuan(level, "Zona waktu", detail)
 
@@ -423,16 +467,29 @@ def _urutan(level: str) -> int:
     return _URUTAN[level]
 
 
-def pilih_zona(path: Path) -> tuple[str | None, list[CekZona]]:
+def bandingkan_zona(path: Path, kandidat=KANDIDAT) -> list[CekZona]:
+    """cek_zona untuk setiap kandidat, urut dari yang paling cocok (stabil terhadap urutan)."""
     hasil = []
-    for tz in KANDIDAT:
+    for tz in kandidat:
         df = load_csv(path, source_tz=tz)
-        tahun = (df.index[-1] - df.index[0]).days / 365.25
-        hasil.append((_skor(c := cek_zona(df, tz, deteksi_tf(df)), tahun), c))
-    hasil.sort(key=lambda x: x[0])
-    terbaik_skor, terbaik = hasil[0]
-    cocok = not terbaik_skor[0] and not terbaik_skor[1]
-    return (terbaik.tz if cocok else None), [c for _, c in hasil]
+        hasil.append(cek_zona(df, tz, deteksi_tf(df)))
+    return sorted(hasil, key=_kunci)
+
+
+def zona_seri(semua: list[CekZona]) -> list[CekZona]:
+    """Kandidat cocok (offset benar, puncak sesuai) yang seri di urutan teratas."""
+    if not semua or _kunci(semua[0])[:2] != (False, False):
+        return []
+    seri = [c for c in semua if _kunci(c) == _kunci(semua[0])]
+    return seri if len(seri) > 1 else []
+
+
+def pilih_zona(path: Path) -> tuple[str | None, list[CekZona]]:
+    """Zona paling cocok, atau None bila tidak ada yang cocok atau hasilnya ambigu (seri)."""
+    semua = bandingkan_zona(path)
+    terbaik = semua[0]
+    cocok = _kunci(terbaik)[:2] == (False, False) and not zona_seri(semua)
+    return (terbaik.tz if cocok else None), semua
 
 
 def periksa(path: Path, tz: str, sekarang: pd.Timestamp) -> tuple[list[Temuan], pd.Timedelta]:
@@ -440,11 +497,13 @@ def periksa(path: Path, tz: str, sekarang: pd.Timestamp) -> tuple[list[Temuan], 
     df = load_csv(path, source_tz=tz)
     tf = deteksi_tf(df)
     tahun = (df.index[-1] - df.index[0]).days / 365.25
+    kandidat = KANDIDAT if tz in KANDIDAT else (*KANDIDAT, tz)
+    pembanding = [c for c in bandingkan_zona(path, kandidat) if c.tz != tz]
     temuan = [
         cek_struktur(raw, df),
         cek_timeframe(tf),
         cek_rentang(df, sekarang, tz),
-        temuan_zona(cek_zona(df, tz, tf), tahun),
+        temuan_zona(cek_zona(df, tz, tf), tahun, pembanding),
         cek_celah(df, tf, tz),
         cek_ohlc(df, tz),
         cek_lonjakan(df, tf, tz),
@@ -491,6 +550,14 @@ def main(argv=None) -> int:
                 f"{len(c.minggu_meleset):>3} minggu meleset  {sesi}"
             )
         if tz is None:
+            seri = zona_seri(semua)
+            if seri:
+                print(
+                    f"\n✗ Ambigu: {', '.join(c.tz for c in seri)} sama cocoknya di data ini "
+                    "(tidak ada celah pasar untuk membedakannya). Jangan lanjut: zona harus "
+                    "dipastikan dengan cara lain dan diputuskan tertulis (D-TZ)."
+                )
+                return 1
             print(
                 "\n✗ Tidak ada zona kandidat yang cocok. Jangan lanjut: kirim hasil ini dan "
                 "selisih jam MT5 vs WIB ke Claude."

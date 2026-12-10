@@ -58,14 +58,19 @@ def test_tanpa_source_tz_memilih_ny_close_lalu_athens(berkas):
     assert per_tz["UTC"].offset_panas == 3 and per_tz["UTC"].offset_dingin == 2
 
 
-def test_athens_lolos_dengan_catatan_minggu_dst(berkas):
+def test_athens_di_data_ny_close_dihentikan_karena_ny7_lebih_cocok(berkas):
+    # Sebelum C6 (temuan Q1-F2) ini hanya CATATAN: --source-tz eksplisit tidak dibandingkan
+    # dengan kandidat lain, padahal NY+7 cocok tanpa minggu meleset.
     temuan, tf = cekdata.periksa(berkas, "Europe/Athens", pd.Timestamp(SEKARANG, tz="UTC"))
     assert tf == pd.Timedelta(minutes=15)
-    assert _level(temuan, "Zona waktu") == cekdata.CATATAN
+    assert _level(temuan, "Zona waktu") == cekdata.STOP
     zona = next(t for t in temuan if t.judul == "Zona waktu")
     # 2026: AS 8 Mar vs Eropa 29 Mar (3 minggu), Eropa 25 Okt vs AS 1 Nov (1 minggu).
     assert "4 minggu" in zona.detail[1]
-    assert all(t.level != cekdata.STOP for t in temuan)
+    assert any(d.startswith("Zona lain lebih cocok dengan data ini: NY+7 (0 minggu meleset)")
+               for d in zona.detail)
+    # Selain zona, tidak ada STOP lain.
+    assert all(t.level != cekdata.STOP for t in temuan if t.judul != "Zona waktu")
 
 
 @pytest.mark.parametrize("tz", ["Etc/GMT-3", "Etc/GMT-2", "UTC"])
@@ -99,9 +104,12 @@ def test_asia_lebih_ramai_dari_london_tetap_lolos(palsu, tmp_path):
     sekarang = pd.Timestamp(SEKARANG, tz="UTC")
     temuan, _ = cekdata.periksa(path, "NY+7", sekarang)
     assert _level(temuan, "Zona waktu") == cekdata.OK
-    # Athens hanya kena catatan ±4 minggu DST, bukan STOP karena Asia ramai.
+    # Athens dihentikan karena NY+7 lebih cocok (C6), bukan karena Asia ramai: cek jam puncak lolos.
     temuan, _ = cekdata.periksa(path, "Europe/Athens", sekarang)
-    assert _level(temuan, "Zona waktu") == cekdata.CATATAN
+    zona = next(t for t in temuan if t.judul == "Zona waktu")
+    assert zona.level == cekdata.STOP
+    assert any("Cek jam puncak:" in d and "sesuai" in d for d in zona.detail)
+    assert not any("Cek jam puncak gagal" in d for d in zona.detail)
 
 
 @pytest.mark.parametrize("jam, lolos", [(7, False), (8, True), (10, True), (11, False), (3, False)])
@@ -200,7 +208,7 @@ def test_until_membuang_bar_dan_peringatan_holdout(berkas, capsys):
 
 
 def test_cekdata_menyarankan_jendela_development(berkas, capsys):
-    cekdata.main(["--data", str(berkas), "--source-tz", "Europe/Athens", "--now", SEKARANG])
+    cekdata.main(["--data", str(berkas), "--source-tz", "NY+7", "--now", SEKARANG])
     out = capsys.readouterr().out
     assert "--strategy all --until 2023-01-01" in out
     assert "tidak punya bar sebelum 2023-01-01" in out
