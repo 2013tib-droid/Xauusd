@@ -73,6 +73,17 @@ Jangan menjadikan catatan lama sebagai kerangka pencarian berita.
 - **Asumsi konservatif dipertahankan.** Kalau satu bar menyentuh SL dan TP sekaligus, SL
   yang dianggap kena. Jangan "memperbaiki" ini jadi lebih optimis.
 - **Data pasar tidak di-commit** (lihat `.gitignore`).
+- **Catatan proyek ikut di PR yang sama.** PR yang mengubah status proyek (fitur atau
+  perbaikan selesai, temuan QA, keputusan owner, blocker berubah) wajib memperbarui
+  `XAUUSD_MASTER_PROJECT_LOG.md` di PR itu juga, mengikuti protokol §6 log. Perbarui juga
+  `web/progres.html` dan `reports/XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md` kalau isinya
+  ikut berubah. Jangan menunggu merge lalu membuat PR catatan terpisah, karena cara itu
+  yang memicu konflik antarversi log. PR yang hanya merapikan kode tanpa mengubah status
+  tidak perlu menaikkan versi.
+- **Cek PR terbuka sebelum memilih nomor versi log.** Beberapa sesi sering jalan
+  bersamaan. Lihat dulu PR terbuka yang menyentuh log (`gh api "repos/2013tib-droid/Xauusd/pulls?state=open"`).
+  Kalau nomor berikutnya sudah dipakai PR lain, ambil nomor sesudahnya, dan jangan
+  mencatat ulang merge yang sudah dicatat di sana.
 - Dokumentasi dan pesan commit ditulis dalam **bahasa Indonesia**, mengikuti gaya yang
   sudah ada.
 
