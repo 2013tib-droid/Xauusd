@@ -28,8 +28,8 @@ sebatas sesi dan bukti (model sama, data sintetis saja). Kode produksi **tidak d
   traceback, bukan JSON `DITOLAK`), Q8-F5 (sidecar basi di nama output), Q8-F6–F8 dan F10–F11
   (observasi).
 - Usul tindak lanjut: tugas engineering **C9** (perbaiki Q8-F1..F5), lalu review independen **Q11**.
-  (ID C7, C8 dan Q10 sudah dipakai PR terbuka #64 dan #65; log versi 1.37 karena v1.35/v1.36 ada di
-  PR #64–#66.)
+  (ID C7 dan Q10 dipakai PR #64, yang merge selama review ini berjalan; C8 dipakai PR #65. Log naik
+  ke versi 1.37 karena v1.35 dipakai PR #64/#65 dan v1.36 dipakai PR #66.)
   Tidak ada gerbang yang berubah: pilot **NO-GO**, Phase 04 **BLOCKED**, native **NOT VERIFIED**,
   profitabilitas **UNKNOWN**.
 
@@ -293,8 +293,10 @@ Lokal, Linux, Python 3.13.18, semua `requirements*.txt` terpasang, dashboard dib
 Selisih terhadap v1.34 (1825 passed, 5 skipped, 4 xfailed) adalah tepat 32 lolos + 6 xfail dari berkas tes
 baru. Satu-satunya peringatan di `tests/realtime` adalah `DeprecationWarning` milik starlette/anyio, tidak
 terkait C4. Run penuh pertama terhenti oleh batas waktu job latar (30 menit) dan diulang dengan batas lebih
-panjang; angka di atas berasal dari run ulang yang lengkap. Hasil workflow Windows hosted untuk PR ini
-belum ada saat laporan ditulis; itu pun bukan bukti native.
+panjang; angka di atas berasal dari run ulang yang lengkap. Angka di atas diambil pada basis `a5a0c91`
+ditambah perubahan review ini, sebelum `main` (PR #64, `6a11d6f`) digabung ke branch. Sesudah
+penggabungan, berkas tes yang dibawa PR #64 dan berkas tes review ini dijalankan ulang (lihat log §4).
+Hasil workflow Windows hosted untuk PR ini belum ada saat laporan ditulis; itu pun bukan bukti native.
 
 ## 7. Status dan langkah berikutnya
 
