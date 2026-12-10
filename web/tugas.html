@@ -86,6 +86,37 @@
     <button class="ghost" id="reset" type="button" style="font-size:.78rem;padding:2px 10px">Hapus centang</button></p>
 </div>
 
+<!-- ============================================================ STATUS 9 DES (W-NAT) -->
+<div class="card">
+  <h2>Status sesi laptop 9 Desember</h2>
+  <p class="hint">Penomoran mengikuti <a href="https://github.com/2013tib-droid/Xauusd/pull/56" target="_blank" rel="noopener">laporan eksekusi owner (PR #56)</a>, bukan nomor tugas di bawah.</p>
+  <ul>
+    <li><span class="tag lock">FAIL</span> <strong>Tugas 8 — Native Windows + MT5 (05C): FAIL / ENGINEERING REMEDIATION REQUIRED.</strong>
+      <code>tests/realtime</code> di <code>0c36cda</code>: 244 lulus, 33 gagal, 6 error. Penyebab utamanya cacat kode (fsync pada handle baca-saja,
+      dan penggantian file replay yang masih dibuka SQLite), cacat harness tes, dan <code>httpx</code> yang belum ada di requirements.
+      Perbaikan di <a href="https://github.com/2013tib-droid/Xauusd/pull/55" target="_blank" rel="noopener">PR #55</a>, belum di-merge, belum diverifikasi di laptopmu.
+      Jam Windows +0,93 dt tetap FAIL tersendiri.</li>
+    <li><span class="tag lock">BLOCKED</span> <strong>Tugas 9 — Kesiapan backtest diagnostik: BLOCKED.</strong>
+      <code>xauusd.diagnostik</code> menolak batas setelah 2023-01-01, CSV lamamu mulai 2023-01-03. Masih menunggu D-TZ, verifikasi candle 29 Jan,
+      konfirmasi revisi cekdata yang dipakai, dan izin tertulis L5. Diagnostik <strong>tidak</strong> menerapkan blackout berita (TRADING_PLAN §7).
+      Jangan jalankan backtest historis dan jangan buka holdout.</li>
+  </ul>
+
+  <div class="task" data-id="w1">
+    <div class="task-head"><input type="checkbox" id="w1"><label for="w1"><h3>Uji ulang native Windows (W-NAT)</h3></label></div>
+    <div class="meta"><span class="tag where">PowerShell · ±20 menit (05C) sampai ±1 jam (lengkap)</span><span class="tag crit">setelah QA PR #55</span></div>
+    <div class="body">
+      <p>Dari folder repo. Ganti <code>&lt;SHA&gt;</code> dengan head commit yang tertulis di deskripsi PR #55:</p>
+      <div class="cmd"><pre>powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha &lt;SHA&gt;</pre><button type="button">Salin</button></div>
+      <p>Skrip memakai worktree dan venv terpisah, jadi checkout, stash, dan <code>.venv</code>-mu tidak disentuh. Tidak membuka MT5, tidak mengunduh data pasar,
+        tidak menjalankan backtest. Kirim <strong>seluruh</strong> folder <code>%USERPROFILE%\xauusd_evidence\wnat_…</code> yang ditampilkan di akhir.
+        Kalau JUnit XML atau log run 9 Des masih ada, kirim juga: satu kegagalan (<code>r4_hardening</code>, "SDK_INTERRUPTED_IPC") tidak terulang di runner hosted.</p>
+      <p class="why">Rincian akar masalah: <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/eloquent-bohr-yimolz/reports/XAUUSD_WINDOWS_NATIVE_05C_REMEDIATION.md" target="_blank" rel="noopener">laporan W-NAT</a>.
+        Lulus di laptopmu adalah syarat sebelum DC-IQA-01 atau pilot 2 jam dipertimbangkan; pilot tetap butuh izin tertulis terpisah.</p>
+    </div>
+  </div>
+</div>
+
 <!-- ============================================================ MALAM INI -->
 <div class="card">
   <h2>Malam ini — backtest pertama</h2>

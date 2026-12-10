@@ -4,7 +4,7 @@ from contextlib import closing
 from inspect import signature
 import sqlite3
 from threading import Event, Thread
-from time import monotonic, sleep
+from time import perf_counter, sleep
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -60,10 +60,12 @@ def test_foreground_transaction_deadline(tmp_path, monkeypatch, point):
             if count == 2 and sql == "BEGIN IMMEDIATE" and before is not None and not begin_called.is_set():
                 if point in ("begin", "equal", "timely"):
                     sim.elapse({"begin": 1.2, "equal": 1, "timely": .999}[point])
-                start = monotonic()
+                # W-NAT-10: perf_counter, bukan monotonic. Di Python 3.12 Windows
+                # monotonic() beresolusi ~15,6 ms sehingga 25 ms nyata bisa terbaca 16 ms.
+                start = perf_counter()
                 begin_called.set()
                 result = super().execute(sql, *args)
-                begin_seconds.append(monotonic() - start)
+                begin_seconds.append(perf_counter() - start)
                 return result
             if count == 2 and sql.startswith("INSERT INTO capture_publication_pending") and point == "precommit":
                 result = super().execute(sql, *args)
