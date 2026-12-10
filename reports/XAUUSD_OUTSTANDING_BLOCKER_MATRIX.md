@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.34, 10 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.35, 10 December 2026)
+
+> **v1.35 delta (Q7 independent review of C1).** B13 (native realtime): the R51-IQA-01/02/03 integration on `main` (PR #60) was reviewed independently ([report](XAUUSD_Q7_C1_INDEPENDENT_REVIEW.md), separate Claude session, synthetic, Linux): R51-IQA-01 ACCEPTED, R51-IQA-02 ACCEPTED WITH LIMITATIONS (raw-table readers; quarantines made before `75dd179` and never reopened by C1 code are still exported by pre-R5.1 replay — owner evidence needed that none exist), R51-IQA-03 ACCEPTED → **CLOSED WITH LIMITATIONS**. New Q7-F1 LOW (a failed FAULT write with `DatabaseError` escapes as a raw exception; fail-closed) → task C7. Not a native or timing result: B8 (DC-IQA-01) and B20 unchanged; single-writer and pinned-checkout runbook rules stay mandatory. No gate changed.
 
 > **v1.34 delta (C6).** B18: findings Q1-F1/F2/F3 are fixed in `xauusd/cekdata.py` (same session as the Q1 review, so a separate independent review Q9 is required). Explicit `--source-tz`, which `xauusd.diagnostik` uses, is now compared with every candidate. A zone beaten by another candidate is **STOP**, so the wrong Athens/NY+7 partner no longer passes. Ties are reported as ambiguous (auto mode exit 1). No-gap data still runs the peak check. The former strict xfails pass. PR #62 (v1.33) merged 10 Dec 09:45 UTC as `71f1865` with 0 reviews. No gate changed: D-TZ and L5 still block the diagnostic backtest.
 
@@ -61,7 +63,7 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 | B10 | Main branch protection and required checks | Owner (GitHub admin) | OPEN | API: `protected:false`, rulesets `[]` | merge only | merge only | ✔ |
 | B11 | **GOV-IQA-01** divergent master log on `00f5b01`/`81fde6f` | Codex + owner | IMPLEMENTED ON CANDIDATES, MAIN ENFORCEMENT PENDING | [Governance implementation](XAUUSD_RELEASE_REMEDIATION_IMPLEMENTATION.md) | merge only | — | — |
 | B12 | Bootstrap `b1d5288` hosted run on a real PR | Owner opens PR (Codex prepared) | NOT VERIFIED hosted | Local simulation passes | merge only | — | — |
-| B13 | Native realtime: trusted watermark provider, liveness, incremental recovery, collector bridge, clock | Codex + owner | OPEN | RT-DQA-01 closed synthetic only | — | — (diagnostic pilot does not publish signals) | ✔ |
+| B13 | Native realtime: trusted watermark provider, liveness, incremental recovery, collector bridge, clock | Codex + owner | OPEN | RT-DQA-01 closed synthetic only; R51-IQA-01/02/03 CLOSED WITH LIMITATIONS by independent Q7 (v1.35, synthetic Linux; Q7-F1 LOW → C7); native NOT VERIFIED | — | — (diagnostic pilot does not publish signals) | ✔ |
 | B14 | TRADING_PLAN §8 sequence: demo ≥ 1 month / 30 trades, then live 0.25% for 30 trades | Owner | NOT STARTED | — | — | — | ✔ |
 
 ## Closed this cycle
