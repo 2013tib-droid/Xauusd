@@ -111,7 +111,19 @@ kontrol data normal; zona offset tetap (`Etc/GMT-2/-3`, `UTC`) STOP.
 
 Suite penuh `tests/` pada `7c5a248`: **1866 passed, 4 failed, 5 skipped, 4 xfailed** (17 menit). Keempat kegagalan
 adalah tes API dashboard yang butuh `web/quantlab/dist`; setelah `npm run build` keempatnya lulus (4 passed). Penyebab
-lingkungan yang sama dengan yang dicatat Q9. CI hosted: lihat deskripsi PR #69.
+lingkungan yang sama dengan yang dicatat Q9.
+
+**CI hosted (PR #69).**
+
+| Head | Kode produksi | `Situs & Uji` | W-NAT (Windows + Linux) |
+|---|---|---|---|
+| `218ab86` | = `7c5a248` | [48556505605](https://github.com/2013tib-droid/Xauusd/actions/runs/48556505605) success | [48556505554](https://github.com/2013tib-droid/Xauusd/actions/runs/48556505554) **success**: Windows 05C 319 passed / 12 skipped / 1 xfailed; Windows lain 336 passed; perintah owner PowerShell 319 passed; Linux 05C 326 passed / 5 skipped / 1 xfailed |
+| `3a08afd` | = `7c5a248` (hanya dokumen + komentar tes) | [48556634572](https://github.com/2013tib-droid/Xauusd/actions/runs/48556634572) success | [48556634685](https://github.com/2013tib-droid/Xauusd/actions/runs/48556634685) **failure**: Windows 05C 1 failed / 318 passed (`test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts`, "collector exhausted restarts"); job lain success |
+
+Kegagalan `3a08afd` adalah tes timing worker-restart di runner Windows hosted, di luar jalur publikasi yang diubah, dan
+lulus di `218ab86` dengan kode identik. Ini dicatat sebagai ketidakstabilan timing Windows hosted yang relevan untuk
+W-NAT-08/DC-IQA-01. Job itu **tidak** di-re-run demi hijau. Di Windows, tes Q6-F1 khusus POSIX dilewati sesuai desain;
+probe guard Windows Codex, preflight, dan kegagalan hapus staging lulus.
 
 | Rangkaian | Hasil |
 |---|---|
@@ -127,6 +139,8 @@ workflow-nya hanya berjalan di branch tersebut. Tidak relevan untuk PR ini.
 ## 5. Batasan residual
 
 - **Windows native belum diverifikasi** (L8, W-NAT-08). Flush direktori di Windows tetap no-op.
+- Tes timing worker-restart gagal sekali di Windows hosted (run 48556634685) dan lulus di run lain dengan kode sama;
+  W-NAT-08 tetap terbuka dan butuh artefak owner.
 - `ROLLED_BACK_UNSYNCED` dan `ROLLBACK_FAILED` adalah hasil jujur, bukan jaminan durability: setelah EIO pada flush
   direktori, keadaan di disk tidak dapat dipastikan oleh proses. Keduanya meninggalkan replay lengkap yang lolos
   integritas, dan replay selalu bisa diulang dari journal sumber.
