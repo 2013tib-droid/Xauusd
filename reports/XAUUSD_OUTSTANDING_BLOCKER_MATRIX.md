@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.35, 10 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.38, 10 December 2026)
+
+> **v1.38 delta (Q3).** [Review C5](XAUUSD_Q3_INDEPENDENT_REVIEW.md) selesai dengan **FAIL**. Bridge dan forward (Q3-F1..F3), pembulatan dan carry (Q3-F4..F5) perlu diperbaiki serta diuji ulang sebelum validasi. Penerimaan perbaikan B16 sebelumnya dicatat di bawah. Bukti broker B17, persetujuan peta skip D-B16-2 dan otorisasi B5 tetap terbuka. Phase 04 BLOCKED, realtime pilot NO-GO, data historis NOT QUALIFIED, profitabilitas UNKNOWN.
 
 > **v1.35 delta (Q9 independent review).** B18: C6 (PR #63, `a5a0c91`, merged 10 Dec 10:54 UTC with 0 reviews) is **ACCEPTED WITH FINDINGS** by a separate session on synthetic data ([report](XAUUSD_Q9_C6_INDEPENDENT_REVIEW.md)). The wrong Athens/NY+7 partner is STOP in normal cases. Q9-F1 MEDIUM: because the coarse peak check outranks the missed-week count, the wrong partner still passes (and `diagnostik` runs) when the right zone's busiest hour sits just outside 08–10 NY. Q9-F2 LOW: ambiguity text. Both locked as strict xfail in `tests/test_cekdata_q9_review.py` and assigned to C7, with review Q10. No gate changed: D-TZ and L5 still block the diagnostic backtest.
 
