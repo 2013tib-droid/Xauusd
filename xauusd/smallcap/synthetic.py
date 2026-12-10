@@ -83,6 +83,11 @@ def verify_synthetic(units):
     pembangkitan ulang dari parameter yang dibawa menghasilkan hash yang sama.
     """
     if not isinstance(units, SyntheticStream):
+        # Aliran jembatan Phase 04 sintetis (fixture 03C -> replay -> unit) membawa bukti asal
+        # sendiri dan diverifikasi dengan membangkitkan ulang seluruh rantainya.
+        from xauusd.phase04.synthetic import BridgedSyntheticStream, verify_bridged
+        if isinstance(units, BridgedSyntheticStream):
+            return verify_bridged(units)
         raise PermissionError(
             "Mode sintetis hanya menerima aliran dari synthetic.make_units. Aliran ini tidak membawa "
             "bukti asal sintetis; data pasar tidak boleh diberi label SYNTHETIC.")

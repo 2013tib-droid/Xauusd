@@ -28,13 +28,14 @@ Beberapa pasal yang paling sering relevan:
 
 ```bash
 # "Strategi ini layak dipakai?" — menguji ke data masa lalu
-python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 --strategy all
+python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all
 
 # "Datanya layak dipakai?" — cek export MT5 (zona waktu, celah, bar rusak) sebelum backtest
+# Tanpa --source-tz ia menyebut zona yang cocok; pakai zona itu di perintah lain.
 python3 -m xauusd.cekdata --data data/XAUUSD_M15.csv
 
 # "Sekarang ada setup yang sah?" — memotret kondisi terkini jadi halaman HTML
-python3 -m xauusd.now --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
+python3 -m xauusd.now --data data/XAUUSD_M15.csv --source-tz Europe/Athens \
     --macro DXY=99.30:-0.25 --macro US10Y=4.12:1.8 --news data/news.json
 
 python3 -m pytest tests/ -q   # 55 tes
@@ -73,6 +74,17 @@ Jangan menjadikan catatan lama sebagai kerangka pencarian berita.
 - **Asumsi konservatif dipertahankan.** Kalau satu bar menyentuh SL dan TP sekaligus, SL
   yang dianggap kena. Jangan "memperbaiki" ini jadi lebih optimis.
 - **Data pasar tidak di-commit** (lihat `.gitignore`).
+- **Catatan proyek ikut di PR yang sama.** PR yang mengubah status proyek (fitur atau
+  perbaikan selesai, temuan QA, keputusan owner, blocker berubah) wajib memperbarui
+  `XAUUSD_MASTER_PROJECT_LOG.md` di PR itu juga, mengikuti protokol §6 log. Perbarui juga
+  `web/progres.html` dan `reports/XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md` kalau isinya
+  ikut berubah. Jangan menunggu merge lalu membuat PR catatan terpisah, karena cara itu
+  yang memicu konflik antarversi log. PR yang hanya merapikan kode tanpa mengubah status
+  tidak perlu menaikkan versi.
+- **Cek PR terbuka sebelum memilih nomor versi log.** Beberapa sesi sering jalan
+  bersamaan. Lihat dulu PR terbuka yang menyentuh log (`gh api "repos/2013tib-droid/Xauusd/pulls?state=open"`).
+  Kalau nomor berikutnya sudah dipakai PR lain, ambil nomor sesudahnya, dan jangan
+  mencatat ulang merge yang sudah dicatat di sana.
 - Dokumentasi dan pesan commit ditulis dalam **bahasa Indonesia**, mengikuti gaya yang
   sudah ada.
 

@@ -801,17 +801,43 @@ class HostileSDK:
 
     def _pipe(self):
         import gc
-        from multiprocessing.connection import Connection
-        return next(o for o in gc.get_objects() if isinstance(o, Connection) and not o.closed)
+        from multiprocessing import connection
+        kinds = tuple(getattr(connection, name) for name in ("Connection", "PipeConnection")
+                      if hasattr(connection, name))
+        return next(o for o in gc.get_objects() if isinstance(o, kinds) and not o.closed)
+
+    def _raw_write(self, data):
+        """Tulis byte mentah ke transport, melewati framing multiprocessing.
+
+        W-NAT-04: di Windows ``Pipe()`` adalah named pipe mode pesan dan
+        ``fileno()`` mengembalikan HANDLE, bukan descriptor CRT, sehingga
+        ``os.write`` gagal dan child mati sebelum skenario yang dimaksud.
+        """
+        if os.name == "nt":
+            import _winapi
+            _winapi.WriteFile(self._pipe().fileno(), data)
+        else:
+            os.write(self._pipe().fileno(), data)
+
+    @staticmethod
+    def _gil_holding_sleep(seconds):
+        """Panggilan C yang memegang GIL (PyDLL), tanpa libc di Windows."""
+        import ctypes
+        if os.name == "nt":
+            ctypes.PyDLL("kernel32").Sleep(int(seconds * 1000))
+        else:
+            ctypes.PyDLL(None).sleep(seconds)
 
     def pages(self, low, high, *, max_calls, timer_ns):
         import pickle
         import struct
         if low == 1:                      # partial frame then death
-            os.write(self._pipe().fileno(), struct.pack("!i", 1000) + b"abc")
+            self._raw_write(struct.pack("!i", 1000) + b"abc")
             os._exit(3)
         if low == 2:                      # frame header above the reply limit
-            os.write(self._pipe().fileno(), struct.pack("!i", sdk_worker.MAX_REPLY + 1) + b"x" * 64)
+            # POSIX: header palsu > batas. Windows (mode pesan): pesan nyata > batas.
+            self._raw_write(struct.pack("!i", sdk_worker.MAX_REPLY + 1) + b"x" * (
+                sdk_worker.MAX_REPLY + 1 if os.name == "nt" else 64))
             time.sleep(60)
         if low == 3:                      # not a pickle
             self._pipe().send_bytes(b"\x00garbage")
@@ -824,8 +850,7 @@ class HostileSDK:
         if low == 6:                      # structurally malformed reply with the right token
             return "__MALFORMED__"
         if low == 7:                      # GIL-holding C call that never returns in time
-            import ctypes
-            ctypes.PyDLL(None).sleep(60)
+            self._gil_holding_sleep(60)
         if low == 8:                      # unknown status
             return "__UNKNOWN_STATUS__"
         return ("ok", low, high)
@@ -945,34 +970,64 @@ ORPHAN = textwrap.dedent("""
 """)
 
 
+def _process_alive(pid):
+    """Liveness lintas OS. W-NAT-03: Windows tidak punya SIGKILL maupun /proc."""
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = kernel.OpenProcess(0x00100000 | 0x1000, False, pid)  # SYNCHRONIZE | QUERY_LIMITED
+        if not handle:
+            return False
+        try:
+            return kernel.WaitForSingleObject(handle, 0) == 0x102  # WAIT_TIMEOUT: masih jalan
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    try:
+        with open(f"/proc/{pid}/stat") as handle:
+            return handle.read().split()[2] != "Z"
+    except FileNotFoundError:
+        return not os.path.isdir("/proc")
+
+
 def test_parent_death_reaps_worker_blocked_in_gil_holding_call(tmp_path):
+    """Linux: prctl(PDEATHSIG). Windows: Job Object KILL_ON_JOB_CLOSE.
+
+    Parent dibunuh paksa (SIGKILL di POSIX, TerminateProcess di Windows), jadi
+    tidak ada kode pembersihan Python yang sempat jalan. Child wajib mati oleh
+    kernel dalam 5 detik di kedua OS.
+    """
     script = tmp_path / "orphan.py"
     script.write_text(ORPHAN.format(root=ROOT, here=os.path.dirname(os.path.abspath(__file__))))
     parent = subprocess.Popen([sys.executable, str(script)], stdout=subprocess.PIPE, text=True)
+    child = None
     try:
         child = int(parent.stdout.readline())
         time.sleep(0.5)
-        os.kill(parent.pid, signal.SIGKILL)
+        assert _process_alive(child)
+        parent.kill()
         parent.wait(10)
         deadline = monotonic() + 5
         while monotonic() < deadline:
-            try:
-                os.kill(child, 0)
-            except ProcessLookupError:
-                break
-            try:
-                with open(f"/proc/{child}/stat") as handle:
-                    if handle.read().split()[2] == "Z":
-                        break
-            except FileNotFoundError:
+            if not _process_alive(child):
                 break
             time.sleep(0.05)
         else:
-            os.kill(child, signal.SIGKILL)
             pytest.fail("worker survived its supervisor")
     finally:
         if parent.poll() is None:
             parent.kill()
+        if child is not None and _process_alive(child):
+            os.kill(child, getattr(signal, "SIGKILL", signal.SIGTERM))
 
 
 def test_stop_during_gil_holding_call_is_bounded(hostile):

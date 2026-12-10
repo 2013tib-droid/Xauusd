@@ -3,7 +3,7 @@
 Contoh:
     python -m xauusd.run --data data/XAUUSD_M15.csv --strategy all
     python -m xauusd.run --synthetic --strategy trend --equity 1000 --risk 1.0
-    python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
+    python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens \
         --strategy smc --sessions asia,london --export hasil.csv
     # backtest diagnostik: hanya jendela development, holdout tidak tersentuh
     python -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all --until 2023-01-01
@@ -39,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="pakai data sintetis untuk menguji engine (BUKAN untuk mengambil keputusan trading)",
     )
 
-    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel di CSV, mis. Etc/GMT-3")
+    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel di CSV, mis. Europe/Athens atau NY+7 (lihat saran xauusd.cekdata)")
     p.add_argument(
         "--until",
         help=f"buang bar sejak tanggal ini (UTC, YYYY-MM-DD, eksklusif). Backtest diagnostik: "
@@ -74,6 +74,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-partial", action="store_true", help="matikan partial close di +1R")
     p.add_argument("--no-trail", action="store_true", help="matikan trailing stop")
     p.add_argument("--export", help="tulis daftar trade ke CSV")
+    p.add_argument(
+        "--summary-json",
+        help="tulis ringkasan + verdict TRADING_PLAN §8 tahap 1 per strategi ke JSON "
+        "(acuan untuk python -m xauusd.forward)",
+    )
     return p
 
 
@@ -156,11 +161,19 @@ def main(argv=None) -> int:
         build_parser().error(str(exc))
 
     all_trades = []
+    ringkasan = {}
     for name in names:
         bt = Backtest(df, REGISTRY[name](), cfg).run()
         trades = bt.trades_frame()
         summary = metrics.summarise(trades, bt.equity_curve, cfg.initial_equity, cfg.timeframe_minutes)
         print(metrics.format_report(f"Strategi: {name}", summary, trades))
+        lolos, alasan = metrics.passes(summary)
+        ringkasan[name] = {
+            "summary": summary,
+            "tahap1_lolos": lolos,
+            "tahap1_alasan": alasan,
+            "skipped_undersized": int(bt.skipped_undersized),
+        }
 
         if bt.skipped_undersized:
             print(
@@ -185,7 +198,59 @@ def main(argv=None) -> int:
         pd.concat(all_trades).to_csv(args.export, index=False)
         print(f"\nDaftar trade ditulis ke {args.export}")
 
+    if args.summary_json:
+        _tulis_ringkasan(args, cfg, df, ringkasan)
+        print(f"\nRingkasan JSON ditulis ke {args.summary_json}")
+
     return 0
+
+
+def _jendela(akhir) -> str:
+    import pandas as pd
+
+    if akhir >= pd.Timestamp(HOLDOUT_START, tz="UTC"):
+        return "HOLDOUT_TERSENTUH"
+    if akhir >= pd.Timestamp(DEVELOPMENT_END, tz="UTC"):
+        return "VALIDASI_TERSENTUH"
+    return "DEVELOPMENT"
+
+
+def _tulis_ringkasan(args, cfg, df, ringkasan) -> None:
+    """Keluaran terbaca mesin. Data pasar tidak ikut ditulis, hanya sidik jari dan rentangnya."""
+    import dataclasses
+    import hashlib
+    import json
+    from pathlib import Path
+
+    sumber = {"synthetic": bool(args.synthetic), "source_tz": args.source_tz, "until": args.until}
+    if args.synthetic:
+        sumber.update(bars=args.bars, seed=args.seed)
+    else:
+        sumber.update(
+            file=Path(args.data).name,
+            sha256=hashlib.sha256(Path(args.data).read_bytes()).hexdigest(),
+        )
+    isi = {
+        "format": "xauusd.run/summary/v1",
+        "data": {
+            **sumber,
+            "bars": int(len(df)),
+            "start_utc": df.index[0].isoformat(),
+            "end_utc": df.index[-1].isoformat(),
+            "jendela": "SINTETIS" if args.synthetic else _jendela(df.index[-1]),
+        },
+        "config": {k: (list(v) if isinstance(v, tuple) else v) for k, v in dataclasses.asdict(cfg).items()},
+        "kriteria_tahap1": {
+            "profit_factor_min": metrics.PASS_PROFIT_FACTOR,
+            "max_drawdown_pct_max": metrics.PASS_MAX_DD_PCT,
+            "expectancy_r_min": metrics.PASS_EXPECTANCY_R,
+            "trade_min": metrics.IDEAL_SAMPLE,
+        },
+        "strategi": ringkasan,
+    }
+    Path(args.summary_json).write_text(
+        json.dumps(isi, indent=1, ensure_ascii=False, allow_nan=True, default=float) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

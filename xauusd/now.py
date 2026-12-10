@@ -1,7 +1,7 @@
 """CLI briefing: kondisi XAUUSD sekarang, bukan backtest.
 
 Contoh:
-    python -m xauusd.now --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \\
+    python -m xauusd.now --data data/XAUUSD_M15.csv --source-tz Europe/Athens \\
         --macro DXY=99.30:-0.25 --macro US10Y=4.12:1.8 --macro US20Y=4.61:1.4 \\
         --news data/news.json --out briefing.html
 
@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Briefing pra-entry XAUUSD M15 sesuai docs/TRADING_PLAN.md",
     )
     p.add_argument("--data", required=True, help="CSV M15 terbaru dari MT5 (lihat docs/DATA.md)")
-    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel CSV, mis. Etc/GMT-3")
+    p.add_argument("--source-tz", default="UTC", help="zona waktu stempel CSV, mis. Europe/Athens atau NY+7 (lihat saran xauusd.cekdata)")
     p.add_argument(
         "--macro",
         action="append",

@@ -356,7 +356,7 @@ Risiko yang diterima owner secara eksplisit:
 | Butir | Status |
 |---|---|
 | Cacat CR-IQA-01 (rantai open tidak tepat waktu) | diperbaiki, diverifikasi peninjau di `933cce5` |
-| F0 (HIGH) — 03B sesudah penutupan terjadwal | diperbaiki di `ff38fa3`, **diterima owner (D1)**, tanpa review independen |
+| F0 (HIGH) — 03B sesudah penutupan terjadwal | diperbaiki di `ff38fa3`, **diterima owner (D1)**; sesudahnya diterima review independen (PR #46, lihat catatan di bawah) |
 | F1 (MEDIUM), F2 (LOW) | keterbatasan tercatat, diterima owner; P&L DATA_GAP cenderung optimistis |
 | INFO-1, INFO-2 | tercatat, tanpa tindakan |
 | INFO-3 (perintah mutasi handoff tanpa `--out`), INFO-4 (conftest probe konsolidasi tidak fail-closed) | tercatat untuk sesi engineering |
@@ -364,6 +364,12 @@ Risiko yang diterima owner secara eksplisit:
 Menutup B1 **tidak** mengotorisasi Phase 04. Phase 04 masih butuh data dan kalender yang qualified, spec broker
 (B17), dan otorisasi tertulis owner (B5). Urutan TRADING_PLAN §8 tetap berlaku. Log master, blocker matrix,
 checklist, dan `progres.html` tidak diubah oleh sesi ini; pembaruannya diserahkan ke sesi engineering.
+
+**Catatan sesudahnya (v1.27, 9 Des).** Sesudah adendum ini ditulis, sesi lain yang tidak menulis perbaikan F0
+meninjaunya ([XAUUSD_B1_F0_B16_REREVIEW.md](XAUUSD_B1_F0_B16_REREVIEW.md), PR #46). Verdict sesi itu: **DITERIMA**.
+Perbaikan dinilai setara dengan 03C M1, dan mutan yang mencabut perbaikan maupun mutan yang hanya memajukan satu kursor
+tertangkap. Peninjau itu masih model yang sama (Claude), jadi risiko kesalahan bersama tidak hilang sepenuhnya. Disposisi B1
+tidak berubah: CLOSED WITH LIMITATIONS. Log master, blocker matrix, dan `progres.html` diperbarui di v1.27.
 
 ## Cara mengulang
 

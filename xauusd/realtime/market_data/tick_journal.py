@@ -2,7 +2,7 @@
 
 import base64
 import binascii
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import asdict
 import json
 import os
@@ -11,6 +11,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 import zlib
 
+from ...durable import fsync_directory, fsync_file
 from .batch import ClockAnomaly, MINUTE, SECOND, Tick
 
 
@@ -788,12 +789,7 @@ def _finish_replay(journal, source):
 
 
 def _sync_directory(path):
-    if os.name == "posix":
-        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+    fsync_directory(path)
 
 
 def _publish_replay(staged, output, replace):
@@ -813,9 +809,89 @@ def _publish_replay(staged, output, replace):
                 or not db.execute("SELECT 1 FROM sqlite_master WHERE name='replay_complete'").fetchone()
                 or db.execute("SELECT * FROM replay_complete").fetchall() != [_ids(db)]):
             raise ValueError("Replacement requires a standalone completed replay")
-        if not os.path.samestat(original, output.stat()):
-            raise FileExistsError("Replay destination changed during replacement")
+        _verify_unchanged(original, output.stat(), sidecars)
+        if os.name == "posix":
+            _rename_replacement(staged, output)
+            return
+    # W-NAT-02 (Windows): MoveFileEx menolak mengganti file yang masih dibuka
+    # SQLite tanpa FILE_SHARE_DELETE, sehingga replace di bawah BEGIN EXCLUSIVE
+    # selalu gagal (WinError 5). Penjagaan eksklusif dipindah ke handle Windows:
+    # dibuka dengan share mode DELETE saja, jadi selama handle dipegang tidak ada
+    # proses lain yang bisa membuka tujuan untuk baca/tulis, dan pembuka yang
+    # sudah ada membuat CreateFile gagal (sharing violation -> fail-closed).
+    # MoveFileEx (os.replace) tetap menolak tujuan yang sedang dibuka walau dengan
+    # FILE_SHARE_DELETE, jadi rename memakai semantik POSIX Windows: tujuan diganti
+    # secara atomik sementara handle penjaga kita masih terbuka.
+    with _held_for_replacement(output) as held:
+        _verify_unchanged(original, os.fstat(held), sidecars)
+        _rename_replacement(staged, output)
+
+
+def _rename_replacement(staged, output):
+    """Satu-satunya primitif rename untuk replace=True, di kedua OS."""
+    if os.name == "posix":
         os.replace(staged, output)
+    else:
+        _windows_posix_replace(staged, output)
+
+
+def _verify_unchanged(original, current, sidecars):
+    """Tujuan harus file yang sama, tidak berubah, dan tanpa sidecar SQLite."""
+    if (not os.path.samestat(original, current)
+            or (current.st_size, current.st_mtime_ns) != (original.st_size, original.st_mtime_ns)
+            or any(path.exists() for path in sidecars)):
+        raise FileExistsError("Replay destination changed during replacement")
+
+
+def _windows_posix_replace(source, destination):
+    """Rename atomik ``source`` -> ``destination`` dengan FILE_RENAME_FLAG_POSIX_SEMANTICS.
+
+    Butuh Windows 10 1709+ dan NTFS. Sistem berkas yang tidak mendukungnya
+    membuat panggilan gagal dengan exception (fail-closed), tanpa jalur cadangan.
+    """
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                                   wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    kernel.CreateFileW.restype = wintypes.HANDLE
+    kernel.SetFileInformationByHandle.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p,
+                                                  wintypes.DWORD]
+    kernel.SetFileInformationByHandle.restype = wintypes.BOOL
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    target = "\\\\?\\" + str(Path(destination).resolve())
+
+    class RenameInfo(ctypes.Structure):
+        _fields_ = [("flags", wintypes.DWORD), ("root", wintypes.HANDLE),
+                    ("length", wintypes.DWORD), ("name", ctypes.c_wchar * (len(target) + 1))]
+
+    info = RenameInfo(0x1 | 0x2, None, len(target) * ctypes.sizeof(ctypes.c_wchar), target)
+    handle = kernel.CreateFileW(str(source), 0x00010000 | 0x00100000,  # DELETE | SYNCHRONIZE
+                                0x1 | 0x2 | 0x4, None, 3, 0x80, None)
+    if handle in (None, wintypes.HANDLE(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        if not kernel.SetFileInformationByHandle(handle, 22, ctypes.byref(info), ctypes.sizeof(info)):
+            raise ctypes.WinError(ctypes.get_last_error())  # FileRenameInfoEx = 22
+    finally:
+        kernel.CloseHandle(handle)
+
+
+@contextmanager
+def _held_for_replacement(path):
+    import _winapi
+    import msvcrt
+    handle = _winapi.CreateFile(str(path), _winapi.GENERIC_READ, 0x00000004,  # FILE_SHARE_DELETE
+                                _winapi.NULL, _winapi.OPEN_EXISTING, 0x80, _winapi.NULL)
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY)
+    except BaseException:
+        _winapi.CloseHandle(handle)
+        raise
+    try:
+        yield fd
+    finally:
+        os.close(fd)
 
 
 def replay_ticks(source, output, *, replace=False):
@@ -839,7 +915,7 @@ def replay_ticks(source, output, *, replace=False):
                 _finish_replay(journal, db)
             finally:
                 journal.close()
-        with staged.open("rb") as handle:
-            os.fsync(handle.fileno())
+        # W-NAT-01: handle baca-saja gagal di FlushFileBuffers Windows (EBADF).
+        fsync_file(staged)
         _publish_replay(staged, output, replace)
         _sync_directory(output.parent)
