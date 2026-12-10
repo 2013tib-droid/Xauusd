@@ -122,6 +122,7 @@ def _finite_number(v):
 
 FIELDS = [f.name for f in fields(Unit)]
 OPTIONAL_FIELDS = ("source_id", "carry_nights")
+LEGACY_FIELDS = FIELDS[:-len(OPTIONAL_FIELDS)]
 PRICE_FIELDS = ("entry_mid", "entry_spread", "stop", "exit_mid", "exit_spread",
                 "adverse_mid", "adverse_spread", "favorable_mid", "favorable_spread")
 SIGNAL_FIELDS = ("entry_mid", "entry_spread", "stop")
@@ -140,7 +141,7 @@ def units_digest(units):
     """
     h = hashlib.sha256()
     for u in units:
-        names = FIELDS if u.source_id or u.carry_nights is not None else FIELDS[:-len(OPTIONAL_FIELDS)]
+        names = FIELDS if u.source_id or u.carry_nights is not None else LEGACY_FIELDS
         row = [float.__repr__(float(v)) if isinstance(v, float) else v
                for v in (getattr(u, k) for k in names)]
         h.update(json.dumps(row, separators=(",", ":"), ensure_ascii=True).encode("ascii"))
@@ -181,12 +182,14 @@ def load_csv(path):
 
 
 def write_csv(units, path):
+    units = tuple(units)
+    names = FIELDS if any(u.source_id or u.carry_nights is not None for u in units) else LEGACY_FIELDS
     with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=names)
         w.writeheader()
         for u in units:
             w.writerow({k: ("" if isinstance(v, float) and math.isnan(v) else v)
-                        for k, v in ((k, getattr(u, k)) for k in FIELDS)})
+                        for k, v in ((k, getattr(u, k)) for k in names)})
 
 
 def validate_stream(units):
