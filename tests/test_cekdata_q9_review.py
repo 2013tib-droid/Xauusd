@@ -8,8 +8,8 @@ Isi:
   sendiri oleh peninjau: pasangan zona yang salah STOP di mode eksplisit dan di xauusd.diagnostik,
   zona yang benar dipilih di mode otomatis, dan mode otomatis tidak pernah bertentangan dengan mode
   eksplisit.
-- Temuan Q9-F1 dan Q9-F2, dikunci sebagai xfail ketat sampai diperbaiki (tugas terpisah, bukan oleh
-  peninjau).
+- Temuan Q9-F1 dan Q9-F2, dulu dikunci sebagai xfail ketat; penandanya dilepas di C7 (log v1.38)
+  setelah perbaikan. Verifikasi independen: Q10.
 """
 
 from __future__ import annotations
@@ -128,28 +128,24 @@ def test_q9_f1_karakterisasi_pembacaan_pasangan_menggeser_puncak(puncak_tepi):
     assert len(ny7.minggu_meleset) > 0 and ny7.puncak_sesuai
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: _kunci menaruh cek jam puncak (jendela 3 jam, tidak membedakan "
-                   "±1 j, Q1-F4) di atas hitungan minggu meleset; pasangan zona yang salah dipilih otomatis")
+# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_mode_otomatis_tidak_memilih_pasangan_salah(puncak_tepi):
     tz, _ = cekdata.pilih_zona(puncak_tepi)
     assert tz != "NY+7"
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: --source-tz NY+7 di data Athens lolos BOLEH LANJUT "
-                   "(jalur xauusd.diagnostik) bila puncak zona yang benar jatuh di tepi jendela")
+# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_eksplisit_pasangan_salah_stop(puncak_tepi):
     assert _zona(puncak_tepi, "NY+7").level == cekdata.STOP
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: xauusd.diagnostik menjalankan backtest dengan zona pasangan "
-                   "yang salah, sedangkan zona yang benar ditolak")
+# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_diagnostik_menolak_pasangan_salah(puncak_tepi):
     m = diagnostik.diagnose(puncak_tepi, "NY+7", now=str(SEKARANG.date()), strategies="breakout")
     assert m["status"] == "DITOLAK_CEKDATA"
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F1: pesan STOP di zona yang benar menyebut NY+7 'lebih cocok' "
-                   "walau minggu melesetnya lebih banyak, tanpa menyebut bahwa alasannya cek jam puncak")
+# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f1_pesan_stop_tidak_menyebut_pasangan_salah_lebih_cocok(puncak_tepi):
     z = _zona(puncak_tepi, "Europe/Athens")
     assert z.level == cekdata.STOP  # benar: puncaknya memang gagal
@@ -171,8 +167,7 @@ def test_q9_musim_panas_seri_dan_ditolak_otomatis(musim_panas):
     assert cekdata.main(["--data", str(musim_panas), "--now", str(SEKARANG.date())]) == 1
 
 
-@pytest.mark.xfail(strict=True, reason="Q9-F2: pesan ambigu selalu menyebut 'tidak ada celah pasar', "
-                   "padahal di sini celahnya ada; yang tidak ada adalah minggu beda-DST")
+# C7 (log v1.38): xfail ketat dilepas; badan tes Q9 tidak diubah. Menunggu verifikasi Q10.
 def test_q9_f2_pesan_ambigu_tidak_salah_menyebut_tanpa_celah(musim_panas, capsys):
     cekdata.main(["--data", str(musim_panas), "--now", str(SEKARANG.date())])
     keluaran = capsys.readouterr().out

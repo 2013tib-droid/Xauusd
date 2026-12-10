@@ -7,8 +7,9 @@ from dataclasses import asdict
 import json
 import os
 from pathlib import Path
+import shutil
 import sqlite3
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
 import zlib
 
 from ...durable import fsync_directory, fsync_file
@@ -819,11 +820,132 @@ def _sync_directory(path):
     fsync_directory(path)
 
 
-def _publish_replay(staged, output, replace):
+class ReplayPublicationError(OSError):
+    """Kegagalan yang terjadi SETELAH tujuan sempat disentuh (Q6-F1).
+
+    Exception lain dari ``replay_ticks``/``rebuild_quarantined`` berarti tujuan
+    belum disentuh: isinya persis seperti sebelum panggilan. Exception ini
+    selalu membawa ``outcome`` yang menyatakan keadaan akhir tujuan:
+
+    - ``ROLLED_BACK``: flush direktori sesudah publikasi gagal; tujuan
+      dipulihkan ke keadaan sebelum panggilan dan pemulihan itu sudah di-flush.
+    - ``ROLLED_BACK_UNSYNCED``: tujuan sudah dipulihkan di namespace, tetapi
+      flush direktori pemulihan juga gagal. Setelah crash, tujuan bisa memuat
+      replay lama atau baru; keduanya replay lengkap yang lolos integritas.
+    - ``ROLLBACK_FAILED``: pemulihan gagal; tujuan memuat replay baru yang
+      belum terbukti durable. Replay lama (kalau ada) disimpan di ``preserved``
+      dan folder staging tidak dihapus.
+    - ``PUBLISHED_STAGING_LEFT``: publikasi sukses dan durable; hanya folder
+      staging (``preserved``) yang gagal dihapus.
+
+    ``published`` benar kalau tujuan memuat replay baru.
+    """
+
+    ROLLED_BACK = "ROLLED_BACK"
+    ROLLED_BACK_UNSYNCED = "ROLLED_BACK_UNSYNCED"
+    ROLLBACK_FAILED = "ROLLBACK_FAILED"
+    PUBLISHED_STAGING_LEFT = "PUBLISHED_STAGING_LEFT"
+
+    def __init__(self, outcome, cause, *, preserved=None, secondary=None):
+        message = f"{outcome}: {cause}"
+        if secondary is not None:
+            message += f" (lanjutan: {secondary})"
+        errno = getattr(cause, "errno", None)
+        super().__init__(*((errno, message) if errno is not None else (message,)))
+        self.outcome = outcome
+        self.cause = cause
+        self.secondary = secondary
+        self.preserved = preserved
+        self.published = outcome in (self.ROLLBACK_FAILED, self.PUBLISHED_STAGING_LEFT)
+
+
+def _remove_staging(directory, error):
+    try:
+        shutil.rmtree(directory)
+    except OSError as cleanup:
+        # Kegagalan utama tetap yang dilaporkan; sisa staging dicatat, tidak dibuang diam-diam.
+        error.add_note(f"staging tertinggal di {directory}: {cleanup}")
+
+
+@contextmanager
+def _staging_directory(output):
+    """Folder staging privat di samping tujuan; dibersihkan kecuali menyimpan replay lama."""
+    directory = Path(mkdtemp(prefix=".tick-replay-", dir=output.parent))
+    try:
+        yield directory
+    except ReplayPublicationError as error:
+        if error.outcome != ReplayPublicationError.ROLLBACK_FAILED:
+            _remove_staging(directory, error)
+        raise
+    except BaseException as error:
+        _remove_staging(directory, error)
+        raise
+    try:
+        shutil.rmtree(directory)
+    except OSError as cleanup:
+        raise ReplayPublicationError(ReplayPublicationError.PUBLISHED_STAGING_LEFT, cleanup,
+                                     preserved=directory) from cleanup
+
+
+def _commit_replay(staged, output, replace, directory):
+    """Publikasi + flush direktori dengan satu hasil yang pasti (Q6-F1).
+
+    1. Flush direktori tujuan SEBELUM tujuan disentuh. Direktori yang sudah
+       tidak bisa di-flush ditolak tanpa mengubah apa pun.
+    2. Publikasi (link no-clobber atau rename pengganti). Di POSIX, replay
+       lama dipertahankan sebagai hard link di folder staging.
+    3. Flush direktori. Kalau gagal, error tidak diabaikan: tujuan dipulihkan
+       lalu ``ReplayPublicationError`` dilempar dengan outcome yang jujur.
+
+    Windows: ``fsync_directory`` tidak melakukan apa pun (batasan residual
+    W-NAT-01), sehingga langkah 3 tidak bisa gagal dan tidak ada salinan lama.
+    """
+    _sync_directory(output.parent)
+    if os.name != "posix":
+        _publish_replay(staged, output, replace)
+        _sync_directory(output.parent)
+        return
+    # Descriptor dipegang selama publikasi: inode replay baru tidak bisa dipakai
+    # ulang oleh file lain, jadi rollback hanya menyentuh file yang kita publikasikan.
+    fd = os.open(staged, os.O_RDONLY)
+    try:
+        published = os.fstat(fd)
+        previous = _publish_replay(staged, output, replace, directory / "previous.sqlite3")
+        try:
+            _sync_directory(output.parent)
+        except OSError as error:
+            _rollback(published, output, previous, error)
+    finally:
+        os.close(fd)
+
+
+def _rollback(published, output, previous, error):
+    try:
+        current = output.stat()
+        if (not os.path.samestat(current, published)
+                or (current.st_size, current.st_mtime_ns) != (published.st_size, published.st_mtime_ns)):
+            raise FileExistsError("Replay destination changed before rollback")
+        if previous is None:
+            os.unlink(output)
+        else:
+            os.replace(previous, output)
+    except OSError as failure:
+        raise ReplayPublicationError(ReplayPublicationError.ROLLBACK_FAILED, error,
+                                     preserved=previous, secondary=failure) from error
+    try:
+        _sync_directory(output.parent)
+    except OSError as failure:
+        raise ReplayPublicationError(ReplayPublicationError.ROLLED_BACK_UNSYNCED, error,
+                                     secondary=failure) from error
+    raise ReplayPublicationError(ReplayPublicationError.ROLLED_BACK, error) from error
+
+
+def _publish_replay(staged, output, replace, keep=None):
+    """Publikasikan ``staged`` ke ``output``. Mengembalikan path replay lama yang disimpan, atau None."""
     if not replace or not output.exists():
         # Atomic, no-clobber publication. Requires same-filesystem hard links.
         os.link(staged, output)
-        return
+        return None
 
     sidecars = tuple(Path(str(output) + suffix) for suffix in ("-wal", "-shm", "-journal"))
     if any(path.exists() for path in sidecars):
@@ -838,8 +960,13 @@ def _publish_replay(staged, output, replace):
             raise ValueError("Replacement requires a standalone completed replay")
         _verify_unchanged(original, output.stat(), sidecars)
         if os.name == "posix":
+            if keep is not None:
+                # Q6-F1: replay lama tetap bisa dipulihkan kalau flush direktori gagal.
+                os.link(output, keep)
+                if not os.path.samestat(keep.stat(), original):
+                    raise FileExistsError("Replay destination changed during replacement")
             _rename_replacement(staged, output)
-            return
+            return keep
     # W-NAT-02 (Windows): MoveFileEx menolak mengganti file yang masih dibuka
     # SQLite tanpa FILE_SHARE_DELETE, sehingga replace di bawah BEGIN EXCLUSIVE
     # selalu gagal (WinError 5). Penjagaan eksklusif dipindah ke handle Windows:
@@ -852,6 +979,7 @@ def _publish_replay(staged, output, replace):
     with _held_for_replacement(output) as held:
         _verify_unchanged(original, os.fstat(held), sidecars)
         _rename_replacement(staged, output)
+    return None
 
 
 def _rename_replacement(staged, output):
@@ -927,8 +1055,8 @@ def replay_ticks(source, output, *, replace=False):
         raise ValueError("Replay requires a separate output")
     if not replace and output.exists():
         raise FileExistsError(output)
-    with TemporaryDirectory(prefix=".tick-replay-", dir=output.parent) as directory:
-        staged = Path(directory) / "building.sqlite3"
+    with _staging_directory(output) as directory:
+        staged = directory / "building.sqlite3"
         staged.touch(mode=0o600, exist_ok=False)
         with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("BEGIN")
@@ -944,5 +1072,4 @@ def replay_ticks(source, output, *, replace=False):
                 journal.close()
         # W-NAT-01: handle baca-saja gagal di FlushFileBuffers Windows (EBADF).
         fsync_file(staged)
-        _publish_replay(staged, output, replace)
-        _sync_directory(output.parent)
+        _commit_replay(staged, output, replace, directory)

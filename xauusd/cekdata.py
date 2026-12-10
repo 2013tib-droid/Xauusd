@@ -20,6 +20,10 @@ Dengan --source-tz pun zona itu tetap dibandingkan dengan kandidat lain (C6,
 temuan review Q1): kalau ada kandidat yang lebih cocok, hasilnya STOP, dan
 kandidat yang tidak bisa dibedakan dilaporkan sebagai ambigu.
 
+Urutan bukti (C7, temuan Q9-F1): offset celah, lalu jumlah minggu meleset, baru
+cek jam puncak. Cek jam puncak tetap gerbang: zona yang puncaknya gagal tidak
+pernah dipilih otomatis dan selalu STOP.
+
 Exit code 0 berarti data boleh dipakai (baca catatannya). Exit code 1 berarti
 berhenti dulu: hasil backtest di atas data ini tidak akan berarti apa-apa.
 
@@ -171,15 +175,45 @@ def _jam_puncak_ny(df: pd.DataFrame) -> int | None:
     return int(rng.idxmax())
 
 
+def _offset_benar(c: CekZona) -> bool:
+    return c.offset_panas in (0, None) and c.offset_dingin in (0, None)
+
+
 def _kunci(c: CekZona) -> tuple:
     """Urutan kecocokan zona untuk satu berkas: makin kecil makin cocok.
 
     Dipakai untuk memilih zona dan untuk membandingkan zona yang diberikan dengan
     --source-tz. Jumlah minggu (bukan per tahun) supaya dua zona di berkas yang sama
     bisa dibandingkan persis: rentang tahun sedikit berbeda antarzona.
+
+    C7 (temuan Q9-F1): bukti celah diurutkan SEBELUM cek jam puncak. Minggu meleset
+    adalah satu-satunya pembeda zona yang aturan DST-nya berbeda (Athens vs NY+7);
+    cek jam puncak kasar (jendela 3 jam, tidak membedakan ±1 j, Q1-F4), jadi ia
+    tidak boleh mengalahkan bukti celah. Cek jam puncak tetap gerbang: zona yang
+    puncaknya gagal tidak pernah dipilih dan tetap STOP (lihat ``_cocok``).
     """
-    benar = c.offset_panas in (0, None) and c.offset_dingin in (0, None)
-    return (not benar, not c.puncak_sesuai, len(c.minggu_meleset))
+    return (not _offset_benar(c), len(c.minggu_meleset), not c.puncak_sesuai)
+
+
+def _cocok(c: CekZona) -> bool:
+    """Syarat eksplisit agar zona boleh dipilih otomatis.
+
+    Diperiksa per syarat, bukan lewat potongan ``_kunci`` (Q9-F1 usulan 2:
+    ``(False, 0) == (False, False)`` bernilai benar di Python). Tanpa celah
+    (``_dapat_dicek`` salah) zona tidak dipilih otomatis: ±1 jam tidak terperiksa.
+    """
+    return _dapat_dicek(c) and _offset_benar(c) and c.puncak_sesuai
+
+
+def _alasan_lebih_cocok(p: CekZona, c: CekZona) -> str:
+    """Sebab ``p`` berperingkat di atas ``c`` menurut ``_kunci`` (pesan STOP, Q9-F1 usulan 3)."""
+    if _offset_benar(p) and not _offset_benar(c):
+        return f"{p.tz}: pergeseran celah terhadap New York 0 jam, {c.tz} tidak"
+    if len(p.minggu_meleset) < len(c.minggu_meleset):
+        return (f"{p.tz}: lebih sedikit minggu meleset ({len(p.minggu_meleset)} vs "
+                f"{len(c.minggu_meleset)}) — bukti celah di minggu beda-DST")
+    return (f"{p.tz}: minggu meleset sama, tetapi hanya {p.tz} yang lolos cek jam puncak"
+            + ("" if p.puncak_sesuai else " (namun puncaknya sendiri juga gagal)"))
 
 
 def _dapat_dicek(c: CekZona) -> bool:
@@ -426,6 +460,12 @@ def temuan_zona(
             + f" dibanding {c.tz} ({len(c.minggu_meleset)}). Periksa lagi keputusan zona "
             "(D-TZ) sebelum memakai data ini."
         )
+        detail.append("Alasan peringkat: " + "; ".join(_alasan_lebih_cocok(p, c) for p in lebih_baik) + ".")
+        if not any(_cocok(p) for p in lebih_baik):
+            detail.append(
+                "Zona yang berperingkat lebih baik itu sendiri juga TIDAK lolos semua cek — "
+                "ini bukan rekomendasi untuk memakainya."
+            )
     elif seri and level != STOP:
         level = CATATAN
         detail.append(
@@ -477,19 +517,38 @@ def bandingkan_zona(path: Path, kandidat=KANDIDAT) -> list[CekZona]:
 
 
 def zona_seri(semua: list[CekZona]) -> list[CekZona]:
-    """Kandidat cocok (offset benar, puncak sesuai) yang seri di urutan teratas."""
-    if not semua or _kunci(semua[0])[:2] != (False, False):
+    """Kandidat yang seri di urutan teratas dengan offset benar dan puncak sesuai.
+
+    Data tanpa celah ikut dihitung (offset tak terukur dianggap tidak bertentangan):
+    di sana zona-zona yang lolos cek puncak memang tidak terbedakan.
+    """
+    if not semua or not (_offset_benar(semua[0]) and semua[0].puncak_sesuai):
         return []
     seri = [c for c in semua if _kunci(c) == _kunci(semua[0])]
     return seri if len(seri) > 1 else []
 
 
 def pilih_zona(path: Path) -> tuple[str | None, list[CekZona]]:
-    """Zona paling cocok, atau None bila tidak ada yang cocok atau hasilnya ambigu (seri)."""
+    """Zona paling cocok, atau None bila peringkat teratas tidak cocok, tanpa celah, atau seri.
+
+    Fail-closed: kalau peringkat teratas (bukti celah terbaik) gagal cek jam puncak,
+    hasilnya None — kandidat di bawahnya tidak dipilih sebagai gantinya (Q9-F1).
+    """
     semua = bandingkan_zona(path)
     terbaik = semua[0]
-    cocok = _kunci(terbaik)[:2] == (False, False) and not zona_seri(semua)
+    cocok = _cocok(terbaik) and not zona_seri(semua)
     return (terbaik.tz if cocok else None), semua
+
+
+def sebab_ambigu(seri: list[CekZona]) -> str:
+    """Kenapa kandidat seri tidak bisa dibedakan (Q9-F2: jangan selalu menyebut 'tanpa celah')."""
+    if not any(_dapat_dicek(c) for c in seri):
+        return ("tidak ada celah pasar di data ini, jadi pergeseran ±1 jam tidak bisa "
+                "diperiksa; hanya cek jam puncak yang berlaku")
+    return ("celah pasar ada, tetapi tidak ada minggu yang membedakan aturan DST zona-zona "
+            "ini di rentang data (minggu di antara pergantian DST AS dan Eropa: Maret dan "
+            "Oktober–November). Export ulang dengan rentang yang mencakup minggu itu; zona "
+            "yang aturan DST-nya identik tetap tidak bisa dibedakan")
 
 
 def periksa(path: Path, tz: str, sekarang: pd.Timestamp) -> tuple[list[Temuan], pd.Timedelta]:
@@ -554,8 +613,23 @@ def main(argv=None) -> int:
             if seri:
                 print(
                     f"\n✗ Ambigu: {', '.join(c.tz for c in seri)} sama cocoknya di data ini "
-                    "(tidak ada celah pasar untuk membedakannya). Jangan lanjut: zona harus "
+                    f"({sebab_ambigu(seri)}). Jangan lanjut: zona harus "
                     "dipastikan dengan cara lain dan diputuskan tertulis (D-TZ)."
+                )
+                return 1
+            terbaik = semua[0]
+            if not _dapat_dicek(terbaik) and _offset_benar(terbaik) and terbaik.puncak_sesuai:
+                print(
+                    f"\n✗ {terbaik.tz} berperingkat teratas, tetapi data ini tidak punya celah pasar: "
+                    "pergeseran ±1 jam tidak bisa diperiksa, jadi zona tidak dipilih otomatis. "
+                    "Pakai --source-tz sesuai keputusan tertulis D-TZ."
+                )
+                return 1
+            if _offset_benar(terbaik) and not terbaik.puncak_sesuai:
+                print(
+                    f"\n✗ {terbaik.tz} paling cocok menurut bukti celah, tetapi gagal cek jam puncak. "
+                    "Kandidat lain tidak dipilih sebagai gantinya. Jangan lanjut: kirim hasil ini "
+                    "dan selisih jam MT5 vs WIB ke Claude."
                 )
                 return 1
             print(
