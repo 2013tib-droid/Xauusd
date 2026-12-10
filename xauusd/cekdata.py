@@ -171,15 +171,29 @@ def _jam_puncak_ny(df: pd.DataFrame) -> int | None:
     return int(rng.idxmax())
 
 
+def _offset_benar(c: CekZona) -> bool:
+    return c.offset_panas in (0, None) and c.offset_dingin in (0, None)
+
+
+def _cocok(c: CekZona) -> bool:
+    """Lolos kedua cek: celah pasar di jam New York yang benar dan jam puncak sesuai."""
+    return _offset_benar(c) and c.puncak_sesuai
+
+
 def _kunci(c: CekZona) -> tuple:
     """Urutan kecocokan zona untuk satu berkas: makin kecil makin cocok.
 
     Dipakai untuk memilih zona dan untuk membandingkan zona yang diberikan dengan
-    --source-tz. Jumlah minggu (bukan per tahun) supaya dua zona di berkas yang sama
-    bisa dibandingkan persis: rentang tahun sedikit berbeda antarzona.
+    --source-tz. Bukti celah didahulukan: offset, lalu jumlah minggu meleset (satu-satunya
+    pembeda Athens dari NY+7), baru cek jam puncak. Cek puncak jendelanya 3 jam dan tidak
+    membedakan ±1 jam (temuan Q1-F4); kalau ia didahulukan, pasangan zona yang salah bisa
+    menang saat jam tersibuk zona yang benar jatuh tepat di luar jendela (temuan Q9-F1).
+    Jumlah minggu (bukan per tahun) supaya dua zona di berkas yang sama bisa dibandingkan
+    persis: rentang tahun sedikit berbeda antarzona.
+
+    Jangan menilai kecocokan dari potongan tuple ini: pakai _cocok().
     """
-    benar = c.offset_panas in (0, None) and c.offset_dingin in (0, None)
-    return (not benar, not c.puncak_sesuai, len(c.minggu_meleset))
+    return (not _offset_benar(c), len(c.minggu_meleset), not c.puncak_sesuai)
 
 
 def _dapat_dicek(c: CekZona) -> bool:
@@ -420,12 +434,23 @@ def temuan_zona(
     seri = [p for p in lain if _kunci(p) == _kunci(c)]
     if lebih_baik:
         level = STOP
+        n = len(c.minggu_meleset)
+        if any(len(p.minggu_meleset) < n for p in lebih_baik):
+            alasan = "celah pasarnya lebih konsisten (minggu meleset lebih sedikit)"
+        else:
+            alasan = "minggu melesetnya sama, tetapi jam puncaknya sesuai dan zona ini tidak"
         detail.append(
             "Zona lain lebih cocok dengan data ini: "
             + ", ".join(f"{p.tz} ({len(p.minggu_meleset)} minggu meleset)" for p in lebih_baik)
-            + f" dibanding {c.tz} ({len(c.minggu_meleset)}). Periksa lagi keputusan zona "
+            + f" dibanding {c.tz} ({n}): {alasan}. Periksa lagi keputusan zona "
             "(D-TZ) sebelum memakai data ini."
         )
+        gagal_puncak = [p.tz for p in lebih_baik if not p.puncak_sesuai]
+        if gagal_puncak:
+            detail.append(
+                f"Cek jam puncak {', '.join(gagal_puncak)} juga gagal, jadi tidak ada zona yang "
+                "lolos kedua cek. Periksa data ini manual (mis. candle FOMC/NFP) sebelum D-TZ."
+            )
     elif seri and level != STOP:
         level = CATATAN
         detail.append(
@@ -478,7 +503,7 @@ def bandingkan_zona(path: Path, kandidat=KANDIDAT) -> list[CekZona]:
 
 def zona_seri(semua: list[CekZona]) -> list[CekZona]:
     """Kandidat cocok (offset benar, puncak sesuai) yang seri di urutan teratas."""
-    if not semua or _kunci(semua[0])[:2] != (False, False):
+    if not semua or not _cocok(semua[0]):
         return []
     seri = [c for c in semua if _kunci(c) == _kunci(semua[0])]
     return seri if len(seri) > 1 else []
@@ -488,8 +513,21 @@ def pilih_zona(path: Path) -> tuple[str | None, list[CekZona]]:
     """Zona paling cocok, atau None bila tidak ada yang cocok atau hasilnya ambigu (seri)."""
     semua = bandingkan_zona(path)
     terbaik = semua[0]
-    cocok = _kunci(terbaik)[:2] == (False, False) and not zona_seri(semua)
+    # Zona dengan bukti celah terbaik harus juga lolos cek puncak. Kalau tidak, berhenti:
+    # jangan turun ke kandidat berikutnya yang celahnya lebih buruk (Q9-F1).
+    cocok = _cocok(terbaik) and not zona_seri(semua)
     return (terbaik.tz if cocok else None), semua
+
+
+def sebab_seri(seri: list[CekZona]) -> str:
+    """Kenapa kandidat seri tidak bisa dibedakan (Q9-F2)."""
+    if any(_dapat_dicek(c) for c in seri):
+        return (
+            "celah pasarnya ada, tetapi rentang data ini tidak mencakup minggu di antara "
+            "pergantian DST Amerika dan Eropa (Maret, Oktober–November) yang bisa membedakannya; "
+            "export ulang dengan rentang yang mencakup minggu itu"
+        )
+    return "tidak ada celah pasar untuk membedakannya"
 
 
 def periksa(path: Path, tz: str, sekarang: pd.Timestamp) -> tuple[list[Temuan], pd.Timedelta]:
@@ -554,7 +592,7 @@ def main(argv=None) -> int:
             if seri:
                 print(
                     f"\n✗ Ambigu: {', '.join(c.tz for c in seri)} sama cocoknya di data ini "
-                    "(tidak ada celah pasar untuk membedakannya). Jangan lanjut: zona harus "
+                    f"({sebab_seri(seri)}). Jangan lanjut: zona harus "
                     "dipastikan dengan cara lain dan diputuskan tertulis (D-TZ)."
                 )
                 return 1

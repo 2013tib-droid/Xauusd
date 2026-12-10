@@ -1,5 +1,7 @@
 # Review independen Q9 — perbaikan `cekdata` C6 (Q1-F1/F2/F3)
 
+> **Pembaruan v1.38 (C7).** Temuan Q9-F1 dan Q9-F2 sudah diperbaiki di `xauusd/cekdata.py` (log v1.38). Tanda xfail di `tests/test_cekdata_q9_review.py` sudah dihapus. Perbaikan itu ditulis oleh sesi yang sama dengan review ini, jadi perlu review independen terpisah (log §2a Q10). Isi laporan di bawah ini tetap seperti saat review, pada basis `a5a0c91`.
+
 **Tanggal:** 10 Desember 2026. **Basis:** `main` = `a5a0c91` (merge PR #63, C6, log v1.34). **Branch review:**
 `claude/sleepy-heisenberg-j2usv9`. **Lingkup:** log §2a Q9, yaitu perbandingan kandidat di mode `--source-tz` eksplisit,
 aturan seri, kunci hitungan minggu meleset, dan jalur data tanpa celah. **Kode produksi tidak diubah.** Yang ditambahkan

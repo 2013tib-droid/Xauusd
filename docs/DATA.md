@@ -100,6 +100,20 @@ diisi, termasuk di `xauusd.diagnostik`:
 - Data **tanpa celah** sama sekali tetap melewati cek jam puncak. Pergeseran besar dihentikan,
   tetapi pergeseran ±1 jam tidak bisa diperiksa, dan ini disebut di catatannya.
 
+Sejak C7 (log v1.38, perbaikan temuan review Q9), urutan kecocokan **mendahulukan bukti celah**:
+offset dulu, lalu jumlah minggu meleset, baru cek jam puncak. Cek jam puncak jendelanya 3 jam
+dan tidak bisa membedakan ±1 jam. Dulu ia didahulukan, jadi kalau jam tersibuk zona yang benar
+jatuh tepat di luar 08:00–10:59 New York (mis. 11:00), pasangan Athens/`NY+7` yang salah bisa
+menang. Sekarang:
+- Kalau zona dengan celah paling konsisten gagal cek jam puncak, mode otomatis **berhenti**
+  (exit 1). Ia tidak turun ke kandidat berikutnya yang celahnya lebih buruk.
+- Pesan "Zona lain lebih cocok" menyebut alasannya. Kalau zona yang lebih cocok itu juga gagal
+  cek jam puncak, pesannya menyebut bahwa tidak ada zona yang lolos kedua cek, dan data harus
+  diperiksa manual sebelum D-TZ.
+- Pesan "ambigu" membedakan dua sebab: tidak ada celah sama sekali, atau celahnya ada tetapi
+  rentang datanya tidak mencakup minggu di antara pergantian DST Amerika dan Eropa (Maret,
+  Oktober–November). Untuk sebab kedua, export ulang dengan rentang yang mencakup minggu itu.
+
 Selain zona waktu, skrip ini memeriksa:
 - rentang tanggal: kurang dari 3 bulan berarti berhenti, kurang dari 12 bulan diberi catatan
 - stempel ganda dan baris yang terbuang saat parsing
