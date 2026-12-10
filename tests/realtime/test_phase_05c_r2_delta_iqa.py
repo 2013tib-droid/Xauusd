@@ -405,7 +405,9 @@ def test_rename_failure_preserves_preexisting_complete_output(tmp_path, monkeypa
             assert target == output and staged.parent.parent == tmp_path
             raise PermissionError("injected rename denial")
 
-        monkeypatch.setattr(storage.os, "replace", fail_rename)
+        # W-NAT-02: di Windows rename memakai semantik POSIX, bukan os.replace;
+        # suntikkan di primitif rename tunggal yang dipakai kedua OS.
+        monkeypatch.setattr(storage, "_rename_replacement", fail_rename)
         with pytest.raises(PermissionError, match="injected rename denial"):
             storage.replay_ticks(source, output, replace=True)
         assert output.read_bytes() == previous

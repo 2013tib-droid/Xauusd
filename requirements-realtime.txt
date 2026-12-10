@@ -3,3 +3,6 @@ fastapi==0.141.1
 starlette==0.52.1
 pydantic==2.14.4
 uvicorn==0.52.1
+# W-NAT-05: starlette.testclient butuh httpx. Tanpa ini 6 modul tes realtime
+# gagal dikoleksi di laptop owner (CI hosted memasangnya terpisah).
+httpx==0.28.1

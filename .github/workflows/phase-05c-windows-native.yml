@@ -1,0 +1,102 @@
+name: Phase 05C Windows remediation (W-NAT)
+
+# Menjalankan suite realtime yang sama dengan uji native owner (9 Des 2026)
+# di runner hosted Windows dan Linux. Tidak ada skip khusus Windows: tes yang
+# tidak bisa jalan di sebuah OS harus punya padanan yang menguji jaminan yang
+# sama, bukan dilewati.
+
+on:
+  push:
+    branches: [claude/eloquent-bohr-yimolz]
+  pull_request:
+    paths:
+      - xauusd/realtime/**
+      - xauusd/data_pipeline/**
+      - xauusd/durable.py
+      - tests/realtime/**
+      - requirements-realtime.txt
+      - requirements-data.txt
+      - tools/owner/uji_native_05c.ps1
+      - .github/workflows/phase-05c-windows-native.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONTZPATH: ""
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  realtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        suite: [05c, lain]
+        include:
+          - suite: 05c
+            filter: "phase_05c or collector_v2"
+          - suite: lain
+            filter: "not (phase_05c or collector_v2)"
+    name: ${{ matrix.suite }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Persis seperti runbook owner (docs/PHASE_05C_WINDOWS_DEPLOYMENT.md): tanpa
+      # paket tambahan di luar requirements, supaya celah dependensi ikut tertangkap.
+      - name: Install (persis seperti runbook owner)
+        run: |
+          python -m pip install -r requirements-data.txt -r requirements-realtime.txt
+          python -m pip check
+      - name: Build dashboard (dibutuhkan tes API dashboard)
+        run: |
+          npm ci --prefix web/quantlab
+          npm run build --prefix web/quantlab
+      # Tanpa faulthandler_timeout: di Windows dump traceback saat tes lambat ikut
+      # memicu access violation (run 48358395819). Tes 05A di Windows lambat karena
+      # setiap commit SQLite synchronous=FULL memanggil FlushFileBuffers; itu
+      # karakteristik durability, bukan hang, dan tidak dilonggarkan.
+      # suite 05c = cakupan uji native owner + regresi W-NAT; suite lain = 05A dan API dashboard.
+      - name: Suite realtime ${{ matrix.suite }}
+        run: >
+          python -m pytest tests/realtime -k "${{ matrix.filter }}" -v -rfE
+          -p no:cacheprovider --durations=25
+          --junitxml=pytest-${{ matrix.suite }}-${{ matrix.os }}.xml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-${{ matrix.suite }}-${{ matrix.os }}
+          path: pytest-*.xml
+
+  # Menguji perintah satu-baris owner apa adanya di Windows PowerShell 5.1
+  # (versi yang dipakai owner), pada commit yang sama dengan job di atas.
+  owner-command:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: uji_native_05c.ps1 -Hanya05C (PowerShell 5.1)
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion
+          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.sha }}" -Hanya05C -TanpaFetch
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem "$env:USERPROFILE\xauusd_evidence" -Recurse -File | Select-Object FullName, Length

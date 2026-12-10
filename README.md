@@ -63,7 +63,7 @@ terpisah. `/brief` sengaja tidak memanggil agen itu — briefing yang menunggu r
 makro selesai kehilangan gunanya, karena bar M15 berikutnya tidak menunggu.
 
 Siapkan sebelum `/brief`: **CSV M15 terbaru** dari MT5 (`Tools → Quotes/Bars`, taruh di
-`data/`), **zona waktu server broker** (mis. `Etc/GMT-3`), dan **angka DXY + US10Y +
+`data/`), **zona waktu server broker** (mis. `Europe/Athens`; `xauusd.cekdata` menyebut yang cocok), dan **angka DXY + US10Y +
 US20Y** dari TradingView (harga terakhir dan perubahan harian %).
 
 **Lewat terminal** — perintah lengkapnya ada di dua bagian di bawah.
@@ -88,10 +88,10 @@ pip install -r requirements.txt
 python3 -m xauusd.run --synthetic --strategy all
 
 # 2. Backtest sungguhan dengan data brokermu (lihat docs/DATA.md)
-python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 --strategy all
+python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens --strategy all
 
 # 3. Satu strategi, sesi tertentu, hasil diekspor
-python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
+python3 -m xauusd.run --data data/XAUUSD_M15.csv --source-tz Europe/Athens \
     --strategy smc --sessions asia,london --export hasil_smc.csv
 
 python3 -m pytest tests/ -q
@@ -126,7 +126,7 @@ bercerita beda tentang strategi yang sama.
 
 ```bash
 python3 -m xauusd.now \
-    --data data/XAUUSD_M15.csv --source-tz Etc/GMT-3 \
+    --data data/XAUUSD_M15.csv --source-tz Europe/Athens \
     --macro DXY=99.30:-0.25 --macro US10Y=4.12:1.8 --macro US20Y=4.61:1.4 \
     --news data/news.json --out briefing.html --open
 ```
