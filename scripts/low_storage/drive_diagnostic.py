@@ -136,23 +136,36 @@ class DiagnosticArchive(Archive):
 FIXTURE = {"diagnostic": "xauusd-fixed-synthetic-v1"}
 
 
+def folder_parent(folder, info):
+    # The drive.file scope cannot read the My Drive root (files/root answers 404, OA-NAT-01).
+    # Pin the single parent Drive reports for the folder this client created there.
+    parents = info.get("parents") if isinstance(info, dict) else None
+    if (not isinstance(info, dict) or info.get("id") != folder or not isinstance(parents, list)
+            or len(parents) != 1 or parents[0] == "root"):
+        raise RemoteError("Archive folder parent could not be pinned")
+    return identifier(parents[0])
+
+
 def provision(drive, store, state):
     if state.get("folder"):
         raise RemoteError("Archive root already pinned")
     cloud_admit(drive.usage(), TOTAL_REMOTE)
     pending = state.get("pending_folder")
     if not pending:
-        parent = identifier(drive.metadata("root")["id"])
-        pending = {"folder": drive.allocate(), "parent": parent, "folder_anchor_id": drive.allocate()}
+        pending = {"folder": drive.allocate(), "folder_anchor_id": drive.allocate()}
         update(store, state, pending_folder=pending)
     folder = pending["folder"]
     if not pending.get("folder_anchor_id"):
         raise RemoteError("RECONCILIATION_REQUIRED: legacy pending folder has no creation-time anchor")
-    if drive.metadata(folder) is None:
+    info = drive.metadata(folder)
+    if info is None:
         drive.request("POST", f"{API}/files", (200, 201, 409), params={"fields": FIELDS},
                       document={"id": folder, "name": "XAUUSD QuantLab Synthetic Diagnostic",
-                                "mimeType": FOLDER, "parents": [pending["parent"]],
+                                "mimeType": FOLDER, "parents": [pending.get("parent") or "root"],
                                 "appProperties": {"archiveReservationId": pending["folder_anchor_id"]}})
+        info = drive.metadata(folder)
+    # A legacy pending record keeps its original parent; verify_private refuses a mismatch.
+    pending = {**pending, "parent": pending.get("parent") or folder_parent(folder, info)}
     bound = BoundDrive(DriveConfig(folder, drive.config.token_provider), drive.exchange, {**state, **pending})
     bound.verify_private()
     bound.verify_reservation_anchor(pending["folder_anchor_id"])
@@ -163,7 +176,9 @@ def provision(drive, store, state):
 def reconciliation(drive, state):
     if state.get("pending_folder"):
         candidate = state["pending_folder"]
-        if drive.metadata(candidate["folder"]) is not None:
+        info = drive.metadata(candidate["folder"])
+        if info is not None:
+            candidate = {**candidate, "parent": candidate.get("parent") or folder_parent(candidate["folder"], info)}
             BoundDrive(DriveConfig(candidate["folder"], drive.config.token_provider),
                        drive.exchange, {**state, **candidate}).verify_private()
     if state.get("folder"):

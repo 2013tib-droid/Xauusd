@@ -63,6 +63,9 @@ class Endpoint(MockDrive):
         self.mutations = []
         self.wrong_folder = False
         self.reject_put = False
+        self.root_reads = 0
+        self.posts = 0
+        self.posted_parents = []
 
     def __call__(self, method, url, *, headers, params, document, data):
         path = urlsplit(url).path
@@ -90,10 +93,15 @@ class Endpoint(MockDrive):
         if path.endswith("/about") and "user" in params["fields"]:
             return Response(200, {}, {"user": {"emailAddress": self.email, "permissionId": self.owner}})
         if path == "/drive/v3/files/root":
-            return Response(200, {}, {"id": "my-drive"})
+            # Native finding OA-NAT-01: drive.file cannot read the My Drive root.
+            self.root_reads += 1
+            return Response(404, {}, {"error": {"errors": [{"reason": "notFound"}]}})
         if path == "/drive/v3/files" and method == "POST":
             if self.folder:
                 return Response(409, {})
+            # Drive resolves the "root" alias; the folder then reports the real root ID ("my-drive").
+            self.posted_parents.append(document["parents"])
+            self.posts += 1
             self.folder = document["id"]
             self.folder_anchor = document["appProperties"]["archiveReservationId"]
             return Response(201, {}, document)
@@ -360,6 +368,58 @@ def test_capacity_reserves(installation):
                     probe=lambda _: ("disk", 19_000_000_000))
     with pytest.raises(StorageError, match="Per-volume"):
         diagnostic.run("preflight", store, None, low)
+
+
+def test_provision_pins_parent_without_reading_my_drive_root(installation):
+    # OA-NAT-01: on native Windows, files/root answered 404 under drive.file and provision crashed.
+    store, api, run = installation
+    assert provision(run) == "PRIVATE_ROOT_PINNED"
+    assert api.root_reads == 0 and api.posts == 1 and api.posted_parents == [["root"]]
+    assert store.saved["parent"] == "my-drive" and store.saved["folder"] == api.folder
+    assert store.saved["pending_folder"] is None
+    assert run("inspect").endswith("folder=verified")
+
+
+def test_pending_folder_without_parent_reconciles_after_crash(installation, monkeypatch):
+    # Crash after the folder POST but before the pin: the pending record has no parent yet.
+    store, api, run = installation
+    authorize(run)
+    real = store.save
+
+    def crash_on_pin(state):
+        if state.get("folder") and state.get("pending_folder") is None:
+            raise oauth.ProtectionError("Synthetic crash before pin")
+        real(state)
+
+    monkeypatch.setattr(store, "save", crash_on_pin)
+    with pytest.raises(oauth.ProtectionError):
+        run("provision", grant=diagnostic.WRITE_GRANTS["provision"])
+    monkeypatch.setattr(store, "save", real)
+    pending = store.saved["pending_folder"]
+    assert "parent" not in pending and "folder" not in store.saved and api.posts == 1
+    assert run("inspect").endswith("folder=pending")
+    assert run("provision", grant=diagnostic.WRITE_GRANTS["provision"]) == "PRIVATE_ROOT_PINNED"
+    assert api.posts == 1 and api.root_reads == 0
+    assert store.saved["folder"] == pending["folder"] and store.saved["parent"] == "my-drive"
+
+
+def test_pending_folder_parent_mismatch_refused(installation):
+    store, api, run = installation
+    authorize(run)
+    state = store.load()
+    store.save({**state, "pending_folder": {"folder": "pending-folder", "folder_anchor_id": "anchor",
+                                            "parent": "elsewhere"}})
+    with pytest.raises(RemoteError):
+        run("provision", grant=diagnostic.WRITE_GRANTS["provision"])
+    assert "folder" not in store.saved
+
+
+@pytest.mark.parametrize("info", [None, {"id": "x"}, {"id": "f", "parents": []}, {"id": "f", "parents": ["a", "b"]},
+                                  {"id": "f", "parents": ["root"]}, {"id": "f", "parents": ["bad id"]},
+                                  {"id": "other", "parents": ["p"]}])
+def test_folder_parent_refuses_ambiguous_metadata(info):
+    with pytest.raises((RemoteError, ValueError)):
+        diagnostic.folder_parent("f", info)
 
 
 @pytest.mark.parametrize("failure", ["planned", "expired", "corrupt"])
