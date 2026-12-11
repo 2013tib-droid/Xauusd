@@ -268,8 +268,11 @@ def test_q7_collector_recovery_commit_overrun_is_quarantined(tmp_path, monkeypat
     _assert_quarantined(path, tmp_path)
 
 
-def test_q7_fault_write_failure_after_ack_failure_still_fails_closed(tmp_path, monkeypatch):
-    """Q7-F1 (sisi aman): kalau FAULT gagal ditulis dengan DatabaseError, karantina tetap utuh."""
+@pytest.mark.parametrize("error_type", [sqlite3.DatabaseError, sqlite3.IntegrityError])
+def test_q7_fault_write_failure_after_ack_failure_still_fails_closed(
+    tmp_path, monkeypatch, caplog, error_type,
+):
+    """Q7-F1: stop terklasifikasi dan karantina tetap utuh bila FAULT gagal ditulis."""
     path = tmp_path / "capture.db"
     _, run = _operational(path)
     append = TickJournal.append
@@ -288,20 +291,17 @@ def test_q7_fault_write_failure_after_ack_failure_still_fails_closed(tmp_path, m
                 for holder in locked:
                     holder.close()
         if kind == "FAULT" and ack_failed:
-            raise sqlite3.DatabaseError("database disk image is malformed")
+            raise error_type("FAULT write failed")
         return append(journal, kind, *args, **kwargs)
 
     monkeypatch.setattr(TickJournal, "append", faulty)
-    with pytest.raises(sqlite3.DatabaseError):
-        run()
+    assert run() is False
     assert ack_failed
+    assert "publication_fault_not_recorded reason=CAPTURE_ACK_FAILED" in caplog.text
+    assert last_fault(path) == []
     _assert_quarantined(path, tmp_path)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Q7-F1 (LOW): stop_publication hanya menangkap OperationalError/RuntimeError dari penulisan "
-    "FAULT. sqlite3.DatabaseError/IntegrityError lolos dari _collect sebagai exception mentah, "
-    "bukan stop terklasifikasi (return False). Tetap fail-closed: marker tetap, replay ditolak."))
 def test_q7_f1_fault_write_failure_is_a_classified_stop(tmp_path, monkeypatch):
     path = tmp_path / "capture.db"
     _, run = _operational(path)
