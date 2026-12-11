@@ -13,6 +13,7 @@ from test_q3_independent import SPEC, opportunity
 from xauusd import forward
 from xauusd.phase04.bridge import count_nights
 from xauusd.research.market import Quote
+from xauusd.smallcap import run as smallcap_run
 from xauusd.smallcap.bootstrap import block_indices, probability
 from xauusd.smallcap.kelayakan import CAPITAL_LADDER, evaluate_profile
 from xauusd.smallcap.run import evaluate
@@ -108,8 +109,10 @@ def test_forward_api_fail_closed(metadata):
         forward.evaluasi([], strategi="trend", tahap="demo", acuan={"data": metadata}, equity_awal=100)
 
 
-@pytest.mark.xfail(strict=True, reason="Q12-F1: manifest swadeklarasi menghasilkan QUALIFIED INPUT")
-def test_manifest_yang_dibuat_sendiri_ditolak():
+@pytest.mark.parametrize("gerbang_03c_dibuka", [False, True])
+def test_manifest_yang_dibuat_sendiri_ditolak(monkeypatch, gerbang_03c_dibuka):
+    if gerbang_03c_dibuka:
+        monkeypatch.setattr(smallcap_run, "qualification_gate", lambda _: None)
     units = [opportunity(12, 1)]
     spec = replace(SPEC, qualified=True, source="klaim sintetis", effective_date="2026-12-01")
     declaration = dict(units_sha256=units_digest(units), spec_sha256=spec.digest(),
@@ -151,3 +154,15 @@ def test_jurnal_short_dan_loss_diselesaikan_di_minggu_berikutnya():
     metrics = forward.metrik([trade, long])
     assert metrics["pnl_usd"] == -11
     assert metrics["total_r"] == -2.75
+
+
+def test_cli_non_sintetis_ditolak_sebelum_membaca_input(monkeypatch, tmp_path):
+    def forbidden_read(_):
+        pytest.fail("CLI membaca unit sebelum kualifikasi historis")
+
+    monkeypatch.setattr(smallcap_run, "load_csv", forbidden_read)
+    out = tmp_path / "out"
+    with pytest.raises(PermissionError, match="BLOCKED"):
+        smallcap_run.main(["--units", "fixture.csv", "--spec", "fixture.json",
+                           "--manifest", "manifest.json", "--out", str(out)])
+    assert not out.exists()
