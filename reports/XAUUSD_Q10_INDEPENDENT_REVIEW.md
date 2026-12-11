@@ -23,7 +23,7 @@ C7 **DITERIMA DENGAN BATASAN** untuk kasus Q9-F1/F2 yang direproduksi. Pada data
 
 ## Bukti dan rekonsiliasi
 
-PR #62, #63, #64, #66, #69, #70 dan #71 sudah merged. Q12 ada di draft PR #72 (v1.42). Q10 memakai v1.43 agar tidak mengambil versi Q12. Bukti Q1/Q4, Q9 dan C6 yang sudah tercatat dipakai sebagai rujukan. Q6-F1, OA-NAT-01 dan Q12 berada di luar review ini. Status GitHub pada head terakhir #69 menunjukkan `uji` dan matriks Windows/Linux success, dengan 0 review GitHub pada #69. Bukti reviewer Q10 berasal dari fixture baru serta suite regresi, bukan dari check itu.
+PR #62, #63, #64, #66, #69, #70 dan #71 sudah merged. Q12 (PR #72) memakai v1.42 dan B20 (PR #73) memakai v1.43. Q10 memakai v1.44 agar tidak mengambil versi keduanya. Bukti Q1/Q4, Q9 dan C6 yang sudah tercatat dipakai sebagai rujukan. Q6-F1, OA-NAT-01 dan Q12 berada di luar review ini. Status GitHub pada head terakhir #69 menunjukkan `uji` dan matriks Windows/Linux success, dengan 0 review GitHub pada #69. Bukti reviewer Q10 berasal dari fixture baru serta suite regresi, bukan dari check itu.
 
 - Linux, Python 3.12.14, dependensi `requirements-data.txt`. Probe Q10 memakai `PYTHONTZPATH=""` agar memakai tzdata pin. **24 lulus** dalam 91,13 detik untuk suite Q10 lengkap.
 - Kontrol mutasi in-memory: urutan C6 memilih kandidat salah pada **2/2** kasus pembeda. Pesan ambigu C6 yang selalu menyebut tanpa celah gagal pada **1/2** kontrol pesan. Kedua mutasi hanya berlaku di proses tes.

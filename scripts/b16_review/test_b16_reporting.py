@@ -5,6 +5,7 @@ Harapan MED-2 dihitung tangan; harapan MED-4 dihitung ulang dengan blok bootstra
 milik peninjau (b16_oracle.py), bukan dengan simulate.py.
 """
 from dataclasses import replace
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -22,7 +23,9 @@ STRESS_NAMES = ["spread_x1.5", "slippage_x2", "commission_x1.5", "leverage_x0.5"
 
 
 def _qualified_eval(units, spec, paths=8):
-    return evaluate(units, spec, paths=paths, units_qualified=True, manifest=manifest(units, spec))
+    # Kontrol mekanika sintetis dengan gerbang operasional diisolasi.
+    with patch("xauusd.smallcap.run._require_historical_qualification"):
+        return evaluate(units, spec, paths=paths, units_qualified=True, manifest=manifest(units, spec))
 
 
 def _arm(rep, rate, policy="fixed"):

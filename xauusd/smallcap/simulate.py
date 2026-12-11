@@ -20,6 +20,7 @@ Urutan per peluang, sesuai preregistrasi:
 
 from decimal import Decimal
 from fractions import Fraction
+from functools import cache
 import math
 
 import numpy as np
@@ -94,6 +95,30 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
     loss_pct = np.full((P, L), np.nan)
     lots_taken = np.zeros((P, L))
 
+    @cache
+    def exact_exit_pnl_per_lot(unit):
+        # Living paths have only ordinary exits in their history.
+        movement = int(arr["side"][unit]) * (
+            _fraction(arr["exit_mid"][unit]) - _fraction(arr["entry_mid"][unit])
+        )
+        spread = _fraction(stress.spread) * (
+            _fraction(arr["entry_spread"][unit]) + _fraction(arr["exit_spread"][unit])
+        ) / 2
+        execution = spread + 2 * _fraction(spec.slippage) * _fraction(stress.slippage)
+        commission = 2 * _fraction(spec.commission_per_lot_side) * _fraction(stress.commission)
+        financing = int(arr["nights"][unit]) * _fraction(spec.financing_per_lot_night)
+        return (movement - execution) * _fraction(cs) - commission - financing
+
+    exact_balances = {}
+
+    def exact_balance(path, end):
+        start, balance = exact_balances.get(path, (0, _fraction(initial_equity)))
+        for offset in np.flatnonzero(lots_taken[path, start:end]):
+            j = start + offset
+            balance += _fraction(lots_taken[path, j]) * exact_exit_pnl_per_lot(int(idx[path, j]))
+        exact_balances[path] = (end, balance)
+        return balance
+
     def mark(i, value):
         nonlocal hwm, max_dd, min_eq
         dd = np.where(hwm > 0, (hwm - value) / hwm, 0.0)
@@ -146,7 +171,7 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
             exact_comm = _fraction(spec.commission_per_lot_side) * _fraction(stress.commission)
             cost = (distance + spread + 2 * exact_slip) * _fraction(cs) + 2 * exact_comm
             cost += int(allowance[i]) * _fraction(max(0, financing))
-            exact_budget = _fraction(rate) * _fraction(eq[i])
+            exact_budget = _fraction(rate) * exact_balance(i, t)
             if policy == "adaptive":
                 exact_budget *= _fraction(mult[i])
             n_steps[i] = min(max_steps, exact_budget // (cost * exact_step))
