@@ -1,0 +1,34 @@
+﻿Diagnostik terkontrol 2 tes gagal W-NAT 05c. SHA 060ab84280490f020d7751f6d1f950d6d7136c4f, worktree wnat-060ab8428049, venv run resmi. Bukti run resmi tidak diubah. Timeout tes dan kode tidak diubah.
+Kondisi A: aplikasi owner seperti saat run resmi (Chrome, VS Code terbuka). proses_pytest_lain = pytest sesi Claude lain yang berjalan bersamaan (faktor pengganggu, tidak dihentikan).
+[A-sebelum] 2026-12-11T22:22:19.0025643+07:00 ram_free_gib=0.88 cpu_load_pct=68 proses_pytest_lain=2 top=chrome x30 2909MiB; svchost x89 1352MiB; Code x15 1182MiB; Memory Compression x1 644MiB; powershell x8 399MiB
+--- latensi start worker (spawn+connect SyntheticSDK, batas ukur 30 s), 20 sampel
+{"n": 20, "samples_s": [3.791, 3.539, 3.774, 2.159, 2.046, 2.347, 2.058, 2.153, 1.775, 2.18, 1.89, 2.01, 2.627, 3.646, 4.454, 3.192, 2.993, 3.657, 2.454, 3.073], "min": 1.775, "median": 2.5404999999999998, "max": 4.454, "over_5s": 0}
+[A-sesudah-latensi] 2026-12-11T22:23:22.2484161+07:00 ram_free_gib=0.82 cpu_load_pct=31 proses_pytest_lain=0 top=chrome x29 2972MiB; svchost x89 1353MiB; Code x15 1242MiB; Memory Compression x1 572MiB; powershell x8 400MiB
+--- ulangan 1: 1 failed, 2 passed in 28.32s
+   10.17s call     tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown
+   6.96s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC]
+   6.41s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT]
+   FAILED tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown
+[A-ulangan1] 2026-12-11T22:23:54.7746258+07:00 ram_free_gib=0.8 cpu_load_pct=81 proses_pytest_lain=0 top=chrome x30 2872MiB; svchost x89 1342MiB; Code x15 1262MiB; Memory Compression x1 676MiB; claude x2 274MiB
+--- ulangan 2: 1 failed, 2 passed in 50.12s
+   32.94s call     tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown
+   7.52s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC]
+   5.09s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT]
+   FAILED tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT]
+[A-ulangan2] 2026-12-11T22:24:49.5475238+07:00 ram_free_gib=0.86 cpu_load_pct=37 proses_pytest_lain=2 top=chrome x35 3261MiB; svchost x90 1336MiB; Code x15 1141MiB; Memory Compression x1 431MiB; powershell x7 302MiB
+--- ulangan 3: 3 passed in 37.76s
+   25.71s call     tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown
+   5.47s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT]
+   4.29s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC]
+[A-ulangan3] 2026-12-11T22:25:30.4014217+07:00 ram_free_gib=0.99 cpu_load_pct=44 proses_pytest_lain=0 top=chrome x34 3077MiB; svchost x88 1316MiB; Code x15 1278MiB; Memory Compression x1 432MiB; powershell x7 322MiB
+--- ulangan 4: 3 passed in 32.40s
+   22.64s call     tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown
+   4.10s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC]
+   3.93s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT]
+[A-ulangan4] 2026-12-11T22:26:05.7176172+07:00 ram_free_gib=0.95 cpu_load_pct=37 proses_pytest_lain=0 top=chrome x35 3130MiB; svchost x88 1314MiB; Code x15 1299MiB; Memory Compression x1 456MiB; msedgewebview2 x13 292MiB
+--- ulangan 5: 3 passed in 30.32s
+   20.63s call     tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_cooldown
+   4.10s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT]
+   3.78s call     tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC]
+[A-ulangan5] 2026-12-11T22:26:39.4359093+07:00 ram_free_gib=0.98 cpu_load_pct=49 proses_pytest_lain=0 top=chrome x33 2978MiB; Code x15 1370MiB; svchost x88 1320MiB; Memory Compression x1 460MiB; msedgewebview2 x13 310MiB
+git_porcelain_lines=0

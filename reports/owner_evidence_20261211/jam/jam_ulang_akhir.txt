@@ -1,0 +1,38 @@
+﻿captured_local=2026-12-11T22:23:13.6382591+07:00
+service=Running
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0236371s
+Root Dispersion: 1.8163550s
+ReferenceId: 0x679BBFB8 (source IP:  103.155.191.184)
+Last Successful Sync Time: 11/12/2026 22:21:17
+Source: pool.ntp.org,0x8 
+Poll Interval: 10 (1024s)
+
+Phase Offset: 0.0337985s
+ClockRate: 0.0156249s
+State Machine: 2 (Sync)
+Time Source Flags: 0 (None)
+Server Role: 0 (None)
+Last Sync Error: 0 (The command completed successfully.)
+Time since Last Good Sync Time: 116.2971937s
+
+--- stripchart time.windows.com
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 11/12/2026 22:23:14.
+22:23:14, +00.0367906s
+22:23:16, +00.0384014s
+22:23:18, +00.0358263s
+22:23:20, +00.0327404s
+22:23:22, +00.0382512s
+--- stripchart pool.ntp.org
+Tracking pool.ntp.org [103.155.191.184:123].
+Collecting 5 samples.
+The current time is 11/12/2026 22:23:22.
+22:23:22, +00.0361865s
+22:23:24, +00.0415565s
+22:23:26, +00.0385204s
+22:23:28, +00.0292369s
+22:23:30, +00.0331983s
