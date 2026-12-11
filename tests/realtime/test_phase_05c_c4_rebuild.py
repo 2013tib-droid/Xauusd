@@ -182,6 +182,7 @@ def test_inventory_classifies_without_touching_files(tmp_path, monkeypatch):
     _, _, run = virtual(closed, seed=63, polls=2)
     assert run() is None
     replay_ticks(closed, tmp_path / "closed-replay.db")
+    assert not list(tmp_path.glob("closed.db-*"))
     lonely = tmp_path / "lonely.db"
     _, _, run = virtual(lonely, seed=64, polls=2)
     assert run() is None
@@ -201,8 +202,6 @@ def test_inventory_classifies_without_touching_files(tmp_path, monkeypatch):
     assert status["rebuild.db"]["status"] == "ARTEFAK_REBUILD"
     assert status["closed.db"]["status"] == "JOURNAL_TERTUTUP"
     assert status["closed.db"]["retensi"] == "TERCADANG"
-    # replay_ticks meninggalkan -wal kosong/-shm pada sumbernya; itu bukan tanda aktif.
-    assert status["closed.db"].get("sidecar_kosong_tersisa") is True
     assert status["closed-replay.db"]["status"] == "ARTEFAK_REPLAY"
     assert status["lonely.db"]["retensi"] == "BELUM_TERCADANG"
     assert status["busy.db"]["status"] == "MUNGKIN_AKTIF"

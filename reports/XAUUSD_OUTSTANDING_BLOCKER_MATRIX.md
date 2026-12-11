@@ -1,5 +1,7 @@
 # XAUUSD QuantLab — Outstanding blocker matrix (log v1.44, 11 December 2026)
 
+> **v1.43 (B20).** Bukti owner 10 Des gagal pada `808c9b3`; kandidat di draft #73. Q6-F1 diterima pada re-review POSIX sintetis. B20/L8 dan sinkronisasi jam B22 terbuka. C8/C9 tersedia untuk review pada SHA kandidat. [Laporan B20](XAUUSD_B20_WINDOWS_READINESS.md)
+
 > **v1.41 delta (owner native Drive OAuth, OA-NAT-01).** B4: runbook steps 1–3 done on the owner laptop at `1664e26` (`OFFLINE_PREFLIGHT_OK`, `AUTHORIZATION_BOUND`, `READ_ONLY_OK … folder=pending`). Step 4 `provision` is refused natively: `GET files/root` answers 404 under `drive.file`, so the tool cannot learn the parent and stops before writing anything (app-visible Drive files: 0). New finding **OA-NAT-01**; fix merged via PR #71 (same author, 52 passed on owner Windows incl. native DPAPI/NTFS), awaiting independent review and native verification. B7 unchanged: NOT ESTABLISHED.
 
 > **v1.44 (Q10).** Review C7 selesai dalam lingkup sintetis. L5 memerlukan D-TZ, izin tertulis dan CSV development fisik terpisah. [Critical path dan prosedur](XAUUSD_Q10_PHASE04_READINESS.md).
@@ -52,9 +54,9 @@
 | B17 | Qualified broker spec (contract, min lot, margin, stop-out, commission, swap) | Owner (B4, C1–C2), then IQA | NOT STARTED; read-only exporter ready; pre-evidence C1–C3 recorded (v1.24, nothing verified) | `tools/owner/export_mt5_symbol_spec.py`; [prelim C1–C3](XAUUSD_BROKER_EVIDENCE_PRELIM_C1_C3.md) | ✔ (research) | — | ✔ |
 | B18 | Zona waktu sumber historis | Owner (D-TZ), IQA | **Q10: C7 DITERIMA DENGAN BATASAN** untuk Q9-F1/F2 sintetis. CATATAN eksplisit tetap dapat mencapai engine. D-TZ dan L5 terbuka. | [Q10](XAUUSD_Q10_INDEPENDENT_REVIEW.md); [critical path](XAUUSD_Q10_PHASE04_READINESS.md) | ✔ | — | ✔ |
 | B19 | Candle 29 Jan 2026 17:15 server, range sekitar USD 282 | Owner/kustodian | **OPEN**. Di interval holdout terkunci. Verifikasi hanya dengan cakupan terpisah dari owner. | [Prosedur Q10](XAUUSD_Q10_PHASE04_READINESS.md) | ✔ | — | ✔ |
-| B20 | **W-NAT** realtime suite fails on native Windows (owner task 8: 33 failed, 6 errors at `0c36cda`) | Claude (Q6-F1), independent re-review, owner native re-run (`tools/owner/uji_native_05c.ps1`) | **PR #55 ON `main`; Q6 FAIL; Q6-F1 REMEDIATED (v1.39), RE-REVIEW PENDING; NATIVE RE-RUN PENDING**: W-NAT-01/02 production, W-NAT-03/04 harness, W-NAT-05 dependency fixed with regression tests; W-NAT-08 (33rd failure) not reproduced on hosted, artifacts requested | Hosted baseline run 48349502653 (Windows 32 F / 6 E); [W-NAT report](XAUUSD_WINDOWS_NATIVE_05C_REMEDIATION.md); [Q6 report](XAUUSD_Q6_INDEPENDENT_REVIEW.md); [Q6-F1 remediation](XAUUSD_Q6F1_C7_REMEDIATION.md) | — | ✔ | ✔ |
+| B20 | Kualifikasi Windows native (W-NAT, L8) | Owner untuk rerun dan artefak W-NAT-08 jika tersimpan | **OPEN / NOT VERIFIED**. PR #55 di main. Uji owner 10 Des gagal pada `808c9b3` (2 harness 05C, 2 setup 05A, error cleanup); rolling-worker lulus 10 Des. Kandidat B20 di #73. | [Laporan B20](XAUUSD_B20_WINDOWS_READINESS.md) | — | ✔ | ✔ |
 | B21 | **W-NAT-06/07** read-only fsync in `xauusd/data_pipeline/storage.py` and module-level `fcntl` in `ingest.py` (frozen by the low-storage gate) | Owner decision (unfreeze for a Windows port, or declare the acquisition pipeline Linux-only), then audit | OPEN, NOT CHANGED; W-NAT-06 locked by strict xfail | W-NAT report §3 | ✔ (only if acquisition runs on Windows) | — | — |
-| B22 | Owner Windows clock not synchronised (+0.93 s vs `time.windows.com`, source Local CMOS Clock) | Owner | OPEN | Owner report PR #56 §9 | — | ✔ | ✔ |
+| B22 | Jam Windows owner masih bersumber Local CMOS Clock | Owner | OPEN. Sampel 10 Des < ±0,1 s, resync ditolak tanpa hak Administrator. | [Bukti dan checklist B20](XAUUSD_B20_WINDOWS_READINESS.md#5-checklist-claude-laptop) | — | ✔ | ✔ |
 
 ## v1.17 snapshot (retained)
 
@@ -77,7 +79,7 @@ LT show whether a blocker stops **H**istorical **R**esearch (Phase 04 and the sm
 | B10 | Main branch protection and required checks | Owner (GitHub admin) | OPEN | API: `protected:false`, rulesets `[]` | merge only | merge only | ✔ |
 | B11 | **GOV-IQA-01** divergent master log on `00f5b01`/`81fde6f` | Codex + owner | IMPLEMENTED ON CANDIDATES, MAIN ENFORCEMENT PENDING | [Governance implementation](XAUUSD_RELEASE_REMEDIATION_IMPLEMENTATION.md) | merge only | — | — |
 | B12 | Bootstrap `b1d5288` hosted run on a real PR | Owner opens PR (Codex prepared) | NOT VERIFIED hosted | Local simulation passes | merge only | — | — |
-| B13 | Native realtime: trusted watermark provider, liveness, incremental recovery, collector bridge, clock | Codex + owner | OPEN | RT-DQA-01 closed synthetic only; R51-IQA-01/02/03 CLOSED WITH LIMITATIONS by independent Q7 (v1.38, synthetic Linux; Q7-F1 LOW → C8); C4 rebuild/inventory Q8 ACCEPTED WITH FINDINGS (v1.37, inventory F1/F2 MEDIUM → C9); native NOT VERIFIED | — | — (diagnostic pilot does not publish signals) | ✔ |
+| B13 | Native realtime: watermark, liveness, recovery, collector bridge dan clock | Engineering, QA dan owner | OPEN | Q7 dan Q8 tetap tercatat pada lingkup sintetis. C8/C9 kandidat draft #73. Native NOT VERIFIED. [Laporan B20](XAUUSD_B20_WINDOWS_READINESS.md) | — | — (pilot diagnostik) | ✔ |
 | B14 | TRADING_PLAN §8 sequence: demo ≥ 1 month / 30 trades, then live 0.25% for 30 trades | Owner | NOT STARTED | — | — | — | ✔ |
 
 ## Closed this cycle

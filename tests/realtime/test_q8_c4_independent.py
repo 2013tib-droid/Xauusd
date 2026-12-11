@@ -1,8 +1,7 @@
 """Q8: review independen C4 ``journal_rebuild`` (offline, sintetis, Linux).
 
-Ditulis oleh sesi reviewer, bukan penulis PR #61. Tes yang lolos mengunci perilaku yang
-sudah benar; ``xfail(strict=True)`` mengunci cacat yang ditemukan (lihat
-``reports/XAUUSD_Q8_C4_INDEPENDENT_REVIEW.md``). Kode produksi tidak diubah.
+Probe awal ditulis oleh peninjau C4 independen. C9 mengaktifkan regresi
+F1–F5 setelah remediasi (lihat ``reports/XAUUSD_Q8_C4_INDEPENDENT_REVIEW.md``).
 
 Fixture di sini sengaja tidak memakai helper ``quarantine`` milik penulis: journal dibangun
 langsung lewat ``TickJournal.ingest`` dengan tick sungguhan (3 tick/detik, candle M1 tersegel),
@@ -549,8 +548,6 @@ jr.rebuild_quarantined({str(path)!r}, {str(output)!r})
         jr.rebuild_quarantined(staged, tmp_path / "x.db")
 
 
-@pytest.mark.xfail(strict=True, reason="Q8-F4 LOW: OSError (izin/ENOSPC/race link) lolos dari main() "
-                                       "sebagai traceback, bukan JSON DITOLAK exit 1")
 def test_cli_reports_os_errors_as_refusal(tmp_path, quarantined, monkeypatch, capsys):
     path, _, _ = quarantined("overrun")
     monkeypatch.setattr(tj.os, "link", _raise(OSError(errno.ENOSPC, "No space left on device")))
@@ -580,8 +577,6 @@ os._exit(0)
     assert Path(f"{target}-journal").stat().st_size > 0
 
 
-@pytest.mark.xfail(strict=True, reason="Q8-F5 LOW: publikasi no-clobber tidak memeriksa sidecar basi "
-                                       "di nama output; -journal panas asing me-rollback artefak saat dibuka rw")
 def test_stale_hot_journal_at_output_name_is_refused_or_harmless(tmp_path, quarantined):
     path, _, _ = quarantined("overrun")
     output = tmp_path / "out" / "rebuild.db"
@@ -596,6 +591,44 @@ def test_stale_hot_journal_at_output_name_is_refused_or_harmless(tmp_path, quara
         db.execute("SELECT count(*) FROM sqlite_master").fetchone()
     with ro(output) as db:
         assert db.execute("SELECT count(*) FROM inputs").fetchone() == (SECONDS,)
+
+
+def test_output_sidecar_appearing_during_staging_refuses_publication(tmp_path, quarantined, monkeypatch):
+    path, _, _ = quarantined("overrun")
+    output = tmp_path / "rebuild.db"
+    sidecar = Path(f"{output}-wal")
+    flush = jr.fsync_file
+
+    def flush_then_sidecar(staged):
+        flush(staged)
+        sidecar.touch(exist_ok=False)
+
+    monkeypatch.setattr(jr, "fsync_file", flush_then_sidecar)
+    with pytest.raises(sqlite3.OperationalError, match="Replay destination has SQLite sidecars"):
+        jr.rebuild_quarantined(path, output)
+    assert not output.exists()
+    assert sidecar.is_file()
+    assert not list(tmp_path.glob(".tick-replay-*"))
+
+
+def test_output_sidecar_appearing_at_link_rolls_back_publication(tmp_path, monkeypatch):
+    path = tmp_path / "source.db"
+    build(path, 20).close()
+    output = tmp_path / "replay.db"
+    sidecar = Path(f"{output}-journal")
+    link = os.link
+
+    def link_with_foreign_sidecar(staged, target):
+        assert target == output
+        sidecar.write_bytes(b"foreign journal")
+        return link(staged, target)
+
+    monkeypatch.setattr(tj.os, "link", link_with_foreign_sidecar)
+    with pytest.raises(tj.ReplayPublicationError) as caught:
+        replay_ticks(path, output)
+    assert caught.value.outcome == tj.ReplayPublicationError.ROLLED_BACK
+    assert sidecar.read_bytes() == b"foreign journal"
+    assert not output.exists()
 
 
 # ---------------------------------------------------------------------------
@@ -642,9 +675,6 @@ def test_rebuild_available_flag_follows_a_still_growing_quarantined_journal(tmp_
     assert status["capture.db"]["rebuild_tersedia"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="Q8-F1 MEDIUM: writer yang baru membuka journal (WAL 0 B + -shm) "
-                                       "lolos dari heuristik MUNGKIN_AKTIF; journal dibuka dan bisa diberi "
-                                       "label TERCADANG")
 @pytest.mark.parametrize("replayed", [False, True])
 def test_inventory_never_opens_a_journal_held_by_a_writer(tmp_path, replayed):
     path = tmp_path / "pilot.db"
@@ -660,6 +690,40 @@ def test_inventory_never_opens_a_journal_held_by_a_writer(tmp_path, replayed):
     finally:
         writer.close()
     assert status["pilot.db"]["status"] == "MUNGKIN_AKTIF"
+    assert "input" not in status["pilot.db"]
+
+
+@pytest.mark.parametrize("operation", ["inventory", "replay"])
+def test_writer_start_during_immutable_read_is_detected(tmp_path, monkeypatch, operation):
+    source = tmp_path / "source.db"
+    build(source, 20).close()
+    replay_ticks(source, tmp_path / "previous.db")
+    output = tmp_path / "raced.db"
+    immutable_uri = source.as_uri() + "?mode=ro&immutable=1"
+    connect = sqlite3.connect
+    writers = []
+
+    def start_writer_before_immutable_open(database, *args, **kwargs):
+        if database == immutable_uri and not writers:
+            writer = TickJournal(source, BINDING, START)
+            writers.append(writer)
+            writer.append("FAULT", START + 60 * 60_000, {"reason": "WRITER_RESTARTED"})
+        return connect(database, *args, **kwargs)
+
+    monkeypatch.setattr(sqlite3, "connect", start_writer_before_immutable_open)
+    try:
+        if operation == "inventory":
+            status = {r["nama"]: r for r in jr.inventory(tmp_path)["berkas"]}
+            assert status["source.db"]["status"] == "MUNGKIN_AKTIF"
+            assert "retensi" not in status["source.db"]
+        else:
+            with pytest.raises(sqlite3.OperationalError, match="Replay source changed"):
+                replay_ticks(source, output)
+            assert not output.exists()
+        assert len(writers) == 1
+    finally:
+        for writer in writers:
+            writer.close()
 
 
 def _corrupt_table_root(path, table):
@@ -672,22 +736,20 @@ def _corrupt_table_root(path, table):
     Path(path).write_bytes(bytes(data))
 
 
-@pytest.mark.xfail(strict=True, reason="Q8-F2 MEDIUM: artefak replay yang gagal integrity_check tetap "
-                                       "membuat journal tertutup berlabel TERCADANG")
 def test_corrupt_replay_artefact_does_not_count_as_backup(tmp_path):
     closed = tmp_path / "closed.db"
     build(closed, 20).close()
     artefact = tmp_path / "closed-replay.db"
     replay_ticks(closed, artefact)
+    assert next(r for r in jr.inventory(tmp_path)["berkas"] if r["nama"] == closed.name)["retensi"] == "TERCADANG"
     _corrupt_table_root(artefact, "coverage_intervals")
     with ro(artefact) as db, pytest.raises(sqlite3.DatabaseError):
         db.execute("PRAGMA integrity_check").fetchall()
     status = {r["nama"]: r for r in jr.inventory(tmp_path)["berkas"]}
-    assert status["closed.db"]["retensi"] != "TERCADANG"
+    assert status["closed.db"]["retensi"] == "BELUM_TERCADANG"
+    assert status["closed-replay.db"]["status"] == "BUKAN_JOURNAL"
 
 
-@pytest.mark.xfail(strict=True, reason="Q8-F3 LOW: label TERCADANG hanya membandingkan digest inputs, "
-                                       "bukan settings (binding/origin/closures)")
 def test_backup_label_requires_identical_settings(tmp_path):
     other = list(BINDING)
     other[1] = 4242  # akun lain, input identik
@@ -696,4 +758,16 @@ def test_backup_label_requires_identical_settings(tmp_path):
     assert raw_inputs(tmp_path / "a.db") == raw_inputs(tmp_path / "b.db")
     replay_ticks(tmp_path / "a.db", tmp_path / "a-replay.db")
     status = {r["nama"]: r for r in jr.inventory(tmp_path)["berkas"]}
-    assert status["b.db"]["retensi"] != "TERCADANG"
+    assert status["a.db"]["retensi"] == "TERCADANG"
+    assert status["b.db"]["retensi"] == "BELUM_TERCADANG"
+    assert all("_settings" not in record for record in status.values())
+
+
+def test_inventory_report_cannot_overwrite_a_journal(tmp_path, capsys):
+    source = tmp_path / "closed.db"
+    build(source, 20).close()
+    before = sha(source)
+    code = jr.main(["inventaris", "--folder", str(tmp_path), "--json", str(source)])
+    assert code == jr.EXIT_REFUSED
+    assert json.loads(capsys.readouterr().out)["status"] == "GAGAL_MENULIS_LAPORAN"
+    assert sha(source) == before

@@ -45,15 +45,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Probe Q7 memuat modul replay historis dari objek Git.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.os == 'windows-latest' && '3.12.10' || '3.12' }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       # Persis seperti runbook owner (docs/PHASE_05C_WINDOWS_DEPLOYMENT.md): tanpa
       # paket tambahan di luar requirements, supaya celah dependensi ikut tertangkap.
+      - name: Identitas lingkungan
+        run: |
+          git rev-parse HEAD
+          python --version
       - name: Install (persis seperti runbook owner)
         run: |
           python -m pip install -r requirements-data.txt -r requirements-realtime.txt
@@ -86,10 +93,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Probe Q7 memuat modul replay historis dari objek Git.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.10"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -97,6 +107,10 @@ jobs:
         shell: powershell
         run: |
           $PSVersionTable.PSVersion
-          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.sha }}" -Hanya05C -TanpaFetch
+          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.event.pull_request.head.sha || github.sha }}" -Hanya05C -TanpaFetch
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-ChildItem "$env:USERPROFILE\xauusd_evidence" -Recurse -File | Select-Object FullName, Length
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wnat-owner-command
+          path: ~/xauusd_evidence/wnat_*/

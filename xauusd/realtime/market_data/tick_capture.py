@@ -131,7 +131,7 @@ def _collect(adapter, path, stop, *, closures=(), reconcile=False, timer_ns=mono
         # write lock allows it; otherwise it is logged and the collector stops.
         try:
             return safe_stop(str(error), now, window=window, expected=expected)
-        except (sqlite3.OperationalError, RuntimeError):
+        except (sqlite3.Error, RuntimeError):
             LOG.exception("publication_fault_not_recorded reason=%s", error)
             return False
 
