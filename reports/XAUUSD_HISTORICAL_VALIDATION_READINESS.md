@@ -2,6 +2,8 @@
 
 **Tanggal:** 9 Desember 2026 (log master v1.25). **Basis:** `main` `d274123`.
 
+> **Pembaruan 11 Desember 2026:** gunakan [matriks dan prosedur Q10](XAUUSD_Q10_PHASE04_READINESS.md) untuk status saat ini. Tabel di bawah merekam kondisi 9 Desember.
+
 Dokumen ini hanya **persiapan**. Dokumen ini tidak mengotorisasi akuisisi historis, Phase 04 formal, optimasi
 parameter, pilot realtime, paper trading, atau live trading. Semua gerbang fail-closed tetap berlaku. Urutan
 TRADING_PLAN §8 juga tetap berlaku: backtest → demo → live 0,25% → risiko penuh.
