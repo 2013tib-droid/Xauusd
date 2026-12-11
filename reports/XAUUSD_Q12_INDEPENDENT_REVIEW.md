@@ -30,7 +30,7 @@ python -m pytest -q tests/test_q3_independent.py tests/test_q3_remediation.py \
 
 Hasil **202 lulus**. Termasuk 45 tes Q3, 14 probe C10 dan lima kontrol mutasi yang dipertahankan Q3 (ceil, komisi, saldo tetap, penggantian drawdown maksimum dan overlap). Untuk tes Q12, gunakan `tests/test_q12_independent.py` dari commit review di cabang Q12 pada kode SHA yang direview. Jalankan `python -m pytest -q --runxfail tests/test_q12_independent.py`. Hasil **24 lulus, 1 gagal**, yaitu `test_manifest_yang_dibuat_sendiri_ditolak` dengan `DID NOT RAISE PermissionError`. Fixture baru memakai timestamp dan harga buatan. Tes tidak memanggil broker atau mengakses data historis maupun holdout.
 
-Probe lanjutan: `python -m pytest -q --runxfail tests/test_q12_independent.py -k compounding_di_ambang` mereproduksi lot `[0.01, 0.0]` untuk kasus dua trade, seharusnya `[0.01, 0.01]`. Pada SHA review, `python -m pytest -q scripts/b16_review/test_b16_reporting.py -k independent_recount` mereproduksi selisih median, dengan dua probe lain lulus. Patch Q12-F1 tidak menyentuh mekanika sizing.
+Probe lanjutan: `python -m pytest -q --runxfail tests/test_q12_independent.py -k compounding_di_ambang` mereproduksi lot `[0.01, 0.0]` untuk kasus dua trade, seharusnya `[0.01, 0.01]`. Pada SHA review, `python -m pytest -q scripts/b16_review/test_b16_reporting.py -k independent_recount` mereproduksi selisih median, dengan dua probe lain lulus. Jalankan reproduksi dua trade dari commit audit `64af699` pada kode SHA review untuk melihat kegagalan awal.
 
 ### USD 100, lot sintetis
 
@@ -49,7 +49,9 @@ Probe mengulang perhitungan di USD 100/250/500/1.000/2.000. Pemilihan rung penel
 
 ## Kandidat engineering
 
-Commit `0c169a9b9778fb9bce90335a1c7f4d2516f48183` memakai gerbang historis 03C dan memblokir keluaran non-sintetis sampai otorisasi dan manifest dapat diverifikasi secara independen. CLI menolak sebelum membuka input non-sintetis. Probe API menguji juga keadaan gerbang 03C dipaksa terbuka. Probe mekanika lama yang memerlukan jalur positif tetap berjalan dengan gerbang operasional diisolasi di fixture sintetis. Sesi penulis patch menjalankan regresi kandidat. Verdict independen untuk SHA review tetap FAIL, dan patch menunggu review oleh sesi lain.
+Commit `0c169a9b9778fb9bce90335a1c7f4d2516f48183` memakai gerbang historis 03C dan memblokir keluaran non-sintetis sampai otorisasi dan manifest dapat diverifikasi secara independen. CLI menolak sebelum membuka input non-sintetis. Probe API menguji juga keadaan gerbang 03C dipaksa terbuka. Probe mekanika lama yang memerlukan jalur positif tetap berjalan dengan gerbang operasional diisolasi di fixture sintetis. Sesi penulis patch menjalankan regresi kandidat.
+
+Commit `41a08f5567c4b248f8348b72693c45d56cb6f8e6` merekonsiliasi saldo secara rasional dari lot yang sudah dieksekusi, harga dan biaya unit ketika ukuran lot dekat batas grid. Path yang masih aktif hanya bisa memiliki exit biasa sebelumnya, karena stop-out mematikan path. Float tetap dipakai untuk jalur umum dan mark-to-market. Probe membandingkan saldo sedikit di bawah, tepat pada dan di atas ambang. Kedua patch menunggu review oleh sesi lain. Verdict independen untuk SHA review tetap FAIL.
 
 ## Keputusan dan bukti yang masih memerlukan owner
 
