@@ -1,0 +1,20 @@
+# B19 — screenshot chart MT5 oleh owner, 11 Des 2026 23:30–23:45 WIB
+# Terminal: XMGlobal-MT5 2, akun DEMO (judul jendela "Demo Account"), simbol GOLD, M15, jam server.
+# Cara: chart yang sudah ada, navigasi cepat (Enter → tanggal → Enter), Data Window (Ctrl+D), Win+Shift+S.
+# Tidak ada Strategy Tester, tidak ada Request bar/tick, tidak ada gulir jauh, Max bars tidak diubah.
+# Tidak ada unduhan tick. Chart tidak menampilkan "waiting for update" (dilaporkan owner).
+# PNG disimpan di luar repo: %USERPROFILE%\xauusd_evidence\b19\ (tidak di-commit; nomor akun tidak tampak).
+# File pertama tersimpan dengan nama salah ketik b19_20260109_1715.png; isinya dicek (Data Window 2026.01.29),
+# lalu di-rename tanpa mengubah isi.
+
+b19_20260129_1715.png  44582 byte  SHA-256 07746bea2ebc7d190e9e2da2010a0b04dbf34a9c2176b77e1089a5453778172e
+  Data Window: Date 2026.01.29, Time 17:15, GOLD,M15.
+  Range High−Low = 282,13 USD (cocok dengan "≈ USD 282" yang tercatat sejak v1.25).
+  OHLC lengkap sengaja tidak ditulis di repo: bar ini di holdout terkunci. Nilainya ada di PNG owner.
+
+b19_20210809_0145.png  38114 byte  SHA-256 946002304a3d0af5cd35d924ca7094571167505d55ea2fa5a086f256a585d085
+  Data Window: Date 2021.08.09, Time 01:45, GOLD,M15 (data development).
+  O 1753,56  H 1753,56  L 1680,44  C 1680,44  range 73,12  tick volume 1085  spread 23.
+
+Batas bukti: kedua screenshot menunjukkan apa yang disimpan terminal XM sendiri. Ini bukan pembanding harga
+independen (provider lain). Candle tidak diubah atau dihapus.
