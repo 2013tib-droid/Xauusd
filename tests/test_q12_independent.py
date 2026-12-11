@@ -166,3 +166,15 @@ def test_cli_non_sintetis_ditolak_sebelum_membaca_input(monkeypatch, tmp_path):
         smallcap_run.main(["--units", "fixture.csv", "--spec", "fixture.json",
                            "--manifest", "manifest.json", "--out", str(out)])
     assert not out.exists()
+
+
+@pytest.mark.xfail(strict=True, reason="Q12-F2: error saldo berjalan memicu MIN_LOT pada ambang eksak")
+def test_compounding_di_ambang_lot_minimum():
+    spec = replace(SPEC, commission_per_lot_side=0)
+    spread = dict(entry_spread=.2, exit_spread=.2, adverse_spread=.2, favorable_spread=.2)
+    win = opportunity(1.8, 10.3, **spread)
+    next_trade = opportunity(2, 1, **spread)
+    # Satu oz. P&L: 10,30 - 0,20 spread round trip - 0,10 slip = 10,00.
+    # Saldo 110 x 2% = 2,20. Biaya stop: 2,00 + 0,10 entry spread + 0,10 slip.
+    result = simulate(to_arrays([win, next_trade]), np.array([[0, 1]]), spec, .02, "fixed", Stress())
+    assert result["lots"][0].tolist() == [.01, .01]
