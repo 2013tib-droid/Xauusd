@@ -45,6 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           # Probe Q7 memuat modul replay historis dari objek Git.
           fetch-depth: 0
           persist-credentials: false
@@ -92,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           # Probe Q7 memuat modul replay historis dari objek Git.
           fetch-depth: 0
           persist-credentials: false
@@ -105,7 +107,7 @@ jobs:
         shell: powershell
         run: |
           $PSVersionTable.PSVersion
-          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.sha }}" -Hanya05C -TanpaFetch
+          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.event.pull_request.head.sha || github.sha }}" -Hanya05C -TanpaFetch
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - if: always()
         uses: actions/upload-artifact@v4

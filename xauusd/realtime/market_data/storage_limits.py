@@ -1,6 +1,6 @@
 """Conservative headroom checks for the single-writer diagnostic pilot."""
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 import math
 from pathlib import Path
@@ -94,7 +94,18 @@ def has_journal_sidecars(path):
     return False
 
 
-def open_readonly(path):
+def journal_stayed_offline(path, before):
+    """Periksa perubahan selama pembacaan immutable atas journal yang tertutup."""
+    try:
+        after = Path(path).stat()
+    except FileNotFoundError:
+        return False
+    return ((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
+            == (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+            and not has_journal_sidecars(path))
+
+
+def open_readonly(path, *, immutable=None):
     """Koneksi baca-saja ke journal, tanpa menulis apa pun ke folder pilot.
 
     ``mode=ro`` biasa pada journal WAL yang sudah berhenti bersih tetap membuat
@@ -108,8 +119,20 @@ def open_readonly(path):
     path = Path(path).expanduser().resolve()
     if not path.is_file():
         raise FileNotFoundError(path)
-    sidecars = has_journal_sidecars(path)
-    return sqlite3.connect(path.as_uri() + ("?mode=ro" if sidecars else "?mode=ro&immutable=1"), uri=True)
+    if immutable is None:
+        immutable = not has_journal_sidecars(path)
+    return sqlite3.connect(path.as_uri() + ("?mode=ro&immutable=1" if immutable else "?mode=ro"), uri=True)
+
+
+@contextmanager
+def read_replay_snapshot(path):
+    before = path.stat()
+    offline = not has_journal_sidecars(path)
+    with closing(open_readonly(path, immutable=offline)) as db:
+        db.execute("BEGIN")
+        yield db
+    if offline and not journal_stayed_offline(path, before):
+        raise sqlite3.OperationalError("Replay source changed during offline read")
 
 
 def measured_bytes_per_poll(path):

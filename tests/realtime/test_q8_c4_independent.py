@@ -611,6 +611,26 @@ def test_output_sidecar_appearing_during_staging_refuses_publication(tmp_path, q
     assert not list(tmp_path.glob(".tick-replay-*"))
 
 
+def test_output_sidecar_appearing_at_link_rolls_back_publication(tmp_path, monkeypatch):
+    path = tmp_path / "source.db"
+    build(path, 20).close()
+    output = tmp_path / "replay.db"
+    sidecar = Path(f"{output}-journal")
+    link = os.link
+
+    def link_with_foreign_sidecar(staged, target):
+        assert target == output
+        sidecar.write_bytes(b"foreign journal")
+        return link(staged, target)
+
+    monkeypatch.setattr(tj.os, "link", link_with_foreign_sidecar)
+    with pytest.raises(tj.ReplayPublicationError) as caught:
+        replay_ticks(path, output)
+    assert caught.value.outcome == tj.ReplayPublicationError.ROLLED_BACK
+    assert sidecar.read_bytes() == b"foreign journal"
+    assert not output.exists()
+
+
 # ---------------------------------------------------------------------------
 # 4. Inventaris
 # ---------------------------------------------------------------------------
@@ -671,6 +691,39 @@ def test_inventory_never_opens_a_journal_held_by_a_writer(tmp_path, replayed):
         writer.close()
     assert status["pilot.db"]["status"] == "MUNGKIN_AKTIF"
     assert "input" not in status["pilot.db"]
+
+
+@pytest.mark.parametrize("operation", ["inventory", "replay"])
+def test_writer_start_during_immutable_read_is_detected(tmp_path, monkeypatch, operation):
+    source = tmp_path / "source.db"
+    build(source, 20).close()
+    replay_ticks(source, tmp_path / "previous.db")
+    output = tmp_path / "raced.db"
+    immutable_uri = source.as_uri() + "?mode=ro&immutable=1"
+    connect = sqlite3.connect
+    writers = []
+
+    def start_writer_before_immutable_open(database, *args, **kwargs):
+        if database == immutable_uri and not writers:
+            writer = TickJournal(source, BINDING, START)
+            writers.append(writer)
+            writer.append("FAULT", START + 60 * 60_000, {"reason": "WRITER_RESTARTED"})
+        return connect(database, *args, **kwargs)
+
+    monkeypatch.setattr(sqlite3, "connect", start_writer_before_immutable_open)
+    try:
+        if operation == "inventory":
+            status = {r["nama"]: r for r in jr.inventory(tmp_path)["berkas"]}
+            assert status["source.db"]["status"] == "MUNGKIN_AKTIF"
+            assert "retensi" not in status["source.db"]
+        else:
+            with pytest.raises(sqlite3.OperationalError, match="Replay source changed"):
+                replay_ticks(source, output)
+            assert not output.exists()
+        assert len(writers) == 1
+    finally:
+        for writer in writers:
+            writer.close()
 
 
 def _corrupt_table_root(path, table):

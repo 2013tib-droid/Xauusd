@@ -42,7 +42,7 @@ import sqlite3
 import sys
 
 from ...durable import fsync_file
-from .storage_limits import has_journal_sidecars, journal_sizes, open_readonly
+from .storage_limits import has_journal_sidecars, journal_sizes, journal_stayed_offline, read_replay_snapshot
 from .tick_journal import (
     ReplayPublicationError, TickJournal, _commit_replay, _ids, _integrity, _publication_pending, _staging_directory,
     decode_payload, encode, private_path,
@@ -112,8 +112,7 @@ def _source_config(db):
 
 
 def _read_quarantined(source):
-    with closing(open_readonly(source)) as db:
-        db.execute("BEGIN")  # satu snapshot konsisten untuk semua bacaan
+    with read_replay_snapshot(source) as db:
         if not all(_has_table(db, name) for name in ("settings", "inputs", "state")):
             raise RebuildError("BUKAN_JOURNAL_TICK")
         if _has_table(db, "replay_complete"):
@@ -218,9 +217,19 @@ def rebuild_quarantined(source, output):
 
 def _classify(path):
     record = {"nama": path.name, "byte_db_wal_shm": list(journal_sizes(path))}
-    if has_journal_sidecars(path):
-        # WAL kosong juga dapat dimiliki writer aktif; jangan buka database.
-        return dict(record, status="MUNGKIN_AKTIF")
+    try:
+        before = path.stat()
+    except FileNotFoundError:
+        return dict(record, status="BUKAN_JOURNAL", detail="FileNotFoundError")
+    # WAL kosong juga dapat dimiliki writer aktif; jangan buka database.
+    if not has_journal_sidecars(path):
+        classified = _inspect_closed(path, dict(record))
+        if journal_stayed_offline(path, before):
+            return classified
+    return dict(record, status="MUNGKIN_AKTIF")
+
+
+def _inspect_closed(path, record):
     try:
         # immutable=1: tidak membuat berkas pendamping apa pun di folder pilot.
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
