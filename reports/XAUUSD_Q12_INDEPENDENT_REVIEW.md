@@ -43,6 +43,10 @@ Asumsi bersama untuk matriks: harga mid USD 2.000/oz, lot minimum 0,01, step 0,0
 
 Probe mengulang perhitungan di USD 100/250/500/1.000/2.000. Pemilihan rung penelitian menunggu spesifikasi berkualifikasi dan distribusi stop DEVELOPMENT. Oracle Q3 menguji compounding setelah menang/kalah, drawdown mark-to-market dan perubahan sizing adaptive. Regresi mencakup floor 30, reset ekuitas per fold dan kontinuitas terpisah. Probe 10.000 jalur menguji bootstrap melingkar panjang 5 dalam segmen, seed deterministik, stop-out/ruin, ambang 50%, penghentian akun dan interval Wilson. Regresi Q3 menguji batas probabilitas untuk jalur censored. Model menyusun ekstrem favorable lalu adverse secara konservatif. Harga dan urutan likuidasi broker nyata serta jalur stress dengan mark ambigu masih memerlukan bukti berkualifikasi.
 
+## Kandidat engineering
+
+Commit `0c169a9b9778fb9bce90335a1c7f4d2516f48183` memakai gerbang historis 03C dan memblokir keluaran non-sintetis sampai otorisasi dan manifest dapat diverifikasi secara independen. CLI menolak sebelum membuka input non-sintetis. Probe API menguji juga keadaan gerbang 03C dipaksa terbuka. Probe mekanika lama yang memerlukan jalur positif tetap berjalan dengan gerbang operasional diisolasi di fixture sintetis. Sesi penulis patch menjalankan regresi kandidat. Verdict independen untuk SHA review tetap FAIL, dan patch menunggu review oleh sesi lain.
+
 ## Keputusan dan bukti yang masih memerlukan owner
 
 - **B17 dan Amandemen 01.** Sediakan ekspor akun/simbol Standard dan Micro/Cent yang tersedia, termasuk mata uang, kontrak, grid, margin, stop-out, spread, komisi dan swap efektif. Konfirmasi D6 dan kriteria fallback 20% yang masih usulan.
