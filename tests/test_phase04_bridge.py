@@ -146,7 +146,7 @@ def _account(*, exit_reason="STOP", fallback=None, ambiguous=False, exit_price=9
     entry = dict(event="ENTRY", trade_id=1, observed_at=T0.isoformat(), direction="LONG",
                  signal_timestamp=sig.timestamp.isoformat(),
                  plan=dict(reference_price=ref, sl=98.0, tp=103.5, lot=lot))
-    trade = dict(trade_id=1, opened=T0, closed=T0 + timedelta(minutes=30),
+    trade = dict(trade_id=1, direction="LONG", opened=T0, closed=T0 + timedelta(minutes=30),
                  executable_gross=(exit_price - ref) * size,
                  mae=(min(exit_price, 99.9) - ref) * size if mae is None else mae, mfe=mfe)
     events = [entry, dict(event="EXIT", trade_id=1, reason=exit_reason, fallback=fallback,
@@ -162,7 +162,9 @@ def _account(*, exit_reason="STOP", fallback=None, ambiguous=False, exit_price=9
         signals.append(s)
         events.append(dict(entry, trade_id=2, observed_at=(T0 + timedelta(hours=3, minutes=1)).isoformat(),
                            signal_timestamp=s.timestamp.isoformat()))
-        events.append(dict(event="INCOMPLETE", reason="INPUT_ENDED_OPEN"))
+        events.append(dict(event="INCOMPLETE", reason="INPUT_ENDED_OPEN", trade_id=2, direction=s.direction,
+                           signal_timestamp=s.timestamp.isoformat(),
+                           observed_at=(s.timestamp + timedelta(minutes=2)).isoformat()))
     signals += [_signal(T0 + timedelta(days=1, minutes=i)) for i in range(extra_signals)]
     return SimpleNamespace(finished=finished, events=events, trades=[trade], signals=signals)
 

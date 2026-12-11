@@ -75,6 +75,8 @@ class BrokerSpec:
         raw = {k: v for k, v in raw.items() if not k.startswith("_")}
         if not isinstance(raw.get("qualified", False), bool):
             raise ValueError(f"qualified harus boolean true/false, bukan {raw['qualified']!r}")
+        if raw.get("qualified") and "financing_per_lot_night" not in raw:
+            raise ValueError("spec qualified harus mengisi financing_per_lot_night secara eksplisit")
         spec = cls(**raw)
         if spec.qualified and spec.qualification_problems():
             raise ValueError("spec qualified: true tetapi tidak lengkap: " + "; ".join(spec.qualification_problems()))

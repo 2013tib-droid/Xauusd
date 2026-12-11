@@ -171,6 +171,10 @@ def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False
                 "Input belum qualified (" + "; ".join(problems) + "). Phase 04 belum diotorisasi; "
                 "gunakan --synthetic untuk uji mekanika.")
         provenance = {"qualification": verify_manifest(manifest, units, spec)}
+        if spec.financing_per_lot_night > 0 and any(
+            not u.skip_reason and u.carry_nights is None for u in units
+        ):
+            raise PermissionError("carry_nights wajib ditetapkan sebelum entry bila financing berbiaya")
     validate_stream(units)
     arr = to_arrays(units)
     stops = np.abs(arr["entry_mid"] - arr["stop"])
@@ -191,6 +195,12 @@ def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False
                                 "(urutan RiskGate/eksekusi 03C); di akun: skip hulu -> RUINED -> MIN_LOT -> MARGIN"),
         "censored_units": ("unit censored=True tetap dieksekusi dengan harga yang diberikan dan jalurnya ditandai "
                            "censored (batas probabilitas menghitungnya kena dan tidak); tidak diubah jadi skip"),
+        "risk_model": (
+            "Risiko stop mencakup biaya carry positif sesuai allowance. Fixture sintetis tanpa allowance "
+            "memakai nights yang ditentukan skenario. Kredit swap tidak menambah anggaran. "
+            "Rollover di luar allowance ditandai censored. Gap, biaya tak diketahui, dan eksekusi "
+            "di luar model dapat menghasilkan kerugian di atas anggaran."
+        ),
         "arms": [],
     }
     stresses = stress_set()

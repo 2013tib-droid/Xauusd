@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from xauusd import forward, run
-from xauusd.forward import JurnalError, baca_acuan, baca_jurnal, evaluasi
+from xauusd.forward import JurnalError, baca_acuan, baca_jurnal
 
 ROOT = Path(__file__).resolve().parents[1]
 MULAI = date(2026, 1, 5)  # Senin
@@ -65,8 +65,9 @@ def _acuan(path, **ubah):
 
 def _eval(tmp_path, rows, tahap="demo", equity=1000.0, **acuan):
     trades = baca_jurnal(_tulis(tmp_path / "j.csv", rows))
-    return evaluasi(trades, strategi="trend", tahap=tahap, acuan=baca_acuan(_acuan(tmp_path / "a.json", **acuan),
-                                                                           "trend"), equity_awal=equity)
+    return forward.analisis_sintetis(trades, strategi="trend", tahap=tahap,
+                                    acuan=json.loads(_acuan(tmp_path / "a.json", **acuan).read_text()),
+                                    equity_awal=equity)
 
 
 def test_compliant_demo_passes(tmp_path):
@@ -75,7 +76,7 @@ def test_compliant_demo_passes(tmp_path):
     assert rep["metrik"]["kepatuhan_efektif_pct"] == 100
     assert rep["metrik"]["expectancy_r"] == pytest.approx(0.25)
     assert rep["pelanggaran"] == []
-    assert "keputusan tetap di owner" in rep["langkah"]
+    assert rep["status"] == "BLOCKED" and rep["mode"] == "SINTETIS"
 
 
 def test_minimums_trades_and_one_month(tmp_path):
@@ -98,7 +99,7 @@ def test_deviation_over_30_percent_fails(tmp_path):
     rows = [_row(d, hasil=1.5 if i % 3 else -1.0) for i, d in enumerate(_hari_kerja(44))]
     rep = _eval(tmp_path, rows)
     assert rep["verdict"] == "GAGAL" and rep["kode_keluar"] == 5
-    assert "kembali ke backtest" in rep["langkah"]
+    assert rep["status"] == "BLOCKED"
     assert any(g.startswith("expectancy_r menyimpang") for g in rep["gagal"])
 
 
@@ -174,9 +175,9 @@ def test_live_stage_requires_equity_and_enforces_quarter_percent(tmp_path):
     with pytest.raises(JurnalError, match="--equity"):
         _eval(tmp_path, _patuh(44), tahap="live025", equity=None)
     rep = _eval(tmp_path, _patuh(44), tahap="live025", equity=1000.0)  # 9 USD > 2,5 USD
-    assert rep["verdict"] == "GAGAL" and "kembali ke demo" in rep["langkah"]
+    assert rep["verdict"] == "GAGAL" and any("risiko melebihi" in g for g in rep["gagal"])
     rep = _eval(tmp_path, _patuh(44), tahap="live025", equity=4000.0)  # 9 USD <= 10 USD
-    assert rep["verdict"] == "LOLOS" and "risiko penuh 1%" in rep["langkah"]
+    assert rep["verdict"] == "LOLOS" and rep["status"] == "BLOCKED"
 
 
 def test_invalid_journal_rows_are_refused_with_line_numbers(tmp_path):
@@ -205,11 +206,11 @@ def test_cli_exit_codes_and_files(tmp_path, capsys):
     a = _acuan(tmp_path / "a.json")
     out = tmp_path / "out"
     assert forward.main(["--jurnal", str(j), "--strategi", "trend", "--tahap", "demo", "--acuan", str(a),
-                         "--equity", "1000", "--out", str(out)]) == 0
-    assert "Verdict: LOLOS" in (out / "forward.md").read_text()
-    assert json.loads((out / "forward.json").read_text())["verdict"] == "LOLOS"
+                         "--equity", "1000", "--out", str(out)]) == 2
+    assert "BLOCKED" in capsys.readouterr().err
+    assert not out.exists()
     j2 = _tulis(tmp_path / "j2.csv", _patuh(10))
-    assert forward.main(["--jurnal", str(j2), "--strategi", "trend", "--tahap", "demo", "--acuan", str(a)]) == 4
+    assert forward.main(["--jurnal", str(j2), "--strategi", "trend", "--tahap", "demo", "--acuan", str(a)]) == 2
 
 
 def test_run_summary_json_feeds_forward_and_synthetic_is_refused(tmp_path, capsys):

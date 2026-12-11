@@ -44,7 +44,12 @@ class Unit:
     fold: int = 0           # jendela uji walk-forward; akun direset per fold untuk skor
     skip_reason: str = ""   # "" = peluang sampai ke akun; selain itu skip hulu (UPSTREAM_SKIPS)
 
+    source_id: str = ""   # identitas sinyal 03C di dalam fold/segmen
+    carry_nights: int | None = None  # allowance rollover yang ditetapkan sebelum entry
+
     def validate(self):
+        if self.carry_nights is not None and (type(self.carry_nights) is not int or self.carry_nights < 0):
+            raise ValueError("carry_nights harus bilangan bulat >= 0 atau kosong")
         if self.side not in (1, -1):
             raise ValueError("side harus 1 atau -1")
         if isinstance(self.fold, bool) or not isinstance(self.fold, int) or self.fold < 0:
@@ -91,7 +96,7 @@ class Unit:
         if self.closed != self.opened:
             raise ValueError("unit skip hulu tidak punya posisi: closed harus sama dengan opened")
         datetime.fromisoformat(self.opened)
-        if self.nights != 0 or self.censored is not False:
+        if self.nights != 0 or self.carry_nights is not None or self.censored is not False:
             raise ValueError("unit skip hulu tidak boleh membawa nights atau censored")
         for name in EXECUTION_FIELDS:
             v = getattr(self, name)
@@ -116,6 +121,8 @@ def _finite_number(v):
 
 
 FIELDS = [f.name for f in fields(Unit)]
+OPTIONAL_FIELDS = ("source_id", "carry_nights")
+LEGACY_FIELDS = FIELDS[:-len(OPTIONAL_FIELDS)]
 PRICE_FIELDS = ("entry_mid", "entry_spread", "stop", "exit_mid", "exit_spread",
                 "adverse_mid", "adverse_spread", "favorable_mid", "favorable_spread")
 SIGNAL_FIELDS = ("entry_mid", "entry_spread", "stop")
@@ -134,8 +141,9 @@ def units_digest(units):
     """
     h = hashlib.sha256()
     for u in units:
+        names = FIELDS if u.source_id or u.carry_nights is not None else LEGACY_FIELDS
         row = [float.__repr__(float(v)) if isinstance(v, float) else v
-               for v in (getattr(u, k) for k in FIELDS)]
+               for v in (getattr(u, k) for k in names)]
         h.update(json.dumps(row, separators=(",", ":"), ensure_ascii=True).encode("ascii"))
         h.update(b"\n")
     return h.hexdigest()
@@ -154,14 +162,18 @@ def load_csv(path):
     out = []
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        missing = [k for k in FIELDS if k not in (reader.fieldnames or [])]
+        missing = [k for k in FIELDS if k not in OPTIONAL_FIELDS and k not in (reader.fieldnames or [])]
         if missing:
             # Fail-closed: kolom fold/skip_reason yang hilang tidak boleh diam-diam jadi default.
             raise ValueError(f"kolom unit hilang: {missing}")
         for line, row in enumerate(reader, start=2):
             kw = {}
             for fl in fields(Unit):
-                v = row[fl.name]
+                if fl.name == "carry_nights":
+                    v = row.get(fl.name, "")
+                    kw[fl.name] = int(v) if v else None
+                    continue
+                v = row.get(fl.name, "")
                 kw[fl.name] = (v.strip().lower() in ("1", "true", "yes") if fl.type is bool or fl.type == "bool"
                                else int(v) if fl.type in (int, "int")
                                else _num(v, fl.name, line) if fl.type in (float, "float") else v)
@@ -170,12 +182,14 @@ def load_csv(path):
 
 
 def write_csv(units, path):
+    units = tuple(units)
+    names = FIELDS if any(u.source_id or u.carry_nights is not None for u in units) else LEGACY_FIELDS
     with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=names)
         w.writeheader()
         for u in units:
             w.writerow({k: ("" if isinstance(v, float) and math.isnan(v) else v)
-                        for k, v in ((k, getattr(u, k)) for k in FIELDS)})
+                        for k, v in ((k, getattr(u, k)) for k in names)})
 
 
 def validate_stream(units):
@@ -188,8 +202,14 @@ def validate_stream(units):
         raise ValueError("aliran unit kosong")
     prev_close, prev_open, prev_seg, prev_fold = None, None, None, None
     seg_fold = {}
+    seen_sources = set()
     for u in units:
         u.validate()
+        if u.source_id:
+            key = (u.fold, u.segment, u.source_id)
+            if key in seen_sources:
+                raise ValueError("identitas sumber unit duplikat")
+            seen_sources.add(key)
         if prev_seg is not None and u.segment < prev_seg:
             raise ValueError("segmen harus non-menurun")
         if prev_fold is not None and u.fold < prev_fold:
@@ -208,7 +228,8 @@ def validate_stream(units):
 
 def to_arrays(units):
     a = {k: np.array([getattr(u, k) for u in units]) for k in FIELDS
-         if k not in ("opened", "closed", "exit_reason", "skip_reason")}
+         if k not in ("opened", "closed", "exit_reason", "skip_reason", *OPTIONAL_FIELDS)}
+    a["carry_nights"] = np.array([u.nights if u.carry_nights is None else u.carry_nights for u in units])
     a["is_stop"] = np.array([u.exit_reason == "STOP" for u in units])
     a["upstream_skip"] = np.array([bool(u.skip_reason) for u in units])
     a["skip_reason"] = np.array([u.skip_reason for u in units], dtype=object)
