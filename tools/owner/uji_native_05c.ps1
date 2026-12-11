@@ -34,6 +34,7 @@ $repo = (git rev-parse --show-toplevel).Trim()
 $stamp = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([Guid]::NewGuid().ToString('N').Substring(0,8))"
 $evidence = Join-Path $env:USERPROFILE "xauusd_evidence\wnat_$stamp"
 $work = Join-Path $env:LOCALAPPDATA "QuantLab\wnat-$($Sha.Substring(0,12))"
+$tempRoot = Join-Path $env:LOCALAPPDATA "QuantLab\wnat-tmp-$stamp"
 New-Item -ItemType Directory -Force $evidence | Out-Null
 
 Info "Ambil $Branch dan patok ke $Sha"
@@ -92,12 +93,13 @@ $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
 $suites = @(@{ Nama = '05c'; Filter = 'phase_05c or collector_v2' })
 if (-not $Hanya05C) { $suites += @{ Nama = 'lain'; Filter = 'not (phase_05c or collector_v2)' } }
 $hasil = @()
+New-Item -ItemType Directory -Path $tempRoot -ErrorAction Stop | Out-Null
 foreach ($s in $suites) {
   Info "pytest suite $($s.Nama)"
   $xml = Join-Path $evidence "pytest-$($s.Nama).xml"
   $log = Join-Path $evidence "pytest-$($s.Nama).txt"
-  # Temp khusus suite ini menghindari junction pytest-current di temp bersama.
-  $baseTemp = Join-Path $work ".venv\pytest-$stamp-$($s.Nama)"
+  # Temp di luar Git untuk journal sintetis, tanpa junction pytest-current.
+  $baseTemp = Join-Path $tempRoot $s.Nama
   & $py -m pytest tests/realtime -k $s.Filter -v -rfE -p no:cacheprovider --durations=25 `
       "--basetemp=$baseTemp" "--junitxml=$xml" 2>&1 | Tee-Object $log
   $hasil += "suite=$($s.Nama) exit=$LASTEXITCODE"
