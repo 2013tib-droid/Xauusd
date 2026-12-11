@@ -1,0 +1,8 @@
+== r6 exit=1 rec_calls=15 reply_arrival_ok_ms p50=131.5 p99=131.7 max=133.4 n>140.6=0
+   call#14 outcome=SDK_TIMEOUT deadline_fired_true_ms=144.8 reply_arrived_true_ms=[144.5] teardown_ms=[12.7] total_true_ms=157.6 mono_ms=156
+== r7 exit=1 rec_calls=77 reply_arrival_ok_ms p50=131.4 p99=132.3 max=137.2 n>140.6=0
+   call#76 outcome=SDK_TIMEOUT deadline_fired_true_ms=148.8 reply_arrived_true_ms=[131.3] teardown_ms=[55.8] total_true_ms=204.6 mono_ms=219
+== r8 exit=0 rec_calls=91 reply_arrival_ok_ms p50=131.4 p99=131.8 max=132.6 n>140.6=0
+== r9 exit=0 rec_calls=92 reply_arrival_ok_ms p50=131.4 p99=132.0 max=138.7 n>140.6=0
+== r10 exit=1 rec_calls=36 reply_arrival_ok_ms p50=131.4 p99=131.7 max=131.8 n>140.6=0
+   call#35 outcome=SDK_TIMEOUT deadline_fired_true_ms=131.6 reply_arrived_true_ms=[131.2] teardown_ms=[11.8] total_true_ms=143.4 mono_ms=156

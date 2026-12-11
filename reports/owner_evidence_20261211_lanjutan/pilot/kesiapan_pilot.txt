@@ -1,0 +1,32 @@
+﻿Kesiapan laptop untuk pilot - baca saja, 2026-12-11T23:06:41.8634109+07:00. Tidak ada collector, pilot, sinyal, atau perubahan setelan.
+--- Skema daya
+Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+Sleep (STANDBYIDLE) AC/DC detik:
+Current AC Power Setting Index: 0x00000e10
+    Current DC Power Setting Index: 0x00000e10
+Hibernate (HIBERNATEIDLE) AC/DC detik:
+Current AC Power Setting Index: 0x00002a30
+    Current DC Power Setting Index: 0x00002a30
+--- Baterai
+EstimatedChargeRemaining : 0
+BatteryStatus            : 2
+--- Windows Update
+PauseUpdatesExpiryTime : 
+ActiveHoursStart       : 14
+ActiveHoursEnd         : 8
+--- Clone pilot %USERPROFILE%\QuantLab\Xauusd
+ada=True HEAD=060ab84280490f020d7751f6d1f950d6d7136c4f porcelain_lines=0 venv=True
+--- Folder privat pilot05c ada=False persetujuan-pilot.txt ada=False
+--- Disk C:
+free_gib=150 used_gib=325.4
+--- Cache MT5 bases (MiB)
+BB16... 454
+D0E8... 2202
+--- Riwayat GOLD lokal terminal aktif (XMGlobal-MT5 2): berkas .hcc
+
+--- Proses
+claude x3, terminal64 x1
+RAM bebas GiB=0.49 dari 7.85
+--- Jaringan
+Public Internet
+github443=True

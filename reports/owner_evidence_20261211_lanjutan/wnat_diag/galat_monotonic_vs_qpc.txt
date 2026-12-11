@@ -1,0 +1,3 @@
+Galat monotonic (GetTickCount64) - QPC pada panggilan recovery yang lulus, r1-r10
+n 741 min -9.0 p01 -7.6 p50 7.6 p99 9.6 max 9.7 ms
+Kegagalan r10: deadline terpicu pada 131,6 ms QPC sementara monotonic >= 150 ms -> galat >= 18,4 ms (> 1 tick 15,625 ms)
