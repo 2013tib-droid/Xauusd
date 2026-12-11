@@ -446,18 +446,38 @@ def test_failure_before_publication_leaves_no_output_and_no_staging(tmp_path, qu
     assert sha(path) == source_hash
 
 
-def test_failure_after_link_leaves_only_a_complete_artefact(tmp_path, quarantined, monkeypatch):
+def test_publication_links_a_complete_artefact_and_rolls_back_on_posix_flush_failure(
+    tmp_path, quarantined, monkeypatch,
+):
     path, _, _ = quarantined("overrun")
-    monkeypatch.setattr(jr, "_sync_directory", _raise(OSError(errno.EIO, "EIO")))
     output = tmp_path / "rebuild.db"
-    with pytest.raises(OSError):
+    sync = tj._sync_directory
+    published = []
+
+    def check_link_then_sync(directory):
+        if output.exists():
+            with ro(output) as db:
+                assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+                assert db.execute("SELECT * FROM replay_complete").fetchall() == [(SECONDS, SECONDS)]
+                assert db.execute("SELECT count(*) FROM rebuild_provenance").fetchone() == (1,)
+            assert raw_inputs(output) == raw_inputs(path, f"WHERE id <= {SECONDS}")
+            published.append(output)
+            if os.name == "posix":
+                raise OSError(errno.EIO, "post-link directory flush failed")
+        sync(directory)
+
+    monkeypatch.setattr(tj, "_sync_directory", check_link_then_sync)
+    if os.name == "posix":
+        with pytest.raises(tj.ReplayPublicationError) as caught:
+            jr.rebuild_quarantined(path, output)
+        assert caught.value.outcome == tj.ReplayPublicationError.ROLLED_BACK
+        assert not caught.value.published
+        assert not output.exists()
+    else:
         jr.rebuild_quarantined(path, output)
-    # Yang terlihat di tujuan adalah artefak utuh, bukan setengah jadi.
-    with ro(output) as db:
-        assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
-        assert db.execute("SELECT * FROM replay_complete").fetchall() == [(SECONDS, SECONDS)]
-        assert db.execute("SELECT count(*) FROM rebuild_provenance").fetchone() == (1,)
-    assert raw_inputs(output) == raw_inputs(path, f"WHERE id <= {SECONDS}")
+        assert output.exists()
+    assert published == [output]
+    assert not list(tmp_path.glob(".tick-replay-*"))
 
 
 def test_replay_that_silently_drops_the_last_kept_batch_is_not_published(tmp_path, quarantined, monkeypatch):

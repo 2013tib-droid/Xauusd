@@ -319,7 +319,9 @@ def test_replay_reads_uncheckpointed_source_and_rejects_destination_sidecars(tmp
         assert not list(tmp_path.glob(".tick-replay-*"))
 
 
-def test_directory_sync_failure_occurs_after_complete_publication(tmp_path, monkeypatch):
+def test_directory_sync_failure_never_leaves_a_replaced_output_behind_an_error(tmp_path, monkeypatch):
+    # Q6-F1: dulu tes ini mengunci perilaku cacat (error dilempar padahal output
+    # sudah (2, 2)). Kontrak kini: flush direktori yang gagal tidak mengganti output.
     source, output = tmp_path / "source.db", tmp_path / "output.db"
     with closing(storage.TickJournal(source, "IQA", START)) as journal:
         empty_scan(journal, START, START + 1000, START + 3000)
@@ -333,8 +335,9 @@ def test_directory_sync_failure_occurs_after_complete_publication(tmp_path, monk
         with pytest.raises(OSError, match="injected directory fsync"):
             storage.replay_ticks(source, output, replace=True)
         with closing(sqlite3.connect(output)) as db:
-            assert db.execute("SELECT * FROM replay_complete").fetchone() == (2, 2)
+            assert db.execute("SELECT * FROM replay_complete").fetchone() == (1, 1)
             assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+        assert not list(tmp_path.glob(".tick-replay-*"))
 
 
 def test_thirty_day_scheduler_model_matches_short_sqlite_run():
