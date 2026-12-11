@@ -1,0 +1,69 @@
+﻿# Jam dan baterai — diagnosis read-only, 11 Des 2026 23:22–23:35 WIB (sesi Claude Code lokal, laptop owner)
+# Perintah: w32tm /query /status, w32tm /stripchart, Get-WinEvent (System), Win32_Battery, root\wmi Battery*, powercfg /a /batteryreport /lastwake. Tidak ada setting yang diubah.
+
+## W32Time 23:22
+
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Root Dispersion: 0.0909828s
+ReferenceId: 0x679BBFB8 (source IP:  103.155.191.184)
+Last Successful Sync Time: 11/12/2026 23:46:21
+Source: pool.ntp.org,0x8 
+Poll Interval: 11 (2048s)
+Service: Running / Automatic
+stripchart time.windows.com (5 sampel): +0.0472 +0.0507 +0.0462 +0.0430 +0.0457 dtk
+
+## Semua step jam >= 60 dtk di Event Log System (log tertua 2025-09-01)
+2026-10-31 10:10:39  RecordId=16283  offset=1734239 dtk (~481.7 jam)
+2026-11-05 08:03:30  RecordId=16484  offset=421063 dtk (~117.0 jam)
+2026-11-06 10:36:25  RecordId=18555  offset=59069 dtk (~16.4 jam)
+2026-11-09 08:14:41  RecordId=18643  offset=232407 dtk (~64.6 jam)
+2026-11-10 09:20:24  RecordId=19146  offset=76909 dtk (~21.4 jam)
+2026-11-11 08:39:56  RecordId=20273  offset=59919 dtk (~16.6 jam)
+2026-12-05 10:46:24  RecordId=20537  offset=2061845 dtk (~572.7 jam)
+2026-12-08 08:07:00  RecordId=21637  offset=234478 dtk (~65.1 jam)
+2026-12-09 21:27:47  RecordId=22376  offset=81526 dtk (~22.6 jam)
+2026-12-10 21:25:59  RecordId=23230  offset=78145 dtk (~21.7 jam)
+2026-12-11 21:22:05  RecordId=23609  offset=79808 dtk (~22.2 jam)
+
+## Urutan event 10->11 Des menurut RecordId (stempel waktu = jam sistem saat ditulis)
+23338  12-10 23:08:34  EventLog/6006  The Event log service was stopped.
+23346  12-10 23:09:05  EventLog/6005  The Event log service was started.
+23347  12-10 23:09:05  EventLog/6013  The system uptime is 25 seconds.
+23351  12-10 23:08:36  Kernel-Power/109  The kernel power manager has initiated a shutdown transition.
+23353  12-10 23:08:38  Kernel-General/13  The operating system is shutting down at system time ‎2026‎-‎12‎-‎10T16:08:38.478364600Z.
+23354  12-10 23:08:41  Kernel-General/12  The operating system started at system time ‎2026‎-‎12‎-‎10T16:08:39.595013200Z.
+23355  12-10 23:08:41  Kernel-General/25  The system time was initialized to ‎2026‎-‎12‎-‎10T16:08:39.595013200Z.
+23359  12-10 23:08:41  Kernel-Boot/20  The last shutdown's success status was true. The last boot's success status was true.
+23361  12-10 23:08:41  Kernel-Boot/25  The boot menu policy was 0x1.
+23362  12-10 23:08:41  Kernel-Boot/27  The boot type was 0x0.
+23371  12-10 23:08:41  Kernel-General/20  The leap second configuration has been updated.
+23605  12-11 21:22:05  EventLog/6013  The system uptime is 197 seconds.
+23606  12-10 23:11:57  Time-Service/37  The time provider NtpClient is currently receiving valid time data from time.windows.com,0x8 (ntp.m|0x8|0.0.0.
+23608  12-11 21:22:05  Kernel-General/1  The system time has changed to ‎2026‎-‎12‎-‎11T14:22:05.453532000Z from ‎2026‎-‎12‎-‎10T16:11:57.182775600Z.
+23609  12-11 21:22:05  Time-Service/52  The time service has set the time with offset 79808 seconds.
+23610  12-11 21:22:05  Time-Service/35  The time service is now synchronizing the system time with the time source time.windows.com,0x8 (ntp.m|0x8|0.0
+23612  12-11 21:22:05  Kernel-General/1  The system time has changed to ‎2026‎-‎12‎-‎11T14:22:05.458176100Z from ‎2026‎-‎12‎-‎11T14:22:05.457170900Z.
+
+## Ringkasan sleep/resume/unclean reboot (seluruh log)
+Kernel-Power, 41: 5 event, terakhir 2026-12-08 15:46
+Power-Troubleshooter, 1: 138 event, terakhir 2026-12-08 15:45
+Kernel-Power, 107: 139 event, terakhir 2026-12-08 12:43
+Kernel-Power, 42: 139 event, terakhir 2026-12-08 12:43
+Kernel-Power 41 (mati tanpa shutdown bersih) sejak 1 Nov: 12-08 15:46, 11-11 14:00, 11-10 15:59, 11-09 11:56, 11-05 15:35
+Kernel-Processor-Power 37 (CPU dibatasi firmware) per bulan: 2026-09=2 2026-10=1 2026-11=12 2026-12=8
+
+## Daya
+Fast Startup (HiberbootEnabled): 1
+powercfg /a: S3 + Hibernate + Fast Startup tersedia; S0 Low Power Idle (Modern Standby) tidak
+Skema: Balanced; sleep 3600 dtk, hibernate 10800 dtk (AC dan DC); powercfg /lastwake: Wake History Count 0
+
+## Baterai (Win32_Battery, root\wmi, powercfg /batteryreport)
+Win32_Battery: BatteryStatus=2 EstimatedChargeRemaining=0 Status=OK
+BatteryStatus: PowerOnline=True Charging=False RemainingCapacity=0 ChargeRate=0
+CycleCount=546
+batteryreport: Design 37.130 mWh, Full charge 13.093 mWh (35%), LIon, 546 siklus. Riwayat kapasitas/pemakaian terakhir terisi minggu 2026-10-31..11-07; 'Recent usage 7 hari' kosong.
+
+## Keterangan owner (AskUserQuestion, 11 Des ±23:30)
+Akhir sesi malam: Shut down / tombol power. Charger dicabut malam. Baterai: laptop langsung mati bila charger dicabut.
+
+

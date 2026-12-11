@@ -1,0 +1,64 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts ______
+
+tmp_path = WindowsPath('C:/Users/<USER>/AppData/Local/QuantLab/dciqa-ab-20261212/tmp-py313-r5/test_in_deadline_recovery_late0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018A41B9C640>
+
+    def test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts(tmp_path, monkeypatch):
+        # 130 ms SDK reads (below the 150 ms per-call deadline) and 30 ms journal
+        # commits (synchronous=FULL on an ordinary disk) leave 0.6 - 3 * 0.16 =
+        # 0.12 s for the fourth slot, which is issued anyway with a 120 ms deadline.
+        monkeypatch.setenv("IQA_RECOVERY_LATENCY", "0.13")
+        path = tmp_path / "j.db"
+        _recovery_backlog(path)
+        original = storage.TickJournal.append
+    
+        def fsync_latency(self, kind, *args, **kwargs):
+            result = original(self, kind, *args, **kwargs)
+            if kind == "RECOVERY":
+                time.sleep(0.03)
+            return result
+        monkeypatch.setattr(storage.TickJournal, "append", fsync_latency)
+        stop = Event()
+        timer = Timer(25, stop.set)
+        timer.start()
+        adapter = SupervisedBatchAdapter("XAUUSD", "DEMO LIVE", 1.0, stop, factory=LatencySDK)
+        reference = utc_ms(datetime.now(timezone.utc))
+        try:
+            result = collect(adapter, path, stop, clock_attestation=(
+                reference, time.monotonic_ns(), {"source": "iqa", "reference_ms": reference}))
+        finally:
+            timer.cancel()
+        with closing(sqlite3.connect(path)) as db:
+            failures = [json.loads(p)["failure"] for (p,) in db.execute(
+                "SELECT payload FROM inputs WHERE kind='RECOVERY'")]
+>       assert result is not False, f"collector exhausted restarts: {failures}"
+E       AssertionError: collector exhausted restarts: [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, 'SDK_TIMEOUT']
+E       assert False is not False
+
+tests\realtime\test_phase_05c_r3_iqa_delta.py:1106: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=221991
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=621008 overdue_ms=561008 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=192008
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=621026 overdue_ms=561026 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=163012
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=622019 overdue_ms=559019 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=134028
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=623046 overdue_ms=556046 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=105030
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=624051 overdue_ms=553051 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=76043
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=625048 overdue_ms=550048 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=47045
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=626049 overdue_ms=547049 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=18060
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=627079 overdue_ms=544079 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=628071 overdue_ms=541071 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=629099 overdue_ms=538099 deferred=0 growth=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:328 recovery_degraded=SDK_TIMEOUT
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:123 collector_stopped reason=RECOVERY_SESSION_LOST
+=========================== short test summary info ===========================
+FAILED tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts
+1 failed in 15.75s
