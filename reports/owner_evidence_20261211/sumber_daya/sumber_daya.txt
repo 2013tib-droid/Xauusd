@@ -1,0 +1,26 @@
+﻿captured_local=2026-12-11T21:44:01.5425279+07:00
+os=Microsoft Windows 11 Home Single Language 10.0.26300 build 26300
+ram_total_gib=7.85 ram_free_gib=0.79 (saat suite W-NAT berjalan)
+C_free_gib=150.64 C_used_gib=324.75
+proses terbesar (working set, MiB, digabung per nama):
+  chrome x25 2462
+  svchost x89 1373
+  Memory Compression x1 1002
+  Code x15 985
+  powershell x8 362
+  msedgewebview2 x13 244
+  msedge x7 209
+  explorer x1 162
+terminal64 working_set_mib=92
+cache MT5 (data_path terminal, ukuran folder; tidak ada request tick historis sesi ini):
+  bases\XMGlobal-MT5 2\ticks\GOLD: files=61 MiB=1,337.2 newest_write=2026-12-10T23:08:22
+  bases\XMGlobal-MT5 2\history\GOLD: files=14 MiB=434.2 newest_write=2026-12-09T23:34:08
+  bases: files=665 MiB=2,202.3 newest_write=2026-12-11T21:33:55
+  tick GOLD per bulan (MiB), 6 bulan penuh terakhir:
+    202606.tkc 38.8
+    202607.tkc 40.0
+    202608.tkc 31.9
+    202609.tkc 32.5
+    202610.tkc 28.7
+    202611.tkc 36.2
+    202612.tkc 11.5

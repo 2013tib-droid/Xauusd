@@ -1,0 +1,20 @@
+﻿KELAYAKAN MODAL — ARITMETIKA SPEC — bukan backtest, bukan bukti edge, bukan izin trading
+Modal USD 100; biaya pulang-pergi diasumsikan 0.55 USD/oz; asumsi rollover 0; harga margin 3718.0.
+
+## smallcap_spec.draft  (qualified=False; sumber: MT5 export GOLD (DEMO))
+   Belum diketahui: commission_per_lot_side, slippage, financing_per_lot_night
+   SL     Risiko  Lot      Min-lot  Modal minimum  Tangga  Margin
+   12       0.5%  0        SKIP           2510.00  > 2000  -
+   12         1%  0        SKIP           1255.00    2000  -
+   12         2%  0        SKIP            627.50    1000  -
+   12         3%  0        SKIP            418.33     500  -
+   12         5%  0        SKIP            251.00     500  -
+   12         7%  0        SKIP            179.29     250  -
+   21       0.5%  0        SKIP           4310.00  > 2000  -
+   21         1%  0        SKIP           2155.00  > 2000  -
+   21         2%  0        SKIP           1077.50    2000  -
+   21         3%  0        SKIP            718.33    1000  -
+   21         5%  0        SKIP            431.00     500  -
+   21         7%  0        SKIP            307.86     500  -
+
+Bukan backtest. Lot minimum yang tidak muat berarti setup dilewati (TRADING_PLAN §3.2), risiko tidak pernah dibesarkan. Risiko 5–7% hanya skenario riset.

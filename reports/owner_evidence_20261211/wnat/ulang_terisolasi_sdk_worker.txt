@@ -1,0 +1,24 @@
+﻿=== ulang 1 2026-12-11T22:11:08.1216278+07:00 ram_free_gib=0.81
+
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT] PASSED [ 33%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC] PASSED [ 
+66%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_
+cooldown PASSED [100%]
+============================= 3 passed in 31.09s ==============================
+=== ulang 2 2026-12-11T22:11:40.9517788+07:00 ram_free_gib=1.14
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT] PASSED [ 33%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC] PASSED [ 
+66%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_
+cooldown PASSED [100%]
+============================= 3 passed in 25.48s ==============================
+=== ulang 3 2026-12-11T22:12:07.5352482+07:00 ram_free_gib=1.01
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[1-SDK_TIMEOUT] PASSED [ 33%]
+tests/realtime/test_phase_05c_r3_reliability.py::test_worker_replaces_failed_process[2-SDK_INTERRUPTED_IPC] PASSED [ 
+66%]
+tests/realtime/test_phase_05c_r4_hardening.py::test_rolling_worker_budget_survives_isolated_crashes_and_restores_after_
+cooldown PASSED [100%]
+============================= 3 passed in 25.44s ==============================
+
+

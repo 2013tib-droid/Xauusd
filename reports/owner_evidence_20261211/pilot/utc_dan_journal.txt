@@ -1,0 +1,9 @@
+captured_utc=2026-12-11T15:01:04Z
+https://www.google.com/generate_204 Date: Fri, 11 Dec 2026 15:01:05 GMT code=204  lokal_utc=15:01:05
+https://www.cloudflare.com/cdn-cgi/trace Date: Fri, 11 Dec 2026 15:01:07 GMT code=200  lokal_utc=15:01:07
+--- pencarian nama berkas journal (tidak ada berkas yang dibuka), 11 Des ±21:58 WIB
+lingkup: seluruh %USERPROFILE% kecuali .git, node_modules, .venv, AppData\Local\Packages|Google|Microsoft, AppData\Roaming\Code, temp pytest W-NAT
+pola: pilot-*.sqlite3, *tick*journal*, *journal*.sqlite*, collector*.sqlite*, *.sqlite3
+hasil: hanya kode sumber tick_journal.py (checkout/worktree) dan dua building.sqlite3 sisa tes replay sintetis di scratchpad sesi Claude lain
+journal collector asli: TIDAK DITEMUKAN
+satu-satunya volume lokal: C: (NTFS)
