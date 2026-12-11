@@ -40,12 +40,11 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
-from tempfile import TemporaryDirectory
 
 from ...durable import fsync_file
 from .storage_limits import journal_sizes, open_readonly
 from .tick_journal import (
-    TickJournal, _ids, _integrity, _publication_pending, _publish_replay, _sync_directory,
+    ReplayPublicationError, TickJournal, _commit_replay, _ids, _integrity, _publication_pending, _staging_directory,
     decode_payload, encode, private_path,
 )
 
@@ -173,8 +172,8 @@ def rebuild_quarantined(source, output):
             "Artefak read-only; journal baru untuk capture tetap file baru per sesi.",
         ],
     }
-    with TemporaryDirectory(prefix=".tick-replay-", dir=output.parent) as directory:
-        staged = Path(directory) / "building.sqlite3"
+    with _staging_directory(output) as directory:
+        staged = directory / "building.sqlite3"
         staged.touch(mode=0o600, exist_ok=False)
         journal = TickJournal(staged, **snapshot["config"])
         try:
@@ -205,8 +204,7 @@ def rebuild_quarantined(source, output):
         finally:
             journal.close()
         fsync_file(staged)
-        _publish_replay(staged, output, False)  # no-clobber
-        _sync_directory(output.parent)
+        _commit_replay(staged, output, False, directory)  # no-clobber, hasil pasti (Q6-F1)
     return manifest
 
 
@@ -304,6 +302,13 @@ def main(argv=None):
             result = rebuild_quarantined(args.source, args.output)
         else:
             result = inventory(args.folder)
+    except ReplayPublicationError as error:
+        # Q6-F1: tujuan sempat disentuh; outcome menyatakan keadaan akhirnya.
+        print(json.dumps({"alat": TOOL, "status": "GAGAL_PUBLIKASI", "outcome": error.outcome,
+                          "output_berisi_rebuild_baru": error.published,
+                          "disimpan_di": str(error.preserved) if error.preserved else None,
+                          "detail": str(error)}, ensure_ascii=False))
+        return EXIT_REFUSED
     except (RebuildError, ValueError, FileNotFoundError, sqlite3.DatabaseError) as error:
         print(json.dumps({"alat": TOOL, "status": "DITOLAK",
                           "alasan": getattr(error, "reason", type(error).__name__),
