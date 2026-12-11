@@ -268,8 +268,11 @@ def test_q7_collector_recovery_commit_overrun_is_quarantined(tmp_path, monkeypat
     _assert_quarantined(path, tmp_path)
 
 
-def test_q7_fault_write_failure_after_ack_failure_still_fails_closed(tmp_path, monkeypatch):
-    """Q7-F1 (sisi aman): kalau FAULT gagal ditulis dengan DatabaseError, karantina tetap utuh."""
+@pytest.mark.parametrize("error_type", [sqlite3.DatabaseError, sqlite3.IntegrityError])
+def test_q7_fault_write_failure_after_ack_failure_still_fails_closed(
+    tmp_path, monkeypatch, caplog, error_type,
+):
+    """Q7-F1: stop terklasifikasi dan karantina tetap utuh bila FAULT gagal ditulis."""
     path = tmp_path / "capture.db"
     _, run = _operational(path)
     append = TickJournal.append
@@ -288,20 +291,17 @@ def test_q7_fault_write_failure_after_ack_failure_still_fails_closed(tmp_path, m
                 for holder in locked:
                     holder.close()
         if kind == "FAULT" and ack_failed:
-            raise sqlite3.DatabaseError("database disk image is malformed")
+            raise error_type("FAULT write failed")
         return append(journal, kind, *args, **kwargs)
 
     monkeypatch.setattr(TickJournal, "append", faulty)
-    with pytest.raises(sqlite3.DatabaseError):
-        run()
+    assert run() is False
     assert ack_failed
+    assert "publication_fault_not_recorded reason=CAPTURE_ACK_FAILED" in caplog.text
+    assert last_fault(path) == []
     _assert_quarantined(path, tmp_path)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Q7-F1 (LOW): stop_publication hanya menangkap OperationalError/RuntimeError dari penulisan "
-    "FAULT. sqlite3.DatabaseError/IntegrityError lolos dari _collect sebagai exception mentah, "
-    "bukan stop terklasifikasi (return False). Tetap fail-closed: marker tetap, replay ditolak."))
 def test_q7_f1_fault_write_failure_is_a_classified_stop(tmp_path, monkeypatch):
     path = tmp_path / "capture.db"
     _, run = _operational(path)
@@ -391,7 +391,7 @@ def test_q7_limitation_raw_tables_remain_readable(tmp_path):
         assert query(path, f"SELECT * FROM {view}") == []
 
 
-def _historic(rev, name):
+def _historic(rev, name, *, windows_replay_flush=False):
     """Muat tick_journal.py dari commit lama sebagai modul terpisah (butuh riwayat git penuh)."""
     try:
         source = subprocess.run(
@@ -399,6 +399,13 @@ def _historic(rev, name):
             cwd=ROOT, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         pytest.skip(f"objek git {rev} tidak tersedia (checkout dangkal)")
+    if windows_replay_flush and os.name == "nt":
+        # R5 mencapai flush setelah merekonstruksi snapshot. CRT Windows
+        # menolak fsync pada handle baca-saja; pertahankan fsync dan ubah
+        # hanya akses handle staging dalam probe historis ini.
+        old_flush = 'with staged.open("rb") as handle:\n            os.fsync(handle.fileno())'
+        assert source.count(old_flush) == 1, rev
+        source = source.replace(old_flush, old_flush.replace('"rb"', '"r+b"'))
     module = types.ModuleType(name)
     module.__package__ = "xauusd.realtime.market_data"
     exec(compile(source, f"<{rev}:tick_journal.py>", "exec"), module.__dict__)
@@ -424,7 +431,7 @@ def test_q7_real_r5_replay_refuses_c1_quarantine(tmp_path):
 def test_q7_limitation_unreopened_old_quarantine_is_exported_by_r5(tmp_path, rev, ticks, leaks):
     """Batasan: karantina buatan R5.1/R5.2 pra-C1 yang belum dibuka ulang oleh kode C1 tidak bergerbang."""
     old = _historic(rev, f"tick_journal_{rev}")
-    r5 = _historic("4bd6979", "tick_journal_r5")
+    r5 = _historic("4bd6979", "tick_journal_r5", windows_replay_flush=leaks)
     path = tmp_path / "old.db"
     _quarantine_commit_overrun(path, ticks=ticks, module=old)
     assert _markers(path) and "publication_unconfirmed" not in _settings(path)

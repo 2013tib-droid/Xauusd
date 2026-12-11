@@ -42,7 +42,7 @@ import sqlite3
 import sys
 
 from ...durable import fsync_file
-from .storage_limits import journal_sizes, open_readonly
+from .storage_limits import has_journal_sidecars, journal_sizes, journal_stayed_offline, read_replay_snapshot
 from .tick_journal import (
     ReplayPublicationError, TickJournal, _commit_replay, _ids, _integrity, _publication_pending, _staging_directory,
     decode_payload, encode, private_path,
@@ -53,7 +53,6 @@ LABEL_REBUILD = "REBUILD DARI KARANTINA — bukan clearance; sumber tetap dikara
 EXIT_OK, EXIT_REFUSED, EXIT_ARGS = 0, 1, 2
 CONFIG_KEYS = frozenset(inspect.signature(TickJournal).parameters) & {"binding", "origin_ms", "closures"}
 JOURNAL_SUFFIXES = (".sqlite3", ".sqlite", ".db")
-SIDECARS = ("-wal", "-shm", "-journal")
 NO_DELETION = "TIDAK DILAKUKAN — alat ini tidak menghapus; penghapusan butuh otorisasi tertulis owner"
 
 
@@ -100,18 +99,20 @@ def _fault_reason(kind, payload):
 
 
 def _source_config(db):
-    stored = json.loads(db.execute("SELECT value FROM settings").fetchone()[0])
+    rows = db.execute("SELECT value FROM settings LIMIT 2").fetchall()
+    if len(rows) != 1 or not isinstance(rows[0][0], str):
+        raise RebuildError("SETTINGS_TIDAK_VALID")
+    stored = json.loads(rows[0][0])
     if not isinstance(stored, dict):
         raise RebuildError("SETTINGS_TIDAK_VALID")
     flag = stored.pop("publication_unconfirmed", None)
-    if flag not in (None, True) or set(stored) != CONFIG_KEYS:
+    if (flag is not None and flag is not True) or set(stored) != CONFIG_KEYS:
         raise RebuildError("SETTINGS_TIDAK_DIKENAL", ",".join(sorted(stored)))
     return stored, flag is True
 
 
 def _read_quarantined(source):
-    with closing(open_readonly(source)) as db:
-        db.execute("BEGIN")  # satu snapshot konsisten untuk semua bacaan
+    with read_replay_snapshot(source) as db:
         if not all(_has_table(db, name) for name in ("settings", "inputs", "state")):
             raise RebuildError("BUKAN_JOURNAL_TICK")
         if _has_table(db, "replay_complete"):
@@ -138,13 +139,19 @@ def _read_quarantined(source):
     }
 
 
+def _check_rebuild_output(output):
+    if output.exists():
+        raise RebuildError("OUTPUT_SUDAH_ADA", output.name)
+    if has_journal_sidecars(output):
+        raise RebuildError("OUTPUT_PUNYA_SIDECAR", output.name)
+
+
 def rebuild_quarantined(source, output):
     """Replay prefix input sah dari journal karantina ke artefak baru. Mengembalikan manifest."""
     source, output = private_path(source), private_path(output)
     if source == output:
         raise RebuildError("OUTPUT_SAMA_DENGAN_SUMBER")
-    if output.exists():
-        raise RebuildError("OUTPUT_SUDAH_ADA", output.name)
+    _check_rebuild_output(output)
     snapshot = _read_quarantined(source)
     kept, excluded = snapshot["kept"], snapshot["excluded"]
     kept_digest = inputs_digest(kept)
@@ -210,14 +217,19 @@ def rebuild_quarantined(source, output):
 
 def _classify(path):
     record = {"nama": path.name, "byte_db_wal_shm": list(journal_sizes(path))}
-    wal = Path(f"{path}-wal")
-    if Path(f"{path}-journal").exists() or (wal.exists() and wal.stat().st_size > 0):
-        # Tidak dibuka sama sekali: WAL berisi atau rollback journal panas berarti
-        # collector masih jalan atau berhenti tidak bersih, dan tidak boleh diganggu.
-        return dict(record, status="MUNGKIN_AKTIF")
-    if any(Path(f"{path}{suffix}").exists() for suffix in SIDECARS):
-        # -wal kosong/-shm sisa koneksi baca (mis. replay_ticks) tidak memuat data.
-        record["sidecar_kosong_tersisa"] = True
+    try:
+        before = path.stat()
+    except FileNotFoundError:
+        return dict(record, status="BUKAN_JOURNAL", detail="FileNotFoundError")
+    # WAL kosong juga dapat dimiliki writer aktif; jangan buka database.
+    if not has_journal_sidecars(path):
+        classified = _inspect_closed(path, dict(record))
+        if journal_stayed_offline(path, before):
+            return classified
+    return dict(record, status="MUNGKIN_AKTIF")
+
+
+def _inspect_closed(path, record):
     try:
         # immutable=1: tidak membuat berkas pendamping apa pun di folder pilot.
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
@@ -229,17 +241,28 @@ def _classify(path):
             if rows:
                 record["input_pertama_utc"] = utc_text(rows[0][2])
                 record["input_terakhir_utc"] = utc_text(rows[-1][2])
+            settings, gated = _source_config(db)
+            settings_key = encode(settings)
+            pending = _publication_pending(db)
             if _has_table(db, "replay_complete"):
+                _integrity(db)
+                if gated or pending or db.execute("SELECT * FROM replay_complete").fetchall() != [_ids(db)]:
+                    raise RebuildError("ARTEFAK_TIDAK_LENGKAP")
                 if _has_table(db, "rebuild_provenance"):
-                    provenance = json.loads(db.execute("SELECT manifest FROM rebuild_provenance").fetchone()[0])
-                    record["sumber_rebuild"] = provenance["sumber"]["input"]
+                    manifests = db.execute("SELECT manifest FROM rebuild_provenance LIMIT 2").fetchall()
+                    if len(manifests) != 1:
+                        raise RebuildError("MANIFEST_REBUILD_TIDAK_VALID")
+                    source_input = json.loads(manifests[0][0])["sumber"]["input"]
+                    if not isinstance(source_input["sha256"], str):
+                        raise RebuildError("MANIFEST_REBUILD_TIDAK_VALID")
+                    record["sumber_rebuild"] = source_input
                     return dict(record, status="ARTEFAK_REBUILD")
-                return dict(record, status="ARTEFAK_REPLAY")
-            if _publication_pending(db):
+                return dict(record, status="ARTEFAK_REPLAY", _settings=settings_key)
+            if gated or pending:
                 return dict(record, status="DIKARANTINA")
-    except sqlite3.DatabaseError as error:
-        return dict(record, status="BUKAN_JOURNAL", detail=type(error).__name__)
-    return dict(record, status="JOURNAL_TERTUTUP")
+    except (sqlite3.DatabaseError, RebuildError, ValueError, KeyError, TypeError) as error:
+        return dict(record, status="BUKAN_JOURNAL", detail=getattr(error, "reason", type(error).__name__))
+    return dict(record, status="JOURNAL_TERTUTUP", _settings=settings_key)
 
 
 ADVICE = {
@@ -247,7 +270,7 @@ ADVICE = {
                      "atau berhenti tidak bersih.",
     "DIKARANTINA": "Simpan apa adanya. Bila datanya perlu, jalankan perintah rebuild ke file baru.",
     "BELUM_TERCADANG": "Jalankan replay_ticks ke file baru sebelum keputusan retensi apa pun.",
-    "TERCADANG": "Isi input identik dengan artefak replay di folder ini. Kandidat arsip/backup; "
+    "TERCADANG": "Input dan settings identik dengan artefak replay yang lolos integrity_check. Kandidat arsip/backup; "
                  "penghapusan tetap keputusan tertulis owner.",
 }
 
@@ -259,11 +282,12 @@ def inventory(folder):
     files = sorted(p for p in folder.iterdir()
                    if p.is_file() and p.suffix.lower() in JOURNAL_SUFFIXES)
     records = [_classify(path) for path in files]
-    replayed = {r["input"]["sha256"] for r in records if r["status"] == "ARTEFAK_REPLAY" and "input" in r}
+    replayed = {(r["input"]["sha256"], r["_settings"]) for r in records if r["status"] == "ARTEFAK_REPLAY"}
     rebuilt = {r["sumber_rebuild"]["sha256"] for r in records if r["status"] == "ARTEFAK_REBUILD"}
     for record in records:
+        settings = record.pop("_settings", None)
         if record["status"] == "JOURNAL_TERTUTUP":
-            covered = record["input"]["sha256"] in replayed
+            covered = (record["input"]["sha256"], settings) in replayed
             record["retensi"] = "TERCADANG" if covered else "BELUM_TERCADANG"
             record["saran"] = ADVICE[record["retensi"]]
         elif record["status"] == "DIKARANTINA":
@@ -279,7 +303,8 @@ def inventory(folder):
 def _write(result, path):
     text = json.dumps(result, indent=2, ensure_ascii=False)
     if path:
-        Path(path).write_text(text + "\n", encoding="utf-8")
+        with Path(path).open("x", encoding="utf-8") as report:
+            report.write(text + "\n")
     print(text)
 
 
@@ -309,12 +334,17 @@ def main(argv=None):
                           "disimpan_di": str(error.preserved) if error.preserved else None,
                           "detail": str(error)}, ensure_ascii=False))
         return EXIT_REFUSED
-    except (RebuildError, ValueError, FileNotFoundError, sqlite3.DatabaseError) as error:
+    except (RebuildError, ValueError, OSError, sqlite3.DatabaseError) as error:
         print(json.dumps({"alat": TOOL, "status": "DITOLAK",
                           "alasan": getattr(error, "reason", type(error).__name__),
                           "detail": getattr(error, "detail", str(error))}, ensure_ascii=False))
         return EXIT_REFUSED
-    _write(result, args.json)
+    try:
+        _write(result, args.json)
+    except OSError as error:
+        print(json.dumps({"alat": TOOL, "status": "GAGAL_MENULIS_LAPORAN",
+                          "detail": str(error), "hasil": result}, ensure_ascii=False))
+        return EXIT_REFUSED
     return EXIT_OK
 
 

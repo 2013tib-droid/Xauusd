@@ -1,8 +1,6 @@
 # Phase 05C — Runbook pilot diagnostik dua jam (owner, Windows, akun DEMO)
 
-> **Dokumen ini bukan otorisasi.** Status pilot tetap **NO-GO** sampai owner menandatangani
-> persetujuan tertulis di §1.1. Runbook ini hanya menjelaskan cara menjalankannya dengan aman bila
-> owner memutuskan untuk menjalankannya.
+> Status pilot **NO-GO**. Sebelum persetujuan tertulis §1.1, lengkapi [checklist native B20](../reports/XAUUSD_B20_WINDOWS_READINESS.md#5-checklist-claude-laptop).
 
 **Pernyataan tegas.** Collector tick ini diagnostik dan read-only. Ia **tidak mengirim order, tidak
 membuka posisi, dan tidak menghasilkan sinyal trading** — tidak ada jalur kode dari journal tick ke
@@ -52,24 +50,24 @@ Tanda tangan/nama        : ______
 
 - Tepat **satu** clone repo di mesin pilot, di-checkout *detached* ke commit 40-hex yang ditulis di
   persetujuan. Commit itu harus berisi `xauusd/realtime/market_data/tick_density.py`.
-- Hapus atau ganti nama checkout lain (versi lama collector/replay) di mesin ini, atau paling tidak
-  jangan pernah menjalankannya terhadap journal pilot. Karantina publikasi R5.1 hanya ditegakkan oleh
-  kode baru; kode pra-R5.1 bisa melewatinya.
+- Jauhkan checkout lain dari journal pilot. Pastikan hanya checkout terpatok yang digunakan untuk
+  collector dan replay. Pembaca pra-R5.1 dapat melewati karantina lama yang belum dibuka ulang C1.
 - `git status --porcelain` harus kosong (tidak ada perubahan lokal).
 
 ### 1.4 Batasan yang diketahui dan masih terbuka
 
 Baca `reports/PHASE_05C_R5_3_DENSITY_PILOT_PREP.md` §1. Yang relevan untuk operasi:
-- **R51-IQA-01** (terbuka di `main`): bila proses lain memegang lock tulis journal tepat setelah
-  commit, collector berhenti dengan `database is locked` tanpa FAULT dan journal tertahan karantina.
-  Kontrolnya operasional: **hanya satu collector, dan tidak ada program lain yang membuka journal
-  selama collector berjalan** (termasuk DB Browser, antivirus scan manual, sinkronisasi OneDrive).
-- **R51-IQA-03 / DC-IQA-01**: commit recovery tidak dibatasi deadline publikasi, dan batas recovery
-  150 ms belum diukur di Windows. Pilot ini tidak menutup DC-IQA-01.
+- **R51-IQA-01/02/03** diterima dengan batasan oleh Q7 dalam lingkup sintetis. Kegagalan ACK
+  menghentikan publikasi dan mempertahankan karantina. Tabel mentah dan pembaca historis tetap
+  memerlukan kontrol operasional. Jalankan **satu collector** dan jauhkan DB Browser, pemindaian
+  manual, serta sinkronisasi OneDrive dari journal aktif.
+- **DC-IQA-01** masih terbuka. Commit recovery terikat deadline publikasi; batas recovery
+  150 ms masih memerlukan bukti di Windows native.
 
 ### 1.5 Host
 
-- Windows x64, Python 3.12 x64, venv di checkout, `MetaTrader5==5.0.6231`.
+- Windows x64, Python 3.12.10 x64 untuk bukti B20, venv di checkout. Paket terminal yang dipatok
+  untuk pilot adalah `MetaTrader5==5.0.6231`; checklist native B20 memakai fixture sintetis.
 - Jam host tersinkron (`w32tm /query /status`). Host bisa menjangkau langsung
   `https://www.google.com/generate_204` dan `https://www.cloudflare.com/cdn-cgi/trace` tanpa proxy
   yang memotong TLS. Keduanya wajib setuju; satu saja gagal menghentikan collector (by design).
@@ -273,11 +271,13 @@ sebelum karantina, bangun artefak baru dari prefix input yang sah:
     --json (Join-Path $private "inventaris-$stamp.json")
 ```
 
-Status per berkas: `MUNGKIN_AKTIF` (ada `-wal` berisi atau `-journal`: tidak dibuka sama sekali),
-`JOURNAL_TERTUTUP` dengan retensi `TERCADANG` (isi input identik dengan artefak replay di folder yang
-sama) atau `BELUM_TERCADANG`, `DIKARANTINA` (plus `rebuild_tersedia`), `ARTEFAK_REPLAY`,
-`ARTEFAK_REBUILD`, `BUKAN_JOURNAL`. Alat ini **tidak menghapus apa pun**. `TERCADANG` hanya berarti
-kandidat arsip/backup; penghapusan journal tetap butuh otorisasi tertulis owner dan dilakukan manual.
+Jalankan inventaris setelah collector berhenti, saat folder tidak sedang berubah. Pada kandidat C9,
+`MUNGKIN_AKTIF` mencakup semua sidecar SQLite, termasuk WAL kosong, dan perubahan terdeteksi saat
+pembacaan. `TERCADANG` mensyaratkan input dan settings identik dengan replay selesai yang lulus
+`integrity_check` di folder yang sama. Status lain adalah `BELUM_TERCADANG`, `DIKARANTINA`
+(dengan `rebuild_tersedia`), `ARTEFAK_REPLAY`, `ARTEFAK_REBUILD`, dan `BUKAN_JOURNAL`. Pakai SHA yang telah diperiksa dan konfirmasikan bukti native sebelum
+memakai label untuk retensi. Penghapusan manual tetap memerlukan otorisasi
+tertulis owner. Nama laporan JSON harus baru.
 Rotasi segmen journal aktif sengaja tidak ada: satu file journal per sesi pilot.
 
 ## 6. Apa yang diukur dan cara membacanya

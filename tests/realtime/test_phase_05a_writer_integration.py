@@ -14,6 +14,7 @@ from xauusd.realtime.adapters import event_for
 from xauusd.realtime.adapters_v2 import append_collector_minute
 from xauusd.realtime.api_v2 import create_v2_app
 from xauusd.realtime.market_data.v2_handoff import MinuteEvidence, SyntheticCompleteness
+from xauusd.realtime import storage
 from xauusd.realtime.storage import Journal, ReconciliationError
 from synthetic_watermark import SyntheticWatermark
 from xauusd.realtime.timing_v2 import ClockReading, Synchronization, WriterTiming
@@ -66,10 +67,14 @@ def writer(observed_prefix, tmp_path):
     shutil.copyfile(source.with_suffix(".anchor"), path.with_suffix(".anchor"))
     sim = ControlledClock(origin, SyntheticWatermark(path.with_suffix(".anchor")))
     sim.set(close)
-    with Journal(path, make_v2(), writer_timing=sim.timing) as journal:
-        client = TestClient(create_v2_app(path, clock=lambda: sim.read().wall, writer_timing=sim.timing))
-        assert journal.append(event_for(SOURCE, "HEARTBEAT", close))
-        yield journal, client, sim, close, path
+    # Waktu replay fixture dikendalikan seperti jam writer. Beban host tidak
+    # menentukan apakah sebuah skenario timing dapat masuk ke badan tes.
+    with pytest.MonkeyPatch.context() as clock_patch:
+        clock_patch.setattr(storage, "monotonic_ns", lambda: sim.ns)
+        with Journal(path, make_v2(), writer_timing=sim.timing) as journal:
+            client = TestClient(create_v2_app(path, clock=lambda: sim.read().wall, writer_timing=sim.timing))
+            assert journal.append(event_for(SOURCE, "HEARTBEAT", close))
+            yield journal, client, sim, close, path
 
 
 def latest(client):
@@ -156,12 +161,17 @@ def test_observed_restart_cannot_republish_a_prior_entry(writer):
         Journal(path, make_v2())
 
 
-def test_recovery_budget_exhaustion_withdraws_pre_restart_receipt(writer, monkeypatch):
+@pytest.mark.parametrize("budget", ("events", "time"))
+def test_recovery_budget_exhaustion_withdraws_pre_restart_receipt(writer, monkeypatch, budget):
     journal, client, sim, close, path = writer
     sim.set(close + SECOND)
     journal.append(entry_quote(BUY, close, 1))
     assert latest(client)["current_eligibility"] == "ELIGIBLE"
-    monkeypatch.setattr(Journal, "OBSERVED_RECOVERY_EVENTS", 1)
+    if budget == "time":
+        recovery_times = iter((sim.ns, sim.ns + Journal.OBSERVED_RECOVERY_NS))
+        monkeypatch.setattr(storage, "monotonic_ns", lambda: next(recovery_times))
+    else:
+        monkeypatch.setattr(Journal, "OBSERVED_RECOVERY_EVENTS", 1)
     with pytest.raises(ReconciliationError, match="recovery budget exhausted"):
         Journal(path, make_v2(), writer_timing=sim.timing)
     assert latest(client)["current_eligibility"] == "INVALIDATED"

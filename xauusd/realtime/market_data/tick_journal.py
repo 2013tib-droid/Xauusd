@@ -4,6 +4,7 @@ import base64
 import binascii
 from contextlib import closing, contextmanager
 from dataclasses import asdict
+import errno
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ import zlib
 
 from ...durable import fsync_directory, fsync_file
 from .batch import ClockAnomaly, MINUTE, SECOND, Tick
+from .storage_limits import has_journal_sidecars, read_replay_snapshot
 
 
 RECOVERY_ATTEMPTS = 3
@@ -943,8 +945,16 @@ def _rollback(published, output, previous, error):
 def _publish_replay(staged, output, replace, keep=None):
     """Publikasikan ``staged`` ke ``output``. Mengembalikan path replay lama yang disimpan, atau None."""
     if not replace or not output.exists():
+        if has_journal_sidecars(output):
+            raise sqlite3.OperationalError("Replay destination has SQLite sidecars")
         # Atomic, no-clobber publication. Requires same-filesystem hard links.
+        published = staged.stat()
         os.link(staged, output)
+        try:
+            if has_journal_sidecars(output):
+                raise FileExistsError(errno.EEXIST, "Replay destination gained SQLite sidecars", output)
+        except OSError as error:
+            _rollback(published, output, None, error)
         return None
 
     sidecars = tuple(Path(str(output) + suffix) for suffix in ("-wal", "-shm", "-journal"))
@@ -1058,8 +1068,7 @@ def replay_ticks(source, output, *, replace=False):
     with _staging_directory(output) as directory:
         staged = directory / "building.sqlite3"
         staged.touch(mode=0o600, exist_ok=False)
-        with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
-            db.execute("BEGIN")
+        with read_replay_snapshot(source) as db:
             if _publication_pending(db):
                 raise ValueError("CAPTURE_PUBLICATION_UNCONFIRMED")
             config = json.loads(db.execute("SELECT value FROM settings").fetchone()[0])
