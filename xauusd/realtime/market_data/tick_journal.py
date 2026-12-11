@@ -14,6 +14,7 @@ import zlib
 
 from ...durable import fsync_directory, fsync_file
 from .batch import ClockAnomaly, MINUTE, SECOND, Tick
+from .storage_limits import has_journal_sidecars, open_readonly
 
 
 RECOVERY_ATTEMPTS = 3
@@ -943,6 +944,8 @@ def _rollback(published, output, previous, error):
 def _publish_replay(staged, output, replace, keep=None):
     """Publikasikan ``staged`` ke ``output``. Mengembalikan path replay lama yang disimpan, atau None."""
     if not replace or not output.exists():
+        if has_journal_sidecars(output):
+            raise sqlite3.OperationalError("Replay destination has SQLite sidecars")
         # Atomic, no-clobber publication. Requires same-filesystem hard links.
         os.link(staged, output)
         return None
@@ -1058,7 +1061,7 @@ def replay_ticks(source, output, *, replace=False):
     with _staging_directory(output) as directory:
         staged = directory / "building.sqlite3"
         staged.touch(mode=0o600, exist_ok=False)
-        with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
+        with closing(open_readonly(source)) as db:
             db.execute("BEGIN")
             if _publication_pending(db):
                 raise ValueError("CAPTURE_PUBLICATION_UNCONFIRMED")

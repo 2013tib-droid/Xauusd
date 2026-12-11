@@ -84,6 +84,16 @@ def recommend_limits(bytes_per_poll, *, poll_seconds, hours, margin=2.0):
     }
 
 
+def has_journal_sidecars(path):
+    for suffix in ("-wal", "-shm", "-journal"):
+        try:
+            Path(f"{path}{suffix}").lstat()
+        except FileNotFoundError:
+            continue
+        return True
+    return False
+
+
 def open_readonly(path):
     """Koneksi baca-saja ke journal, tanpa menulis apa pun ke folder pilot.
 
@@ -98,7 +108,7 @@ def open_readonly(path):
     path = Path(path).expanduser().resolve()
     if not path.is_file():
         raise FileNotFoundError(path)
-    sidecars = any(Path(f"{path}{suffix}").exists() for suffix in ("-wal", "-shm", "-journal"))
+    sidecars = has_journal_sidecars(path)
     return sqlite3.connect(path.as_uri() + ("?mode=ro" if sidecars else "?mode=ro&immutable=1"), uri=True)
 
 
