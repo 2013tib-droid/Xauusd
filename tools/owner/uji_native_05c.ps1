@@ -18,7 +18,7 @@
 #>
 param(
   [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Sha,
-  [string]$Branch = 'claude/eloquent-bohr-yimolz',
+  [string]$Branch = 'main',
   [switch]$Hanya05C,
   [switch]$TanpaFetch   # dipakai CI hosted; owner tidak perlu
 )
@@ -31,7 +31,7 @@ Set-StrictMode -Version Latest
 function Info($m) { Write-Host "[W-NAT] $m" }
 
 $repo = (git rev-parse --show-toplevel).Trim()
-$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$stamp = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([Guid]::NewGuid().ToString('N').Substring(0,8))"
 $evidence = Join-Path $env:USERPROFILE "xauusd_evidence\wnat_$stamp"
 $work = Join-Path $env:LOCALAPPDATA "QuantLab\wnat-$($Sha.Substring(0,12))"
 New-Item -ItemType Directory -Force $evidence | Out-Null
@@ -48,19 +48,25 @@ if (-not (Test-Path $work)) {
   if ($LASTEXITCODE -ne 0) { throw "git worktree add gagal" }
 }
 $head = (git -C $work rev-parse HEAD).Trim()
-if ($head -ne $Sha) { throw "Worktree $work ada di $head, bukan $Sha. Hapus foldernya lalu ulangi." }
-if (git -C $work status --porcelain) { throw "Worktree $work tidak bersih. Hapus foldernya lalu ulangi." }
+if ($head -ne $Sha) { throw "Worktree $work ada di $head, berbeda dengan $Sha. Simpan folder itu untuk diperiksa." }
+if (git -C $work status --porcelain) { throw "Worktree $work tidak bersih. Simpan folder itu untuk diperiksa." }
 
 Set-Location $work
-Info "venv baru + dependensi persis dari requirements (tanpa paket tambahan)"
+Info "venv khusus worktree + dependensi persis dari requirements"
 if (-not (Test-Path .venv)) {
-  py -3.12 -m venv .venv
-  if ($LASTEXITCODE -ne 0) { python -m venv .venv }
+  $versionCode = "import sys; print('.'.join(map(str, sys.version_info[:3])))"
+  if ((Get-Command python -ErrorAction SilentlyContinue) -and
+      (python -c $versionCode) -eq '3.12.10') {
+    python -m venv .venv
+  } else {
+    py -3.12 -m venv .venv
+  }
+  if ($LASTEXITCODE -ne 0) { throw "venv gagal dibuat" }
 }
 $py = Join-Path $work '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { throw "venv gagal dibuat" }
-& $py -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)"
-if ($LASTEXITCODE -ne 0) { throw "Butuh Python 3.12 x64 (runbook 05C)" }
+& $py -c "import platform, sys; sys.exit(0 if sys.version_info[:3] == (3, 12, 10) and platform.machine() == 'AMD64' else 1)"
+if ($LASTEXITCODE -ne 0) { throw "Butuh Python 3.12.10 x64 untuk bukti B20. Periksa interpreter $py." }
 & $py -m pip install --disable-pip-version-check -q -r requirements-data.txt -r requirements-realtime.txt
 if ($LASTEXITCODE -ne 0) { throw "pip install gagal" }
 & $py -m pip check | Tee-Object (Join-Path $evidence 'pip-check.txt')
@@ -90,8 +96,10 @@ foreach ($s in $suites) {
   Info "pytest suite $($s.Nama)"
   $xml = Join-Path $evidence "pytest-$($s.Nama).xml"
   $log = Join-Path $evidence "pytest-$($s.Nama).txt"
+  # Temp khusus suite ini menghindari junction pytest-current di temp bersama.
+  $baseTemp = Join-Path $work ".venv\pytest-$stamp-$($s.Nama)"
   & $py -m pytest tests/realtime -k $s.Filter -v -rfE -p no:cacheprovider --durations=25 `
-      --junitxml=$xml 2>&1 | Tee-Object $log
+      "--basetemp=$baseTemp" "--junitxml=$xml" 2>&1 | Tee-Object $log
   $hasil += "suite=$($s.Nama) exit=$LASTEXITCODE"
 }
 $hasil | Out-File -Encoding utf8 (Join-Path $evidence 'ringkasan.txt')

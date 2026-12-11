@@ -391,7 +391,7 @@ def test_q7_limitation_raw_tables_remain_readable(tmp_path):
         assert query(path, f"SELECT * FROM {view}") == []
 
 
-def _historic(rev, name):
+def _historic(rev, name, *, windows_replay_flush=False):
     """Muat tick_journal.py dari commit lama sebagai modul terpisah (butuh riwayat git penuh)."""
     try:
         source = subprocess.run(
@@ -399,6 +399,13 @@ def _historic(rev, name):
             cwd=ROOT, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         pytest.skip(f"objek git {rev} tidak tersedia (checkout dangkal)")
+    if windows_replay_flush and os.name == "nt":
+        # R5 mencapai flush setelah merekonstruksi snapshot. CRT Windows
+        # menolak fsync pada handle baca-saja; pertahankan fsync dan ubah
+        # hanya akses handle staging dalam probe historis ini.
+        old_flush = 'with staged.open("rb") as handle:\n            os.fsync(handle.fileno())'
+        assert source.count(old_flush) == 1, rev
+        source = source.replace(old_flush, old_flush.replace('"rb"', '"r+b"'))
     module = types.ModuleType(name)
     module.__package__ = "xauusd.realtime.market_data"
     exec(compile(source, f"<{rev}:tick_journal.py>", "exec"), module.__dict__)
@@ -424,7 +431,7 @@ def test_q7_real_r5_replay_refuses_c1_quarantine(tmp_path):
 def test_q7_limitation_unreopened_old_quarantine_is_exported_by_r5(tmp_path, rev, ticks, leaks):
     """Batasan: karantina buatan R5.1/R5.2 pra-C1 yang belum dibuka ulang oleh kode C1 tidak bergerbang."""
     old = _historic(rev, f"tick_journal_{rev}")
-    r5 = _historic("4bd6979", "tick_journal_r5")
+    r5 = _historic("4bd6979", "tick_journal_r5", windows_replay_flush=leaks)
     path = tmp_path / "old.db"
     _quarantine_commit_overrun(path, ticks=ticks, module=old)
     assert _markers(path) and "publication_unconfirmed" not in _settings(path)
