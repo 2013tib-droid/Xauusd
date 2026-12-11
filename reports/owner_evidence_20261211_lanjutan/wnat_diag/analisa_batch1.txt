@@ -1,0 +1,25 @@
+== r1 exit=1 recovery_calls=63 timeouts=1 spawn_n=1 connects=[(1707, 'ok')]
+   true_ms min/p50/p90/p99/max 131.3 131.8 132.2 142.5 181.2  >140.6: 2  >150: 1
+   TIMEOUT call#62 true_ms=181.2 mono_ms=172 spawn_in_window=False gc_overlap=[] outcome=SDK_TIMEOUT
+   gc_total 16 gen2 0 max_gc_ms 1.9  gc_overlapping_recovery [(0.1, 0, 131.7)]
+   mono_values [125, 140, 141, 172]
+== r2 exit=0 recovery_calls=94 timeouts=1 spawn_n=1 connects=[(1629, 'ok')]
+   true_ms min/p50/p90/p99/max 131.2 131.9 132.4 133.3 138.3  >140.6: 0  >150: 0
+   TIMEOUT call#93 true_ms=138.3 mono_ms=125 spawn_in_window=False gc_overlap=[] outcome=SDK_STOPPING
+   gc_total 16 gen2 0 max_gc_ms 1.2  gc_overlapping_recovery [(0.1, 0, 131.7)]
+   mono_values [125, 140, 141]
+== r3 exit=0 recovery_calls=94 timeouts=1 spawn_n=1 connects=[(1698, 'ok')]
+   true_ms min/p50/p90/p99/max 82.8 131.9 132.2 132.6 133.0  >140.6: 0  >150: 0
+   TIMEOUT call#93 true_ms=82.8 mono_ms=63 spawn_in_window=False gc_overlap=[] outcome=SDK_STOPPING
+   gc_total 16 gen2 0 max_gc_ms 0.9  gc_overlapping_recovery [(0.1, 0, 132.0), (0.0, 0, 131.4)]
+   mono_values [63, 125, 140, 141]
+== r4 exit=0 recovery_calls=95 timeouts=1 spawn_n=1 connects=[(1451, 'ok')]
+   true_ms min/p50/p90/p99/max 0.0 131.7 132.1 132.5 132.6  >140.6: 0  >150: 0
+   TIMEOUT call#94 true_ms=0.0 mono_ms=0 spawn_in_window=False gc_overlap=[] outcome=SDK_STOPPING
+   gc_total 16 gen2 0 max_gc_ms 1.7  gc_overlapping_recovery [(0.1, 0, 131.8)]
+   mono_values [0, 125, 140, 141]
+== r5 exit=0 recovery_calls=94 timeouts=1 spawn_n=1 connects=[(1488, 'ok')]
+   true_ms min/p50/p90/p99/max 131.2 131.7 132.1 137.8 139.7  >140.6: 0  >150: 0
+   TIMEOUT call#93 true_ms=137.8 mono_ms=140 spawn_in_window=False gc_overlap=[] outcome=SDK_STOPPING
+   gc_total 16 gen2 0 max_gc_ms 0.7  gc_overlapping_recovery [(0.1, 0, 131.6), (0.1, 0, 132.1)]
+   mono_values [125, 140, 141]
