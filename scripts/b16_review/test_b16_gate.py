@@ -9,6 +9,7 @@ Spesifikasi (docs/SMALL_CAPITAL_SIMULATOR.md, "Gerbang"):
 - output sintetis SELALU berlabel SYNTHETIC; output qualified tidak pernah berlabel SYNTHETIC.
 """
 from dataclasses import replace
+from unittest.mock import patch
 import json
 
 import pytest
@@ -87,7 +88,9 @@ def test_synthetic_label_never_lost(tmp_path, extra):
 
 def _ok(units=None, spec=QSPEC, **kw):
     units = stream(40) if units is None else units
-    return evaluate(units, spec, paths=PATHS, units_qualified=True, manifest=manifest(units, spec), **kw)
+    # Kontrol mekanika sintetis dengan gerbang operasional diisolasi.
+    with patch("xauusd.smallcap.run._require_historical_qualification"):
+        return evaluate(units, spec, paths=PATHS, units_qualified=True, manifest=manifest(units, spec), **kw)
 
 
 def test_qualified_path_positive_control():
@@ -160,7 +163,9 @@ def test_cli_qualified_path_end_to_end(tmp_path):
     with pytest.raises(SystemExit):  # tanpa manifest
         main(base + ["--out", str(tmp_path / "a")])
     assert not (tmp_path / "a" / "smallcap.json").exists()
-    main(base + ["--manifest", str(tmp_path / "m.json"), "--out", str(tmp_path / "b")])
+    # Kontrol mekanika sintetis dengan gerbang operasional diisolasi.
+    with patch("xauusd.smallcap.run._require_historical_qualification"):
+        main(base + ["--manifest", str(tmp_path / "m.json"), "--out", str(tmp_path / "b")])
     rep = json.loads((tmp_path / "b" / "smallcap.json").read_text(encoding="utf-8"))
     assert rep["label"] == "QUALIFIED INPUT"
     assert "SYNTHETIC" not in (tmp_path / "b" / "smallcap.md").read_text(encoding="utf-8")

@@ -1,6 +1,7 @@
 """Simulator akun USD 100 (RQ-01): mekanika diuji dengan angka yang dihitung tangan."""
 
 from dataclasses import replace
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -420,7 +421,9 @@ def test_med5_qualified_path_requires_bound_manifest():
     spec, units, manifest = _qualified()
     with pytest.raises(PermissionError):  # flag saja tidak cukup
         evaluate(units, spec, paths=10, units_qualified=True)
-    rep = evaluate(units, spec, paths=10, units_qualified=True, manifest=manifest)
+    # Kontrol mekanika sintetis dengan gerbang operasional diisolasi.
+    with patch("xauusd.smallcap.run._require_historical_qualification"):
+        rep = evaluate(units, spec, paths=10, units_qualified=True, manifest=manifest)
     assert rep["label"] == "QUALIFIED INPUT" and rep["qualification"]["reviewer"] == "peninjau uji"
     other = list(units)
     other[0] = replace(units[0], exit_mid=units[0].exit_mid + 0.01)
@@ -452,8 +455,10 @@ def test_med5_cli_requires_manifest(tmp_path):
         run_mod.main(["--units", str(tmp_path / "u.csv"), "--spec", str(tmp_path / "s.json"),
                       "--paths", "10", "--out", str(tmp_path / "o")])
     (tmp_path / "m.json").write_text(json.dumps(manifest), encoding="utf-8")
-    run_mod.main(["--units", str(tmp_path / "u.csv"), "--spec", str(tmp_path / "s.json"),
-                  "--manifest", str(tmp_path / "m.json"), "--paths", "10", "--out", str(tmp_path / "o")])
+    # Kontrol mekanika sintetis dengan gerbang operasional diisolasi.
+    with patch("xauusd.smallcap.run._require_historical_qualification"):
+        run_mod.main(["--units", str(tmp_path / "u.csv"), "--spec", str(tmp_path / "s.json"),
+                      "--manifest", str(tmp_path / "m.json"), "--paths", "10", "--out", str(tmp_path / "o")])
     rep = json.loads((tmp_path / "o" / "smallcap.json").read_text(encoding="utf-8"))
     assert rep["label"] == "QUALIFIED INPUT" and rep["qualification"]["units_sha256"] == manifest["units_sha256"]
 
@@ -563,7 +568,9 @@ def _q(units, spec=QSPEC, paths=10, **kw):
     manifest = {"units_sha256": units_digest(units), "spec_sha256": spec.digest(), "data_source": "uji",
                 "reviewer": "peninjau uji", "reviewer_independent": True, "reviewed_at": "2026-12-02",
                 "effective_date": "2026-12-02", "phase04_authorization": "keputusan uji"}
-    return evaluate(units, spec, paths=paths, units_qualified=True, manifest=manifest, **kw)
+    # Kontrol mekanika sintetis dengan gerbang operasional diisolasi.
+    with patch("xauusd.smallcap.run._require_historical_qualification"):
+        return evaluate(units, spec, paths=paths, units_qualified=True, manifest=manifest, **kw)
 
 
 def _arm_of(rep, rate, policy="fixed"):

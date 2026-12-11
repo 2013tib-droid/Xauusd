@@ -3,11 +3,10 @@
     python3 -m xauusd.smallcap.run --synthetic --paths 2000 --out reports/smallcap_synthetic
     python3 -m xauusd.smallcap.run --units units.csv --spec spec.json --manifest manifest.json --out <dir>
 
-Tanpa --synthetic, spec broker harus qualified lengkap (source, effective_date) DAN ada
-manifest kualifikasi yang hash-nya cocok dengan unit dan spec (lihat qualification.py);
-kalau tidak, perintah ini menolak berjalan. Mode --synthetic hanya memakai generator
-bawaan dan menolak --units. Selama Phase 04 belum diotorisasi, hanya mode sintetis yang
-dapat dipakai, dan outputnya berlabel SYNTHETIC.
+Mode sintetis memakai generator bawaan dan menolak --units. Jalur non-sintetis
+memerlukan gerbang Phase 04 terbuka dan verifikasi independen. Manifest mengikat
+hash unit dan spec, tetapi tidak membuktikan otorisasi. CLI menolak input
+non-sintetis sebelum membaca berkas selama verifikasi itu belum tersedia.
 """
 
 import argparse
@@ -15,6 +14,8 @@ import json
 import os
 
 import numpy as np
+
+from xauusd.research.phase03c.protocol import Blocked, qualification_gate
 
 from . import BASE_RATES, BLOCK, INITIAL_EQUITY, MIN_CLOSED_TRADES, PATHS, POLICIES, SEED
 from .bootstrap import block_indices, pct, probability
@@ -156,6 +157,14 @@ def _fold_summary(per_fold):
     }
 
 
+def _require_historical_qualification():
+    try:
+        qualification_gate("historical")
+    except Blocked as exc:
+        raise PermissionError(f"Phase 04 BLOCKED: {exc}") from exc
+    raise PermissionError("Phase 04 BLOCKED: verifikasi independen untuk manifest dan otorisasi belum tersedia")
+
+
 def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False, manifest=None,
              initial_equity=INITIAL_EQUITY):
     check_initial_equity(initial_equity)
@@ -171,6 +180,7 @@ def evaluate(units, spec, *, paths=PATHS, synthetic=False, units_qualified=False
                 "Input belum qualified (" + "; ".join(problems) + "). Phase 04 belum diotorisasi; "
                 "gunakan --synthetic untuk uji mekanika.")
         provenance = {"qualification": verify_manifest(manifest, units, spec)}
+        _require_historical_qualification()
         if spec.financing_per_lot_night > 0 and any(
             not u.skip_reason and u.carry_nights is None for u in units
         ):
@@ -318,6 +328,7 @@ def main(argv=None):
     else:
         if not a.units or not a.manifest or not a.spec:
             ap.error("tanpa --synthetic, --units, --spec dan --manifest wajib")
+        _require_historical_qualification()
         units, manifest = load_csv(a.units), load_manifest(a.manifest)
     spec = BrokerSpec.load(a.spec) if a.spec else ILLUSTRATIVE_SPEC
     rep = evaluate(units, spec, paths=a.paths, synthetic=a.synthetic, units_qualified=manifest is not None,
