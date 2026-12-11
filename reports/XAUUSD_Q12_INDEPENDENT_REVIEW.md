@@ -1,0 +1,53 @@
+# Q12 — Kualifikasi independen simulator modal kecil
+
+**11 Desember 2026. Verdict independen: FAIL** pada `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (`origin/main` saat fetch). Lima remediasi Q3 diterima dalam cakupan yang diuji. Q12-F1 memblokir kualifikasi karena jalur langsung simulator bisa menerbitkan laporan dengan label kualifikasi dari klaim pemanggil.
+
+PR #70 sudah merge pada SHA yang diperiksa, dengan head PR `36ed70615022eef9f9728d358bcbd5b08c22308d`. PR #68 sudah merge sebagai `e60791bf2ad02138824a786094f30157e51cbcb6`. Perbandingan dari baseline bukti Q3 `5d316887427553fe26e962736ed242903fe957ee` menunjukkan delapan dekorator xfail dilepas dan badan assertion dipertahankan. Bukti hosted [Situs & Uji](https://github.com/2013tib-droid/Xauusd/actions/runs/48714290624) sukses pada SHA merge #70. Angka CI pada deskripsi #70 berasal dari head engineering sebelumnya. Review ini dari sesi terpisah dari C10.
+
+## Matriks temuan
+
+| ID | Status pada SHA review | Bukti dan batas |
+|---|---|---|
+| Q3-F1 | Terverifikasi sintetis | Duplikasi ENTRY, EXIT, trade dan REJECTED ditolak. Rekonsiliasi waktu, arah, identitas sinyal, fold dan digest berhasil. Offset WIB yang ekuivalen dan quote setelah exit mempertahankan hasil. Validasi batas fold historis masih memerlukan sumber independen. |
+| Q3-F2 | Terverifikasi untuk evaluator forward | Referensi tanpa metadata, klaim palsu DEVELOPMENT, HOLDOUT dan API langsung ditolak. Kontrol C10 dengan gerbang 03C dipaksa terbuka tetap menolak referensi. Acuan forward operasional memerlukan keputusan dan trust root independen. |
+| Q3-F3 | Terverifikasi sintetis | Duplikasi, overlap dan fill parsial ditolak. Oracle long/short dengan financing kredit dan debit cocok. Loss yang ditutup Senin mengaktifkan batas hari dan minggu Senin. Audit ulang idempoten dan risiko memakai saldo berjalan. Keaslian fill dan biaya eksternal tetap perlu bukti. |
+| Q3-F4 | Terverifikasi sintetis | Anggaran di bawah, tepat dan di atas dua langkah diuji. Oracle desimal memeriksa lot maksimum 0,0995 yang dibulatkan turun ke 0,099. Di bawah minimum menghasilkan skip. |
+| Q3-F5 | Terverifikasi sintetis | Carry debit ikut anggaran dan kredit tidak memperbesar anggaran. Rollover triple diuji di kedua sisi batas waktu. Overrun debit ditandai censored. Verifikasi biaya meliputi spread, komisi dua sisi, slippage, margin, stop-out dan gap dalam model. Tarif tak diketahui tetap memerlukan bukti. |
+| Q12-F1 | **Terbuka, HIGH untuk integritas penelitian** | API `smallcap.run.evaluate` dan CLI yang memakainya menerima `qualified=True` dan manifest buatan pemanggil dengan hash unit/spec yang benar. Fixture buatan masuk jalur `QUALIFIED INPUT` walau gerbang historis 03C masih tertutup. Hash mengikat payload dengan klaim, sedangkan independensi reviewer dan otorisasi hanya berupa teks. Perbaikan di commit terpisah memerlukan QA ulang oleh sesi lain. |
+
+## Bukti yang dapat diulang
+
+Gunakan Python 3.12 dan dependensi CI dari `requirements-data.txt`. Pada worktree sementara baseline `5d316887427553fe26e962736ed242903fe957ee`, jalankan `python -m pytest -q --runxfail tests/test_q3_independent.py`. Hasil **36 lulus, 9 gagal** pada assertion Q3 yang sudah tercatat.
+
+Pada SHA `main` yang direview, jalankan:
+
+```sh
+python -m pytest -q tests/test_q3_independent.py tests/test_q3_remediation.py \
+  tests/test_smallcap.py tests/test_forward.py tests/test_phase04_bridge.py
+```
+
+Hasil **202 lulus**. Termasuk 45 tes Q3, 14 probe C10 dan lima kontrol mutasi yang dipertahankan Q3 (ceil, komisi, saldo tetap, penggantian drawdown maksimum dan overlap). Untuk tes Q12, gunakan `tests/test_q12_independent.py` dari commit review di cabang Q12 pada kode SHA yang direview. Jalankan `python -m pytest -q --runxfail tests/test_q12_independent.py`. Hasil **24 lulus, 1 gagal**, yaitu `test_manifest_yang_dibuat_sendiri_ditolak` dengan `DID NOT RAISE PermissionError`. Fixture baru memakai timestamp dan harga buatan. Tes tidak memanggil broker atau mengakses data historis maupun holdout.
+
+### USD 100, lot sintetis
+
+Asumsi bersama untuk matriks: harga mid USD 2.000/oz, lot minimum 0,01, step 0,001, maksimum 0,0995, leverage 1:1.000, biaya rencana stop USD 0,30/oz, tanpa komisi atau carry. Ukuran kontrak Standard/Micro/Cent dibuat khusus untuk sensitivitas. Risiko 5% dan 7% hanya skenario riset. Fixed dan adaptive memakai anggaran yang sama pada entry pertama karena drawdown awal nol. Tanda «skip» berarti MIN_LOT.
+
+| Profil sintetis (oz/lot) | Stop USD/oz | 0,5% | 1% | 2% | 3% | 5% | 7% |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Standard (100) | 12 | skip | skip | skip | skip | skip | skip |
+| Standard (100) | 21 | skip | skip | skip | skip | skip | skip |
+| Micro (10) | 12 | skip | skip | 0,016 | 0,024 | 0,040 | 0,056 |
+| Micro (10) | 21 | skip | skip | skip | 0,014 | 0,023 | 0,032 |
+| Cent (1) | 12 | 0,040 | 0,081 | 0,099 | 0,099 | 0,099 | 0,099 |
+| Cent (1) | 21 | 0,023 | 0,046 | 0,093 | 0,099 | 0,099 | 0,099 |
+
+Probe mengulang perhitungan di USD 100/250/500/1.000/2.000. Pemilihan rung penelitian menunggu spesifikasi berkualifikasi dan distribusi stop DEVELOPMENT. Oracle Q3 menguji compounding setelah menang/kalah, drawdown mark-to-market dan perubahan sizing adaptive. Regresi mencakup floor 30, reset ekuitas per fold dan kontinuitas terpisah. Probe 10.000 jalur menguji bootstrap melingkar panjang 5 dalam segmen, seed deterministik, stop-out/ruin, ambang 50%, penghentian akun dan interval Wilson. Regresi Q3 menguji batas probabilitas untuk jalur censored. Model menyusun ekstrem favorable lalu adverse secara konservatif. Harga dan urutan likuidasi broker nyata serta jalur stress dengan mark ambigu masih memerlukan bukti berkualifikasi.
+
+## Keputusan dan bukti yang masih memerlukan owner
+
+- **B17 dan Amandemen 01.** Sediakan ekspor akun/simbol Standard dan Micro/Cent yang tersedia, termasuk mata uang, kontrak, grid, margin, stop-out, spread, komisi dan swap efektif. Konfirmasi D6 dan kriteria fallback 20% yang masih usulan.
+- **D-B16-1–3.** Putuskan aturan agregasi probabilitas antar-fold, persetujuan peta skip 03C dan urutan skip akun. Ajukan acuan forward independen untuk disetujui bersama mekanisme provenance.
+- **B2/B3 dan B5.** Data bid/ask serta kalender point-in-time harus qualified. Otorisasi tertulis Phase 04 terpisah dari penerimaan engineering.
+- **Review dan merge.** Owner memutuskan penerimaan setelah QA independen atas kandidat Q12-F1. Kandidat engineering dan review ulang dapat dikerjakan di cloud.
+
+Q12 memperpendek jalur Phase 04 dengan memverifikasi Q3-F1–F5 dan mengisolasi satu blocker baru. B16 tetap terbuka. Phase 04 **BLOCKED**, pilot realtime **NO-GO**, data historis **NOT QUALIFIED**, profitabilitas **UNKNOWN**.
