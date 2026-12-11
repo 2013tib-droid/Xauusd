@@ -14,7 +14,6 @@ PR #70 sudah merge pada SHA yang diperiksa, dengan head PR `36ed70615022eef9f972
 | Q3-F4 | Parsial. Terbuka pada saldo berjalan | Anggaran di bawah, tepat dan di atas dua langkah diuji. Oracle desimal memeriksa lot maksimum 0,0995 yang dibulatkan turun ke 0,099. Di bawah minimum menghasilkan skip. Q12-F2 mereproduksi skip yang keliru pada ambang setelah trade sebelumnya. |
 | Q3-F5 | Terverifikasi sintetis | Carry debit ikut anggaran dan kredit tidak memperbesar anggaran. Rollover triple diuji di kedua sisi batas waktu. Overrun debit ditandai censored. Verifikasi biaya meliputi spread, komisi dua sisi, slippage, margin, stop-out dan gap dalam model. Tarif tak diketahui tetap memerlukan bukti. |
 | Q12-F1 | **Terbuka, HIGH untuk integritas penelitian** | API `smallcap.run.evaluate` dan CLI yang memakainya menerima `qualified=True` dan manifest buatan pemanggil dengan hash unit/spec yang benar. Fixture buatan masuk jalur `QUALIFIED INPUT` walau gerbang historis 03C masih tertutup. Hash mengikat payload dengan klaim, sedangkan independensi reviewer dan otorisasi hanya berupa teks. Perbaikan di commit terpisah memerlukan QA ulang oleh sesi lain. |
-
 | Q12-F2 | **Terbuka, sizing setelah compounding** | Dengan saldo awal USD 100, risiko 2% dan P&L eksak USD 10, anggaran berikutnya tepat USD 2,20. Pengurangan harga fill dalam float menghasilkan saldo USD 109,99999999999977 dan secara keliru melewatkan lot minimum yang berbiaya USD 2,20. Oracle bootstrap B16 lama juga berbeda pada median ekuitas (7.852,57 vs 7.820,635 pada fixture 80 jalur). Oracle lama memakai epsilon promosi, sehingga selisih penuh tersebut tidak dapat diatribusikan ke satu sebab. |
 
 ## Bukti yang dapat diulang
@@ -52,6 +51,12 @@ Probe mengulang perhitungan di USD 100/250/500/1.000/2.000. Pemilihan rung penel
 Commit `0c169a9b9778fb9bce90335a1c7f4d2516f48183` memakai gerbang historis 03C dan memblokir keluaran non-sintetis sampai otorisasi dan manifest dapat diverifikasi secara independen. CLI menolak sebelum membuka input non-sintetis. Probe API menguji juga keadaan gerbang 03C dipaksa terbuka. Probe mekanika lama yang memerlukan jalur positif tetap berjalan dengan gerbang operasional diisolasi di fixture sintetis. Sesi penulis patch menjalankan regresi kandidat.
 
 Commit `41a08f5567c4b248f8348b72693c45d56cb6f8e6` merekonsiliasi saldo secara rasional dari lot yang sudah dieksekusi, harga dan biaya unit ketika ukuran lot dekat batas grid. Path yang masih aktif hanya bisa memiliki exit biasa sebelumnya, karena stop-out mematikan path. Float tetap dipakai untuk jalur umum dan mark-to-market. Probe membandingkan saldo sedikit di bawah, tepat pada dan di atas ambang. Kedua patch menunggu review oleh sesi lain. Verdict independen untuk SHA review tetap FAIL.
+
+Pada pohon kandidat, **281 tes terfokus lulus**, termasuk 30 probe Q12 dan oracle median bootstrap B16 yang gagal di baseline. Regresi memakai lima modul baseline di atas ditambah `tests/test_q12_independent.py`, `tests/test_smallcap_kelayakan.py`, `scripts/b16_review/test_b16_gate.py` dan `scripts/b16_review/test_b16_reporting.py`. Paritas JS/Python cocok pada 9 kasus dan 420 trade, 4.308 pemeriksaan tanpa lookahead lulus, dan regenerasi fixture cocok.
+
+Kontrol mutasi pada worktree terpisah menghapus panggilan `_require_historical_qualification()` dari API dan CLI serta mengganti `exact_balance(i, t)` dengan `_fraction(eq[i])`. Jalankan `python -m pytest -q tests/test_q12_independent.py -k 'dibuat_sendiri or membaca_input or compounding_di_ambang'`. Tiga probe gerbang dan satu probe ambang eksak gagal pada mutasi. Dua kontrol di sisi ambang lulus.
+
+Uji end-to-end memakai `make_units(n=64, stop_mean=16.5, stop_sd=2.25, spread=.2, segments=2, folds=1)` dan `evaluate(units, spec, paths=10000, synthetic=True)`. Spec memakai `ILLUSTRATIVE_SPEC` dengan kontrak 100/10/1 oz per lot, leverage 1:1.000, lot step 0,001 dan maksimum 0,0995. Standard 0/12, Micro 8/12 dan Cent 12/12 arm mencapai floor pada fixture ini. Setiap arm eligible menjalankan enam konfigurasi biaya, termasuk baseline dan stress gabungan.
 
 ## Keputusan dan bukti yang masih memerlukan owner
 
