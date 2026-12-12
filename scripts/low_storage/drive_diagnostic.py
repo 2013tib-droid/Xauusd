@@ -13,6 +13,7 @@ from .http_transport import HttpsTransport
 from .oauth_windows import (ProtectionError, TokenEndpointUnavailable, TokenProvider, WindowsStore, browser_grant,
                             desktop_client, exchange_token)
 from .storage import Admission, canonical, cloud_admit, digest, drive_sha, durable
+from scripts.mt5_history_export import private_root
 
 FOLDER = "application/vnd.google-apps.folder"
 FIXTURE_BYTES = 25 * 1024 * 1024
@@ -286,9 +287,61 @@ def transfer(command, drive, store, state, admission):
     return "SYNTHETIC_SHA256_VERIFIED"
 
 
-def run(command, store, exchange, admission, *, grant=None, expected_email=None, interactive=browser_grant):
+RESTORE_GRANT = "RESTORE_SYNTHETIC"
+
+
+def restore(drive, store, state, target, admission):
+    """Download the published synthetic window into a new directory and verify every byte.
+
+    Drive stays read-only (the bound client refuses mutations). Nothing existing is
+    replaced: the target must not exist, is created exclusively, and must sit outside
+    the private store and outside any Git repository.
+    """
+    if not state.get("published"):
+        raise RemoteError("Nothing published to restore")
+    target = Path(target)
+    if not target.is_absolute() or os.path.lexists(target):
+        raise RemoteError("Restore target must be a new absolute directory")
+    parent = private_root(target.parent.resolve(strict=True))
+    root = store.root.resolve(strict=True)
+    if parent == root or root in parent.parents:
+        raise RemoteError("Restore target must be outside the private store")
+    key = drive_sha(canonical(FIXTURE))
+    records = state["journal"]["objects"]
+    expected = [(role, store.root / f"fixture-{role}.bin") for role in ("empty", "one-byte", "multi-chunk")]
+    expected.append(("publication", store.root / f"{key}.archive.json"))
+    planned = []
+    for role, local in expected:
+        record = records.get(drive_sha(canonical([key, role])))
+        store.check(local)
+        if (not record or record["id"] != state["plan"]["ids"][role] or not str(record.get("version", "")).isdigit()
+                or local.stat().st_size != record["bytes"] or digest(local) != record["sha256"]):
+            raise RemoteError("Published custody record does not match the local fixture")
+        planned.append((role, record))
+    target.mkdir()
+    admission = Admission(admission.system, store.root, target, 0, BUDGET, probe=admission.probe)
+    total = 0
+    for role, record in planned:
+        path = target / record["sha256"]
+        if record["bytes"] == 0:
+            drive.match(record)
+            with path.open("xb"):
+                pass
+        else:
+            drive.download(record, path, admission, maximum=FIXTURE_BYTES)
+        # Independent recomputation from the restored file, not from the download stream.
+        if path.stat().st_size != record["bytes"] or digest(path) != record["sha256"]:
+            raise RemoteError("Restored data checksum mismatch")
+        total += record["bytes"]
+    return f"RESTORE_SHA256_VERIFIED files={len(planned)} bytes={total}"
+
+
+def run(command, store, exchange, admission, *, grant=None, expected_email=None, interactive=browser_grant,
+        target=None):
     if command in WRITE_GRANTS and grant != WRITE_GRANTS[command]:
         raise RemoteError("Separate explicit authorization required for this write")
+    if command == "restore" and (grant != RESTORE_GRANT or target is None):
+        raise RemoteError("Separate explicit authorization and a new target are required for restore")
     admission.check(0)
     state = store.load()
     if command == "preflight":
@@ -336,14 +389,18 @@ def run(command, store, exchange, admission, *, grant=None, expected_email=None,
     if command == "provision":
         provision(drive, store, state)
         return "PRIVATE_ROOT_PINNED"
+    if command == "restore":
+        return restore(drive, store, state, target, admission)
     return transfer(command, drive, store, state, admission)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("preflight", "authorize", "inspect", "provision", "upload",
-                                           "interrupt", "resume", "refresh", "reauthorize", "reconcile"))
-    parser.add_argument("--approve", choices=tuple(WRITE_GRANTS.values()))
+                                           "interrupt", "resume", "refresh", "reauthorize", "reconcile",
+                                           "restore"))
+    parser.add_argument("--approve", choices=(*WRITE_GRANTS.values(), RESTORE_GRANT))
+    parser.add_argument("--target", help="restore only: new absolute directory outside the private store")
     args = parser.parse_args()
     try:
         if args.command in WRITE_GRANTS and args.approve != WRITE_GRANTS[args.command]:
@@ -357,7 +414,8 @@ def main():
             if args.command in {"authorize", "reauthorize"} and not sys.stdin.isatty():
                 raise AuthorizationExpired("An interactive terminal is required")
             email = input("Expected Google account email (local only): ") if args.command == "authorize" else None
-            print(run(args.command, store, HttpsTransport(), admission, grant=args.approve, expected_email=email))
+            print(run(args.command, store, HttpsTransport(), admission, grant=args.approve, expected_email=email,
+                      target=args.target))
     except Interrupted:
         print("SYNTHETIC_INTERRUPTED_RUN_RESUME")
         return 3
