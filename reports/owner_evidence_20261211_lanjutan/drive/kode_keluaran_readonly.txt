@@ -1,0 +1,18 @@
+drive_diagnostic, hanya perintah baca - laptop owner, 11 Des 2026 malam (WIB = UTC+7)
+Kode: worktree DriveOAuth-main060ab84, HEAD 060ab84280490f020d7751f6d1f950d6d7136c4f, porcelain kosong, venv yang sama dengan 11 Des.
+Hanya kode keluaran yang dicatat. Tidak ada token, email, ID Drive, atau URL sesi. Tidak ada upload, resume,
+interrupt, provision, refresh paksa, atau reauthorize.
+
+23:03:09 preflight  exit=0 OFFLINE_PREFLIGHT_OK                                   (2,1 dtk)
+23:03:29 inspect    exit=0 READ_ONLY_OK free_bytes=418960240761 folder=verified   (20,3 dtk)
+23:03:40 reconcile  exit=0 READ_ONLY_RECONCILED                                   (10,5 dtk)
+
+Arti (dari kode drive_diagnostic.py di SHA itu):
+- inspect/reconcile memanggil account() (identitas dan permissionId yang dipin) dan reconciliation():
+  verify_private() menuntut shared=false, bukan shared drive, owners = owner yang dipin, dan owner_only()
+  menuntut tepat satu izin (type=user, role=owner). Ini padanan API untuk General access = Restricted.
+- reconciliation() membaca ulang berkas reservasi (readback) dan memeriksa objek rencana: tidak ada objek
+  fixture yang terpublikasi, tidak ada duplikat. Semua lewat GET.
+- free_bytes identik dengan nilai sesudah reservasi 11 Des (418960240761): tidak ada perubahan di Drive.
+- state lokal masih punya reservation_id: jalur berikutnya tetap resume, bukan upload. Resume TIDAK dijalankan
+  (OA-NAT-02 belum diperbaiki/direview, izin owner belum ada).
