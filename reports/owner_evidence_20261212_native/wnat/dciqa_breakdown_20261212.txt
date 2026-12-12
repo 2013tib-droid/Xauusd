@@ -1,0 +1,135 @@
+Ringkasan run DC-IQA-01 terinstrumentasi, 12 Des 2026 (jam lokal tertinggal ±3.750 dtk).
+Kode: worktree native-20261212; xauusd/ dan tests/realtime identik dengan 060ab84 (git diff kosong).
+Tes: tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts
+Python 3.13.2 (monotonic = QPC, 100 ns). -o log_cli=true --log-cli-level=DEBUG; tanpa ulangan.
+
+py313 run 1 10:37:18 exit=0 31.5s ram_free=1.26GiB cpu=11% sdk_deadline_lines=0
+py313 run 2 10:37:51 exit=0 27.4s ram_free=1.26GiB cpu=16% sdk_deadline_lines=0
+py313 run 3 10:38:19 exit=0 27.4s ram_free=1.55GiB cpu=13% sdk_deadline_lines=0
+py313 run 4 10:38:48 exit=0 27.3s ram_free=1.13GiB cpu=7% sdk_deadline_lines=0
+py313 run 5 10:39:16 exit=0 27.4s ram_free=1.59GiB cpu=8% sdk_deadline_lines=0
+py313 run 6 10:39:45 exit=0 27.4s ram_free=1.07GiB cpu=6% sdk_deadline_lines=0
+py313 run 7 10:40:14 exit=0 27.3s ram_free=1.61GiB cpu=5% sdk_deadline_lines=0
+py313 run 8 10:40:42 exit=0 27.4s ram_free=0.97GiB cpu=7% sdk_deadline_lines=0
+py313 run 9 10:41:11 exit=0 27.3s ram_free=1.34GiB cpu=7% sdk_deadline_lines=0
+py313 run10 10:41:40 exit=0 27.4s ram_free=1.35GiB cpu=16% sdk_deadline_lines=0
+
+burners started: 9576,8624,21432,8312,14956,7956,4352
+py313load run 1 10:42:57 exit=1 10.9s ram_free=1.08GiB cpu=99% sdk_deadline_lines=2
+py313load run 2 10:43:09 exit=1 11.1s ram_free=1.08GiB cpu=100% sdk_deadline_lines=2
+py313load run 3 10:43:22 exit=1 9.6s ram_free=1.28GiB cpu=100% sdk_deadline_lines=2
+py313load run 4 10:43:33 exit=1 10.4s ram_free=1.44GiB cpu=100% sdk_deadline_lines=2
+py313load run 5 10:43:45 exit=1 10.2s ram_free=1.44GiB cpu=100% sdk_deadline_lines=2
+py313load run 6 10:43:57 exit=1 9.9s ram_free=1.28GiB cpu=100% sdk_deadline_lines=2
+py313load run 7 10:44:10 exit=1 9.5s ram_free=1.22GiB cpu=100% sdk_deadline_lines=2
+py313load run 8 10:44:21 exit=1 9.6s ram_free=1.29GiB cpu=100% sdk_deadline_lines=2
+py313load run 9 10:44:32 exit=1 9.5s ram_free=1.28GiB cpu=100% sdk_deadline_lines=2
+py313load run10 10:44:43 exit=1 9.5s ram_free=1.29GiB cpu=100% sdk_deadline_lines=2
+burners stopped
+
+priority: Idle,Idle,Idle,Idle,Idle,Idle,Idle
+burners started: 13552,19684,18492,22868,13688,21072,17300
+py313idleload run 1 10:45:20 exit=0 29.5s ram_free=1.39GiB cpu=100% sdk_deadline_lines=0
+py313idleload run 2 10:45:51 exit=1 9.9s ram_free=1.22GiB cpu=94% sdk_deadline_lines=2
+py313idleload run 3 10:46:02 exit=1 15.7s ram_free=1.24GiB cpu=100% sdk_deadline_lines=2
+py313idleload run 4 10:46:20 exit=0 29.8s ram_free=1.01GiB cpu=100% sdk_deadline_lines=0
+py313idleload run 5 10:46:51 exit=0 29.8s ram_free=1.06GiB cpu=88% sdk_deadline_lines=0
+burners stopped
+
+=== Distribusi per fase (log sdk_latency, panggilan recovery saja, ms)
+py313: n=946 recovery calls (ms)
+  dispatch      min=   0.48 p50=   0.72 p95=   0.88 p99=   1.05 max=  17.03
+  execution     min= 130.08 p50= 130.50 p95= 130.83 p99= 130.97 max= 146.95
+  serialization min=   0.04 p50=   0.06 p95=   0.12 p99=   0.18 max=   4.91
+  ipc           min=   0.11 p50=   0.18 p95=   0.28 p99=   0.34 max=   1.94
+  scheduling    min=   0.22 p50=   0.33 p95=   0.47 p99=   0.58 max=   0.68
+  total         min= 131.14 p50= 131.80 p95= 132.30 p99= 132.63 max= 150.20
+  total>150ms: 1  total>140ms: 3  overhead(total-execution) max=17.87 p99=1.85
+py313load: n=52 recovery calls (ms)
+  dispatch      min=   0.78 p50=   0.97 p95=  11.00 p99=  14.52 max=  14.52
+  execution     min= 130.15 p50= 130.41 p95= 130.58 p99= 130.59 max= 130.59
+  serialization min=   0.09 p50=   0.10 p95=   0.12 p99=   0.13 max=   0.13
+  ipc           min=   0.19 p50=   0.21 p95=   0.30 p99=   0.56 max=   0.56
+  scheduling    min=   0.36 p50=   0.40 p95=   8.09 p99=   9.79 max=   9.79
+  total         min= 131.67 p50= 132.34 p95= 148.69 p99= 148.83 max= 148.83
+  total>150ms: 0  total>140ms: 10  overhead(total-execution) max=18.53 p99=18.53
+py313idleload: n=324 recovery calls (ms)
+  dispatch      min=   0.75 p50=   0.92 p95=   1.06 p99=   7.38 max=  11.07
+  execution     min= 130.11 p50= 130.37 p95= 130.60 p99= 130.83 max= 132.54
+  serialization min=   0.08 p50=   0.09 p95=   0.12 p99=   0.20 max=   0.24
+  ipc           min=   0.18 p50=   0.21 p95=   0.24 p99=   0.28 max=   0.47
+  scheduling    min=   0.35 p50=   0.40 p95=   0.44 p99=   0.53 max=   0.94
+  total         min= 131.57 p50= 132.01 p95= 132.43 p99= 138.56 max= 142.44
+  total>150ms: 0  total>140ms: 2  overhead(total-execution) max=12.07 p99=8.09
+
+=== Kegagalan: fase dari log sdk_deadline (ms sejak dispatch)
+py313idleload-run2.log       elapsed=151.9 worker_started=0.9 worker_finished=144.9 serialized=145.0
+py313idleload-run3.log       elapsed=153.6 worker_started=22.6 worker_finished=153.2 serialized=153.3
+py313load-run1.log           elapsed=173.5 worker_started=42.2 worker_finished=172.5 serialized=172.6
+py313load-run10.log          elapsed=158.8 worker_started=27.8 worker_finished=158.1 serialized=158.2
+py313load-run2.log           elapsed=166.4 worker_started=33.3 worker_finished=163.5 serialized=163.6
+py313load-run3.log           elapsed=160.6 worker_started=28.2 worker_finished=158.7 serialized=158.8
+py313load-run4.log           elapsed=162.8 worker_started=35.1 worker_finished=None serialized=None
+py313load-run5.log           elapsed=151.9 worker_started=20.9 worker_finished=151.5 serialized=151.6
+py313load-run6.log           elapsed=160.5 worker_started=24.2 worker_finished=154.8 serialized=154.9
+py313load-run7.log           elapsed=192.6 worker_started=47.1 worker_finished=177.3 serialized=177.4
+py313load-run8.log           elapsed=159.6 worker_started=28.8 worker_finished=159.2 serialized=159.3
+py313load-run9.log           elapsed=157.2 worker_started=28.3 worker_finished=None serialized=None
+
+=== Spawn worker -> connect pertama (spawn_probe.py, SyntheticSDK dari tes r3_reliability)
+py312-quiet  n=10 min=1.45 p50=1.57 max=1.76 (RAM bebas 0,97 GiB)
+py313-quiet  n=10 min=1.35 p50=1.42 max=1.45
+py312-cpuload n=10 min=3.90 p50=4.23 max=4.49 (7 burner prioritas normal, RAM bebas 1,47 GiB)
+Batas connect di tes: 5 dtk. Kegagalan 11 Des run 1 (2 tes) terjadi tepat di connect pertama sesudah spawn.
+
+=== SHA-256 log mentah (disimpan di luar repo: %LOCALAPPDATA%\QuantLab\native-tmp-20261212\dciqa\)
+18863bfd270a48d644afd1fd47ebb07a18e6a798ac306472ee64e5a8021cb6b0 *py313-run1.log
+3a02a4de127e26936edfc427c2d6c7138e819c362921be5082848a4ac91d0b6b *py313-run10.log
+45724e14ac50818b509af69380d81be0cd9a0e9934e921184d03b0d01c7e665d *py313-run2.log
+f69081ef23be204391c100689b6196407d83d2c06682e8729cb9e9a1ebe859ac *py313-run3.log
+e35196dc857f7a2229d8e9c66c93889da949d5f922e06b6acc931c69362e5db4 *py313-run4.log
+59cf5643a67a0978b0517ed5e00c0662cf60a2d5f64699ed4d97f148a530dbac *py313-run5.log
+54eeab6de85a9b8f5cd7af3e1bdf7689e6d0ee8c541770ecd5f82f48a8ea3441 *py313-run6.log
+11d93c6e549b6b4f5ec1ae708d6c7b351d8e93999a7a061208ac5f36a4a2ff15 *py313-run7.log
+8c4dc716e744bd001342a1965467c8fc2881c23e551d0c82f44c4bc509185014 *py313-run8.log
+54c1e669e5ebee9b22e32eef42fe62e5e078c55ef5799d54d9a2d1d200da7fa8 *py313-run9.log
+4d04199ec2fa8304b0336558cc92af4687a9e07eeadf831f36d2b5d169749e54 *py313idleload-run1.log
+2409f9a2fa1f2184ee75d50cec501120d1e6a67ca0e44e0c25fc09e3e6704507 *py313idleload-run2.log
+31863ec237684e9db180a42752fec5f6a56f87506e71caf297529a57d14e1654 *py313idleload-run3.log
+57259056b0f00bddc8d52663b9fb1cbfb17b0cfc23f5d21a464e31057e5b22c3 *py313idleload-run4.log
+7f56ee4402e2042a2ef874f428b28614933f19c219aaadd1b765740eb4858f80 *py313idleload-run5.log
+28cdd06b78ea3124c44de841fcf293053f33ac63513024b782fe9424404fc700 *py313load-run1.log
+62d6d7b574670885741c09847cc92b1b6f6cc6f1972e22b3982bbb557e01a310 *py313load-run10.log
+061adfeedc71916177aad23dfcd714b9e0ebd17154809f3bec5c128c0b1351fd *py313load-run2.log
+f8333d6a83a76dcb458f9e85f5745de7efeac6d37d3c0214654246e312384be8 *py313load-run3.log
+28175d21b9b125d3b8a86e1e681d7980defdd676a6dc2061dae10ee987838fe3 *py313load-run4.log
+2274dbdc71bc2def9ffb75e5eb20bd3a4d3383e9a8594814365b2c90b40e4360 *py313load-run5.log
+eca8d258b8b9c3ada8e5827ec001784a38af0f535906de902dda8a99e820130f *py313load-run6.log
+848e23347a536b17b7c483ba158ca1212263f865af6bddd19a3125be360044cb *py313load-run7.log
+2bc35775301609a6c4ec80156345bfb1753db28140c38a47698d7099bd2e1b82 *py313load-run8.log
+6a92cb0fb84222c0fd8452c06600c7f6a320a6ec8117f4d895ad0a7fa23d5a84 *py313load-run9.log
+0c7111cee8b076610c14f3c186048b5d5f074757d835bb5559f2769be8371610 *py313-run1.xml
+af37a2f7c2cfb29721ca4738d0730dbc2c7f643bfab8c77d6a19dc4d0b9286d6 *py313-run10.xml
+fe1df0fc0645d70f4d3decc1f48ee0eb4a1f7f96c4b97c8f687612567684e705 *py313-run2.xml
+984e9c30df0aa909f5f33296c8bbe6407c2720c0f7e4fff228d679c6c6f8bb68 *py313-run3.xml
+fc1d829899e1f26ff59e1a12c520e90907f1a7dc64816bac5b39ea9cd1e1dce2 *py313-run4.xml
+5ff6d30b60c7085681707ec85547b5249d0d6e19c0cb1d34f8cd46985d04099a *py313-run5.xml
+d4628b9eda7bcc026c97e1d506c7812d133df57f3fd71da2dca9104972e31554 *py313-run6.xml
+2133125197db31387786c004b48a9e4e451515e8fae3589223f6a75d10f1f7cd *py313-run7.xml
+0692157f9453f31520cb90f920e042f8415c761bca0bd44660c6bd8ab592a210 *py313-run8.xml
+b3e4da530cd91fc80e1cf0ae2d3030b168010fae83c686d395263e6b30b30a11 *py313-run9.xml
+83f1fab07b227cf7e6d2e57c9ab238d55f0a5fbeda4ef63587832fa98b40d79e *py313idleload-run1.xml
+16b95712ea2bd2e079069a82084900d12b258be59bd3e43524774bdfc147bdde *py313idleload-run2.xml
+987c6112128f6d852159847fd2f521cbc6530672cb14efbbaac694cd61101226 *py313idleload-run3.xml
+f3b085264a22659b0120bcde74ea8de699f1eced6974062615c0244eaa68fc2e *py313idleload-run4.xml
+87ba08127b3c789426b66cf9eb31b5fb628f0e71afec69ba3f67907a9ee9bb15 *py313idleload-run5.xml
+845288f9f46acbd646d76f9032cb32974bbd16d9bc19255eefc6d306049a5149 *py313load-run1.xml
+3b3472732f53e6a70027a8a89076520b3217d2b4b6068754e6d62289ae5f705a *py313load-run10.xml
+9c401ab66ae5777e72c1d115a138c8b1347987406784659434b15133144193f6 *py313load-run2.xml
+39f80ca5143e4f03cf369dc28f70b00056692e7ebd0b5834e9e1e87224491805 *py313load-run3.xml
+552bab60271e350ddfe066ebd4a24697f17f28e284fec2ee55917a56bebc94cc *py313load-run4.xml
+5adee25a50ccb35ffdc4d0fc61d647063a91380ee14c79ecc780f939fc866274 *py313load-run5.xml
+5e8d4415097744591dabfb8e96e9cf94b718c1d0a14275a0b1ae4c98843b892a *py313load-run6.xml
+ef6f7da41ddb8d07bbdd4004ae402ffa0d6f6872a7354450b58ef2ac22e1cfce *py313load-run7.xml
+8a83f4939e8df663df8ec7c73be8e4cecb839fbd8887b7e1c88bff14e7f71dd5 *py313load-run8.xml
+bf64a18d69dbbe68ccf9146234661730dcfd6c26c1499d4f3f09f5407eda7e40 *py313load-run9.xml

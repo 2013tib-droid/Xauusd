@@ -1,0 +1,3 @@
+bases\XMGlobal-MT5 2\ticks    1,403,742,884 bytes     74 files
+bases\XMGlobal-MT5 2\history    789,616,048 bytes     31 files
+bases                         2,313,204,307 bytes    666 files

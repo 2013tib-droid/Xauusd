@@ -1,0 +1,57 @@
+Transkrip drive_diagnostic — laptop owner, 12 Des 2026. Jam = jam lokal laptop (WIB), yang saat itu
+TERTINGGAL ±3.750 dtk dari jam server (lihat ../jam/). Hanya kode keluaran, exit code dan baris status.
+Tidak ada token, client ID/secret, email, ID Drive, atau URL sesi.
+Folder privat: %LOCALAPPDATA%\XAUUSD QuantLab\DriveOAuth (state yang sama dengan 11 Des; tidak direset).
+Venv: %LOCALAPPDATA%\XAUUSD QuantLab\DriveOAuth-main060ab84\.venv (Python 3.12.10, pip check bersih).
+requirements-drive-oauth.txt, drive.py, oauth_windows.py, http_transport.py, storage.py, archive.py identik
+dengan 060ab84; hanya drive_diagnostic.py yang berubah.
+
+A. Kode 9a285232bc6f58698c1192ae94a9e383be4d45b1 (perbaikan OA-NAT-02, worktree native-20261212, bersih)
+10:23:45 preflight                         exit=0  OFFLINE_PREFLIGHT_OK
+10:23:48 inspect                           exit=0  READ_ONLY_OK free_bytes=418960240761 folder=verified   (= 11 Des)
+10:24:09 reconcile                         exit=0  READ_ONLY_RECONCILED
+10:24:59 resume --approve RESUME_SYNTHETIC exit=2  DIAGNOSTIC_REFUSED_... (30 dtk)
+         Monitor kill (taskkill /F /T bila >=12 MiB terkirim) TIDAK terpicu: penghitung OtherTransferCount
+         hanya naik 0,5 MiB. Belakangan terbukti objek 25 MiB sudah terunggah, jadi penghitung ini tidak
+         menangkap pengiriman TLS proses ini. Uji interupsi di tengah transfer: TIDAK TERJADI.
+10:26:05 resume (pembungkus diagnostik, kode run() apa adanya, pesan disaring)
+         EXC RemoteError: Remote metadata conflicts with archive identity
+           archive.py:221 _publish_locked -> :87 _put readback -> drive.py:239 blocks -> :224 match
+         Guard OA-NAT-02 TIDAK lagi menolak; kegagalan pindah ke match pasca-readback (OA-NAT-03).
+10:27    probe read-only: objek empty/one-byte/multi-chunk ADA di Drive, ukuran dan sha256Checksum cocok,
+         version=2; catatan jurnal multi-chunk version=None, sesi masih tercatat.
+10:27    probe readback read-only multi-chunk: 26.214.400 byte, SHA-256 cocok, metadata sebelum = sesudah.
+10:28:27 resume (pembungkus)               EXC yang sama, kini archive.py:228 (objek publication 853 B,
+         baru diunggah di run ini). Multi-chunk sudah tercatat version=2.
+10:29:27 probe: publication ada, size 853, version=2, sha cocok; jurnal version=None.
+10:29:57 resume (pembungkus + log metadata pasif) RESULT SYNTHETIC_SHA256_VERIFIED
+         Semua metadata objek version=2 stabil sepanjang run. Transisi versi tidak teramati langsung.
+10:30:58 inspect                           exit=0  READ_ONLY_OK free_bytes=418934025507 folder=verified
+         Selisih 26.215.254 B = 26.214.400 + 853 + 1 + 0 (tepat isi yang diunggah; tidak ada objek ganda).
+10:31:12 reconcile                         exit=0  READ_ONLY_RECONCILED
+10:31:24 upload --approve WRITE_SYNTHETIC  exit=2  "Existing synthetic window requires resume"
+10:31:27 resume --approve RESUME_SYNTHETIC exit=2  "Synthetic window already published"
+10:31:30 interrupt --approve INTERRUPT_... exit=2  "Existing synthetic window requires resume"
+10:31:33 provision --approve CREATE_...    exit=2  "Archive root already pinned"
+10:31:35 upload (tanpa --approve)          exit=2  "Separate explicit authorization required for this write"
+         (alasan penolakan dibaca lewat pembungkus; CLI sendiri hanya mencetak kode tersensor)
+10:31:37 refresh                           exit=0  REFRESH_VERIFIED
+10:31:50 inspect (proses baru)             exit=0  READ_ONLY_OK free_bytes=418934025507 folder=verified
+
+B. Kode a8736be47ef3b1f6dfac85a9d930740d0cbdcbfc (perintah restore)
+10:35:40 restore --approve RESTORE_SYNTHETIC --target %LOCALAPPDATA%\QuantLab\restore-20261212-a8736be
+                                           exit=0  RESTORE_SHA256_VERIFIED files=4 bytes=26215254 (21 dtk)
+         restore ke target yang sama (sudah ada)        exit=2  DIAGNOSTIC_REFUSED_...; isi target tidak berubah
+         restore ke ...\DriveOAuth\restore-inside       exit=2  DIAGNOSTIC_REFUSED_...; folder tidak dibuat
+         Verifikasi independen PowerShell Get-FileHash SHA256 pada berkas hasil restore:
+           e3b0c44298fc…  0 B        = fixture-empty.bin
+           4b68ab3847fe…  1 B        = fixture-one-byte.bin
+           f5f9e475b371…  26.214.400 = fixture-multi-chunk.bin
+           7d478e360732…  853 B      = <key>.archive.json (manifest)
+         Semua nama berkas = SHA-256 isinya dan sama dengan berkas lokal. Ditambah .capture.lock (1 B, kunci).
+
+Tes (venv yang sama, --basetemp di luar repo):
+  9a28523: test_drive_diagnostic + test_oa_nat_02_session_url  76 lulus, 5 error (pwsh tidak terpasang)
+  a8736be: + test_drive_diagnostic_restore                       84 lulus, 5 error (pwsh), test_low_storage 11 lulus
+  Kontrol: tes OA-NAT-02 baru terhadap guard lama -> 13 gagal / 14 lulus (bentuk Google dan host ditolak).
+  Mutasi: mutasi_oa_nat_02.txt (11/11 terbunuh), mutasi_restore.txt (6/7; sisa = lapisan kedua anti-race).

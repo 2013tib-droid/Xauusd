@@ -1,0 +1,30 @@
+B19 — pencarian pembanding independen, 12 Des 2026. Hanya pencarian web (tanpa unduhan dataset, tanpa probe tick,
+tanpa membuka MT5 untuk B19). Waktu server XM = EET/EEST.
+
+Bar 1: 2021.08.09 01:45 server = 2021-08-08 22:45 UTC (EEST, UTC+3), pembukaan sesi Asia Senin.
+  XM (screenshot 11 Des, Data Window): O=H 1753,56, L=C 1680,44, range 73,12, tick vol 1085, spread 23.
+  Sumber publik (berita/komentar, BUKAN data OHLC, resolusi tidak dinyatakan atau harian):
+    - Kitco/FXEmpire (G. Wagner): low $1.678,40 hari itu, pembukaan $1.764; turun 4,5% di pembukaan Asia.
+      https://www.kitco.com/opinion/2022-07-21/gold-bounces-1678-low-august-2021-flash-crash-0
+    - BullionStar: low $1.677,9 pukul "6:57pm" (kemungkinan waktu New York = 22:57 UTC).
+      https://www.bullionstar.com/blogs/ronan-manly/gold-price-smash-in-paper-but-physical-demand-on-fire/
+    - Reuters via Business Insider: turun hingga $1.707 "late Sunday"; MarketWatch via FXEmpire: ±$1.684.
+    - Bloomberg 9 Agu 2021: flash crash pagi Asia (judul saja).
+  Perbandingan: low XM 1.680,44 vs low publik 1.677,9–1.684 (selisih −2,5…+3,6 USD). Jam (±22:45–22:57 UTC) konsisten.
+  Keterbatasan: tidak ada bar M15 independen; sumber berbeda feed (spot interbank vs CFD broker), bid vs mid tidak
+  diketahui; satu sumber dengan stempel menit. Ini KONSISTENSI, bukan validasi OHLC.
+
+Bar 2: 2026.01.29 17:15 server = 2026-01-29 15:15 UTC (EET, UTC+2). Bar holdout: OHLC tidak ditulis di repo.
+  XM: range High−Low 282,13 (screenshot 11 Des).
+  Sumber publik:
+    - CNBC 29 Jan 2026: record $5.594,82 lalu low sesi $5.109,62 (turun >5%) — high/low harian, tanpa jam.
+      https://www.cnbc.com/amp/2026/01/29/gold-nears-5600-as-safe-haven-rush-intensifies-silver-blazes-past-120.html
+    - Bloomberg 29 Jan 2026: "wild swings", turun >12% dalam penurunan intraday terbesar sejak awal 1980-an (titik acuan beda).
+      https://www.bloomberg.com/news/articles/2026-01-29/gold-resumes-rally-after-dropping-on-thursday-in-choppy-session
+    - Nation Thailand: spot −1,3% ke $5.330,20 pukul 18:30 GMT.
+  Perbandingan: range harian publik ±485 USD menampung range bar 282 USD, tetapi tidak ada stempel menit yang
+  menempatkan penurunan di 15:15–15:30 UTC.
+  Keterbatasan: tidak ada data intraday independen; angka antar-sumber tidak konsisten.
+
+Status: B19 tetap OPEN. Pembanding yang memadai = bar M1/M15 dari provider lain (mis. ekspor platform broker
+kedua atau vendor data berlisensi) pada jam UTC yang sama. Butuh keputusan owner soal sumber; sesi ini tidak mengunduh apa pun.
