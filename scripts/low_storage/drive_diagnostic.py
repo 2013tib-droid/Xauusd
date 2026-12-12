@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import re
 import sys
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from .archive import Archive
 from .drive import API, CHUNK, FIELDS, UPLOAD, AuthorizationExpired, Drive, DriveConfig, RemoteError, identifier
@@ -39,6 +39,32 @@ def account(drive, expected_email, expected_id=None):
     return permission_id
 
 
+# Query keys of a resumable session URI as Google returns it (owner native evidence
+# 11 Dec 2026, OA-NAT-02). Keys we sent must come back with the value we sent;
+# Google's own keys are opaque but must be single, non-empty and printable.
+SESSION_ECHOED = {"uploadType": "resumable", "fields": FIELDS}
+SESSION_OPAQUE = {"upload_id", "session_crd", "upload_protocol"}
+OPAQUE_VALUE = re.compile(r"[\x21-\x7e]{1,4096}")
+
+
+def session_endpoint(url):
+    """True only for a single-valued Drive upload session URI on the pinned origin."""
+    parsed = urlsplit(url)
+    if (parsed.scheme, parsed.netloc, parsed.path) != ("https", "www.googleapis.com", "/upload/drive/v3/files") \
+            or parsed.fragment:
+        return False
+    try:
+        pairs = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True)
+    except ValueError:
+        return False
+    query = dict(pairs)
+    if len(query) != len(pairs) or "upload_id" not in query \
+            or set(query) - SESSION_OPAQUE - set(SESSION_ECHOED):
+        return False
+    return all(query[key] == value for key, value in SESSION_ECHOED.items() if key in query) \
+        and all(OPAQUE_VALUE.fullmatch(query[key]) for key in SESSION_OPAQUE if key in query)
+
+
 class BoundDrive(Drive):
     def __init__(self, config, exchange, state, provider=None, *, write=False, interrupt=False):
         super().__init__(config, exchange)
@@ -50,12 +76,8 @@ class BoundDrive(Drive):
         mutation = method != "GET" or allocation
         if mutation and not self.write:
             raise RemoteError("Read-only command refused a Drive mutation")
-        if method == "PUT":
-            parsed = urlsplit(url)
-            query = parse_qs(parsed.query)
-            if (parsed.path != "/upload/drive/v3/files" or not query.get("upload_id")
-                    or set(query) - {"upload_id", "uploadType", "upload_protocol"}):
-                raise RemoteError("Unexpected resumable session endpoint")
+        if method == "PUT" and not session_endpoint(url):
+            raise RemoteError("Unexpected resumable session endpoint")
         if method == "POST" and url not in (UPLOAD, f"{API}/files"):
             raise RemoteError("Unexpected diagnostic write endpoint")
         if mutation:
