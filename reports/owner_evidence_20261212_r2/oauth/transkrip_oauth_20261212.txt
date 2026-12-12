@@ -1,0 +1,22 @@
+Transkrip drive_diagnostic read-only — 12 Des 2026, jam lokal (tertinggal ±3.750 dtk).
+Kode: worktree native-r2-20261212 = ddd18db (berisi 9e8a188 OA-NAT-02 + 3da96a4 restore). Python: venv DriveOAuth-main060ab84.
+Jaringan: Wi-Fi GUEST (DNS DHCP timeout, lihat ../net/). Tidak ada perintah tulis, authorize, reauthorize, atau revoke.
+Hanya kode keluaran dan baris status yang dicatat.
+
+11:40:28 preflight  exit=0  OFFLINE_PREFLIGHT_OK
+11:40:29 inspect    exit=4  TOKEN_ENDPOINT_UNAVAILABLE_RETRY      <- DNS/transport gagal; grant tersimpan TIDAK diubah
+11:40:41 reconcile  exit=0  READ_ONLY_RECONCILED
+11:41:13 inspect    exit=0  READ_ONLY_OK free_bytes=418934025507 folder=verified   (sama dengan sesudah upload sintetis v1.48)
+11:41:25 refresh    exit=0  REFRESH_VERIFIED
+
+Pengamatan:
+- Jalur fail-safe kode 4 TERAMATI NATIVE pada gangguan jaringan nyata: http_transport memetakan OSError (termasuk
+  socket.gaierror/URLError DNS) ke ConnectionError -> TokenEndpointUnavailable -> exit 4. Grant tidak dihapus atau
+  di-invalidate; perintah berikutnya sukses tanpa otorisasi ulang. Ini perilaku yang benar menurut runbook §5.
+- invalid_grant (Testing kedaluwarsa/dicabut) -> AuthorizationExpired -> exit 2 AUTHORIZATION_REQUIRED_OR_REFUSED:
+  fail-closed, tidak ada tulisan Drive. Belum teramati native (token masih berlaku).
+- Grant diterbitkan ±10 Des 22:08 jam lokal (installation.locked 22:08:28; jam laptop 10 Des < ±0,1 dtk menurut v1.43).
+  Bila proyek masih External Testing: refresh token kedaluwarsa ±7×24 jam sesudahnya = ±17 Des 2026 ±22:00 WIB.
+  Status publikasi (Testing vs Personal/Production) TIDAK dapat dibaca dari laptop tanpa Google Cloud Console;
+  sumber: runbook §2 dan laporan 11 Des ("mode Testing"). Tidak diverifikasi sesi ini.
+- state.dpapi LastWriteTime 11:41:37 (refresh menyimpan access token baru; refresh token tetap).

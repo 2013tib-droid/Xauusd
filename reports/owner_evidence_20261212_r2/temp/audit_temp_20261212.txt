@@ -1,0 +1,29 @@
+Audit folder temp — laptop owner, 12 Des 2026 ±11:45 jam lokal. READ-ONLY. TIDAK ADA YANG DIHAPUS.
+Ukuran = jumlah Length berkas (Get-ChildItem -Recurse -Force). Pemilik ACL semua folder: LAPTOP-C8AHFA7C\Aitecf
+(akun owner; dibuat oleh sesi Claude Code lokal sebelumnya). Referensi dicari dengan grep di worktree v1.48 (kode, runbook, reports).
+
+"1,6 GB" di laporan sebelumnya = wnat-tmp-20261211-* (861 MB) + %TEMP%\pytest-of-Aitecf (839 MB) = 1,70 GB = 1,58 GiB.
+
+| Folder (di %LOCALAPPDATA%\QuantLab kecuali disebut) | Ukuran | Isi | Asal | Direferensikan | Kelas |
+|---|---|---|---|---|---|
+| native-tmp-20261212 | 8,2 MB / 106 f | .log/.xml/.db/.py run DC-IQA-01 terinstrumentasi | sesi siang 12 Des | dciqa_breakdown_20261212.txt (SHA-256 log mentah) + 4 skrip .ps1 | KEEP |
+| dciqa-ab-20261212 | 5,5 MB / 62 f | log/xml/db A/B 3.12 vs 3.13 | sesi malam 11–12 Des | owner_evidence_20261212/dciqa_ab (README, run_ab.ps1, tmp_path di log) | KEEP |
+| restore-20261212-a8736be | 26,2 MB / 5 f | hasil restore sintetis (fixture 0/1/26.214.400/853 B) | sesi siang 12 Des | transkrip_drive_20261212.txt | KEEP sampai review independen OA-NAT-02/restore selesai |
+| venv313-dciqa-diag | 152,7 MB / 6.972 f | venv Python 3.13.2 | sesi lanjutan 11 Des | run_ab.ps1, run_idleload.ps1, run_loaded.ps1, LAPORAN MALAM | KEEP (lingkungan reproduksi, Tugas 8) |
+| wnat-tmp-20261211-*\05c\test_in_deadline_recovery_late0 (3 folder) | 0,79 MB / 3 f | journal .db dari tes DC-IQA-01 yang GAGAL (run 21:28, 22:12, 22:28) | W-NAT 11 Des | xml hasil di owner_evidence_20261211/wnat; tmp_path tercatat | KEEP sampai DC-IQA-01 ditutup (Claude Cloud) |
+| wnat-tmp-20261211-*\05c (sisa) | ±299 MB / 1.089 f | basetemp tes 05c yang lulus | W-NAT 11 Des | hanya lewat xml (tidak per berkas) | CANDIDATE FOR CLEANUP |
+| wnat-tmp-20261211-212837-16a869d8\lain | 561,1 MB / 213 f | basetemp suite `lain` (380/380 lulus) | W-NAT 11 Des | tidak | CANDIDATE FOR CLEANUP |
+| drive-tmp-3661a0 | 209,7 MB / 38 f | fixture .bin 25 MiB per tes suite Drive, .lock, .json | uji Drive 11 Des 22:25 | hanya inventaris v1.48 | CANDIDATE FOR CLEANUP (dapat dibuat ulang oleh tes) |
+| %TEMP%\pytest-of-Aitecf\pytest-11, -12, -13 | 104,9 / 209,7 / 524,3 MB | fixture .bin suite Drive (25 MiB per tes) | 11 Des 22:27; 12 Des 10:14 | hanya inventaris v1.48 | CANDIDATE FOR CLEANUP |
+| diag-tmp-dc1..dc10, wnat-tmp-dc-1..5 | ±4,0 MB / 15 f | satu .db per run diagnosis DC-IQA-01 | sesi lanjutan 11 Des | inventaris v1.48; dipakai diagnosis v1.46 | UNKNOWN → tanyakan Claude Cloud (kecil; simpan dulu) |
+| %TEMP%\pytest-of-Aitecf\pytest-2, -3, -current | tidak terbaca | "Attempted to perform an unauthorized operation" | 8 Des | tidak | UNKNOWN (ACL; jangan dipaksa, butuh owner) |
+
+Ringkasan:
+- KEEP: ±193 MB (native-tmp, dciqa-ab, restore, venv313, tiga folder tes gagal).
+- CANDIDATE FOR CLEANUP: ±1.909 MB (lain 561 + 05c sisa ±299 + drive-tmp 210 + pytest-11/12/13 839).
+  Setelah review: membebaskan ±1,78 GiB. Prasyarat: (1) owner setuju tertulis; (2) Claude Cloud mengonfirmasi tidak butuh
+  basetemp 05c 11 Des untuk DC-IQA-01; (3) yang dihapus hanya daftar ini, dengan SHA-256 tes gagal sudah dicatat dulu.
+- UNKNOWN: diag-tmp/wnat-tmp-dc (±4 MB) dan tiga folder pytest 8 Des yang ACL-nya menolak akun owner.
+- Tidak ada folder temp yang direferensikan oleh KODE atau runbook (docs/); referensi hanya di laporan bukti.
+- Bahaya berulang: suite Drive menulis 25 MiB per tes ke basetemp; tanpa --basetemp eksplisit, ia menumpuk di
+  %TEMP%\pytest-of-Aitecf (pytest-13 = 524 MB dari satu sesi). Lihat preflight Tugas 8.
