@@ -127,7 +127,10 @@ class Endpoint(MockDrive):
         response = super().__call__(method, url, headers=headers, params=params, document=document, data=data)
         if "location" in response.headers:
             session = response.headers["location"].rsplit("/", 1)[-1]
-            response.headers["location"] = f"https://www.googleapis.com/upload/drive/v3/files?upload_id={session}"
+            # Same key set and order shape Google returned natively (OA-NAT-02); values synthetic.
+            response.headers["location"] = "https://www.googleapis.com/upload/drive/v3/files?" + urlencode(
+                {"uploadType": "resumable", "fields": diagnostic.FIELDS,
+                 "session_crd": "SYNTHETIC_CRD", "upload_id": session})
         return response
 
 
