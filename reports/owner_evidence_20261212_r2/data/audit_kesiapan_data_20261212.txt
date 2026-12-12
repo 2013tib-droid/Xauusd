@@ -1,0 +1,44 @@
+Audit kesiapan data historis lokal — 12 Des 2026, laptop owner. METADATA SAJA.
+Dibaca: ukuran, mtime, SHA-256 (hash seluruh byte, tanpa parsing), baris header (nama kolom), encoding, jumlah newline.
+TIDAK dibaca/ditampilkan: baris harga mana pun. Rentang tanggal diambil dari laporan cekdata yang sudah ada
+(data/cek_data*.txt, owner_20261210) dan tabel akuisisi OWNER_EXECUTION_20261209, bukan dari CSV.
+Tidak ada backtest, cekdata, unduhan, atau sinkronisasi MT5. Hash/format: hash_format_20261212.txt.
+
+Lokasi: C:\Users\Aitecf\Documents\COWORK OS\XAUUSD\data\ (checkout bersama; .gitignore, tidak di-commit).
+Pencarian *.csv/*.parquet/*.zip/*.jsonl > 100 KB di Documents, Downloads, Desktop, QuantLab, AppData\Local\QuantLab,
+XAUUSD QuantLab, xauusd_evidence: tidak ada dataset XAUUSD lain (clone pilot data/ kosong). Berkas pribadi owner
+yang ikut terdeteksi tidak dicatat di sini.
+
+| Berkas | TF | Rentang (jam server) | Baris | Ukuran | Encoding | SHA-256 vs catatan | Zona | Isi holdout? |
+|---|---|---|---|---|---|---|---|---|
+| XAUUSD_M15.csv | M15 | 2023-01-03 01:00 → 2026-12-08 17:15 | 92.934 | 5.832.983 | ASCII, CRLF, TAB | df7bcb69… COCOK | Europe/Athens (cekdata 0 minggu meleset) | YA: 2025-01-01..2026-12-01 + 1–8 Des 2026 |
+| XAUUSD_M15_2020_2022.csv | M15 | 2020-01-02 09:00 → 2022-12-30 23:45 | 70.905 | 8.843.658 | UTF-16LE BOM, CRLF, TAB | 335d2db9… COCOK | Athens (1 minggu meleset 2020-W23) | Tidak |
+| XAUUSD_M1_2020_2022.csv | M1 | 2020-01-02 09:05 → 2022-12-30 23:57 | 1.062.423 | 64.954.883 | ASCII, CRLF, TAB | a5d935ee… COCOK | Athens (penjajaran FOMC/NFP 4/4, D-TZ #77) | Tidak |
+| M5 (semua periode) | M5 | — | — | — | — | TIDAK ADA | — | — |
+
+Provenance: ketiga CSV adalah export MT5 owner (File > Save / jendela simbol) dari akun demo XMGlobal-MT5 2, kolom
+<DATE> <TIME> <OPEN> <HIGH> <LOW> <CLOSE> <TICKVOL> <VOL> <SPREAD> — harga BID bar, spread di awal bar (owner-reported,
+OWNER_EXECUTION_20261209). Tidak ada manifest provenance mesin (alat/versi/waktu UTC ekspor/hak simpan) — syarat Q10.
+
+Temuan:
+D-01 (MEDIUM, holdout). XAUUSD_M15.csv mencampur jendela validasi 2023–2024 dengan holdout 2025-01-01..2026-12-01 dalam
+     satu berkas di folder yang sama dengan data development. Guard kode (--until, qualification_gate) menolak holdout,
+     tetapi Q10 mensyaratkan pemisahan fisik; saat ini TIDAK ada pemisahan fisik/kontrol filesystem. Berkas ini belum
+     pernah "dikarantina" — tidak ada mekanisme karantina untuk export CSV (karantina repo berlaku untuk journal collector).
+     Sesi ini tidak memecah, memindah, atau membaca berkas (butuh keputusan owner/kustodian).
+D-02 (LOW, format). Encoding campur: M15_2020_2022 UTF-16LE, dua lainnya ASCII. cekdata membaca keduanya, tetapi
+     manifest Phase 04 harus mencatat encoding, atau dinormalisasi lewat pipeline yang menulis manifest (bukan manual).
+D-03 (INFO). Hash ketiga CSV identik dengan catatan akuisisi 8–10 Des: tidak ada perubahan sejak diakuisisi.
+
+Belum tersedia (gate Phase 04, lihat Q10/B-matrix):
+- B2 tick bid/ask Jan 2020–Nov 2026 + lisensi/hak simpan + semantik timestamp — TIDAK ADA di laptop.
+- M5 semua periode — TIDAK ADA.
+- Partisi development/validasi non-holdout terpisah fisik + manifest partisi untuk checker Q10 — TIDAK ADA.
+- B3 kalender ekonomi point-in-time — TIDAK ADA.
+- B17 spec instrumen qualified (komisi, slippage) — belum; snapshot 12 Des BLOCKED (koneksi).
+- B19 pembanding OHLC independen (M1/M15 provider lain, UTC) — TIDAK ADA.
+- B18/D-TZ: bukti Athens ada (draft #77), keputusan belum di main.
+- L5 otorisasi tertulis backtest diagnostik — TIDAK ADA. B5 registry/protocol re-freeze — pending.
+
+Kesiapan: data development 2020–2022 (M1+M15) tersedia dan integritasnya stabil; cukup untuk diagnostik L5 SETELAH izin.
+Untuk Phase 04: BELUM SIAP (B2, B3, B17, B19, pemisahan fisik holdout, manifest provenance).

@@ -1,0 +1,18 @@
+﻿[OK]    HEAD ddd18db26f6064ecb026c655e3685ad340f8f633 = SHA yang diminta ddd18db
+[OK]    worktree bersih (tanpa perubahan tracked)
+[OK]    bukan checkout bersama (dipakai sesi paralel)
+[OK]    venv ada: C:\Users\Aitecf\AppData\Local\QuantLab\wnat-060ab8428049\.venv\Scripts\python.exe
+[OK]    Python 3.12.10 (CI Windows = 3.12.10; 3.13 hanya untuk diagnosis)
+[OK]    pip check bersih
+[INFO]  pwsh: TIDAK ADA -> 5 tes windows_store akan ERROR (diketahui, ENV-PWSH-01)
+[GAGAL] RAM bebas 1.33 GiB >= 2
+[OK]    C: bebas 150.2 GiB >= 40 (suite Drive menulis 25 MiB/tes)
+[OK]    CPU rata-rata 10% <= 25% (DC-IQA-01 gagal 10/10 saat CPU penuh)
+[OK]    terminal MT5 tertutup (kecuali uji MT5)
+[OK]    charger tersambung (baterai 0% - jangan dicabut selama uji)
+[GAGAL] W32Time sinkron ke sumber NTP (bukan Local CMOS Clock)
+[INFO]  header Date tidak terbaca (jaringan); selisih jam tidak diukur
+[INFO]  pakai --basetemp "C:\Users\Aitecf\AppData\Local\QuantLab\basetemp-ddd18db-202612121144" (buat parent dulu; default %TEMP%\pytest-of-Aitecf\pytest-current = Access denied)
+[INFO]  %TEMP%\pytest-of-Aitecf sekarang 800 MB (bersihkan basetemp milik sendiri setelah tiap batch)
+
+Preflight selesai: 2 syarat GAGAL.
