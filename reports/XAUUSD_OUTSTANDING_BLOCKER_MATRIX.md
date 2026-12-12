@@ -1,5 +1,7 @@
 # XAUUSD QuantLab — Outstanding blocker matrix (log v1.45, 11 December 2026)
 
+> **v1.48 — Q21–Q23:** audit dokumenter/statik, tanpa perubahan gate. B4/B7: OA-NAT-02 tetap open; B20: QPC saja tidak menyelesaikan recovery menurut draft #77; B17: Standard USD100 MIN_LOT 12/12 tanpa biaya, Micro/Cent unqualified; B18: D-TZ 2020–2022 dilaporkan diputuskan di draft #77, belum main. B19 pembanding independen belum ada. B5/L5 tidak diotorisasi. Rekonsiliasi draft #76/#77 sebelum merge. [Q21](XAUUSD_Q21_READINESS_20261212.md) · [Q22](XAUUSD_Q22_READINESS_20261212.md) · [Q23](XAUUSD_Q23_READINESS_20261212.md).
+
 > **v1.45 (eksekusi native owner, 11 Des malam).** B4: OAuth VERIFIED native, OA-NAT-01 verified native (`PRIVATE_ROOT_PINNED`); temuan baru **OA-NAT-02** (guard sesi resumable menolak URL asli Google) memblokir upload dan restore. B7 tetap NOT ESTABLISHED. B20/L8 **FAILED** pada `060ab84` (`05c` `SDK_TIMEOUT` di 3 run, termasuk tes recovery DC-IQA-01 pada run bersih; `lain` 380/380). B22 PASS WITH LIMITATIONS setelah resync owner. B17: spec `GOLD` demo diekspor ulang, komisi belum ada; USD 100 0/12. [Laporan](XAUUSD_OWNER_EXECUTION_20261211.md)
 
 > **v1.43 (B20).** Bukti owner 10 Des gagal pada `808c9b3`; kandidat di draft #73. Q6-F1 diterima pada re-review POSIX sintetis. B20/L8 dan sinkronisasi jam B22 terbuka. C8/C9 tersedia untuk review pada SHA kandidat. [Laporan B20](XAUUSD_B20_WINDOWS_READINESS.md)
