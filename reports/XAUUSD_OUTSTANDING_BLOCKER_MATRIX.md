@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.45, 11 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.50, 12 December 2026)
+
+> **v1.50 · Cloud 4, 12 Des.** [Kriteria dan runbook](XAUUSD_CLOUD4_DATA_20261212.md). D-01 MEDIUM OPEN, berkas campuran tersegel sampai mandat khusus. D-02 LOW OPEN, normalisasi hanya sintetis. #77 D-TZ untuk SHA M1, konfirmasi M15 masih perlu. #80 melaporkan tiga hash cocok. M5, B2 tick, B3 kalender, B17 qualified, B19 pembanding independen dan B5 masih kurang. L5 BLOCKED. B7 NOT ESTABLISHED. P1–P6 BLOCKED, P7 aktif. Phase 04 BLOCKED, pilot NO-GO, profitabilitas UNKNOWN. #76–80 belum masuk main saat inspeksi.
 
 > **v1.45 (eksekusi native owner, 11 Des malam).** B4: OAuth VERIFIED native, OA-NAT-01 verified native (`PRIVATE_ROOT_PINNED`); temuan baru **OA-NAT-02** (guard sesi resumable menolak URL asli Google) memblokir upload dan restore. B7 tetap NOT ESTABLISHED. B20/L8 **FAILED** pada `060ab84` (`05c` `SDK_TIMEOUT` di 3 run, termasuk tes recovery DC-IQA-01 pada run bersih; `lain` 380/380). B22 PASS WITH LIMITATIONS setelah resync owner. B17: spec `GOLD` demo diekspor ulang, komisi belum ada; USD 100 0/12. [Laporan](XAUUSD_OWNER_EXECUTION_20261211.md)
 
