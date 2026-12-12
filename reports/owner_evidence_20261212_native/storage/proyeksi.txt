@@ -1,0 +1,14 @@
+C: bebas 150.8 GiB; cadangan Windows 20 GiB -> terpakai maks 130.8 GiB
+Drive bebas 390.2 GiB (satu akun, bukan backup independen)
+
+Hari | Journal mentah | Staging (x1) | Restore scratch | Temp (10%) | Total lokal tanpa eviction | % ruang pakai | Drive arsip | % Drive
+1 | 1.1 | 1.1 | 1.1 | 0.2 | 3.5 GiB | 3% | 1.1 GiB | 0.3%
+7 | 7.7 | 7.7 | 1.1 | 1.5 | 18.0 GiB | 14% | 7.7 GiB | 2.0%
+30 | 33.0 | 33.0 | 1.1 | 6.6 | 73.7 GiB | 56% | 33.0 GiB | 8.5%
+90 | 99.0 | 99.0 | 1.1 | 19.8 | 218.9 GiB | 167% | 99.0 GiB | 25.4%
+365 | 401.5 | 401.5 | 1.1 | 80.3 | 884.4 GiB | 676% | 401.5 GiB | 102.9%
+
+Tanpa eviction lokal, ruang C: habis pada ±54 hari (raw + staging + 10% temp).
+Hanya journal mentah (tanpa staging): ±119 hari. Drive menampung mentah ±355 hari.
+Eviction lokal (local_eviction_enabled) TIDAK aktif dan butuh backup independen terverifikasi (B7), jadi
+horizon tanpa eviction adalah batas nyata saat ini. Kompresi belum diukur pada data tick nyata.
