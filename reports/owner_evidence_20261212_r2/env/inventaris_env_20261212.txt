@@ -1,0 +1,44 @@
+Inventaris environment Windows native — laptop owner, 12 Des 2026 ±11:45 jam lokal. Read-only.
+Tidak ada instalasi, upgrade, perubahan dependency, timeout, atau pengaturan daya. Suite L8 TIDAK dijalankan.
+
+OS/HW   : Windows 11 Home Single Language build 26300; Intel i7-8565U 4C/8T; RAM 7,85 GiB.
+RAM     : bebas 1,10 GiB, commit bebas 2,38 GiB (VS Code + Chrome terbuka). Sesi siang: bebas 0,97–1,61 GiB.
+CPU     : 8–22% (5 sampel, MT5 tertutup). Pemakai terbesar: VS Code (beberapa proses), Chrome.
+Daya    : AC Online, baterai 0% "Low, Critical" (kapasitas penuh 35% desain, 546 siklus — v1.47).
+          Mencabut charger = mati seketika -> jam CMOS mundur (mekanisme B22). Skema Balanced. Fast Startup aktif (1).
+          Uptime 11 j 13 m.
+Jam     : tertinggal ±3.752 dtk; W32Time tidak sinkron; NTP (UDP 123) diblokir Wi-Fi GUEST.
+Jaringan: Wi-Fi GUEST, hanya TCP 80/443/53, DNS DHCP timeout (../net/diagnosa_koneksi_mt5_20261212.txt).
+
+Python
+  py launcher : 3.13 (…\Python313\python.exe 3.13.2), 3.12 (…\Python312\python.exe 3.12.10)
+  `python` di PATH bergantung shell: PowerShell VS Code -> .venv checkout bersama (3.12.10); Git Bash -> Python312 sistem.
+  CI      : semua workflow ubuntu "3.12"; job Windows (phase-05c-windows-native, drive-oauth core) "3.12.10" / "3.12".
+  -> 3.12.10 laptop = versi CI Windows persis. 3.13.2 hanya dipakai untuk diagnosis DC-IQA-01 (QPC monotonic, v1.47/v1.48);
+     hasil 3.13 BUKAN bukti kualifikasi karena CI tidak memakai 3.13 dan venv313 tidak punya pyarrow/duckdb/realtime.
+
+  venv (versi paket vs pin requirements-*.txt; "tidak ada" = paket di luar tujuan venv itu):
+  | venv | Python | beda versi | tidak ada | tujuan |
+  | checkout bersama .venv | 3.12.10 | 0 | realtime (fastapi…httpx), drive-oauth | backtest/briefing; JANGAN untuk uji native (dipakai sesi paralel) |
+  | %USERPROFILE%\QuantLab\Xauusd\.venv (clone pilot) | 3.12.10 | 0 | drive-oauth | MetaTrader5 5.0.6231 |
+  | QuantLab\wnat-060ab8428049\.venv | 3.12.10 | 0 | drive-oauth | W-NAT/L8 |
+  | QuantLab\venv313-dciqa-diag | 3.13.2 | 0 | data (pyarrow, duckdb, pyyaml), realtime, drive-oauth | diagnosis DC-IQA-01 saja |
+  | XAUUSD QuantLab\DriveOAuth-main060ab84\.venv | 3.12.10 | 0 | data, realtime | drive_diagnostic + suite Drive |
+  Tidak ada satu venv pun yang berisi SEMUA requirement; tiap uji harus memakai venv tujuannya.
+
+PowerShell
+  Windows PowerShell 5.1.26100.10248 (powershell.exe): ADA.
+  PowerShell 7 (pwsh.exe): TIDAK ADA (tidak di PATH, tidak ada C:\Program Files\PowerShell). Keputusan owner: tidak dipasang.
+
+Lima error tes akibat pwsh (scripts/low_storage/test_drive_diagnostic.py, fixture `windows_store` baris 497–529
+memanggil "pwsh.exe" untuk menjalankan blok ACL dari runbook OAuth):
+  1. test_windows_dpapi_roundtrip_and_corruption
+  2. test_windows_refuses_overbroad_acl
+  3. test_windows_atomic_replace_failure
+  4. test_windows_installation_and_archive_locks_are_distinct
+  5. test_windows_protected_archive_end_to_end
+  Runner GitHub windows-latest punya pwsh, jadi CI hijau; di laptop kelimanya ERROR (setup), bukan FAIL.
+  Temuan ENV-PWSH-01 (LOW): fixture memvalidasi blok ACL runbook di PowerShell 7, padahal owner menjalankan runbook di
+  Windows PowerShell 5.1. Perilaku ACL DPAPI/NTFS di 5.1 tidak tercakup tes mana pun di laptop maupun CI.
+  Opsi (keputusan engineering/owner, TIDAK dikerjakan sesi ini): fixture memakai powershell.exe bila pwsh tidak ada
+  (dan CI menjalankan keduanya), atau owner memasang PowerShell 7.

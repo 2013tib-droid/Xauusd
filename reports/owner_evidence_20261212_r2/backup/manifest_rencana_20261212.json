@@ -1,0 +1,667 @@
+{
+ "kind": "B7_PLANNING_MANIFEST",
+ "upload": false,
+ "approved": false,
+ "created_local_clock": "2026-12-12T04:37:22+00:00",
+ "hash": "sha256",
+ "groups": {
+  "G1-DEV": {
+   "class": "WAJIB",
+   "note": "export MT5 development 2020–2022",
+   "files": 2,
+   "bytes": 73798541
+  },
+  "G1-SEALED": {
+   "class": "WAJIB-TERSEGEL",
+   "note": "berisi holdout 2025-01-01..2026-12-01; dicadangkan utuh sebagai blob, tidak dipecah/dibaca; restore hanya ke lokasi terpisah",
+   "files": 1,
+   "bytes": 5832983
+  },
+  "G2-CEKDATA": {
+   "class": "WAJIB",
+   "note": "laporan cekdata (bukti provenance)",
+   "files": 3,
+   "bytes": 7534
+  },
+  "G3-EVIDENCE": {
+   "class": "WAJIB",
+   "note": "bukti lokal owner yang tidak di-commit",
+   "files": 64,
+   "bytes": 1240420
+  }
+ },
+ "total_files": 70,
+ "total_bytes": 80879478,
+ "entries": [
+  {
+   "group": "G1-DEV",
+   "class": "WAJIB",
+   "path": "XAUUSD_M15_2020_2022.csv",
+   "root": "<REPO_DATA>",
+   "bytes": 8843658,
+   "sha256": "335d2db9ca2f2c432e2843437f8b93192ebe9b887143ab823ecf611bbd481943",
+   "mtime_local": "2026-12-09T23:05:16"
+  },
+  {
+   "group": "G1-DEV",
+   "class": "WAJIB",
+   "path": "XAUUSD_M1_2020_2022.csv",
+   "root": "<REPO_DATA>",
+   "bytes": 64954883,
+   "sha256": "a5d935ee118f752645eaba647e347f98c6a5a9c0514e59d23b6b8548eee625a2",
+   "mtime_local": "2026-12-09T23:05:39"
+  },
+  {
+   "group": "G1-SEALED",
+   "class": "WAJIB-TERSEGEL",
+   "path": "XAUUSD_M15.csv",
+   "root": "<REPO_DATA>",
+   "bytes": 5832983,
+   "sha256": "df7bcb698fe7464d7c1d11476380ec19b12de68aa254571c52dc11673d77a022",
+   "mtime_local": "2026-12-08T22:19:53"
+  },
+  {
+   "group": "G2-CEKDATA",
+   "class": "WAJIB",
+   "path": "cek_data.txt",
+   "root": "<REPO_DATA>",
+   "bytes": 2602,
+   "sha256": "d291980ace5a0a94f10decbfd00e6edece19414344855e86d76d6988c9691c83",
+   "mtime_local": "2026-12-08T22:41:24"
+  },
+  {
+   "group": "G2-CEKDATA",
+   "class": "WAJIB",
+   "path": "cek_data_2020_2022.txt",
+   "root": "<REPO_DATA>",
+   "bytes": 2997,
+   "sha256": "8fa7d8607fa159727a73939c58d557ffa1de3bc617c83377431abf7eb968603a",
+   "mtime_local": "2026-12-09T23:06:29"
+  },
+  {
+   "group": "G2-CEKDATA",
+   "class": "WAJIB",
+   "path": "cek_data_athens.txt",
+   "root": "<REPO_DATA>",
+   "bytes": 1935,
+   "sha256": "8120cb781c87dc57da9e50e3bfd49b12f47924d5448189fb090371da04284c15",
+   "mtime_local": "2026-12-08T22:36:09"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akuisisi_bar_20261209/akuisisi_bar_laporan.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 7894,
+   "sha256": "f2df962784ae6c75997fd6bff6c578ee2b8bf48488708fc7c1ade7549d168caa",
+   "mtime_local": "2026-12-09T23:05:39"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akuisisi_bar_20261209/akuisisi_bar_laporan_run1_STOP_2019.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1099,
+   "sha256": "5da6c94a7270552bbdf24173ce52a5f05c574a492cc2725768e1f6fba6d0d858",
+   "mtime_local": "2026-12-09T23:03:40"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/kelayakan_usd100.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 4816,
+   "sha256": "71eaa0f2cb1192a6c77cf4c103461f1b55c67767655c6f86250f596dee594442",
+   "mtime_local": "2026-12-09T22:21:47"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/mt5_symbol_spec_GOLD.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1258,
+   "sha256": "545cbe714ab04af9314b887a77707996da835f7cd04742f4e02405b38b967634",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/mt5_symbol_spec_GOLD24-7.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1277,
+   "sha256": "d0f9cf3435a76307610ec564ede3d3b04808cdf2a3e7c122cac758b93601a39a",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/mt5_symbol_spec_XAUCNH.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1314,
+   "sha256": "54762fd8e8170862a0fd49c0e60e9a7f5eaf2074994fee5910e0997373f4b3a1",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/mt5_symbol_spec_XAUEUR.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1313,
+   "sha256": "553508428491da04319c4ece27bc83eaa21226ba5620964a37c35f83f3b6fa95",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/mt5_symbol_spec_XAUJPY.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1316,
+   "sha256": "89dd532c2dbe18fca80fc573f69603279c783181c3015e59fa56e6138a13c25b",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/probe2_GOLD.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "mtime_local": "2026-12-09T22:10:52"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/probe3_GOLD_candle.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 2600,
+   "sha256": "b422dbaaf92ce22d416895123a33bc7d021fd54f8b98d0cf879370356e4f6a79",
+   "mtime_local": "2026-12-09T22:21:00"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/smallcap_spec_GOLD.draft.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 482,
+   "sha256": "eab2f64fed4e861cb1cedf5d7858f173230e53da05ddfca96d6f64e8f315a306",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/smallcap_spec_GOLD24-7.draft.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 519,
+   "sha256": "e0c7b7219fe17f079a54bc167b9b0262d05807e836738f3583923daa6f6873bd",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/smallcap_spec_XAUCNH.draft.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 548,
+   "sha256": "0d7368c94ed4b04d4dcc8c429a9f86ff54d8e0dddca4b321334cfb4aa2fac400",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/smallcap_spec_XAUEUR.draft.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 548,
+   "sha256": "5081161206c9e9f9afc545ef7df1b1a780d114eb851731f25171be2763bd1536",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "akun_netting_20261209/smallcap_spec_XAUJPY.draft.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 548,
+   "sha256": "8f3d901e1a704f8173580b1b3529b2bac0d4eed674a0d96bc0e789d78ace6394",
+   "mtime_local": "2026-12-09T22:10:08"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "b19/b19_20210809_0145.png",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 38114,
+   "sha256": "946002304a3d0af5cd35d924ca7094571167505d55ea2fa5a086f256a585d085",
+   "mtime_local": "2026-12-11T23:45:07"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "b19/b19_20260129_1715.png",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 44582,
+   "sha256": "07746bea2ebc7d190e9e2da2010a0b04dbf34a9c2176b77e1089a5453778172e",
+   "mtime_local": "2026-12-11T23:39:55"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "mt5spec_20261211/mt5_symbol_spec.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1286,
+   "sha256": "179b7a92affdf233ee934f7ac1cb8c60c770a15c4b0d7c3e10503042a4a8004f",
+   "mtime_local": "2026-12-11T21:40:26"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "mt5spec_20261211/smallcap_spec.draft.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 482,
+   "sha256": "a49518509556ba09c7df8c2b274a4d2df33ee83d5ec258a03122af0c18d74ffb",
+   "mtime_local": "2026-12-11T21:40:26"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/cekdata_XAUUSD_M15_tanpa_source_tz.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 3237,
+   "sha256": "806b19d50e32fa8dbe352a49ed3f5c1eeacf3e5574b350246d4e99ec5706c400",
+   "mtime_local": "2026-12-10T21:47:38"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/clock_after_no_admin.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 365,
+   "sha256": "8b0273e430a515bbb66927880abe041a6092e52f71a70dd8b7056125acaf68c6",
+   "mtime_local": "2026-12-10T21:45:46"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/clock_before.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1333,
+   "sha256": "31f1a668d77db19a1e5557b019d857a7e97434df26561758320665f5fb43bdec",
+   "mtime_local": "2026-12-10T21:45:15"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/clock_resync_attempt.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 582,
+   "sha256": "c34d207d1c6e0044757e431488561d25eda84891c0247e71ef887df2038ae75e",
+   "mtime_local": "2026-12-10T21:45:27"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/mt5/mt5_symbol_spec.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 1259,
+   "sha256": "4f57be8c62d1920f6c799134bc9b40811f5347952e5263e5cbbc40d6e11c070d",
+   "mtime_local": "2026-12-10T21:46:54"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/mt5/smallcap_spec.draft.json",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 482,
+   "sha256": "08721f72fcb9e8d8a191d1233b923bce86df1e4de79f5e37a556fd4dd4b78ac6",
+   "mtime_local": "2026-12-10T21:46:54"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/mt5_export_console.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 242,
+   "sha256": "f9db6a621d74d6ad1bdba99596f9189c8feede3f3ca274f65fde3044af11df84",
+   "mtime_local": "2026-12-10T21:46:54"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/ntp_baseline_pre_sync.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 607,
+   "sha256": "f03c33f2167376c9cbc641bbac29ed640af50f16b556340e157cd6accd2ce4a2",
+   "mtime_local": "2026-12-10T21:58:29"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/SHA256SUMS.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 196,
+   "sha256": "e141235001c540872627a48b05d79b048a3eac329ef59978aef78df07534a282",
+   "mtime_local": "2026-12-10T22:03:33"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/uji_native_console.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 103630,
+   "sha256": "b1bfea4292c374b9ae35c530a33475df52feb968c2f7e5f0a13160a5d9b3518d",
+   "mtime_local": "2026-12-10T22:18:13"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_20261210/xm_account_type_confirmation.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 800,
+   "sha256": "ab9210b261eeecbdc27b94f1b68b276532cd8304275e4a544a301e91edca4db3",
+   "mtime_local": "2026-12-10T22:03:32"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "owner_keputusan_20261209.md",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 2981,
+   "sha256": "37e8c2f11a12d353f7c5c2f1a521996f3d7f80b7a27554b91febb5e0c30f0d2d",
+   "mtime_local": "2026-12-09T23:11:14"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/environment.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 305,
+   "sha256": "1b05b0978e27ac83de6f2b063c01df8de1473b7f03c024d82007e0ff9d3ff15a",
+   "mtime_local": "2026-12-10T21:48:36"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/pip-check.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 64,
+   "sha256": "6326999b2d47daff6338070efad9139a62dd802f33019eab621859ade33fc907",
+   "mtime_local": "2026-12-10T21:48:18"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/pip-freeze.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 520,
+   "sha256": "20942a024ae48be654bf7eddca0a0a0fbc589421ba705bcc12c709788079ddf6",
+   "mtime_local": "2026-12-10T21:48:19"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/pytest-05c.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 100256,
+   "sha256": "d4c01ec4c53c7a07a1263859838420e54c8b63754b2bb9fb4a51d3a97ce2c1cb",
+   "mtime_local": "2026-12-10T21:55:13"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/pytest-05c.xml",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 58720,
+   "sha256": "6bd121aa81c63d626ef297e5f4b9a1789691dedca4b46daa61460755f027c62e",
+   "mtime_local": "2026-12-10T21:55:11"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/pytest-lain.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 98436,
+   "sha256": "89aaffbe689b5b1b83bd3c85ce38ada5fbcc7b9bd887e25986b21e046692d5f7",
+   "mtime_local": "2026-12-10T22:18:09"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/pytest-lain.xml",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 56893,
+   "sha256": "b37a60f829fa59cfb746870ce9531384991be711a28eedaab372aec9dd8c980b",
+   "mtime_local": "2026-12-10T22:18:05"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/ringkasan.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 40,
+   "sha256": "52a623a8d140fe977c02f79f47c0005941f4aa098513c067cb2aab49371abfc4",
+   "mtime_local": "2026-12-10T22:18:09"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261210-214603/SHA256SUMS.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 657,
+   "sha256": "d9fab89c51000b7206f28d1144dd147b0fd7eef37e14e2e5aaa93d8da4778557",
+   "mtime_local": "2026-12-10T22:18:13"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/environment.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 305,
+   "sha256": "e61e46665a2fcf4ee435280552826197e2200bd89ca438c2cf7a49a677f56efc",
+   "mtime_local": "2026-12-11T21:32:57"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/pip-check.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 64,
+   "sha256": "6326999b2d47daff6338070efad9139a62dd802f33019eab621859ade33fc907",
+   "mtime_local": "2026-12-11T21:32:15"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/pip-freeze.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 520,
+   "sha256": "ab960bc6761c4e750ff2d4bb6dcfb7e18f9113331c424024bf0b02f574d69c78",
+   "mtime_local": "2026-12-11T21:32:16"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/pytest-05c.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 105892,
+   "sha256": "518f19772e6b1f932b7c5a61b0cc9652b030cfb60016ce68cc00815fecea483b",
+   "mtime_local": "2026-12-11T21:41:28"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/pytest-05c.xml",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 61333,
+   "sha256": "abb9af6af3ea6ad267b75f5f1a3bf03652807a3a1474e0a529d4d7932ba7a0c5",
+   "mtime_local": "2026-12-11T21:41:27"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/pytest-lain.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 105138,
+   "sha256": "890ec0c9788827a8ea5345b4cad94922168b764789c2b1c1b75000c7e6b335da",
+   "mtime_local": "2026-12-11T22:10:30"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/pytest-lain.xml",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 57815,
+   "sha256": "9a29cd0028f3a21e49bf3b46972dc7b60b3383684ad57048e3695b0fb753da84",
+   "mtime_local": "2026-12-11T22:10:29"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/ringkasan.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 40,
+   "sha256": "33003c0a2822917525e3ba5dead2c533fa7a159ae14ffb31545daf0a7a2fbbd1",
+   "mtime_local": "2026-12-11T22:10:31"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-212837-16a869d8/SHA256SUMS.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 657,
+   "sha256": "6e3143d2e6258e9e6ecdb0bbc86a0023a4405ed068f7bb1b5393dfa1eef9ee6e",
+   "mtime_local": "2026-12-11T22:10:31"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-221251-d89b1259/environment.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 305,
+   "sha256": "78bc5a55c726381fbeb58d45ccce3e3f266bde3bc76d87e63fc4996b5c553ab2",
+   "mtime_local": "2026-12-11T22:13:13"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-221251-d89b1259/pip-check.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 64,
+   "sha256": "6326999b2d47daff6338070efad9139a62dd802f33019eab621859ade33fc907",
+   "mtime_local": "2026-12-11T22:12:57"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-221251-d89b1259/pip-freeze.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 520,
+   "sha256": "ab960bc6761c4e750ff2d4bb6dcfb7e18f9113331c424024bf0b02f574d69c78",
+   "mtime_local": "2026-12-11T22:12:58"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-221251-d89b1259/pytest-05c.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 113506,
+   "sha256": "d7001c6cc44c861f3b0528b84cab8e1475fb0424a37a46f0f326af33f5256f8e",
+   "mtime_local": "2026-12-11T22:19:57"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-221251-d89b1259/pytest-05c.xml",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 61259,
+   "sha256": "f39ece224da88e5b09786cc1be912b7db8c39acb6bdda0108a2e6b15294e5b46",
+   "mtime_local": "2026-12-11T22:19:57"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-221251-d89b1259/ringkasan.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 21,
+   "sha256": "8f1d17f767eb0339405f3a3553e5be257098c2eef3572e24c63061c77e8d1274",
+   "mtime_local": "2026-12-11T22:19:58"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-221251-d89b1259/SHA256SUMS.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 491,
+   "sha256": "4f7ee3fb5f79fed2997869330c7be4070658943fa6b45856647b5fa6107de0f4",
+   "mtime_local": "2026-12-11T22:19:58"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-222831-282ae76e/environment.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 305,
+   "sha256": "e22889170593c77a36708215cd163f8a7fc6bfd853852eb2986b3a968ad97f93",
+   "mtime_local": "2026-12-11T22:28:58"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-222831-282ae76e/pip-check.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 64,
+   "sha256": "6326999b2d47daff6338070efad9139a62dd802f33019eab621859ade33fc907",
+   "mtime_local": "2026-12-11T22:28:38"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-222831-282ae76e/pip-freeze.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 520,
+   "sha256": "ab960bc6761c4e750ff2d4bb6dcfb7e18f9113331c424024bf0b02f574d69c78",
+   "mtime_local": "2026-12-11T22:28:39"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-222831-282ae76e/pytest-05c.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 105848,
+   "sha256": "5239e5089e8ab9cd8dcaeff1ed0715e3461d0428b6740bc519598440802570a3",
+   "mtime_local": "2026-12-11T22:34:36"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-222831-282ae76e/pytest-05c.xml",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 60425,
+   "sha256": "10978cd6fa9401196578071494b9cc9b87f8b4147d11274bab1550fb9f78bf12",
+   "mtime_local": "2026-12-11T22:34:35"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-222831-282ae76e/ringkasan.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 21,
+   "sha256": "8f1d17f767eb0339405f3a3553e5be257098c2eef3572e24c63061c77e8d1274",
+   "mtime_local": "2026-12-11T22:34:36"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "wnat_20261211-222831-282ae76e/SHA256SUMS.txt",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 491,
+   "sha256": "a4229d2e9a6ea74a95b616736cbb589d10d2d4a5a4890ca817e173a35fea5bc7",
+   "mtime_local": "2026-12-11T22:34:36"
+  },
+  {
+   "group": "G3-EVIDENCE",
+   "class": "WAJIB",
+   "path": "XAUUSD_OWNER_EXECUTION_20261209.md",
+   "root": "<USERPROFILE/xauusd_evidence>",
+   "bytes": 23215,
+   "sha256": "d9110850bdac965660ff5828f943943765ae0b5d3c0107626511df90dc8a33d5",
+   "mtime_local": "2026-12-09T23:28:33"
+  }
+ ]
+}
