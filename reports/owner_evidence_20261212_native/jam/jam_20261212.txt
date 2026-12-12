@@ -1,0 +1,14 @@
+Jam Windows — 12 Des 2026, read-only, tidak ada setting diubah.
+10:23 lokal  w32tm /query /status: Leap Indicator 3 (not synchronized), Stratum 0, Source: Local CMOS Clock,
+             Last Successful Sync Time: unspecified. Layanan W32Time: Running, StartType Manual.
+             w32tm /stripchart time.windows.com: 3 sampel error 0x800705B4 (timeout).
+             LastBootUpTime 2026-12-12 00:29:56 (jam lokal).
+Offset (header HTTP Date, HEAD request):
+  www.googleapis.com  server 04:25:42Z  lokal 03:23:10Z  -> lokal tertinggal ±3.752 dtk
+  www.microsoft.com   server 04:26:03Z  lokal 03:23:31Z  -> -3.752,0 dtk
+  github.com          server 04:25:58Z  lokal 03:23:31Z  -> -3.746,8 dtk
+  www.cloudflare.com  timeout
+Tafsir: jam lokal tertinggal ±62,5 menit dan tidak tersinkron hari ini (berbeda dengan v1.47 yang +0,04 dtk).
+Konsisten dengan mekanisme B22 (laptop menyala dari kondisi tanpa daya) tetapi tidak diuji di sesi ini.
+Tidak ada klaim sesi ini yang bergantung pada jam dinding absolut. Pilot tetap tidak boleh mulai tanpa
+sinkron hari itu (laporan v1.47 §2).

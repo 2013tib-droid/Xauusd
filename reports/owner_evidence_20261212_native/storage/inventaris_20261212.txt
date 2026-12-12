@@ -1,0 +1,32 @@
+Inventaris penyimpanan read-only — laptop owner, 12 Des 2026 ±10:50 jam lokal (tertinggal ±3.750 dtk).
+Tidak ada cache yang dihapus, tidak ada unduhan historis, tidak ada konfigurasi terminal yang diubah.
+
+Perangkat: Intel Core i7-8565U (4 core / 8 thread), RAM 7,85 GiB, Windows 11 build 26300.
+Disk C: 475,4 GiB; bebas 143,2 GiB saat inventaris -> 150,8 GiB sesudah sesi ini menghapus basetemp
+         pytest MILIKNYA SENDIRI (7,8 GB; uji mutasi Drive menulis fixture 25 MiB per tes).
+RAM: bebas 0,97–1,61 GiB selama sesi; commit bebas 2,85 GiB; pagefile 7.168 MB (terpakai 550, puncak 1.307).
+Google Drive (akun OAuth diagnostik, drive.file): bebas 418.934.025.507 B (390,2 GiB) sesudah upload sintetis.
+
+MT5 (dua instalasi):
+  C:\Program Files\MetaTrader 5 (data D0E8209F…, terminal yang dipakai owner/clone pilot): total 2.262,6 MB
+     bases\XMGlobal-MT5 2\ticks    1.403.742.884 B (74 berkas)  <- termasuk pertumbuhan ±990 MB insiden probe sebelumnya
+     bases\XMGlobal-MT5 2\history    789.616.048 B (31 berkas)
+     bases\Default\History 98,7 MB; MQL5 24,9 MB; logs 0,1 MB
+  C:\Program Files\XM Global MT5 (data BB16F565…): total 511,9 MB
+     XMGlobal-MT5 12\history 225,3 MB; XMGlobal-MT5 2\history 119,8 MB; ticks 2,3 MB; 15\history 41,9 MB
+  Community: 408,2 MB
+  Sebelum/sesudah snapshot MT5 12 Des: lihat ../mt5/cache_sebelum.txt dan cache_sesudah.txt (tidak tumbuh).
+
+Repo dan artefak:
+  checkout bersama 372,2 MB (.git 15,6; .venv 263,7; data 75,9; reports 7,7; journal 0)
+  worktree QuantLab\*: ±14 MB masing-masing (6 worktree); wnat-060ab84 338 MB, wnat-808c9b3 338 MB (termasuk venv)
+  temp uji W-NAT 11 Des: wnat-tmp-…212837 630 MB, …221251 95 MB, …222831 95 MB; diag-tmp-dc* ±3 MB total
+  drive-tmp-3661a0 200 MB; venv313-dciqa-diag 146 MB; dciqa-ab-20261212 5 MB
+  %TEMP%\pytest-of-Aitecf 800 MB (basetemp default lama; folder pytest-current tidak bisa dibaca: Access denied)
+  XAUUSD QuantLab\DriveOAuth 25 MB (fixture sintetis + state terenkripsi DPAPI); venv Drive 83 + 63 MB
+  restore-20261212-a8736be 25 MB (hasil restore sintetis sesi ini)
+  %USERPROFILE%\QuantLab (clone pilot) 303 MB; %USERPROFILE%\xauusd_evidence 1,2 MB (screenshot B19)
+  Journal collector nyata: 0 B (belum ada pilot).
+
+Kandidat pembersihan (TIDAK dilakukan, butuh keputusan owner): temp W-NAT 11 Des (±820 MB), %TEMP%\pytest-of-Aitecf
+(800 MB), worktree lama yang sudah merge. Cache tick MT5 1,4 GB: keputusan I1/I2 owner (D), jangan dihapus tanpa izin tertulis.
