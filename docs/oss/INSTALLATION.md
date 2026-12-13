@@ -2,11 +2,13 @@
 
 Gunakan Git, Bash dan CPython 3.12 dengan modul `venv`. Jika sudah punya
 checkout kandidat, langsung buat lingkungan virtual dari akar repositori.
-Untuk checkout baru selama peninjauan OSS-B2, jalankan perintah berikut.
+Untuk checkout baru, tetapkan REF ke SHA lengkap yang memuat contoh.
+Gunakan SHA kepala PR selama peninjauan atau SHA main setelah integrasi.
 
 ```bash
-git clone --branch codex/oss-b2-reproducibility --single-branch https://github.com/2013tib-droid/Xauusd.git
+git clone https://github.com/2013tib-droid/Xauusd.git
 cd Xauusd
+git switch --detach "${REF:?tetapkan REF ke SHA yang ditinjau}"
 git rev-parse HEAD
 ```
 
@@ -15,15 +17,15 @@ Buat lingkungan baru di luar repositori. Pertahankan sesi Bash ini untuk
 
 ```bash
 python3 --version
-python3 -m venv /tmp/b2env
-source /tmp/b2env/bin/activate
+envdir=$(mktemp -d)
+python3 -m venv "$envdir"
+source "$envdir/bin/activate"
 python -m pip install -r requirements.txt
 python -m pip check
 python -m pip list
 ```
 
-Jika direktori itu sudah ada, gunakan jalur kosong milik sendiri di kedua
-perintah. Pastikan versi Python sesuai sebelum membuat lingkungan.
+Pastikan versi Python sesuai sebelum membuat lingkungan.
 Instalasi perlu akses ke indeks paket atau salinan paket lokal.
 Hasil pemeriksaan yang diharapkan adalah `No broken requirements found.`
 

@@ -9,15 +9,14 @@ Gunakan checkout bersih, Python 3.12 dan Node 22 seperti job `uji`. Contoh untuk
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements-data.txt jsonschema==4.26.0
-python -m pip install -r requirements-realtime.txt
+python -m pip install -r requirements.txt
 python -m pip check
-python -m xauusd.run --synthetic --strategy all
+python -m examples.oss.candles
 node web/tests/parity.mjs
 node web/tests/no_lookahead.mjs
 ```
 
-Periksa apakah simulasi selesai dan kedua pemeriksaan Node keluar dengan kode nol. Angka simulasi tidak punya nilai prediktif. Untuk cakupan seperti CI, jalankan juga `npm ci --prefix web/quantlab`, `npm run build --prefix web/quantlab` dan `python -m pytest tests/ -q`. Lihat [urutan lengkap](.github/workflows/pages.yml). Catat kegagalan instalasi atau tes yang dilewati. Jangan mengubah versi diam-diam agar lulus.
+Periksa [keluaran acuan](docs/oss/QUICKSTART.md) dan kedua pemeriksaan Node keluar dengan kode nol. Angka simulasi tidak punya nilai prediktif. Untuk cakupan seperti CI, tinjau dependensi tambahan dan batas akses sebelum menjalankan `npm ci --prefix web/quantlab`, `npm run build --prefix web/quantlab` dan `python -m pytest tests/ -q`. Lihat [urutan lengkap](.github/workflows/pages.yml). Catat kegagalan instalasi atau tes yang dilewati. Jangan mengubah versi diam-diam agar lulus.
 
 ## Batas perubahan
 

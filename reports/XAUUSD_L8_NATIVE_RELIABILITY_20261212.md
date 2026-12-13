@@ -1,8 +1,8 @@
 # Cloud 3 — Windows L8: rekayasa timing worker, ENV-PWSH-01 dan paket uji native (12–13 Des 2026)
 
 Sesi Claude Code **cloud** (Linux, bukan laptop owner). Branch `cloud/l8-native-reliability-20261212`, awalnya
-ditumpuk di atas `claude/native-round2-20261212` (PR #80), lalu digabung dengan `main` `d48506e` (log v1.52)
-setelah #80, #81 dan #82 merge. v1.53 dipakai #84 (Cloud 2, terbuka), jadi paket ini **v1.54**.
+ditumpuk di atas `claude/native-round2-20261212` (PR #80), lalu digabung dengan `main` `c1bde19` (log v1.55)
+setelah #80–#82, #87, #90, #91 merge. v1.53 dan v1.54 dipakai #84 dan #86 (terbuka), jadi paket ini **v1.56**.
 Tidak menyentuh Drive upload, backup B7, holdout, strategi trading, MT5, pilot atau order.
 
 **Status yang tidak berubah oleh paket ini:** L8 **FAILED / PENDING NATIVE VERIFICATION**. DC-IQA-01 **OPEN**.
