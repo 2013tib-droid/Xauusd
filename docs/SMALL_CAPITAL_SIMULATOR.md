@@ -185,6 +185,24 @@ python3 -m xauusd.smallcap.kelayakan \
   mereproduksi tabel amandemen 01: di USD 100 tidak ada arm 0,5–7% yang memuat 0,01 lot untuk SL 12–21.
   Step 0,001 tidak menolong di bawah lot minimum; ia hanya memperhalus ukuran di atas 0,01 lot.
 
+  **Sejak v1.54 (Q22-F1)** setiap baris membawa `cost_basis` dan `verdict` fail-closed:
+  `TOLAK_MIN_LOT` (pasti, karena biaya yang belum diketahui tidak negatif), `TOLAK_MARGIN`,
+  `TOLAK_STOP_OUT` (margin level sesudah rugi SL `<=` `stop_out_level`), `BERSYARAT` (lolos tetapi ada komisi,
+  slippage, margin atau stop-out yang belum bisa dicek; lihat `pending`) dan `LAYAK_ARITMETIKA` (semua diketahui
+  dan semua cek lolos; tetap bukan kualifikasi atau izin). Baris yang lolos juga memuat
+  `max_commission_per_side_for_min_lot`, `breakeven_win_rate` pada `--rr` (default 1,5, §5) dan flag stop-out pada
+  leverage ×0,5. Profil Standard yang dipakai sekarang adalah
+  `configs/smallcap_profiles/xm_standard_gold.export_20261211.json` (ekspor MT5 owner 11 Des, simbol `GOLD`):
+
+```bash
+python3 -m xauusd.smallcap.kelayakan \
+    --profile configs/smallcap_profiles/xm_standard_gold.export_20261211.json \
+    --equity 100 --round-trip-cost 0.55 --price 3718
+```
+
+  Hasil di USD 100: 12/12 `TOLAK_MIN_LOT` (SL 12/21, rate 0,5–7%). Jurnal forward dapat diaudit terhadap spek lot
+  yang sama lewat `forward.audit(..., spek_lot={"min_lot": .., "lot_step": .., "max_lot": ..})`.
+
 ## Fakta kelayakan yang tidak bergantung pada edge
 
 Dengan spec ilustratif dan jarak stop sintetis sekitar N(3, 1) USD/oz, jumlah peluang yang di-skip karena lot
