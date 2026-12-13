@@ -700,7 +700,7 @@ Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb
 
 - #89 A `66650eb1e9931e160db6e7ce3931c288d6107178`, #88 B1 `0f9e3ae746c7cf6400c7f00da7e630591950a41d`, #87 B2 `c5d96efda02d12a612cb99ba04618b919e744eb4`, #90 C `f173163cb32761bc969b020cb2e3541390b84d7d`. Gunakan satu jalur integrasi.
 - Draft #91 · main maju ke `59a5a4b3da01b17e6ff55e418128c6bdfbe5ba3b` melalui #89. Lima berkas A identik, tidak diajukan ulang. #87, #88 dan #90 masih terbuka saat rekonsiliasi. CI kepala baru perlu diperiksa.
-- OSS-FINAL · main `d6639db` sudah memuat #89, #82, #88 dan #87. Catatan Cloud 1 v1.52 tetap berlaku. #91 mencakup #90 dan koreksi lintas panduan. Tunggu review independen SHA akhir, CI dan izin owner.
+- OSS-FINAL · main `d48506e` sudah memuat #89, #82, #88, #87 dan #90. Catatan Cloud 1 v1.52 tetap berlaku. #91 menyisakan koreksi lintas panduan, laporan integrasi, log dan progres. Tunggu review independen SHA akhir, CI dan izin owner.
 - QA lokal `96d5637ffa11ea7aecf69d4d58f314db6ec6b717`. Instalasi bersih pada induk, 321 candle sintetis deterministik, H1 2/2, modul 55 lulus dan 1 dilewati lalu 56/56 dengan jsonschema CI. Kedua fixture identik, paritas 9 kasus, JS tanpa lookahead 4.308 pemeriksaan. Build lokal, dataset, pola rahasia dan tautan repo lulus. CI hosted belum dinilai pada tahap ini.
 - P0 hak dan izin belum terbukti. P1 paparan Pages, atribusi dan pelaporan privat. P2 dependensi minimum. P3 metadata. Lihat [register owner dan batas QA](reports/oss/OSS_D_INTEGRATION_REVIEW.md). Tidak ada izin baru atau penutupan D-01/D-02.
 
