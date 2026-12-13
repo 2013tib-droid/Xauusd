@@ -106,3 +106,44 @@ def test_restore_refuses_changed_local_fixture(installation):
     with pytest.raises(RemoteError, match="does not match the local fixture"):
         run("restore", grant=GRANT, target=str(new_target(store)))
     assert not new_target(store).exists()
+
+
+def test_restore_refuses_nested_private_target(installation):
+    store, _, run = installation
+    published(run)
+    target = store.root / "nested" / "restore"
+    target.parent.mkdir()
+    with pytest.raises(RemoteError, match="outside the private store"):
+        run("restore", grant=GRANT, target=str(target))
+    assert not target.exists()
+
+
+def test_restore_refuses_git_target(installation):
+    store, _, run = installation
+    published(run)
+    target = new_target(store) / "restore"
+    (target.parent / ".git").mkdir(parents=True)
+    (target.parent / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    with pytest.raises(ValueError, match="outside Git"):
+        run("restore", grant=GRANT, target=str(target))
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("field", ["id", "version"])
+def test_restore_rejects_inconsistent_record_before_creation(installation, field):
+    store, _, run = installation
+    published(run)
+    record = next(iter(store.saved["journal"]["objects"].values()))
+    record[field] = "invalid"
+    target = new_target(store)
+    with pytest.raises(RemoteError, match="custody record"):
+        run("restore", grant=GRANT, target=str(target))
+    assert not target.exists()
+
+
+def test_restore_checks_empty_object_on_drive(installation):
+    store, api, run = installation
+    published(run)
+    del api.objects[store.saved["plan"]["ids"]["empty"]]
+    with pytest.raises(RemoteError):
+        run("restore", grant=GRANT, target=str(new_target(store)))
