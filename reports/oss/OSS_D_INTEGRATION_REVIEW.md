@@ -13,7 +13,7 @@ Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb
 | [B2](OSS_B2_HANDOFF.md) | #87 c5d96efda02d12a612cb99ba04618b919e744eb4 | 5 tambahan. Contoh hanya membuat candle di memori dan memeriksa durasi, kesinambungan dan waktu tersedia. |
 | [C](OSS_C_HANDOFF.md) | #90 f173163cb32761bc969b020cb2e3541390b84d7d | 12 tambahan sejak #81 termasuk isi 0df0f4a. Tiga templat isu, templat PR, perilaku, kontribusi dan kebijakan pratinjau. Tanpa workflow atau rilis. |
 
-A/B1/B2 berbasis #80. Keempat diff terpisah, menjadi induk commit integrasi. Gunakan satu jalur merge saja. PR kandidat tetap terbuka. Laporan serah terima adalah potret lama. Penilaian CI dan inventaris lisensi di sana tidak diwariskan.
+A/B1/B2 berbasis #80. Keempat diff terpisah, menjadi induk commit integrasi. Gunakan satu jalur merge saja. PR kandidat masih terbuka saat preflight. Laporan serah terima adalah potret lama. Penilaian CI dan inventaris lisensi di sana tidak diwariskan.
 
 ## Temuan dan keputusan owner yang masih terbuka
 
@@ -107,3 +107,7 @@ for f in files:
 print(n,l,y,bad)
 assert not bad
 ~~~~
+
+## Rekonsiliasi draft #91 · 13 Desember 2026
+
+Setelah preflight, #89 masuk main pada `59a5a4b3da01b17e6ff55e418128c6bdfbe5ba3b`. Lima berkas A identik dengan pohon yang diuji. Penggabungan main ke cabang ini tidak mengubah satu berkas pun sebelum catatan ini. Diff tersisa 25 berkas termasuk tata kelola. #87, #88 dan #90 masih terbuka saat pemeriksaan. Pada `4f427498df8fde952753d42657339ec465a951dc`, dua pemeriksaan provenance lulus, regression dilewati dan uji masih berjalan. Periksa Checks terbaru untuk revisi berikutnya.
