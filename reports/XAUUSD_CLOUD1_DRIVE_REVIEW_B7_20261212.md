@@ -24,6 +24,23 @@ Status gate tidak berubah: **historical BLOCKED, pilot NO-GO, backup aktual tida
 
 Isi `scripts/low_storage/drive_diagnostic.py` pada `3cbd8a6` sama dengan `3da96a4` (tidak ada commit kode sesudahnya).
 
+**Susulan 12 Des sore — tumpukan PR ditulis ulang.** Setelah review ini di-push, branch #76–#80 dan branch review ini
+ditulis ulang di remote (committer "GitHub", SHA baru, pesan sama). Cloud 1 memeriksa: **tree tiap commit identik**,
+jadi semua temuan dan hasil uji berlaku tanpa perubahan. Pemetaan:
+
+| SHA lama (dipakai di laporan ini) | SHA baru di remote |
+|---|---|
+| `ab02254` (PR #76) | `a6079ace96f1777d100b2dbb4524892aa11e6300` |
+| `e09cddf` (PR #77) | `26748809e6b79e6c25b8dbf05f7d7282406600cd` |
+| `9e8a188` (OA-NAT-02) | `f3a8d9f169eea5d0c448a9bc6fa41dfca148c238` |
+| `3da96a4` (restore) | `9be8379c34b0b96417f7cee9439877c4b987f338` |
+| `ddd18db` (PR #79) | `b0643ac0f1deb2a21eda4e756ab44a4dc09b11f2` |
+| `3cbd8a6` (PR #80, snapshot review) | `eba48846a4e85d342a212c07ec12f654062f888a` |
+| `f530e02` (commit review ini) | `81deadc3ce968ee4ff9fdb43469c55fccaa7cb15` |
+
+Run CI 48940860543 dijalankan pada `f530e02`, yang tree-nya sama dengan `81deadc`. Commit lama tidak lagi dirujuk branch
+mana pun dan bisa hilang dari GitHub; rujukan masa depan sebaiknya memakai SHA baru.
+
 ## 2. Apa yang dicek ulang di sini
 
 | Klaim Claude Laptop | Dicek ulang | Hasil |
