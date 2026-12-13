@@ -1,0 +1,22 @@
+{
+ "_profile": "XM Standard — GOLD (EKSPOR MT5 DEMO 11 Des 2026, BELUM QUALIFIED)",
+ "_note": "C3: direkonsiliasi dari reports/owner_evidence_20261211/mt5/mt5_symbol_spec.json (read-only export, XMGlobal-MT5 2, akun DEMO, mata uang USD, terminal build 6380). Simbol di akun owner adalah GOLD, bukan GOLD.i#. stop_out_level = margin_so_so 20 (margin call 50). Komisi dan slippage TIDAK tersedia lewat API: null sampai ada jawaban tertulis XM (lihat pertanyaan CS di laporan lanjutan 11 Des §8). Tetap qualified=false.",
+ "_financing_note": "financing_per_lot_night = 74,75 USD/lot/malam diambil dari swap_long -74,75 poin (swap_mode 1 = poin; point 0,01 x kontrak 100) pada snapshot 11 Des 2026; dipakai untuk KEDUA arah sebagai asumsi konservatif (short +16,53 adalah kredit dan tidak pernah memperbesar anggaran). Swap berubah harian dan Rabu 3x; belum dikonfirmasi CS XM.",
+ "_symbol": "GOLD",
+ "_account_currency": "USD",
+ "_margin_call_level": 50.0,
+ "_evidence_margin_min_lot_usd": 3.72,
+ "_evidence_quote": {"bid": 3717.55, "ask": 3718.1, "spread_points": 55},
+ "contract_size": 100.0,
+ "min_lot": 0.01,
+ "lot_step": 0.001,
+ "max_lot": 50.0,
+ "leverage": 1000,
+ "stop_out_level": 20.0,
+ "commission_per_lot_side": null,
+ "slippage": null,
+ "financing_per_lot_night": 74.75,
+ "effective_date": "2026-12-11",
+ "source": "MT5 export GOLD (DEMO, XMGlobal-MT5 2) 2026-12-11T14:40:26Z — read-only, belum diverifikasi CS",
+ "qualified": false
+}
