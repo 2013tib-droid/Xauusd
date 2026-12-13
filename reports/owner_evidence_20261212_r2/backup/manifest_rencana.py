@@ -4,7 +4,7 @@ This is NOT a dry-run of the archive system (scripts/low_storage has no dry-run 
 Archive class only publishes admitted collector partitions). It lists what WOULD be in scope, with SHA-256,
 so the owner and an independent reviewer can approve an exact byte set before any transfer.
 
-Usage: python -I manifest_rencana.py <out.json>
+Arsip ronde 2. Eksekusi diblokir selama cakupan memuat G1-SEALED.
 """
 import hashlib, json, os, re, sys
 from datetime import datetime, timezone
@@ -35,6 +35,8 @@ def sha256(path):
 
 
 def main(out):
+    if any(group[0] == "G1-SEALED" for group in GROUPS):
+        raise SystemExit("D-01: G1-SEALED dilarang dalam manifest transfer")
     entries, totals = [], {}
     for gid, root, pattern, klass, note in GROUPS:
         for p in sorted(root.glob(pattern)):

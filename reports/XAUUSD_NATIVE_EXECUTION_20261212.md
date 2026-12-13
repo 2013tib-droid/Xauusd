@@ -1,5 +1,8 @@
 # Eksekusi native — 12 Desember 2026 (siang): OA-NAT-02, backup/restore sintetis, W-NAT, MT5, storage, B19
 
+> **Rekonsiliasi #79, 13 Des 2026 (v1.49).** Commit guard dan restore sesudah penataan ulang riwayat adalah `319cfed` dan `d0f2a94`. Perbandingan direktori `scripts/` terhadap `9e8a188` dan `3da96a4` masing-masing identik. SHA uji laptop `9a28523` dan `a8736be` belum dapat diverifikasi independen. Klaim native di bawah berasal dari sesi owner. Enam kasus baru mencakup kunci asing kosong, target bersarang dan Git, ID dan versi jurnal, serta verifikasi objek kosong. Tidak ada transfer aktual dalam review ini.
+
+
 Sesi Claude Code lokal di laptop owner, mengikuti mandat "Native Execution & Blocker Resolution" dari owner.
 Branch `claude/native-oa-nat-02-20261212`, ditumpuk di atas PR #77 (`e09cddf`, log v1.47), worktree terpisah
 `%LOCALAPPDATA%\QuantLab\native-20261212`. `main` saat sesi = `2bfa0ab` (PR #75). PR #76 dan #77 belum merge

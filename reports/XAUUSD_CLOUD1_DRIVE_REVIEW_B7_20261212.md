@@ -10,6 +10,16 @@ holdout (D-01) milik Cloud 4. Temuan yang menyentuh scope itu hanya dicatat seba
 
 Status gate tidak berubah: **historical BLOCKED, pilot NO-GO, backup aktual tidak diotorisasi, profitabilitas UNKNOWN.**
 
+## Rekonsiliasi 13 Desember 2026 · v1.52
+
+Basis #81 (`246a858`). [CI Drive Linux dan Windows](https://github.com/2013tib-droid/Xauusd/actions/runs/49121228119) lulus pada merge #79 (`00eac4a`), dengan direktori `scripts/low_storage` identik hingga #81. C1-03 dan C1-04 teruji. OA-NAT-02 diterima bersyarat. SHA native `9a28523` dan `a8736be` belum tersedia di GitHub. Restore sintetis terbatas, B4 OPEN dan B7 NOT ESTABLISHED. #80 memblokir pemindaian G1-SEALED, tetapi manifest lama tetap memuat holdout (C1-20) dan penulis backup data owner belum tersedia (C1-25).
+
+- B4-10 terpenuhi pada pengujian sintetis. Hasil enam mutan terarah tercatat di [log pengujian](cloud1_drive_review_20261212/regresi_20261213.txt). Setiap mutan menyebabkan satu kegagalan. Suite awal lengkap 34 mutan tidak diulang.
+- Regresi Linux dengan tiga berkas tes Drive, probe Cloud 1, Cloud 4 dan pengaman manifest B7 menghasilkan 128 lulus, 5 dilewati. B4-3 masih terbuka (GitHub mengembalikan HTTP 422 untuk kedua SHA native).
+- D-01/D-02 terbuka. Jangan menjalankan transfer dari manifest historis. Tidak ada akses isi holdout, upload atau restore native pada review ini.
+
+Bagian berikut mempertahankan hasil dan checklist pada snapshot 12 Desember.
+
 ## 1. Snapshot
 
 | Peran | SHA |

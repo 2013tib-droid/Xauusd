@@ -74,6 +74,7 @@ def test_session_url_on_other_host_or_scheme_is_refused(installation, monkeypatc
 
 @pytest.mark.parametrize("location", [
     BASE + GOOGLE_SHAPE + "&redirect=SYNTHETIC",                        # unknown key
+    BASE + GOOGLE_SHAPE + "&redirect=",                                 # C1-03
     BASE + GOOGLE_SHAPE + "&session_crd=SECOND",                        # repeated key
     BASE + "uploadType=resumable&upload_id=&x={id}",                    # empty upload_id + unknown key
     BASE + "uploadType=resumable&upload_id=&session_crd={id}",          # empty upload_id

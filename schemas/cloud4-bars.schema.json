@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_id",
+    "source",
+    "timezone",
+    "encoding",
+    "schema_version",
+    "start_utc",
+    "end_exclusive_utc",
+    "sha256",
+    "row_count",
+    "purpose",
+    "qualification",
+    "provenance",
+    "access_policy",
+    "timeframe"
+  ],
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "timezone": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "encoding": {
+      "enum": [
+        "UTF-8",
+        "UTF-8-BOM",
+        "UTF-16LE-BOM",
+        "UTF-16BE-BOM"
+      ]
+    },
+    "schema_version": {
+      "const": "mt5-tab-v1"
+    },
+    "start_utc": {},
+    "end_exclusive_utc": {},
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "maxLength": 64
+    },
+    "row_count": {},
+    "purpose": {},
+    "qualification": {},
+    "provenance": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "access_policy": {},
+    "timeframe": {
+      "enum": [
+        "M1",
+        "M5",
+        "M15"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "purpose": {
+          "enum": [
+            "development"
+          ]
+        },
+        "start_utc": {
+          "enum": [
+            "2020-01-01"
+          ]
+        },
+        "end_exclusive_utc": {
+          "enum": [
+            "2023-01-01"
+          ]
+        },
+        "access_policy": {
+          "enum": [
+            "development"
+          ]
+        },
+        "qualification": {
+          "enum": [
+            "synthetic",
+            "qualified"
+          ]
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "purpose": {
+          "enum": [
+            "validation"
+          ]
+        },
+        "start_utc": {
+          "enum": [
+            "2023-01-01"
+          ]
+        },
+        "end_exclusive_utc": {
+          "enum": [
+            "2025-01-01"
+          ]
+        },
+        "access_policy": {
+          "enum": [
+            "validation"
+          ]
+        },
+        "qualification": {
+          "enum": [
+            "synthetic",
+            "qualified"
+          ]
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "purpose": {
+          "enum": [
+            "holdout"
+          ]
+        },
+        "start_utc": {
+          "enum": [
+            "2025-01-01"
+          ]
+        },
+        "end_exclusive_utc": {
+          "enum": [
+            "2026-12-01"
+          ]
+        },
+        "access_policy": {
+          "enum": [
+            "deny"
+          ]
+        },
+        "qualification": {
+          "enum": [
+            "locked"
+          ]
+        },
+        "row_count": {
+          "enum": [
+            null
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "purpose": {
+          "enum": [
+            "quarantine"
+          ]
+        },
+        "start_utc": {
+          "enum": [
+            null
+          ]
+        },
+        "end_exclusive_utc": {
+          "enum": [
+            null
+          ]
+        },
+        "access_policy": {
+          "enum": [
+            "deny"
+          ]
+        },
+        "qualification": {
+          "enum": [
+            "quarantine"
+          ]
+        },
+        "row_count": {
+          "enum": [
+            null
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "purpose": {
+          "enum": [
+            "unqualified"
+          ]
+        },
+        "start_utc": {
+          "enum": [
+            null
+          ]
+        },
+        "end_exclusive_utc": {
+          "enum": [
+            null
+          ]
+        },
+        "access_policy": {
+          "enum": [
+            "deny"
+          ]
+        },
+        "qualification": {
+          "enum": [
+            "unqualified"
+          ]
+        },
+        "row_count": {
+          "enum": [
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

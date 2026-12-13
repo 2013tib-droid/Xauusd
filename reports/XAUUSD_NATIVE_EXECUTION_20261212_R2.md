@@ -1,5 +1,9 @@
 # Eksekusi native ronde 2 — 12 Desember 2026: MT5, GOLDmicro, data, backup B7, storage, temp, OAuth, environment
 
+> **v1.50.** Rekonsiliasi #80 pada 13 Des dengan #79 (`00eac4a`). Bukti native dilaporkan owner. Preflight gagal pada RAM dan jam. B7 NOT ESTABLISHED. Manifest historis mencakup holdout sehingga tidak boleh digunakan untuk transfer. D-01 dan D-02 tetap terbuka. Nomor versi di bawah mengikuti snapshot 12 Des. #78 memakai v1.48 dan #79 v1.49 di main.
+>
+> Skrip awal pada `f259565` membaca byte untuk SHA-256, tanpa perlu mengurai bar. Klaim tidak ada akses isi tidak dapat diverifikasi dari manifest. Pengaman baru menolak G1-SEALED sebelum pencarian berkas. JSON asli dipertahankan untuk audit, tanpa otorisasi upload atau restore.
+
 Sesi Claude Code lokal di laptop owner, mengikuti mandat "Native Execution Round 2" dari owner. Branch
 `claude/native-round2-20261212`, ditumpuk di atas `ddd18db` (log v1.48, branch `claude/native-oa-nat-02-20261212`,
 belum ada PR), di worktree terpisah `%LOCALAPPDATA%\QuantLab\native-r2-20261212`. `main` = `2bfa0ab` (PR #75).
@@ -268,7 +272,7 @@ Bukti: [inventaris](owner_evidence_20261212_r2/env/inventaris_env_20261212.txt) 
 | D-02 | LOW | Encoding CSV campur (UTF-16LE vs ASCII) | OPEN → catat di manifest |
 | ENV-PWSH-01 | LOW | Fixture Windows memakai `pwsh`, owner memakai PS 5.1 | OPEN → engineering/owner |
 | ENV-POWER-1212 | INFO | Baterai 0% kritis di AC; tidak ada cadangan daya | dicatat ke B22 |
-| LOG-VER-1.48 | INFO (proses) | Dua catatan v1.48 berbeda: PR #78 dan `ddd18db` | OPEN → rekonsiliasi saat merge |
+| LOG-VER-1.48 | INFO (proses) | Dua catatan v1.48 berbeda: PR #78 dan `ddd18db` | RESOLVED pada v1.50 |
 
 Tidak ada defect kode baru yang terbukti.
 
@@ -293,7 +297,7 @@ terkunci, backup NOT ESTABLISHED, profitabilitas UNKNOWN.
 5. OAuth: tetap Testing (reauthorize tiap 7 hari) atau pindah mode. Langkah 17 Des di §9.
 6. Cleanup temp ±1,9 GB (§8): izin tertulis setelah konfirmasi Claude Cloud.
 7. ENV-PWSH-01: pasang PowerShell 7 atau minta engineering menambah fallback PS 5.1 di fixture.
-8. Rekonsiliasi nomor log v1.48 ganda (PR #78 vs `ddd18db`) sebelum merge.
+8. Duplikasi versi diselesaikan pada rekonsiliasi #80.
 
 ## 14. SHA dan branch
 
