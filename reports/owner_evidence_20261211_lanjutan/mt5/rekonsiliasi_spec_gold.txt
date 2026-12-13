@@ -1,0 +1,27 @@
+Rekonsiliasi spec GOLD (ekspor baca-saja 11 Des 14:40:26 UTC, reports/owner_evidence_20261211/mt5/mt5_symbol_spec.json)
+Tidak ada koneksi baru ke MT5 di sesi ini. Enum ditafsirkan menurut dokumentasi MQL5.
+
+trade_calc_mode=4      SYMBOL_CALC_MODE_CFDLEVERAGE. Margin = lot x 100 x harga / leverage.
+                       Cek: 0,01 x 100 x 3.718 / 1000 = 3,718 -> cocok margin_for_min_lot 3,72.
+trade_contract_size    100 oz/lot -> 0,01 lot = 1 oz.
+trade_tick_size=0.01, trade_tick_value=1.0 (profit dan loss sama)
+                       -> 0,01 USD x 100 oz = 1 USD per lot per tick = 0,01 USD per 0,01 lot per tick. Konsisten.
+point=0.01, digits=2   1 poin = 1 tick.
+volume_min=0.01, volume_step=0.001, volume_max=50
+                       Broker menerima step 0,001 di atas lot minimum. Repo memakai lot_step 0,01
+                       (xauusd/engine.py:32, xauusd/brief.py:41): pembulatan ke bawah lebih kasar = lebih
+                       konservatif, tidak pernah menaikkan risiko. Lot minimum sama (0,01). Tidak diubah.
+swap_mode=1            SYMBOL_SWAP_MODE_POINTS: swap dinyatakan dalam poin per lot.
+swap_long=-74.75, swap_short=+16.53
+                       1 poin = 1 USD per lot -> long -74,75 USD/lot/malam = -0,75 USD per 0,01 lot;
+                       short +16,53 USD/lot = +0,17 USD per 0,01 lot. Nilai saat ekspor; broker bisa mengubahnya.
+swap_rollover3days=3   Rabu (ENUM_DAY_OF_WEEK 3) dikenai 3x: long 0,01 lot -2,24 USD.
+trade_mode=4           SYMBOL_TRADE_MODE_FULL.
+trade_stops_level=0, trade_freeze_level=0
+margin_so_call=50, margin_so_so=20 (persen, margin_so_mode=0)
+Komisi                 TIDAK tersedia lewat API -> tetap null.
+Slippage               TIDAK tersedia lewat API -> tetap null.
+Akun                   DEMO (trade_mode akun 0), Standard, USD, 1:1000 (jenis akun owner-reported).
+
+Status B17: spec terbaca dan konsisten secara internal; komisi, kebijakan slippage, dan konfirmasi dokumen
+swap masih terbuka; qualified:false tidak berubah.

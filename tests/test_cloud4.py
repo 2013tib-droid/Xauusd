@@ -161,3 +161,18 @@ def test_schema():
                       end_exclusive_utc="2026-12-01" if locked else None)
         check.validate(denied)
         assert not check.is_valid(dict(denied, row_count=1))
+
+
+@pytest.mark.parametrize("purpose", WINDOWS)
+def test_m15_availability_cut(purpose):
+    start, end = map(datetime.fromisoformat, WINDOWS[purpose])
+    _, _, text = fixture(purpose, "UTF-8")
+    original = start.strftime("%Y.%m.%d") + "\t00:15:00"
+
+    def shifted(minutes):
+        stamp = end - timedelta(minutes=minutes)
+        return text.replace(original, stamp.strftime("%Y.%m.%d\t%H:%M:%S")).encode()
+
+    assert normalize(shifted(30), "UTF-8", purpose) == (shifted(30), 2)
+    with pytest.raises(ValueError, match="partition/availability"):
+        normalize(shifted(15), "UTF-8", purpose)

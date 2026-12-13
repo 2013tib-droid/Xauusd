@@ -114,7 +114,7 @@ jobs:
             scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py "${selection[@]}"
       - name: Drive OAuth and Windows DPAPI synthetic regression
         if: matrix.suite == 'core'
-        run: python -m pytest -q -rs scripts/low_storage/test_drive_diagnostic.py
+        run: python -m pytest -q -rs scripts/low_storage/test_drive_diagnostic.py scripts/low_storage/test_oa_nat_02_session_url.py scripts/low_storage/test_drive_diagnostic_restore.py
       - name: Compile exporter and exercise synthetic Java desktop
         if: runner.os == 'Linux' && matrix.suite == 'core'
         run: python -m scripts.low_storage.check_exporter

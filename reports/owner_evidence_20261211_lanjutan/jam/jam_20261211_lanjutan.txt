@@ -1,0 +1,80 @@
+﻿Jam Windows (B22) - laptop owner, 2026-12-11T23:06:13.5805045+07:00. Baca saja; tidak ada resync, restart layanan, atau reboot di sesi ini.
+LastBootUpTime: 2026-12-10T23:08:39.5950130+07:00
+--- Get-Service W32Time
+Status    : Running
+StartType : Automatic
+--- sc qc W32Time
+[SC] QueryServiceConfig SUCCESS
+
+SERVICE_NAME: W32Time
+        TYPE               : 20  WIN32_SHARE_PROCESS 
+        START_TYPE         : 2   AUTO_START  (DELAYED)
+        ERROR_CONTROL      : 1   NORMAL
+        BINARY_PATH_NAME   : C:\WINDOWS\system32\svchost.exe -k LocalService
+        LOAD_ORDER_GROUP   : 
+        TAG                : 0
+        DISPLAY_NAME       : Windows Time
+        DEPENDENCIES       : 
+        SERVICE_START_NAME : NT AUTHORITY\LocalService
+--- sc qtriggerinfo W32Time
+[SC] QueryServiceConfig2 SUCCESS
+
+SERVICE_NAME: W32Time
+
+        START SERVICE 
+          DOMAIN JOINED STATUS         : 1ce20aba-9851-4421-9430-1ddeb766e809 [DOMAIN JOINED]
+        START SERVICE 
+          CUSTOM SYSTEM STATE CHANGE EVENT   : 2d7a2816-0c5e-45fc-9ce7-570e5ecde9c9 
+            DATA                       : 75 10 bc a3 39 07 8b 04
+--- w32tm /query /status /verbose
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0403745s
+Root Dispersion: 0.3297580s
+ReferenceId: 0x679BBFB8 (source IP:  103.155.191.184)
+Last Successful Sync Time: 11/12/2026 22:55:09
+Source: pool.ntp.org,0x8 
+Poll Interval: 11 (2048s)
+
+Phase Offset: 0.0331954s
+ClockRate: 0.0156249s
+State Machine: 2 (Sync)
+Time Source Flags: 0 (None)
+Server Role: 0 (None)
+Last Sync Error: 0 (The command completed successfully.)
+Time since Last Good Sync Time: 665.0073604s
+--- w32tm /stripchart time.windows.com 5 sampel
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 11/12/2026 23:06:14.
+23:06:14, +00.0391421s
+23:06:16, +00.0418708s
+23:06:18, +00.0405042s
+23:06:21, +00.0464519s
+23:06:23, +00.0495180s
+--- w32tm /stripchart pool.ntp.org 5 sampel
+Tracking pool.ntp.org [103.169.192.229:123].
+Collecting 5 samples.
+The current time is 11/12/2026 23:06:23.
+23:06:23, +00.0432107s
+23:06:25, +00.0422414s
+23:06:27, error: 0x800705B4
+23:06:30, +00.0464551s
+23:06:32, +00.0463119s
+--- Event System 3 hari: perubahan jam besar (Kernel-General 1 / Time-Service 52) dan layanan
+2026-12-09T21:27:47.9639070+07:00 Microsoft-Windows-Time-Service 52 The time service has set the time with offset 81526 seconds.
+2026-12-09T23:43:32.8340969+07:00 Microsoft-Windows-Time-Service 134 NtpClient was unable to set a manual peer to use as a time source because of DNS resolution error on 'time.windows.com,0x9'. NtpClient will try again in 15 minutes and double the reattempt interval thereafter. The error was: No such host is known. (0x80072AF9)
+2026-12-10T21:25:59.0206410+07:00 Microsoft-Windows-Time-Service 52 The time service has set the time with offset 78145 seconds.
+2026-12-10T21:25:59.0213076+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source time.windows.com,0x9 (ntp.m|0x9|0.0.0.0:123->52.148.114.188:123) with reference id 3161625652. Current local stratum number is 5.
+2026-12-10T23:01:20.1063859+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.169.192.230:123) with reference id 3871385959. Current local stratum number is 4.
+2026-12-10T23:01:22.4377581+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.169.192.230:123) with reference id 3871385959. Current local stratum number is 4.
+2026-12-10T23:11:40.0633580+07:00 Microsoft-Windows-Time-Service 47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. This peer will be discarded as a time source and NtpClient will attempt to discover a new peer with this DNS name. The error was: The peer is unreachable.
+2026-12-10T23:11:40.0642760+07:00 Microsoft-Windows-Time-Service 47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. This peer will be discarded as a time source and NtpClient will attempt to discover a new peer with this DNS name. The error was: The peer is unreachable.
+2026-12-10T23:11:40.0644211+07:00 Microsoft-Windows-Time-Service 47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. This peer will be discarded as a time source and NtpClient will attempt to discover a new peer with this DNS name. The error was: The peer is unreachable.
+2026-12-10T23:11:40.0645447+07:00 Microsoft-Windows-Time-Service 47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. This peer will be discarded as a time source and NtpClient will attempt to discover a new peer with this DNS name. The error was: The peer is unreachable.
+2026-12-10T23:11:40.0646961+07:00 Microsoft-Windows-Time-Service 47 Time Provider NtpClient: No valid response has been received from manually configured peer time.windows.com,0x8 after 8 attempts to contact it. This peer will be discarded as a time source and NtpClient will attempt to discover a new peer with this DNS name. The error was: The peer is unreachable.
+2026-12-11T21:22:05.4566373+07:00 Microsoft-Windows-Time-Service 52 The time service has set the time with offset 79808 seconds.
+2026-12-11T21:22:05.4581348+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source time.windows.com,0x8 (ntp.m|0x8|0.0.0.0:123->52.148.114.188:123) with reference id 3161625652. Current local stratum number is 5.
+2026-12-11T21:22:07.1852064+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.155.191.184:123) with reference id 3099564903. Current local stratum number is 3.
+2026-12-11T21:46:53.5711807+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.155.191.184:123) with reference id 3099564903. Current local stratum number is 3.

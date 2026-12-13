@@ -7,13 +7,13 @@ Phase 04 BLOCKED / NOT AUTHORIZED · pilot NO-GO · profitabilitas UNKNOWN.
 
 Basis main 2bfa0ab (#75, v1.45). Saat pemeriksaan, #76–77 (v1.46–47),
 #78 (Q21–23, v1.48), #79 (Native 1, juga v1.48) dan #80 (Native 2,
-v1.49) terbuka. Pertahankan kedua riwayat v1.48 saat integrasi.
+v1.49) terbuka. Pada 13 Des, #76–#80 sudah masuk main sebagai v1.46–v1.50. Basis rekonsiliasi #81 adalah `47928d1` (v1.50).
 Status native di bawah dilaporkan owner, belum diverifikasi Cloud.
 
-- [Round 2 §5](https://github.com/2013tib-droid/Xauusd/blob/3cbd8a63510b184d38520910a476d18b60d88ba8/reports/XAUUSD_NATIVE_EXECUTION_20261212_R2.md),
-  [audit dan hash_format](https://github.com/2013tib-droid/Xauusd/tree/3cbd8a63510b184d38520910a476d18b60d88ba8/reports/owner_evidence_20261212_r2/data).
+- [Round 2 §5](https://github.com/2013tib-droid/Xauusd/blob/47928d126b9087c3d09d9e6e60a381a1edfa472a/reports/XAUUSD_NATIVE_EXECUTION_20261212_R2.md),
+  [audit dan hash_format](https://github.com/2013tib-droid/Xauusd/tree/47928d126b9087c3d09d9e6e60a381a1edfa472a/reports/owner_evidence_20261212_r2/data).
   Tiga SHA cocok dengan akuisisi menurut audit. Tidak ada hash ulang, pembacaan CSV atau perubahan asli di sesi ini.
-- [Keputusan §7 dan B19 §6](https://github.com/2013tib-droid/Xauusd/blob/e09cddf/reports/XAUUSD_OWNER_EXECUTION_20261212_MALAM.md),
+- [Keputusan §7 dan B19 §6](https://github.com/2013tib-droid/Xauusd/blob/47928d126b9087c3d09d9e6e60a381a1edfa472a/reports/XAUUSD_OWNER_EXECUTION_20261212_MALAM.md),
   [readiness historis](XAUUSD_HISTORICAL_VALIDATION_READINESS.md),
   [Q10](XAUUSD_Q10_PHASE04_READINESS.md) dan [DATA](../docs/DATA.md).
   Q10-F1 mengesampingkan contoh lama yang menunjuk CSV gabungan.
@@ -87,7 +87,7 @@ round-trip ke encoding semula termasuk BOM secara byte demi byte.
 ulang pada gerbang, UTC dan M15. Grant disimulasikan. Tidak ada loader,
 ACL native, validasi DST lokal atau integrasi engine. Jalankan
 `python -m pytest -q tests/test_cloud4.py` dengan pytest dan jsonschema
-(tes skema dilewati bila dependensi kedua absen). Hasil lokal 26 lulus,
+(tes skema dilewati bila dependensi kedua absen). Hasil lokal 28 lulus (26 awal ditambah dua kasus M15 yang selesai sebelum atau tepat pada batas akhir partisi),
 termasuk dua batas partisi, input rusak, akses silang dan presisi teks.
 
 ## Matriks penerimaan historis
