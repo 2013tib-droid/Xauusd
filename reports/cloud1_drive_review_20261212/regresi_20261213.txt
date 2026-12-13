@@ -1,0 +1,10 @@
+Linux, 13 Des 2026. Basis 246a858, probe dan skrip mutasi dari 9a2d7f8.
+python -m pytest -q scripts/low_storage/test_drive_diagnostic*.py scripts/low_storage/test_oa_nat_02_session_url.py reports/cloud1_drive_review_20261212/test_cloud1_probes.py tests/test_b7_manifest_round2.py tests/test_cloud4.py
+128 passed, 5 skipped in 12.96s
+python reports/cloud1_drive_review_20261212/mutate.py . "$(command -v python)" G06 R05 R06 R07 R08 R12
+G06 drop-blank-values: KILLED :: 1 failed, 89 passed, 5 skipped in 15.06s
+R05 no-store-nested: KILLED :: 1 failed, 89 passed, 5 skipped in 14.82s
+R06 no-git-check: KILLED :: 1 failed, 89 passed, 5 skipped in 14.00s
+R07 no-record-id-check: KILLED :: 1 failed, 89 passed, 5 skipped in 14.70s
+R08 no-version-check: KILLED :: 1 failed, 89 passed, 5 skipped in 11.95s
+R12 empty-skip-match: KILLED :: 1 failed, 89 passed, 5 skipped in 11.30s
