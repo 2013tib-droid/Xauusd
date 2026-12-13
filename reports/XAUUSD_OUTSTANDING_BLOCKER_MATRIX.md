@@ -1,6 +1,6 @@
 # XAUUSD QuantLab — Outstanding blocker matrix (log v1.54, 13 December 2026)
 
-> **v1.54 (sprint akselerasi, cloud Linux).** B17: profil `GOLD` dari ekspor owner 11 Des dibuat (C3 DONE); `kelayakan` kini fail-closed (Q22-F1 FIX IMPLEMENTED) — USD 100 pada SL 12/21: 12/12 **TOLAK_MIN_LOT** di semua rate 0,5–7%, pasti walau komisi belum diketahui; stop-out 20% tidak membatasi pada lot minimum 1:1000. B17 tetap OPEN: komisi/slippage XM tertulis belum ada, Micro/Cent tidak ada di akun. B16/Q12: review independen Q24 berjalan. Gate lain tidak berubah. [Laporan sprint](XAUUSD_ACCELERATION_SPRINT_20261213.md)
+> **v1.54 (sprint akselerasi, cloud Linux).** B17: profil `GOLD` dari ekspor owner 11 Des dibuat (C3 DONE); `kelayakan` kini fail-closed (Q22-F1 FIX IMPLEMENTED) — USD 100 pada SL 12/21: 12/12 **TOLAK_MIN_LOT** di semua rate 0,5–7%, pasti walau komisi belum diketahui; stop-out 20% tidak membatasi pada lot minimum 1:1000. B17 tetap OPEN: komisi/slippage XM tertulis belum ada, Micro/Cent tidak ada di akun. B16/Q12: Q24 menerima kandidat Q12-F1/F2 dengan batasan; Q24-F1 (adaptive, MEDIUM) FIX IMPLEMENTED, review independen pending. Q3-F4 tidak lagi terbuka untuk kebijakan fixed. Gate lain tidak berubah. [Laporan sprint](XAUUSD_ACCELERATION_SPRINT_20261213.md)
 
 > Rekonsiliasi #79 dengan #78 (`124cdf1`). Upload dan restore fixture dilaporkan berhasil di laptop owner. OA-NAT-02 bersyarat sampai CI Drive dan verifikasi native pada SHA terbit. OA-NAT-03 terbuka, B7 belum terbukti, L8 FAILED dan B19 terbuka.
 

@@ -76,7 +76,26 @@ amandemen preregistrasi owner sebelum hasil aktual, bukan menghapus tes.
 
 ### 3.5 Review independen Q24 atas Q12-F1/F2
 
-Lihat [laporan Q24](XAUUSD_Q24_Q12_CANDIDATE_REVIEW.md). Ringkasan verdict ada di §5.
+Lihat [laporan Q24](XAUUSD_Q24_Q12_CANDIDATE_REVIEW.md). Peninjau adalah sesi fork terpisah dari penulis
+kandidat (Codex), bekerja di worktree sendiri; commit `bc7f826` di-cherry-pick ke branch ini.
+
+- Q12-F1 **ACCEPTED WITH LIMITATIONS**: jalur non-sintetis ditolak tanpa syarat sebelum simulasi
+  (manifest berhash benar, subclass dict, gerbang 03C dan `verify_manifest` di-monkeypatch terbuka,
+  env var, CLI sebelum membaca berkas). Batas: jalur QUALIFIED INPUT kini kode mati, wajib di-review
+  ulang saat Phase 04 dibuka.
+- Q12-F2 **ACCEPTED WITH LIMITATIONS**: oracle Fraction independen cocok 100% di ambang grid lot untuk
+  fixed/adaptive, komisi 0/0,05, rate 0,5/2/7%, enam stress, 24 jalur sekaligus, exit STOP gap dan
+  censored. Asumsi "jalur hidup hanya punya exit biasa" benar (stop-out selalu mematikan jalur).
+- **Q24-F1 (baru, MEDIUM)**: multiplier `adaptive` dari drawdown float → di drawdown eksak 10%/20% lot
+  0,015 alih-alih 0,011 (36% di atas anggaran); 89/600 kasus ambang optimistis, 0 konservatif.
+
+### 3.6 Perbaikan Q24-F1 (FIX IMPLEMENTED, menunggu review independen)
+
+`1662739`: di dekat ambang (±1e-9) drawdown dihitung ulang eksak (HWM dan saldo Fraction, urutan mark
+favorable lalu exit). Strict xfail dilepas tanpa mengubah assertion dan lulus; tes baru HWM-dari-favorable
+(600 kasus). Mutan 3/4 terbunuh; mutan "HWM tanpa saldo sesudah exit" lolos karena generator tidak membuat
+exit di atas mark favorable — dicatat sebagai residual. Penulis perbaikan = sesi peninjau Q24, jadi perlu
+review sesi lain sebelum CLOSED.
 
 ## 4. Pengujian
 
@@ -96,7 +115,29 @@ Menyusul.
 
 ## 5. Status sesudah sprint
 
-Menyusul.
+| Item | Sebelum | Sesudah | Kelas bukti |
+|---|---|---|---|
+| Q22-F1 (biaya null dianggap nol) | OPEN | **FIX IMPLEMENTED, VERIFIED** (penulis, sintetis) | review independen pending |
+| C3 profil Standard `GOLD` | OPEN | **DONE** | ekspor owner-reported, dicocokkan tes |
+| Penolakan posisi tak layak (margin, stop-out) | tidak ada | **FIX IMPLEMENTED, VERIFIED** (penulis) | sintetis |
+| Validasi jurnal spek lot | tidak ada | **FIX IMPLEMENTED, VERIFIED** (penulis) | sintetis |
+| Q23-F1 | OPEN (klarifikasi) | status quo **dikunci tes**; keputusan tetap owner | — |
+| Q12-F1 | kandidat menunggu review | **ACCEPTED WITH LIMITATIONS** | independen, sintetis Linux |
+| Q12-F2 / Q3-F4 | kandidat menunggu review / parsial | **ACCEPTED WITH LIMITATIONS** (fixed) | independen, sintetis Linux |
+| Q24-F1 (adaptive) | — (baru) | **FIX IMPLEMENTED**, review independen pending | sintetis |
+| B17 | OPEN | OPEN (profil ada; komisi/slippage tertulis belum) | — |
+| B16 / C10 | AWAITING | review Q12 selesai; tinggal D-B16-1..3 (owner) dan review Q24-F1 | — |
+
+Phase: 02A–03C tidak berubah. Phase 04 **BLOCKED / NOT AUTHORIZED** (B2, B3, B5, B17, D-B16 tetap);
+komponen simulator USD 100 maju dari "Q12 FAIL" ke "Q12 kandidat diterima dengan batasan, Q24-F1 fix
+pending review". Phase 05A–05C tidak disentuh. Tahap 11 (forward): evaluator tetap fail-closed tanpa
+acuan qualified; audit jurnal kini memeriksa spek lot. Pilot NO-GO, backup NOT ESTABLISHED, profitabilitas
+UNKNOWN.
+
+Critical path terbaru: (1) review independen Q22-F1/Q24-F1 dan merge PR ini → (2) jawaban tertulis XM
+untuk komisi/slippage (B17) → (3) keputusan owner D-B16-1..3, D6, amandemen win rate → (4) data historis
+qualified B2/B3 dan otorisasi B5 → Phase 04 → demo ≥1 bulan/30 trade (B14) → live 0,25%. Paralel:
+L8/DC-IQA-01 (#85), OA-NAT-03/B7 (#84/#82), holdout D-01/D-02 (#81).
 
 ## 6. Residual risk
 

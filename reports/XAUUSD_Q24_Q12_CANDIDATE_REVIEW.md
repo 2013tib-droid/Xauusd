@@ -42,3 +42,12 @@ Hasil di `00eac4a` + berkas tes ini: **269 lulus, 2 xfailed (strict, Q24-F1)**. 
 - Tidak ada bukti native Windows. Tidak ada data riil.
 
 Tidak ada gate berubah: Phase 04 BLOCKED / NOT AUTHORIZED, profitabilitas UNKNOWN.
+
+## Addendum v1.54 — perbaikan Q24-F1 (FIX IMPLEMENTED, menunggu review independen)
+
+Commit `1662739` di branch `claude/acceleration-sprint-20261213` (sesi sprint yang sama dengan peninjau Q24, jadi **bukan** review independen atas perbaikannya). `simulate.py`: bila drawdown float berada dalam 1e-9 dari 0,10 atau 0,20 pada kebijakan `adaptive`, HWM dan saldo dihitung ulang dengan `Fraction` (urutan mark favorable lalu exit, sama dengan `hwm` float) dan multiplier dipilih dari drawdown eksak. `budget` dan koreksi grid Q12-F2 memakai `mult[i]` yang sama. Kebijakan `fixed` tidak berubah.
+
+- Dua strict xfail Q24-F1 dilepas tanpa mengubah badan assertion; keduanya lulus. Tes baru `test_q24_f1_hwm_dari_mark_favorable_di_ambang` (600 kasus, HWM dari mark favorable) lulus.
+- Regresi terfokus smallcap/Q3/Q12/Q24/forward/bridge/Q23: 313 lulus.
+- Mutan: hapus multiplier eksak → 3 gagal; matikan deteksi ambang → 3 gagal; HWM tanpa mark favorable → 1 gagal; HWM tanpa saldo sesudah exit → **lolos** (generator tidak membuat exit di atas mark favorable; cabang itu hanya relevan bila spread exit lebih kecil dari spread favorable).
+- Residual: toleransi 1e-9 dipilih untuk mendeteksi ambang, bukan untuk mempromosikan lot; drawdown yang jauh dari ambang tetap dihitung float (tidak mengubah pilihan multiplier). Review independen oleh sesi lain wajib sebelum Q24-F1 dianggap CLOSED.
