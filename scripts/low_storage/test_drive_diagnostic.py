@@ -503,8 +503,19 @@ POWERSHELL_PROBE = (
     "$PSVersionTable.PSVersion.Major; "
     "[void][System.Security.AccessControl.DirectorySecurity]::new(); "
     "[void][System.Security.Principal.WindowsIdentity]::GetCurrent().User; "
+    "[void](Get-Command Set-Acl -ErrorAction Stop); "
     "'ACL-CAPABLE'"
 )
+
+
+def powershell_environment(environ):
+    """Child environment without an inherited PSModulePath.
+
+    A PowerShell 7 parent (e.g. a CI step) exports PS7 module directories; Windows
+    PowerShell 5.1 started from it then fails to autoload Set-Acl (hosted run
+    49059807454). Each host rebuilds its own default module path when it is unset.
+    """
+    return {key: value for key, value in environ.items() if key.upper() != "PSMODULEPATH"}
 
 
 def powershell_candidates(environ):
@@ -532,6 +543,15 @@ def select_powershell(candidates, run):
 class _Probe:
     def __init__(self, returncode, stdout):
         self.returncode, self.stdout = returncode, stdout
+
+
+def test_powershell_environment_drops_inherited_module_path():
+    child = powershell_environment({"PSModulePath": "C:\\pwsh7\\Modules", "Path": "x", "psmodulepath": "y"})
+    assert child == {"Path": "x"}
+
+
+def test_powershell_probe_requires_set_acl():
+    assert "Get-Command Set-Acl -ErrorAction Stop" in POWERSHELL_PROBE
 
 
 @pytest.mark.parametrize("environ, found, expected", [
@@ -571,7 +591,8 @@ def windows_store(tmp_path, request):
     try:
         shell, major = select_powershell(
             powershell_candidates(os.environ),
-            lambda argv: subprocess.run(argv, capture_output=True, text=True, timeout=60))
+            lambda argv: subprocess.run(argv, capture_output=True, text=True, timeout=60,
+                                        env=powershell_environment(os.environ)))
     except RuntimeError as error:
         pytest.fail(f"ENV-PWSH-01: {error}", pytrace=False)
     request.node.user_properties.append(("powershell", f"{shell} {major}"))
@@ -597,7 +618,8 @@ def windows_store(tmp_path, request):
             setup = guide.read_text(encoding="utf-8").split("$sid = ", 1)[1].split('icacls "$priv"', 1)[0]
             acl = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command",
                                   "$priv = $env:XAUUSD_TEST_PRIVATE_ROOT\n$sid = " + setup],
-                                 env={**os.environ, "XAUUSD_TEST_PRIVATE_ROOT": str(root)},
+                                 env={**powershell_environment(os.environ),
+                                      "XAUUSD_TEST_PRIVATE_ROOT": str(root)},
                                  capture_output=True, text=True, errors="replace")
             if acl.returncode:
                 pytest.fail(f"Runbook ACL block failed under {shell} {major} (exit {acl.returncode}):\n"
