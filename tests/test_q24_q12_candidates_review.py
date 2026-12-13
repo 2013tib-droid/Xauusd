@@ -270,14 +270,14 @@ def test_q24_f1_kasus_deterministik_oracle_sendiri():
     assert [F(x) for x in got["lots"][0]] == oracle(units, ZERO_COMM, .02, "fixed", Stress(), 100)
 
 
-@pytest.mark.xfail(strict=True, reason="Q24-F1: multiplier drawdown adaptive dipilih dari ekuitas/HWM float")
+# Q24-F1 diperbaiki di v1.54 (sesi sprint); strict xfail dilepas, badan assertion tidak diubah.
 def test_q24_f1_drawdown_tepat_10_persen_deterministik():
     units = _jalur_drawdown_tepat("4123.45", "4123.45", "5.7", "0.1")
     got = simulate(to_arrays(units), np.array([[0, 1, 2]]), ZERO_COMM, .02, "adaptive", Stress())
     assert [F(x) for x in got["lots"][0]] == [F(".01"), F(".01"), F(".011")]  # simulator: 0,015
 
 
-@pytest.mark.xfail(strict=True, reason="Q24-F1: lot adaptive lebih besar dari preregistrasi di ambang drawdown")
+# Q24-F1 diperbaiki di v1.54 (sesi sprint); strict xfail dilepas, badan assertion tidak diubah.
 def test_q24_f1_sapuan_ambang_drawdown_adaptive():
     rng = random.Random("q24-f1")
     prices = ("1999.95", "2000", "2412.37", "3718.1", "1234.56", "2650.83", "1800.01", "4123.45")
@@ -300,3 +300,47 @@ def test_q24_f1_sapuan_ambang_drawdown_adaptive():
         optimistic += got[2] > expected[2]
         conservative += got[2] < expected[2]
     assert (optimistic, conservative) == (0, 0)
+
+
+# --- Tambahan sprint v1.54 (perbaikan Q24-F1): HWM ditentukan mark favorable, bukan exit -------
+
+def _jalur_hwm_favorable(e1, e2, gain, dd, giveback="1"):
+    """Trade 1 menyentuh +gain (favorable) lalu exit `giveback` USD lebih rendah; trade 2 rugi hingga
+    drawdown TEPAT `dd` dari HWM favorable; lalu satu peluang uji."""
+    sp = dict(entry_spread=.2, exit_spread=.2, adverse_spread=.2, favorable_spread=.2)
+    e1, e2, gain, dd, back = F(e1), F(e2), F(gain), F(dd), F(giveback)
+    m1 = gain + Fraction(3, 10)
+    hwm = 100 + gain
+    eq1 = hwm - back
+    m2 = -(hwm * dd - back - Fraction(3, 10))
+    d2 = Fraction(2, 100) * eq1 - Fraction(2, 10)
+    vals = [e1 + m1, e1 + m1 - back, e2 - d2, e2 + m2]
+    assert all(F(float(v)) == v for v in vals)
+    return [
+        opportunity(1.8, 1, entry_mid=float(e1), stop=float(e1) - 1.8, exit_mid=float(e1 + m1 - back),
+                    adverse_mid=float(e1), favorable_mid=float(e1 + m1), **sp),
+        opportunity(1, 1, entry_mid=float(e2), stop=float(e2 - d2), exit_mid=float(e2 + m2),
+                    adverse_mid=float(e2 + m2), favorable_mid=float(e2), exit_reason="STOP", **sp),
+        opportunity(1.0, 1, **sp),
+    ]
+
+
+def test_q24_f1_hwm_dari_mark_favorable_di_ambang():
+    rng = random.Random("q24-f1-favorable")
+    prices = ("1999.95", "2000", "2412.37", "3718.1", "1234.56", "2650.83", "1800.01", "4123.45")
+    checked = mismatched = 0
+    while checked < 600:
+        dd = rng.choice(("0.1", "0.2"))
+        gain = Fraction(rng.randint(500, 1500), 100)
+        try:
+            units = _jalur_hwm_favorable(rng.choice(prices), rng.choice(prices), str(float(gain)), dd)
+            for u in units:
+                u.validate()
+        except (AssertionError, ValueError):
+            continue
+        checked += 1
+        expected = oracle(units, ZERO_COMM, .02, "adaptive", Stress(), 100)
+        got = [F(x) for x in simulate(to_arrays(units), np.array([[0, 1, 2]]), ZERO_COMM, .02, "adaptive",
+                                      Stress())["lots"][0]]
+        mismatched += got != expected
+    assert mismatched == 0

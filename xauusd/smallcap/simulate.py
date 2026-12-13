@@ -119,6 +119,35 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         exact_balances[path] = (end, balance)
         return balance
 
+    @cache
+    def exact_best_pnl_per_lot(unit):
+        # Mark favorable (sebelum exit) per lot, rumus yang sama dengan `best` di bawah.
+        movement = int(arr["side"][unit]) * (
+            _fraction(arr["favorable_mid"][unit]) - _fraction(arr["entry_mid"][unit])
+        )
+        spread = _fraction(stress.spread) * (
+            _fraction(arr["entry_spread"][unit]) + _fraction(arr["favorable_spread"][unit])
+        ) / 2
+        execution = spread + 2 * _fraction(spec.slippage) * _fraction(stress.slippage)
+        commission = 2 * _fraction(spec.commission_per_lot_side) * _fraction(stress.commission)
+        financing = int(arr["nights"][unit]) * _fraction(spec.financing_per_lot_night)
+        return (movement - execution) * _fraction(cs) - commission - financing
+
+    exact_hwms = {}
+
+    def exact_hwm(path, end):
+        # Q24-F1: HWM eksak (favorable dulu, lalu exit), mengikuti urutan update `hwm` float.
+        start, balance, high = exact_hwms.get(path, (0, _fraction(initial_equity), _fraction(initial_equity)))
+        for offset in np.flatnonzero(lots_taken[path, start:end]):
+            j = start + offset
+            lot = _fraction(lots_taken[path, j])
+            unit = int(idx[path, j])
+            high = max(high, balance + lot * exact_best_pnl_per_lot(unit))
+            balance += lot * exact_exit_pnl_per_lot(unit)
+            high = max(high, balance)
+        exact_hwms[path] = (end, balance, high)
+        return high
+
     def mark(i, value):
         nonlocal hwm, max_dd, min_eq
         dd = np.where(hwm > 0, (hwm - value) / hwm, 0.0)
@@ -142,7 +171,15 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         unresolved |= arr["censored"][u].astype(bool)
 
         dd_now = np.where(hwm > 0, (hwm - eq) / hwm, 0.0)
-        mult = drawdown_multiplier(dd_now) if policy == "adaptive" else 1.0
+        mult = np.array(drawdown_multiplier(dd_now), dtype=float) if policy == "adaptive" else 1.0
+        # Q24-F1: di dekat ambang 10%/20% multiplier dipilih dari drawdown eksak, bukan float.
+        edge = (alive & ((np.abs(dd_now - 0.10) <= 1e-9) | (np.abs(dd_now - 0.20) <= 1e-9))
+                if policy == "adaptive" else np.zeros(P, bool))
+        for i in np.flatnonzero(edge):
+            high = exact_hwm(i, t)
+            exact_dd = (high - exact_balance(i, t)) / high if high > 0 else Fraction(0)
+            # `budget` dan blok koreksi grid di bawah sama-sama memakai mult[i] ini.
+            mult[i] = 1.0 if exact_dd < Fraction(1, 10) else 0.75 if exact_dd < Fraction(1, 5) else 0.5
         budget = rate * eq * mult
         nights = arr["nights"][u]
         allowance = carry[u]
