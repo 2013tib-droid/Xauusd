@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.50, 13 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.51, 13 December 2026)
+
+> **v1.51 · Cloud 4, 13 Des.** [Kriteria dan runbook](XAUUSD_CLOUD4_DATA_20261212.md). D-01 MEDIUM OPEN, berkas campuran tersegel sampai mandat khusus. D-02 LOW OPEN, normalisasi hanya sintetis. #77 D-TZ untuk SHA M1, konfirmasi M15 masih perlu. #80 melaporkan tiga hash cocok. M5, B2 tick, B3 kalender, B17 qualified, B19 pembanding independen dan B5 masih kurang. L5 BLOCKED. B7 NOT ESTABLISHED. P1–P6 BLOCKED, P7 aktif. Phase 04 BLOCKED, pilot NO-GO, profitabilitas UNKNOWN. Basis #80 (`47928d1`).
 
 > Rekonsiliasi #80 pada 13 Des dengan #79 (`00eac4a`). Bukti native dilaporkan owner. Preflight gagal pada RAM dan jam. B7 NOT ESTABLISHED. Manifest historis mencakup holdout sehingga tidak boleh digunakan untuk transfer. D-01 dan D-02 tetap terbuka.
 
