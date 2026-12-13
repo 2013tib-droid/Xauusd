@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.51 | Updated: 13 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.55 | Updated: 13 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**v1.55 · 13 Des · [OSS-D](reports/oss/OSS_D_INTEGRATION_REVIEW.md) · PARTIAL.** Dokumentasi siap ditinjau. Lisensi dan rilis BLOCKED sampai hak kode, atribusi, distribusi data dan paparan publik ditinjau owner. Jalur riset tidak berubah. Phase 04 BLOCKED, pilot NO-GO, B7 NOT ESTABLISHED, profitabilitas UNKNOWN.
+
 **v1.51 · 13 Des · Cloud 4.** [Desain, matriks dan runbook](reports/XAUUSD_CLOUD4_DATA_20261212.md). D-01 MEDIUM dan D-02 LOW terbuka. Hanya model sintetis. Phase 04 BLOCKED, holdout terkunci, pilot NO-GO, B7 NOT ESTABLISHED, profitabilitas UNKNOWN. Basis integrasi #80 (`47928d1`).
 
 **v1.50 (eksekusi native ronde 2, 12 Des siang ±11:20–12:00 jam laptop):** Saat sesi, branch ronde 2 berbasis `ddd18db`. Sesi Claude Code lokal di laptop owner (*owner laptop, bukan CI, bukan review independen*). Tidak ada perubahan kode, order, backtest, akses isi holdout, upload, eviction, atau penghapusan. **MT5:** gagal konek karena **Wi-Fi kantor GUEST** (egress hanya TCP 80/443/53, UDP 123/NTP diblokir, DNS DHCP timeout, DNS difilter); terminal tidak membuka socket ke server, tanpa penolakan akun; akun sama sukses 10–11 Des dari jaringan lain. Bukan autentikasi/terminal; server broker tidak terbukti; jam (−3.752 dtk) pengganggu. Owner akan memakai Wi-Fi non-kantor malam ini. **GOLDmicro:** tidak bisa dibaca ulang (offline); bukti 11 Des tetap: tidak ada di akun; ukuran kontrak emas akun Micro XM tidak terkonfirmasi; 36 skenario tidak dihitung ulang. **Data:** 3 CSV, SHA-256 identik dengan catatan akuisisi; M5/tick tidak ada; D-01 `XAUUSD_M15.csv` mencampur validasi dan holdout tanpa pemisahan fisik; D-02 encoding campur. **B7:** rencana + manifest perencanaan lokal 70 berkas/80,9 MB, tanpa upload; NOT ESTABLISHED. **Storage:** 54 = (150,8−20)/(1,1×2×1,1); 137 = 150,8/1,1 tanpa reserve/staging/temp; B7 wajib paling lambat hari ke-24 sejak collector mulai. **Temp:** 1,6 GB = W-NAT 11 Des 861 MB + pytest Drive 839 MB; ±1,9 GB kandidat, ±193 MB KEEP; tidak ada yang dihapus. **OAuth:** `inspect` exit 4 (DNS) lalu `READ_ONLY_OK`, `REFRESH_VERIFIED`; perkiraan kedaluwarsa Testing 17 Des ±22:00 WIB; `invalid_grant` → exit 2 fail-closed; runbook owner. **Windows:** 3.12.10 = CI, 0 paket menyimpang; `pwsh` tidak ada → 5 tes `windows_store` error (ENV-PWSH-01); baterai 0% kritis; skrip preflight baru GAGAL 2/14 hari ini (RAM, jam). Gate tidak berubah. [Laporan](reports/XAUUSD_NATIVE_EXECUTION_20261212_R2.md)
@@ -84,7 +86,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.51)
+## 2a. Work board (canonical, v1.55)
+
+Pendukung v1.55 · OSS-D menunggu review gabungan dan CI per SHA. Owner memutuskan hak, kanal privat dan publikasi secara terpisah. Tidak ada perubahan fase atau blocker riset.
 
 State v1.51 — D-01 dan D-02 terbuka. Konfirmasi zona M15 dan izin L5 masih diperlukan. Bukti #77 hanya berlaku untuk ekspor M1 yang dipatok.
 
@@ -686,6 +690,14 @@ Source: Claude independent QA, branch claude/xauusd-ls-iqa-final-acceptance-777x
 
 PR #81, `cloud/data-partition-holdout-20261212`, kandidat `ba2f4b5` direkonsiliasi dengan `47928d1`. #76–#80 masuk main sebagai v1.46–v1.50. Uji lokal Linux dengan jsonschema, 28 lulus untuk Cloud 4 (26 awal dan dua uji batas waktu ketersediaan M15) dan satu regresi pengaman B7 lulus. Tidak ada pembacaan CSV owner, uji ACL native atau backtest.
 
+### 13 Desember 2026 — OSS-D (v1.55)
+
+Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb2776fedc98678c`. Nomor 1.52–1.54 sudah dipakai PR paralel #82 dan #84–86. Tidak mengambil statusnya.
+
+- #89 A `66650eb1e9931e160db6e7ce3931c288d6107178`, #88 B1 `0f9e3ae746c7cf6400c7f00da7e630591950a41d`, #87 B2 `c5d96efda02d12a612cb99ba04618b919e744eb4`, #90 C `f173163cb32761bc969b020cb2e3541390b84d7d`. Gunakan satu jalur integrasi.
+- QA lokal `96d5637ffa11ea7aecf69d4d58f314db6ec6b717`. Instalasi bersih pada induk, 321 candle sintetis deterministik, H1 2/2, modul 55 lulus dan 1 dilewati lalu 56/56 dengan jsonschema CI. Kedua fixture identik, paritas 9 kasus, JS tanpa lookahead 4.308 pemeriksaan. Build lokal, dataset, pola rahasia dan tautan repo lulus. CI hosted belum dinilai pada tahap ini.
+- P0 hak dan izin belum terbukti. P1 paparan Pages, atribusi dan pelaporan privat. P2 dependensi minimum. P3 metadata. Lihat [register owner dan batas QA](reports/oss/OSS_D_INTEGRATION_REVIEW.md). Tidak ada izin baru atau penutupan D-01/D-02.
+
 ## 5. Next actions — ordered gates
 
 0. **v1.51 delta.** Tunggu konfirmasi owner untuk zona M15, provenance dan izin L5. Berkas campuran tetap tersegel sampai mandat khusus. B2/B3/B17/B19 dan B5 terbuka.
@@ -789,6 +801,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
 | 1.51 | 2026-12-13 | Cloud 4 · skema partisi, 28 uji sintetis dan runbook. D-01/D-02 belum ditutup. |
+| 1.55 | 2026-12-13 | OSS-D · QA sintetis dan register owner. Lisensi dan publikasi tertahan. |
 | 1.50 | 2026-12-13 | Eksekusi native ronde 2: MT5 BLOCKED oleh Wi-Fi kantor (terdiagnosis, bukan akun); GOLDmicro tidak dibaca ulang; audit data (D-01, D-02); rencana B7 + manifest perencanaan; kapasitas 54 vs 137; audit temp; OAuth s.d. ±17 Des; preflight Windows. Gate tidak berubah. [Laporan](reports/XAUUSD_NATIVE_EXECUTION_20261212_R2.md) |
 | 1.49 | 2026-12-13 | Eksekusi native siang: OA-NAT-02 FIXED (`9e8a188`) + upload `SYNTHETIC_SHA256_VERIFIED`; `restore` baru (`3da96a4`) `RESTORE_SHA256_VERIFIED`; OA-NAT-03 baru; DC-IQA-01 dilokalisasi ke penjadwalan worker di bawah beban CPU, L8 FAILED; MT5 snapshot BLOCKED, tabel USD 100; storage; B19 OPEN; jam −3.750 dtk. Pending review independen. [Laporan](reports/XAUUSD_NATIVE_EXECUTION_20261212.md) |
 | 1.48 | 2026-12-13 | Audit Q21–Q23 tanggal 12 Des, rekonsiliasi dengan #76 dan #77. Gate tetap berlaku. |
