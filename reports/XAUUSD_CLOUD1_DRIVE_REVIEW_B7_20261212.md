@@ -88,8 +88,11 @@ di §2), tetapi untuk data owner nanti **wajib SHA-256 penuh** di manifest dan t
 
 **Cakupan CI.** `phase-02b-low-storage.yml` (diubah di `ddd18db`) menjalankan ketiga berkas tes, tetapi hanya pada
 push ke `main`/tiga branch codex dan `pull_request` ke `main`. PR #79/#80 berbasis branch bertumpuk, bukan `main`, sehingga
-workflow ini **tidak terpicu**; yang jalan hanya "Situs & Uji" (`pages.yml`, tanpa tes Drive). Jadi **belum ada run CI
-atas tes Drive** untuk kode ini. Fixture `windows_store` memanggil `pwsh.exe`; runner Windows GitHub biasanya
+workflow ini **tidak terpicu**; yang jalan hanya "Situs & Uji" (`pages.yml`, tanpa tes Drive). Jadi sampai review ini dimulai **belum ada run CI
+atas tes Drive** untuk kode ini. **Susulan 12 Des 06:38Z:** Cloud 1 memicu workflow lewat `workflow_dispatch` pada
+branch review ini (`f530e02`, kode `scripts/` identik dengan `3cbd8a6`): [run 48940860543](https://github.com/2013tib-droid/Xauusd/actions/runs/48940860543) **success, 9/9 job**. Langkah Drive:
+Linux 84 lulus/5 skip, **Windows 89 lulus** (lima tes DPAPI/NTFS ikut jalan), plus suite low-storage, IQA, reverify dan
+lima sweep fault. Syarat (1) verdict OA-NAT-02 terpenuhi untuk kode ini; pemicu untuk PR bertumpuk tetap perlu dibenahi. Fixture `windows_store` memanggil `pwsh.exe`; runner Windows GitHub biasanya
 menyediakannya, jadi lima tes DPAPI/NTFS bisa berjalan di CI, sedangkan di laptop owner mereka error karena `pwsh`
 tidak terpasang (ENV-PWSH-01, scope Cloud 3). Di Linux kelimanya di-skip.
 
@@ -219,7 +222,7 @@ Dokumentasi Google: [Drive upload](https://developers.google.com/workspace/drive
 | C1-20 | **HIGH** | B7 manifest | Holdout (`XAUUSD_M15.csv`, D-01) masuk cakupan backup tanpa otorisasi dan sebelum pemisahan fisik | Owner + Cloud 4 |
 | C1-25 | **HIGH** | B7 mekanisme | Tidak ada jalur kode untuk mencadangkan G1–G3; sisi S3 hanya verifier (tanpa penulis, `boto3` tak dipatok); protokol hanya menerima AWS S3 | Engineering |
 | C1-01 | MEDIUM | Bukti | SHA uji native `9a28523`/`a8736be` tidak dipublikasikan; klaim isi identik tidak bisa diverifikasi | Claude Laptop |
-| C1-02 | MEDIUM | CI | Tes Drive belum pernah jalan di CI: workflow low-storage hanya terpicu push ke `main`/branch codex dan PR ke `main`; PR #79/#80 berbasis branch bertumpuk | Engineering (`workflow_dispatch`/pemicu) atau retarget ke `main` |
+| C1-02 | MEDIUM → mitigasi | CI | Tes Drive belum pernah jalan di CI sebelum review ini (kini hijau via `workflow_dispatch`, [run 48940860543](https://github.com/2013tib-droid/Xauusd/actions/runs/48940860543)): workflow low-storage hanya terpicu push ke `main`/branch codex dan PR ke `main`; PR #79/#80 berbasis branch bertumpuk | Engineering (`workflow_dispatch`/pemicu) atau retarget ke `main` |
 | C1-10 | MEDIUM | Restore | Restore butuh state DPAPI, jurnal, dan fixture asli di laptop → bukan pemulihan di lingkungan terpisah | Engineering |
 | C1-11 | MEDIUM | Restore | Restore gagal meninggalkan direktori target berisi berkas sebagian + lock, tanpa penanda gagal | Engineering |
 | C1-21 | MEDIUM | B7 manifest | Pemindaian rahasia: hanya < 5 MB, ASCII saja (UTF-16 lolos), tanpa pola nomor akun/email/password; klaim "0 nomor akun" tidak didukung skrip | Engineering + owner |
@@ -241,7 +244,7 @@ Tidak ada temuan CRITICAL: tidak ditemukan jalur yang membocorkan token, menimpa
 
 | Item | Verdict | Alasan singkat |
 |---|---|---|
-| **OA-NAT-02** (`9e8a188`) | **ACCEPTED WITH CONDITIONS** | Guard benar, sempit, fail-closed; tes cukup (15/16 mutan non-ekuivalen). Syarat penutupan: (1) CI hijau pada SHA PR; (2) SHA uji native dipublikasikan atau uji native diulang pada SHA yang ada di GitHub; (3) tes untuk C1-03 |
+| **OA-NAT-02** (`9e8a188`) | **ACCEPTED WITH CONDITIONS** | Guard benar, sempit, fail-closed; tes cukup (15/16 mutan non-ekuivalen). Syarat penutupan: (1) CI hijau — **terpenuhi** ([run 48940860543](https://github.com/2013tib-droid/Xauusd/actions/runs/48940860543), Linux + Windows); (2) SHA uji native dipublikasikan atau uji native diulang pada SHA yang ada di GitHub; (3) tes untuk C1-03 |
 | **Restore** (`3da96a4`) | **PASS WITH LIMITATIONS (mekanisme sintetis)** | Memenuhi §10.4; gagal di lingkungan terpisah dan pembersihan saat gagal; 5 pemeriksaan tanpa tes. Bukan bukti backup aktual |
 | **B4** | **OPEN — belum bisa ditutup** | Butuh: CI hijau, OA-NAT-03 (Cloud 2), uji interupsi native (Cloud 2), keputusan mode OAuth sebelum ±17 Des, C1-10/C1-11 |
 | **B7** | **NOT ESTABLISHED / NOT READY** | Tidak ada mekanisme backup data owner, tidak ada failure domain kedua, manifest belum disetujui dan memuat holdout, tidak ada restore di lingkungan terpisah |
@@ -256,7 +259,7 @@ sintetis **tidak** cukup untuk B7.
 | # | Butir | Status 12 Des |
 |---|---|---|
 | B4-1 | Review independen OA-NAT-01, OA-NAT-02, `restore` | OA-NAT-02 dan restore: **dokumen ini**; OA-NAT-01 pending |
-| B4-2 | CI hijau (Linux + Windows) pada SHA yang akan dipakai, mencakup 3 berkas tes Drive | ✗ workflow low-storage belum terpicu |
+| B4-2 | CI hijau (Linux + Windows) pada SHA yang akan dipakai, mencakup 3 berkas tes Drive | ✔ untuk kode `3cbd8a6` lewat [run 48940860543](https://github.com/2013tib-droid/Xauusd/actions/runs/48940860543) (`f530e02`); ulang pada SHA akhir merge |
 | B4-3 | SHA uji native = SHA di GitHub | ✗ (C1-01) |
 | B4-4 | Upload sintetis native `SYNTHETIC_SHA256_VERIFIED` | ✔ reported |
 | B4-5 | OA-NAT-03 diperbaiki atau diterima tertulis | ✗ (Cloud 2) |
