@@ -186,9 +186,25 @@ def _sesi_dari_jam(jam):
     return next((nama for nama, (a, b) in SESI.items() if a <= jam < b), None)
 
 
-def audit(trades, *, tahap, equity_awal=None):
-    """Tandai pelanggaran yang bisa dideteksi dari jurnal. Mengubah trades di tempat."""
+def _cek_spek_lot(spek_lot):
+    """Validasi dict spek lot broker {min_lot, lot_step, max_lot}; kembalikan Fraction-nya."""
+    try:
+        mn, st, mx = (Fraction(str(spek_lot[k])) for k in ("min_lot", "lot_step", "max_lot"))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise JurnalError(f"spek lot tidak lengkap atau bukan angka: {exc}") from None
+    if not (0 < st <= mn <= mx) or (mn / st).denominator != 1:
+        raise JurnalError("spek lot tidak sah: butuh 0 < lot_step <= min_lot <= max_lot, min_lot kelipatan step")
+    return mn, st, mx
+
+
+def audit(trades, *, tahap, equity_awal=None, spek_lot=None):
+    """Tandai pelanggaran yang bisa dideteksi dari jurnal. Mengubah trades di tempat.
+
+    `spek_lot` (opsional) = {min_lot, lot_step, max_lot} dari profil broker. Lot jurnal di
+    bawah minimum, di atas maksimum, atau bukan kelipatan step tidak mungkin dieksekusi broker
+    itu: tandanya salah catat atau akun/simbol berbeda (TRADING_PLAN §3.2)."""
     trades = list(trades)
+    lot_rule = _cek_spek_lot(spek_lot) if spek_lot is not None else None
     _check_journal_order(trades)
     batas_pct = RISIKO[tahap]
     if equity_awal is not None and (not math.isfinite(equity_awal) or equity_awal <= 0):
@@ -204,6 +220,15 @@ def audit(trades, *, tahap, equity_awal=None):
             t.catatan_data.append("jurnal legacy: waktu exit, fill dan biaya belum direkonsiliasi")
         if equity is None:
             t.catatan_data.append("equity awal belum tersedia")
+        if lot_rule is not None:
+            mn, st, mx = lot_rule
+            lot = Fraction(str(t.lot))
+            if lot < mn:
+                p.append(f"§3.2 lot {t.lot:g} < lot minimum {float(mn):g}: tidak dapat dieksekusi broker ini")
+            elif lot > mx:
+                p.append(f"§3.2 lot {t.lot:g} > lot maksimum {float(mx):g}")
+            if (lot / st).denominator != 1:
+                p.append(f"§3.2 lot {t.lot:g} bukan kelipatan lot_step {float(st):g}")
         if Fraction(str(t.risiko_usd)) < risk:
             p.append(f"§3 risiko dilaporkan {t.risiko_usd:.2f} USD < risiko dihitung {float(risk):.2f} USD")
         if t.exit_time is not None and abs(Fraction(str(t.hasil_r)) - hasil) > Fraction(1, 100):
@@ -340,13 +365,13 @@ def evaluasi(trades, *, strategi, tahap, acuan, equity_awal=None):
     _require_qualified_reference(acuan)
 
 
-def analisis_sintetis(trades, *, strategi, tahap, acuan, equity_awal=None):
+def analisis_sintetis(trades, *, strategi, tahap, acuan, equity_awal=None, spek_lot=None):
     """Diagnostik mekanika dengan fixture sintetis, tanpa kelayakan operasional."""
     if tahap not in TAHAP:
         raise JurnalError(f"tahap harus salah satu dari {tuple(TAHAP)}")
     if equity_awal is None:
         raise JurnalError("audit perbandingan wajib --equity untuk memeriksa batas risiko")
-    audit(trades, tahap=tahap, equity_awal=equity_awal)
+    audit(trades, tahap=tahap, equity_awal=equity_awal, spek_lot=spek_lot)
     milik = [t for t in trades if t.strategi == strategi]
     m = metrik(milik)
     m_akun = metrik(trades)
