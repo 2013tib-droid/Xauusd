@@ -27,14 +27,14 @@ lane mengunggah objek baru dengan trace aktif.
 3. Python 3.12.x/3.13.x dengan `requirements-drive-oauth.txt` (`pip check` bersih). Venv lama
    `DriveOAuth-main060ab84\.venv` boleh dipakai bila `pip check` bersih (dependensi tidak berubah).
 4. Jaringan langsung tanpa proxy: `$env:HTTPS_PROXY`, `$env:ALL_PROXY` kosong (fault injection menolak proxy).
-   Wi-Fi rumah dianjurkan (laporan v1.49: Wi-Fi kantor tamu).
+   Wi-Fi rumah dianjurkan (laporan v1.50: Wi-Fi kantor tamu).
 5. Disk: volume sistem punya cadangan 20 GB + 200 MiB (alat menolak sendiri bila kurang). Drive bebas ≥ 50 GB.
-6. Charger tercolok (baterai 0%, B22). Jam laptop boleh meleset: trace memakai jam monotonic.
+6. Charger tercolok (baterai 0%, B22). Preflight Windows harus lulus, termasuk pemeriksaan jam. Trace monotonic hanya mengukur durasi.
 7. Tes sintetis lulus di laptop:
    ```powershell
    & $python -m pytest -q -rs scripts\low_storage\test_oa_nat_03_transfer_recovery.py --basetemp "$env:LOCALAPPDATA\QuantLab\pytest-oanat03"
    ```
-   Harapkan `36 passed, 1 xfailed`. Hasil lain → BLOCKED, laporkan output.
+   Harapkan `38 passed, 1 xfailed`. Hasil lain → BLOCKED, laporkan output.
 
 ## 2. Siapkan lane (ulangi untuk `a`, `b`, `c`)
 

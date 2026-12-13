@@ -11,7 +11,7 @@ M = [
  ("N5", L, '        return index == self.plan.chunk', '        return index == self.plan.chunk + 1', "chunk fault off-by-one"),
  ("N6", L, '        if after != "PUBLISHED":\n            return "FALSE_SUCCESS"', '        if False:\n            return "FALSE_SUCCESS"', "false success tak terdeteksi"),
  ("N7", L, '        published = state.get("published") and roles["publication"] == "pinned"', '        published = True', "published tanpa flag"),
- ("N8", L, '        return {"version": info.get("version"),', '        return {"id": info.get("id"), "version": info.get("version"),', "trace bocor ID"),
+ ("N8", L, '        return {"version": decimal("version"),', '        return {"id": info.get("id"), "version": decimal("version"),', "trace bocor ID"),
  ("N10", L, '            connection.sock.shutdown(socket.SHUT_WR)', '            connection.send(b"Y" * 10**7)', "send_partial mengirim sisa body"),
  ("N11", L, '            if plan.action == "kill":\n                self.tracer.record(kind="fault-exit", code=KILL_EXIT)\n                self.terminate(KILL_EXIT)', '            pass', "kill tidak menghentikan proses"),
 ]

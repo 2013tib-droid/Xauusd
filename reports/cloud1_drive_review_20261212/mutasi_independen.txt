@@ -1,0 +1,40 @@
+Mutation testing independen Cloud 1 — 12 Des 2026, Linux, Python 3.13, venv requirements-drive-oauth.txt + pin CI.
+Snapshot kode: 3cbd8a63510b184d38520910a476d18b60d88ba8 (isi scripts/low_storage/drive_diagnostic.py = 3da96a4).
+Suite: test_drive_diagnostic.py + test_oa_nat_02_session_url.py + test_drive_diagnostic_restore.py (seperti CI low-storage), tanpa -x.
+Baseline tanpa mutan: 84 passed, 5 skipped (DPAPI/NTFS Windows).
+G09 dan R17 pada run pertama memakai pola yang membuat SyntaxError (bukan kill sah); pola diperbaiki di mutate.py dan
+keduanya dijalankan ulang — baris di bawah adalah hasil run ulang.
+G01 no-scheme: KILLED :: 1 failed, 83 passed, 5 skipped in 4.73s
+G02 no-netloc: KILLED :: 5 failed, 79 passed, 5 skipped in 5.37s
+G03 no-path: KILLED :: 3 failed, 81 passed, 5 skipped in 5.11s
+G04 no-fragment: KILLED :: 1 failed, 83 passed, 5 skipped in 4.91s
+G05 non-strict-parse: KILLED :: 2 failed, 82 passed, 5 skipped in 5.84s
+G06 drop-blank-values: SURVIVED :: 84 passed, 5 skipped in 5.52s
+G07 no-dup-check: KILLED :: 2 failed, 82 passed, 5 skipped in 4.96s
+G08 upload-id-optional: KILLED :: 1 failed, 83 passed, 5 skipped in 5.03s
+G09 unknown-key-allowed: KILLED :: 2 failed, 82 passed, 5 skipped in 5.78s
+G10 no-echo-check: KILLED :: 2 failed, 82 passed, 5 skipped in 4.84s
+G11 no-opaque-check: KILLED :: 4 failed, 80 passed, 5 skipped in 4.91s
+G12 opaque-allow-empty: KILLED :: 1 failed, 83 passed, 5 skipped in 5.33s
+G13 opaque-no-max: KILLED :: 1 failed, 83 passed, 5 skipped in 4.90s
+G14 opaque-allow-space: KILLED :: 1 failed, 83 passed, 5 skipped in 5.19s
+G15 opaque-search-not-full: KILLED :: 3 failed, 81 passed, 5 skipped in 5.06s
+G16 guard-disabled: KILLED :: 18 failed, 66 passed, 5 skipped in 6.76s
+G17 echo-allows-missing-upload-type: SURVIVED :: 84 passed, 5 skipped in 5.39s
+R01 no-published-check: KILLED :: 1 failed, 83 passed, 5 skipped in 4.54s
+R02 no-absolute-check: KILLED :: 1 failed, 83 passed, 5 skipped in 5.38s
+R03 no-exists-check: KILLED :: 1 failed, 83 passed, 5 skipped in 4.96s
+R04 no-store-equal: KILLED :: 1 failed, 83 passed, 5 skipped in 5.06s
+R05 no-store-nested: SURVIVED :: 84 passed, 5 skipped in 5.19s
+R06 no-git-check: SURVIVED :: 84 passed, 5 skipped in 4.69s
+R07 no-record-id-check: SURVIVED :: 84 passed, 5 skipped in 4.92s
+R08 no-version-check: SURVIVED :: 84 passed, 5 skipped in 5.40s
+R09 no-local-size-check: SURVIVED :: 84 passed, 5 skipped in 4.95s
+R10 no-local-digest-check: KILLED :: 1 failed, 83 passed, 5 skipped in 5.19s
+R11 mkdir-exist-ok: SURVIVED :: 84 passed, 5 skipped in 5.21s
+R12 empty-skip-match: SURVIVED :: 84 passed, 5 skipped in 5.12s
+R13 empty-open-w: SURVIVED :: 84 passed, 5 skipped in 5.29s
+R14 no-final-recheck: SURVIVED :: 84 passed, 5 skipped in 5.30s
+R15 restore-no-grant: KILLED :: 1 failed, 83 passed, 5 skipped in 5.15s
+R16 restore-with-write: SURVIVED :: 84 passed, 5 skipped in 5.94s
+R17 skip-publication: KILLED :: 1 failed, 83 passed, 5 skipped in 5.47s

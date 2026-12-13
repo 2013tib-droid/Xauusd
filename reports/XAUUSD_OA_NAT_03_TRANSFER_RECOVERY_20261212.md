@@ -1,5 +1,15 @@
 # OA-NAT-03 dan pemulihan transfer terputus — laporan engineering Cloud 2
 
+## Rekonsiliasi v1.53 · 13 Des 2026
+
+Basis baru `main` di `d48506e`, termasuk #79–#82. OA-NAT-03 OPEN. Perubahan versi selama pembacaan ulang mereproduksi penolakan di lingkungan sintetis. Penyebab di Drive belum terbukti. `VersionChanged` tetap menolak objek tanpa retry otomatis. Pemulihan transfer terputus baru diuji secara sintetis. B4 OPEN dan B7 NOT ESTABLISHED.
+
+- Status kini mencocokkan ID, folder induk, kunci arsip, versi dan ukuran. Nilai metadata dan rentang byte yang tidak sesuai format tidak disalin ke trace. Pesan penolakan dibatasi pada kalimat tetap.
+- Regresi Linux Python 3.12 mencatat 177 lulus, 5 dilewati (DPAPI dan NTFS Windows), 1 xfail ketat. Uji ulang khusus OA-NAT-03 mencatat 38 lulus dan 1 xfail. Uji yang diharapkan gagal hanya menerima `VersionChanged` dan tetap strict. Anchor mutasi N8 disesuaikan dengan format baru. Hasil mutasi di bawah berasal dari snapshot awal.
+- Runbook native mensyaratkan preflight Windows termasuk jam, dan persetujuan owner terpisah per lane. Tidak ada akses Drive aktual.
+
+## Snapshot awal Cloud 2
+
 Tanggal: 12 Desember 2026 · Pelaksana: Claude Cloud 2 (engineering implementer, *bukan* review independen)
 Branch: `cloud/oa-nat-03-transfer-recovery-20261212`, ditumpuk di atas `3cbd8a6`
 (`claude/native-round2-20261212`, log v1.49), yang berisi `9e8a188`, `3da96a4`, `ddd18db`.

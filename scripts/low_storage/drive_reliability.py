@@ -40,7 +40,15 @@ DROP_KILL_EXIT = 76
 ROLES = ("empty", "one-byte", "multi-chunk", "publication")
 FAULT_ACTIONS = ("cut", "kill", "drop", "dropkill")
 FAULT_COMMANDS = ("upload", "interrupt", "resume")
-SAFE_MESSAGE = re.compile(r"[A-Za-z0-9 _:(),.'-]{1,200}")
+SAFE_MESSAGES = {
+    "Fault injection is limited to synthetic upload commands",
+    "Separate explicit authorization required for this write",
+    "Remote metadata conflicts with archive identity",
+    "Remote object version differs from the pinned version",
+    "Remote object changed during readback",
+    "Trace must be a new absolute file outside the lane folder",
+    "Fault BYTES must be smaller than the planned request body",
+}
 
 
 def window_key():
@@ -83,7 +91,7 @@ class Tracer:
             if isinstance(state.get(name), dict) and state[name].get("id"):
                 self.ids[state[name]["id"]] = "reservation"
         for role, file_id in ((state.get("plan") or {}).get("ids") or {}).items():
-            self.ids[file_id] = role
+            self.ids[file_id] = role if role in ROLES else "other"
         for record in ((state.get("journal") or {}).get("objects") or {}).values():
             role = self.keys.get(record.get("key"))
             if role:
@@ -95,6 +103,10 @@ class Tracer:
         return self.ids.get(file_id, "other")
 
     def record(self, **event):
+        for field in ("content_range", "server_range", "range"):
+            if field in event and not re.fullmatch(r"bytes[ =](?:[0-9]+-[0-9]+|\*)(?:/(?:[0-9]+|\*))?",
+                                                   str(event[field])):
+                event[field] = None
         event = {"seq": len(self.events), "t_ms": round((self.clock() - self.start) * 1000), **event}
         self.events.append(event)
         if self.stream is not None:
@@ -137,8 +149,14 @@ class Tracer:
         if role and info.get("id"):
             self.ids[info["id"]] = role
         sha = info.get("sha256Checksum")
-        return {"version": info.get("version"), "size": info.get("size"), "trashed": info.get("trashed"),
-                "sha256_prefix": sha[:12] if isinstance(sha, str) else None}
+        def decimal(field):
+            value = info.get(field)
+            return value if re.fullmatch(r"[0-9]{1,20}", str(value)) else None
+
+        trashed = info.get("trashed")
+        return {"version": decimal("version"), "size": decimal("size"),
+                "trashed": trashed if isinstance(trashed, bool) else None,
+                "sha256_prefix": sha[:12] if re.fullmatch(r"[0-9a-fA-F]{64}", str(sha)) else None}
 
 
 class TracingExchange:
@@ -321,10 +339,14 @@ def classify(state, remote):
     for role in ROLES:
         record = records.get(keys[role])
         info = remote(plan[role]) if role in plan else None
-        if record is not None and record.get("id") != plan.get(role):
+        if record is not None and (not plan.get(role) or record.get("id") != plan[role]
+                                     or record.get("key") != keys[role]):
             roles[role] = "journal-conflict"
         elif info is not None and record is not None and (
-                int(info["size"]) != record["bytes"]
+                info.get("id") != plan[role] or info.get("parents") != [state["folder"]]
+                or (info.get("appProperties") or {}).get("archiveKey") != keys[role]
+                or not re.fullmatch(r"[0-9]+", str(info.get("version")))
+                or str(info.get("size")) != str(record["bytes"])
                 or info.get("sha256Checksum") not in (None, record["sha256"])
                 or info.get("trashed") is not False):
             roles[role] = "remote-conflict"
@@ -417,7 +439,7 @@ def refusal(error):
     name = type(error).__name__
     message = str(error)
     if (isinstance(error, RemoteError) and type(error).__module__.startswith("scripts.low_storage")
-            and SAFE_MESSAGE.fullmatch(message)):
+            and message in SAFE_MESSAGES):
         return f"LANE_REFUSED class={name} reason={message}"
     return f"LANE_REFUSED class={name}"
 

@@ -277,7 +277,7 @@ def test_async_version_bump_reproduces_native_signature(lane, roles, refusals):
     assert outcomes == ["UNCONFIRMED_REMOTE_COMPLETE", "UPLOADED_NOT_PUBLISHED"][:refusals]
 
 
-@pytest.mark.xfail(strict=True, reason="OA-NAT-03 OPEN: perilaku Drive belum terkonfirmasi native; "
+@pytest.mark.xfail(strict=True, raises=VersionChanged, reason="OA-NAT-03 OPEN: perilaku Drive belum terkonfirmasi native; "
                                        "perbaikan menunggu trace (runbook OA-NAT-03 lane A)")
 def test_first_publication_survives_async_version_bump(lane):
     lane.api.bump_after = {"multi-chunk": 2, "publication": 2}
@@ -605,3 +605,24 @@ print("NOT KILLED")
     assert result.returncode == reliability.KILL_EXIT and "NOT KILLED" not in result.stdout
     events = [json.loads(line) for line in trace.read_text().splitlines()]
     assert [e["kind"] for e in events] == ["fault", "fault-exit"] and events[0]["sent_bytes"] == 10
+
+
+def test_status_checks_published_identity(lane):
+    lane.run("upload", grant=WRITE["upload"])
+    state = lane.store.load()
+    drive = Drive(DriveConfig(state["folder"], lambda: "synthetic-access"), lane.api)
+    assert reliability.classify(state, drive.metadata)["window"] == "PUBLISHED"
+    for change in ({"parents": ["other"]}, {"id": "other"}, {"appProperties": {}}, {"version": None}):
+        def altered(file_id):
+            return {**drive.metadata(file_id), **change}
+
+        assert reliability.classify(state, altered)["window"] == "INCONSISTENT"
+
+
+def test_trace_rejects_unstructured_metadata():
+    tracer = reliability.Tracer(io.StringIO())
+    marker = "SYNTHETIC PRIVATE VALUE"
+    info = dict.fromkeys(("version", "size", "trashed", "sha256Checksum"), marker)
+    tracer.record(server_range=marker, content_range=marker, **tracer.describe(info))
+    assert marker not in tracer.stream.getvalue()
+    assert marker not in reliability.refusal(RemoteError(marker))
