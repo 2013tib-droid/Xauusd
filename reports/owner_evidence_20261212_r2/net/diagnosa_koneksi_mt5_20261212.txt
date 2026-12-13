@@ -1,0 +1,56 @@
+Diagnosa koneksi MT5 — laptop owner, 12 Des 2026 ±11:20–11:35 jam lokal (jam lokal tertinggal ±3.750 dtk).
+Read-only. Tidak ada perubahan DNS, firewall, proxy, hosts, jam, akun, atau pengaturan keamanan.
+Satu peluncuran terminal lewat mt5.initialize (tanpa argumen login; terminal memakai akun tersimpan), lalu ditutup normal.
+
+1. JARINGAN
+   Adapter     : Wi-Fi Intel AC 9560, SSID "GUEST" (WPA3-Personal, sinyal 90%), profil Windows Public, IPv4Connectivity=Internet
+   IP lokal    : 10.197.16.35/20, gateway 10.197.31.254 (ICMP tidak dibalas)
+   IP publik   : 103.28.107.150  (login sukses 9–11 Des tercatat dari 27.131.1.x dan 182.6.42.x -> jaringan berbeda)
+   DNS DHCP    : 202.152.0.2, 202.152.5.36
+
+   DNS:
+   - Resolve-DnsName www.mql5.com langsung ke 202.152.0.2 dan 202.152.5.36: TIMEOUT 7,0 dtk (keduanya)
+   - lewat 8.8.8.8: OK 152 ms; lewat 1.1.1.1: OK 20 ms; DNS-over-TCP ke 8.8.8.8/1.1.1.1 OK
+   - getaddrinfo sistem (System.Net.Dns), 7 nama x 5 putaran, cache dibersihkan tiap putaran: 29 OK / 6 GAGAL (17%)
+       www.xm.com xxxxo | mt5.xm.com xoooo | www.mql5.com xoooo | github.com, api.github.com, www.google.com, time.windows.com ooooo
+   - git fetch (Git Bash) gagal "Could not resolve host: github.com" 2x, lalu berhasil pada percobaan berikutnya
+   - Jawaban DNS ditulis ulang oleh jaringan: portquiz.net -> 100.127.124.216 (ruang CGNAT 100.64/10) lewat 8.8.8.8,
+     1.1.1.1 DAN 9.9.9.9; IP publik aslinya 35.180.139.74. Artinya DNS ke resolver publik pun dicegat/difilter.
+
+   Egress (ke IP literal, timeout 5 dtk):
+   - TCP 80, 443, 53: TERBUKA
+   - TCP 22, 1443, 1950, 3000, 4444, 5000, 8080, 8443: DIBLOKIR (diuji ke 35.180.139.74 yang mendengar di semua port)
+   - UDP 123 (NTP ke time.google 216.239.35.0): DIBLOKIR -> menjelaskan W32Time "Local CMOS Clock" / NTP timeout
+   - ICMP ke 1.1.1.1, 8.8.8.8, gateway: tidak dibalas
+   - HTTPS ke api.github.com, google generate_204: OK
+   Kesimpulan jaringan: Wi-Fi tamu dengan kebijakan egress ketat (hanya web), DNS DHCP tidak sehat, dan filter DNS.
+
+2. JAM
+   Lokal 04:23:08 UTC vs header Date Google 05:25:40 GMT (selisih ±3.752 dtk) — sama dengan sesi siang (±3.750).
+   W32Time: Leap Indicator 3 (not synchronized), sumber Local CMOS Clock. NTP tidak mungkin sinkron di jaringan ini (UDP 123 diblokir).
+
+3. TERMINAL MT5 (C:\Program Files\MetaTrader 5, build 6380, data D0E8209F…)
+   - Proses terminal sehat: responding=True, MCP lokal 127.0.0.1:22346 LISTEN.
+   - Tidak ada satu pun koneksi TCP keluar milik proses terminal selama ±7 menit (Get-NetTCPConnection).
+   - Jurnal 12 Des 11:27:17 start -> 11:27:31 "connection to XMGlobal-MT5 2 lost" (14 dtk), tanpa "authorized",
+     tanpa "invalid account"/"authorization ... failed" dari server dagang, tanpa "scanning network". MQL5.community
+     "authorization failed" (layanan komunitas, bukan server broker).
+   - Pola sama 12 Des 10:52 dan 9 Des 21:37/21:44 (9 Des pulih 22:08 lewat Access Server DE).
+     10 Des 21:46 dan 11 Des 21:33: "authorized ... through Access Server SG (ping 196,52 ms)", sinkron 1644–1645 simbol,
+     "demo account - hedging mode".
+   - Akun yang dicoba identik dengan akun yang sukses 9–11 Des (SHA-256 nomor akun 73af0b0b…, nomor tidak dicatat).
+   - mt5.initialize(timeout=120000): IPC timeout (-10005) setelah 130,8 dtk. Skrip berhenti sebelum panggilan simbol mana pun.
+   - Judul jendela saat terputus: "...: Demo Account - Netting - XM Global Limited". API 11 Des: margin_mode=2
+     (RETAIL_HEDGING), jurnal: "hedging mode". Judul saat offline tidak dipakai sebagai bukti tipe akun.
+
+4. KLASIFIKASI PENYEBAB
+   | Kandidat            | Bukti                                                                 | Penilaian |
+   | Jaringan            | Wi-Fi tamu: egress non-web diblokir, DNS DHCP timeout, DNS difilter; IP publik berbeda dari login sukses | PENYEBAB PALING MUNGKIN |
+   | Autentikasi         | Tidak ada penolakan login dari server; akun sama sukses 10–11 Des; terminal tidak sampai membuka socket | TIDAK DIDUKUNG |
+   | Server broker       | Tidak bisa diuji langsung (alamat access point terenkripsi di servers.dat); website XM resolve | TIDAK TERBUKTI, tidak bisa dikecualikan penuh |
+   | Terminal            | Proses sehat, build sama dengan sesi sukses 11 Des                     | TIDAK DIDUKUNG |
+   | Jam Windows         | Selisih ±62 menit; tetapi kegagalan terjadi sebelum ada socket ke server | FAKTOR PENGGANGGU, bukan penjelas utama; dikecualikan setelah uji di jaringan lain |
+   | Python IPC          | IPC timeout adalah akibat: initialize menunggu terminal yang tidak tersambung | AKIBAT, bukan sebab |
+
+   Mekanisme persisnya (port non-443, DPI pada 443, atau filter DNS nama access point) tidak bisa dipastikan tanpa
+   alamat access point. Uji pembeda: jalankan terminal di jaringan yang sukses 10–11 Des (atau hotspot ponsel).

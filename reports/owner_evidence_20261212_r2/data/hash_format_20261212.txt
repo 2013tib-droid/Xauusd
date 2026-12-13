@@ -1,0 +1,33 @@
+Audit metadata data lokal — 12 Des 2026. SHA-256 + baris header saja. Tidak ada baris harga yang dibaca/ditampilkan.
+Untuk berkas UTF-16 dipakai pola newline 0a00; jumlah baris = jumlah newline sesudah header.
+
+XAUUSD_M15.csv
+  bytes=5,832,983 mtime=2026-12-08 22:19 encoding=ASCII/UTF-8 tanpa BOM crlf=92,935
+  sha256=df7bcb698fe7464d7c1d11476380ec19b12de68aa254571c52dc11673d77a022
+  tercatat=COCOK (owner_20261210 cekdata)
+  header=<DATE> | <TIME> | <OPEN> | <HIGH> | <LOW> | <CLOSE> | <TICKVOL> | <VOL> | <SPREAD>  delimiter=TAB  baris_data=92,934
+
+XAUUSD_M15_2020_2022.csv
+  bytes=8,843,658 mtime=2026-12-09 23:05 encoding=UTF-16LE (BOM) crlf=70,906
+  sha256=335d2db9ca2f2c432e2843437f8b93192ebe9b887143ab823ecf611bbd481943
+  tercatat=COCOK (OWNER_EXECUTION_20261209 §tabel akuisisi)
+  header=<DATE> | <TIME> | <OPEN> | <HIGH> | <LOW> | <CLOSE> | <TICKVOL> | <VOL> | <SPREAD>  delimiter=TAB  baris_data=70,905
+
+XAUUSD_M1_2020_2022.csv
+  bytes=64,954,883 mtime=2026-12-09 23:05 encoding=ASCII/UTF-8 tanpa BOM crlf=1,062,424
+  sha256=a5d935ee118f752645eaba647e347f98c6a5a9c0514e59d23b6b8548eee625a2
+  tercatat=COCOK (OWNER_EXECUTION_20261209 + 20261211_LANJUTAN)
+  header=<DATE> | <TIME> | <OPEN> | <HIGH> | <LOW> | <CLOSE> | <TICKVOL> | <VOL> | <SPREAD>  delimiter=TAB  baris_data=1,062,423
+
+cek_data.txt
+  bytes=2,602 mtime=2026-12-08 22:41 encoding=UTF-8 (BOM) crlf=56
+  sha256=d291980ace5a0a94f10decbfd00e6edece19414344855e86d76d6988c9691c83
+
+cek_data_athens.txt
+  bytes=1,935 mtime=2026-12-08 22:36 encoding=UTF-8 (BOM) crlf=45
+  sha256=8120cb781c87dc57da9e50e3bfd49b12f47924d5448189fb090371da04284c15
+
+cek_data_2020_2022.txt
+  bytes=2,997 mtime=2026-12-09 23:06 encoding=ASCII/UTF-8 tanpa BOM crlf=60
+  sha256=8fa7d8607fa159727a73939c58d557ffa1de3bc617c83377431abf7eb968603a
+
