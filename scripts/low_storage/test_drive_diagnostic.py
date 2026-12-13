@@ -595,10 +595,13 @@ def windows_store(tmp_path, request):
 
             guide = Path(__file__).resolve().parents[2] / "reports/XAUUSD_GOOGLE_DRIVE_OAUTH_OWNER_RUNBOOK.md"
             setup = guide.read_text(encoding="utf-8").split("$sid = ", 1)[1].split('icacls "$priv"', 1)[0]
-            subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command",
-                            "$priv = $env:XAUUSD_TEST_PRIVATE_ROOT\n$sid = " + setup],
-                           env={**os.environ, "XAUUSD_TEST_PRIVATE_ROOT": str(root)},
-                           check=True, capture_output=True)
+            acl = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command",
+                                  "$priv = $env:XAUUSD_TEST_PRIVATE_ROOT\n$sid = " + setup],
+                                 env={**os.environ, "XAUUSD_TEST_PRIVATE_ROOT": str(root)},
+                                 capture_output=True, text=True, errors="replace")
+            if acl.returncode:
+                pytest.fail(f"Runbook ACL block failed under {shell} {major} (exit {acl.returncode}):\n"
+                            f"{acl.stderr.strip()[-2000:]}", pytrace=False)
             yield oauth.WindowsStore(root)
         finally:
             win32security.SetTokenInformation(token, win32security.TokenOwner, default_owner)
