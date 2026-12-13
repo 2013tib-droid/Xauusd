@@ -1,0 +1,64 @@
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=connect recovery=False dispatch_ns=1547000000 execution_ns=0 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=1547000000
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=230534
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=False dispatch_ns=0 execution_ns=0 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=0
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:263 journal_commit kind=BATCH elapsed_ns=0
+INFO     xauusd.realtime.market_data.tick_capture:tick_capture.py:265 batch_committed cursor_ms=1797004510000 processing_ns=16000000 freshness_ms=None
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=629557 overdue_ms=569557 deferred=0 growth=0
+INFO     xauusd.realtime.market_data.tick_capture:tick_capture.py:288 recovery_degraded=budget_deferral deferrals=1 remaining_s=-0.794
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:417 poll_schedule late_ns=594000000
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=200558
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=False dispatch_ns=0 execution_ns=0 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=0
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:263 journal_commit kind=BATCH elapsed_ns=15000000
+INFO     xauusd.realtime.market_data.tick_capture:tick_capture.py:265 batch_committed cursor_ms=1797004540000 processing_ns=15000000 freshness_ms=None
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=629562 overdue_ms=569562 deferred=0 growth=0
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=141000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=141000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=31000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=141000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=141000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:417 poll_schedule late_ns=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=171551
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=False dispatch_ns=0 execution_ns=0 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=0
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:263 journal_commit kind=BATCH elapsed_ns=0
+INFO     xauusd.realtime.market_data.tick_capture:tick_capture.py:265 batch_committed cursor_ms=1797004570000 processing_ns=0 freshness_ms=None
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=630555 overdue_ms=566555 deferred=0 growth=0
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=32000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=140000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=140000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=31000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:417 poll_schedule late_ns=15000000
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=142567
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=False dispatch_ns=0 execution_ns=0 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=0
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:263 journal_commit kind=BATCH elapsed_ns=16000000
+INFO     xauusd.realtime.market_data.tick_capture:tick_capture.py:265 batch_committed cursor_ms=1797004600000 processing_ns=16000000 freshness_ms=None
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=631584 overdue_ms=563584 deferred=0 growth=0
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=141000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=141000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=31000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=140000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=140000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=32000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:417 poll_schedule late_ns=0
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:228 capture_degraded=cursor_lag lag_ms=113566
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=False dispatch_ns=0 execution_ns=0 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=0
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:263 journal_commit kind=BATCH elapsed_ns=0
+INFO     xauusd.realtime.market_data.tick_capture:tick_capture.py:265 batch_committed cursor_ms=1797004630000 processing_ns=0 freshness_ms=None
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:273 recovery_degraded=backlog oldest_ms=632567 overdue_ms=560567 deferred=0 growth=0
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=141000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=141000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=31000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:225 sdk_latency operation=pages recovery=True dispatch_ns=0 execution_ns=125000000 serialization_ns=0 ipc_ns=0 scheduling_ns=0 total_ns=125000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=63000000
+DEBUG    xauusd.realtime.market_data.sdk_worker:sdk_worker.py:247 sdk_deadline operation=pages recovery=True deadline_ns=150000000 elapsed_ns=156000000 worker_started_ns=15000000 worker_finished_ns=156000000 worker_serialized_ns=156000000
+DEBUG    xauusd.realtime.market_data.tick_capture:tick_capture.py:324 journal_commit kind=RECOVERY elapsed_ns=47000000
+WARNING  xauusd.realtime.market_data.tick_capture:tick_capture.py:328 recovery_degraded=SDK_TIMEOUT
+ERROR    xauusd.realtime.market_data.tick_capture:tick_capture.py:123 collector_stopped reason=RECOVERY_SESSION_LOST
+INFO     xauusd.realtime.market_data.tick_capture:tick_capture.py:423 collector_shutdown worker_restarts=0 sdk_failures={'SDK_TIMEOUT': 1} budget_deferrals=1

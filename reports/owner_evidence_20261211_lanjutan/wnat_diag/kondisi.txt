@@ -1,0 +1,28 @@
+﻿[sebelum] 2026-12-11T22:52:22.7383258+07:00 ram_free_gib=0.69 cpu_load_pct=77 proses_python=0 top=chrome x20 2359MiB; svchost x92 1435MiB; Code x15 1283MiB; Memory Compression x1 578MiB; claude x3 326MiB
+durasi_dtk=4.3
+[sesudah] 2026-12-11T22:52:28.7502352+07:00 ram_free_gib=0.83 cpu_load_pct=63 proses_python=0 top=chrome x20 2399MiB; svchost x92 1434MiB; Code x15 1356MiB; claude x3 326MiB; Memory Compression x1 322MiB
+[run1-sebelum] 2026-12-11T22:52:41.4433440+07:00 ram_free_gib=0.76 cpu_load_pct=36 proses_python=0 top=chrome x20 2297MiB; svchost x92 1432MiB; Code x15 1424MiB; Memory Compression x1 366MiB; claude x3 337MiB
+run1 exit=0 durasi_dtk=92.7
+[run1-sesudah] 2026-12-11T22:54:15.5372830+07:00 ram_free_gib=0.99 cpu_load_pct=24 proses_python=0 top=chrome x22 2701MiB; svchost x92 1419MiB; Code x15 1157MiB; Memory Compression x1 376MiB; claude x3 308MiB
+[dc1-sebelum] 2026-12-11T22:55:03.8023972+07:00 ram_free_gib=0.97 cpu_load_pct=28 proses_python=0 top=chrome x22 2652MiB; svchost x92 1430MiB; Code x15 1199MiB; Memory Compression x1 348MiB; claude x3 309MiB
+dc1 hasil: 1 failed in 18.51s
+[dc2-sebelum] 2026-12-11T22:55:26.0128568+07:00 ram_free_gib=1.04 cpu_load_pct=24 proses_python=0 top=chrome x22 2508MiB; svchost x92 1432MiB; Code x15 1212MiB; Memory Compression x1 343MiB; claude x3 302MiB
+dc2 hasil: 1 passed in 25.75s
+[dc3-sebelum] 2026-12-11T22:55:55.0136293+07:00 ram_free_gib=1.06 cpu_load_pct=36 proses_python=0 top=chrome x24 2617MiB; svchost x92 1432MiB; Code x15 1185MiB; Memory Compression x1 402MiB; claude x3 303MiB
+dc3 hasil: 1 passed in 25.86s
+[dc4-sebelum] 2026-12-11T22:56:23.9760592+07:00 ram_free_gib=1.24 cpu_load_pct=12 proses_python=0 top=chrome x24 2457MiB; svchost x91 1418MiB; Code x15 1169MiB; Memory Compression x1 468MiB; claude x3 304MiB
+dc4 hasil: 1 passed in 25.85s
+[dc5-sebelum] 2026-12-11T22:56:53.5045853+07:00 ram_free_gib=1.25 cpu_load_pct=8 proses_python=0 top=chrome x23 2340MiB; svchost x91 1416MiB; Code x15 1167MiB; Memory Compression x1 518MiB; claude x3 304MiB
+dc5 hasil: 1 passed in 25.80s
+[dc-sesudah] 2026-12-11T22:57:22.4208464+07:00 ram_free_gib=1.13 cpu_load_pct=27 proses_python=0 top=chrome x22 2426MiB; svchost x90 1394MiB; Code x15 1153MiB; Memory Compression x1 532MiB; claude x3 302MiB
+[dc6-sebelum] 2026-12-11T22:58:24.2976348+07:00 ram_free_gib=0.85 cpu_load_pct=20 proses_python=0 top=chrome x22 2253MiB; Code x15 1650MiB; svchost x89 1319MiB; Memory Compression x1 506MiB; claude x3 300MiB
+dc6 hasil: 1 failed in 7.97s
+[dc7-sebelum] 2026-12-11T22:58:35.9268133+07:00 ram_free_gib=0.97 cpu_load_pct=14 proses_python=0 top=chrome x22 2095MiB; Code x15 1646MiB; svchost x89 1315MiB; Memory Compression x1 553MiB; claude x3 300MiB
+dc7 hasil: 1 failed in 23.60s
+[dc8-sebelum] 2026-12-11T22:59:02.6334921+07:00 ram_free_gib=1.02 cpu_load_pct=36 proses_python=0 top=chrome x22 2094MiB; Code x15 1490MiB; svchost x90 1359MiB; Memory Compression x1 605MiB; msedgewebview2 x13 321MiB
+dc8 hasil: 1 passed in 27.40s
+[dc9-sebelum] 2026-12-11T22:59:33.2328099+07:00 ram_free_gib=0.93 cpu_load_pct=21 proses_python=0 top=chrome x22 2151MiB; Code x15 1497MiB; svchost x90 1357MiB; Memory Compression x1 631MiB; msedgewebview2 x13 319MiB
+dc9 hasil: 1 passed in 28.97s
+[dc10-sebelum] 2026-12-11T23:00:05.2186448+07:00 ram_free_gib=1.16 cpu_load_pct=32 proses_python=0 top=chrome x22 1963MiB; Code x15 1441MiB; svchost x90 1356MiB; Memory Compression x1 627MiB; msedgewebview2 x13 319MiB
+dc10 hasil: 1 failed in 16.12s
+[dc-b2-sesudah] 2026-12-11T23:00:24.2696878+07:00 ram_free_gib=1.21 cpu_load_pct=15 proses_python=0 top=chrome x22 1883MiB; Code x15 1445MiB; svchost x90 1356MiB; Memory Compression x1 644MiB; msedgewebview2 x13 319MiB
