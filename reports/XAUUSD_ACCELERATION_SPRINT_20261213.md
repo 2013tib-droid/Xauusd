@@ -104,6 +104,7 @@ review sesi lain sebelum CLOSED.
 | `tests/test_smallcap_kelayakan_verdict.py` (baru) | 21 lulus |
 | `tests/test_forward_spek_lot.py` (baru) | 16 lulus |
 | `tests/test_q23_winrate_guard.py` (baru) | 4 lulus |
+| `tests/test_q24_q12_candidates_review.py` (baru, Q24 + tambahan sprint) | 32 lulus (2 bekas strict xfail Q24-F1 kini lulus) |
 | Regresi terfokus smallcap/Q12/Q3/forward/bridge | 261 lulus sebelum validasi jurnal; 128 lulus untuk forward/Q3/Q12 sesudahnya |
 | Mutasi manual | kelayakan 6/6, forward 4/4 terbunuh (mutan awal stop-out `<` dan stress leverage lolos; dua tes ditambah, lalu terbunuh) |
 | `node web/tests/parity.mjs` | 9 kasus, 420 trade, 30.000 bar cocok (engine/indikator/strategi/metrik tidak disentuh; fixture tidak berubah) |
@@ -111,7 +112,14 @@ review sesi lain sebelum CLOSED.
 
 ### 4a. Suite penuh
 
-Menyusul.
+`python3 -m pytest -q tests/ --ignore=tests/realtime` (Python 3.13.18, dependensi CI dari
+`requirements-data.txt` dan `requirements-realtime.txt`): **1362 lulus, 3 xfailed** (strict xfail lama di
+luar lingkup sprint), 0 gagal, 9 menit 58 detik. Suite ini dikoleksi pada keadaan commit `d39c3dd`
+(sebelum cherry-pick Q24 dan perbaikan Q24-F1). Sesudah perbaikan Q24-F1, regresi terfokus
+smallcap/Q3/Q12/Q24/forward/bridge/Q23 dijalankan ulang: **313 lulus**. `tests/realtime` tidak
+dijalankan ulang karena tidak ada berkas realtime yang disentuh; percobaan pertama suite gagal saat
+koleksi karena `pyarrow`/`fastapi` belum terpasang di container (lingkungan, bukan kode), lalu diulang
+sesudah dependensi CI dipasang.
 
 ## 5. Status sesudah sprint
 
