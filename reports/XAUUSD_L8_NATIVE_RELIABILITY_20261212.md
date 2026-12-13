@@ -15,7 +15,7 @@ Semua uji di bawah adalah Linux/sintetis; tidak ada klaim Windows native PASS.
 | A. Desain timeout & lifecycle | 6 anggaran dipisahkan; 3 cacat desain ditemukan (spawn ikut memakan deadline operasi, deadline diukur dengan jam bertick 15,6 ms di 3.12, klasifikasi timeout tidak ada) | Patch EDR-L8-01..03 **PROPOSED, PENDING INDEPENDENT REVIEW** |
 | A. Kontrak 150 ms & stop sesi | Tidak diubah. Ruang anggaran 4 slot hanya menyisakan < 10 ms untuk penjadwalan; Windows tenang sudah 17,9 ms | **Keputusan owner/engineering** (EDR-L8-05) |
 | B. Regresi & fault injection | 25 tes baru (admission/execution/reply, startup, stop, cleanup, kolektor); 7/7 mutan terdeteksi | PASS (Linux, sintetis) |
-| C. ENV-PWSH-01 | Fixture memilih host PowerShell berdasarkan kapabilitas; 5.1 didukung; langkah CI mematok 5.1 | **FIXED (kode), PENDING CI WINDOWS + NATIVE** |
+| C. ENV-PWSH-01 | Fixture memilih host PowerShell berdasarkan kapabilitas; 5.1 didukung; langkah CI mematok 5.1 | **FIXED, CI hosted Windows hijau (5.1 + 7); PENDING NATIVE** |
 | D. Paket uji native | `tools/owner/preflight_native.ps1`, `tools/owner/uji_l8_native.ps1`, runbook | READY, BELUM DIJALANKAN |
 | D. Folder temp W-NAT | Keputusan per folder (§8) | Tidak ada yang dihapus |
 
@@ -119,7 +119,7 @@ direkomendasikan sebagai perbaikan (bukti Idle-priority, §2).
 |---|---|
 | `xauusd/realtime/market_data/sdk_worker.py` | `_clock_ns = perf_counter_ns`; handshake READY + `STARTUP_TIMEOUT`; `_await_ready`; deadline sesudah startup; `timeout_phase`; `timeout_phases`, `startup_ns`; log `sdk_startup`; konstanta cleanup bernama |
 | `tests/realtime/test_phase_05c_l8_lifecycle.py` | 25 tes baru (nama `phase_05c` → ikut suite W-NAT 05c dan `uji_native_05c.ps1`) |
-| `scripts/low_storage/test_drive_diagnostic.py` | ENV-PWSH-01: `select_powershell` berbasis kapabilitas + 8 tes unit; fixture gagal (bukan skip) bila tidak ada host |
+| `scripts/low_storage/test_drive_diagnostic.py` | ENV-PWSH-01: `select_powershell` berbasis kapabilitas, `powershell_environment`, + 10 tes unit; fixture gagal (bukan skip) bila tidak ada host |
 | `.github/workflows/phase-02b-low-storage.yml` | Langkah Windows yang mematok `XAUUSD_TEST_POWERSHELL=powershell.exe` |
 | `tools/owner/preflight_native.ps1`, `tools/owner/uji_l8_native.ps1` | Paket uji native (§7) |
 | `docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md` | Runbook |
@@ -137,9 +137,20 @@ paket dari `requirements-data.txt` + `requirements-realtime.txt` (+ `requirement
 | `tests/realtime -k "not (phase_05c or collector_v2)"` | **380 lulus** |
 | `tests/` tanpa realtime | **1.310 lulus**, 11 skip, 3 xfail |
 | Tes worker yang ada (r3_reliability, r3_iqa_delta, r5_isolation, r4_hardening) | 81 lulus, 5 skip (tanpa perubahan tes) |
-| `scripts/low_storage/test_drive_diagnostic.py` | 55 lulus, 5 skip (5 tes DPAPI/NTFS hanya Windows) |
+| `scripts/low_storage/test_drive_diagnostic.py` | 57 lulus, 5 skip (5 tes DPAPI/NTFS hanya Windows) |
 | DC-IQA-01 diulang 10× tenang / 5× dengan 4 burner CPU penuh | 0/10, 0/5 gagal, 0 baris `sdk_deadline` (Linux tidak mereproduksi Windows) |
 | Parse `preflight_native.ps1`, `uji_l8_native.ps1` (parser PowerShell 7.4.6) | OK. Belum pernah dieksekusi di Windows |
+
+**CI hosted (GitHub Actions, VM Windows/Linux — bukan laptop owner):**
+
+| Run | SHA | Hasil |
+|---|---|---|
+| W-NAT [49059158294](https://github.com/2013tib-droid/Xauusd/actions/runs/49059158294) | `765091b` | 5/5 job lulus: 05c Windows 382 lulus/12 skip/1 xfail (25/25 tes L8 baru lulus), `lain` Windows, `owner-command` (PowerShell 5.1), 05c/lain Linux. `sdk_worker.py` dan tes realtime identik dengan head |
+| Low-storage [49059156714](https://github.com/2013tib-droid/Xauusd/actions/runs/49059156714) | `765091b` | Windows **gagal** di langkah PS 5.1: 5 error fixture (lihat §6) |
+| Low-storage [49059807454](https://github.com/2013tib-droid/Xauusd/actions/runs/49059807454) | `81142f4` | gagal lagi, kini dengan stderr: `Set-Acl` tidak bisa dimuat |
+| Low-storage [49060095059](https://github.com/2013tib-droid/Xauusd/actions/runs/49060095059) | `3b3b7c4` | **9/9 job lulus**; langkah PS 5.1: 15 lulus (5 `test_windows_*` + 10 pemilihan host) |
+
+VM hosted punya CPU, penjadwal dan beban yang berbeda dari laptop owner; hijau di sana tidak menutup L8.
 
 **Mutasi (tes baru harus menangkap kembalinya perilaku lama):**
 
@@ -171,9 +182,15 @@ Lima tes (`test_windows_dpapi_roundtrip_and_corruption`, `_refuses_overbroad_acl
 | 2. Deteksi berbasis kapabilitas | Dipilih, digabung dengan 1: coba `pwsh.exe` lalu `powershell.exe`; host diterima hanya bila versi ≥ 5 **dan** tipe .NET yang dipakai blok itu tersedia. `XAUUSD_TEST_POWERSHELL` mematok satu host tanpa fallback. Host yang dipakai dicatat di JUnit (`user_properties`) |
 | 3. PS 7 sebagai prasyarat resmi | Tidak perlu: tidak ada fitur PS 7 di blok itu. Owner tidak perlu instal tambahan |
 
+**Temuan CI (diperbaiki di `3b3b7c4`).** Pada run pertama probe memilih `powershell.exe` 5, tetapi blok ACL gagal:
+step CI berjalan di `pwsh`, sehingga `PSModulePath` berisi modul PowerShell 7 dan diwarisi 5.1, yang lalu tidak bisa
+memuat `Set-Acl`. Perbaikan: probe kapabilitas kini wajib memuat `Set-Acl`, dan host dijalankan tanpa `PSModulePath`
+warisan (`powershell_environment`). Di laptop owner tanpa PS 7 kondisi ini tidak terjadi, tetapi probe yang lama
+akan menerima host yang tidak mampu — itu yang ditutup.
+
 Keandalan tidak berkurang: tidak ada host mampu → **fixture gagal** dengan pesan ENV-PWSH-01 (bukan skip);
 langkah CI Windows baru menjalankan kelima tes khusus dengan 5.1, jadi celah cakupan "CI hanya PS 7" tertutup.
-Status: kode siap; **bukti CI Windows dan native masih dibutuhkan**. Teks runbook Drive OAuth (§1 "PowerShell 7")
+Status: **CI hosted Windows hijau untuk 5.1 dan 7** (run 49060095059); **bukti native di laptop owner masih dibutuhkan**. Teks runbook Drive OAuth (§1 "PowerShell 7")
 tidak diubah di paket ini (di luar lingkup Drive); setelah CI 5.1 hijau, frasa itu bisa diganti
 "PowerShell 7 atau Windows PowerShell 5.1".
 
@@ -218,7 +235,7 @@ Pembersihan tetap butuh izin tertulis owner dan hanya untuk daftar CANDIDATE di 
 6. Kegagalan Idle-priority (§2) belum terjelaskan; mungkin ada mode kegagalan lain (daya/timer).
 7. Worker yang tidak bisa dimatikan memunculkan `RuntimeError` yang tidak ditangkap kolektor (kolektor berhenti
    tanpa FAULT di jurnal; Job Object membersihkan anak saat induk keluar). Belum pernah teramati.
-8. ENV-PWSH-01: belum ada run CI Windows atau native pada SHA ini.
+8. ENV-PWSH-01: CI hosted hijau; belum ada run native di laptop owner.
 9. Same-author: belum ada review independen.
 
 ## 10. Bukti yang harus dihasilkan Claude Laptop
