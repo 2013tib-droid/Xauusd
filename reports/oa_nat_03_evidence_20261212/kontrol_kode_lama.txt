@@ -1,0 +1,18 @@
+# Kontrol: tes baru terhadap drive.py 3cbd8a6 + kelas VersionChanged kosong (tidak pernah dilempar)
+FAILED scripts/low_storage/test_oa_nat_03_transfer_recovery.py::test_version_change_is_named_separately_and_still_refused
+FAILED scripts/low_storage/test_oa_nat_03_transfer_recovery.py::test_unpinned_readback_names_a_version_change
+FAILED scripts/low_storage/test_oa_nat_03_transfer_recovery.py::test_async_version_bump_reproduces_native_signature[roles0-1]
+FAILED scripts/low_storage/test_oa_nat_03_transfer_recovery.py::test_async_version_bump_reproduces_native_signature[roles1-2]
+FAILED scripts/low_storage/test_oa_nat_03_transfer_recovery.py::test_content_change_under_same_identity_is_never_accepted
+5 failed, 31 passed, 1 xfailed in 18.22s
+
+# Jejak kontrol pada model versi asinkron (bandingkan transkrip native 10:26)
+      2 E           scripts.low_storage.drive.RemoteError: Remote metadata conflicts with archive identity
+      2 scripts/low_storage/archive.py:174: in publish
+      2 scripts/low_storage/archive.py:221: in _publish_locked
+      2 scripts/low_storage/archive.py:29: in retry
+      2 scripts/low_storage/archive.py:87: in <lambda>
+      2 scripts/low_storage/archive.py:87: in _put
+      2 scripts/low_storage/drive.py:224: RemoteError
+      2 scripts/low_storage/drive.py:239: in blocks
+      2 scripts/low_storage/drive.py:244: in readback

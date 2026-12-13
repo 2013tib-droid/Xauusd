@@ -36,6 +36,14 @@ class SessionExpired(RemoteError):
     pass
 
 
+class VersionChanged(RemoteError):
+    """The object kept its archive identity but Drive reports another version than the pin.
+
+    Still a refusal (fail closed, not retried). It is separate from an identity conflict so
+    OA-NAT-03 evidence shows which of the two happened.
+    """
+
+
 @dataclass(frozen=True)
 class DriveConfig:
     folder_id: str
@@ -210,10 +218,7 @@ class Drive:
             raise RemoteError("Invalid incomplete upload offset")
         return result
 
-    def match(self, record):
-        info = self.metadata(record["id"])
-        if info is None:
-            raise RemoteError("Expected archive object missing")
+    def conflicts(self, record, info):
         if (info["id"] != record["id"] or info.get("trashed") is not False
                 or info.get("parents") != [self.config.folder_id]
                 or info.get("appProperties", {}).get("archiveKey") != record["key"]
@@ -221,6 +226,16 @@ class Drive:
                 or (info.get("sha256Checksum") is not None and info["sha256Checksum"] != record["sha256"])
                 or not str(info.get("version", "")).isdigit()
                 or (record.get("version") and record["version"] != info["version"])):
+            return True
+        return False
+
+    def match(self, record):
+        info = self.metadata(record["id"])
+        if info is None:
+            raise RemoteError("Expected archive object missing")
+        if self.conflicts(record, info):
+            if record.get("version") and not self.conflicts({**record, "version": None}, info):
+                raise VersionChanged("Remote object version differs from the pinned version")
             raise RemoteError("Remote metadata conflicts with archive identity")
         self.owner_only(record["id"])
         return info
@@ -237,7 +252,7 @@ class Drive:
                 raise RemoteError("Remote byte range mismatch")
             yield response.data
         if self.match(record)["version"] != info["version"]:
-            raise RemoteError("Remote object changed during readback")
+            raise VersionChanged("Remote object changed during readback")
 
     def readback(self, record):
         verified = hashlib.sha256()
