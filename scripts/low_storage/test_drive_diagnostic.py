@@ -494,10 +494,87 @@ def test_redaction_and_scan(monkeypatch, capsys, installation):
     assert findings(b"https://www.googleapis.com/upload/drive/v3/files?upload_id=" + b"x" * 20, b"")
 
 
+# ENV-PWSH-01: the owner runs the runbook ACL block in Windows PowerShell 5.1; CI
+# runners also have PowerShell 7. Select the host by capability, not by name: the
+# block needs .NET ``::new()`` (PowerShell >= 5.0), DirectorySecurity and
+# WindowsIdentity. XAUUSD_TEST_POWERSHELL pins one host (no fallback), so CI can
+# prove each version separately. No capable host is a fixture error, never a skip.
+POWERSHELL_PROBE = (
+    "$PSVersionTable.PSVersion.Major; "
+    "[void][System.Security.AccessControl.DirectorySecurity]::new(); "
+    "[void][System.Security.Principal.WindowsIdentity]::GetCurrent().User; "
+    "'ACL-CAPABLE'"
+)
+
+
+def powershell_candidates(environ):
+    forced = environ.get("XAUUSD_TEST_POWERSHELL", "").strip()
+    return [forced] if forced else ["pwsh.exe", "powershell.exe"]
+
+
+def select_powershell(candidates, run):
+    """Return ``(executable, major)`` of the first ACL-capable host, else raise."""
+    attempts = []
+    for executable in candidates:
+        try:
+            result = run([executable, "-NoProfile", "-NonInteractive", "-Command", POWERSHELL_PROBE])
+        except FileNotFoundError:
+            attempts.append(f"{executable}: not found")
+            continue
+        lines = [line.strip() for line in (result.stdout or "").splitlines() if line.strip()]
+        if (result.returncode == 0 and len(lines) == 2 and lines[0].isdigit()
+                and int(lines[0]) >= 5 and lines[1] == "ACL-CAPABLE"):
+            return executable, int(lines[0])
+        attempts.append(f"{executable}: exit {result.returncode}, output {lines[:2]!r}")
+    raise RuntimeError("No ACL-capable PowerShell (>= 5.0) found: " + "; ".join(attempts))
+
+
+class _Probe:
+    def __init__(self, returncode, stdout):
+        self.returncode, self.stdout = returncode, stdout
+
+
+@pytest.mark.parametrize("environ, found, expected", [
+    ({}, {"pwsh.exe": (0, "7\nACL-CAPABLE\n")}, ("pwsh.exe", 7)),
+    ({}, {"powershell.exe": (0, "5\r\nACL-CAPABLE\r\n")}, ("powershell.exe", 5)),
+    ({}, {"pwsh.exe": (1, ""), "powershell.exe": (0, "5\nACL-CAPABLE\n")}, ("powershell.exe", 5)),
+    ({"XAUUSD_TEST_POWERSHELL": "powershell.exe"},
+     {"pwsh.exe": (0, "7\nACL-CAPABLE\n"), "powershell.exe": (0, "5\nACL-CAPABLE\n")}, ("powershell.exe", 5)),
+    ({}, {"powershell.exe": (0, "4\nACL-CAPABLE\n")}, None),
+    ({}, {"powershell.exe": (0, "5\n")}, None),
+    ({}, {}, None),
+    ({"XAUUSD_TEST_POWERSHELL": "pwsh.exe"}, {"powershell.exe": (0, "5\nACL-CAPABLE\n")}, None),
+])
+def test_powershell_host_is_selected_by_capability(environ, found, expected):
+    calls = []
+
+    def run(argv):
+        calls.append(argv[0])
+        if argv[0] not in found:
+            raise FileNotFoundError(argv[0])
+        assert argv[1:4] == ["-NoProfile", "-NonInteractive", "-Command"]
+        return _Probe(*found[argv[0]])
+
+    candidates = powershell_candidates(environ)
+    if expected is None:
+        with pytest.raises(RuntimeError, match="No ACL-capable PowerShell"):
+            select_powershell(candidates, run)
+        assert calls == candidates
+    else:
+        assert select_powershell(candidates, run) == expected
+
+
 @pytest.fixture
-def windows_store(tmp_path):
+def windows_store(tmp_path, request):
     if os.name != "nt":
         pytest.skip("Windows current-user DPAPI and NTFS required")
+    try:
+        shell, major = select_powershell(
+            powershell_candidates(os.environ),
+            lambda argv: subprocess.run(argv, capture_output=True, text=True, timeout=60))
+    except RuntimeError as error:
+        pytest.fail(f"ENV-PWSH-01: {error}", pytrace=False)
+    request.node.user_properties.append(("powershell", f"{shell} {major}"))
     import win32api
     import win32con
     import win32security
@@ -518,7 +595,7 @@ def windows_store(tmp_path):
 
             guide = Path(__file__).resolve().parents[2] / "reports/XAUUSD_GOOGLE_DRIVE_OAUTH_OWNER_RUNBOOK.md"
             setup = guide.read_text(encoding="utf-8").split("$sid = ", 1)[1].split('icacls "$priv"', 1)[0]
-            subprocess.run(["pwsh.exe", "-NoProfile", "-NonInteractive", "-Command",
+            subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command",
                             "$priv = $env:XAUUSD_TEST_PRIVATE_ROOT\n$sid = " + setup],
                            env={**os.environ, "XAUUSD_TEST_PRIVATE_ROOT": str(root)},
                            check=True, capture_output=True)
