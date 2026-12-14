@@ -116,3 +116,77 @@ def test_03b_resumes_stop_evidence_after_scheduled_reopen(side, outcome):
     assert exits[0]["reason"] == outcome.upper()
     assert exits[0]["observed_at"] == (reopen + step).isoformat()
     assert exits[0]["price"] == pytest.approx(plan.sl - side * cfg.slippage if outcome == "stop" else plan.tp)
+
+
+@pytest.mark.parametrize("minutes", (1, 15))
+@pytest.mark.parametrize("side", (1, -1))
+@pytest.mark.parametrize("reopen", ("timely", "late", "missing"))
+def test_stop_evidence_crosses_known_scheduled_closure(minutes, side, reopen):
+    """DQA-AC-01: the first complete bar after a scheduled reopen still books an observed stop breach."""
+    from xauusd.research.calendar import Closure, MarketCalendar
+
+    t = datetime(2024, 3, 5, 10, tzinfo=timezone.utc)
+    step = timedelta(minutes=minutes)
+    cfg = load_config()
+    calendar = MarketCalendar((Closure(t + step, t + 5 * step, t - timedelta(days=1)),))
+
+    def news(_):
+        return NewsStatus.CLEAR
+
+    signal = SimpleNamespace(entry_at=t, timestamp=t, session_end=None, feature_snapshot={"atr": 2.0},
+                             strategy_id="S01", source_strategy_id="S01", config_hash=cfg.hash,
+                             regime="TRENDING", timeframe="M15", direction="LONG" if side == 1 else "SHORT")
+    if minutes == 15:
+        replay = Execution(cfg, minutes, 10_000, news, calendar)
+        replay.on_quote(Quote(t, 2000.0, 2000.2), signal)
+        plan = replay.positions[0].plan
+        bar_input = replay.on_candle
+
+        def quote_input(event):
+            replay.on_quote(event, None)
+    else:
+        replay = Replay(cfg, 15, "S01", initial_equity=10_000, news=news, calendar=calendar, resolution="M1")
+        replay.pending = signal
+        replay.feed(Quote(t, 2000.0, 2000.2))
+        plan = replay.position.plan
+        bar_input, quote_input = replay.feed_minute, replay.feed
+
+    def candle(at, high, low):
+        end = at + step
+        return Candle(at, end, end, OHLC(2000.0, high, low, 2000.0), OHLC(2000.2, high + .2, low + .2, 2000.2))
+
+    bar_input(candle(t, 2000.5, 1999.5))
+    reopen_at = t + 5 * step
+    if reopen != "missing":
+        late = timedelta(seconds=1) if reopen == "late" else timedelta(0)
+        quote_input(Quote(reopen_at, 2000.0, 2000.2, available_at=reopen_at + late))
+    bar_input(candle(reopen_at, 2003.0, 1985.0) if side == 1 else candle(reopen_at, 2015.0, 1997.0))
+    recovery = 2000.0 + side * 8
+    quote_input(Quote(reopen_at + step, recovery, recovery + .2))
+    exits = [event for event in replay.events if event["event"] == "EXIT"]
+    assert [event["reason"] for event in exits] == ["STOP"]
+    assert exits[0]["price"] == pytest.approx(plan.sl - side * cfg.slippage)
+    assert replay.balance - 10_000 == pytest.approx(-plan.planned_loss_usd)
+
+
+@pytest.mark.parametrize("side", (1, -1))
+def test_unscheduled_gap_is_never_bridged_by_stop_evidence(side):
+    """A gap that no known closure covers keeps the DATA_GAP recovery (accepted policy)."""
+    from xauusd.research.calendar import MarketCalendar
+
+    t = datetime(2024, 3, 5, 10, tzinfo=timezone.utc)
+    step = timedelta(minutes=15)
+    cfg = load_config()
+    assert not MarketCalendar().contiguous(t + step, t + 5 * step)
+    signal = SimpleNamespace(entry_at=t, timestamp=t, session_end=None, feature_snapshot={"atr": 2.0},
+                             strategy_id="S01", source_strategy_id="S01", config_hash=cfg.hash,
+                             regime="TRENDING", timeframe="M15", direction="LONG" if side == 1 else "SHORT")
+    replay = Execution(cfg, 15, 10_000, lambda _: NewsStatus.CLEAR)
+    replay.on_quote(Quote(t, 2000.0, 2000.2), signal)
+    replay.on_candle(Candle(t, t + step, t + step, OHLC(2000, 2000.5, 1999.5, 2000),
+                            OHLC(2000.2, 2000.7, 1999.7, 2000.2)))
+    later = t + 5 * step
+    high, low = (2003.0, 1985.0) if side == 1 else (2015.0, 1997.0)
+    replay.on_candle(Candle(later, later + step, later + step, OHLC(2000, high, low, 2000),
+                            OHLC(2000.2, high + .2, low + .2, 2000.2)))
+    assert not [event for event in replay.events if event["event"] == "EXIT"]
