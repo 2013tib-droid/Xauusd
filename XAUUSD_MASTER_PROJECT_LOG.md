@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.64 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.66 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**PAKET-13-20261214 · v1.66 · 14 Des.** B19-2021 EVENT CORROBORATED / PENDING: World Gold Council, Reuters dan FOREX.com mendukung kejadian flash crash 9 Agu 2021; waktu laporan FOREX.com masuk jendela XM 22:45–23:00 UTC. Bukti berita bukan OHLC bid/ask independen; belum ada feed mentah, disposisi kustodian atau toleransi yang disahkan. B19-2026 tetap BLOCKED/sealed. Q25 (Paket 9) dan P7-01 (Paket 12) disiapkan sebagai handoff terpisah, belum dieksekusi oleh sesi ini. Tidak ada gate berubah. [Laporan](reports/XAUUSD_B19_2021_CORROBORATION_20261214.md)
+
 **Rekonsiliasi v1.63 · 14 Desember 2026.** #94–#96 sudah masuk main `db93f39` sebagai v1.60–v1.62. [Review Paket 7 (#98)](https://github.com/2013tib-droid/Xauusd/pull/98) masih terbuka saat rekonsiliasi. Kelulusan QA independen dan preflight belum dikonfirmasi. Belum ada eksekusi lane Drive dalam Paket 8.
 
 **PAKET-8-20261214 — Owner approval, 14 December 2026 (chat; exact UTC time and expiry not supplied).** Owner explicitly approved A, B1, B2, B3, B4 and C. Basis main `b078f8e952b7fe477663f654569728cd77f88ae5`, v1.59; PR #94/#95/#96 were open at the original snapshot. Decisions below supersede pending recommendations only within this scope; historical entries remain evidence at their date. No implementation, QA acceptance or operational gate closure is inferred.
@@ -928,6 +930,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.66 | 2026-12-14 | PAKET-13-20261214 · koroborasi dokumenter flash crash 9 Agu 2021; B19-2021 PENDING, tidak ada gate berubah. Nomor 1.65 dipakai PR #100. |
 | 1.64 | 2026-12-14 | PAKET-7-20261214 · QA Drive sintetis dan P7-01, B4/B7 tetap terbuka. |
 | 1.63 | 2026-12-14 | PAKET-8 · Keputusan A, B1–B4 dan C. Izin Drive bersyarat hanya untuk fixture sintetis. Tidak ada gate operasional yang ditutup. |
 | 1.62 | 2026-12-14 | PAKET-4-20261214: riset kelayakan modal kecil dan bukti broker; dataset bukti + skrip reproducible; 1 oz (XM/Dukascopy) REJECTED BY MINIMUM LOT untuk USD 100; kandidat ≤ 0,1 oz INSUFFICIENT EVIDENCE; lembar keputusan owner. B17 OPEN. [Laporan](reports/XAUUSD_SMALL_CAPITAL_FEASIBILITY_20261214.md) |
