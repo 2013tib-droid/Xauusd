@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.60 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.62 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**PAKET-9-20261214 · v1.62 · 14 Des 2026. Q25 OPEN setelah QA independen. 63/63 tes Paket 2 lulus. Lima kegagalan terkonfirmasi pada kalender, checklist, hak simpan dan agregasi. L5 dan Phase 04 BLOCKED. Data NOT QUALIFIED.** D-01 hanya untuk validasi dan holdout tersegel. Development dilaporkan terpisah. Athens diputuskan untuk M1 a5d935ee saja. L5 menunggu D-TZ M15 335d2db9, verifikasi CSV dan dua cekdata, kebijakan B19-2021 serta izin tertulis. B19-2026 tetap tersegel. #97 dan #99 masih draft. [Bukti Q25](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md)
+
 **v1.60 (PAKET-2-20261214, kualifikasi data historis, cloud Linux, sintetis):** basis main `5644a43` (merge #86). Tidak ada gate berubah: Phase 04 **BLOCKED**, L5 **BLOCKED**, data historis **NOT QUALIFIED**, holdout tersegel. Baru: paket `xauusd/kualifikasi/` (integritas M1, agregasi M1→M5/M15 dengan status LENGKAP/PARSIAL/TERPOTONG, konversi zona eksplisit tanpa default yang menolak jam DST ambigu, manifest provenance + hash kanonik, pemisah partisi fail-closed bermandat, kalender §7 tri-state BLACKOUT/CLEAR/UNKNOWN), checklist mesin `configs/historical_readiness.json` (exit 3 BLOCKED, 15 gate belum VERIFIED) dan `configs/historical_calendar_sources.json` (B3 NOT_QUALIFIED); 63 tes sintetis baru. Temuan rekonsiliasi: (1) D-01 menyangkut **validasi 2023–2024 + holdout** di `df7bcb69…`; berkas development 2020–2022 sudah terpisah, jadi L5 tidak bergantung pada D-01; (2) B19 dipecah: B19-2021 (9 Agu 2021 01:45 server = 2021-08-08 22:45 UTC, jendela development, tidak sensitif Athens/NY+7) PENDING pembanding independen, B19-2026 tetap BLOCKED (holdout); (3) keputusan D-TZ hanya untuk SHA M1 `a5d935ee…`, M15 `335d2db9…` dan 2023+ PENDING. Host resmi Fed/BLS/BEA/DOL/LBMA/CME/OANDA/HistData ditolak proxy cloud pada 14 Des; hanya dua halaman Dukascopy terbaca. Alat **same-author, pending review independen (Q25)**. [Laporan Paket 2](reports/XAUUSD_HISTORICAL_ACCELERATION_20261214.md)
 
 **v1.59 · [PAKET-3-20261214](reports/XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md) · 14 Des.** OA-NAT-03 dan B4 OPEN. Perbaikan jurnal dan mutasi sumber VERIFIED SYNTHETIC. B7 NOT ESTABLISHED. Penulis dan restore S3 terbatas G1-DEV dengan mock. Tidak ada transfer owner, akses holdout, izin penghapusan atau pilot. Verifikasi native dan review independen kandidat masih diperlukan. Rekonsiliasi dengan #92 (v1.58) pada `2c5e826`.
@@ -110,7 +112,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.60)
+## 2a. Work board (canonical, v1.62)
+
+State v1.62 — IQA Q25 selesai, penerimaan penuh ditolak. Engineering menindaklanjuti F1–F5.
 
 State v1.60 — #94 menambahkan alat kualifikasi sintetis. Q25 menunggu review independen. L5 dan Phase 04 tetap BLOCKED.
 
@@ -190,7 +194,7 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 | Q22 | USD100 | Aritmetika independen selesai; Standard MIN_LOT, Micro/Cent unqualified. **v1.57:** Q22-F1 FIX IMPLEMENTED (verdict fail-closed, BATAS_BAWAH), review independen pending | [Laporan](reports/XAUUSD_Q22_READINESS_20261212.md) · [Sprint](reports/XAUUSD_ACCELERATION_SPRINT_20261213.md) |
 | Q23 | Metodologi strategi | Audit statik selesai dengan temuan; Phase 04 BLOCKED. **v1.57:** Q23-F1 status quo dikunci tes (win rate bukan acceptance/seleksi); keputusan amandemen tetap owner. Q23-F2 tetap keputusan owner | [Laporan](reports/XAUUSD_Q23_READINESS_20261212.md) |
 | Q24 | Review independen kandidat Q12-F1 (`0c169a9`) dan Q12-F2 (`41a08f5`) | **DONE (v1.57, independen, sintetis Linux)** — Q12-F1 ACCEPTED WITH LIMITATIONS; Q12-F2 ACCEPTED WITH LIMITATIONS; Q24-F1 MEDIUM baru, FIX IMPLEMENTED `1662739`, review independen pending. [Laporan](reports/XAUUSD_Q24_Q12_CANDIDATE_REVIEW.md) |
-| Q25 | Review independen `xauusd/kualifikasi/` + checklist kesiapan (Paket 2, v1.60) | OPEN — same-author, 63 tes sintetis Linux; reviewer bukan penulis. [Laporan](reports/XAUUSD_HISTORICAL_ACCELERATION_20261214.md) |
+| Q25 | Review independen `xauusd/kualifikasi/` + checklist kesiapan (Paket 2, v1.60) | OPEN · F1–F5 perlu remediasi dan IQA ulang. [QA Paket 9](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md) |
 
 **Done (with evidence)**
 - B1 CLOSED WITH LIMITATIONS via owner acceptance D1 (PRs #45, #49); F0 accepted by independent re-review (PR #46).
@@ -213,6 +217,8 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 Verdicts: Phase 04 **BLOCKED / NOT AUTHORIZED**; realtime pilot **NO-GO**; historical data **NOT QUALIFIED**; backup **NOT ESTABLISHED**; profitability **UNKNOWN**; signals, paper and live trading **NO-GO**.
 
 ## 3. Phase register
+
+Delta 1.62 untuk 02B/04 — Q25 menemukan CLEAR tanpa bukti jadwal saat keputusan. B3 NOT QUALIFIED. Tidak ada kenaikan gate.
 
 Delta 1.58 berlaku atas tabel historis. B1 diterima terbatas D1/#46, 03B/C sudah di main #31. Untuk 04, Q24 menerima Q12-F1/F2 terbatas, adaptive Q24-F1 menunggu QA. 05B masih menunggu UAT Windows dan 05C menunggu L8.
 
@@ -763,7 +769,13 @@ Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb
 - Phase 02B, main `5644a43e89d02da526f4baac828788460df2dca2`, kode `b82400d64487d3f88d62b9a98cae4237a784f48b`, branch `claude/drive-recovery-b7-20261214`. Dua tes gagal pada basis lalu lulus. Linux 65 lulus terarah, regresi 191 lulus dan 5 khusus Windows dilewati, keduanya dengan satu xfail ketat lama. Penyebab native belum diketahui.
 - C1-20 tetap memblokir manifest lama. C1-25 parsial, dua SHA akuisisi saja. N6, keputusan tujuan independen dan bukti restore dengan akses primer dinonaktifkan masih terbuka. Tidak ada perubahan kebijakan retensi.
 
+### 14 Desember 2026 — PAKET-9-20261214 · v1.62
+- Main #94 `f15115538d92d8fe4ce35e6757c9446879114ba2`, tes `1325c6631288345092c7588ccd6807b8ad11addc`. Linux, sintetis, gabungan 100 lulus, 5 xfail ketat, 22 tidak dipilih. Tanpa xfail, Q25 7 lulus dan 5 gagal. CLI exit 3, 15 gate.
+- [Laporan](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md) merekonsiliasi #95–99. Tidak ada perubahan implementasi, akses data asli atau backtest.
+
 ## 5. Next actions — ordered gates
+
+0. **v1.62** Engineering perbaiki Q25-F1–F5 dan minta uji ulang. D-01 hanya untuk validasi dan holdout tersegel. Development dilaporkan terpisah. Athens diputuskan untuk M1 a5d935ee saja. L5 menunggu D-TZ M15 335d2db9, verifikasi CSV dan dua cekdata, kebijakan B19-2021 serta izin tertulis. B19-2026 tetap tersegel. #97 dan #99 masih draft.
 
 0. **v1.60 delta.** Review independen Q25. Owner: D-TZ tertulis untuk `335d2db9…` (O1), izin L5 (O2), akun demo Dukascopy + ekspor JForex 2021-08-08 22:00–2021-08-09 00:00 UTC dan toleransi B19 sebelum melihat data (O3–O4), jalur D-01 (ekspor ulang MT5 2023–2024 disarankan) setelah D-TZ 2023+ (O6), sumber kalender dan definisi FED_CHAIR (O7), izin host resmi untuk sensus kalender (O8). [Daftar lengkap](reports/XAUUSD_HISTORICAL_ACCELERATION_20261214.md)
 
@@ -877,6 +889,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.62 | 2026-12-14 | PAKET-9-20261214 · Q25 penerimaan ditolak, L5 tetap ditunda. |
 | 1.60 | 2026-12-14 | PAKET-2-20261214: tooling kualifikasi historis `xauusd/kualifikasi` + checklist mesin, 63 tes sintetis; D-01 dikoreksi ke validasi/holdout, B19 dipecah 2021/2026, D-TZ per SHA; tidak ada gate berubah. |
 | 1.59 | 2026-12-14 | PAKET-3-20261214 · Jurnal Drive, verifikasi sumber, backup dan restore G1-DEV sintetis. B4 OPEN, B7 NOT ESTABLISHED. |
 | 1.58 | 2026-12-14 | PAKET-6-20261214 · baseline dua jalur, keputusan, runbook dan acceptance. Label sprint 1.54 di bawah merujuk entri 1.57 setelah renumber #86. |

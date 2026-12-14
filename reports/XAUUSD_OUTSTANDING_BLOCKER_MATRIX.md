@@ -1,4 +1,8 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.60, 14 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.62, 14 December 2026)
+
+> **PAKET-9-20261214 · v1.62 · 14 Des 2026. Q25 OPEN setelah QA independen. 63/63 tes Paket 2 lulus. Lima kegagalan terkonfirmasi pada kalender, checklist, hak simpan dan agregasi. L5 dan Phase 04 BLOCKED. Data NOT QUALIFIED.** D-01 hanya untuk validasi dan holdout tersegel. Development dilaporkan terpisah. Athens diputuskan untuk M1 a5d935ee saja. L5 menunggu D-TZ M15 335d2db9, verifikasi CSV dan dua cekdata, kebijakan B19-2021 serta izin tertulis. B19-2026 tetap tersegel. #97 dan #99 masih draft. [Laporan Q25](XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md)
+>
+> Engineering dan IQA harus menutup F1–F2 (CLEAR tanpa bukti saat keputusan dan sensus parsial), F3 (gate hilang), F4 (hak simpan negatif) dan F5 (menit salah dianggap lengkap). Kalender tetap B3 NOT QUALIFIED. Jangan gunakan checklist sebagai otorisasi. Larangan #97 mencakup hash berkas campuran.
 
 > **v1.60 (PAKET-2-20261214, cloud Linux, sintetis).** Tidak ada gate berubah. Checklist mesin [`configs/historical_readiness.json`](../configs/historical_readiness.json) (`python -m xauusd.kualifikasi kesiapan` → exit 3, BLOCKED). **D-01** dikoreksi: berkas campuran `df7bcb69…` berisi validasi 2023–2024 + holdout; development 2020–2022 sudah terpisah. Alat pemisah bermandat (development/validation, holdout selalu ditolak) siap dan teruji sintetis, belum dieksekusi. **B19** dipecah: B19-2021 (development) PENDING pembanding independen (prosedur Dukascopy JForex), B19-2026 (holdout) BLOCKED. **B18** per SHA: M1 `a5d935ee…` REPORTED/DECIDED, M15 `335d2db9…` dan 2023+ PENDING. **B3** NOT QUALIFIED: normalisasi + blackout tri-state siap, belum ada sensus; host resmi ditolak proxy cloud. **B2** BLOCKED. L5 BLOCKED. Alat pending review independen Q25. [Laporan Paket 2](XAUUSD_HISTORICAL_ACCELERATION_20261214.md)
 
