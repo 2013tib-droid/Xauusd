@@ -1,0 +1,22 @@
+=== CEK SETELAH RESTART 14/12/2026 22:21:51,97 === 
+boot=2026-12-14T22:18:12.5000000+07:00
+        START_TYPE         : 2   AUTO_START  (DELAYED)
+        STATE              : 4  RUNNING 
+Leap Indicator: 3(not synchronized)
+Stratum: 0 (unspecified)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0000000s
+Root Dispersion: 0.0000000s
+ReferenceId: 0x00000000 (unspecified)
+Last Successful Sync Time: unspecified
+Source: Local CMOS Clock
+Poll Interval: 10 (1024s)
+
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 14/12/2026 22:21:55.
+22:21:55, error: 0x800705B4
+22:21:58, error: 0x800705B4
+22:22:02, error: 0x800705B4
+22:22:05, error: 0x800705B4
+22:22:08, error: 0x800705B4

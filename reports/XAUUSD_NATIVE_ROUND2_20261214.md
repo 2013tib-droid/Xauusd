@@ -22,7 +22,7 @@ dijalankan owner sendiri dengan hak Administrator sesudah dimintai izin. Rollbac
   sejak 5 Des, jam menyala dengan waktu saat laptop dimatikan. Lompatannya 5,9 jam sampai 23,9 hari, lalu
   dikoreksi belakangan oleh layanan waktu. Sleep biasa (8 Des) disinkronkan dengan benar dari jam perangkat
   keras. Ini indikasi kuat RTC tidak mendapat daya saat laptop dicabut, karena baterai utama tidak menyimpan
-  muatan. Ini indikasi, belum bukti. Persistensi setelah restart **belum diuji**.
+  muatan. Ini indikasi, belum bukti. **Setelah restart 22:18:** StartType bertahan (RUNNING), tetapi jam tidak tersinkron karena UDP 123 ke empat server NTP timeout. HTTPS normal, dan jam saat itu benar (+0,4 dtk).
 - **Tick: Januari 2022 adalah batas cache yang teramati, bukan batas server yang terbukti.** Ke-60 berkas
   `.tkc` (2022-01 s.d. 2026-12, 1.337 MB) dibuat dalam satu unduhan 9 Des 22:10–22:18 yang berjalan mundur
   dan berhenti di 2022-01, walaupun permintaannya dari 2020. Kontinuitas di level bulan lengkap (60/60).
@@ -44,14 +44,14 @@ dijalankan owner sendiri dengan hak Administrator sesudah dimintai izin. Rollbac
   (setelah CRLF→LF). Timeline versi Drive memperlihatkan penolakan OA-NAT-03 bergantung pada **balapan waktu
   pembacaan**: objek yang dibaca pertama kali sesudah kenaikan versi lolos.
 - **Tidak ada blocker yang tertutup.** L8 FAILED / PENDING NATIVE, OA-NAT-03 OPEN, B4 OPEN, B7 NOT
-  ESTABLISHED, B17 OPEN, B22 OPEN (perbaikan diterapkan, persistensi belum terbukti), Phase 04 BLOCKED, pilot
+  ESTABLISHED, B17 OPEN, B22 OPEN (StartType bertahan setelah restart, NTP tidak terjangkau), Phase 04 BLOCKED, pilot
   NO-GO, profitabilitas UNKNOWN.
 
 ## 2. Status tugas
 
 | Tugas | Status | Inti |
 |---|---|---|
-| 1 Windows clock persistence | **PARTIAL** — perubahan diterapkan, verifikasi restart tertunda | §3 |
+| 1 Windows clock persistence | **PARTIAL** — StartType bertahan setelah restart; sinkron NTP gagal (UDP 123 tidak terjangkau) | §3 |
 | 2 Historical tick inventory | **PASS** (metadata) | §4 |
 | 3 Clean development export readiness | **PARTIAL** — prosedur siap; alat belum punya tahap dev-only; tanpa ekspor | §5 |
 | 4 OAuth continuity | **PASS** (read-only, perkiraan) | §6 |
@@ -92,10 +92,24 @@ RUNNING, dan event 7040 tercatat 21:52:11.756. Rollback: `1b_w32time_rollback_AD
 
 Semua offset di bawah target L8 0,1 dtk. Root Dispersion 1,83 dtk.
 
-**Belum terbukti:** layanan benar-benar jalan sendiri setelah reboot dan jam terkoreksi tanpa campur tangan.
-Restart sengaja ditunda ke akhir sesi karena akan memutus sesi agen. Sesudah restart, owner menjalankan
-`2_w32time_cek_setelah_restart.cmd` (baca saja), yang menulis
-`%USERPROFILE%\xauusd_evidence\native_r2_20261214\w32time_after_restart.txt` untuk sesi berikutnya.
+**Hasil setelah restart (owner, boot 22:18:12 WIB).** Restart dijalankan di akhir sesi, lalu owner menjalankan
+`2_w32time_cek_setelah_restart.cmd` (baca saja) pada 22:21:51. Bukti:
+[`w32time_after_restart.txt`](owner_evidence_20261214_native_round2/t1_jam/w32time_after_restart.txt) dan
+[`t1_diagnosis_setelah_restart.txt`](owner_evidence_20261214_native_round2/t1_jam/t1_diagnosis_setelah_restart.txt).
+
+| Pemeriksaan | Hasil |
+|---|---|
+| StartType bertahan | **PASS**: `AUTO_START (DELAYED)`, `RUNNING` tanpa campur tangan |
+| Sinkron NTP otomatis | **GAGAL**: 3,5–6 menit setelah boot masih `Leap 3`, Stratum 0, sumber `Local CMOS Clock` |
+| Jangkauan UDP 123 | **GAGAL**: stripchart dan probe UDP mentah ke `time.windows.com`, `pool.ntp.org`, `time.google.com`, `time.cloudflare.com` semuanya timeout. Di SSID rumah yang sama pukul 21:49 dan 22:02 masih berhasil. Profil jaringan sesudah restart: `Public` |
+| Jam saat itu | benar: selisih dengan header HTTPS +0,4 dtk (restart singkat, charger terpasang) |
+
+Kesimpulan: perbaikan StartType terbukti bertahan, tetapi **B22 belum lulus** karena sinkronisasi tidak terjadi
+selama UDP 123 tidak terjangkau. Penyebab putusnya UDP 123 (router, ISP, atau profil jaringan) belum
+ditentukan. Firewall dan kebijakan keamanan tidak diubah. Akibatnya, gate jam preflight akan gagal sampai NTP
+terjangkau lagi. Itu perilaku yang benar (fail-closed). Langkah berikutnya, baca saja: ulangi
+`2_w32time_cek_setelah_restart.cmd` nanti atau besok di Wi-Fi rumah. Bila NTP tetap terblokir, cek router atau
+coba jaringan lain.
 
 ### 3.3 RTC, baterai dan Fast Startup (nondestruktif)
 
@@ -330,7 +344,7 @@ Instans burstable tetap tidak dianjurkan.
 ## 8. Tugas 6 — Persiapan L8 tanpa pengawasan
 
 **Status prasyarat, tidak berubah malam ini.** Review independen P1-01/02 (`e9d430e`) masih PENDING,
-EDR-L8-01 masih menunggu owner, dan persistensi W32Time belum terverifikasi setelah restart. **L8 tidak
+EDR-L8-01 masih menunggu owner, dan sinkron NTP setelah restart belum berhasil (StartType sudah bertahan). **L8 tidak
 dijalankan.**
 
 **Pembungkus baru** `tools/owner/l8_tanpa_agen.ps1` (Windows PowerShell 5.1):
@@ -358,7 +372,7 @@ Uji malam ini (tanpa paket L8, [`t6_l8/`](owner_evidence_20261214_native_round2/
 
 **Prosedur owner (sesudah prasyarat lengkap):**
 
-1. Laptop di rumah, charger tersambung, W32Time terverifikasi setelah restart.
+1. Laptop di rumah, charger tersambung, W32Time tersinkron NTP (`w32tm /query /status` bukan Local CMOS Clock).
 2. Simpan pekerjaan. Tutup Chrome/Edge, MT5 (File → Exit), lalu **VS Code**. Menutup VS Code ikut menutup
    Claude Code.
 3. Start → ketik "Windows PowerShell" → buka biasa, bukan Administrator.
@@ -442,7 +456,7 @@ dibutuhkan satu resume per objek baru.
 
 | Item | Status sesudah sesi | Butuh |
 |---|---|---|
-| B22 jam | OPEN — StartType Automatic (Delayed) diterapkan; persistensi setelah restart belum diuji; temuan RTC membeku saat mati | owner: restart + `2_w32time_cek_setelah_restart.cmd`; keputusan uji semalam dengan charger, baterai/servis, Fast Startup |
+| B22 jam | OPEN — StartType Automatic (Delayed) diterapkan dan bertahan setelah restart; NTP tidak sinkron (UDP 123 timeout); temuan RTC membeku saat mati | owner: ulangi `2_w32time_cek_setelah_restart.cmd` sampai NTP terjangkau, cek router bila tetap terblokir; keputusan uji semalam dengan charger, baterai/servis, Fast Startup |
 | B20/L8 | FAILED / PENDING NATIVE; tidak ada run | review independen P1-01/02, **EDR-L8-01**, lalu pembungkus §8 |
 | OA-NAT-03 / B4 | OPEN; timeline + handoff presisi | engineering cloud (§9.4) |
 | B7 | NOT ESTABLISHED | — |
@@ -468,7 +482,7 @@ Keputusan yang diambil owner malam ini: **W32Time StartType → Automatic (Delay
   Agen hanya membaca hasil sesudahnya. Konflik "VS Code harus ditutup padahal agen berjalan di VS Code"
   (PF-02) terselesaikan secara prosedur.
 - **Akar jam diketahui dan diperbaiki pada level layanan.** Gate jam yang sebelumnya gagal tiap boot tidak
-  lagi butuh `net start w32time` manual, dengan syarat persistensi terbukti setelah restart.
+  lagi butuh `net start w32time` manual, StartType terbukti bertahan; sinkron NTP masih bergantung pada UDP 123 yang terjangkau.
 - **Handoff OA-NAT-03 cukup presisi untuk dikerjakan cloud tanpa run laptop baru**: jendela waktu, field
   berubah/tidak berubah, dan urutan untuk tes regresi.
 - **Celah ekspor dev-only teridentifikasi di kode.** Engineering bisa menyiapkannya di cloud, sehingga laptop
@@ -489,6 +503,6 @@ Keputusan yang diambil owner malam ini: **W32Time StartType → Automatic (Delay
 Username dan SSID disamarkan. Nomor akun MT5 dan IP publik tidak dicatat. Bukti mentah ada di
 `%USERPROFILE%\xauusd_evidence\native_r2_20261214\` dan `l8run_*` di laptop.
 
-Batasan: satu host, satu malam. "Idle" berarti idle dengan agen. Tafsiran RTC belum diuji. Persistensi
-W32Time belum diuji. Jalur nyata pembungkus L8 belum dijalankan dengan paket L8 asli. Penulis laporan ini
+Batasan: satu host, satu malam. "Idle" berarti idle dengan agen. Tafsiran RTC belum diuji. Sinkron NTP
+setelah restart gagal (UDP 123). Jalur nyata pembungkus L8 belum dijalankan dengan paket L8 asli. Penulis laporan ini
 sama dengan pelaksana, jadi review independen atas bukti tetap diperlukan.
