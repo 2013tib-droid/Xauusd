@@ -103,6 +103,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
+  <p class="hint"><strong>14 Des malam · v1.74 · NATIVE-VPS — sesi native laptop dan persiapan VPS.</strong> Penyebab penolakan Drive OA-NAT-03 kini terlihat di laptop: Google menaikkan nomor versi objek baru sekitar 0,4–2 detik sesudah upload tanpa ada penulisan, sehingga setiap objek ditolak sekali. Perbaikannya perlu ditulis dan direview dulu. Uji L8 tidak sempat berjalan karena pemeriksaan awal gagal (beban CPU dan layanan jam Windows yang mati). Spesifikasi GOLD dicek ulang di akun demo, hasilnya sama dengan 11 Des, dan modal USD 100 tetap tidak muat lot minimum. Rencana pindah ke Windows VPS (kebutuhan, spesifikasi, cara uji) sudah ditulis, tetapi belum ada izin pembelian. Tidak ada blocker yang ditutup. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_NATIVE_ACCELERATION_VPS_TRANSITION_20261214.md">Laporan</a></p>
   <p class="hint"><strong>14 Des · v1.73 · PAKET-15-20261214 — perbaikan dua cacat L8 dari review Paket 1.</strong> Worker MT5 dulu bisa menerima sinyal "siap" yang datang sesudah batas waktu startup, dan saat batas 150 ms habis kadang mencatat fase yang salah. Keduanya sudah diperbaiki di cloud (Linux, data sintetis): sinyal siap yang terlambat kini ditolak dan worker-nya dimatikan, dan fase dinilai pada saat batas habis. Batas 150 ms, empat slot dan stop sesi tidak diubah. Statusnya menunggu review independen; L8 tetap gagal sampai diuji ulang di laptopmu, dan uji Windows di GitHub bukan pengganti laptop. <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/paket15-l8-closure/reports/XAUUSD_L8_CLOSURE_PAKET15_20261214.md">Laporan</a></p>
   <p class="hint"><strong>14 Des · v1.71 · PAKET-14 — alat kualifikasi historis.</strong> <a href="https://github.com/2013tib-droid/Xauusd/pull/105">Draft #105</a> memperbaiki F1–F9. Sepuluh kasus yang dulu diperkirakan gagal kini lulus sebagai regresi biasa. Suite gabungan lulus 144 tes sintetis. Q25 tetap terbuka sampai reviewer terpisah menerima kandidat. Data belum lolos kualifikasi. L5 dan Phase 04 tetap diblokir.</p>
   <p class="hint"><strong>14 Des · v1.70 · PAKET-13B-20261214 — bukti harga flash crash 9 Agu 2021.</strong> Belum ada feed harga independen yang bisa diambil secara sah dari cloud. Jalur resmi Dukascopy (JForex) butuh akun, situs datanya diblokir jaringan cloud, dan syarat situs Dukascopy melarang pengambilan otomatis. Satu mirror GitHub memuat bulan Agustus 2021, tetapi tidak punya lisensi sehingga tidak diunduh. Yang siap: aturan pembandingan usulan (toleransi belum disetujui owner) dan alat pembanding yang menolak membaca harga sebelum aturan disetujui dan di-commit. B19-2021 tetap PENDING. Tidak ada gate berubah. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_B19_2021_PRICE_EVIDENCE_20261214.md">Laporan</a></p>
@@ -772,7 +773,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.73. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.74. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -781,7 +782,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.73 · diperbarui 14 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.74 · diperbarui 14 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
