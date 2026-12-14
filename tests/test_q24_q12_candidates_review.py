@@ -270,14 +270,14 @@ def test_q24_f1_kasus_deterministik_oracle_sendiri():
     assert [F(x) for x in got["lots"][0]] == oracle(units, ZERO_COMM, .02, "fixed", Stress(), 100)
 
 
-# Q24-F1 diperbaiki di v1.54 (sesi sprint); strict xfail dilepas, badan assertion tidak diubah.
+# Q24-F1 diperbaiki di v1.57 (sesi sprint); strict xfail dilepas, badan assertion tidak diubah.
 def test_q24_f1_drawdown_tepat_10_persen_deterministik():
     units = _jalur_drawdown_tepat("4123.45", "4123.45", "5.7", "0.1")
     got = simulate(to_arrays(units), np.array([[0, 1, 2]]), ZERO_COMM, .02, "adaptive", Stress())
     assert [F(x) for x in got["lots"][0]] == [F(".01"), F(".01"), F(".011")]  # simulator: 0,015
 
 
-# Q24-F1 diperbaiki di v1.54 (sesi sprint); strict xfail dilepas, badan assertion tidak diubah.
+# Q24-F1 diperbaiki di v1.57 (sesi sprint); strict xfail dilepas, badan assertion tidak diubah.
 def test_q24_f1_sapuan_ambang_drawdown_adaptive():
     rng = random.Random("q24-f1")
     prices = ("1999.95", "2000", "2412.37", "3718.1", "1234.56", "2650.83", "1800.01", "4123.45")
@@ -302,7 +302,7 @@ def test_q24_f1_sapuan_ambang_drawdown_adaptive():
     assert (optimistic, conservative) == (0, 0)
 
 
-# --- Tambahan sprint v1.54 (perbaikan Q24-F1): HWM ditentukan mark favorable, bukan exit -------
+# --- Tambahan sprint v1.57 (perbaikan Q24-F1): HWM ditentukan mark favorable, bukan exit -------
 
 def _jalur_hwm_favorable(e1, e2, gain, dd, giveback="1"):
     """Trade 1 menyentuh +gain (favorable) lalu exit `giveback` USD lebih rendah; trade 2 rugi hingga

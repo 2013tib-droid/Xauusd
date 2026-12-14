@@ -1,0 +1,13 @@
+﻿{
+ "captured_local_clock_utc": "2026-12-12T04:27:15+00:00",
+ "note": "Laptop clock ~3750 s behind real time; quote times are server-side.",
+ "package_version": "5.0.6231",
+ "initialize": {
+  "ok": false,
+  "seconds": 130.8,
+  "last_error": [
+   -10005,
+   "IPC timeout"
+  ]
+ }
+}

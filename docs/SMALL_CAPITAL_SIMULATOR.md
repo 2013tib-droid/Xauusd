@@ -185,7 +185,7 @@ python3 -m xauusd.smallcap.kelayakan \
   mereproduksi tabel amandemen 01: di USD 100 tidak ada arm 0,5–7% yang memuat 0,01 lot untuk SL 12–21.
   Step 0,001 tidak menolong di bawah lot minimum; ia hanya memperhalus ukuran di atas 0,01 lot.
 
-  **Sejak v1.54 (Q22-F1)** setiap baris membawa `cost_basis` dan `verdict` fail-closed:
+  **Sejak v1.57 (Q22-F1)** setiap baris membawa `cost_basis` dan `verdict` fail-closed:
   `TOLAK_MIN_LOT` (pasti, karena biaya yang belum diketahui tidak negatif), `TOLAK_MARGIN`,
   `TOLAK_STOP_OUT` (margin level sesudah rugi SL `<=` `stop_out_level`), `BERSYARAT` (lolos tetapi ada komisi,
   slippage, margin atau stop-out yang belum bisa dicek; lihat `pending`) dan `LAYAK_ARITMETIKA` (semua diketahui

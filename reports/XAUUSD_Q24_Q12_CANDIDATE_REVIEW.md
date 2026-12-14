@@ -43,7 +43,7 @@ Hasil di `00eac4a` + berkas tes ini: **269 lulus, 2 xfailed (strict, Q24-F1)**. 
 
 Tidak ada gate berubah: Phase 04 BLOCKED / NOT AUTHORIZED, profitabilitas UNKNOWN.
 
-## Addendum v1.54 — perbaikan Q24-F1 (FIX IMPLEMENTED, menunggu review independen)
+## Addendum v1.57 — perbaikan Q24-F1 (FIX IMPLEMENTED, menunggu review independen)
 
 Commit `1662739` di branch `claude/acceleration-sprint-20261213` (sesi sprint yang sama dengan peninjau Q24, jadi **bukan** review independen atas perbaikannya). `simulate.py`: bila drawdown float berada dalam 1e-9 dari 0,10 atau 0,20 pada kebijakan `adaptive`, HWM dan saldo dihitung ulang dengan `Fraction` (urutan mark favorable lalu exit, sama dengan `hwm` float) dan multiplier dipilih dari drawdown eksak. `budget` dan koreksi grid Q12-F2 memakai `mult[i]` yang sama. Kebijakan `fixed` tidak berubah.
 

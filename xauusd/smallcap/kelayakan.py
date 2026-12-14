@@ -14,7 +14,7 @@ Profil boleh tidak lengkap. Field yang `null` berarti BELUM DIKETAHUI: hitungan 
 membutuhkannya ditandai TIDAK DAPAT DIHITUNG, tidak pernah diisi tebakan. Status
 `qualified` profil tidak diubah alat ini, dan keluarannya tidak mengotorisasi apa pun.
 
-Q22-F1 (v1.54): komisi/slippage yang `null` dulu diam-diam dianggap nol. Sekarang setiap baris
+Q22-F1 (v1.57): komisi/slippage yang `null` dulu diam-diam dianggap nol. Sekarang setiap baris
 membawa `cost_basis` (LENGKAP atau BATAS_BAWAH) dan `verdict` fail-closed:
 
   TOLAK_MIN_LOT    lot minimum tidak muat bahkan pada biaya batas bawah — pasti, karena biaya

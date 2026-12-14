@@ -1,8 +1,7 @@
 # Acceleration sprint 13 Des 2026 — Workstream B/C (USD 100) dan review independen Q24
 
 Basis `main` `00eac4a` (merge #79, log v1.49), 13 Des 2026. Branch `claude/acceleration-sprint-20261213`.
-Nomor log **v1.54**: v1.49 dipakai #79 (sudah merge), v1.50–v1.53 diklaim draft #81, #82, #84, #85
-(#80 juga v1.49). Semua kerja di sini cloud Linux, sintetis atau aritmetika spec. Tidak ada data pasar,
+Nomor log **v1.57**: semula v1.54, dinomori ulang pada 14 Des saat digabung dengan main `8ce6df5` (v1.56, sesudah #82, #84, #85, #87–#91 merge). Nomor v1.54 tidak pernah terpakai di main. Semua kerja di sini cloud Linux, sintetis atau aritmetika spec. Tidak ada data pasar,
 backtest historis, holdout, MT5, order, pilot, atau perubahan safety gate.
 
 ## 1. Rekonsiliasi dan pembagian kerja

@@ -1,4 +1,4 @@
-"""Q22-F1 dan penolakan posisi yang tidak layak secara matematis (v1.54, sprint 13 Des).
+"""Q22-F1 dan penolakan posisi yang tidak layak secara matematis (v1.57, sprint 13 Des).
 
 Aritmetika spec saja: tidak ada data pasar, backtest, order, atau holdout.
 Oracle memakai Fraction/Decimal yang ditulis ulang di sini, bukan memanggil kode yang diuji.

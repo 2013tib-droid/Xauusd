@@ -1,0 +1,123 @@
+# Jurnal MT5 (terminal C:\Program Files\MetaTrader 5), 9-12 Des 2026, jam lokal laptop.
+# Nomor akun diganti <ACCT>; IP publik pihak broker dipertahankan hanya prefiks /24. Disalin read-only.
+# Akun identik di semua hari (SHA-256 nomor akun, 8 hex pertama: 73af0b0b).
+
+=== 20261209.log
+GO	0	21:37:36.420	Terminal	MetaTrader 5 x64 build 6380 started for MetaQuotes Ltd.
+JE	0	21:37:36.440	Terminal	Windows 11 build 26300, 8 x Intel Core i7-8565U  @ 1.80GHz, AVX2, 0 / 7 Gb memory, 163 / 475 Gb disk, UAC, GMT+7
+MD	0	21:37:36.440	Terminal	C:\Users\Aitecf\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075
+GJ	0	21:37:36.458	MCP	started on 127.0.0.1:22346
+DN	1	21:37:39.846	Network	'<ACCT>': connection to XMGlobal-MT5 2 lost
+JF	2	21:37:40.582	MQL5.community	authorization failed
+PO	2	21:38:07.649	MQL5.community	authorization failed
+GP	2	21:43:08.601	MQL5.community	authorization failed
+RD	0	21:44:42.709	Terminal	exit with code 0
+HR	0	21:44:43.290	Terminal	stopped with 0
+JI	0	21:44:43.301	Terminal	shutdown with 0
+HH	0	21:44:55.532	Terminal	MetaTrader 5 x64 build 6380 started for MetaQuotes Ltd.
+DF	0	21:44:55.544	Terminal	Windows 11 build 26300, 8 x Intel Core i7-8565U  @ 1.80GHz, AVX2, 1 / 7 Gb memory, 162 / 475 Gb disk, UAC, GMT+7
+KK	0	21:44:55.544	Terminal	C:\Users\Aitecf\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075
+QI	0	21:44:55.550	MCP	started on 127.0.0.1:22346
+II	1	21:44:57.560	Network	'<ACCT>': connection to XMGlobal-MT5 2 lost
+HG	2	21:44:58.266	MQL5.community	authorization failed
+KH	2	21:45:26.357	MQL5.community	authorization failed
+OQ	2	21:50:27.460	MQL5.community	authorization failed
+EJ	2	21:55:27.610	MQL5.community	authorization failed
+GS	2	22:00:27.044	MQL5.community	authorization failed
+HD	2	22:05:27.516	MQL5.community	authorization failed
+OL	0	22:08:49.146	Network	'<ACCT>': authorized on XMGlobal-MT5 2 through Access Server DE (ping: 208.58 ms, build 5660)
+GO	0	22:08:49.147	Network	'<ACCT>': previous successful authorization performed from 182.6.42.x on 2026.12.09 08:33:12
+OO	0	22:08:50.228	Network	'<ACCT>': terminal synchronized with XM Global Limited: 0 positions, 0 orders, 1645 symbols, 0 spreads
+QP	0	22:08:50.228	Network	'<ACCT>': trading has been enabled, demo account - hedging mode
+KD	0	22:08:50.228	Network	'<ACCT>': balance management has been disabled - demo account
+OG	0	22:08:52.140	Network	'<ACCT>': scanning network for access points
+HS	0	22:09:20.194	Network	'<ACCT>': scanning network finished
+PK	0	22:09:20.194	Network	'<ACCT>': auto connecting to a better access point with 89 % quality (previous: 68 %)
+KG	1	22:09:20.195	Network	'<ACCT>': connection to XMGlobal-MT5 2 lost
+HM	0	22:09:20.966	Network	'<ACCT>': authorized on XMGlobal-MT5 2 through Access Server SG (ping: 196.52 ms, build 5660)
+JL	0	22:09:20.966	Network	'<ACCT>': previous successful authorization performed from 27.131.1.x on 2026.12.09 17:08:49
+CO	0	22:09:21.744	Network	'<ACCT>': terminal synchronized with XM Global Limited: 0 positions, 0 orders, 1645 symbols, 0 spreads
+MS	0	22:09:21.744	Network	'<ACCT>': trading has been enabled, demo account - hedging mode
+GD	0	22:09:21.744	Network	'<ACCT>': balance management has been disabled - demo account
+HK	0	23:01:58.356	Terminal	exit with code 0
+DK	0	23:02:00.078	Network	'<ACCT>': disconnected from XMGlobal-MT5 2
+RF	0	23:02:00.664	Terminal	stopped with 0
+ME	0	23:02:00.688	Terminal	shutdown with 0
+PM	0	23:02:13.563	Terminal	MetaTrader 5 x64 build 6380 started for MetaQuotes Ltd.
+RJ	0	23:02:13.573	Terminal	Windows 11 build 26300, 8 x Intel Core i7-8565U  @ 1.80GHz, AVX2, 0 / 7 Gb memory, 147 / 475 Gb disk, UAC, GMT+7
+OG	0	23:02:13.573	Terminal	C:\Users\Aitecf\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075
+RE	0	23:02:13.577	MCP	started on 127.0.0.1:22346
+EL	0	23:02:17.220	Network	'<ACCT>': authorized on XMGlobal-MT5 2 through Access Server SG (ping: 196.52 ms, build 5660)
+MO	0	23:02:17.220	Network	'<ACCT>': previous successful authorization performed from 27.131.1.x on 2026.12.09 17:09:21
+QL	0	23:02:19.091	Network	'<ACCT>': terminal synchronized with XM Global Limited: 0 positions, 0 orders, 1645 symbols, 0 spreads
+GR	0	23:02:19.091	Network	'<ACCT>': trading has been enabled, demo account - hedging mode
+MG	0	23:02:19.091	Network	'<ACCT>': balance management has been disabled - demo account
+PH	0	23:34:05.723	Terminal	exit with code 0
+EJ	0	23:34:06.609	Network	'<ACCT>': disconnected from XMGlobal-MT5 2
+LG	0	23:34:08.294	Terminal	stopped with 0
+CF	0	23:34:08.331	Terminal	shutdown with 0
+
+=== 20261210.log
+FO	0	21:46:47.742	Terminal	MetaTrader 5 x64 build 6380 started for MetaQuotes Ltd.
+GE	0	21:46:47.755	Terminal	Windows 11 build 26300, 8 x Intel Core i7-8565U  @ 1.80GHz, AVX2, 0 / 7 Gb memory, 154 / 475 Gb disk, UAC, GMT+7
+PD	0	21:46:47.755	Terminal	C:\Users\Aitecf\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075
+KJ	0	21:46:47.764	MCP	started on 127.0.0.1:22346
+IO	0	21:46:51.967	Network	'<ACCT>': authorized on XMGlobal-MT5 2 through Access Server SG (ping: 196.52 ms, build 5660)
+RM	0	21:46:51.967	Network	'<ACCT>': previous successful authorization performed from 27.131.1.x on 2026.12.09 18:02:17
+OI	0	21:46:54.368	Network	'<ACCT>': terminal synchronized with XM Global Limited: 0 positions, 0 orders, 1645 symbols, 0 spreads
+QQ	0	21:46:54.368	Network	'<ACCT>': trading has been enabled, demo account - hedging mode
+KE	0	21:46:54.368	Network	'<ACCT>': balance management has been disabled - demo account
+KQ	0	21:46:55.733	Network	'<ACCT>': scanning network for access points
+LQ	0	21:47:21.527	Network	'<ACCT>': scanning network finished
+OK	0	23:08:21.228	Terminal	exit with code 0
+GK	0	23:08:22.200	Network	'<ACCT>': disconnected from XMGlobal-MT5 2
+OQ	0	23:08:22.333	Terminal	stopped with 0
+HE	0	23:08:22.364	Terminal	shutdown with 0
+
+=== 20261211.log
+LO	2	21:33:48.519	Terminal	terminal process already started
+EM	0	21:33:48.519	Terminal	exit with code 0
+IK	0	21:33:48.520	Terminal	stopped with 0
+MR	0	21:33:48.642	Terminal	shutdown with 0
+IG	2	21:33:49.566	Terminal	terminal process already started
+LE	0	21:33:49.566	Terminal	exit with code 0
+HS	0	21:33:49.568	Terminal	stopped with 0
+JJ	0	21:33:49.709	Terminal	shutdown with 0
+KG	0	21:33:48.881	Terminal	MetaTrader 5 x64 build 6380 started for MetaQuotes Ltd.
+HM	0	21:33:48.901	Terminal	Windows 11 build 26300, 8 x Intel Core i7-8565U  @ 1.80GHz, AVX2, 0 / 7 Gb memory, 151 / 475 Gb disk, UAC, GMT+7
+PL	0	21:33:48.901	Terminal	C:\Users\Aitecf\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075
+CR	0	21:33:48.907	MCP	started on 127.0.0.1:22346
+KG	0	21:33:52.551	Network	'<ACCT>': authorized on XMGlobal-MT5 2 through Access Server SG (ping: 196.52 ms, build 5660)
+HE	0	21:33:52.551	Network	'<ACCT>': previous successful authorization performed from 27.131.1.x on 2026.12.10 16:46:51
+IQ	0	21:33:55.047	Network	'<ACCT>': terminal synchronized with XM Global Limited: 0 positions, 0 orders, 1644 symbols, 0 spreads
+DI	0	21:33:55.047	Network	'<ACCT>': trading has been enabled, demo account - hedging mode
+JM	0	21:33:55.047	Network	'<ACCT>': balance management has been disabled - demo account
+LI	0	21:33:56.858	Network	'<ACCT>': scanning network for access points
+QH	0	21:34:27.748	Network	'<ACCT>': scanning network finished
+
+=== 20261212.log
+HR	0	00:26:46.287	Terminal	exit with code 0
+EP	0	00:26:46.920	Network	'<ACCT>': disconnected from XMGlobal-MT5 2
+NH	0	00:26:48.126	Terminal	stopped with 0
+JL	0	00:26:48.174	Terminal	shutdown with 0
+MF	0	10:52:29.119	Terminal	MetaTrader 5 x64 build 6380 started for MetaQuotes Ltd.
+FS	0	10:52:29.127	Terminal	Windows 11 build 26300, 8 x Intel Core i7-8565U  @ 1.80GHz, AVX2, 1 / 7 Gb memory, 150 / 475 Gb disk, UAC, GMT+7
+NM	0	10:52:29.127	Terminal	C:\Users\Aitecf\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075
+EL	0	10:52:29.134	MCP	started on 127.0.0.1:22346
+MD	1	10:52:31.060	Network	'<ACCT>': connection to XMGlobal-MT5 2 lost
+FL	2	10:52:31.659	MQL5.community	authorization failed
+ME	2	10:52:59.636	MQL5.community	authorization failed
+LS	0	10:55:20.471	Terminal	exit with code 0
+FP	0	10:55:21.272	Terminal	stopped with 0
+GD	0	10:55:21.281	Terminal	shutdown with 0
+RN	0	11:27:17.552	Terminal	MetaTrader 5 x64 build 6380 started for MetaQuotes Ltd.
+NK	0	11:27:17.560	Terminal	Windows 11 build 26300, 8 x Intel Core i7-8565U  @ 1.80GHz, AVX2, 0 / 7 Gb memory, 150 / 475 Gb disk, UAC, GMT+7
+EE	0	11:27:17.560	Terminal	C:\Users\Aitecf\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075
+QD	0	11:27:17.567	MCP	started on 127.0.0.1:22346
+QL	1	11:27:31.032	Network	'<ACCT>': connection to XMGlobal-MT5 2 lost
+ND	2	11:27:31.625	MQL5.community	authorization failed
+PM	2	11:27:48.052	MQL5.community	authorization failed
+JF	2	11:32:48.964	MQL5.community	authorization failed
+JR	0	11:34:09.878	Terminal	exit with code 0
+ES	0	11:34:09.998	Terminal	stopped with 0
+MK	0	11:34:10.007	Terminal	shutdown with 0
