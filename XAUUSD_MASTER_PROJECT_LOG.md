@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.67 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.69 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**PAKET-12-20261214 · v1.69 · remediasi P7-01.** Branch `claude/p7-01-remediation-20261214`, basis main `b35164f` (#98 sudah merge), kode kandidat `ba83d27`. `owner_backup.checkpoint` kini memakai kontrak versi yang sama dengan `verify` (`valid_version`: string non-kosong setelah strip, bukan `"null"`) dan menolak pin rusak sebagai `ValueError` sebelum GET, `mkdir` atau `.partial`. ID opaque sah tetap diterima. Dua tes merah Paket 7 kini lulus (kontrol main 4/2, kandidat 6/0); 78 tes defensif baru, termasuk nol GET/HEAD/PUT pada restore dan restart dengan pin invalid. Regresi low-storage 269 lulus, 5 skip Windows, 1 xfail ketat OA-NAT-03 tidak berubah. **FIX IMPLEMENTED / PENDING INDEPENDENT REVIEW.** B7 NOT ESTABLISHED, C1-25 parsial, OA-NAT-03/B4 OPEN. Nomor 1.68 dipakai PR #102. [Laporan](reports/XAUUSD_P7_01_REMEDIATION_20261214.md)
+
 **PAKET-9-20261214 · v1.67 · QA independen Q25.** [PR #100](https://github.com/2013tib-droid/Xauusd/pull/100), basis main `4e9e9ac` (v1.63); kode `xauusd/kualifikasi/`, kedua config dan tes kualifikasi identik dengan `f151155`. Hanya fixture sintetis; tidak ada backtest, holdout, data asli, Drive/S3, simulator, sizing atau collector yang disentuh. Penerimaan independen penuh **DITOLAK**: 63 tes Paket 2 lulus ulang, tetapi 9 temuan (F1–F9) dikunci sebagai 10 xfail ketat. Tinggi: F1 bukti point-in-time, F2 satu sel, F3 inventaris gate, F4 hak simpan, F6 `mandat_id` bisa menulis keluar direktori. Q25 **OPEN**; L5 **BLOCKED** (ditunda owner, Paket 8 C); Phase 04 **BLOCKED**; data historis **NOT QUALIFIED**. L5 tidak menunggu D-01 secara sah. Rekonsiliasi dengan main `2074f07` setelah #98 dan #99. [Laporan](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md)
 
 **PAKET-13-20261214 · v1.66 · 14 Des.** B19-2021 EVENT CORROBORATED / PENDING: World Gold Council, Reuters dan FOREX.com mendukung kejadian flash crash 9 Agu 2021; waktu laporan FOREX.com masuk jendela XM 22:45–23:00 UTC. Bukti berita bukan OHLC bid/ask independen; belum ada feed mentah, disposisi kustodian atau toleransi yang disahkan. B19-2026 tetap BLOCKED/sealed. Q25 (Paket 9) dan P7-01 (Paket 12) disiapkan sebagai handoff terpisah, belum dieksekusi oleh sesi ini. Tidak ada gate berubah. [Laporan](reports/XAUUSD_B19_2021_CORROBORATION_20261214.md)
@@ -131,7 +133,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.67)
+## 2a. Work board (canonical, v1.69)
+
+**v1.69 · [PAKET-12-20261214](reports/XAUUSD_P7_01_REMEDIATION_20261214.md) · 14 Des.** P7-01 FIX IMPLEMENTED / PENDING INDEPENDENT REVIEW: pin S3 invalid ditolak sebelum I/O remote dan staging restore. Reviewer terpisah perlu mengulang dua tes Paket 7 dan kontrol main. B7 tetap NOT ESTABLISHED.
 
 State v1.67 — [QA Q25](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md) menolak penerimaan penuh alat kualifikasi (F1–F9). Q25 tetap OPEN; L5 dan Phase 04 tetap BLOCKED.
 
@@ -820,7 +824,14 @@ PR #97, `docs/paket8-owner-decisions-20261214`, kandidat `fdeeaad` direkonsilias
 
 QA independen Q25 di cabang `codex/q25-historical-independent-qa-20261214` ([PR #100](https://github.com/2013tib-droid/Xauusd/pull/100), draft, tidak di-merge). Cabang digabung dengan main `4e9e9ac`; diff kode kualifikasi terhadap `f151155` kosong. Linux CPython 3.13.18, pytest 9.1.1, tzdata sistem 2026f. 63 tes Paket 2 lulus; 29 tes independen di `tests/test_q25_independent.py` dan `tests/test_q25_independent_r2.py` (19 lulus, 10 xfail ketat yang gagal bila xfail dicabut). Suite gabungan 134 lulus, 10 xfail. CLI `kesiapan --json` keluar 3 (BLOCKED, 15 penghalang). Temuan baru: F6 `mandat_id` tanpa sanitasi dapat menimpa berkas di luar direktori keluaran; F7 Jobless Claims tanpa bukti rilis menjadi CLEAR di menit rilis; F8 timeframe mandat tidak dicek terhadap data; F9 versi tzdata tidak tercatat. D-01 bukan prasyarat L5; D-TZ M15 `335d2db9` tetap terbuka; B19-2021 dan B19-2026 tetap terpisah. [Laporan](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md)
 
+### 14 Desember 2026 — PAKET-12-20261214 · remediasi P7-01 (v1.69)
+- Phase 02B backup G1-DEV · branch `claude/p7-01-remediation-20261214` · main `b35164f60c0721084415d25d962250974555565b` · kode `ba83d27ad1cf7a70e5886147decd01cf39415b46`. Sumber: Claude, same-author. [Laporan](reports/XAUUSD_P7_01_REMEDIATION_20261214.md).
+- Root cause: `checkpoint` hanya memeriksa string non-kosong, `verify` menolak spasi dan `"null"`; restore membuat target dan `.partial` sebelum GET menolak. Fix: satu predikat `valid_version` untuk keduanya, parsing pin rusak seragam `ValueError`. Urutan restore, integritas, no-clobber dan penyimpanan bukti parsial tidak berubah; jalur Drive tidak disentuh.
+- Linux CPython 3.13.18, pin CI low-storage. Tes Paket 7: main 4/2, kandidat 6/0. Gabungan Paket 7 + `test_owner_backup.py`: main 58 lulus/51 gagal, kandidat 109/0. Target 143 lulus + 1 xfail; regresi 269 lulus, 5 skip, 1 xfail; CI core 135; arsip 59 dan 45 di luar sweep. `tests/` tidak terkoleksi (fastapi) sama seperti main.
+
 ## 5. Next actions — ordered gates
+
+0. **v1.69** Reviewer bukan penulis: ulang bukti berpasangan [P7-01](reports/XAUUSD_P7_01_REMEDIATION_20261214.md) pada commit kandidat, nilai kontrak `valid_version`, lalu catat acceptance terpisah. Jangan menutup B7 dari P7-01 saja.
 
 0. **v1.67** Engineering: perbaiki F6 dan F7 lebih dulu, lalu F1–F4 dan F5, dan cabut xfail ketat yang terkait; review ulang Q25 oleh bukan penulis. Owner: putuskan apakah penundaan L5 (Paket 8 C) dicabut, beri D-TZ tertulis untuk `335d2db9` atau pilih jalur agregasi M1, kebijakan B19-2021, dan perjelas makna “ekspor ulang development bersih” bagi D-01. Kustodian: verifikasi CSV development fisik tanpa membuka holdout. [Gate L5](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md#6-kesiapan-menuju-l5)
 
@@ -942,6 +953,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.69 | 2026-12-14 | PAKET-12-20261214 · P7-01 FIX IMPLEMENTED / PENDING INDEPENDENT REVIEW: checkpoint S3 invalid ditolak sebelum GET dan staging; 2 tes Paket 7 merah → hijau, 78 tes defensif. B7 NOT ESTABLISHED. Nomor 1.68 dipakai PR #102. |
 | 1.67 | 2026-12-14 | PAKET-9-20261214 · QA independen Q25 (#100): penerimaan penuh alat kualifikasi DITOLAK, F1–F9, 10 xfail ketat; Q25 OPEN, L5/Phase 04 BLOCKED, data NOT QUALIFIED. v1.64 dicadangkan untuk #98. |
 | 1.66 | 2026-12-14 | PAKET-13-20261214 · koroborasi dokumenter flash crash 9 Agu 2021; B19-2021 PENDING, tidak ada gate berubah. Nomor 1.65 dipakai PR #100. |
 | 1.64 | 2026-12-14 | PAKET-7-20261214 · QA Drive sintetis dan P7-01, B4/B7 tetap terbuka. |
