@@ -145,7 +145,8 @@ perubahan byte lewat `tamper_after` karena upload pertama tidak lagi berhenti di
 | Sweep reverify `test_03_…_search_lag_sweep[crash-after, lose]` | — | 2/2 passed |
 | Harness mutasi Cloud 2 `reports/oa_nat_03_evidence_20261212/mutasi_n.py` | 10/10 | **10/10 terbunuh** (anchor tetap berlaku) |
 | Mutasi baru [`mas_a_20261215/mutasi_settle.py`](mas_a_20261215/mutasi_settle.py) | — | **21/21 terbunuh** ([log](mas_a_20261215/mutasi_settle.txt)) |
-| `tests/` (backtester, tidak disentuh) | — | masih berjalan saat commit laporan; hasil di deskripsi PR |
+| `tests/` (backtester, tidak disentuh) | — | lokal: 2359 passed, 5 skipped, 4 xfailed, **4 failed karena lingkungan** (`web/quantlab/dist` tidak dibangun di kontainer ini; 4 tes dashboard realtime). CI `uji` pada `9202249` (membangun frontend) **success** |
+| CI GitHub pada `9202249` (low-storage Linux 9 job + **Windows core**, `uji`, INT-CAL) | — | **semua success** ([run low-storage](https://github.com/2013tib-droid/Xauusd/actions/runs/49413993514), [uji](https://github.com/2013tib-droid/Xauusd/actions/runs/49413993489)) |
 
 Catatan jujur:
 - Pada iterasi pertama mutan S1 ("langkah kedua diterima") bertahan. Mutan itu ekuivalen: setelah satu langkah,
@@ -156,7 +157,8 @@ Catatan jujur:
   sudah hilang sebelum sesi ini (tercatat di laporan Cloud 2). Harness itu tidak diubah.
 - Lima skip DPAPI/NTFS dan satu skip "baseline history unavailable" sama dengan main.
 - Workflow `phase-02b-low-storage.yml` kini juga menjalankan `test_oa_nat_03_settle.py` (Linux dan Windows).
-  Hasil CI belum ada saat laporan ini ditulis.
+  CI pada `9202249` hijau di Linux dan `windows-latest`. Runner Windows GitHub **bukan** laptop owner dan bukan
+  bukti native.
 
 **Tidak ada bukti native untuk kode ini.** Semua angka di atas berasal dari server tiruan dan fault injection
 lokal di Linux.
