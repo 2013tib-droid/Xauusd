@@ -1,6 +1,6 @@
 # Q25 · QA independen kualifikasi historis (Paket 2, PR #94)
 
-PAKET-9-20261214 · 14 Desember 2026 · log v1.65 · cloud Linux · fixture sintetis saja
+PAKET-9-20261214 · 14 Desember 2026 · log v1.67 · cloud Linux · fixture sintetis saja
 
 **Verdict: penerimaan independen penuh DITOLAK. Q25 OPEN untuk remediasi. L5 BLOCKED / NOT AUTHORIZED (ditunda owner, Paket 8 C). Phase 04 BLOCKED. Data historis NOT QUALIFIED.**
 Sembilan temuan: lima dari putaran 1 direproduksi ulang (F1–F5), empat baru (F6–F9). Tidak ada perubahan implementasi, data asli, berkas campuran, holdout, backtest, transfer, pembelian, pilot atau trading. Reviewer bukan penulis Paket 2.
@@ -8,7 +8,7 @@ Sembilan temuan: lima dari putaran 1 direproduksi ulang (F1–F5), empat baru (F
 ## 1. Basis, rekonsiliasi dan riwayat review
 
 - **Main hasil fetch:** `4e9e9ac34b2d83a370def79f80949701b6657223` (merge #97, log v1.63). Baseline referensi `f15115538d92d8fe4ce35e6757c9446879114ba2` (merge #94). `git diff` antara keduanya **kosong** untuk `xauusd/kualifikasi/`, kedua JSON konfigurasi, `tests/test_kualifikasi_*` dan `tests/kualifikasi_fixture.py`. Hasil review berlaku untuk kedua SHA.
-- **PR:** #94, #95, #96 dan #97 sudah merged. #98 (QA Drive, kandidat v1.64) dan #99 (B19-2021 dokumenter, kandidat v1.61 yang belum direkonsiliasi) masih draft. Tidak ada PR baru selain #100.
+- **PR saat QA awal:** #94, #95, #96 dan #97 sudah merged. #98 (QA Drive, kandidat v1.64) dan #99 (B19-2021 dokumenter, kandidat v1.61 yang belum direkonsiliasi) masih draft. Pada rekonsiliasi v1.67, #98 dan #99 sudah masuk main `2074f07`. Kode kualifikasi tetap identik.
 - **Riwayat Q25.** Putaran 1 dikerjakan sesi lain pada branch yang sama (commit `1325c66`, `9fd6152`; PR #100 dibuka 03:53 UTC dengan basis f151155, sebelum #97 merged). Putaran 2 (dokumen ini) menggabungkan main `4e9e9ac`, menjalankan ulang semua tes, memeriksa ulang setiap klaim putaran 1 terhadap kode, dan menambah tes independen `tests/test_q25_independent_r2.py`. Laporan ini menggantikan teks putaran 1. Tes putaran 1 dipertahankan tanpa perubahan.
 - **Paket 8 (#97, kini merged).** Yang relevan untuk historis: **B3/D-01** memprioritaskan ekspor ulang bersih alih-alih memecah berkas campuran tersegel, dan **tidak ada kewenangan membuka, meng-hash atau memproses holdout atau berkas campuran**. **C** menunda L5/backtest historis, Phase 04, holdout dan transfer data owner, serta tidak memberi mandat kustodian B19. Konsekuensinya, runbook Paket 2 §7 langkah 1–6 (pisah validasi dari `df7bcb69…`) **tidak dapat dijalankan** di bawah keputusan ini, karena `pisah` meng-hash seluruh berkas sumber sebelum memisahkan. "B3" pada Paket 8 adalah ID keputusan, bukan B3 kalender.
 - Acuan: [Paket 2](XAUUSD_HISTORICAL_ACCELERATION_20261214.md) §0–§9, [Q10](XAUUSD_Q10_PHASE04_READINESS.md), [TRADING_PLAN §7–§8](../docs/TRADING_PLAN.md), `CLAUDE.md`, [Master Log](../XAUUSD_MASTER_PROJECT_LOG.md) §2–§6, [blocker matrix](XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md) dan [keputusan owner](XAUUSD_OWNER_DECISION_PACKAGE_20261214.md). SHA dataset di bawah adalah identitas yang dilaporkan owner dan tidak dihitung ulang.
@@ -88,7 +88,7 @@ Klaim putaran 1 yang **diperiksa ulang dan dipertahankan**: F1–F5, catatan pap
 
 **D-TZ per SHA (butir 8).** M1 `a5d935ee…`: Europe/Athens DECIDED owner (#77, v1.47), bukti 4/4 FOMC/NFP masih REPORTED (B18-M1). M15 `335d2db9…`: PENDING, perlu keputusan tertulis tersendiri termasuk 2020-W23 (B18-M15). Keputusan M1 tidak otomatis berlaku untuk M15, dan alat menegakkannya karena zona wajib eksplisit. Data 2023+: PENDING, hanya dengan mandat validasi.
 
-**B19 (butir 9).** B19-2021 (2021-08-09 01:45 server = 2021-08-08 22:45 UTC, baik Athens maupun NY+7) berada di **development**: PENDING pembanding independen dan disposisi kustodian. [#99](https://github.com/2013tib-droid/Xauusd/pull/99) (draft) hanya memberi konteks dokumenter, bukan OHLC. B19-2026 (29 Jan 2026 17:15 server) berada di **holdout**: BLOCKED, dan mandat kustodian tidak diberikan (Paket 8 C). Keduanya tidak boleh digabung kembali menjadi satu baris status.
+**B19 (butir 9).** B19-2021 (2021-08-09 01:45 server = 2021-08-08 22:45 UTC, baik Athens maupun NY+7) berada di **development**: PENDING pembanding independen dan disposisi kustodian. [#99](https://github.com/2013tib-droid/Xauusd/pull/99) (saat QA masih draft) hanya memberi konteks dokumenter, bukan OHLC. B19-2026 (29 Jan 2026 17:15 server) berada di **holdout**: BLOCKED, dan mandat kustodian tidak diberikan (Paket 8 C). Keduanya tidak boleh digabung kembali menjadi satu baris status.
 
 ## 6. Kesiapan menuju L5
 
