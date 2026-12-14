@@ -22,7 +22,7 @@ lane mengunggah objek baru dengan trace aktif.
 1. **Izin tertulis owner** di sesi itu, menyebut: membuat tiga folder privat lane, `authorize` per lane di
    peramban, `provision` folder Drive baru per lane, `upload`/`resume` sintetis dengan fault injection, dan
    `restore` ke folder baru. Izin untuk `DriveOAuth` asli **tidak** mencakup ini.
-2. Kode: worktree bersih dari branch `cloud/oa-nat-03-transfer-recovery-20261212` pada SHA yang dicatat di PR.
+2. Kode: worktree bersih dari branch `claude/drive-recovery-b7-20261214` pada SHA yang dicatat di PR.
    Catat `git rev-parse HEAD` dan `Get-FileHash` `scripts\low_storage\drive.py` dan `drive_reliability.py`.
 3. Python 3.12.x/3.13.x dengan `requirements-drive-oauth.txt` (`pip check` bersih). Venv lama
    `DriveOAuth-main060ab84\.venv` boleh dipakai bila `pip check` bersih (dependensi tidak berubah).
@@ -34,7 +34,7 @@ lane mengunggah objek baru dengan trace aktif.
    ```powershell
    & $python -m pytest -q -rs scripts\low_storage\test_oa_nat_03_transfer_recovery.py --basetemp "$env:LOCALAPPDATA\QuantLab\pytest-oanat03"
    ```
-   Harapkan `38 passed, 1 xfailed`. Hasil lain → BLOCKED, laporkan output.
+   Harapkan `40 passed, 1 xfailed`. Hasil lain → BLOCKED, laporkan output.
 
 ## 2. Siapkan lane (ulangi untuk `a`, `b`, `c`)
 

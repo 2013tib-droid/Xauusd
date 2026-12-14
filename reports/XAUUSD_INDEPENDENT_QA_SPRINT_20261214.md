@@ -2,9 +2,11 @@
 
 ## Ringkasan dan basis
 
+Rekonsiliasi #95 dengan #92–#94 pada main `f151155` (v1.60), kandidat QA `dbf40e9`. Uji ulang Linux mencakup tiga berkas target dan `tests/test_paket1_20261214.py`. Hasilnya 89 lulus dan 2 xfail ketat. Dengan `--runxfail`, kedua tes P1-01 dan P1-02 gagal sesuai temuan. Suite penuh tidak diulang.
+
 **L8 tetap FAILED.** Dua kegagalan deterministik pada handshake dan diagnosis fase menghalangi penerimaan paket EDR. Recovery tetap dibatasi 150 ms. **Q24-F1 dan Q22-F1 dapat ditutup terbatas** pada sizing sintetis dan aritmetika GOLD yang diperiksa. Tidak ada izin trading. USD 100 gagal di semua 12 kombinasi.
 
-14 Desember 2026 UTC · cabang `codex/independent-qa-sprint-20261214`. Tiga fetch main memberi `5644a43e89d02da526f4baac828788460df2dca2` (#86, sesudah #84 dan #85). Pencarian GitHub `repo:2013tib-droid/Xauusd is:open` untuk PR kosong saat mulai. Saat finalisasi muncul #92 (konsolidasi, v1.58), #93 (Drive, v1.59) dan #94 (historis, v1.58). Tidak ada duplikasi review ini. Rekonsiliasi tiga berkas status saat integrasi tanpa menghapus entri paralel. Header dan ringkasan log v1.57 cocok dengan [sprint](XAUUSD_ACCELERATION_SPRINT_20261213.md). Baris §7 masih memakai nomor sementara 1.54 untuk sprint itu. Riwayat dipertahankan, delta baru v1.60. [L8 Cloud 3](XAUUSD_L8_NATIVE_RELIABILITY_20261212.md) menjadi referensi pengukuran owner, tanpa mengklaim pengukuran ulang.
+14 Desember 2026 UTC · cabang `codex/independent-qa-sprint-20261214`. Tiga fetch main memberi `5644a43e89d02da526f4baac828788460df2dca2` (#86, sesudah #84 dan #85). Pencarian GitHub `repo:2013tib-droid/Xauusd is:open` untuk PR kosong saat mulai. Saat finalisasi muncul #92 (konsolidasi, v1.58), #93 (Drive, v1.59) dan #94 (historis, v1.58). Tidak ada duplikasi review ini. Integrasi #94 menggunakan v1.60. Header dan ringkasan log v1.57 cocok dengan [sprint](XAUUSD_ACCELERATION_SPRINT_20261213.md). Baris §7 masih memakai nomor sementara 1.54 untuk sprint itu. Riwayat dipertahankan, delta baru v1.61. [L8 Cloud 3](XAUUSD_L8_NATIVE_RELIABILITY_20261212.md) menjadi referensi pengukuran owner, tanpa mengklaim pengukuran ulang.
 
 Review kode, tes sintetis dan ekspor DEMO saja. Tanpa perubahan implementasi, profil, modal atau deadline. Tidak membuka holdout, menjalankan backtest historis, terminal, pilot atau transaksi.
 
