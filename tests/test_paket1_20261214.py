@@ -74,3 +74,15 @@ def test_gold_export_and_verdict():
     assert first["verdict"] == "BERSYARAT"
     assert set(first["pending"]) == {"commission_per_lot_side", "slippage"}
     assert round(first["margin"]["usd"], 2) == round(evidence["margin_for_min_lot"]["buy"], 2) == 3.72
+
+
+@pytest.mark.parametrize("loss,adaptive,fixed", [(11, .011, .015), (22, 0, .014)])
+def test_exit_sets_peak_despite_equal_mid(loss, adaptive, fixed):
+    # Spread favorable lebih lebar. Exit bersih +10 menetapkan puncak 110.
+    # Gap STOP membawa ekuitas ke 99 atau 88. Biaya per 0,01 lot berikutnya 1,25.
+    rows = [opportunity(1.75, 10.3, favorable_spread=.5),
+            opportunity(1.95, .3 - loss, exit_reason="STOP"),
+            opportunity(1, 0)]
+    for policy, expected in (("adaptive", adaptive), ("fixed", fixed)):
+        result = execute(rows, .02, policy)
+        assert result["lots"][0].tolist() == [.01, .01, expected]
