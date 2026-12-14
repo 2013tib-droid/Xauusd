@@ -31,7 +31,7 @@ import time
 from urllib.parse import urlsplit
 
 from . import drive_diagnostic as diagnostic
-from .drive import API, CHUNK, UPLOAD, AuthorizationExpired, RemoteError
+from .drive import API, CHUNK, UPLOAD, AuthorizationExpired, RemoteError, valid_journal_version
 from .storage import canonical, drive_sha
 
 LANES = ("a", "b", "c")
@@ -340,7 +340,7 @@ def classify(state, remote):
         record = records.get(keys[role])
         info = remote(plan[role]) if role in plan else None
         if record is not None and (not plan.get(role) or record.get("id") != plan[role]
-                                     or record.get("key") != keys[role]):
+                                     or record.get("key") != keys[role] or not valid_journal_version(record)):
             roles[role] = "journal-conflict"
         elif info is not None and record is not None and (
                 info.get("id") != plan[role] or info.get("parents") != [state["folder"]]

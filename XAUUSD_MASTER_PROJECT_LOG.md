@@ -1,18 +1,20 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.58 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.59 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**v1.59 · [PAKET-3-20261214](reports/XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md) · 14 Des.** OA-NAT-03 dan B4 OPEN. Perbaikan jurnal dan mutasi sumber VERIFIED SYNTHETIC. B7 NOT ESTABLISHED. Penulis dan restore S3 terbatas G1-DEV dengan mock. Tidak ada transfer owner, akses holdout, izin penghapusan atau pilot. Verifikasi native dan review independen kandidat masih diperlukan. Rekonsiliasi dengan #92 (v1.58) pada `2c5e826`.
+
 **PAKET-6-20261214 · v1.58 · 14 Des 2026**
 
 Historis — Paket 2 dan kustodian menunggu D-01/D-02, D-TZ M15 dan B19 sebelum izin L5. Paket 4 menangani B17 (profil GOLD tersedia, biaya belum qualified) dan B6. Paket 1 meninjau Q22-F1, Q24-F1 dan EDR-L8. B16 menunggu D-B16-1..3 dan RQ-01 menunggu D6. Backtest dan Phase 04 BLOCKED (B2, B3, B17, P1–6, B5). P7 aktif.
 
 Realtime — Paket 5 native PENDING. B22 jam dan preflight → B20/L8 FAILED dan B8/B13 recovery terbuka → demo dan safety → B9 tertulis. Owner perlu memutuskan EDR-L8-01/05. Paket 3 menangani B4/OA-NAT-03 dan B7 NOT ESTABLISHED. Izin lane sintetis, backup owner dan pilot terpisah. Pilot dan paper/live NO-GO, profitabilitas UNKNOWN.
 
-Basis #86 5644a43e89d02da526f4baac828788460df2dca2. Hasil baru Paket 1–4 PENDING. Ringkasan lama di bawah adalah riwayat jika berbeda.
+Basis #86 5644a43e89d02da526f4baac828788460df2dca2. Saat v1.58, hasil Paket 1–4 masih ditunggu. Hasil sintetis Paket 3 tercatat di v1.59. Ringkasan lama di bawah adalah riwayat jika berbeda.
 
 [Graf dan bukti](reports/XAUUSD_CRITICAL_PATH_ACCELERATION_20261214.md) · [Keputusan owner](reports/XAUUSD_OWNER_DECISION_PACKAGE_20261214.md) · [Runbook laptop](reports/XAUUSD_NATIVE_CONSOLIDATED_RUNBOOK_20261214.md) · [Checklist](reports/XAUUSD_NEXT_MILESTONE_ACCEPTANCE_20261214.md)
 
@@ -106,7 +108,10 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.55)
+## 2a. Work board (canonical, v1.59)
+
+State v1.59 — #93 menambahkan uji sintetis Drive dan backup G1-DEV. OA-NAT-03 dan B4 tetap terbuka. B7 menunggu verifikasi independen dan bukti restore.
+
 State v1.56: L8 paket engineering (EDR-L8-01..05) + ENV-PWSH-01 + runbook native, pending review/native; L8 FAILED.
 
 Pendukung v1.55 · OSS-D menunggu review gabungan dan CI per SHA. Owner memutuskan hak, kanal privat dan publikasi secara terpisah. Tidak ada perubahan fase atau blocker riset.
@@ -154,7 +159,7 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 | L3 | Verify the 29 Jan 2026 17:15 server candle | PARTIAL — tick analysis and news reported, chart screenshot missing. The bar is in the locked holdout: do not modify or delete it. v1.46: data M1 2016–2026 lokal di terminal; panduan screenshot 29 Jan 2026 17:15 dan 9 Agu 2021 01:45 di laporan lanjutan §6, menunggu owner. **v1.47:** screenshot chart ADA (range 282,13 cocok); 9 Agu 2021 01:45 juga; pembanding harga independen belum. [Laporan §6](reports/XAUUSD_OWNER_EXECUTION_20261212_MALAM.md) v1.49: pembanding berita publik konsisten (9 Agu 2021 low 1.677,9–1.684 vs XM 1.680,44; 29 Jan 2026 hanya high/low harian); bukan OHLC, B19 tetap OPEN. |
 | L4 | Export Standard and Micro spec | Standard PASS with notes (commission, slippage and account type not available via API); Micro demo **not offered in the owner's portal** (K5), so Micro stays an unqualified research scenario v1.45: ekspor ulang `GOLD` dari demo `XMGlobal-MT5 2`, konsisten dengan 10 Des; komisi/slippage tetap tidak tersedia. v1.49: `GOLDmicro` tidak ada di akun; snapshot baru BLOCKED (terminal gagal konek, IPC timeout); tabel USD 100 dari spec 11 Des. v1.50: snapshot tetap BLOCKED — penyebab Wi-Fi kantor (egress hanya web, DNS), bukan akun; ulang dari jaringan non-kantor. [Laporan §3–4](reports/XAUUSD_NATIVE_EXECUTION_20261212_R2.md) |
 | L5 | `xauusd.diagnostik` on 2020–2022, send the manifest only | BLOCKED — #77 D-TZ untuk SHA M1, konfirmasi M15, isolasi fisik, B19 dan izin tertulis |
-| L6 | Native Google Drive OAuth | **v1.53** Pemulihan sintetis teruji. [Runbook](reports/XAUUSD_OA_NAT_03_NATIVE_ACCEPTANCE_RUNBOOK.md) untuk tiga lane belum dijalankan. **v1.52: review Cloud 1 menerima OA-NAT-02 bersyarat, restore PASS WITH LIMITATIONS.** Riwayat **v1.49: upload + restore sintetis VERIFIED NATIVE** (OA-NAT-02 diperbaiki, pending review; interupsi di tengah transfer NOT TESTED; OA-NAT-03 OPEN). PARTIAL (v1.45) — OAuth VERIFIED native, `provision` → `PRIVATE_ROOT_PINNED` (OA-NAT-01 verified native); `interrupt`/`resume` ditolak OA-NAT-02, tidak ada fixture terpublikasi; restore NOT EXECUTED. Backup B7 **NOT ESTABLISHED** v1.50: token berlaku 12 Des; exit 4 teramati native saat DNS gagal; perkiraan kedaluwarsa Testing 17 Des ±22:00, runbook di [laporan §9](reports/XAUUSD_NATIVE_EXECUTION_20261212_R2.md). |
+| L6 | Native Google Drive OAuth | **v1.59** Cek jam, ruang dan inspect sebelum risiko Testing sekitar 17 Des. Lanjut tiga lane dengan izin. **v1.53** Pemulihan sintetis teruji. [Runbook](reports/XAUUSD_OA_NAT_03_NATIVE_ACCEPTANCE_RUNBOOK.md) untuk tiga lane belum dijalankan. **v1.52: review Cloud 1 menerima OA-NAT-02 bersyarat, restore PASS WITH LIMITATIONS.** Riwayat **v1.49: upload + restore sintetis VERIFIED NATIVE** (OA-NAT-02 diperbaiki, pending review; interupsi di tengah transfer NOT TESTED; OA-NAT-03 OPEN). PARTIAL (v1.45) — OAuth VERIFIED native, `provision` → `PRIVATE_ROOT_PINNED` (OA-NAT-01 verified native); `interrupt`/`resume` ditolak OA-NAT-02, tidak ada fixture terpublikasi; restore NOT EXECUTED. Backup B7 **NOT ESTABLISHED** v1.50: token berlaku 12 Des; exit 4 teramati native saat DNS gagal; perkiraan kedaluwarsa Testing 17 Des ±22:00, runbook di [laporan §9](reports/XAUUSD_NATIVE_EXECUTION_20261212_R2.md). |
 | L8 | Uji ulang native W-NAT dan sinkronisasi jam Windows (< ±0,1 s) | **FAILED (v1.45)** pada `060ab84`: `lain` 380/380; `05c` gagal di 3 run (`SDK_TIMEOUT`, termasuk tes recovery DC-IQA-01 pada run bersih). Jam: PASS WITH LIMITATIONS setelah resync owner. [Laporan §4–5](reports/XAUUSD_OWNER_EXECUTION_20261211.md) v1.46: didiagnosis — false `SDK_TIMEOUT` karena deadline diukur dengan `GetTickCount64` (3/3 kegagalan terinstrumentasi terpicu < 150 ms nyata); tetap FAILED. [Laporan lanjutan §3](reports/XAUUSD_OWNER_EXECUTION_20261211_LANJUTAN.md) v1.47: A/B 3.12 6/10 vs 3.13 (QPC) 3/10 gagal — resolusi jam bukan satu-satunya penyebab; tetap FAILED. [Laporan §3](reports/XAUUSD_OWNER_EXECUTION_20261212_MALAM.md) v1.49: 3.13/QPC 0/10 tenang, 10/10 beban CPU normal, 2/5 beban Idle; penyebab = keterlambatan penjadwalan worker (21–47 ms) dan spawn 3,9–4,5 dtk vs batas 5 dtk; tetap FAILED. [laporan 12 Des siang](reports/XAUUSD_NATIVE_EXECUTION_20261212.md) v1.50: tidak dijalankan; preflight read-only baru (`owner_evidence_20261212_r2/env/preflight_uji_native.ps1`) wajib exit 0 sebelum run berikut; hari ini gagal (RAM 1,33 GiB, W32Time). v1.56: patch cloud EDR-L8-01..04 (jam `perf_counter_ns`, startup terpisah, fase timeout) + 25 tes Linux; EDR-L8-05 kontrak 150 ms menunggu keputusan; runbook [`docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md`](docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md); tetap **FAILED / PENDING NATIVE VERIFICATION**. |
 | L7 | 2-hour realtime pilot | **NO-GO** — tidak ada izin tertulis; L8 FAILED; DC-IQA-01 gagal native. Clone pilot dibuat, `tradeapi_disabled=True`, jam tersinkron (v1.45) v1.46: laptop belum siap (sleep 60 menit, baterai 0%, update tidak dijeda). v1.47: baterai mati (35%, tidak mengisi) — listrik padam = laptop mati; jam salah ±22 jam ±3 menit pertama tiap menyala. |
 | L9 | Verifikasi spec `GOLD` dan kelayakan USD 100 di laptop (sprint v1.57, PR #86) | **PROMPT SUDAH DIBUAT, BELUM DIJALANKAN** — prompt siap pakai untuk Claude Code Laptop ada di [laporan sprint §8](reports/XAUUSD_ACCELERATION_SPRINT_20261213.md#8-prompt-untuk-claude-code-laptop-opsional-setelah-pr-ini-merge). Jalankan sesudah PR #86 merge. Read-only: ekspor ulang spec `GOLD`, `xauusd.smallcap.kelayakan` USD 100 (harapan 12/12 `TOLAK_MIN_LOT`), tiga berkas tes baru. Tanpa order, tanpa backtest. Jangan buat prompt baru untuk tugas ini; pakai yang ada. |
@@ -208,7 +213,7 @@ Delta 1.58 berlaku atas tabel historis. B1 diterima terbatas D1/#46, 03B/C sudah
 | Phase | Scope | Current reported status | Remaining gate |
 |---|---|---|---|
 | 02A | Backtesting engine | PASS WITH LIMITATIONS | Preserve approved baseline |
-| 02B | Historical data and acquisition | HDR2 R3 engineering PASS WITH LIMITATIONS; low-storage LS-IQA-01–05 engineering CLOSED (01 at 6d2d79f, 02–05 at 00f5b01; synthetic); Drive OAuth 81fde6f engineering PASS WITH LIMITATIONS | Owner native OAuth/Drive run, provider rights, pilot authorization, Windows/cache (N1–N7), independent backup operational verification (N6), calendar qualification; owner review of the consolidated branch. v1.28: owner reports local M1/M15 2020–2022 bars (K2) and out-of-scope cache I1/I2 (IQA-1209-01); data NOT QUALIFIED; OAuth step 1 only, B7 NOT ESTABLISHED |
+| 02B | Historical data and acquisition | v1.59 OA-NAT-03/B4 OPEN, B7 NOT ESTABLISHED. HDR2 R3 engineering PASS WITH LIMITATIONS; low-storage LS-IQA-01–05 engineering CLOSED (01 at 6d2d79f, 02–05 at 00f5b01; synthetic); Drive OAuth 81fde6f engineering PASS WITH LIMITATIONS | Owner native OAuth/Drive run, provider rights, pilot authorization, Windows/cache (N1–N7), independent backup operational verification (N6), calendar qualification; owner review of the consolidated branch. v1.28: owner reports local M1/M15 2020–2022 bars (K2) and out-of-scope cache I1/I2 (IQA-1209-01); data NOT QUALIFIED; OAuth step 1 only, B7 NOT ESTABLISHED |
 | 03A | Signal design | Design reported | No historical optimization until authorized |
 | 03B | Strategy framework | Independent QA PASS WITH LIMITATIONS; DQA-R-01 original vectors fixed | CR-IQA-01 candidate `ed4bcbe` cross-agent reproduced (v1.20); independent closure or owner acceptance; integration into `main` |
 | 03C | Quant research framework | Independent QA PASS WITH LIMITATIONS; synthetic quarantine only | CR-IQA-01 (M1 path) fix, RQ-01 preregistration, material-data statistical validation |
@@ -740,7 +745,13 @@ Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb
 - PR #84 (`cloud/oa-nat-03-transfer-recovery-20261212`, `236c802`) direkonsiliasi dengan main `d48506e` setelah #82 (`1178d8b`). Review integrasi menemukan status berpotensi salah melaporkan publikasi saat identitas objek berubah dan trace dapat menyimpan metadata bebas. Pemeriksaan diperketat dan dua tes ditambahkan.
 - Regresi Linux Python 3.12 mencatat 177 lulus, 5 dilewati (DPAPI dan NTFS Windows), 1 xfail ketat. Uji ulang khusus OA-NAT-03 mencatat 38 lulus dan 1 xfail. Tidak ada transfer native atau perubahan izin operasional.
 
+### 14 Desember 2026 — PAKET-3-20261214 (v1.59)
+- Phase 02B, main `5644a43e89d02da526f4baac828788460df2dca2`, kode `b82400d64487d3f88d62b9a98cae4237a784f48b`, branch `claude/drive-recovery-b7-20261214`. Dua tes gagal pada basis lalu lulus. Linux 65 lulus terarah, regresi 191 lulus dan 5 khusus Windows dilewati, keduanya dengan satu xfail ketat lama. Penyebab native belum diketahui.
+- C1-20 tetap memblokir manifest lama. C1-25 parsial, dua SHA akuisisi saja. N6, keputusan tujuan independen dan bukti restore dengan akses primer dinonaktifkan masih terbuka. Tidak ada perubahan kebijakan retensi.
+
 ## 5. Next actions — ordered gates
+
+0. **v1.59** Claude Laptop mengikuti [handoff Paket 3](reports/XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md) pada SHA kode yang dipatok. Owner memberi izin terpisah untuk lane sintetis dan kelak untuk data eligible.
 
 0. **v1.58** Dahulukan keputusan per hash dan mandat kustodian, QA Paket 1 serta preflight 5 secara paralel. Rekonsiliasi hasil hanya pada eksekusi berikut yang diotorisasi dengan bukti aktual.
 
@@ -850,6 +861,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.59 | 2026-12-14 | PAKET-3-20261214 · Jurnal Drive, verifikasi sumber, backup dan restore G1-DEV sintetis. B4 OPEN, B7 NOT ESTABLISHED. |
 | 1.58 | 2026-12-14 | PAKET-6-20261214 · baseline dua jalur, keputusan, runbook dan acceptance. Label sprint 1.54 di bawah merujuk entri 1.57 setelah renumber #86. |
 | 1.54 | 2026-12-13 | Sprint akselerasi: Q22-F1 verdict fail-closed + stop-out di `kelayakan`, C3 profil `GOLD` dari ekspor owner, validasi jurnal spek lot, kunci Q23-F1, Q24: Q12-F1/F2 ACCEPTED WITH LIMITATIONS, Q24-F1 (adaptive) FIX IMPLEMENTED menunggu review. [Laporan](reports/XAUUSD_ACCELERATION_SPRINT_20261213.md) |
 | 1.56 | 2026-12-13 | Cloud 3 L8: root cause DC-IQA-01 (jam 3.12, penjadwalan worker, spawn dihitung ke deadline); patch EDR-L8-01..04 + 25 tes (Linux, pending review); EDR-L8-05 kontrak 150 ms butuh keputusan; ENV-PWSH-01 fallback PS 5.1 berbasis kapabilitas; runbook + skrip uji native; L8 tetap FAILED / PENDING NATIVE VERIFICATION. [Laporan](reports/XAUUSD_L8_NATIVE_RELIABILITY_20261212.md) |
