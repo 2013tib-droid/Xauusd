@@ -46,6 +46,10 @@ SAFE_MESSAGES = {
     "Remote metadata conflicts with archive identity",
     "Remote object version differs from the pinned version",
     "Remote object changed during readback",
+    "Remote object version did not settle",
+    "Remote object version changed more than once while settling",
+    "Remote metadata changed while settling",
+    "A pinned archive object is never settled again",
     "Trace must be a new absolute file outside the lane folder",
     "Fault BYTES must be smaller than the planned request body",
 }

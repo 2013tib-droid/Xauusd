@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 from urllib.parse import parse_qsl, urlsplit
 
 from .archive import Archive
@@ -12,7 +13,7 @@ from .drive import API, CHUNK, FIELDS, UPLOAD, AuthorizationExpired, Drive, Driv
 from .http_transport import HttpsTransport
 from .oauth_windows import (ProtectionError, TokenEndpointUnavailable, TokenProvider, WindowsStore, browser_grant,
                             desktop_client, exchange_token)
-from .storage import Admission, canonical, cloud_admit, digest, drive_sha, durable
+from .storage import Admission, canonical, cloud_admit, digest, drive_sha, durable, sync_directory
 from scripts.mt5_history_export import private_root
 
 FOLDER = "application/vnd.google-apps.folder"
@@ -131,8 +132,9 @@ def update(store, state, **fields):
 
 
 class DiagnosticArchive(Archive):
-    def __init__(self, drive, store, state, admission):
-        super().__init__(drive, store.root, admission, reservation=state.get("reservation"))
+    def __init__(self, drive, store, state, admission, *, settle_wait=None):
+        super().__init__(drive, store.root, admission, reservation=state.get("reservation"),
+                         settle_wait=settle_wait)
         self.store, self.pins = store, state
 
     def _inputs(self, partition_root, manifest_entry, roots):
@@ -231,6 +233,10 @@ def reconciliation(drive, state):
             raise RemoteError("Unreconciled or duplicate archive object")
 
 
+# Real pauses between OA-NAT-03 settle reads. Synthetic tests replace it; the CLI never does.
+SETTLE_WAIT = time.sleep
+
+
 def transfer(command, drive, store, state, admission):
     drive.verify_private()
     reservation = state.get("reservation")
@@ -258,7 +264,7 @@ def transfer(command, drive, store, state, admission):
         path = store.root / f"{key}.{suffix}"
         if os.path.lexists(path):
             store.check(path)
-    archive = DiagnosticArchive(drive, store, state, admission)
+    archive = DiagnosticArchive(drive, store, state, admission, settle_wait=SETTLE_WAIT)
     if not reservation:
         pending = state.get("pending_reservation")
         if pending:
@@ -270,7 +276,7 @@ def transfer(command, drive, store, state, admission):
                 drive.verify_reservation_anchor(pending["id"])
                 drive.verify_empty()
                 drive.create_small(pending, encoded)
-            reservation = {**pending, "version": drive.match(pending)["version"]}
+            reservation = {**pending, "version": drive.settle(pending, archive.settle_wait)["version"]}
             drive.readback(reservation)
         else:
             reservation_id = state.get("reservation_id") or state.get("folder_anchor_id")
@@ -288,14 +294,16 @@ def transfer(command, drive, store, state, admission):
 
 
 RESTORE_GRANT = "RESTORE_SYNTHETIC"
+RESTORE_INCOMPLETE = "RESTORE_INCOMPLETE"
 
 
 def restore(drive, store, state, target, admission):
     """Download the published synthetic window into a new directory and verify every byte.
 
     Drive stays read-only (the bound client refuses mutations). Nothing existing is
-    replaced: the target must not exist, is created exclusively, and must sit outside
-    the private store and outside any Git repository.
+    replaced: the target must not exist and must sit outside the private store and outside
+    any Git repository. Files are written to `<target>.RESTORE_INCOMPLETE` (created
+    exclusively) and the directory takes the target name only after every byte is verified.
     """
     if not state.get("published"):
         raise RemoteError("Nothing published to restore")
@@ -318,11 +326,17 @@ def restore(drive, store, state, target, admission):
                 or local.stat().st_size != record["bytes"] or digest(local) != record["sha256"]):
             raise RemoteError("Published custody record does not match the local fixture")
         planned.append((role, record))
-    target.mkdir()
-    admission = Admission(admission.system, store.root, target, 0, BUDGET, probe=admission.probe)
+    # C1-11: write into a sibling named as incomplete and give it the target name only after every
+    # object is verified. A failure, timeout or killed process leaves no target at all, only the
+    # explicitly named staging directory; nothing is deleted. A leftover one blocks reuse of the name.
+    staging = target.with_name(f"{target.name}.{RESTORE_INCOMPLETE}")
+    if os.path.lexists(staging):
+        raise RemoteError("An earlier incomplete restore exists; choose a new target")
+    staging.mkdir()
+    admission = Admission(admission.system, store.root, staging, 0, BUDGET, probe=admission.probe)
     total = 0
     for role, record in planned:
-        path = target / record["sha256"]
+        path = staging / record["sha256"]
         if record["bytes"] == 0:
             drive.match(record)
             with path.open("xb"):
@@ -333,6 +347,10 @@ def restore(drive, store, state, target, admission):
         if path.stat().st_size != record["bytes"] or digest(path) != record["sha256"]:
             raise RemoteError("Restored data checksum mismatch")
         total += record["bytes"]
+    if os.path.lexists(target):
+        raise RemoteError("Restore target must be a new absolute directory")
+    os.rename(staging, target)
+    sync_directory(target.parent)
     return f"RESTORE_SHA256_VERIFIED files={len(planned)} bytes={total}"
 
 
