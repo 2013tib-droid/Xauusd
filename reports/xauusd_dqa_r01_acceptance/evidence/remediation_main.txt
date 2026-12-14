@@ -1,0 +1,31 @@
+== DQA-AC-01 remediation on main (claude/dqa-ac-01-research)
+base main 4e9e9ac34b2d83a370def79f80949701b6657223 (log v1.63); fix 026be3f123c2d381793fd0130df2ca681c2e7d53
+
+-- acceptance probes (scripts/dqa_r01_acceptance) on unmodified main 4e9e9ac
+16 failed, 180 passed, 3 warnings in 0.67s
+-- same on fix 026be3f
+196 passed, 3 warnings in 0.46s
+-- v1.20 closure-IQA suite on fix
+419 passed in 0.75s
+-- stop coverage 278 on fix
+278 passed, 3 warnings in 0.56s
+-- implementer regressions (new tests fail without the code change: 10 failed, 20 passed)
+30 passed in 0.33s
+-- scripts/b1_review on fix (F1x11/F2x2 strict xfail must stay xfail)
+2 failed, 7966 passed, 13 xfailed in 7.80s
+   the 2 failures also fail on unmodified main (INCOMPLETE event gained trade_id/signal_timestamp/direction in C10 d2edf78; probe not updated)
+-- full tests/ on fix (local, Python 3.12, realtime extras)
+4 failed, 2282 passed, 5 skipped, 6 xfailed, 1352 warnings in 1038.98s (0:17:18)
+   4 failures = web/quantlab/dist not built locally; identical on unmodified main; hosted CI builds it
+-- mutations S19-S22
+{'implementer': 4, 'independent': 4, 'either': 4, 'total': 4}
+  S19 03B stop coverage stalls KILLED KILLED
+  S20 03C M1 stop coverage stalls KILLED KILLED
+  S21 03B stop evidence stops at scheduled closures KILLED KILLED
+  S22 03C M1 stop evidence stops at scheduled closures KILLED KILLED
+-- JS parity / no-lookahead
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+✓ tidak ada lookahead (JS): 4308 pemeriksaan pada 8000 bar fixture
+-- walk-forward registry (targeted, source 81dc62f, seed 0): outcomes identical apart from provenance hashes; unmodified main already differs from the pinned file in provenance only
+2282 passed, 9 skipped, 6 xfailed, 1352 warnings in 1450.85s (0:24:10)
+-- hosted run 49225491081 @026be3f: success 3/3; independent 474 + dense 46; mutations {implementer:4, independent:4, total:4}

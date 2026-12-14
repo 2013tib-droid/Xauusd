@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "implementer": 2,
+    "independent": 2,
+    "either": 2,
+    "total": 2
+  },
+  "results": [
+    {
+      "name": "S19 03B stop coverage stalls",
+      "file": "xauusd/research/replay.py",
+      "implementer": "KILLED",
+      "implementer_secs": 136.3,
+      "implementer_tail": "1 failed, 9 passed in 136.01s (0:02:16)",
+      "independent": "KILLED",
+      "independent_secs": 0.9,
+      "independent_tail": "1 failed in 0.16s"
+    },
+    {
+      "name": "S20 03C M1 stop coverage stalls",
+      "file": "xauusd/research/phase03c/execution.py",
+      "implementer": "KILLED",
+      "implementer_secs": 136.7,
+      "implementer_tail": "1 failed, 8 passed in 136.35s (0:02:16)",
+      "independent": "KILLED",
+      "independent_secs": 0.9,
+      "independent_tail": "1 failed, 10 passed in 0.17s"
+    }
+  ]
+}

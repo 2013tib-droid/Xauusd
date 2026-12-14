@@ -1,0 +1,2 @@
+✓ 4 pass/fail precision boundary cases
+✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar

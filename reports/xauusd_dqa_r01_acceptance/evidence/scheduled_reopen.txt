@@ -1,0 +1,152 @@
+== 829528b
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: ({'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2008.0, ...}, {'event': 'EXIT', 'observed_at': '2024-03-05T10:06:00+00:00', 'reason': 'STOP', 'resolution': 'M1', ...})
+E       AssertionError: ({'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 1992.2, ...}, {'event': 'EXIT', 'observed_at': '2024-03-05T10:06:00+00:00', 'reason': 'STOP', 'resolution': 'M1', ...})
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-timely-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-timely-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-missing-through]
+FAILED ::test_reopen_parity_between_03b_and_m1[touch-timely-1]
+FAILED ::test_reopen_parity_between_03b_and_m1[touch-timely--1]
+20 failed, 16 passed, 3 warnings in 0.48s
+== ed4bcbe
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: ({'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2008.0, ...}, {'event': 'EXIT', 'observed_at': '2024-03-05T10:06:00+00:00', 'reason': 'STOP', 'resolution': 'M1', ...})
+E       AssertionError: ({'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 1992.2, ...}, {'event': 'EXIT', 'observed_at': '2024-03-05T10:06:00+00:00', 'reason': 'STOP', 'resolution': 'M1', ...})
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-timely-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-timely-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-missing-through]
+FAILED ::test_reopen_parity_between_03b_and_m1[touch-timely-1]
+FAILED ::test_reopen_parity_between_03b_and_m1[touch-timely--1]
+20 failed, 16 passed, 3 warnings in 0.39s
+== c9d2540
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 2008.0)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: (62.4, 'DATA_GAP', 1992.2)
+E       AssertionError: ({'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 2008.0, ...}, {'event': 'EXIT', 'observed_at': '2024-03-05T10:06:00+00:00', 'reason': 'STOP', 'resolution': 'M1', ...})
+E       AssertionError: ({'event': 'EXIT', 'trade_id': 1, 'reason': 'DATA_GAP', 'price': 1992.2, ...}, {'event': 'EXIT', 'observed_at': '2024-03-05T10:06:00+00:00', 'reason': 'STOP', 'resolution': 'M1', ...})
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-timely-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15-1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-timely-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[15--1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1-1-missing-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-late-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-late-through]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-missing-touch]
+FAILED ::test_breach_after_scheduled_reopen_loses_at_least_planned[1--1-missing-through]
+FAILED ::test_reopen_parity_between_03b_and_m1[touch-timely-1]
+FAILED ::test_reopen_parity_between_03b_and_m1[touch-timely--1]
+20 failed, 16 passed, 3 warnings in 0.45s
+
+== outcome matrix at ed4bcbe (path side reopen breach -> reason price pnl | required <= -planned)
+03B-M15 long  timely  touch   -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03B-M15 long  timely  through -> STOP_GAP   1990.0  -81.60 | <= -24.00 OK
+03B-M15 long  late    touch   -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03B-M15 long  late    through -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03B-M15 long  missing touch   -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03B-M15 long  missing through -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03B-M15 short timely  touch   -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03B-M15 short timely  through -> STOP_GAP   2010.2  -81.60 | <= -24.00 OK
+03B-M15 short late    touch   -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03B-M15 short late    through -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03B-M15 short missing touch   -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03B-M15 short missing through -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03C-M1  long  timely  touch   -> STOP       1997.2  -24.00 | <= -24.00 OK
+03C-M1  long  timely  through -> STOP_GAP   1990.0  -81.60 | <= -24.00 OK
+03C-M1  long  late    touch   -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03C-M1  long  late    through -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03C-M1  long  missing touch   -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03C-M1  long  missing through -> DATA_GAP   2008.0  +62.40 | <= -24.00 FAIL
+03C-M1  short timely  touch   -> STOP       2003.0  -24.00 | <= -24.00 OK
+03C-M1  short timely  through -> STOP_GAP   2010.2  -81.60 | <= -24.00 OK
+03C-M1  short late    touch   -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03C-M1  short late    through -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03C-M1  short missing touch   -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
+03C-M1  short missing through -> DATA_GAP   1992.2  +62.40 | <= -24.00 FAIL
