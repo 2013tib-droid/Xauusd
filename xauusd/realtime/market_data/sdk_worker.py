@@ -52,19 +52,25 @@ LOG = logging.getLogger(__name__)
 _clock_ns = perf_counter_ns
 
 
-def timeout_phase(token, progress, dispatched):
-    """Classify where an expired request was, from the child's progress stamps.
+def timeout_phase(token, progress, dispatched, deadline):
+    """Classify where an expired request was *at its deadline* (P1-02).
 
-    ``admission``: the child had not begun this request (scheduling of the
-    worker, or request IPC). ``execution``: the SDK call was in progress.
-    ``reply``: the child finished; serialization, reply IPC or parent
-    scheduling consumed the remainder. Stamps are diagnostic only: they never
-    extend a deadline.
+    The child's stamps are compared with the absolute ``deadline``, not with
+    the moment the parent happens to observe them: a parent that wakes late
+    must not relabel an execution overrun as ``reply``. An event stamped at or
+    after the deadline did not happen in time, the same rule that refuses a
+    reply consumed at ``deadline`` (accepted only when ``now < deadline``).
+
+    ``admission``: the child had not begun this request before the deadline
+    (scheduling of the worker, or request IPC). ``execution``: the SDK call had
+    begun but not finished before the deadline. ``reply``: the child finished
+    before the deadline; serialization, reply IPC or parent scheduling consumed
+    the remainder. Stamps are diagnostic only: they never extend a deadline.
     """
     stamped, started, finished, serialized = progress
-    if stamped != token or started < dispatched:
+    if stamped != token or not dispatched <= started < deadline:
         return "admission"
-    if finished < started:
+    if not started <= finished < deadline:
         return "execution"
     return "reply"
 
@@ -187,6 +193,11 @@ class SDKWorker:
             raise AdapterError("SDK_RESTART_EXHAUSTED")
         if self.timer() < self.retry_at:
             raise AdapterError("SDK_RESTART_BACKOFF")
+        # P1-01: the startup deadline is absolute and fixed *before* spawn, so
+        # process creation, Job Object assignment, child import, factory
+        # construction and the READY frame are all charged to one budget.
+        began = _clock_ns()
+        deadline = began + int(STARTUP_TIMEOUT * 1e9)
         ctx = mp.get_context("spawn")
         pipe, remote = ctx.Pipe()
         self.progress = ctx.RawArray("Q", 4)
@@ -208,35 +219,62 @@ class SDKWorker:
         if self.generations:
             self.restarts += 1
         self.generations += 1
-        began = _clock_ns()
-        reason = self._await_ready(pipe, process)
+        reason = self._await_ready(pipe, process, deadline)
         if reason is not None:
             LOG.debug("sdk_startup outcome=%s elapsed_ns=%s budget_ns=%s",
                       reason, _clock_ns() - began, int(STARTUP_TIMEOUT * 1e9))
+            # The generation is reaped without any dispatch (token unchanged).
             self._failed(reason)
         self.startup_ns = _clock_ns() - began
         LOG.debug("sdk_startup outcome=READY elapsed_ns=%s budget_ns=%s",
                   self.startup_ns, int(STARTUP_TIMEOUT * 1e9))
 
-    def _await_ready(self, pipe, process):
-        """Wait for the child's READY frame within the startup budget."""
-        deadline = _clock_ns() + int(STARTUP_TIMEOUT * 1e9)
-        while not self.stop.is_set():
+    def _await_ready(self, pipe, process, deadline=None):
+        """Wait for the child's READY frame within the absolute startup deadline.
+
+        The frame is read on a helper thread so that a stalled or partial frame
+        cannot hold the parent past the deadline (``poll`` only reports that
+        *some* bytes arrived). A READY is accepted only if, after it was
+        decoded, ``stop`` is clear and ``now < deadline``: a READY observed at
+        or after the deadline is a startup timeout, never a success (P1-01).
+        """
+        if deadline is None:
+            deadline = _clock_ns() + int(STARTUP_TIMEOUT * 1e9)
+        result = Queue(maxsize=1)
+
+        def receive():
+            try:
+                result.put(mp.reduction.ForkingPickler.loads(pipe.recv_bytes(MAX_REQUEST)))
+            except BaseException:
+                result.put(None)
+
+        # Registered as the generation's reader so ``close`` joins it (bounded).
+        self.reader = Thread(target=receive, daemon=True)
+        self.reader.start()
+        reply = None
+        while True:
+            if self.stop.is_set():
+                return "SDK_STOPPING"
             remaining = (deadline - _clock_ns()) / 1e9
             if remaining <= 0:
                 return "SDK_STARTUP_TIMEOUT"
             try:
-                if not pipe.poll(min(remaining, 0.05)):
-                    continue
-                reply = mp.reduction.ForkingPickler.loads(pipe.recv_bytes(MAX_REQUEST))
-            except Exception:
-                return "SDK_STARTUP_FAILED"
-            if (type(reply) is tuple and len(reply) == 3 and type(reply[0]) is int
-                    and reply[0] == READY_TOKEN and reply[1] == "ready"
-                    and type(reply[2]) is int and reply[2] == process.pid):
-                return None
-            return "SDK_STARTUP_FAILED"
-        return "SDK_STOPPING"
+                reply = result.get(timeout=min(remaining, 0.05))
+            except Empty:
+                continue
+            break
+        # Re-check after the (possibly slow) receive and decode.
+        if self.stop.is_set():
+            return "SDK_STOPPING"
+        if _clock_ns() >= deadline:
+            return "SDK_STARTUP_TIMEOUT"
+        if (type(reply) is tuple and len(reply) == 3 and type(reply[0]) is int
+                and reply[0] == READY_TOKEN and reply[1] == "ready"
+                and type(reply[2]) is int and reply[2] == process.pid):
+            self.reader.join()
+            self.reader = None
+            return None
+        return "SDK_STARTUP_FAILED"
 
     def _receive(self, pipe, result):
         try:
@@ -314,7 +352,7 @@ class SDKWorker:
             self._failed("SDK_INTERRUPTED_IPC")
         if not self.stop.is_set():
             token, started, finished, serialized = progress = tuple(self.progress[:])
-            phase = timeout_phase(self.token, progress, dispatched)
+            phase = timeout_phase(self.token, progress, dispatched, deadline)
             self.timeout_phases[phase] += 1
             LOG.debug("sdk_deadline operation=%s recovery=%s phase=%s deadline_ns=%s elapsed_ns=%s "
                       "worker_started_ns=%s worker_finished_ns=%s worker_serialized_ns=%s",
