@@ -103,6 +103,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
+  <p class="hint"><strong>14 Des · v1.61 kandidat · PAKET-13-20261214.</strong> Flash crash emas 9 Agu 2021 didukung berita independen; B19-2021 tetap PENDING karena feed OHLC bid/ask belum tersedia. B19-2026 tetap tersegel. Q25 dan remediasi P7-01 disiapkan terpisah. Tidak ada gate berubah. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_B19_2021_CORROBORATION_20261214.md">Laporan</a>.</p>
   <p class="hint"><strong>14 Des · v1.60 · PAKET-2-20261214 — kualifikasi data historis (cloud, tanpa data pasar).</strong> Tidak ada gate yang berubah: Phase 04 tetap BLOCKED, backtest diagnostik (L5) BLOCKED, data historis NOT QUALIFIED, holdout tidak dibuka. Yang baru adalah alat pemeriksa data (<code>python -m xauusd.kualifikasi</code>): cek celah, duplikat, OHLC dan bid/ask pada M1, agregasi M1→M5/M15 yang menandai candle parsial, konversi zona yang menolak jam DST ambigu dan tidak punya zona bawaan, pemisah partisi yang butuh mandat owner dan tidak pernah menulis bar holdout, serta kalender berita yang menjawab BLACKOUT, CLEAR atau UNKNOWN (UNKNOWN tidak pernah dianggap aman). 63 tes sintetis lulus; alat ini belum direview independen. Dua koreksi penting: berkas campuran <code>XAUUSD_M15.csv</code> berisi validasi 2023–2024 dan holdout, sedangkan data 2020–2022 sudah terpisah; dan candle 9 Agu 2021 berada di jendela development sehingga bisa dibandingkan dengan Dukascopy tanpa membuka holdout. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_HISTORICAL_ACCELERATION_20261214.md">Laporan Paket 2</a></p>
   <p class="hint"><strong>14 Des · v1.59 · PAKET-3-20261214.</strong> Drive kini menolak versi jurnal yang rusak dan memeriksa ulang sumber setelah membaca salinan. Uji sintetis lulus untuk dua perbaikan ini. OA-NAT-03 dan B4 masih OPEN. Cek jam, kapasitas dan OAuth di laptop sebelum kemungkinan kedaluwarsa sekitar 17 Des. Backup S3 baru diuji dengan berkas buatan dan layanan tiruan. B7 tetap NOT ESTABLISHED. Pertahankan semua sumber.</p>
   <p class="hint"><strong>PAKET-6-20261214 · v1.58 · 14 Des 2026</strong></p>
@@ -761,7 +762,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.60. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.61. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -770,7 +771,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.41 · diperbarui 10 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.61 · diperbarui 14 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
