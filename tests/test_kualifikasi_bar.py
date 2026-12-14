@@ -144,7 +144,7 @@ def test_provenance_lengkap_dan_kurang():
                    resolusi="M1", zona_sumber="Europe/Athens", bukti_zona="D-TZ#77",
                    versi_tzdata="2026a", metode_ekspor="MT5 Export Bars", versi_alat="5.0.x",
                    waktu_ekspor_utc="2026-12-11T00:00:00Z", sha256="a" * 64,
-                   lisensi_ref="ref", hak_simpan="ref", reviewer="IQA", penulis="owner")
+                   lisensi_ref="ref", hak_simpan=True, reviewer="IQA", penulis="owner")
     assert periksa_provenance(lengkap) == ("QUALIFIABLE", [])
     kurang = dict(lengkap, lisensi_ref=None, zona_sumber="unknown", sisi_harga="LAST", reviewer="owner")
     status, k = periksa_provenance(kurang)

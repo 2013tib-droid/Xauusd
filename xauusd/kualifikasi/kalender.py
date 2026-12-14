@@ -86,7 +86,7 @@ def normalisasi(records):
                 raise ValueError("status RILIS tanpa rilis_aktual_utc")
             known = _utc(r["known_at_utc"])
             _utc(r["diambil_utc"])
-            if len(r["sumber_sha256"]) != 64:
+            if not re.fullmatch("[0-9a-fA-F]{64}", r["sumber_sha256"]):
                 raise ValueError("sumber_sha256 bukan SHA-256")
             versi = int(r.get("versi", 1))
             kunci = (r["event_id"], versi)
@@ -121,28 +121,39 @@ def cakupan(events, sensus, keluarga=tuple(KELUARGA), bulan=()):
 
     sensus: list dict {keluarga, bulan, jumlah_diharapkan, sumber_sensus}.
     """
+    events = list(events)
     harap = {}
     for s in sensus:
-        if not s.get("sumber_sensus"):
-            continue
-        harap[(s["keluarga"], s["bulan"])] = int(s["jumlah_diharapkan"])
+        key = s["keluarga"], s["bulan"]
+        n = s.get("jumlah_diharapkan")
+        ref = s.get("sumber_sensus")
+        if (key in harap or not isinstance(ref, str) or not ref.strip()
+                or type(n) is not int or n < 0):
+            harap[key] = None
+        else:
+            harap[key] = n
     nyata = {}
     terbaru = {}
     for e in events:
         if e.event_id not in terbaru or e.versi > terbaru[e.event_id].versi:
             terbaru[e.event_id] = e
+    # Bukti rilis akhir tidak membuktikan jadwal sebelum awal jendela.
+    tepat = {(e.event_id, e.keluarga, e.terjadwal_utc) for e in events
+             if e.status != "DIBATALKAN" and e.known_at_utc <=
+             e.terjadwal_utc - timedelta(minutes=KELUARGA[e.keluarga][0])}
     belum = set()
     for e in terbaru.values():
         if e.status == "DIBATALKAN":
             continue
         k = (e.keluarga, _bulan(e.terjadwal_utc))
-        if e.rilis_aktual_utc is None:
+        if (e.status != "RILIS" or e.rilis_aktual_utc is None
+                or (e.event_id, e.keluarga, e.terjadwal_utc) not in tepat):
             belum.add(k)
         nyata[k] = nyata.get(k, 0) + 1
     matriks = {}
     for kel in keluarga:
         for b in bulan:
-            if (kel, b) not in harap:
+            if not events or harap.get((kel, b)) is None:
                 matriks[(kel, b)] = "UNKNOWN"
             elif (kel, b) in belum:
                 matriks[(kel, b)] = "BELUM_TERVERIFIKASI"
@@ -160,6 +171,9 @@ def status_blackout(t, events, matriks):
     terlambat memperpanjang blackout: pada t di antara jadwal dan rilis aktual, rilis
     masih tertunda dan posisi tetap flat — ini tidak memberi keuntungan lookahead.
     """
+    events = list(events)
+    if not events or t.utcoffset() is None:
+        return "UNKNOWN", "event kosong atau waktu tanpa zona"
     t = t.astimezone(UTC)
     bulan_cek = {_bulan(t), _bulan(t - timedelta(hours=2)), _bulan(t + timedelta(hours=2))}
     for kel in KELUARGA:
@@ -170,15 +184,17 @@ def status_blackout(t, events, matriks):
     for e in events:
         if e.known_at_utc <= t and (e.event_id not in diketahui or e.versi > diketahui[e.event_id].versi):
             diketahui[e.event_id] = e
+    for e in events:
+        awal = e.terjadwal_utc - timedelta(minutes=KELUARGA[e.keluarga][0])
+        if e.event_id not in diketahui and awal <= t < e.known_at_utc:
+            return "UNKNOWN", "jadwal belum terbukti pada waktu keputusan"
     hasil, alasan = "CLEAR", ""
     for e in diketahui.values():
         if e.status == "DIBATALKAN":
             continue
         pra, pasca, aksi = KELUARGA[e.keluarga]
         if e.rilis_aktual_utc is None and e.terjadwal_utc <= t:
-            if aksi == "BLACKOUT":
-                return "UNKNOWN", f"{e.event_id}: rilis tidak terverifikasi"
-            continue
+            return "UNKNOWN", f"{e.event_id}: rilis tidak terverifikasi"
         akhir = max(e.terjadwal_utc, e.rilis_aktual_utc or e.terjadwal_utc)
         if e.terjadwal_utc - timedelta(minutes=pra) <= t <= akhir + timedelta(minutes=pasca):
             if aksi == "BLACKOUT":
@@ -188,7 +204,9 @@ def status_blackout(t, events, matriks):
 
 
 def kualifikasi(matriks, karantina):
-    nilai = list(matriks.values())
-    if nilai and all(v == "LENGKAP" for v in nilai) and not karantina:
+    bulan = bulan_rentang(datetime(2020, 1, 1, tzinfo=UTC), datetime(2026, 12, 1, tzinfo=UTC))
+    wajib = {(k, b) for k in KELUARGA for b in bulan}
+    if (karantina == [] and set(matriks) == wajib
+            and all(v == "LENGKAP" for v in matriks.values())):
         return "QUALIFIED_PENDING_IQA"
     return "NOT_QUALIFIED"
