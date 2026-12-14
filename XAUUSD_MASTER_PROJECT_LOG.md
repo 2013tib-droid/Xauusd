@@ -1,6 +1,6 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.63 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.64 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
@@ -127,7 +127,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.63)
+## 2a. Work board (canonical, v1.64)
+
+**v1.64 · [PAKET-7-20261214](reports/XAUUSD_PAKET7_DRIVE_INDEPENDENT_QA_20261214.md) · 14 Des.** Dua perbaikan Drive lulus QA sintetis. OA-NAT-03 dan B4 OPEN menunggu preflight, lane A/B/C dan review trace. P7-01 LOW, dua tes gagal karena restore S3 membuat target sebelum menolak pin cacat. C1-25 parsial, B7 NOT ESTABLISHED. Tanpa izin transfer owner atau eviction.
 
 State v1.63 — [Paket 8](reports/XAUUSD_OWNER_DECISION_PACKAGE_20261214.md) mencatat keputusan A, B1–B4 dan C. Izin uji Drive bersyarat. L8 tetap FAILED, B7 NOT ESTABLISHED.
 
@@ -801,9 +803,14 @@ Rekonsiliasi #95 dengan #92–#94 pada main `f151155` (v1.60), kandidat QA `dbf4
 
 PR #97, `docs/paket8-owner-decisions-20261214`, kandidat `fdeeaad` direkonsiliasi dengan #96. Pemeriksaan dokumentasi saja. Tidak ada perubahan implementasi atau penerimaan native.
 
+### 14 Desember 2026 — PAKET-7-20261214 (v1.64)
+- Phase 02B · codex/independent-drive-qa-20261214 · main f15115538d92d8fe4ce35e6757c9446879114ba2 (#94), QA 13839e6357f3419faf671448739fc42149ed8898. [Bukti dan handoff](reports/XAUUSD_PAKET7_DRIVE_INDEPENDENT_QA_20261214.md).
+- Linux sintetis. Target 65 lulus, regresi 191 lulus, 5 skip Windows, masing-masing satu strict xfail. Arsip 59 dan 45 lulus di luar sweep. Tes baru 4 lulus dan 2 gagal. Engineering perlu menolak pin S3 invalid sebelum staging. Tidak ada penerimaan native atau operasional.
+- Rekonsiliasi #98 dengan main 4e9e9ac (#97). Uji ulang enam tes Paket 7 menghasilkan empat lulus dan dua gagal yang sama.
+
 ## 5. Next actions — ordered gates
 
-0. **v1.63** Selesaikan review Paket 7 dan preflight sebelum uji Drive sintetis. Rekomendasi terdahulu di bawah tunduk pada batas Paket 8. L5, Phase 04, holdout, pilot dan trading tetap ditunda.
+0. **v1.64** Tinjau perbaikan P7-01 sebelum menerima backup. Selesaikan review Paket 7 dan preflight sebelum uji Drive sintetis. Rekomendasi terdahulu di bawah tunduk pada batas Paket 8. L5, Phase 04, holdout, pilot dan trading tetap ditunda.
 
 0. **v1.62 delta (PAKET-4-20261214).** Owner: (1) cek status legal tiap kandidat bagi warga Indonesia lewat sumber resmi (G5/G6); (2) kirim pertanyaan tertulis [§9.3](reports/XAUUSD_SMALL_CAPITAL_FEASIBILITY_20261214.md#93-pertanyaan-tertulis-untuk-broker-draf-tanpa-data-pribadi) ke XM (Micro, komisi, slippage), dan bila ingin, ke Exness/RoboForex/Dukascopy/pialang lokal; (3) bila ada akun demo kecil, jalankan [checklist §10](reports/XAUUSD_SMALL_CAPITAL_FEASIBILITY_20261214.md#10-checklist-verifikasi-native-ekspor-spesifikasi-tanpa-order) (ekspor read-only, tanpa order); (4) jawab lembar keputusan §9 (D6, fixed/adaptive, skip, syarat biaya, yurisdiksi). Engineering: setelah ekspor tiba, buat profil `qualified:false` dan jalankan ulang skrip Paket 4; kualifikasi B17 tetap butuh review independen.
 
@@ -921,6 +928,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.64 | 2026-12-14 | PAKET-7-20261214 · QA Drive sintetis dan P7-01, B4/B7 tetap terbuka. |
 | 1.63 | 2026-12-14 | PAKET-8 · Keputusan A, B1–B4 dan C. Izin Drive bersyarat hanya untuk fixture sintetis. Tidak ada gate operasional yang ditutup. |
 | 1.62 | 2026-12-14 | PAKET-4-20261214: riset kelayakan modal kecil dan bukti broker; dataset bukti + skrip reproducible; 1 oz (XM/Dukascopy) REJECTED BY MINIMUM LOT untuk USD 100; kandidat ≤ 0,1 oz INSUFFICIENT EVIDENCE; lembar keputusan owner. B17 OPEN. [Laporan](reports/XAUUSD_SMALL_CAPITAL_FEASIBILITY_20261214.md) |
 | 1.61 | 2026-12-14 | PAKET-1-20261214 · Q24-F1 dan Q22-F1 CLOSED terbatas (sintetis dan GOLD DEMO, USD 100 ditolak 12/12). B17 tetap terbuka. L8 FAILED, B13/B20 terbuka. READY terlambat diterima (P1-01), fase timeout bisa salah (P1-02). Pertahankan 150 ms dan stop saat sesi hilang. Baris sprint 1.54 berikut memakai nomor sementara untuk v1.57. |
