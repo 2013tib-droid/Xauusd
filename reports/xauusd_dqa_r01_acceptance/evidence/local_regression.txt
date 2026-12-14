@@ -1,0 +1,3 @@
+539 passed, 11 skipped, 3 xfailed, 133 warnings in 184.62s (0:03:04)
+135 passed, 1 xfailed in 16.75s
+skips: 11 tests need jsonschema (not in requirements-data.txt); rerun with jsonschema installed: see line above (135 passed, 1 xfailed across the three files)
