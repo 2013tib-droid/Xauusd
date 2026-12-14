@@ -7,6 +7,10 @@ atau penghapusan berkas owner.** Dasar desain: [laporan Cloud 3](../reports/XAUU
 
 - SHA kandidat tertulis, review independen atas EDR-L8-01..04 lulus, dan keputusan owner atas EDR-L8-01
   (jam deadline) tercatat di log. Tanpa itu, jalankan hanya sebagai **diagnosis**, dan jangan klaim apa pun.
+- Sejak PAKET-15 (v1.71) kandidat harus memuat remediasi P1-01 (READY terlambat ditolak) dan P1-02 (fase
+  dinilai pada deadline). SHA kandidat dan branch-nya tercatat di
+  [laporan Paket 15](../reports/XAUUSD_L8_CLOSURE_PAKET15_20261214.md); review independen ulang atas
+  P1-01/02 juga menjadi syarat sebelum hasil native dipakai untuk penerimaan.
 - Jaringan **non-kantor** (Wi-Fi GUEST memblokir UDP 123 sehingga jam tidak bisa sinkron).
 - Charger tercolok; Chrome, VS Code, dan proses Python lain ditutup; MT5 tertutup.
 - Jam disinkronkan owner hari itu (`w32tm /resync` oleh owner; sesi laptop tidak mengubah jam).
@@ -16,7 +20,7 @@ atau penghapusan berkas owner.** Dasar desain: [laporan Cloud 3](../reports/XAUU
 ```powershell
 $sha = '<sha40 kandidat>'
 $wt = "$env:LOCALAPPDATA\QuantLab\l8-$($sha.Substring(0,12))"
-git fetch origin cloud/l8-native-reliability-20261212
+git fetch origin claude/paket15-l8-closure   # atau branch/main yang memuat SHA kandidat
 git worktree add --detach $wt $sha
 Set-Location $wt
 py -3.12 -m venv .venv
