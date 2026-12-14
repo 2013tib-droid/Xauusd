@@ -1,0 +1,518 @@
+{
+  "candidate": "<candidate checkout @ 00f5b01>",
+  "control": {
+    "id": "CONTROL",
+    "file": "scripts/low_storage/archive.py",
+    "mutation": "unmutated copy",
+    "adopted_ci_suite": {
+      "passed": true,
+      "killed": false,
+      "summary": "135 passed, 1 skipped, 5 deselected in 67.79s (0:01:07)",
+      "first_failure": null,
+      "seconds": 68.2
+    },
+    "reverify_suite": {
+      "passed": true,
+      "killed": false,
+      "summary": "41 passed, 2 deselected in 31.66s",
+      "first_failure": null,
+      "seconds": 32.1
+    }
+  },
+  "mutants": [
+    {
+      "id": "J1",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "Java budget check removed",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 35 passed, 5 deselected in 10.33s",
+        "first_failure": "test_java_bounded_existing_staging_counts",
+        "seconds": 10.7
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 43.70s",
+        "first_failure": null,
+        "seconds": 44.1
+      }
+    },
+    {
+      "id": "J2",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "Java hourly byte cap removed",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 38 passed, 5 deselected in 13.00s",
+        "first_failure": "test_java_bounded_dense_hour_refused_and_retained",
+        "seconds": 13.5
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 43.18s",
+        "first_failure": null,
+        "seconds": 43.9
+      }
+    },
+    {
+      "id": "J3",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "approval not bound to budgets",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 26 passed, 5 deselected in 5.73s",
+        "first_failure": "test_java_bounded_aggregates_bind_alias",
+        "seconds": 7.8
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": false,
+        "summary": "2 deselected, 1 error in 4.81s",
+        "first_failure": null,
+        "seconds": 5.4
+      }
+    },
+    {
+      "id": "J4",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "SystemRoot binding removed",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 33 passed, 5 deselected in 10.42s",
+        "first_failure": "test_java_bounded_system_path_must_match_systemroot",
+        "seconds": 10.8
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 43.80s",
+        "first_failure": null,
+        "seconds": 44.3
+      }
+    },
+    {
+      "id": "J5",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "cache/staging overlap allowed",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 34 passed, 5 deselected in 9.00s",
+        "first_failure": "test_java_bounded_cache_inside_staging_refused",
+        "seconds": 9.6
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 42.36s",
+        "first_failure": null,
+        "seconds": 42.9
+      }
+    },
+    {
+      "id": "V1",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "alias uses max free reading",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 104.79s (0:01:44)",
+        "first_failure": null,
+        "seconds": 105.4
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 45.84s",
+        "first_failure": null,
+        "seconds": 46.4
+      }
+    },
+    {
+      "id": "V2",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "claims on one volume not summed",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 26 passed, 5 deselected in 5.58s",
+        "first_failure": "test_java_bounded_aggregates_bind_alias",
+        "seconds": 6.3
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 35 passed, 2 deselected in 46.15s",
+        "first_failure": "test_02_java_matches_python_per_volume_decision[bind-alias-4m]",
+        "seconds": 46.7
+      }
+    },
+    {
+      "id": "V3",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "system reserve dropped",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 27 passed, 5 deselected in 6.29s",
+        "first_failure": "test_java_bounded_aggregates_shared_volume_with_redirected_system_path",
+        "seconds": 6.9
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 47.33s",
+        "first_failure": null,
+        "seconds": 47.9
+      }
+    },
+    {
+      "id": "V4",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "identity per path, not per volume",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 26 passed, 5 deselected in 5.26s",
+        "first_failure": "test_java_bounded_aggregates_bind_alias",
+        "seconds": 6.0
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 35 passed, 2 deselected in 44.21s",
+        "first_failure": "test_02_java_matches_python_per_volume_decision[bind-alias-4m]",
+        "seconds": 44.7
+      }
+    },
+    {
+      "id": "V5",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "unknown identity accepted",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 28 passed, 5 deselected in 4.83s",
+        "first_failure": "test_java_bounded_refuses_unknown_volume_identity",
+        "seconds": 5.4
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 38 passed, 2 deselected in 51.23s",
+        "first_failure": "test_02_unknown_volume_identity_refused",
+        "seconds": 52.7
+      }
+    },
+    {
+      "id": "V6",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "no real-path resolution",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 103.38s (0:01:43)",
+        "first_failure": null,
+        "seconds": 103.8
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 43.57s",
+        "first_failure": null,
+        "seconds": 45.0
+      }
+    },
+    {
+      "id": "R1",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "reservation digest ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 102.68s (0:01:42)",
+        "first_failure": null,
+        "seconds": 104.7
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 45.55s",
+        "first_failure": null,
+        "seconds": 47.5
+      }
+    },
+    {
+      "id": "R2",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "plan scope not checked",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 93.36s (0:01:33)",
+        "first_failure": null,
+        "seconds": 94.6
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 30 passed, 2 deselected in 48.38s",
+        "first_failure": "test_03_out_of_scope_or_ambiguous_plan_refused[scope]",
+        "seconds": 49.0
+      }
+    },
+    {
+      "id": "R3",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "reserved IDs not distinct",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 102.83s (0:01:42)",
+        "first_failure": null,
+        "seconds": 103.3
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 27 passed, 2 deselected in 40.05s",
+        "first_failure": "test_03_out_of_scope_or_ambiguous_plan_refused[folder-id]",
+        "seconds": 41.5
+      }
+    },
+    {
+      "id": "R4",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "published manifest loss ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 102.52s (0:01:42)",
+        "first_failure": null,
+        "seconds": 102.9
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 47.89s",
+        "first_failure": null,
+        "seconds": 49.4
+      }
+    },
+    {
+      "id": "R5",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "search hit with other ID ignored",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 104.04s (0:01:44)",
+        "first_failure": null,
+        "seconds": 105.7
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 44.95s",
+        "first_failure": null,
+        "seconds": 45.5
+      }
+    },
+    {
+      "id": "R6",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "provisioning emptiness guard removed",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 94.37s (0:01:34)",
+        "first_failure": null,
+        "seconds": 95.8
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 32 passed, 2 deselected in 44.22s",
+        "first_failure": "test_03_reprovision_refused_when_folder_listing_is_current",
+        "seconds": 44.8
+      }
+    },
+    {
+      "id": "R7",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "existing reservation ID overwritten",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 70 passed, 1 skipped, 5 deselected in 44.49s",
+        "first_failure": "test_reservation_is_immutable_after_lost_create_response",
+        "seconds": 46.5
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 47.82s",
+        "first_failure": null,
+        "seconds": 48.4
+      }
+    },
+    {
+      "id": "B1",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "HMAC not verified",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 109 passed, 1 skipped, 5 deselected in 93.90s (0:01:33)",
+        "first_failure": "test_authenticated_same_account_and_unauthenticated_evidence_refused",
+        "seconds": 94.5
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 20 passed, 2 deselected in 30.14s",
+        "first_failure": "test_01_receipt_refusals[tag-uppercase]",
+        "seconds": 31.7
+      }
+    },
+    {
+      "id": "B2",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "primary access isolation not required",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 102.46s (0:01:42)",
+        "first_failure": null,
+        "seconds": 103.8
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 16 passed, 2 deselected in 25.02s",
+        "first_failure": "test_01_receipt_refusals[primary-access-still-enabled]",
+        "seconds": 26.4
+      }
+    },
+    {
+      "id": "B3",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "receipt not bound to pinned trust",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 97.39s (0:01:37)",
+        "first_failure": null,
+        "seconds": 98.0
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 8 passed, 2 deselected in 17.62s",
+        "first_failure": "test_01_receipt_refusals[destination-not-pinned]",
+        "seconds": 20.0
+      }
+    },
+    {
+      "id": "B4",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "short HMAC key accepted",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 98.28s (0:01:38)",
+        "first_failure": null,
+        "seconds": 99.7
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 23 passed, 2 deselected in 49.73s",
+        "first_failure": "test_01_missing_or_weak_trust_refuses[short-key]",
+        "seconds": 50.4
+      }
+    },
+    {
+      "id": "B5",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "same account allowed",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 109 passed, 1 skipped, 5 deselected in 105.44s (0:01:45)",
+        "first_failure": "test_authenticated_same_account_and_unauthenticated_evidence_refused",
+        "seconds": 105.9
+      },
+      "reverify_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "41 passed, 2 deselected in 36.98s",
+        "first_failure": null,
+        "seconds": 38.4
+      }
+    },
+    {
+      "id": "B6",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "restored digests not compared",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 92 passed, 1 skipped, 5 deselected in 82.52s (0:01:22)",
+        "first_failure": "test_failed_or_wrong_restore_never_marks_backup",
+        "seconds": 83.1
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 10 passed, 2 deselected in 19.09s",
+        "first_failure": "test_01_receipt_refusals[extra-object]",
+        "seconds": 20.1
+      }
+    },
+    {
+      "id": "B7",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "source account not bound",
+      "adopted_ci_suite": {
+        "passed": true,
+        "killed": false,
+        "summary": "135 passed, 1 skipped, 5 deselected in 105.32s (0:01:45)",
+        "first_failure": null,
+        "seconds": 105.9
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 13 passed, 2 deselected in 15.31s",
+        "first_failure": "test_01_receipt_refusals[other-source-account]",
+        "seconds": 15.7
+      }
+    },
+    {
+      "id": "B8",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "backup claimed without evidence",
+      "adopted_ci_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 67 passed, 1 skipped, 5 deselected in 42.56s",
+        "first_failure": "test_publication_verifies_every_object",
+        "seconds": 44.2
+      },
+      "reverify_suite": {
+        "passed": false,
+        "killed": true,
+        "summary": "1 failed, 2 deselected in 6.37s",
+        "first_failure": "test_01_original_repro_same_account_restore_is_not_backup[None]",
+        "seconds": 8.6
+      }
+    }
+  ]
+}

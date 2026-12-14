@@ -1,0 +1,12 @@
+{
+  "format": "1.0.0",
+  "data_class": "GENERATED_SYNTHETIC_FIXTURE",
+  "events": [
+    {"kind": "CONNECTED", "received_at": "2026-03-26T00:00:00+00:00"},
+    {"kind": "QUOTE", "received_at": "2026-03-26T00:00:00+00:00", "market_at": "2026-03-26T00:00:00+00:00", "bid": 2000.0, "ask": 2000.12, "sequence": "1"},
+    {"kind": "QUOTE", "received_at": "2026-03-26T00:00:20+00:00", "market_at": "2026-03-26T00:00:20+00:00", "bid": 2001.0, "ask": 2001.18, "sequence": "2"},
+    {"kind": "QUOTE", "received_at": "2026-03-26T00:00:21+00:00", "market_at": "2026-03-26T00:00:19+00:00", "bid": 1999.5, "ask": 1999.68, "sequence": "3"},
+    {"kind": "QUOTE", "received_at": "2026-03-26T00:00:40+00:00", "market_at": "2026-03-26T00:00:40+00:00", "bid": 2000.5, "ask": 2000.57, "sequence": "4"},
+    {"kind": "HEARTBEAT", "received_at": "2026-03-26T00:01:00+00:00"}
+  ]
+}

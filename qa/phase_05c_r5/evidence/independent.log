@@ -1,0 +1,6 @@
+..before_transaction (1800000063000, 1800000000000) (1800000065000, 1800000060000) [('CAPTURE_COMMIT_OVERRUN',)] batch_starts_ns [1000000000000, 1001000000000]
+.during_transaction (1800000063000, 1800000000000) (1800000065000, 1800000060000) [('CAPTURE_COMMIT_OVERRUN',)] batch_starts_ns [1000000000000, 1001000000000]
+.write_lock_elapsed_s 0.10121030300001621
+.....steady_state_attempt_histograms [[(0, 60), (1, 60), (2, 61), (3, 538)], [(0, 60), (1, 60), (2, 61), (3, 1138)]]
+..........
+19 passed in 11.47s

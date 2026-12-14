@@ -1,0 +1,52 @@
+name: XAUUSD synthetic integration QA
+
+on:
+  push:
+    branches: [codex/xauusd-integration-rc]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONTZPATH: ""
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python scripts/check_dataset_commit.py
+      - run: python -m pip install -r requirements-data.txt jsonschema==4.26.0
+      - run: python -m pytest tests/ scripts/test_phase_02b_alt2.py -q -rs --junitxml="$RUNNER_TEMP/regression.xml"
+      - run: |
+          node web/tests/parity.mjs
+          node web/tests/engine_regression.mjs
+          python web/tests/make_fixture.py
+          git diff --exit-code -- web/tests/
+          bash web/build.sh
+      - name: Verify archived research evidence and reproduce the frozen registry
+        run: |
+          (cd reports/phase_03c_iqa && sha256sum -c SHA256SUMS)
+          (cd reports/phase_03c_iqa_r1 && sha256sum -c SHA256SUMS)
+          python -m xauusd.research.phase03c.walk_forward_registry \
+            --source-sha 4d0b52b1ef15fcc23638f6d2339f77d75a3d2120 \
+            --output "$RUNNER_TEMP/walk-forward-registry.json"
+          cmp "$RUNNER_TEMP/walk-forward-registry.json" reports/phase_03c_iqa_r1/walk-forward-registry.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-qa-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/regression.xml
+            ${{ runner.temp }}/walk-forward-registry.json
+          if-no-files-found: error

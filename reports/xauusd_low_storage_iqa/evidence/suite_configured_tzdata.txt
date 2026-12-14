@@ -1,0 +1,7 @@
+# Independent suite incl. sweeps excluded, Python 3.12, tzdata 2026.6 (configured), root, candidate 78d9498
+.........................................................                [100%]
+129 passed, 5 deselected in 75.24s (0:01:15)
+a_storage: 40 tests collected in 0.02s
+b_integrity: 26 tests collected in 0.10s
+c_archive: 45 tests collected in 0.10s
+d_replay: 23 tests collected in 0.37s

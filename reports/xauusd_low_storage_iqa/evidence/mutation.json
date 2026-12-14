@@ -1,0 +1,810 @@
+{
+  "control_initial": {
+    "id": "CONTROL",
+    "track": "-",
+    "file": "scripts/low_storage/storage.py",
+    "mutation": "unmutated copy",
+    "independent": {
+      "killed": false,
+      "summary": "121 passed, 1 skipped, 5 deselected in 85.23s (0:01:25)",
+      "first_failure": null,
+      "seconds": 85.8
+    },
+    "implementer": {
+      "killed": false,
+      "summary": "11 passed in 4.69s",
+      "first_failure": null,
+      "seconds": 5.4
+    }
+  },
+  "control_rerun": {
+    "id": "CONTROL",
+    "track": "-",
+    "file": "scripts/low_storage/storage.py",
+    "mutation": "unmutated copy",
+    "independent": {
+      "killed": false,
+      "summary": "128 passed, 1 skipped, 5 deselected in 74.32s (0:01:14)",
+      "first_failure": null,
+      "seconds": 74.9
+    },
+    "implementer": {
+      "killed": false,
+      "summary": "11 passed in 3.65s",
+      "first_failure": null,
+      "seconds": 4.2
+    }
+  },
+  "mutants": [
+    {
+      "id": "S1",
+      "track": "A",
+      "file": "scripts/low_storage/storage.py",
+      "mutation": "no per-volume aggregation",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 5 deselected in 0.72s",
+        "first_failure": "test_single_volume_matrix[50-18]",
+        "seconds": 1.2
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed in 0.60s",
+        "first_failure": "test_storage_capacity[50-18]",
+        "seconds": 1.3
+      }
+    },
+    {
+      "id": "S2",
+      "track": "A",
+      "file": "scripts/low_storage/storage.py",
+      "mutation": "alias uses max free",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 8 passed, 5 deselected in 0.73s",
+        "first_failure": "test_alias_uses_minimum_reported_free",
+        "seconds": 2.5
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.10s",
+        "first_failure": null,
+        "seconds": 5.7
+      }
+    },
+    {
+      "id": "S3",
+      "track": "A",
+      "file": "scripts/low_storage/storage.py",
+      "mutation": "drop Windows reserve",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 5 deselected in 0.69s",
+        "first_failure": "test_single_volume_matrix[50-18]",
+        "seconds": 2.5
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed in 0.69s",
+        "first_failure": "test_storage_capacity[50-18]",
+        "seconds": 1.1
+      }
+    },
+    {
+      "id": "S4",
+      "track": "A",
+      "file": "scripts/low_storage/storage.py",
+      "mutation": "accept unknown volume identity",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 9 passed, 5 deselected in 0.75s",
+        "first_failure": "test_unmeasurable_storage_fails_closed[reading0]",
+        "seconds": 1.2
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 3 passed in 0.80s",
+        "first_failure": "test_unknown_separate_and_cloud",
+        "seconds": 1.3
+      }
+    },
+    {
+      "id": "S5",
+      "track": "A",
+      "file": "scripts/low_storage/storage.py",
+      "mutation": "ignore existing staging",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 21 passed, 5 deselected in 0.69s",
+        "first_failure": "test_budget_not_capacity_is_the_binding_limit",
+        "seconds": 1.1
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed in 0.60s",
+        "first_failure": "test_storage_capacity[50-18]",
+        "seconds": 1.0
+      }
+    },
+    {
+      "id": "S6",
+      "track": "A",
+      "file": "scripts/low_storage/storage.py",
+      "mutation": "drop 50 GB cloud floor",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 22 passed, 5 deselected in 0.63s",
+        "first_failure": "test_cloud_floor",
+        "seconds": 1.0
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 3 passed in 0.84s",
+        "first_failure": "test_unknown_separate_and_cloud",
+        "seconds": 1.4
+      }
+    },
+    {
+      "id": "S7",
+      "track": "A",
+      "file": "scripts/low_storage/storage.py",
+      "mutation": "accept non-integer bytes",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 13 passed, 5 deselected in 0.66s",
+        "first_failure": "test_unmeasurable_storage_fails_closed[reading4]",
+        "seconds": 1.0
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 6.59s",
+        "first_failure": null,
+        "seconds": 7.1
+      }
+    },
+    {
+      "id": "J1",
+      "track": "A",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "Java budget check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 33 passed, 5 deselected in 9.93s",
+        "first_failure": "test_java_bounded_existing_staging_counts",
+        "seconds": 10.5
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.39s | check_exporter rc=0",
+        "first_failure": null,
+        "seconds": 6.1
+      }
+    },
+    {
+      "id": "J2",
+      "track": "A",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "Java hourly byte cap removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 36 passed, 5 deselected in 11.45s",
+        "first_failure": "test_java_bounded_dense_hour_refused_and_retained",
+        "seconds": 12.2
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.88s | check_exporter rc=0",
+        "first_failure": null,
+        "seconds": 6.6
+      }
+    },
+    {
+      "id": "J3",
+      "track": "A",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "approval not bound to budgets",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 26 passed, 5 deselected in 4.53s",
+        "first_failure": "test_java_bounded_does_not_aggregate_bind_alias",
+        "seconds": 5.2
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 6.17s | check_exporter rc=0",
+        "first_failure": null,
+        "seconds": 6.9
+      }
+    },
+    {
+      "id": "J4",
+      "track": "A",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "SystemRoot binding removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 31 passed, 5 deselected in 8.11s",
+        "first_failure": "test_java_bounded_system_path_must_match_systemroot",
+        "seconds": 8.6
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 7.02s | check_exporter rc=0",
+        "first_failure": null,
+        "seconds": 7.6
+      }
+    },
+    {
+      "id": "J5",
+      "track": "A",
+      "file": "scripts/JForexHistoryExport.java",
+      "mutation": "cache/staging overlap allowed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 32 passed, 5 deselected in 10.67s",
+        "first_failure": "test_java_bounded_cache_inside_staging_refused",
+        "seconds": 11.5
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 6.73s | check_exporter rc=0",
+        "first_failure": null,
+        "seconds": 7.3
+      }
+    },
+    {
+      "id": "P1",
+      "track": "B",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "no Parquet/raw comparison",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 63 passed, 1 skipped, 5 deselected in 48.58s",
+        "first_failure": "test_writer_corruption_caught_by_readback_compare",
+        "seconds": 50.7
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 3.89s",
+        "first_failure": null,
+        "seconds": 5.4
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "P2",
+      "track": "B",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "anomalous hours accepted",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 50 passed, 1 skipped, 5 deselected in 31.18s",
+        "first_failure": "test_missing_hours_refused",
+        "seconds": 31.6
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 6.12s",
+        "first_failure": null,
+        "seconds": 7.6
+      }
+    },
+    {
+      "id": "P3",
+      "track": "B",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "no admission during Parquet write",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 59 passed, 1 skipped, 5 deselected in 45.88s",
+        "first_failure": "test_falling_free_space_refuses_mid_write",
+        "seconds": 46.6
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.22s",
+        "first_failure": null,
+        "seconds": 6.6
+      }
+    },
+    {
+      "id": "P4",
+      "track": "B",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "existing manifest not compared",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 52 passed, 1 skipped, 5 deselected in 33.30s",
+        "first_failure": "test_idempotent_and_duplicate_day_conflict",
+        "seconds": 35.0
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.19s",
+        "first_failure": null,
+        "seconds": 5.8
+      }
+    },
+    {
+      "id": "P5",
+      "track": "B",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "custody re-check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 64 passed, 1 skipped, 5 deselected in 49.29s",
+        "first_failure": "test_custody_change_during_conversion_refused",
+        "seconds": 50.7
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 4.12s",
+        "first_failure": null,
+        "seconds": 5.4
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "D1",
+      "track": "D",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "replay ordering check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 114 passed, 1 skipped, 5 deselected in 100.60s (0:01:40)",
+        "first_failure": "test_unsorted_vendor_hour_is_converted_but_replay_refuses",
+        "seconds": 101.3
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.02s",
+        "first_failure": null,
+        "seconds": 6.0
+      }
+    },
+    {
+      "id": "D2",
+      "track": "D",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "source ordinal check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 125 passed, 1 skipped, 5 deselected in 112.80s (0:01:52)",
+        "first_failure": "test_forged_source_ordinal_refused",
+        "seconds": 114.8
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 3.87s",
+        "first_failure": null,
+        "seconds": 4.3
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "D3",
+      "track": "D",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "row count check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 126 passed, 1 skipped, 5 deselected in 112.82s (0:01:52)",
+        "first_failure": "test_forged_row_count_refused",
+        "seconds": 113.2
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 3.76s",
+        "first_failure": null,
+        "seconds": 5.6
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "D4",
+      "track": "D",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "day identity check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 127 passed, 1 skipped, 5 deselected in 104.33s (0:01:44)",
+        "first_failure": "test_forged_day_identity_refused",
+        "seconds": 104.9
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 3.86s",
+        "first_failure": null,
+        "seconds": 5.7
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "D5",
+      "track": "D",
+      "file": "scripts/low_storage/partition.py",
+      "mutation": "crossed quotes accepted",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 115 passed, 1 skipped, 5 deselected in 97.23s (0:01:37)",
+        "first_failure": "test_crossed_quote_blocks_whole_replay",
+        "seconds": 97.6
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.73s",
+        "first_failure": null,
+        "seconds": 7.7
+      }
+    },
+    {
+      "id": "D6",
+      "track": "D",
+      "file": "scripts/low_storage/replay.py",
+      "mutation": "row bound off by one",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 113 passed, 1 skipped, 5 deselected in 95.90s (0:01:35)",
+        "first_failure": "test_row_bound_is_exact",
+        "seconds": 97.0
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.91s",
+        "first_failure": null,
+        "seconds": 8.2
+      }
+    },
+    {
+      "id": "D7",
+      "track": "D",
+      "file": "scripts/low_storage/replay.py",
+      "mutation": "trailing coverage ignored",
+      "independent": {
+        "killed": false,
+        "summary": "128 passed, 1 skipped, 5 deselected in 104.71s (0:01:44)",
+        "first_failure": null,
+        "seconds": 106.5
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 4.00s",
+        "first_failure": null,
+        "seconds": 4.4
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "D8",
+      "track": "D",
+      "file": "scripts/low_storage/replay.py",
+      "mutation": "catalog digest not checked",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 116 passed, 1 skipped, 5 deselected in 107.56s (0:01:47)",
+        "first_failure": "test_cli_partition_diagnostic_end_to_end",
+        "seconds": 109.5
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.51s",
+        "first_failure": null,
+        "seconds": 6.0
+      }
+    },
+    {
+      "id": "C1",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "readback hash ignored",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 66 passed, 1 skipped, 5 deselected in 50.21s",
+        "first_failure": "test_upload_success_with_corrupt_storage_never_publishes",
+        "seconds": 50.6
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 6 passed in 1.14s",
+        "first_failure": "test_upload_download_restarts_and_corruption",
+        "seconds": 1.8
+      }
+    },
+    {
+      "id": "C2",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "version pin ignored",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 96 passed, 1 skipped, 5 deselected in 88.46s (0:01:28)",
+        "first_failure": "test_download_detects_version_change_and_unpinned",
+        "seconds": 88.9
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.66s",
+        "first_failure": null,
+        "seconds": 7.8
+      }
+    },
+    {
+      "id": "C3",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "duplicate keys accepted",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 65 passed, 1 skipped, 5 deselected in 38.80s",
+        "first_failure": "test_journal_loss_with_search_lag_creates_duplicate",
+        "seconds": 39.3
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 6 passed in 1.26s",
+        "first_failure": "test_upload_download_restarts_and_corruption",
+        "seconds": 3.2
+      }
+    },
+    {
+      "id": "C4",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "owner-only check disabled",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 74 passed, 1 skipped, 5 deselected in 62.81s (0:01:02)",
+        "first_failure": "test_identity_changes_refused[anyone]",
+        "seconds": 63.5
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 2.41s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 4.6
+      }
+    },
+    {
+      "id": "C5",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "range check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 68 passed, 1 skipped, 5 deselected in 52.65s",
+        "first_failure": "test_range_lie_refused",
+        "seconds": 54.6
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 5.06s",
+        "first_failure": null,
+        "seconds": 5.7
+      }
+    },
+    {
+      "id": "C6",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "download digest ignored",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 94 passed, 1 skipped, 5 deselected in 94.41s (0:01:34)",
+        "first_failure": "test_corrupt_partial_is_discarded_not_promoted",
+        "seconds": 96.2
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 4.99s",
+        "first_failure": null,
+        "seconds": 5.5
+      }
+    },
+    {
+      "id": "C7",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "expired auth retried",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 79 passed, 1 skipped, 5 deselected in 68.33s (0:01:08)",
+        "first_failure": "test_expired_authorization_then_recovery",
+        "seconds": 69.0
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 1.40s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 3.6
+      }
+    },
+    {
+      "id": "C8",
+      "track": "C",
+      "file": "scripts/low_storage/drive.py",
+      "mutation": "quota treated as generic",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 80 passed, 1 skipped, 5 deselected in 65.58s (0:01:05)",
+        "first_failure": "test_quota_exhaustion_and_reserve",
+        "seconds": 66.1
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 1.77s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 3.7
+      }
+    },
+    {
+      "id": "C9",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "publication without readback",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 63 passed, 1 skipped, 5 deselected in 42.29s",
+        "first_failure": "test_publication_verifies_every_object",
+        "seconds": 42.9
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 4.55s",
+        "first_failure": null,
+        "seconds": 6.5
+      }
+    },
+    {
+      "id": "C10",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "backup restore not verified",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 84 passed, 1 skipped, 5 deselected in 80.07s (0:01:20)",
+        "first_failure": "test_failed_or_wrong_restore_never_marks_backup",
+        "seconds": 80.6
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 3.65s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 5.6
+      }
+    },
+    {
+      "id": "C11",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "failure-domain label check removed",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 98 passed, 1 skipped, 5 deselected in 94.92s (0:01:34)",
+        "first_failure": "test_backup_labels_that_are_refused[]",
+        "seconds": 95.3
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 5.10s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 6.0
+      }
+    },
+    {
+      "id": "C12",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "deletion authorized",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 91 passed, 1 skipped, 5 deselected in 87.50s (0:01:27)",
+        "first_failure": "test_source_deletion_never_authorized",
+        "seconds": 88.2
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 2.86s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 4.5
+      }
+    },
+    {
+      "id": "C13",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "post-upload uniqueness ignored",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 104 passed, 1 skipped, 5 deselected in 86.36s (0:01:26)",
+        "first_failure": "test_competing_object_appearing_during_upload_refused",
+        "seconds": 86.8
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 3.87s",
+        "first_failure": null,
+        "seconds": 5.5
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "C14",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "backup claimed without restore",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 63 passed, 1 skipped, 5 deselected in 36.61s",
+        "first_failure": "test_publication_verifies_every_object",
+        "seconds": 38.1
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 3.84s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 5.7
+      }
+    },
+    {
+      "id": "C15",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "cloud reserve skipped",
+      "independent": {
+        "killed": true,
+        "summary": "1 failed, 80 passed, 1 skipped, 5 deselected in 64.14s (0:01:04)",
+        "first_failure": "test_quota_exhaustion_and_reserve",
+        "seconds": 64.5
+      },
+      "implementer": {
+        "killed": true,
+        "summary": "1 failed, 10 passed in 2.01s",
+        "first_failure": "test_archive_publication_restart_privacy_and_retention",
+        "seconds": 3.3
+      }
+    },
+    {
+      "id": "C16",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "journal identity conflict ignored",
+      "independent": {
+        "killed": false,
+        "summary": "128 passed, 1 skipped, 5 deselected in 92.01s (0:01:32)",
+        "first_failure": null,
+        "seconds": 92.4
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 3.62s",
+        "first_failure": null,
+        "seconds": 5.4
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    },
+    {
+      "id": "C17",
+      "track": "C",
+      "file": "scripts/low_storage/archive.py",
+      "mutation": "local digest before upload ignored",
+      "independent": {
+        "killed": false,
+        "summary": "128 passed, 1 skipped, 5 deselected in 77.87s (0:01:17)",
+        "first_failure": null,
+        "seconds": 78.2
+      },
+      "implementer": {
+        "killed": false,
+        "summary": "11 passed in 3.98s",
+        "first_failure": null,
+        "seconds": 5.5
+      },
+      "note": "rerun after targeted tests added (see QA report section 3)"
+    }
+  ],
+  "totals": {
+    "mutants": 42,
+    "independent_killed": 39,
+    "implementer_killed": 15
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "candidate_sha": "657f78d873df91be4016ef9df338a4176475be8e",
+  "original_failed_sha": "74648128f17e15bd7afa704b7f4a94dda088f5ed",
+  "original_qa_sha": "fbe4252777305d3a1022fd9d36fb57ead9a6a0b6",
+  "qa_branch": "claude/phase-05c-r2-independent-qa",
+  "overall_engineering_verdict": "FAIL",
+  "independent_approval": "WITHHELD",
+  "diagnostic_only_live_pilot": "UNSUITABLE",
+  "coverage": {
+    "engineering": "FAIL",
+    "actual_provider_tick_completeness": "NOT VERIFIED"
+  },
+  "resolution_matrix": [
+    {
+      "id": "IQA-01",
+      "status": "VERIFIED RESOLVED",
+      "evidence": "Per-side endpoint oracle in both permutations, immutable published candle, replayed correction and max observed duplicate count."
+    },
+    {
+      "id": "IQA-02",
+      "status": "PARTIALLY RESOLVED",
+      "evidence": "Original clock regression rejected. A persistent detected forward step is accepted after the reconnect resets continuity.",
+      "delta_findings": [
+        "IQA-R2-01",
+        "IQA-R2-L01"
+      ]
+    },
+    {
+      "id": "IQA-03",
+      "status": "VERIFIED RESOLVED",
+      "evidence": "First-transaction and pre-publication process termination leave final path absent. Linux-only publication and replacement evidence."
+    },
+    {
+      "id": "IQA-04",
+      "status": "PARTIALLY RESOLVED",
+      "evidence": "Durable unverified coverage and quarantine verified. Stable recovery throughput and bounded fault retry fail.",
+      "delta_findings": [
+        "IQA-R2-02",
+        "IQA-R2-03"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "gate": "Tick ingestion engineering",
+      "verdict": "PASS WITH LIMITATIONS",
+      "evidence": "Observed fingerprints, duplicate semantics and side-specific ambiguity verified."
+    },
+    {
+      "gate": "Temporal integrity",
+      "verdict": "FAIL",
+      "evidence": "Detected forward jump becomes the next reconnect anchor."
+    },
+    {
+      "gate": "Replay publication integrity",
+      "verdict": "PASS WITH LIMITATIONS",
+      "evidence": "Linux process termination, atomic visibility and pre-publication failure checks passed."
+    },
+    {
+      "gate": "Transactional durability",
+      "verdict": "PASS WITH LIMITATIONS",
+      "evidence": "SQLite atomicity and process-crash tests passed. Power-loss durability unverified."
+    },
+    {
+      "gate": "Coverage-state engineering",
+      "verdict": "FAIL",
+      "evidence": "Unverified state survives, but recovery service is unstable."
+    },
+    {
+      "gate": "Recovery safety",
+      "verdict": "FAIL",
+      "evidence": "Recurring clock faults can starve later eligible work."
+    },
+    {
+      "gate": "Resource boundedness",
+      "verdict": "FAIL",
+      "evidence": "Queue and completion latency grow under the default one-leaf-per-poll workload."
+    },
+    {
+      "gate": "Execution isolation",
+      "verdict": "PASS",
+      "evidence": "Batch observations and corrections remain diagnostic with zero eligibility, and incompatible consumers reject the batch schema."
+    },
+    {
+      "gate": "Actual tick completeness",
+      "verdict": "NOT VERIFIED",
+      "evidence": "No independent provider sequence, identity or coverage attestation."
+    },
+    {
+      "gate": "Live connectivity",
+      "verdict": "NOT VERIFIED",
+      "evidence": "No broker session."
+    },
+    {
+      "gate": "Provider qualification",
+      "verdict": "NOT VERIFIED",
+      "evidence": "Synthetic evidence only."
+    },
+    {
+      "gate": "Production readiness",
+      "verdict": "FAIL",
+      "evidence": "Temporal and recovery integrity gates failed."
+    }
+  ],
+  "hosted_ci": {
+    "run_id": 47116948264,
+    "head_sha": "657f78d873df91be4016ef9df338a4176475be8e",
+    "conclusion": "success",
+    "artifact_id": 15727690327,
+    "artifact_sha256": "6f2e00881001598841d4f4417e3cf1de91f498996703c6198d7cc0a722152832",
+    "junit": {
+      "tests": 786,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "original_regression": 742,
+      "original_iqa": 25,
+      "remediation": 19
+    }
+  },
+  "not_verified": [
+    "Windows deployment and replacement",
+    "power-loss durability",
+    "live broker agreement",
+    "native ask validation",
+    "historical strategy validation",
+    "profitability",
+    "Owner UAT"
+  ],
+  "local_tests": {
+    "original_candidate_focused": {
+      "failures": 3,
+      "deselected": 22,
+      "runxfail": true
+    },
+    "remediation_promoted_assertions": {
+      "passes": 3,
+      "deselected": 22
+    },
+    "original_iqa": {
+      "passes": 25
+    },
+    "remediation_adversarial": {
+      "passes": 19
+    },
+    "new_delta": {
+      "passes": 12,
+      "failures": 3,
+      "total": 15
+    },
+    "api_smoke": "PASS",
+    "dashboard_unit": {
+      "passes": 13
+    },
+    "chromium": "PASS",
+    "existing_python_suite": {
+      "passes": 786,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "original_regressions": 742,
+      "elapsed_seconds": 606.42
+    }
+  }
+}

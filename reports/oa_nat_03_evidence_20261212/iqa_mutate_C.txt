@@ -1,0 +1,27 @@
+# Mutan grup C harness IQA (scripts/low_storage_iqa/mutate.py), lewat filter daftar mutan
+# (anchor C10/C11 hilang sejak sebelum perubahan ini; mutate.py menolak jalan tanpa filter).
+# IND = suite independen scripts/low_storage_iqa; IMPL = scripts/low_storage/test_low_storage.py saja.
+
+## Kandidat (branch ini)
+C1 IND KILLED IMPL KILLED - readback hash ignored
+C2 IND KILLED IMPL SURVIVED - version pin ignored
+C3 IND KILLED IMPL KILLED - duplicate keys accepted
+C4 IND KILLED IMPL KILLED - owner-only check disabled
+C5 IND KILLED IMPL SURVIVED - range check removed
+C6 IND KILLED IMPL SURVIVED - download digest ignored
+C7 IND KILLED IMPL KILLED - expired auth retried
+C8 IND KILLED IMPL KILLED - quota treated as generic
+C9 IND KILLED IMPL SURVIVED - publication without readback
+C13 IND KILLED IMPL SURVIVED - post-upload uniqueness ignored
+C15 IND KILLED IMPL KILLED - cloud reserve skipped
+C16 IND SURVIVED IMPL SURVIVED - journal identity conflict ignored
+C17 IND SURVIVED IMPL SURVIVED - local digest before upload ignored
+
+## Baseline 3cbd8a6 (mutan yang sama; hasil identik dengan kandidat)
+C2 IND KILLED IMPL SURVIVED - version pin ignored
+C5 IND KILLED IMPL SURVIVED - range check removed
+C6 IND KILLED IMPL SURVIVED - download digest ignored
+C9 IND KILLED IMPL SURVIVED - publication without readback
+C13 IND KILLED IMPL SURVIVED - post-upload uniqueness ignored
+C16 IND SURVIVED IMPL SURVIVED - journal identity conflict ignored
+C17 IND SURVIVED IMPL SURVIVED - local digest before upload ignored

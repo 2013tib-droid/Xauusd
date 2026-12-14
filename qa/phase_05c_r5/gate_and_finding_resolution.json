@@ -1,0 +1,43 @@
+{
+  "repository": "2013tib-droid/Xauusd",
+  "candidate_sha": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+  "candidate_branch": "codex/phase-05c-r5-capture-isolation",
+  "baseline_sha": "1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+  "qa_branch": "codex/phase-05c-r5-independent-delta-qa",
+  "hosted_ci": {"run_id": 47250575670, "job_id": 144764953302, "artifact_id": 15802531426, "artifact_sha256": "b9d394bb921dbe095ea94817bad8f2251f1fd03460361e4543ce2bcd97794f14"},
+  "gates": {
+    "G01": {"result": "PASS", "evidence": ["hosted_verification.json", "protected-and-identities.log", "changed-files.txt", "historical.log", "r4-comparison.xml"], "limitation": "Original independent R4 fixture source not located. Workload rerun uses preserved R4 harness with documented parameters."},
+    "G02": {"result": "PARTIAL", "evidence": ["r4-blocked.jsonl", "r5-blocked.jsonl", "independent.xml", "independent.log"], "finding": "R5-QA-01"},
+    "G03": {"result": "PASS", "evidence": ["r4-deterministic.jsonl", "r5-deterministic.jsonl", "independent.xml", "r5-latency.jsonl"]},
+    "G04": {"result": "PASS", "evidence": ["r4-comparison.xml", "independent.xml", "candidate-probes.log"]},
+    "G05": {"result": "PASS", "evidence": ["r5-latency.jsonl", "independent.xml"]},
+    "G06": {"result": "PASS", "evidence": ["independent.xml", "candidate-probes.log"]},
+    "G07": {"result": "PASS", "evidence": ["affected-safety.log", "protected-and-identities.log", "github_metadata.json"]}
+  },
+  "r4_findings": {
+    "H1": {"severity": "HIGH", "resolution": "PARTIALLY CLOSED", "gate": "G02"},
+    "H2": {"severity": "HIGH", "resolution": "CLOSED", "gate": "G03"},
+    "H3": {"severity": "HIGH", "resolution": "CLOSED", "gate": "G04"},
+    "M1": {"severity": "MEDIUM", "resolution": "CLOSED", "gate": "G05"},
+    "M2": {"severity": "MEDIUM", "resolution": "CLOSED", "gate": "G06"}
+  },
+  "new_findings": [
+    {
+      "id": "R5-QA-01",
+      "severity": "MEDIUM",
+      "resolution": "OPEN",
+      "gate": "G02",
+      "title": "Foreground publication can begin after the watchdog deadline",
+      "impact": "A transaction begun after deadline expiry can advance the durable cursor and seal before the collector records its stop.",
+      "scope": "Diagnostic publication. No signal or execution impact demonstrated.",
+      "reproducer": "test_independent.py::test_publication_after_watchdog_expires[before_transaction]"
+    }
+  ],
+  "verdicts": {
+    "engineering_integrity": "SIGN_OFF_WITHHELD",
+    "synthetic_operational_qualification": "PARTIAL",
+    "native_windows_qualification": "NOT_VERIFIED",
+    "actual_mt5_and_provider_qualification": "NOT_VERIFIED",
+    "diagnostic_pilot_readiness": "NO_GO"
+  }
+}

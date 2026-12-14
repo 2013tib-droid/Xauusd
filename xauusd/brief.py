@@ -25,12 +25,92 @@ import numpy as np
 import pandas as pd
 
 from .data import WIB, add_session
-from .engine import Config, size_position
+from .engine import CONTRACT_SIZE, Config, _round_lot, ideal_lot, size_position
 from .indicators import adx, atr, ema, htf_bias, swing_high, swing_low
 from .macro import MacroBias, MacroReading, assess, conflicts
 from .strategies import REGISTRY
 
 ROUND_STEP = 50.0  # TRADING_PLAN §4: round number yang diperhatikan gold
+
+# Preset spesifikasi kontrak. Semua angka dalam USD: `contract_size` = oz per 1,00 lot
+# yang nilainya dihitung dalam dollar. Akun cent mencatat saldo dalam sen (USC), jadi
+# "1 lot = 100 cent-oz" (TRADING_PLAN §3.2) setara 1 oz dalam USD.
+# Preset cent hanya ILUSTRASI (amandemen 01 §2): rasio sebenarnya wajib dicek dari
+# spesifikasi akun cent/micro broker, lalu ditimpa lewat --contract-size dkk.
+CONTRACT_PRESETS = {
+    "standard": {"contract_size": CONTRACT_SIZE, "min_lot": 0.01, "lot_step": 0.01},
+    "cent": {"contract_size": 1.0, "min_lot": 0.01, "lot_step": 0.01},
+}
+
+
+@dataclass
+class ContractSpec:
+    """Spesifikasi kontrak yang dipakai briefing untuk sizing."""
+
+    account_type: str = "standard"
+    contract_size: float = CONTRACT_SIZE
+    min_lot: float = 0.01
+    lot_step: float = 0.01
+    commission_per_lot: float = Config.commission_per_lot
+    overridden: tuple[str, ...] = ()
+
+    @property
+    def is_cent(self) -> bool:
+        return self.account_type == "cent"
+
+    @property
+    def is_preset_cent(self) -> bool:
+        """Preset cent tanpa contract_size dari broker — angkanya masih ilustrasi."""
+        return self.is_cent and "contract_size" not in self.overridden
+
+
+def contract_spec(
+    account_type: str = "standard",
+    contract_size: float | None = None,
+    min_lot: float | None = None,
+    lot_step: float | None = None,
+    commission_per_lot: float | None = None,
+) -> ContractSpec:
+    """Gabungkan preset akun dengan nilai yang ditimpa user, lalu validasi.
+
+    Komisi default diskalakan per oz dari komisi akun standar
+    (`Config.commission_per_lot` per 100 oz), supaya akun cent tidak dibebani
+    komisi kontrak standar. Spread/komisi cent yang sebenarnya bisa berbeda —
+    timpa dengan `commission_per_lot` kalau spesifikasi broker sudah ada.
+    """
+    if account_type not in CONTRACT_PRESETS:
+        raise ValueError(
+            f"Jenis akun tidak dikenal: {account_type!r}. Pilihan: {list(CONTRACT_PRESETS)}"
+        )
+    preset = dict(CONTRACT_PRESETS[account_type])
+    given = {"contract_size": contract_size, "min_lot": min_lot, "lot_step": lot_step}
+    overridden = tuple(k for k, v in given.items() if v is not None)
+    preset.update({k: float(v) for k, v in given.items() if v is not None})
+
+    if commission_per_lot is None:
+        commission = Config.commission_per_lot * preset["contract_size"] / CONTRACT_SIZE
+    else:
+        commission = float(commission_per_lot)
+        overridden += ("commission_per_lot",)
+
+    for name in ("contract_size", "min_lot", "lot_step"):
+        value = preset[name]
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} harus angka positif, bukan {value}")
+    if not np.isfinite(commission) or commission < 0:
+        raise ValueError(f"komisi per lot harus >= 0, bukan {commission}")
+    if not np.isclose(_round_lot(preset["min_lot"], preset["lot_step"]), preset["min_lot"],
+                      rtol=0, atol=preset["lot_step"] * 1e-8):
+        raise ValueError(
+            f"min_lot {preset['min_lot']} harus kelipatan lot_step {preset['lot_step']}"
+        )
+
+    return ContractSpec(
+        account_type=account_type,
+        commission_per_lot=commission,
+        overridden=overridden,
+        **preset,
+    )
 
 
 @dataclass
@@ -46,6 +126,13 @@ class Setup:
     risk_usd: float
     tradable: bool
     notes: list[str] = field(default_factory=list)
+    # Keterjangkauan (TRADING_PLAN §3.2). `lot_raw` = lot sebelum dibulatkan;
+    # `affordable` = lot hasil pembulatan >= lot minimum pada risiko target.
+    lot_raw: float = 0.0
+    min_lot: float = 0.01
+    affordable: bool = True
+    min_lot_risk_usd: float = 0.0
+    min_lot_risk_pct: float = 0.0
 
     @property
     def side_label(self) -> str:
@@ -74,6 +161,7 @@ class Brief:
     warnings: list[str]
     equity: float
     risk_pct: float
+    contract: ContractSpec = field(default_factory=ContractSpec)
 
     def to_json(self) -> str:
         def encode(obj):
@@ -108,7 +196,11 @@ class Brief:
             "news": self.news,
             "blackout": self.blackout,
             "warnings": self.warnings,
-            "account": {"equity": self.equity, "risk_pct": self.risk_pct},
+            "account": {
+                "equity": self.equity,
+                "risk_pct": self.risk_pct,
+                "contract": asdict(self.contract),
+            },
         }
         return json.dumps(payload, indent=2, default=encode, ensure_ascii=False)
 
@@ -187,12 +279,22 @@ def _evaluate(
     names: list[str],
     equity: float,
     risk_pct: float,
-    min_lot: float,
+    contract: ContractSpec,
     undersized: str,
 ) -> list[Setup]:
-    """Jalankan tiap strategi dan ambil sinyal pada bar terakhir yang sudah close."""
+    """Jalankan tiap strategi dan ambil sinyal pada bar terakhir yang sudah close.
+
+    Semua angka lot dan risiko datang dari `engine.size_position` — fungsi yang
+    sama dengan backtester. Di sini tidak ada rumus sizing sendiri.
+    """
     setups: list[Setup] = []
     last = df.index[-1]
+    sizing = dict(
+        min_lot=contract.min_lot,
+        lot_step=contract.lot_step,
+        cost_per_lot=contract.commission_per_lot,
+        contract_size=contract.contract_size,
+    )
 
     for name in names:
         sig = REGISTRY[name]().generate(df)
@@ -208,25 +310,43 @@ def _evaluate(
         rr = reward / risk_dist if risk_dist > 0 else 0.0
 
         lot, risk_usd = size_position(
-            equity,
-            risk_dist,
-            risk_pct=risk_pct,
-            min_lot=min_lot,
-            undersized_policy=undersized,
-            cost_per_lot=Config.commission_per_lot,
+            equity, risk_dist, risk_pct=risk_pct, undersized_policy=undersized, **sizing
+        )
+        # Terjangkau = muat di lot minimum pada risiko target, apa pun kebijakan
+        # --undersized. Memaksa lot minimum tidak membuat setup jadi terjangkau.
+        fit_lot, _ = size_position(
+            equity, risk_dist, risk_pct=risk_pct, undersized_policy="skip", **sizing
+        )
+        affordable = fit_lot > 0
+        # Risiko nyata kalau terpaksa memakai lot minimum: minta lot 0 dengan
+        # kebijakan "min", sehingga engine selalu mengembalikan tepat min_lot.
+        _, min_risk_usd = size_position(
+            equity, risk_dist, risk_pct=0.0, undersized_policy="min", **sizing
+        )
+        min_risk_pct = min_risk_usd / equity * 100 if equity > 0 else 0.0
+        lot_raw = ideal_lot(
+            equity, risk_dist, risk_pct,
+            cost_per_lot=contract.commission_per_lot, contract_size=contract.contract_size,
         )
 
+        min_lot = contract.min_lot
         notes = []
-        if lot == 0:
+        if not affordable:
             notes.append(
-                f"Lot hasil hitungan < {min_lot}. Dengan equity ${equity:,.0f} dan SL "
-                f"${risk_dist:.2f}, risiko {risk_pct}% tidak terjangkau — TRADING_PLAN §3.2."
+                f"TIDAK TERJANGKAU: risiko {risk_pct}% butuh {lot_raw:.4f} lot, di bawah "
+                f"lot minimum {min_lot:g}. Di lot minimum risiko nyata ${min_risk_usd:.2f} "
+                f"({min_risk_pct:.2f}% equity) — melanggar TRADING_PLAN §3.2. "
+                "Lewati setup ini; jangan menaikkan risiko atau mempersempit SL."
             )
+            if lot > 0:
+                notes.append(
+                    f"--undersized min memaksa {lot:g} lot. Angka itu hanya untuk "
+                    "informasi, bukan izin entry."
+                )
         elif lot == min_lot:
-            actual = risk_usd
             notes.append(
                 f"Di lot minimum: partial close di +1R tidak bisa dieksekusi, "
-                f"risiko riil ${actual:.2f} ({actual / equity * 100:.2f}% equity)."
+                f"risiko riil ${risk_usd:.2f} ({risk_usd / equity * 100:.2f}% equity)."
             )
 
         setups.append(
@@ -240,8 +360,13 @@ def _evaluate(
                 risk_dist=risk_dist,
                 lot=lot,
                 risk_usd=risk_usd,
-                tradable=lot > 0,
+                tradable=affordable,
                 notes=notes,
+                lot_raw=lot_raw,
+                min_lot=min_lot,
+                affordable=affordable,
+                min_lot_risk_usd=min_risk_usd,
+                min_lot_risk_pct=min_risk_pct,
             )
         )
 
@@ -254,10 +379,10 @@ def build(
     news: dict | None = None,
     equity: float = 1000.0,
     risk_pct: float = 1.0,
-    min_lot: float = 0.01,
     undersized: str = "skip",
     strategies: list[str] | None = None,
     now: pd.Timestamp | None = None,
+    contract: ContractSpec | None = None,
 ) -> Brief:
     """Susun briefing dari data M15 mentah.
 
@@ -268,6 +393,7 @@ def build(
     macro_readings = macro_readings or []
     names = strategies or list(REGISTRY)
     now = now or pd.Timestamp.utcnow().tz_localize("UTC")
+    contract = contract or contract_spec("standard")
 
     df = add_session(df)
     df["atr"] = atr(df, 14)
@@ -279,7 +405,7 @@ def build(
     bias_h1 = int(htf_bias(df, "1h").iat[-1])
     aligned = bias_h4 == bias_h1 != 0
 
-    setups = _evaluate(df, names, equity, risk_pct, min_lot, undersized)
+    setups = _evaluate(df, names, equity, risk_pct, contract, undersized)
     macro = assess(macro_readings)
     blackout = _blackout_status(news, now)
 
@@ -318,6 +444,13 @@ def build(
                 "tapi alasan untuk menuntut checklist yang bersih."
             )
 
+    if contract.is_preset_cent:
+        warnings.append(
+            "Spesifikasi cent memakai preset ILUSTRASI (1 lot = 1 oz dalam USD). "
+            "Cek kontrak, lot minimum, dan lot step akun cent/micro broker, lalu isi "
+            "--contract-size/--min-lot/--lot-step dari spesifikasi itu (amandemen 01 §2)."
+        )
+
     stale_min = (now - last).total_seconds() / 60
     if stale_min > 45:
         warnings.append(
@@ -346,6 +479,7 @@ def build(
         warnings=warnings,
         equity=equity,
         risk_pct=risk_pct,
+        contract=contract,
     )
 
 

@@ -1,0 +1,4 @@
+﻿# cache MT5 sebelum  2026-12-12T11:27:07.2093609+07:00 (jam lokal)
+bases\XMGlobal-MT5 2\ticks       1,403,619,572 bytes     73 files
+bases\XMGlobal-MT5 2\history       789,616,237 bytes     31 files
+bases                            2,313,081,184 bytes    665 files

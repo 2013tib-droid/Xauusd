@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Market data · XAUUSD QuantLab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/market-data.js"></script>
+</head>
+<body>
+  <div class="workspace market-data-workspace">
+    <header class="toolbar">
+      <a class="text-link" href="/">← QuantLab dashboard</a>
+      <span class="badge scope-badge">READ ONLY</span>
+    </header>
+    <main>
+      <div class="view-heading">
+        <div><h1>XAUUSD market data</h1><p>Provider qualification pending · Execution disabled</p></div>
+        <span class="badge neutral" id="feed-environment">Awaiting feed</span>
+      </div>
+      <div id="feed-message" class="notice" role="status">Loading market data…</div>
+      <div class="metrics">
+        <article class="metric"><div>Bid <span>USD</span></div><strong id="feed-bid">—</strong></article>
+        <article class="metric"><div>Ask <span>USD</span></div><strong id="feed-ask">—</strong></article>
+        <article class="metric"><div>Quote age</div><strong id="feed-age">—</strong></article>
+        <article class="metric"><div>Connection</div><strong id="feed-connection">—</strong></article>
+      </div>
+      <article class="panel chart-panel">
+        <header class="panel-heading">
+          <div><h2>Closed candles</h2><p id="feed-coverage">Bid OHLC · UTC</p></div>
+          <label class="zone-label">Timeframe
+            <select id="feed-frame"><option>M1</option><option selected>M5</option><option>M15</option></select>
+          </label>
+        </header>
+        <div class="plot-host">
+          <canvas id="feed-chart" hidden aria-hidden="true"></canvas>
+          <div id="feed-empty" class="empty chart-empty">Awaiting closed candles</div>
+        </div>
+        <div id="feed-candle" class="chart-foot"></div>
+      </article>
+      <article class="panel feed-panel">
+        <header class="panel-heading"><h2>Feed diagnostics</h2></header>
+        <dl id="feed-diagnostics" class="value-grid"></dl>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

@@ -82,6 +82,16 @@ def _fmt(value: float, digits: int = 2) -> str:
     return f"{value:,.{digits}f}"
 
 
+def _lot_digits(step: float) -> int:
+    """Jumlah desimal lot: minimal 2, lebih kalau lot step broker lebih halus."""
+    text = f"{step:.8f}".rstrip("0")
+    return max(2, len(text.split(".")[1]) if "." in text else 0)
+
+
+def _lot(value: float, step: float) -> str:
+    return f"{value:.{_lot_digits(step)}f}"
+
+
 def _verdict(brief: Brief) -> tuple[str, str, str]:
     """Kembalikan (kelas_css, judul, alasan)."""
     if brief.blackout["is_blackout"]:
@@ -99,10 +109,14 @@ def _verdict(brief: Brief) -> tuple[str, str, str]:
             "Tidak ada strategi yang checklist-nya terpenuhi di bar terakhir. Menunggu.",
         )
     if not tradable:
+        worst = min(s.min_lot_risk_pct for s in brief.setups)
         return (
-            "v-none",
-            "ADA SETUP, TAPI TIDAK TERJANGKAU",
-            "Lot hasil hitungan di bawah minimum broker — TRADING_PLAN §3.2.",
+            "v-stop",
+            "ADA SETUP, TAPI TIDAK TERJANGKAU — JANGAN ENTRY",
+            f"Risiko {brief.risk_pct}% butuh lot di bawah minimum broker "
+            f"({brief.contract.min_lot:g}). Di lot minimum risiko nyata minimal "
+            f"{worst:.2f}% equity — TRADING_PLAN §3.2. Jangan naikkan risiko atau "
+            "persempit SL supaya muat.",
         )
 
     first = tradable[0]
@@ -111,17 +125,26 @@ def _verdict(brief: Brief) -> tuple[str, str, str]:
     return (
         cls,
         f"{first.side_label} — {first.strategy}{others}",
-        f"Entry di open bar berikutnya · RR {first.rr:.2f} · {first.lot:.2f} lot",
+        f"Entry di open bar berikutnya · RR {first.rr:.2f} · "
+        f"{_lot(first.lot, brief.contract.lot_step)} lot",
     )
 
 
-def _setup_card(setup, equity: float) -> str:
+def _setup_card(setup, equity: float, contract) -> str:
     tag = "t-buy" if setup.side > 0 else "t-sell"
     notes = "".join(f'<div class="note">{escape(n)}</div>' for n in setup.notes)
-    risk_line = (
-        f"{_fmt(setup.risk_usd)} USD ({setup.risk_usd / equity * 100:.2f}%)"
-        if setup.lot > 0
-        else "—"
+    step = contract.lot_step
+    if setup.affordable:
+        lot_line = _lot(setup.lot, step)
+        risk_line = f"{_fmt(setup.risk_usd)} USD ({setup.risk_usd / equity * 100:.2f}%)"
+        fit = '<span class="pos">Ya</span>'
+    else:
+        lot_line = "— (lewati)"
+        risk_line = "—"
+        fit = '<span class="neg">TIDAK</span>'
+    min_risk = (
+        f'<span class="{"neg" if not setup.affordable else ""}">'
+        f"{_fmt(setup.min_lot_risk_usd)} USD ({setup.min_lot_risk_pct:.2f}%)</span>"
     )
     return f"""
     <div class="card">
@@ -134,10 +157,46 @@ def _setup_card(setup, equity: float) -> str:
         <div class="stat"><div class="k">Stop loss</div><div class="v">{_fmt(setup.sl)}</div></div>
         <div class="stat"><div class="k">Take profit</div><div class="v">{_fmt(setup.tp)}</div></div>
         <div class="stat"><div class="k">RR</div><div class="v">{setup.rr:.2f}</div></div>
-        <div class="stat"><div class="k">Lot</div><div class="v">{setup.lot:.2f}</div></div>
+        <div class="stat"><div class="k">Jarak SL</div><div class="v">{_fmt(setup.risk_dist)}</div></div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="stat"><div class="k">Lot dihitung</div><div class="v">{setup.lot_raw:.4f}</div></div>
+        <div class="stat"><div class="k">Lot minimum</div><div class="v">{_lot(setup.min_lot, step)}</div></div>
+        <div class="stat"><div class="k">Terjangkau</div><div class="v">{fit}</div></div>
+        <div class="stat"><div class="k">Lot dipakai</div><div class="v">{lot_line}</div></div>
         <div class="stat"><div class="k">Risiko</div><div class="v">{risk_line}</div></div>
+        <div class="stat"><div class="k">Risiko di min lot</div><div class="v">{min_risk}</div></div>
       </div>
       {notes}
+    </div>"""
+
+
+def _contract_card(brief: Brief) -> str:
+    c = brief.contract
+    label = {"standard": "Standar", "cent": "Cent / micro"}.get(c.account_type, c.account_type)
+    equity = f"${_fmt(brief.equity)}"
+    if c.is_cent:
+        equity += f" (≈ {_fmt(brief.equity * 100, 0)} USC)"
+    source = (
+        "Preset ILUSTRASI — belum dari spesifikasi broker."
+        if c.is_preset_cent
+        else "Ditimpa dari CLI: " + ", ".join(c.overridden)
+        if c.overridden
+        else "Preset kontrak standar."
+    )
+    return f"""
+    <div class="card">
+      <div class="grid">
+        <div class="stat"><div class="k">Jenis akun</div><div class="v">{escape(label)}</div></div>
+        <div class="stat"><div class="k">Equity</div><div class="v">{escape(equity)}</div></div>
+        <div class="stat"><div class="k">Risiko target</div><div class="v">{brief.risk_pct}%</div></div>
+        <div class="stat"><div class="k">oz per lot (USD)</div><div class="v">{c.contract_size:g}</div></div>
+        <div class="stat"><div class="k">Lot min / step</div><div class="v">{c.min_lot:g} / {c.lot_step:g}</div></div>
+        <div class="stat"><div class="k">Komisi / lot</div><div class="v">${c.commission_per_lot:.2f}</div></div>
+      </div>
+      <div class="note">{escape(source)} Lot dihitung lewat engine.size_position, fungsi
+      yang sama dengan backtester. Setup yang tidak muat di lot minimum pada risiko target
+      dinyatakan tidak terjangkau — risiko tidak dinaikkan.</div>
     </div>"""
 
 
@@ -244,7 +303,7 @@ def render(brief: Brief) -> str:
     cls, title, why = _verdict(brief)
 
     warnings = "".join(f'<div class="warn">{escape(w)}</div>' for w in brief.warnings)
-    setups = "".join(_setup_card(s, brief.equity) for s in brief.setups)
+    setups = "".join(_setup_card(s, brief.equity, brief.contract) for s in brief.setups)
     align = "searah" if brief.aligned else "berlawanan / netral"
 
     return f"""<title>Briefing XAUUSD M15 — {brief.bar_time_wib:%d %b %Y %H:%M} WIB</title>
@@ -276,6 +335,9 @@ def render(brief: Brief) -> str:
     </div>
   </div>
 
+  <h2>Akun & kontrak</h2>
+  {_contract_card(brief)}
+
   <h2>Setup di bar terakhir</h2>
   {setups or '<div class="card"><em>Tidak ada strategi yang memberi sinyal.</em></div>'}
 
@@ -289,7 +351,7 @@ def render(brief: Brief) -> str:
 
   <div class="foot">
     Dibuat {brief.generated_at:%d %b %Y %H:%M} UTC · equity ${_fmt(brief.equity, 0)}
-    · risiko {brief.risk_pct}%<br>
+    · risiko {brief.risk_pct}% · akun {escape(brief.contract.account_type)}<br>
     Briefing ini memotret kondisi pada bar yang sudah close, bukan ramalan. Ia tidak
     menggantikan checklist di TRADING_PLAN §5 — kalau checklist gagal, setup tidak sah
     walaupun halaman ini menampilkannya.

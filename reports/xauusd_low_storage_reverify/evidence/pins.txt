@@ -1,0 +1,9 @@
+candidate_sha=00f5b015f7d9eee7529f46463f2db29b8bf3524a
+candidate_branch=codex/phase-02b-low-storage-remediation (remote head at verification: 00f5b015f7d9eee7529f46463f2db29b8bf3524a)
+audited_previous_candidate=78d9498cd527903fae2960a1f0fdd8697a10701e
+original_iqa_branch=claude/xauusd-low-storage-qa-y278uh@6481e18226e8ee3ce046cc108100acdcb24e28a2
+hdr2_protected_paths_vs_3eb7bd9=identical
+host=Linux 6.18.44-fc-v1252, uid=0 (tmpfs/bind mounts available)
+Python 3.13.18
+javac 21.0.13.1
+numpy==2.3.5 pandas==2.2.3 pytest==8.4.2 pyarrow==21.0.0 duckdb==1.4.3 PyYAML==6.0.3 tzdata==2026.6

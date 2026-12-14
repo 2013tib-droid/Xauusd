@@ -77,3 +77,40 @@ def test_reopen_parity_between_03b_and_m1(side, reopen, breach):
     _, b03, pnl03 = scenario(15, side, reopen, breach)
     _, m1, pnlm1 = scenario(1, side, reopen, breach)
     assert (b03[0]["reason"], pnl03) == (m1[0]["reason"], pnlm1), (b03[0], m1[0])
+
+
+def continuation(minutes, side):
+    """Timely reopen, quiet first bar, timely next open, then a target-only bar."""
+    cfg = replace(CFG, max_hold_minutes=240)
+    step = timedelta(minutes=minutes)
+    reopen_at = T0 + 5 * step
+    cal = MarketCalendar((Closure(T0 + step, reopen_at, T0 - timedelta(days=1)),))
+    sig = Sig() if side == 1 else SigShort()
+    if minutes == 1:
+        r = Replay(cfg, 15, "S01", initial_equity=10_000, news=CLEAR, calendar=cal, resolution="M1")
+        r.pending = sig
+        r.feed(Quote(T0, 2000, 2000.2))
+        quote, candle, plan = r.feed, r.feed_minute, r.position.plan
+    else:
+        r = Execution(cfg, minutes, 10_000, CLEAR, cal)
+        r.on_quote(Quote(T0, 2000, 2000.2), sig)
+        quote, candle, plan = (lambda q: r.on_quote(q, None)), r.on_candle, r.positions[0].plan
+    candle(bar(T0, minutes, 2000, 2000.5, 1999.5, 2000))
+    quote(Quote(reopen_at, 2000, 2000.2))
+    candle(bar(reopen_at, minutes, 2000, 2000.5, 1999.5, 2000))
+    nxt = reopen_at + step
+    quote(Quote(nxt, 2000, 2000.2))
+    held = not [e for e in r.events if e["event"] == "EXIT"]
+    high, low = (2030, 1999.5) if side == 1 else (2000.5, 1970)
+    candle(bar(nxt, minutes, 2000, high, low, 2000))
+    exits = [e for e in r.events if e["event"] == "EXIT"]
+    return plan, held, exits, round(r.balance - 10_000, 2)
+
+
+@pytest.mark.parametrize("minutes", [15, 1])
+@pytest.mark.parametrize("side", [1, -1])
+def test_timely_reopen_corroborates_coverage_and_allows_target(minutes, side):
+    plan, held, exits, pnl = continuation(minutes, side)
+    assert held, "a timely scheduled reopen must not be treated as a data gap"
+    assert [e["reason"] for e in exits] == ["TARGET"], exits
+    assert exits[0]["price"] == pytest.approx(plan.tp)

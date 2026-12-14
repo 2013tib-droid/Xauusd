@@ -1,0 +1,123 @@
+name: Phase 02B HDR2 Windows preparation
+on:
+  push:
+    branches: [codex/phase-02b-hdr2-r1-winprep, codex/phase-02b-hdr2-r1-winprep-r1, codex/phase-02b-hdr2-r1-winprep-r2, codex/phase-02b-hdr2-r1-winprep-r3]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python -m pip install -r requirements-data.txt
+      - run: bash scripts/test_phase_02b_sq.sh
+      - run: python -m pytest -q tests scripts
+      - run: |
+          git diff --check 726a239400f540392a91b4b5b07ccae6987df2db HEAD
+          git diff --exit-code 726a239400f540392a91b4b5b07ccae6987df2db HEAD -- xauusd web tests configs data requirements.txt requirements-data.txt
+          git diff --exit-code 355673b9dcbcc536d1f6853faa1a42bc56bd0f4b HEAD -- xauusd ':(exclude)xauusd/data_pipeline' web
+          git diff --exit-code 726a239400f540392a91b4b5b07ccae6987df2db HEAD -- ':(glob)**/*05[bBcC]*'
+          if git diff --no-ext-diff -U0 726a239 HEAD | grep -E '^\+.*(-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[[:alnum:]]{36,}|AKIA[0-9A-Z]{16})' >/dev/null; then
+            echo 'Credential signature found in patch'
+            exit 1
+          fi
+          echo 'Protected paths and credential signature guard passed'
+          for evidence in phase_02b_alt2q phase_02b_ev_r2 phase_02b_hdr phase_02b_hdr2; do
+            (cd "reports/$evidence" && sha256sum -c SHA256SUMS) || exit 1
+          done
+          git diff --exit-code 726a239 HEAD -- reports/phase_02b_hdr2_r1
+          archived=$(mktemp -d)
+          git archive 726a239400f540392a91b4b5b07ccae6987df2db | tar -x -C "$archived"
+          (cd "$archived" && sha256sum -c reports/phase_02b_hdr2_r1/SHA256SUMS)
+  jforex-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 45 -o jforex-api.jar 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar'
+          echo 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2  jforex-api.jar' | sha256sum -c
+          mkdir classes
+          javac --release 8 -cp jforex-api.jar -d classes \
+            "$GITHUB_WORKSPACE/scripts/JForexHistoryExport.java" \
+            "$GITHUB_WORKSPACE/scripts/hdr2_r1_qa/JForexHistoryProbe.java"
+          javac --release 11 -cp jforex-api.jar:classes -d classes \
+            "$GITHUB_WORKSPACE/scripts/winprep_iqa/DesktopProbe.java"
+          mkdir probe desktop legacy-classes
+          javac --release 8 -cp jforex-api.jar -d legacy-classes \
+            "$GITHUB_WORKSPACE/scripts/JForexHistoryProbe.java"
+          javac --release 11 -cp jforex-api.jar:legacy-classes -d legacy-classes \
+            "$GITHUB_WORKSPACE/scripts/winprep_r2/LegacyDesktopRefusal.java"
+          java -cp jforex-api.jar:legacy-classes LegacyDesktopRefusal 0
+          java -cp jforex-api.jar:classes JForexHistoryProbe "$RUNNER_TEMP/probe"
+          java -cp jforex-api.jar:classes DesktopProbe "$RUNNER_TEMP/desktop"
+          bash "$GITHUB_WORKSPACE/scripts/winprep_r1_iqa/run_java_probes.sh" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/jforex-api.jar"
+          javac --release 11 -cp jforex-api.jar:classes -d classes \
+            "$GITHUB_WORKSPACE/scripts/winprep_r1_iqa/IndependentDesktopProbe.java" \
+            "$GITHUB_WORKSPACE/scripts/winprep_r2/ArchivePathProbe.java"
+          java -cp jforex-api.jar:classes ArchivePathProbe "$RUNNER_TEMP/archive-path-probe"
+          python "$GITHUB_WORKSPACE/scripts/winprep_r2/java_faults.py" "$RUNNER_TEMP/jforex-api.jar" "$GITHUB_WORKSPACE"
+  windows-launchers:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    name: Windows launcher ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['5.1', '7']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-data.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: python -m pytest -q scripts/windows/test_winprep.py scripts/winprep_iqa/test_adversarial.py scripts/winprep_r2 scripts/winprep_r3
+      - shell: pwsh
+        run: |
+          $jar = Join-Path $env:RUNNER_TEMP 'hdr2-api.jar'
+          Invoke-WebRequest -Uri 'https://www.dukascopy.com/client/jforexlib/publicrepo/com/dukascopy/api/JForex-API/2.13.99/JForex-API-2.13.99.jar' -OutFile $jar
+          "HDR2_SMOKE_JAR=$jar" >> $env:GITHUB_ENV
+      - shell: pwsh
+        run: |
+          $classes = Join-Path $env:RUNNER_TEMP 'hdr2-java-classes'
+          New-Item -ItemType Directory -Path $classes | Out-Null
+          if ((Get-FileHash -LiteralPath $env:HDR2_SMOKE_JAR -Algorithm SHA256).Hash -ine 'bad5923eb37b07aaf3f8f257eec1cfec57d645c1f61ea68ec2b7e179d3736ac2') { throw 'Vendor API SHA mismatch' }
+          javac --release 11 -cp $env:HDR2_SMOKE_JAR -d $classes scripts/JForexHistoryExport.java scripts/winprep_r1_iqa/IndependentDesktopProbe.java scripts/winprep_r2/ArchivePathProbe.java
+          if ($LASTEXITCODE -ne 0) { throw 'Java probe compilation failed' }
+          java -cp "$env:HDR2_SMOKE_JAR;$classes" ArchivePathProbe (Join-Path $env:RUNNER_TEMP 'hdr2-junction-probe')
+          if ($LASTEXITCODE -ne 0) { throw 'Archive path probe failed' }
+      - if: matrix.version == '5.1'
+        shell: powershell
+        run: ./scripts/winprep_iqa/windows_smoke.ps1 -Version 5.1
+      - if: matrix.version == '7'
+        shell: pwsh
+        run: ./scripts/winprep_iqa/windows_smoke.ps1 -Version 7

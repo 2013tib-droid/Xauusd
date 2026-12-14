@@ -1,0 +1,8 @@
+{
+  "execution_contract_version": "2.0.0",
+  "max_candle_publication_delay_seconds": 5,
+  "entry_window_seconds": 5,
+  "max_quote_transport_delay_seconds": 5,
+  "entry_drift_policy": "EXACT_EXECUTABLE_SIDE",
+  "coverage_protocol": "SYNTHETIC_HEARTBEAT_WATERMARK_V2"
+}

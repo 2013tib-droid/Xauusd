@@ -12,7 +12,7 @@ import os
 from scripts.hdr2_evidence import clock_for
 from scripts.mt5_history_export import (
     FIELDS, SCHEMA, atomic_json, checkpoint, epoch_ms, jobs, plan_digest, private_root, read_json,
-    sha256, utc_iso, verify_checkpoint, writer_lock,
+    sha256, utc_iso, verify_chain, verify_checkpoint, writer_lock,
 )
 
 MINUTE = 60_000
@@ -36,6 +36,7 @@ def mt5_sources(root, kind, stats):
     plan = read_json(root / "plan.json")
     if plan.get("schema") != SCHEMA:
         raise ValueError("Unsupported acquisition plan version")
+    verify_chain(root, plan)
     evidence = plan.get("evidence", {})
     plan_hash = plan_digest(plan)
     for key, product, start, end in jobs(plan):
@@ -73,6 +74,10 @@ def mt5_sources(root, kind, stats):
 def jforex_sources(root, stats):
     request = dict(line.split("=", 1) for line in (root / "request.txt").read_text(
         encoding="utf-8").splitlines())
+    store = root.with_name(root.name + ".jforex-commitment")
+    if "stage" in request or store.exists() or store.is_symlink():
+        from scripts.windows.inventory import inventory
+        inventory(root, "jforex", audit=False)
     manifest = root / "session.txt"
     session = dict(line.split("=", 1) for line in manifest.read_text(
         encoding="utf-8").splitlines()) if request.get("schema") == "2" else {}

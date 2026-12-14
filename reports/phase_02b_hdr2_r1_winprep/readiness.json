@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "branch": "codex/phase-02b-hdr2-r1-winprep",
+  "r1_baseline": "435023090abda275938d0d1e59dbe5491943dcb4",
+  "r1_parent": "6580f4f3ad62387a3e374de90dff59af8e34e5e7",
+  "remote_branch_before_implementation": "ABSENT",
+  "engineering_readiness": "PASS WITH LIMITATIONS",
+  "linux_focused_tests_passed": 13,
+  "linux_regression_tests_passed": 282,
+  "vendor_api": "2.13.99",
+  "vendor_api_sha256_verified": true,
+  "hosted_windows_ci_results": "See dedicated workflow for the exact published SHA",
+  "windows_desktop_execution": "NOT VERIFIED",
+  "xm_connectivity": "NOT VERIFIED",
+  "dukascopy_connectivity": "NOT VERIFIED",
+  "historical_acquisition": "NOT PERFORMED",
+  "provider_qualification": "NO QUALIFIED PROVIDER",
+  "phase_04_empirical_validation": "NOT AUTHORIZED",
+  "shared_acquisition_core_modified": false
+}

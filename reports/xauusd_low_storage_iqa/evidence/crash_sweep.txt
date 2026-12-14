@@ -1,0 +1,10 @@
+.....                                                                    [100%]
+============================= slowest 6 durations ==============================
+442.98s call     test_c_archive.py::test_local_write_crash_sweep
+146.22s call     test_c_archive.py::test_remote_fault_sweep_restart_is_exact[lose]
+136.08s call     test_c_archive.py::test_remote_fault_sweep_restart_is_exact[timeout]
+127.41s call     test_c_archive.py::test_remote_fault_sweep_restart_is_exact[crash]
+125.98s call     test_c_archive.py::test_remote_fault_sweep_restart_is_exact[crash-after]
+2.46s setup    test_c_archive.py::test_remote_fault_sweep_restart_is_exact[crash]
+5 passed, 40 deselected in 981.23s (0:16:21)
+EXIT 0

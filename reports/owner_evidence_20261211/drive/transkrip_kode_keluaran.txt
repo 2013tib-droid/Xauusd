@@ -1,0 +1,47 @@
+Transkrip kode keluaran drive_diagnostic — laptop owner, 11 Des 2026 (WIB = UTC+7)
+Hanya kode keluaran dan exit code. Tidak ada token, client secret, email, ID Drive, atau URL sesi.
+Folder privat: %LOCALAPPDATA%\XAUUSD QuantLab\DriveOAuth (ACL dilindungi, pemilik = user saat ini,
+1 aturan akses = user saat ini; state.dpapi dan installation.locked ada).
+
+A. Kode yang sudah direview, worktree DriveOAuth-review, HEAD 1664e26a6a8b40747d0214605f83b1f878d7e668 (bersih)
+   ~21:30  preflight                     OFFLINE_PREFLIGHT_OK                          exit 0
+           inspect                       READ_ONLY_OK free_bytes=418960241134 folder=pending   exit 0
+           refresh                       REFRESH_VERIFIED                              exit 0
+           inspect (proses baru)         READ_ONLY_OK free_bytes=418960241134 folder=pending   exit 0
+   Catatan: otorisasi dilakukan 10 Des (v1.41); state dibaca ulang lintas hari dan lintas proses.
+
+B. main 060ab84280490f020d7751f6d1f950d6d7136c4f (berisi OA-NAT-01 dari PR #71; berkas
+   drive_diagnostic.py, drive.py, oauth_windows.py, http_transport.py dan requirements-drive-oauth.txt
+   identik dengan c80f961), worktree DriveOAuth-main060ab84, venv baru, pip check bersih,
+   Python 3.12.10 AMD64 64-bit.
+   Persetujuan owner di sesi ini: provision + jalur interrupt/resume, dicatat sebagai
+   "native verified, review independen pending".
+           preflight                     OFFLINE_PREFLIGHT_OK                          exit 0
+           inspect                       READ_ONLY_OK free_bytes=418960241134 folder=pending   exit 0
+   21:35:46 provision --approve CREATE_PRIVATE_ROOT   PRIVATE_ROOT_PINNED          exit 0
+           inspect                       READ_ONLY_OK free_bytes=418960241134 folder=verified  exit 0
+   21:36:07 interrupt --approve INTERRUPT_SYNTHETIC   DIAGNOSTIC_REFUSED_CHECK_CAPACITY_BINDING_AND_LOCAL_STATE  exit 2 (19 dtk)
+           reconcile                     READ_ONLY_RECONCILED                          exit 0
+           resume --approve RESUME_SYNTHETIC          DIAGNOSTIC_REFUSED_CHECK_CAPACITY_BINDING_AND_LOCAL_STATE  exit 2
+           inspect                       READ_ONLY_OK free_bytes=418960240761 folder=verified  exit 0
+           (free_bytes turun 373 byte = berkas reservasi; tidak ada objek fixture yang terpublikasi)
+
+C. Diagnosis privat (pembungkus di luar repo, memanggil drive_diagnostic.run apa adanya, mencetak
+   jenis exception dan file:baris saja, pesan disensor)
+           resume --approve RESUME_SYNTHETIC
+           EXC scripts.low_storage.drive.RemoteError: Unexpected resumable session endpoint
+              at low_storage/drive_diagnostic.py:317 in run
+              at low_storage/drive_diagnostic.py:262 in transfer
+              at low_storage/archive.py:174 in publish
+              at low_storage/archive.py:221 in _publish_locked
+              at low_storage/archive.py:83 in _put
+              at low_storage/archive.py:29 in retry
+              at low_storage/archive.py:79 in transfer
+              at low_storage/drive_diagnostic.py:98 in put
+              at low_storage/drive.py:197 in put
+              at low_storage/drive_diagnostic.py:58 in request
+           resume (probe nama kunci query URL sesi, nilai tidak dicetak)
+           PROBE PUT host=www.googleapis.com path=/upload/drive/v3/files
+                 query_keys=['fields', 'session_crd', 'uploadType', 'upload_id']
+           Guard drive_diagnostic.py:56-58 hanya menerima {upload_id, uploadType, upload_protocol}.
+   Sesudahnya: reconcile READ_ONLY_RECONCILED exit 0; inspect READ_ONLY_OK folder=verified exit 0.

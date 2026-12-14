@@ -1,0 +1,144 @@
+﻿{
+ "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+ "monotonic": "namespace(implementation='GetTickCount64()', monotonic=True, adjustable=False, resolution=0.015625)",
+ "RECOVERY_TIMEOUT": 0.15,
+ "latency_injected_s": 0.13,
+ "A_interpreter_ms": {
+  "n": 5,
+  "min": 322.5993,
+  "p50": 369.6273,
+  "p90": 485.9661,
+  "p99": 485.9661,
+  "max": 485.9661,
+  "mean": 388.2765
+ },
+ "A_interpreter_plus_import_ms": {
+  "n": 5,
+  "min": 2472.6906,
+  "p50": 2913.0614,
+  "p90": 3717.3682,
+  "p99": 3717.3682,
+  "max": 3717.3682,
+  "mean": 2993.0498
+ },
+ "B_process_start_ms": {
+  "n": 12,
+  "min": 12.008,
+  "p50": 16.5684,
+  "p90": 42.3279,
+  "p99": 111.6938,
+  "max": 111.6938,
+  "mean": 27.0119
+ },
+ "B_first_connect_after_start_ms": {
+  "n": 12,
+  "min": 1574.5047,
+  "p50": 1906.5317,
+  "p90": 2279.9157,
+  "p99": 2594.5105,
+  "max": 2594.5105,
+  "mean": 1918.2195
+ },
+ "B_spawn_plus_connect_ms": {
+  "n": 12,
+  "min": 1589.1108,
+  "p50": 1936.8511,
+  "p90": 2297.6978,
+  "p99": 2636.8384,
+  "max": 2636.8384,
+  "mean": 1945.2314
+ },
+ "B_warm_connect_ms": {
+  "n": 12,
+  "min": 0.8086,
+  "p50": 0.9912,
+  "p90": 1.5407,
+  "p99": 32.1908,
+  "max": 32.1908,
+  "mean": 3.6332
+ },
+ "B_close_graceful_ms": {
+  "n": 6,
+  "min": 64.2819,
+  "p50": 77.4388,
+  "p90": 199.8828,
+  "p99": 199.8828,
+  "max": 199.8828,
+  "mean": 94.571
+ },
+ "B_close_terminate_ms": {
+  "n": 6,
+  "min": 13.0015,
+  "p50": 14.8143,
+  "p90": 33.5708,
+  "p99": 33.5708,
+  "max": 33.5708,
+  "mean": 17.8446
+ },
+ "C_ipc_roundtrip_overhead_ms": {
+  "n": 200,
+  "min": 0.6519,
+  "p50": 0.793,
+  "p90": 0.9529,
+  "p99": 1.134,
+  "max": 1.2201,
+  "mean": 0.8173
+ },
+ "D_recovery_true_elapsed_ms": {
+  "n": 200,
+  "min": 131.0056,
+  "p50": 131.4489,
+  "p90": 131.8753,
+  "p99": 138.275,
+  "max": 139.2973,
+  "mean": 131.6703
+ },
+ "D_child_sleep_actual_ms": {
+  "n": 200,
+  "min": 130.082,
+  "p50": 130.3773,
+  "p90": 130.6987,
+  "p99": 131.2962,
+  "max": 133.1986,
+  "mean": 130.4309
+ },
+ "D_overhead_outside_sleep_ms": {
+  "n": 200,
+  "min": 0.7583,
+  "p50": 1.0495,
+  "p90": 1.3677,
+  "p99": 6.9572,
+  "max": 8.6118,
+  "mean": 1.2394
+ },
+ "D_monotonic_measured_ms_values": {
+  "125.0": 114,
+  "140.0": 32,
+  "141.0": 54
+ },
+ "D_model_p_timeout_tick_clock": 0.0,
+ "D_model_p_timeout_exact_clock": 0.0,
+ "D_model_p_at_least_one_timeout_in_8_76_recoveries": {
+  "8": 0.0,
+  "40": 0.0,
+  "76": 0.0
+ },
+ "D_true_elapsed_over_140_625ms": 0,
+ "E_real_deadline": {
+  "calls": 150,
+  "ok": 150,
+  "sdk_timeout": 0,
+  "rate": 0.0
+ },
+ "E_true_elapsed_ok_ms": {
+  "n": 150,
+  "min": 130.9819,
+  "p50": 131.4695,
+  "p90": 131.9182,
+  "p99": 137.9039,
+  "max": 142.0612,
+  "mean": 131.6462
+ },
+ "E_true_elapsed_at_timeout_ms": null,
+ "E_restart_spawn_connect_ms": null
+}

@@ -1,0 +1,40 @@
+
+added 4 packages in 2s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> test
+> npm run build && node --test tests/*.test.mjs
+
+
+> build
+> tsc --noEmit && node build.mjs
+
+✔ all server states are represented and only eligible exposes the price (3.076714ms)
+✔ validation lease lapses and hard expiry stays closed across a clock rewind (0.505016ms)
+✔ invalidated signal never reactivates even after a resumed coherent read (0.407434ms)
+✔ failure, browser resume and config changes close references until fresh validation (2.073836ms)
+✔ older requests are unconditionally obsolete even after resolving late (0.330502ms)
+✔ pagination validates bounded forward cursors and fixed snapshots (0.826378ms)
+✔ schema mismatch fails before data is used and GET is the only request method (34.899439ms)
+✔ retry is bounded and a failed attempt triggers suspension before retry (181.931068ms)
+✔ repeated rollback cannot replace the last accepted checkpoint (0.589999ms)
+✔ a previously published series cannot vanish within the same generation (0.429532ms)
+✔ deadline comparison retains fractional milliseconds (0.548435ms)
+✔ parallel polling cancels an unfinished sibling on failure before the next cycle (1.153689ms)
+✔ request latency is charged to the entry window and every feed gate (0.307021ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372.069662

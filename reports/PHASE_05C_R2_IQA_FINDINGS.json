@@ -1,0 +1,66 @@
+{
+  "candidate_sha": "657f78d873df91be4016ef9df338a4176475be8e",
+  "qa_branch": "claude/phase-05c-r2-independent-qa",
+  "findings": [
+    {
+      "id": "IQA-R2-01",
+      "parent": "IQA-02",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "title": "Detected forward clock skew is trusted on the next reconnect",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:34",
+        "xauusd/realtime/market_data/tick_capture.py:49",
+        "xauusd/realtime/market_data/tick_capture.py:117"
+      ],
+      "test": "tests/realtime/test_phase_05c_r2_delta_iqa.py::test_detector_rejects_persistent_forward_step_across_reconnect",
+      "observed": "A one-hour wall step at the decision boundary is initially rejected. The next poll with zero elapsed monotonic time accepts the same wall plateau, commits an empty scan and advances cursor from T+5000 to T+35000 ms and accepted_ms from T+7000 to T+3608000 ms.",
+      "expected": "Persist or retain the last trusted continuity state and withhold scan advancement until clock trust has been reestablished. Preserve incomplete evidence and execution isolation."
+    },
+    {
+      "id": "IQA-R2-02",
+      "parent": "IQA-04",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "title": "Default recovery arrival rate exceeds service capacity",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:60",
+        "xauusd/realtime/market_data/tick_capture.py:70",
+        "xauusd/realtime/market_data/tick_journal.py:192",
+        "xauusd/realtime/market_data/tick_journal.py:272"
+      ],
+      "test": "tests/realtime/test_phase_05c_r2_delta_iqa.py::test_recovery_capacity_keeps_up_with_default_poll",
+      "observed": "One accepted leaf per second and one retry opportunity per poll produce 523 pending intervals at 600 polls, with 231 overdue for a first retry. A 30-day pure scheduler model produced 2175456 pending intervals and 1182712 overdue first retries.",
+      "expected": "Bound queue size, backlog age and scheduling work while preserving unresolved coverage evidence and the configured retry budget."
+    },
+    {
+      "id": "IQA-R2-03",
+      "parent": "IQA-04",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "title": "Recurring recovery clock faults prevent retry accounting and starve later intervals",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:76",
+        "xauusd/realtime/market_data/tick_capture.py:102",
+        "xauusd/realtime/market_data/tick_journal.py:180"
+      ],
+      "test": "tests/realtime/test_phase_05c_r2_delta_iqa.py::test_persistent_recovery_clock_failure_starves_later_intervals",
+      "observed": "Five reconnects reselect the same eligible interval and record five clock faults without accounting for a recovery attempt or changing its due time. Later eligible intervals receive no service.",
+      "expected": "Durably bound or suspend rejected work and resume with an explicit clock trust condition. A faulting interval must not consume unlimited recovery opportunities."
+    },
+    {
+      "id": "IQA-R2-L01",
+      "parent": "IQA-02",
+      "severity": "OPERATIONAL LIMITATION",
+      "status": "UNCONTAINED",
+      "title": "Synchronous SDK blocking bypasses the monotonic deadline until return",
+      "source": [
+        "xauusd/realtime/market_data/batch.py:100",
+        "xauusd/realtime/market_data/batch.py:136"
+      ],
+      "test": "tests/realtime/test_phase_05c_r2_delta_iqa.py::test_synchronous_read_waits_for_sdk_even_after_budget",
+      "observed": "A simulated SDK invocation stayed blocked beyond the synthetic deadline and emitted PAGE_TIMEOUT only after release. No enforced interruption was demonstrated.",
+      "expected": "Document and exercise operational containment before a pilot, or supply an independently interruptible read boundary."
+    }
+  ]
+}

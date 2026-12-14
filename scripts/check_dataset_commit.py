@@ -23,6 +23,12 @@ for item in filter(None, tracked):
             "reports/phase_02b_alt2/monthly_coverage.csv",
             "reports/phase_02b_alt2/download_benchmark.csv",
             "reports/phase_02b_alt2/provider_scoring.csv",
+            # PAKET-4-20261214: aritmetika spesifikasi kontrak, bukan data pasar.
+            "reports/small_capital_feasibility_20261214/feasibility_matrix.csv",
+            "reports/small_capital_feasibility_20261214/capital_tiers.csv",
+            "reports/small_capital_feasibility_20261214/adaptive_effective_rates.csv",
+            "reports/small_capital_feasibility_20261214/swap_sensitivity.csv",
+            "reports/small_capital_feasibility_20261214/breakeven_winrate.csv",
         } or
         item.startswith("tests/data_pipeline/fixtures/")
     )

@@ -1,0 +1,11 @@
+﻿captured_utc 2026-12-11T14:43:31+00:00
+terminal_path C:\Program Files\MetaTrader 5
+terminal_build 6380
+server XMGlobal-MT5 2
+login_endswith_619 True
+trade_mode 0 (0=DEMO)
+margin_mode 2 (2=RETAIL_HEDGING)
+currency USD leverage 1000
+company XM Global Limited
+terminal_trade_allowed False
+tradeapi_disabled False

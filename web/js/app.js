@@ -104,10 +104,18 @@ function setError(message) {
   box.textContent = message || '';
 }
 
+/** Kenali BOM: sebagian versi MT5 menyimpan export dalam UTF-16 (sama dengan xauusd/data.py). */
+function decodeText(buffer) {
+  const b = new Uint8Array(buffer, 0, Math.min(3, buffer.byteLength));
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(buffer);
+  if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(buffer);
+  return new TextDecoder('utf-8').decode(buffer); // TextDecoder membuang BOM UTF-8 sendiri
+}
+
 async function loadFile(file) {
   setError('');
   try {
-    const text = await file.text();
+    const text = decodeText(await file.arrayBuffer());
     const offset = Number($('#sourceTz').value);
     state.df = parseCsv(text, offset);
     state.isSynthetic = false;

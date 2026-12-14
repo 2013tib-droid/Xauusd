@@ -103,10 +103,18 @@ def test_worker_keeps_statuses_distinct(terminal, tmp_path, monkeypatch, case, e
         terminal.rows = case["rows"]
     preflight = export.worker(request())
     if preflight["status"] == "READY":
+        approved_identity = export.stable_identity(preflight["preflight"])
+        approved_identity["symbol"] = case.get("symbol", "GOLD.test")
+        stage = tmp_path / "raw" / f"{START:%Y%m%dT%H%MZ}_{END:%Y%m%dT%H%MZ}_tick.csv.part"
+        stage.parent.mkdir()
         response = export.worker(request(
             "capture", kind="tick", start=START.isoformat(), end=END.isoformat(),
-            identity=export.stable_identity(preflight["preflight"]), stage=str(tmp_path / "stage"),
-            symbol=case.get("symbol", "GOLD.test"),
+            identity=approved_identity, stage=str(stage),
+            symbol=case.get("symbol", "GOLD.test"), approval=export.APPROVALS["Pilot"],
+            approved_plan={"stage": "Pilot", "start": START.isoformat(),
+                           "end": (START + timedelta(hours=1)).isoformat(), "kinds": ["tick"],
+                           "identity": approved_identity, "chunk_minutes": 10,
+                           "terminal": "terminal64.exe", "destination": str(tmp_path)},
         ))
         assert "987654321" not in str(preflight)
     else:

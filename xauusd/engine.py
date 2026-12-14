@@ -168,6 +168,32 @@ def _round_lot(lot: float, step: float) -> float:
     return float(np.floor(lot / step + 1e-9) * step)
 
 
+def loss_per_lot(
+    risk_dist: float, *, cost_per_lot: float = 0.0, contract_size: float = CONTRACT_SIZE
+) -> float:
+    """Kerugian USD per 1,00 lot kalau SL kena: jarak SL × oz per lot + biaya."""
+    return risk_dist * contract_size + cost_per_lot
+
+
+def ideal_lot(
+    equity: float,
+    risk_dist: float,
+    risk_pct: float = 1.0,
+    *,
+    cost_per_lot: float = 0.0,
+    contract_size: float = CONTRACT_SIZE,
+) -> float:
+    """Lot sebelum dibulatkan ke lot_step dan sebelum batas min/max lot.
+
+    Hanya untuk ditampilkan ("lot yang dihitung"); keputusan lot tetap dari
+    `size_position`, yang memakai fungsi ini juga.
+    """
+    if not np.isfinite(risk_dist) or risk_dist <= 0 or equity <= 0:
+        return 0.0
+    per_lot = loss_per_lot(risk_dist, cost_per_lot=cost_per_lot, contract_size=contract_size)
+    return equity * risk_pct / 100.0 / per_lot
+
+
 def size_position(
     equity: float,
     risk_dist: float,
@@ -178,13 +204,21 @@ def size_position(
     undersized_policy: str = "skip",
     *,
     cost_per_lot: float = 0.0,
+    contract_size: float = CONTRACT_SIZE,
 ) -> tuple[float, float]:
-    """Return lot and planned loss. Costs default to zero for existing callers."""
+    """Return lot and planned loss. Costs default to zero for existing callers.
+
+    `contract_size` = oz per 1,00 lot dalam USD. Default 100 (kontrak standar);
+    akun cent/micro memakai nilai lebih kecil sesuai spesifikasi broker.
+    """
     if not np.isfinite(risk_dist) or risk_dist <= 0 or equity <= 0:
         return 0.0, 0.0
-    loss_per_lot = risk_dist * CONTRACT_SIZE + cost_per_lot
-    risk_usd = equity * risk_pct / 100.0
-    lot = _round_lot(risk_usd / loss_per_lot, lot_step)
+    per_lot = loss_per_lot(risk_dist, cost_per_lot=cost_per_lot, contract_size=contract_size)
+    lot = _round_lot(
+        ideal_lot(equity, risk_dist, risk_pct, cost_per_lot=cost_per_lot,
+                  contract_size=contract_size),
+        lot_step,
+    )
 
     if lot < min_lot:
         if undersized_policy == "min":
@@ -193,7 +227,7 @@ def size_position(
             return 0.0, 0.0
 
     lot = min(lot, max_lot)
-    return lot, lot * loss_per_lot
+    return lot, lot * per_lot
 
 
 def _blackout_mask(index: pd.DatetimeIndex, windows) -> pd.Series:

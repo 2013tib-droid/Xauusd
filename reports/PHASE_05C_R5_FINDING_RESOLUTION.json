@@ -1,0 +1,14 @@
+{
+  "baseline": "1e0516822102aa7d7aa4e8b513e2d4110bfe97be",
+  "branch": "codex/phase-05c-r5-capture-isolation",
+  "scope": "Phase 05C-R4 Independent Delta QA",
+  "pilot_readiness": "NO-GO",
+  "native_windows_mt5_qualification": "NOT VERIFIED",
+  "findings": [
+    {"id": "R5-H1", "status": "FIXED", "evidence": ["test_blocked_recovery_does_not_put_capture_in_worker_cooldown", "test_supervisor_staleness_stops_a_late_success", "r4-blocked.jsonl", "r5-blocked.jsonl"]},
+    {"id": "R5-H2", "status": "FIXED", "evidence": ["test_quarter_second_configuration_is_rejected_before_connection", "test_overload_stops_with_durable_backlog_limit", "r4-deterministic.jsonl", "r5-deterministic.jsonl", "r5-latency.jsonl"]},
+    {"id": "R5-H3", "status": "FIXED", "evidence": ["test_open_legacy_handle_cannot_publish_after_policy_activation", "test_attested_handoff_rollback_restart_and_replay", "test_policy_transition_serializes_with_writer_transaction", "test_old_sqlite_protocol_cannot_publish_after_handoff"]},
+    {"id": "R5-M1", "status": "FIXED", "evidence": ["test_worker_exposes_latency_segments", "test_ipc_delivery_deadline_reports_child_completion", "r5-latency.jsonl"]},
+    {"id": "R5-M2", "status": "FIXED", "evidence": ["test_bad_payload_does_not_latch_supervisor_clock", "test_clock_step_with_worker_timeout_books_no_attempt_and_latches", "test_poll_sleep_clock_fault_is_durable"]}
+  ]
+}

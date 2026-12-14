@@ -1,0 +1,6 @@
+﻿HEAD=060ab84280490f020d7751f6d1f950d6d7136c4f
+ulang 1 22:20:50 ram_free_gib=0.55 -> 1 passed in 27.43s
+ulang 2 22:21:18 ram_free_gib=0.87 -> 1 passed in 27.14s
+ulang 3 22:21:47 ram_free_gib=0.93 -> 1 failed in 27.72s
+ulang 4 22:22:20 ram_free_gib=0.77 -> 1 passed in 30.54s
+ulang 5 22:22:53 ram_free_gib=0.93 -> 1 passed in 31.16s

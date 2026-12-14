@@ -1,6 +1,6 @@
 # XAUUSD QuantLab — DQA-R-01 final independent acceptance
 
-Date: 7 December 2026 · Role: Independent QA (Claude) · Branch: `claude/xauusd-dqa-r-01-acceptance-bvubb3` · Log: v1.21
+Date: 7 December 2026 · Role: Independent QA (Claude) · Branch: `claude/xauusd-dqa-r-01-acceptance-bvubb3` · Log: first recorded on this branch as v1.21, renumbered **v1.66** on 14 December 2026 (see the addendum)
 
 Scope: targeted acceptance of the remaining CR-IQA-01 remediation under DQA-R-01, focused on quantitative
 correctness and historical replay reliability. The work used synthetic fixtures on local Linux (Python 3.12.3 with
@@ -195,3 +195,55 @@ cd "$C" && python -m pytest -q scripts/consolidated_release_iqa/test_dqa_r01_con
 python scripts/coordinated_delta_iqa/mutate_delta.py --candidate "$C" --python "$(command -v python)" \
     --group research --only S19,S20 --out /tmp/s19s20.json       # 2/2 killed by both suites
 ```
+
+## Addendum, 14 December 2026: DQA-AC-01 remediation by Claude (not independent)
+
+**Why the scope changed.** The owner asked for Claude, not Codex, to implement the fix. The same agent family wrote
+this acceptance and the remediation, so the remediation is **not independently verified**. Its acceptance needs a
+reviewer who did not write it, or owner acceptance on record, as with D1 for F0.
+
+**State of `main` when the work was rebased.** The repository moved on between 7 and 14 December. The research stack
+(`c9d2540`) reached `main` through PR #31. B1/CR-IQA-01 was closed with limitations and accepted by the owner (D1).
+**F0** (PR #41, `9515ce1`) fixed the 03B scheduled-reopen path for a *timely* reopen quote, which is DQA-CL-01. The
+owner accepted **F1/F2** as recorded limitations: DATA_GAP P&L may be optimistic after stop evidence is broken by a
+*damaged* bar. The candidate branches `codex/xauusd-cr-iqa-01` and `codex/xauusd-release-integration` are therefore
+superseded. The fix was rebased onto `main` `4e9e9ac` (log v1.63), and the first candidate-based remediation was
+not published.
+
+**What remained open on `main`.** With a *late or missing* reopen quote, both 03B and M1 still skipped the stop breach
+in the first complete bar after a known scheduled closure. The probes gave 16 of 196 failing on `main` `4e9e9ac`.
+This is not F1, because no bar is damaged. The break comes only from the scheduled closure, the case that F0
+already treats as continuous.
+
+**Fix** `026be3f123c2d381793fd0130df2ca681c2e7d53` on `claude/dqa-ac-01-research`, not merged:
+
+- `MarketCalendar.contiguous(cursor, start)` treats stop evidence as continuous across a gap that known closures
+  fully cover, with each closure known by the reopen.
+- 03B `Execution.on_candle` and M1 `Replay.feed_minute` use it in place of exact cursor equality.
+- An unscheduled gap is never bridged, so F1/F2 semantics are unchanged.
+- Targets still require a timely opening quote.
+
+**Tests added.** Implementer regressions: 14 cases, 10 of which fail without the code change. The acceptance probes
+were adopted unchanged in `scripts/dqa_r01_acceptance`. Mutants S21/S22 were added. Workflow `cr-iqa-01` now runs
+the acceptance probes and S19–S22.
+
+| Check (local, Python 3.12) | Result |
+|---|---|
+| Acceptance probes, unmodified `main` → fix | 16 failed / 180 passed → **196 passed** |
+| v1.20 closure-IQA suite | 419 passed |
+| `test_stop_coverage.py` + six probes | 278 passed |
+| `scripts/b1_review` | 7,966 passed, **13 strict xfail unchanged (F1 ×11, F2 ×2)**. 2 failures are pre-existing on `main`, because C10 added fields to the `INCOMPLETE` event. |
+| `tests/` full | 2,282 passed, 6 xfailed. 4 failures come from `web/quantlab/dist`, which is not built locally; they are identical on unmodified `main`. |
+| Mutants S19–S22 | 4/4 killed by both suites |
+| JS parity and no-lookahead | 9 cases / 420 trades; 4,308 checks |
+| Walk-forward registry (targeted) | Outcomes identical. Only provenance hashes differ, and the pinned file already differs from `main` in provenance alone. |
+
+Evidence: [remediation_main.txt](xauusd_dqa_r01_acceptance/evidence/remediation_main.txt). Hosted CI at the exact
+SHA: run [49225491081](https://github.com/2013tib-droid/Xauusd/actions/runs/49225491081) on `026be3f` (push,
+attempt 1), **success 3/3**. Regression gave 2,282 passed, 9 skipped and 6 xfailed. The independent suite gave 474
+passed (6 + 272 + 196) plus 46 dense. Mutants S19–S22 were killed 4/4 by both suites. The required `uji` check runs
+only on a pull request.
+
+**Disposition.** DQA-AC-01 is FIX IMPLEMENTED, PENDING INDEPENDENT REVIEW or owner acceptance. It is not merged.
+Phase 04, historical acquisition, pilot, paper trading and live trading remain NO-GO. Nothing in this addendum
+authorizes them.

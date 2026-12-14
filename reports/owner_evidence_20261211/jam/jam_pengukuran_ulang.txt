@@ -1,0 +1,40 @@
+﻿--- 21:51 WIB (ditangkap ulang dari sesi; status + stripchart) tercatat di laporan §5.3
+captured_local=2026-12-11T22:22:30.6455242+07:00
+service=Running
+--- w32tm /query /status /verbose
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0236371s
+Root Dispersion: 1.8163550s
+ReferenceId: 0x679BBFB8 (source IP:  103.155.191.184)
+Last Successful Sync Time: 11/12/2026 22:21:17
+Source: pool.ntp.org,0x8 
+Poll Interval: 10 (1024s)
+
+Phase Offset: 0.0337985s
+ClockRate: 0.0156249s
+State Machine: 2 (Sync)
+Time Source Flags: 0 (None)
+Server Role: 0 (None)
+Last Sync Error: 0 (The command completed successfully.)
+Time since Last Good Sync Time: 73.4221570s
+
+--- stripchart time.windows.com
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 11/12/2026 22:22:31.
+22:22:31, +00.0412101s
+22:22:33, +00.0306827s
+22:22:35, +00.0330890s
+22:22:37, +00.0372641s
+22:22:39, +00.0328038s
+--- stripchart pool.ntp.org
+Tracking pool.ntp.org [103.155.191.184:123].
+Collecting 5 samples.
+The current time is 11/12/2026 22:22:39.
+22:22:39, +00.0340766s
+22:22:41, +00.0388041s
+22:22:43, +00.0385636s
+22:22:45, +00.0336060s
+22:22:47, +00.0308109s

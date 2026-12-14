@@ -25,16 +25,30 @@ def interval(entry):
     return start, end
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate evidence identifier or JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def load_evidence(path, identity):
     """Check artifact integrity. The owner and independent QA review its authority."""
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     if data["schema"] != 1 or data["identity"] != identity or not data["revision"].strip():
         raise ValueError("Evidence schema, revision or feed identity mismatch")
     references = data["artifacts"]
+    mapped = set()
     for digest_value, name in references.items():
         if not digest(digest_value) or Path(name).name != name:
             raise ValueError("Invalid local evidence artifact reference")
-        with (path.parent / name).open("rb") as stream:
+        artifact = path.parent / name
+        if artifact.is_symlink() or not artifact.is_file() or name.casefold() in mapped:
+            raise ValueError("Missing evidence artifact or conflicting file mapping")
+        mapped.add(name.casefold())
+        with artifact.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != digest_value:
                 raise ValueError("Evidence artifact fingerprint mismatch")
     clock = data.get("clock", [])

@@ -1,0 +1,4 @@
+# Java FileStore identity vs Linux st_dev for a bind-mount alias of one 8 MiB tmpfs (LS-IQA-02)
+openjdk version "21.0.13.1" 2026-11-17
+equals=false x=<scratch>/mnt/t1 (tmpfs) y=<scratch>/mnt/b1 (tmpfs) usableX=8388608
+python st_dev equal: True

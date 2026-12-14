@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.621" timestamp="2026-12-11T23:53:26.747628+07:00" hostname="LAPTOP-C8AHFA7C"><testcase classname="tests.realtime.test_phase_05c_r3_iqa_delta" name="test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts" time="3.240"><failure message="AssertionError: collector exhausted restarts: ['SDK_TIMEOUT']&#10;assert False is not False">tmp_path = WindowsPath('C:/Users/<USER>/AppData/Local/QuantLab/dciqa-ab-20261212/tmp-py312-r8/test_in_deadline_recovery_late0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001AEBA4DFE90&gt;
+
+    def test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts(tmp_path, monkeypatch):
+        # 130 ms SDK reads (below the 150 ms per-call deadline) and 30 ms journal
+        # commits (synchronous=FULL on an ordinary disk) leave 0.6 - 3 * 0.16 =
+        # 0.12 s for the fourth slot, which is issued anyway with a 120 ms deadline.
+        monkeypatch.setenv("IQA_RECOVERY_LATENCY", "0.13")
+        path = tmp_path / "j.db"
+        _recovery_backlog(path)
+        original = storage.TickJournal.append
+    
+        def fsync_latency(self, kind, *args, **kwargs):
+            result = original(self, kind, *args, **kwargs)
+            if kind == "RECOVERY":
+                time.sleep(0.03)
+            return result
+        monkeypatch.setattr(storage.TickJournal, "append", fsync_latency)
+        stop = Event()
+        timer = Timer(25, stop.set)
+        timer.start()
+        adapter = SupervisedBatchAdapter("XAUUSD", "DEMO LIVE", 1.0, stop, factory=LatencySDK)
+        reference = utc_ms(datetime.now(timezone.utc))
+        try:
+            result = collect(adapter, path, stop, clock_attestation=(
+                reference, time.monotonic_ns(), {"source": "iqa", "reference_ms": reference}))
+        finally:
+            timer.cancel()
+        with closing(sqlite3.connect(path)) as db:
+            failures = [json.loads(p)["failure"] for (p,) in db.execute(
+                "SELECT payload FROM inputs WHERE kind='RECOVERY'")]
+&gt;       assert result is not False, f"collector exhausted restarts: {failures}"
+E       AssertionError: collector exhausted restarts: ['SDK_TIMEOUT']
+E       assert False is not False
+
+tests\realtime\test_phase_05c_r3_iqa_delta.py:1106: AssertionError</failure></testcase></testsuite></testsuites>

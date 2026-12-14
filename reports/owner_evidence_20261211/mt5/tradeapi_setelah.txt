@@ -1,0 +1,10 @@
+# Setelah owner mencentang Tools > Options > Expert Advisors > Disable automatic trading via external Python API
+# Dibaca dengan clone pilot $USERPROFILE\QuantLab\Xauusd @ 060ab84, MetaTrader5==5.0.6231, hanya terminal_info/account_info
+captured_utc 2026-12-11T14:58:09+00:00
+terminal_build 6380
+connected True
+server XMGlobal-MT5 2
+login_endswith_619 True
+trade_mode 0 (0=DEMO)
+terminal_trade_allowed False
+tradeapi_disabled True

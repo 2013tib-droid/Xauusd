@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "strategy_hash": "6779bd7d4fefd41ed345f353bce7e1ab512c00783c73e7515e2435714eac6ad2",
+  "account_equity_usd": {"M5": 10000.0, "M15": 10000.0},
+  "max_quote_age_seconds": 30,
+  "max_transport_delay_seconds": 5,
+  "heartbeat_timeout_seconds": 45,
+  "signal_ttl_seconds": 15,
+  "circuit_failure_limit": 2,
+  "circuit_cooldown_seconds": 30,
+  "circuit_probe_quotes": 2,
+  "retry_base_seconds": 1,
+  "retry_cap_seconds": 30
+}

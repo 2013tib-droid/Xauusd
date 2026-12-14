@@ -1,0 +1,77 @@
+{
+  "baseline": "0bcc8e0b2422cce642563644fcc24df8ac2c3e3c",
+  "independent_qa": "99f2b6b86503b030a245a0f89fafa3db34a33ce2",
+  "independent_approval": "pending",
+  "findings": [
+    {
+      "id": "IQA-R3-01",
+      "original_reproduction": "Each recovery slot is issued with deadline min(remaining, 0.15 s), where remaining is the unspent part of the 0.6 s poll budget, and is issued whenever remaining > 0. With a real spawned worker, 130 ms recovery reads (below the 150 ms per-call deadline) and 30 ms journal commits left 0.12 s for the fourth slot. Every fourth read timed out, the timeout killed the worker and counted as a transport failure, and the supervised collector returned False with SDK_RESTART_EXHAUSTED after 16 recovery outcomes in about 19.5 s. The probe reproduced the same exhaustion at 120 ms / 50 ms and 140 ms / 20 ms, and showed no timeouts at 120 ms / 20 ms. On negligible commit latency the fatal band starts near 146 ms. The failure condition is approximately 4 x SDK latency + 3 x commit latency > 0.6 s, or any recovery read of 150 ms or more.",
+      "change": "Schedule against a recovery-cycle deadline with full per-request timeout and a commit reserve. Fixed-rate capture comes first and budget deferrals leave due rows untouched.",
+      "verification": "R3 strict reproducer failed with four false timeouts and three replacements. Same assertion passes on R4. Bounded 120, 130 and 140 ms cases each measured 36 outcomes and zero SDK timeouts.",
+      "limitation": "Synchronous SQLite stalls can exceed reserved time. At 120\u2013140 ms and 30 ms commits the sample had essentially no service margin at 1 Hz."
+    },
+    {
+      "id": "IQA-R3-02",
+      "original_reproduction": "failures is incremented on every timeout, interrupted IPC, stale reply, MT5_* adapter error and stop, and is never reset after successful requests. Four transient failures separated by 20 successful reads each exhaust the worker. A multi-day collector therefore ends after its fourth slow recovery read, terminal disconnect reported as MT5_* or IPC interruption, whatever the interval between them.",
+      "change": "Use a monotonic rolling failure window and backoff. Resume when the oldest failure ages out and backoff has passed.",
+      "verification": "Spawned crash sequence and rolling simulated time. More than four isolated crashes serviced, clustered attempts suppressed, successful read after cooldown.",
+      "limitation": "Process restart resets supervisor history. Native Windows lifecycle remains unverified."
+    },
+    {
+      "id": "IQA-R3-03",
+      "original_reproduction": "--trusted-utc accepts any offset-qualified ISO-8601 string and --clock-evidence any non-blank text. A launch script that copies the host clock, one hour fast, restores TRUSTED and publishes at the wrong time. The process has no independent time source of its own. measured_ns is taken in main() after interpreter start and imports, about 0.66 s on warm Linux, which is unaccounted latency inside the 2 s tolerance. Windows start-up time is unmeasured. The deployment guide names $independentUtcSample without a source, command or script. Stale, replayed and pre-accepted-time references are rejected as claimed.",
+      "change": "Acquire an in-process HTTPS Date observation and use monotonic receipt age, uncertainty, agreement, and a journal challenge check.",
+      "verification": "UTC observation matrix, journal challenge replay and caller-supplied host UTC CLI rejection.",
+      "limitation": "Google HTTPS Date is not a qualified UTC service on the target host. Direct TLS and trusted roots are required."
+    },
+    {
+      "id": "IQA-R3-04",
+      "original_reproduction": "A 500 ms backward step between two samples of one poll latches CLOCK_REGRESSION. The same step during the one-second poll sleep leaves wall time ahead of the previous sample and within the 2 s wall-to-monotonic tolerance. It is accepted, and availability is then recorded 500 ms earlier than true UTC. Ten 1.5 s forward steps on consecutive polls are each accepted and move accepted time 15 s ahead of true UTC with no fault. The clock trust model states that a backward wall step latches. That is true only when the step drives wall time below the previous sample.",
+      "change": "Keep one clock anchor across polls, reconnect and worker replacement. Latch faults at the journal publication boundary.",
+      "verification": "R4 tests inject 500 ms backward sleep step, cumulative 1.5 s forward steps, one-hour jump and gradual negative drift. Inherited reconnect and worker tests exercised.",
+      "limitation": "Slew within the asymmetric envelope is accepted. Large legitimate accumulated slew triggers review."
+    },
+    {
+      "id": "IQA-R3-05",
+      "original_reproduction": "SDK_STOPPING raised by the worker is booked by journal.recover as a failed outcome. The spawned-worker probe recorded SDK_STOPPING recovery failures at shutdown in every run. One of three attempts is lost per shutdown.",
+      "change": "Return on shutdown cancellation before applying a recovery outcome or charging worker failure.",
+      "verification": "R3 recorded an attempt increase of 1. Original strict assertion passes on R4.",
+      "limitation": "Cancelled requests can have reached the provider before process termination. No attempt is conservatively charged without a usable outcome."
+    },
+    {
+      "id": "IQA-R3-06",
+      "original_reproduction": "A correctly tokened two-element reply raises ValueError from tuple unpacking. collect classifies ValueError as CLOCK_OR_BATCH_INVALID and latches the clock UNTRUSTED, which requires an operator attestation. An unknown status is returned to the caller as a successful value. Non-pickle bytes, partial frames, oversized frame headers and stale tokens are handled correctly.",
+      "change": "Reject malformed envelopes and incorrect tokens or statuses. Validate operation-specific payloads before journal callers see them.",
+      "verification": "R3 produced ValueError or accepted unknown status. Both original strict assertions pass on R4.",
+      "limitation": "The local worker and pickle channel are the same trust domain."
+    },
+    {
+      "id": "IQA-R3-07",
+      "original_reproduction": "Measured over 1,800 synthetic one-second polls through the production four-slot policy: 1,101 bytes per poll with empty replies (projection 2.85 GB per 30 days, consistent with the reported 2.87 GB) and 13,808 bytes per poll at 4 synthetic ticks per second (projection 35.8 GB per 30 days). Input payload is 64% of growth with ticks, because each scan payload repeats the 15 s overlap and each tick is re-recorded by three recovery reads. WAL stayed near 4.2 MB under autocheckpoint. SQLITE_FULL and lock timeout propagate out of collect and leave an intact, contiguous, replayable journal. Disk space is not checked by the collector.",
+      "change": "Check free bytes and aggregate DB/WAL/SHM bytes with working reserve before admission. Check replay staging headroom.",
+      "verification": "Independent 1,800-poll storage probe rerun. Two storage-limit stop tests confirm no SDK connect.",
+      "limitation": "Headroom is an estimate and cannot reserve disk against other writers. Production optimization remains separate."
+    },
+    {
+      "id": "IQA-R3-08",
+      "original_reproduction": "collect() with any adapter that is not a SupervisedBatchAdapter reopens a TRUSTED journal over a wall clock one hour fast and publishes, because only the supervised path requires an attestation. The documented legacy startup probe is part of the same path. The supported CLI always constructs a SupervisedBatchAdapter.",
+      "change": "Require successful current-session attestation for pilot journal writes regardless of adapter type.",
+      "verification": "Reopen a pilot journal and verify batch write and host-label attestation are rejected.",
+      "limitation": "Synthetic and replay interfaces intentionally exist inside the trusted code boundary."
+    },
+    {
+      "id": "IQA-R3-09",
+      "original_reproduction": "After a clock latch, including an attestation mismatch at launch, the supervised collector logs one warning and then waits in 30 s steps until stopped. It does not exit or reconnect. recovery_metrics computes CLOCK_UNTRUSTED and RECOVERY_OVERLOAD, but no production code calls it. The dashboard deliberately cannot read the batch database. recovery_metrics and the unverified_coverage_ranges view are full scans of 0.42 s and 2.06 s at one million deferred rows.",
+      "change": "Surface clock trust, backlog and budget deferrals, worker suppression, disk metrics and stop reason. Exit the pilot on clock latch.",
+      "verification": "Operational status appears in capture logs. Synthetic fault and storage tests exercise safe exits.",
+      "limitation": "Full backlog counts are read-only operator queries and can be expensive on large journals."
+    },
+    {
+      "id": "IQA-R3-10",
+      "original_reproduction": "The kill-on-close Job Object is attached after the child starts. Any process the worker later creates joins the job, including a terminal that initialize() may launch, and is killed with each worker replacement. The structure layout matches JOBOBJECT_EXTENDED_LIMIT_INFORMATION by inspection only. The CLI also accepts --environment LIVE, which the account guard binds to a real account.",
+      "change": "Restrict pilot capture to demo and retain the terminal trading-disable and read-only checks.",
+      "verification": "CLI rejects LIVE and host clock flags before creating a journal.",
+      "limitation": "Native Windows Job Object and MT5 behavior remain NOT VERIFIED."
+    }
+  ]
+}

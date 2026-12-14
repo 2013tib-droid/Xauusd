@@ -1,0 +1,17 @@
+{
+  "calendar": [
+    {"when_utc": "2026-12-09 19:00", "event": "FOMC rate decision + SEP (press conf. Warsh ~19:30 UTC)", "impact": "high", "before_min": 30, "after_min": 60},
+    {"when_utc": "2026-12-10 13:30", "event": "US CPI November (Core CPI m/m)", "impact": "high"},
+    {"when_utc": "2026-12-10 13:30", "event": "US Initial Jobless Claims (waktu rilis rutin, belum diverifikasi)", "impact": "medium"},
+    {"when_utc": "2026-12-15 13:30", "event": "US PPI November", "impact": "high"},
+    {"when_utc": "2026-12-16 13:30", "event": "US Retail Sales November", "impact": "high"},
+    {"when_utc": "2026-12-17 13:30", "event": "US Initial Jobless Claims (waktu rilis rutin, belum diverifikasi)", "impact": "medium"}
+  ],
+  "headlines": [
+    {"title": "Gold falls as firm dollar shifts focus to Fed meeting", "source": "CNBC", "time": "2026-12-07", "url": "https://www.cnbc.com/2026/12/07/gold-falls-as-firm-dollar-shifts-focus-to-fed-meeting.html"},
+    {"title": "Gold price bounce from near session lows after U.S. economy lost 6k jobs in November", "source": "Kitco", "time": "2026-12-04", "url": "https://www.kitco.com/news/article/2026-12-04/gold-price-bounce-near-session-lows-after-us-economy-lost-6k-jobs-november"},
+    {"title": "Gold, silver retreat as U.S. payrolls unexpectedly decline - Kitco AM Report", "source": "Kitco", "time": "2026-12-04", "url": "https://kitco.com/news/article/2026-12-04/gold-silver-retreat-us-payrolls-unexpectedly-decline-kitco-am-report"},
+    {"title": "Chart: USD Index (DXY) update - fresh year high above 105.00", "source": "Continuum Economics", "time": "2026-12-04", "url": "https://continuumeconomics.com/a/311d3fca/chart-usd-index-dxy-update-fresh-year-high-above-10500"},
+    {"title": "Central banks buy net 40t of gold in October led by China and Poland, Russia and Kazakhstan top sellers", "source": "Kitco", "time": "2026-12-03", "url": "https://www.kitco.com/news/article/2026-12-03/central-banks-buy-net-40t-gold-october-led-china-and-poland-russia-and"}
+  ]
+}

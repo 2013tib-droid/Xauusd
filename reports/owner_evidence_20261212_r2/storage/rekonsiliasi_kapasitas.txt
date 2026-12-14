@@ -1,0 +1,34 @@
+1. Komponen
+   Kapasitas mentah C:            150.8 GiB
+   - safety reserve Windows        20.0 GiB
+   = kapasitas efektif            130.8 GiB
+   - restore scratch (sekali)       1.1 GiB  -> 129.7 GiB untuk pertumbuhan
+   Pertumbuhan harian: mentah 1.1 + staging 1.10 (duplikasi) + temp 10% dari keduanya 0.22 = 2.42 GiB/hari
+   Backup independen (S3) dan arsip Drive: remote, 0 GiB lokal tambahan; staging di atas = salinan yang
+   menunggu upload terverifikasi dan TIDAK boleh dihapus sebelum B7 (karena itu dihitung penuh).
+
+2. Mengapa 54, bukan 137
+   137 hari = 150.8 / 1.1 = 137.1  -> seluruh ruang mentah, tanpa reserve, staging, temp
+    54 hari = (150.8 - 20.0) / (1.1 x 2 x 1,1) = 130.8 / 2.42 = 54.0
+   (dengan restore scratch: 53.6 hari). Faktor terbesar: staging menggandakan setiap byte
+   (137 -> 108 bila staging tidak ada), reserve 20 GiB memotong 18 hari.
+
+3. Proyeksi kebutuhan lokal (GiB) per skenario; % = terhadap kapasitas efektif 130,8 GiB
+   Hari | A tanpa eviction, staging tertahan (status kini) | B staging dilepas sesudah upload Drive terverifikasi (mentah tetap lokal) | C eviction aktif, simpan 14 hari lokal (butuh B7)
+      7 |   18.0 (  14%) |   10.8 (   8%) |   10.8 (   8%) | Drive    7.7 GiB (2%)
+     30 |   73.7 (  56%) |   38.6 (  30%) |   19.3 (  15%) | Drive   33.0 GiB (8%)
+     90 |  218.9 ( 167%) PENUH |  111.2 (  85%) |   19.3 (  15%) | Drive   99.0 GiB (25%)
+    180 |  436.7 ( 334%) PENUH |  220.1 ( 168%) PENUH |   19.3 (  15%) | Drive  198.0 GiB (51%)
+    365 |  884.4 ( 676%) PENUH |  444.0 ( 339%) PENUH |   19.3 (  15%) | Drive  401.5 GiB (103%)
+   Habis: A tanpa eviction, staging tertahan (status kini): hari ke-54
+   Habis: B staging dilepas sesudah upload Drive terverifikasi (mentah tetap lokal): hari ke-107
+   Habis: C eviction aktif, simpan 14 hari lokal (butuh B7): tidak pernah (stabil)
+   Drive (hanya mentah, tanpa kompresi): habis hari ke-355.
+
+4. Kapan kebijakan eviction perlu diterapkan (hari sejak collector mulai menulis; sekarang hari 0)
+   peringatan: sisa < 30 hari         -> hari ke-24 (skenario A)
+   wajib keputusan: sisa < 14 hari    -> hari ke-40 (skenario A)
+   henti collector: sisa < 7 hari     -> hari ke-47 (skenario A)
+   B7 (backup independen terverifikasi) harus ESTABLISHED paling lambat saat peringatan (hari ke-24),
+   karena eviction tanpa B7 dilarang dan keputusan + uji eviction butuh waktu sebelum batas hari ke-40.
+   Sesi ini tidak mengaktifkan eviction (local_eviction_enabled tetap mati) dan tidak menghapus apa pun.

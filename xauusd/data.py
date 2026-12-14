@@ -13,6 +13,23 @@ import pandas as pd
 
 WIB = "Asia/Jakarta"
 
+# Zona semu untuk server broker konvensi "NY close": jam server = jam New York + 7, sehingga
+# 17:00 New York selalu 00:00 server dan DST ikut tanggal AS. Europe/Athens hanya mendekati
+# konvensi ini (DST tanggal Eropa), jadi ±3–4 minggu per tahun bergeser 1 jam.
+NY_CLOSE_TZ = "NY+7"
+NY_CLOSE_OFFSET = pd.Timedelta(hours=7)
+
+
+def server_to_utc(naive: pd.DatetimeIndex, source_tz: str) -> pd.DatetimeIndex:
+    """Stempel server tanpa zona -> UTC. Jam yang ambigu/tidak ada (DST) menjadi NaT, tidak ditebak."""
+    naive = pd.DatetimeIndex(naive).tz_localize(None)
+    if source_tz.upper() == "UTC":
+        return naive.tz_localize("UTC")
+    if source_tz.upper() == NY_CLOSE_TZ:
+        ny = (naive - NY_CLOSE_OFFSET).tz_localize("America/New_York", ambiguous="NaT", nonexistent="NaT")
+        return ny.tz_convert("UTC")
+    return naive.tz_localize(source_tz, ambiguous="NaT", nonexistent="NaT").tz_convert("UTC")
+
 # Batas sesi dalam jam WIB, sesuai docs/TRADING_PLAN.md §2.
 SESSIONS = {
     "asia": (7, 12),
@@ -29,13 +46,24 @@ _COLUMN_ALIASES = {
 }
 
 
+def utc_to_server(ts, source_tz: str):
+    """Kebalikan server_to_utc untuk tampilan: stempel UTC -> jam dinding server."""
+    if source_tz.upper() == NY_CLOSE_TZ:
+        return ts.tz_convert("America/New_York").tz_localize(None) + NY_CLOSE_OFFSET
+    return ts.tz_convert(source_tz)
+
+
 def _normalise_columns(df: pd.DataFrame) -> pd.DataFrame:
+    # Satu kolom per target, yang pertama cocok menang (sama dengan web/js/data.js).
+    # Export MT5 memuat <TICKVOL> dan <VOL> sekaligus; tanpa aturan ini keduanya
+    # jadi "volume" ganda dan pemuatan gagal.
     rename = {}
     for col in df.columns:
         key = str(col).strip().lower()
         for target, aliases in _COLUMN_ALIASES.items():
             if key == target or key in aliases:
-                rename[col] = target
+                if target not in rename.values():
+                    rename[col] = target
                 break
     df = df.rename(columns=rename)
 
@@ -75,35 +103,56 @@ def _build_index(raw: pd.DataFrame, df: pd.DataFrame) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(pd.to_datetime(stamp, errors="coerce", utc=True))
 
 
-def load_csv(path: str | Path, source_tz: str = "UTC") -> pd.DataFrame:
+def _sniff_encoding(path: Path) -> str:
+    """Kenali BOM. Sebagian versi MT5 menyimpan export dalam UTF-16."""
+    head = path.open("rb").read(4)
+    if head.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return "utf-16"
+    if head.startswith(b"\xef\xbb\xbf"):
+        return "utf-8-sig"
+    return "utf-8"
+
+
+def load_csv(path: str | Path, source_tz: str = "UTC", stats: dict | None = None) -> pd.DataFrame:
     """Muat CSV OHLC M15 menjadi DataFrame ber-index UTC.
 
     Args:
         path: berkas CSV/TSV. Pemisah dideteksi otomatis (koma, titik koma, tab).
         source_tz: zona waktu stempel di berkas. Server MT5 umumnya UTC+2/+3 —
             cek di broker-mu dan isi mis. "Etc/GMT-3". Salah isi di sini akan
-            menggeser seluruh filter sesi.
+            menggeser seluruh filter sesi. "NY+7" = konvensi NY close (lihat
+            NY_CLOSE_TZ).
+        stats: dict opsional yang diisi jumlah baris dibaca dan dibuang per alasan
+            (provenance; pembuangan tidak pernah diam-diam bila stats diminta).
     """
     path = Path(path)
-    raw = pd.read_csv(path, sep=None, engine="python", skipinitialspace=True)
+    raw = pd.read_csv(
+        path, sep=None, engine="python", skipinitialspace=True, encoding=_sniff_encoding(path)
+    )
 
     df = _normalise_columns(raw.copy())
     naive = _build_index(raw, df)
 
-    if source_tz.upper() != "UTC":
-        # Stempel dibaca sebagai UTC oleh _build_index; lepas label itu lalu
-        # pasang zona waktu sumber yang sebenarnya.
-        idx = naive.tz_localize(None).tz_localize(source_tz, ambiguous="NaT", nonexistent="NaT")
-        df.index = idx.tz_convert("UTC")
-    else:
-        df.index = naive
+    rows = len(df)
+    bad_stamp = int(naive.isna().sum())
+    # Stempel dibaca sebagai UTC oleh _build_index; lepas label itu lalu pasang zona sumber.
+    df.index = server_to_utc(naive, source_tz)
 
+    dst_dropped = int(df.index.isna().sum()) - bad_stamp
     df = df[df.index.notna()]
+    dup = int(df.index.duplicated(keep="first").sum())
     df = df[~df.index.duplicated(keep="first")].sort_index()
 
     for col in ("open", "high", "low", "close", "volume"):
         df[col] = pd.to_numeric(df[col], errors="coerce")
+    before = len(df)
     df = df.dropna(subset=["open", "high", "low", "close"])
+    if stats is not None:
+        stats.update({
+            "rows_read": rows, "dropped_unparsed_time": bad_stamp, "dropped_dst_ambiguous_or_missing": dst_dropped,
+            "dropped_duplicate_time": dup, "dropped_non_numeric_ohlc": before - len(df), "rows_kept": len(df),
+            "source_tz": source_tz,
+        })
 
     if df.empty:
         raise ValueError(f"Tidak ada baris valid setelah parsing {path}")

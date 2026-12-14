@@ -6,9 +6,9 @@ import pandas as pd
 import pytest
 
 from xauusd import brief_html
-from xauusd.brief import _blackout_status, build, drop_forming_bar
+from xauusd.brief import _blackout_status, build, contract_spec, drop_forming_bar
 from xauusd.data import synthetic
-from xauusd.engine import Backtest, Config, size_position
+from xauusd.engine import CONTRACT_SIZE, Backtest, Config, ideal_lot, size_position
 from xauusd.macro import assess, conflicts, parse_macro
 from xauusd.strategies import Breakout
 
@@ -247,3 +247,161 @@ def test_headline_url_must_be_http():
     )
     html = brief_html.render(b)
     assert "javascript:alert(1)" not in html
+
+
+# ------------------------------------------------- spesifikasi kontrak (§3.2)
+SETUP_BAR = "2026-01-09 13:00"  # breakout SELL, jarak SL ~3,63
+
+
+@pytest.mark.parametrize("equity,risk_dist", [(1000, 5.0), (1000, 15.0), (100, 12.0), (250, 20.0)])
+def test_contract_size_default_keeps_standard_behaviour(equity, risk_dist):
+    """Parameter baru tidak boleh mengubah hasil pemanggil lama."""
+    assert size_position(equity, risk_dist, cost_per_lot=7.0) == size_position(
+        equity, risk_dist, cost_per_lot=7.0, contract_size=CONTRACT_SIZE
+    )
+
+
+def test_cent_contract_makes_small_account_fit():
+    """$100, SL $15, risiko 1%: standar tak terjangkau, cent (1 oz/lot) muat."""
+    assert size_position(100, 15.0, cost_per_lot=7.0) == (0.0, 0.0)
+    lot, risk = size_position(100, 15.0, cost_per_lot=0.07, contract_size=1.0)
+    assert lot == pytest.approx(0.06)
+    assert risk == pytest.approx(0.06 * (15.0 + 0.07))
+    assert risk <= 1.0  # risiko 1% dari $100 tidak terlampaui
+
+
+def test_ideal_lot_is_the_unrounded_size_position_lot():
+    raw = ideal_lot(1000, 15.0, 1.0, cost_per_lot=7.0)
+    assert raw == pytest.approx(10 / 1507)
+    lot, _ = size_position(
+        1000, 15.0, cost_per_lot=7.0, min_lot=1e-6, lot_step=1e-6
+    )
+    assert lot == pytest.approx(raw, abs=1e-6) and lot <= raw
+
+
+def test_contract_spec_presets_and_overrides():
+    std = contract_spec("standard")
+    assert (std.contract_size, std.min_lot, std.lot_step) == (100.0, 0.01, 0.01)
+    assert std.commission_per_lot == Config.commission_per_lot
+
+    cent = contract_spec("cent")
+    assert cent.contract_size == 1.0 and cent.is_preset_cent
+    assert cent.commission_per_lot == pytest.approx(0.07)  # diskalakan per oz
+
+    custom = contract_spec("cent", contract_size=0.1, min_lot=0.1, lot_step=0.1, commission_per_lot=0)
+    assert (custom.contract_size, custom.min_lot, custom.lot_step) == (0.1, 0.1, 0.1)
+    assert custom.commission_per_lot == 0 and not custom.is_preset_cent
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"account_type": "mini"},
+        {"contract_size": 0},
+        {"min_lot": -0.01},
+        {"min_lot": 0.015, "lot_step": 0.01},
+        {"commission_per_lot": -1},
+    ],
+)
+def test_contract_spec_rejects_bad_values(kwargs):
+    with pytest.raises(ValueError):
+        contract_spec(**kwargs)
+
+
+def test_briefing_sizing_goes_through_engine_with_contract():
+    """Lot di briefing = size_position dengan spesifikasi kontrak yang sama."""
+    contract = contract_spec("cent")
+    setup = _brief_at(SETUP_BAR, equity=100, contract=contract).setups[0]
+    assert (setup.lot, setup.risk_usd) == size_position(
+        100,
+        setup.risk_dist,
+        min_lot=contract.min_lot,
+        lot_step=contract.lot_step,
+        cost_per_lot=contract.commission_per_lot,
+        contract_size=contract.contract_size,
+    )
+
+
+def test_standard_100_usd_setup_is_unaffordable_with_real_min_lot_risk():
+    b = _brief_at(SETUP_BAR, equity=100)
+    s = b.setups[0]
+    assert not s.affordable and not s.tradable and s.lot == 0
+    assert s.lot_raw < s.min_lot == 0.01
+    _, expected = size_position(
+        100, s.risk_dist, risk_pct=0.0, undersized_policy="min", cost_per_lot=7.0
+    )
+    assert s.min_lot_risk_usd == pytest.approx(expected)
+    assert s.min_lot_risk_pct == pytest.approx(expected / 100 * 100)
+    assert s.min_lot_risk_pct > b.risk_pct
+    assert any("TIDAK TERJANGKAU" in n for n in s.notes)
+
+
+def test_forcing_min_lot_does_not_make_setup_affordable():
+    """--undersized min tidak boleh mengubah verdikt jadi BUY/SELL (risiko naik)."""
+    b = _brief_at(SETUP_BAR, equity=100, undersized="min")
+    s = b.setups[0]
+    assert s.lot == 0.01 and not s.affordable and not s.tradable
+    html = brief_html.render(b)
+    assert "TIDAK TERJANGKAU" in html
+    assert "SELL — breakout" not in html
+
+
+def test_cent_100_usd_setup_is_affordable():
+    b = _brief_at(SETUP_BAR, equity=100, contract=contract_spec("cent"))
+    s = b.setups[0]
+    assert s.affordable and s.tradable and s.lot >= s.min_lot
+    assert s.risk_usd / b.equity * 100 <= b.risk_pct
+    assert any("ILUSTRASI" in w for w in b.warnings)
+
+
+def test_cent_with_broker_contract_size_drops_illustration_warning():
+    b = _brief_at(SETUP_BAR, equity=100, contract=contract_spec("cent", contract_size=1.0))
+    assert not any("ILUSTRASI" in w for w in b.warnings)
+
+
+def test_html_shows_affordability_numbers():
+    b = _brief_at(SETUP_BAR, equity=100)
+    s = b.setups[0]
+    html = brief_html.render(b)
+    for label in ("Lot dihitung", "Lot minimum", "Terjangkau", "Risiko di min lot", "Akun & kontrak"):
+        assert label in html
+    assert "ADA SETUP, TAPI TIDAK TERJANGKAU" in html
+    assert f"{s.lot_raw:.4f}" in html
+    assert f"{s.min_lot_risk_pct:.2f}%" in html
+
+
+def test_html_cent_account_is_labelled():
+    b = _brief_at(SETUP_BAR, equity=100, contract=contract_spec("cent"))
+    html = brief_html.render(b)
+    assert "Cent / micro" in html and "USC" in html
+    assert "SELL — breakout" in html
+
+
+def test_json_carries_contract_and_affordability():
+    import json
+
+    b = _brief_at(SETUP_BAR, equity=100, contract=contract_spec("cent"))
+    payload = json.loads(b.to_json())
+    assert payload["account"]["contract"]["contract_size"] == 1.0
+    assert payload["setups"][0]["affordable"] is True
+
+
+def test_now_cli_applies_contract_options(tmp_path, capsys):
+    from xauusd import now as now_cli
+
+    df = synthetic(bars=3000, seed=11).loc[:SETUP_BAR]
+    csv = tmp_path / "m15.csv"
+    df.rename_axis("datetime").to_csv(csv)
+    out = tmp_path / "b.html"
+    stamp = (pd.Timestamp(SETUP_BAR) + pd.Timedelta(minutes=16)).isoformat()
+    base = ["--data", str(csv), "--now", stamp, "--equity", "100", "--out", str(out)]
+
+    assert now_cli.main(base) == 0
+    assert "TIDAK TERJANGKAU" in capsys.readouterr().out
+
+    assert now_cli.main(base + ["--account-type", "cent", "--contract-size", "1"]) == 0
+    printed = capsys.readouterr().out
+    assert "Akun cent: 1 oz/lot" in printed and "TIDAK TERJANGKAU" not in printed
+    assert "Cent / micro" in out.read_text(encoding="utf-8")
+
+    assert now_cli.main(base + ["--min-lot", "0.015"]) == 2

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="5" time="15.380" timestamp="2026-12-04T09:47:30.212837+07:00" hostname="9008ee726942"><testcase classname="tests.realtime.test_phase_05c_r5_isolation" name="test_blocked_recovery_does_not_put_capture_in_worker_cooldown" time="7.284"><failure message="assert None is False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_blocked_recovery_does_not0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f6ef2687770&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0x7f6ef2585790&gt;
+
+    def test_blocked_recovery_does_not_put_capture_in_worker_cooldown(tmp_path, monkeypatch, caplog):
+        path = tmp_path / "blocked.db"
+        _recovery_backlog(path)
+        monkeypatch.setenv("R5_TEST_SCENARIO", "recovery_block")
+        result, worker = run_collector(path)
+&gt;       assert result is False
+E       assert None is False
+
+tests/realtime/test_phase_05c_r5_isolation.py:79: AssertionError</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_isolation" name="test_quarter_second_configuration_is_rejected_before_connection" time="3.636"><failure message="Failed: DID NOT RAISE ValueError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_quarter_second_configurat0')
+
+    def test_quarter_second_configuration_is_rejected_before_connection(tmp_path):
+        path = tmp_path / "short.db"
+        _, accepted = seeded(path, seconds=120)
+        sim = Sim(accepted)
+        feed = SupervisedSimFeed(sim)
+        feed.poll_seconds = .25
+&gt;       with pytest.raises(ValueError, match="POLL_RECOVERY_HEADROOM"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/realtime/test_phase_05c_r5_isolation.py:91: Failed</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_isolation" name="test_open_legacy_handle_cannot_publish_after_policy_activation" time="0.108"><failure message="Failed: DID NOT RAISE ValueError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_open_legacy_handle_cannot0')
+
+    def test_open_legacy_handle_cannot_publish_after_policy_activation(tmp_path):
+        path = tmp_path / "handoff.db"
+        with closing(TickJournal(path, BINDING, START)) as old, closing(
+            TickJournal(path, BINDING, START, require_attestation=True)
+        ):
+            before = old.checkpoint()
+&gt;           with pytest.raises(ValueError, match="CLOCK_UNTRUSTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/realtime/test_phase_05c_r5_isolation.py:103: Failed</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_isolation" name="test_worker_exposes_latency_segments" time="1.672"><failure message="StopIteration">caplog = &lt;_pytest.logging.LogCaptureFixture object at 0x7f6ef1c08890&gt;
+
+    def test_worker_exposes_latency_segments(caplog):
+        with caplog.at_level(logging.DEBUG, logger=SDKWorker.__module__):
+            worker = SDKWorker(Event(), IsolationSDK)
+            try:
+                worker.request("connect", timeout=5)
+                worker.request("pages", START, START + 1000, 4, timeout=.15)
+            finally:
+                worker.close()
+        messages = [record.getMessage() for record in caplog.records if record.msg.startswith("sdk_latency")]
+&gt;       pages = next(message for message in messages if "operation=pages" in message)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/realtime/test_phase_05c_r5_isolation.py:117: StopIteration</failure></testcase><testcase classname="tests.realtime.test_phase_05c_r5_isolation" name="test_bad_payload_does_not_latch_supervisor_clock[future]" time="1.083"><failure message="AssertionError: assert 'UNTRUSTED' == 'TRUSTED'&#10;  &#10;  - TRUSTED&#10;  + UNTRUSTED&#10;  ? ++">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_bad_payload_does_not_latc0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f6ef1c09460&gt;
+fault = 'future'
+
+    @pytest.mark.parametrize("fault", ["future", "backward_receipts", "sdk_clock"])
+    def test_bad_payload_does_not_latch_supervisor_clock(tmp_path, monkeypatch, fault):
+        path = tmp_path / "malformed.db"
+        _recovery_backlog(path)
+        before = state(path)
+        monkeypatch.setenv("R5_TEST_SCENARIO", fault)
+        result, worker = run_collector(path, pilot=True)
+        assert result is False
+        after = state(path)
+&gt;       assert after["trust"] == "TRUSTED"
+E       AssertionError: assert 'UNTRUSTED' == 'TRUSTED'
+E         
+E         - TRUSTED
+E         + UNTRUSTED
+E         ? ++
+
+tests/realtime/test_phase_05c_r5_isolation.py:131: AssertionError</failure></testcase></testsuite></testsuites>

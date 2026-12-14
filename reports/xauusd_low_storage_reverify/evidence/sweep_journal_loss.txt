@@ -1,0 +1,5 @@
+# test_03_original_repro_journal_loss_with_search_lag_sweep (final suite revision)
+# 252 object-creating request points per action; all local state deleted; search_lag=1e6 on restart
+test_archive_reverify.py::test_03_original_repro_journal_loss_with_search_lag_sweep[crash-after] PASSED (214.74s)
+test_archive_reverify.py::test_03_original_repro_journal_loss_with_search_lag_sweep[lose] PASSED (271.90s)
+2 passed, 34 deselected in 489.34s

@@ -1,0 +1,216 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                          [100%]
+=================================== FAILURES ===================================
+___ test_published_signal_is_sticky_invalid_after_adverse_quote[buy-spread] ____
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+_ test_published_signal_is_sticky_invalid_after_adverse_quote[buy-entry_drift] _
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+____ test_published_signal_is_sticky_invalid_after_adverse_quote[buy-stop] _____
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+___ test_published_signal_is_sticky_invalid_after_adverse_quote[buy-target] ____
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+___ test_published_signal_is_sticky_invalid_after_adverse_quote[sell-spread] ___
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+_ test_published_signal_is_sticky_invalid_after_adverse_quote[sell-entry_drift] _
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+____ test_published_signal_is_sticky_invalid_after_adverse_quote[sell-stop] ____
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+___ test_published_signal_is_sticky_invalid_after_adverse_quote[sell-target] ___
+tests/realtime/test_phase_05a_iqa.py:84: in test_published_signal_is_sticky_invalid_after_adverse_quote
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+___ test_boundary_quote_checks_published_risk_and_heartbeat_only[heartbeat] ____
+tests/realtime/test_phase_05a_iqa.py:105: in test_boundary_quote_checks_published_risk_and_heartbeat_only
+    assert row["actionable_now"] is False
+E   assert True is False
+__ test_boundary_quote_checks_published_risk_and_heartbeat_only[wide-spread] ___
+tests/realtime/test_phase_05a_iqa.py:105: in test_boundary_quote_checks_published_risk_and_heartbeat_only
+    assert row["actionable_now"] is False
+E   assert True is False
+__ test_boundary_quote_checks_published_risk_and_heartbeat_only[over-budget] ___
+tests/realtime/test_phase_05a_iqa.py:105: in test_boundary_quote_checks_published_risk_and_heartbeat_only
+    assert row["actionable_now"] is False
+E   assert True is False
+___________ test_normalized_latest_quote_cannot_revive_prior_signal ____________
+tests/realtime/test_phase_05a_iqa.py:114: in test_normalized_latest_quote_cannot_revive_prior_signal
+    assert latest(client)["actionable_now"] is False
+E   assert True is False
+_________ test_numeric_sequence_uses_native_order_for_both_ohlc_sides __________
+tests/realtime/test_phase_05a_iqa.py:132: in test_numeric_sequence_uses_native_order_for_both_ohlc_sides
+    assert journal.processor.quote.sequence == "10"
+E   AssertionError: assert '5' == '10'
+E
+E     - 10
+E     + 5
+_______ test_fault_downgrades_market_health_without_rewriting_last_quote _______
+tests/realtime/test_phase_05a_iqa.py:144: in test_fault_downgrades_market_health_without_rewriting_last_quote
+    assert not view["usable"]
+E   assert not True
+___________ test_reopening_requires_a_new_open_session_quote[False] ____________
+tests/realtime/test_phase_05a_iqa.py:158: in test_reopening_requires_a_new_open_session_quote
+    assert client.get("/health").status_code == 503
+E   AssertionError: assert 200 == 503
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = get('/health')
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b46cd3a0>.get
+____________ test_reopening_requires_a_new_open_session_quote[True] ____________
+tests/realtime/test_phase_05a_iqa.py:158: in test_reopening_requires_a_new_open_session_quote
+    assert client.get("/health").status_code == 503
+E   AssertionError: assert 200 == 503
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = get('/health')
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b48f5df0>.get
+___________ test_api_corrupt_checkpoint_is_503_on_all_data_routes[{] ___________
+tests/realtime/test_phase_05a_iqa.py:172: in test_api_corrupt_checkpoint_is_503_on_all_data_routes
+    assert client.get(route).status_code == 503, route
+E   AssertionError: /health
+E   assert 500 == 503
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+E    +    where <Response [500 Internal Server Error]> = get('/health')
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b46ab380>.get
+__________ test_api_corrupt_checkpoint_is_503_on_all_data_routes[{}] ___________
+tests/realtime/test_phase_05a_iqa.py:172: in test_api_corrupt_checkpoint_is_503_on_all_data_routes
+    assert client.get(route).status_code == 503, route
+E   AssertionError: /health
+E   assert 500 == 503
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+E    +    where <Response [500 Internal Server Error]> = get('/health')
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b460f9b0>.get
+__________ test_api_corrupt_checkpoint_is_503_on_all_data_routes[[]] ___________
+tests/realtime/test_phase_05a_iqa.py:172: in test_api_corrupt_checkpoint_is_503_on_all_data_routes
+    assert client.get(route).status_code == 503, route
+E   AssertionError: /health
+E   assert 500 == 503
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+E    +    where <Response [500 Internal Server Error]> = get('/health')
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b468e9f0>.get
+_________ test_api_corrupt_checkpoint_is_503_on_all_data_routes[null] __________
+tests/realtime/test_phase_05a_iqa.py:172: in test_api_corrupt_checkpoint_is_503_on_all_data_routes
+    assert client.get(route).status_code == 503, route
+E   AssertionError: /health
+E   assert 500 == 503
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+E    +    where <Response [500 Internal Server Error]> = get('/health')
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b47b4980>.get
+_____________________ test_corrupt_paged_projection_is_503 _____________________
+tests/realtime/test_phase_05a_iqa.py:185: in test_corrupt_paged_projection_is_503
+    assert client.get(route).status_code == 503
+E   AssertionError: assert 500 == 503
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+E    +    where <Response [500 Internal Server Error]> = get('/api/v1/signals/latest')
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b4606660>.get
+_______________ test_recovery_rejects_modified_projection_cursor _______________
+tests/realtime/test_phase_05a_iqa.py:193: in test_recovery_rejects_modified_projection_cursor
+    with pytest.raises(ReconciliationError, match="candles projection"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReconciliationError
+_ test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata0-MT5_INVALID_SPECIFICATION] _
+tests/realtime/test_phase_05a_iqa.py:229: in test_mt5_fails_closed_on_malformed_or_unsupported_metadata
+    adapter.connect()
+xauusd/realtime/mt5.py:30: in connect
+    if info is None or info.name != self.symbol or not info.visible:
+                       ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'name'
+_ test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata1-MT5_INVALID_SPECIFICATION] _
+tests/realtime/test_phase_05a_iqa.py:228: in test_mt5_fails_closed_on_malformed_or_unsupported_metadata
+    with pytest.raises(AdapterError, match=code):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AdapterError
+_ test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata2-MT5_UNSUPPORTED_INSTRUMENT] _
+tests/realtime/test_phase_05a_iqa.py:228: in test_mt5_fails_closed_on_malformed_or_unsupported_metadata
+    with pytest.raises(AdapterError, match=code):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AdapterError
+_ test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata3-MT5_UNSUPPORTED_INSTRUMENT] _
+tests/realtime/test_phase_05a_iqa.py:228: in test_mt5_fails_closed_on_malformed_or_unsupported_metadata
+    with pytest.raises(AdapterError, match=code):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AdapterError
+__________________ test_mt5_malformed_tick_yields_safe_fault ___________________
+tests/realtime/test_phase_05a_iqa.py:238: in test_mt5_malformed_tick_yields_safe_fault
+    result = next(adapter.events(Event()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+xauusd/realtime/mt5.py:54: in events
+    key = (tick.time_msc, tick.bid, tick.ask)
+           ^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'time_msc'
+____ test_invalid_and_ambiguous_filter_names_are_rejected[stratgey_id=S01] _____
+tests/realtime/test_phase_05a_iqa.py:251: in test_invalid_and_ambiguous_filter_names_are_rejected
+    assert client.get("/api/v1/signals/latest?" + query).status_code == 422
+E   AssertionError: assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = get(('/api/v1/signals/latest?' + 'stratgey_id=S01'))
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b46bfd40>.get
+______ test_invalid_and_ambiguous_filter_names_are_rejected[timframe=M5] _______
+tests/realtime/test_phase_05a_iqa.py:251: in test_invalid_and_ambiguous_filter_names_are_rejected
+    assert client.get("/api/v1/signals/latest?" + query).status_code == 422
+E   AssertionError: assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = get(('/api/v1/signals/latest?' + 'timframe=M5'))
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b47b6090>.get
+_ test_invalid_and_ambiguous_filter_names_are_rejected[timeframe=M3&timeframe=M5] _
+tests/realtime/test_phase_05a_iqa.py:251: in test_invalid_and_ambiguous_filter_names_are_rejected
+    assert client.get("/api/v1/signals/latest?" + query).status_code == 422
+E   AssertionError: assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = get(('/api/v1/signals/latest?' + 'timeframe=M3&timeframe=M5'))
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b4606ff0>.get
+____ test_invalid_and_ambiguous_filter_names_are_rejected[limit=1&limit=2] _____
+tests/realtime/test_phase_05a_iqa.py:251: in test_invalid_and_ambiguous_filter_names_are_rejected
+    assert client.get("/api/v1/signals/latest?" + query).status_code == 422
+E   AssertionError: assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = get(('/api/v1/signals/latest?' + 'limit=1&limit=2'))
+E    +      where get = <starlette.testclient.TestClient object at 0x7f30b45203b0>.get
+=============================== warnings summary ===============================
+../iqa-venv/lib/python3.12/site-packages/starlette/testclient.py:45
+  lib/python3.12/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-spread]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-entry_drift]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-stop]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[buy-target]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-spread]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-entry_drift]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-stop]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_published_signal_is_sticky_invalid_after_adverse_quote[sell-target]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_boundary_quote_checks_published_risk_and_heartbeat_only[heartbeat]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_boundary_quote_checks_published_risk_and_heartbeat_only[wide-spread]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_boundary_quote_checks_published_risk_and_heartbeat_only[over-budget]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_normalized_latest_quote_cannot_revive_prior_signal
+FAILED tests/realtime/test_phase_05a_iqa.py::test_numeric_sequence_uses_native_order_for_both_ohlc_sides
+FAILED tests/realtime/test_phase_05a_iqa.py::test_fault_downgrades_market_health_without_rewriting_last_quote
+FAILED tests/realtime/test_phase_05a_iqa.py::test_reopening_requires_a_new_open_session_quote[False]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_reopening_requires_a_new_open_session_quote[True]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[{]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[{}]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[[]]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_api_corrupt_checkpoint_is_503_on_all_data_routes[null]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_corrupt_paged_projection_is_503
+FAILED tests/realtime/test_phase_05a_iqa.py::test_recovery_rejects_modified_projection_cursor
+FAILED tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata0-MT5_INVALID_SPECIFICATION]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata1-MT5_INVALID_SPECIFICATION]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata2-MT5_UNSUPPORTED_INSTRUMENT]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_mt5_fails_closed_on_malformed_or_unsupported_metadata[metadata3-MT5_UNSUPPORTED_INSTRUMENT]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_mt5_malformed_tick_yields_safe_fault
+FAILED tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[stratgey_id=S01]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[timframe=M5]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[timeframe=M3&timeframe=M5]
+FAILED tests/realtime/test_phase_05a_iqa.py::test_invalid_and_ambiguous_filter_names_are_rejected[limit=1&limit=2]
+31 failed, 1 warning in 1.78s

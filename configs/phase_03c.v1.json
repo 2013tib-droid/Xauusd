@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "strategy_config": "phase_03b.v1.json",
+  "execution": {"resolution": "tick", "entry_wait_seconds": 60, "tick_gap_seconds": 60},
+  "portfolio": {"trade": 0.0025, "aggregate": 0.0025, "positions": 1, "daily": 0.01, "weekly": 0.03},
+  "development": ["2020-01-01", "2023-01-01"],
+  "validation": ["2023-01-01", "2025-01-01"],
+  "holdout": ["2025-01-01", "2026-12-01"],
+  "walk_forward": {"train_months": 12, "test_months": 3, "embargo_days": 1, "warmup_days": 7},
+  "statistics": {"periods_per_year": 365, "bootstrap_block": 5, "bootstrap_draws": 2000, "seed": 0, "pbo_blocks": 8},
+  "acceptance": {"expectancy": 0, "profit_factor": 1.3, "trades": 300, "sharpe": 1.0, "drawdown": 0.15, "dsr": 0.95, "expectancy_lower": 0, "stress_expectancy": 0, "leakage": 0}
+}

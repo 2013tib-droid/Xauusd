@@ -1,0 +1,275 @@
+{
+  "sqlite": {
+    "1": {
+      "samples": [
+        {
+          "mode": "NORMAL",
+          "active": 300,
+          "deferred": 0,
+          "exhausted": 0,
+          "unverified": 300,
+          "attempts": 240,
+          "oldest_pending_ms": 301000,
+          "poll": 300,
+          "arrives_per_s": 1,
+          "attempts_per_s": 0.8,
+          "allocated_bytes": 262144,
+          "wal_bytes": 4157112,
+          "first_retry_max_ms": 62000,
+          "first_retry_mean_ms": 62000.0,
+          "overdue_first": 0,
+          "capture_interruptions": 0,
+          "worker_restarts": 0
+        },
+        {
+          "mode": "NORMAL",
+          "active": 600,
+          "deferred": 0,
+          "exhausted": 0,
+          "unverified": 600,
+          "attempts": 540,
+          "oldest_pending_ms": 601000,
+          "poll": 600,
+          "arrives_per_s": 1,
+          "attempts_per_s": 0.9,
+          "allocated_bytes": 434176,
+          "wal_bytes": 4157112,
+          "first_retry_max_ms": 62000,
+          "first_retry_mean_ms": 62000.0,
+          "overdue_first": 0,
+          "capture_interruptions": 0,
+          "worker_restarts": 0
+        }
+      ],
+      "cpu_seconds": 0.17047795999999998,
+      "elapsed_seconds": 0.490884783,
+      "process_peak_rss_kib_linux": 117864
+    },
+    "4": {
+      "samples": [
+        {
+          "mode": "NORMAL",
+          "active": 180,
+          "deferred": 0,
+          "exhausted": 120,
+          "unverified": 300,
+          "attempts": 540,
+          "oldest_pending_ms": 181000,
+          "poll": 300,
+          "arrives_per_s": 1,
+          "attempts_per_s": 1.8,
+          "allocated_bytes": 339968,
+          "wal_bytes": 4132392,
+          "first_retry_max_ms": 62000,
+          "first_retry_mean_ms": 62000.0,
+          "overdue_first": 0,
+          "capture_interruptions": 0,
+          "worker_restarts": 0
+        },
+        {
+          "mode": "NORMAL",
+          "active": 180,
+          "deferred": 0,
+          "exhausted": 420,
+          "unverified": 600,
+          "attempts": 1440,
+          "oldest_pending_ms": 181000,
+          "poll": 600,
+          "arrives_per_s": 1,
+          "attempts_per_s": 2.4,
+          "allocated_bytes": 671744,
+          "wal_bytes": 4148872,
+          "first_retry_max_ms": 62000,
+          "first_retry_mean_ms": 62000.0,
+          "overdue_first": 0,
+          "capture_interruptions": 0,
+          "worker_restarts": 0
+        }
+      ],
+      "cpu_seconds": 0.337392096,
+      "elapsed_seconds": 0.786432495,
+      "process_peak_rss_kib_linux": 117864
+    }
+  },
+  "simulation": {
+    "normal": {
+      "seconds": 2592000,
+      "arrivals": 2592000,
+      "attempts": 7775640,
+      "exhausted": 2591820,
+      "arrival_intervals_per_s": 1.0,
+      "service_attempts_per_s": 2.999861111111111,
+      "active": 180,
+      "peak_active": 181,
+      "deferred": 0,
+      "unverified": 2592000,
+      "oldest_pending_seconds": 181.0,
+      "first_retry_max_seconds": 62.0,
+      "first_retry_mean_seconds": 62.0,
+      "capture_interrupted_polls": 0,
+      "worker_restarts": 0
+    },
+    "persistent_omissions": {
+      "seconds": 2592000,
+      "arrivals": 2592000,
+      "attempts": 7775640,
+      "exhausted": 2591820,
+      "arrival_intervals_per_s": 1.0,
+      "service_attempts_per_s": 2.999861111111111,
+      "active": 180,
+      "peak_active": 181,
+      "deferred": 0,
+      "unverified": 2592000,
+      "oldest_pending_seconds": 181.0,
+      "first_retry_max_seconds": 62.0,
+      "first_retry_mean_seconds": 62.0,
+      "capture_interrupted_polls": 0,
+      "worker_restarts": 0
+    },
+    "empty": {
+      "seconds": 2592000,
+      "arrivals": 2592000,
+      "attempts": 7775640,
+      "exhausted": 2591820,
+      "arrival_intervals_per_s": 1.0,
+      "service_attempts_per_s": 2.999861111111111,
+      "active": 180,
+      "peak_active": 181,
+      "deferred": 0,
+      "unverified": 2592000,
+      "oldest_pending_seconds": 181.0,
+      "first_retry_max_seconds": 62.0,
+      "first_retry_mean_seconds": 62.0,
+      "capture_interrupted_polls": 0,
+      "worker_restarts": 0
+    },
+    "clock_anomalies": {
+      "seconds": 2592000,
+      "arrivals": 2590200,
+      "attempts": 7770240,
+      "exhausted": 2590020,
+      "arrival_intervals_per_s": 0.9993055555555556,
+      "service_attempts_per_s": 2.997777777777778,
+      "active": 180,
+      "peak_active": 181,
+      "deferred": 0,
+      "unverified": 2590200,
+      "oldest_pending_seconds": 181.0,
+      "first_retry_max_seconds": 122.0,
+      "first_retry_mean_seconds": 62.0366582501332,
+      "capture_interrupted_polls": 1800,
+      "worker_restarts": 0
+    },
+    "reconnect_storms": {
+      "seconds": 2592000,
+      "arrivals": 2584800,
+      "attempts": 7754040,
+      "exhausted": 2584620,
+      "arrival_intervals_per_s": 0.9972222222222222,
+      "service_attempts_per_s": 2.991527777777778,
+      "active": 180,
+      "peak_active": 181,
+      "deferred": 0,
+      "unverified": 2584800,
+      "oldest_pending_seconds": 182.0,
+      "first_retry_max_seconds": 72.0,
+      "first_retry_mean_seconds": 62.058415933517495,
+      "capture_interrupted_polls": 7200,
+      "worker_restarts": 720
+    },
+    "slow_sdk": {
+      "seconds": 2592000,
+      "arrivals": 2592000,
+      "attempts": 2591940,
+      "exhausted": 863330,
+      "arrival_intervals_per_s": 1.0,
+      "service_attempts_per_s": 0.9999768518518518,
+      "active": 1024,
+      "peak_active": 1024,
+      "deferred": 1727646,
+      "unverified": 2592000,
+      "oldest_pending_seconds": 1728671.0,
+      "first_retry_max_seconds": 1727648.0,
+      "first_retry_mean_seconds": 862881.1584686367,
+      "capture_interrupted_polls": 0,
+      "worker_restarts": 0
+    },
+    "blocked_sdk": {
+      "seconds": 2592000,
+      "arrivals": 3599,
+      "attempts": 10437,
+      "exhausted": 3419,
+      "arrival_intervals_per_s": 0.001388503086419753,
+      "service_attempts_per_s": 0.0040266203703703705,
+      "active": 180,
+      "peak_active": 181,
+      "deferred": 0,
+      "unverified": 3599,
+      "oldest_pending_seconds": 2588582.0,
+      "first_retry_max_seconds": 62.0,
+      "first_retry_mean_seconds": 62.0,
+      "capture_interrupted_polls": 2588401,
+      "worker_restarts": 3
+    },
+    "overload": {
+      "seconds": 2592000,
+      "arrivals": 10368000,
+      "attempts": 2591940,
+      "exhausted": 863330,
+      "arrival_intervals_per_s": 4.0,
+      "service_attempts_per_s": 0.9999768518518518,
+      "active": 1024,
+      "peak_active": 1024,
+      "deferred": 9503646,
+      "unverified": 10368000,
+      "oldest_pending_seconds": 2376169.25,
+      "first_retry_max_seconds": 2375913.5,
+      "first_retry_mean_seconds": 1187014.2834686367,
+      "capture_interrupted_polls": 0,
+      "worker_restarts": 0
+    }
+  },
+  "model_runtime": {
+    "cpu_seconds": 29.880205052,
+    "elapsed_seconds": 30.026855751,
+    "process_peak_rss_kib_linux": 319976
+  },
+  "r2_reproduction": {
+    "sha": "657f78d873df91be4016ef9df338a4176475be8e",
+    "assertions_failed": 3,
+    "original_sdk_limitation_probe_passed": 1,
+    "sqlite_samples": [
+      {
+        "poll": 300,
+        "attempt_buckets": [
+          150,
+          75,
+          60,
+          15
+        ],
+        "allocated_bytes": 245760
+      },
+      {
+        "poll": 600,
+        "attempt_buckets": [
+          291,
+          155,
+          77,
+          77
+        ],
+        "allocated_bytes": 425984
+      }
+    ],
+    "overdue_first": 231,
+    "recovery_lows": [
+      1767225600000,
+      1767225600000,
+      1767225600000,
+      1767225600000,
+      1767225600000
+    ],
+    "clock_cursor_observed_ms": 1767225635000,
+    "clock_accepted_observed_ms": 1767229208000,
+    "indefinitely_blocked_process": "entered=true exit=124 deadline_seconds=10 outer_limit_seconds=12"
+  }
+}

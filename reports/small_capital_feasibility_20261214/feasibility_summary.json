@@ -1,0 +1,243 @@
+{
+ "baseline_cost_scenario": "K1_PREREG",
+ "baseline_rates_pct": [
+  0.25,
+  0.5,
+  1.0,
+  2.0,
+  3.0,
+  5.0,
+  7.000000000000001
+ ],
+ "capital_ladder_amendment01_usd": [
+  100,
+  250,
+  500,
+  1000,
+  2000
+ ],
+ "capitals_usd": [
+  100,
+  200,
+  300,
+  500,
+  1000
+ ],
+ "classification": {
+  "DUKA_BANK_JFOREX_XAUUSD": "REJECTED BY MINIMUM LOT",
+  "DUKA_BANK_MT5_XAUUSD": "REJECTED BY MINIMUM LOT",
+  "DUPOIN_GOLD_LEAD": "REJECTED BY MINIMUM LOT",
+  "EXNESS_CENT_XAUUSDc_HYP": "INSUFFICIENT EVIDENCE",
+  "KVB_MICRO_GOLD_LEAD": "INSUFFICIENT EVIDENCE",
+  "ROBO_PROCENT_XAUUSD_HYP": "INSUFFICIENT EVIDENCE",
+  "XM_MICRO_GOLD_HYP": "INSUFFICIENT EVIDENCE",
+  "XM_STD_GOLD_MT5": "REJECTED BY MINIMUM LOT",
+  "XM_ULS_GOLD_I_REPORTED": "NOT QUALIFIED"
+ },
+ "cost_scenarios": {
+  "K0_TERAMATI": "spread teramati produk (0 bila tak diketahui = batas bawah), slippage 0",
+  "K1_PREREG": "asumsi tabel preregistrasi 0,30 USD/oz pulang-pergi (BASELINE)",
+  "K2_ASUMSI": "ASUMSI: spread 0,55 (satu kutipan XM 11 Des) + slippage 0,10/fill",
+  "K3_STRESS": "ASUMSI stress gabungan prereg: spread x1,5, slippage x2, komisi x1,5"
+ },
+ "crosscheck": {
+  "DUKA_BANK_JFOREX_XAUUSD": {
+   "derived_commission_matches_evidence": true,
+   "engine_size_position_mismatches": 0,
+   "evaluate_profile_mismatches": 0
+  },
+  "DUKA_BANK_MT5_XAUUSD": {
+   "derived_commission_matches_evidence": true,
+   "engine_size_position_mismatches": 0,
+   "evaluate_profile_mismatches": 0
+  },
+  "DUPOIN_GOLD_LEAD": {
+   "engine_size_position_mismatches": 0,
+   "evaluate_profile_mismatches": 0
+  },
+  "EXNESS_CENT_XAUUSDc_HYP": {
+   "engine_size_position_mismatches": 0,
+   "evaluate_profile_mismatches": 0
+  },
+  "ROBO_PROCENT_XAUUSD_HYP": {
+   "engine_size_position_mismatches": 0,
+   "evaluate_profile_mismatches": 0
+  },
+  "XM_MICRO_GOLD_HYP": {
+   "engine_size_position_mismatches": 0,
+   "evaluate_profile_mismatches": 0
+  },
+  "XM_STD_GOLD_MT5": {
+   "engine_size_position_mismatches": 0,
+   "evaluate_profile_mismatches": 0
+  }
+ },
+ "evidence_sha256": "f4fe40d3294960c03a8538a17cefe48bb5beef25e1d5bb9e56f2c6b525627430",
+ "label": "PAKET-4-20261214 · ARITMETIKA SPEC — bukan backtest, bukan bukti edge, bukan izin trading",
+ "price_for_margin_and_commission": 3718.1,
+ "rr": 1.5,
+ "stops_usd_per_oz": [
+  5,
+  10,
+  12,
+  15,
+  21,
+  30
+ ],
+ "verdict_counts_baseline": {
+  "DUKA_BANK_JFOREX_XAUUSD": {
+   "100": {
+    "BERSYARAT": 1,
+    "TOLAK_MIN_LOT": 41
+   },
+   "1000": {
+    "BERSYARAT": 22,
+    "TOLAK_MIN_LOT": 20
+   },
+   "200": {
+    "BERSYARAT": 5,
+    "TOLAK_MIN_LOT": 37
+   },
+   "300": {
+    "BERSYARAT": 9,
+    "TOLAK_MIN_LOT": 33
+   },
+   "500": {
+    "BERSYARAT": 15,
+    "TOLAK_MIN_LOT": 27
+   }
+  },
+  "DUKA_BANK_MT5_XAUUSD": {
+   "100": {
+    "BERSYARAT": 1,
+    "TOLAK_MIN_LOT": 41
+   },
+   "1000": {
+    "BERSYARAT": 22,
+    "TOLAK_MIN_LOT": 20
+   },
+   "200": {
+    "BERSYARAT": 5,
+    "TOLAK_MIN_LOT": 37
+   },
+   "300": {
+    "BERSYARAT": 9,
+    "TOLAK_MIN_LOT": 33
+   },
+   "500": {
+    "BERSYARAT": 15,
+    "TOLAK_MIN_LOT": 27
+   }
+  },
+  "DUPOIN_GOLD_LEAD": {
+   "100": {
+    "HIPOTESIS_BERSYARAT": 1,
+    "TOLAK_MIN_LOT": 41
+   },
+   "1000": {
+    "HIPOTESIS_BERSYARAT": 22,
+    "TOLAK_MIN_LOT": 20
+   },
+   "200": {
+    "HIPOTESIS_BERSYARAT": 5,
+    "TOLAK_MIN_LOT": 37
+   },
+   "300": {
+    "HIPOTESIS_BERSYARAT": 9,
+    "TOLAK_MIN_LOT": 33
+   },
+   "500": {
+    "HIPOTESIS_BERSYARAT": 15,
+    "TOLAK_MIN_LOT": 27
+   }
+  },
+  "EXNESS_CENT_XAUUSDc_HYP": {
+   "100": {
+    "HIPOTESIS_BERSYARAT": 41,
+    "TOLAK_MIN_LOT": 1
+   },
+   "1000": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   },
+   "200": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   },
+   "300": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   },
+   "500": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   }
+  },
+  "ROBO_PROCENT_XAUUSD_HYP": {
+   "100": {
+    "HIPOTESIS_BERSYARAT": 22,
+    "TOLAK_MIN_LOT": 20
+   },
+   "1000": {
+    "HIPOTESIS_BERSYARAT": 41,
+    "TOLAK_MIN_LOT": 1
+   },
+   "200": {
+    "HIPOTESIS_BERSYARAT": 29,
+    "TOLAK_MIN_LOT": 13
+   },
+   "300": {
+    "HIPOTESIS_BERSYARAT": 33,
+    "TOLAK_MIN_LOT": 9
+   },
+   "500": {
+    "HIPOTESIS_BERSYARAT": 38,
+    "TOLAK_MIN_LOT": 4
+   }
+  },
+  "XM_MICRO_GOLD_HYP": {
+   "100": {
+    "HIPOTESIS_BERSYARAT": 41,
+    "TOLAK_MIN_LOT": 1
+   },
+   "1000": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   },
+   "200": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   },
+   "300": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   },
+   "500": {
+    "HIPOTESIS_BERSYARAT": 42,
+    "TOLAK_MIN_LOT": 0
+   }
+  },
+  "XM_STD_GOLD_MT5": {
+   "100": {
+    "BERSYARAT": 1,
+    "TOLAK_MIN_LOT": 41
+   },
+   "1000": {
+    "BERSYARAT": 22,
+    "TOLAK_MIN_LOT": 20
+   },
+   "200": {
+    "BERSYARAT": 5,
+    "TOLAK_MIN_LOT": 37
+   },
+   "300": {
+    "BERSYARAT": 9,
+    "TOLAK_MIN_LOT": 33
+   },
+   "500": {
+    "BERSYARAT": 15,
+    "TOLAK_MIN_LOT": 27
+   }
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "ticks": 120000,
+  "ticks_per_hour": 5000,
+  "raw_csv_bytes": 4829928,
+  "custody_bytes": 4845430,
+  "java_export": {
+    "seconds": 5.39,
+    "peak_rss_mib_harness_jvm": 260.7
+  },
+  "convert": {
+    "seconds": 4.37,
+    "peak_rss_mib": 147.6,
+    "rows": 120000,
+    "parquet_bytes": 1334677
+  },
+  "replay": {
+    "seconds": 1.77,
+    "peak_rss_mib": 142.4,
+    "bars": 1824
+  },
+  "parquet_to_raw_ratio": 0.2763,
+  "note": "Synthetic Linux measurement; prices are a deterministic pattern, not market data."
+}

@@ -51,22 +51,88 @@ tertera dengan jam WIB di HP-mu, lalu hitung selisihnya.
 | UTC+2 | `Etc/GMT-2` |
 | UTC+3 (paling umum) | `Etc/GMT-3` |
 | UTC / GMT | `UTC` |
+| UTC+2 musim dingin, UTC+3 musim panas (ikut DST) | `Europe/Athens` |
+| Konvensi "NY close": 00:00 server = 17:00 New York sepanjang tahun (DST tanggal AS) | `NY+7` |
+
+Banyak broker (termasuk yang memakai GMT+2/GMT+3) **ikut DST**. Kalau begitu, offset tetap seperti
+`Etc/GMT-3` akan menggeser data musim dingin 1 jam. Cara tahu: cek selisih jam sekarang
+(Desember) — selisih 5 jam ke WIB berarti server sedang UTC+2; kalau brokermu juga menyebut
+UTC+3 untuk musim panas, pakai `Europe/Athens`. Catatan: Athens pindah DST di tanggal Eropa,
+broker sering di tanggal AS, jadi beberapa minggu per tahun masih bisa meleset 1 jam.
+Backtester web hanya menerima offset tetap; untuk data ber-DST, CLI yang lebih akurat.
+
+**`NY+7` (sejak v1.26).** Zona semu ini bukan nama IANA: jam server dianggap jam New York + 7,
+jadi DST-nya ikut tanggal AS persis. Kalau server brokermu memang konvensi NY close (jeda
+harian jatuh di 00:00–01:00 server sepanjang tahun), `NY+7` menghilangkan ±4 minggu per
+tahun yang bergeser 1 jam pada `Europe/Athens`. Jam server yang ambigu atau tidak ada saat
+pergantian DST AS (Minggu 09:00 server, pasar tutup) dibuang dan dihitung, tidak ditebak.
+Pilihan zona tetap keputusan owner: jalankan `cekdata` tanpa `--source-tz` dan lihat kolom
+"minggu meleset" untuk `NY+7` dan `Europe/Athens`.
 
 > Perhatikan tandanya terbalik: `Etc/GMT-3` berarti **UTC+3**. Ini konvensi POSIX,
 > bukan salah ketik.
 
-Verifikasi cepat setelah export — sesi Asia harus terlihat paling sepi:
+Verifikasi setelah export — satu perintah:
 
 ```bash
-python3 -c "
-from xauusd.data import load_csv, add_session
-df = add_session(load_csv('data/XAUUSD_M15.csv', source_tz='Etc/GMT-3'))
-print((df.high - df.low).groupby(df.session).mean().round(3))
-"
+python3 -m xauusd.cekdata --data data/XAUUSD_M15.csv
 ```
 
-Yang benar: `london` dan `ny` punya range rata-rata jelas lebih besar daripada `asia`.
-Kalau `asia` yang paling besar, zona waktumu salah.
+Tanpa `--source-tz`, skrip ini membandingkan `NY+7`, `Europe/Athens`, `Etc/GMT-2`, `Etc/GMT-3`,
+dan `UTC`, lalu memilih yang cocok. Acuannya jadwal pasar emas yang mengikuti CME:
+jeda harian 17:00–18:00 jam New York, tutup Jumat 17:00, buka Minggu 18:00, sepanjang
+tahun. Kalau zona benar, celah-celah itu jatuh di jam New York yang sama di musim panas
+dan musim dingin. Offset tetap pada server yang ikut DST akan meleset 1 jam di salah satu
+musim, dan itu langsung terlihat. Sebagai cek kedua, jam paling ramai (range rata-rata
+per jam) harus jatuh di 08:00–10:59 New York: rilis data AS 08:30, pembukaan saham 09:30,
+rilis 10:00. Dulu cek keduanya "sesi Asia paling sepi", tapi sejak 2025 Asia sering lebih
+ramai dari London sehingga cek itu menolak zona yang benar.
+
+Sejak C6 (log v1.34, perbaikan temuan review Q1), aturan zona juga berlaku saat `--source-tz`
+diisi, termasuk di `xauusd.diagnostik`:
+- Zona yang diberikan tetap **dibandingkan dengan semua kandidat**. Kalau ada kandidat yang lebih
+  cocok (mis. `NY+7` dengan 0 minggu meleset melawan `Europe/Athens` dengan ±4/tahun), hasilnya
+  **STOP** dan kandidat itu disebut. Dulu hanya catatan, jadi pasangan Athens/`NY+7` yang salah
+  bisa lolos BOLEH LANJUT.
+- Kandidat yang **seri** (tidak bisa dibedakan dari data) dilaporkan **ambigu**. Tanpa
+  `--source-tz` hasilnya berhenti (exit 1); dengan `--source-tz` hasilnya catatan. Zona harus
+  dipastikan dengan cara lain dan diputuskan tertulis (D-TZ).
+- Data **tanpa celah** sama sekali tetap melewati cek jam puncak. Pergeseran besar dihentikan,
+  tetapi pergeseran ±1 jam tidak bisa diperiksa, dan ini disebut di catatannya.
+
+Selain zona waktu, skrip ini memeriksa:
+- rentang tanggal: kurang dari 3 bulan berarti berhenti, kurang dari 12 bulan diberi catatan
+- stempel ganda dan baris yang terbuang saat parsing
+- celah: libur, riwayat bolong, lubang kecil
+- bar dengan OHLC tidak konsisten
+- lonjakan harga
+- spread di kolom `<SPREAD>`
+
+Exit code 1 (`JANGAN LANJUT`) berarti hasil backtest di atas data itu tidak bisa dipercaya.
+
+Dengan `Europe/Athens`, wajar muncul catatan ±4 minggu per tahun yang bergeser 1 jam:
+broker konvensi "NY close" pindah DST di tanggal AS, Athens di tanggal Eropa.
+
+## Backtest diagnostik yang reproducible
+
+Sesudah `cekdata`, jalankan backtest diagnostik lewat satu perintah yang mencatat provenance:
+
+```bash
+python3 -m xauusd.diagnostik --data data/XAUUSD_M15.csv --source-tz Europe/Athens   # atau NY+7
+python3 -m xauusd.diagnostik --data data/XAUUSD_M15.csv --verify data/diagnostics/<run>/manifest.json
+```
+
+Perintah ini berhenti bila `cekdata` memberi JANGAN LANJUT, menolak `--until` sesudah 2023-01-01
+(jendela validasi dan holdout Phase 04 tidak boleh dilihat), menjalankan satu run per strategi
+dengan parameter bawaan pada dua skenario biaya (`base` dan `biaya_stress`), lalu menulis
+`manifest.json` (SHA-256 berkas, baris yang dibuang per alasan, commit kode, versi Python/pandas,
+verdict `cekdata`, asumsi, hasil, dan digest hasil) ke `data/diagnostics/`, yang diabaikan Git.
+`--verify` menjalankan ulang dan membandingkan digest: data atau kode yang berubah langsung terlihat.
+Hasilnya tetap **diagnostik**: blackout berita tidak diterapkan karena kalender historis belum
+qualified, dan angkanya tidak boleh dipakai memilih strategi atau mengubah parameter.
+
+Untuk menguji alur ini tanpa data riil, `tests/mt5_palsu.py` membuat export MT5 tiruan
+(UTF-16, jam server = New York + 7). Harganya acak dan hasil backtest-nya tidak berarti.
 
 ## Cara 2 — CSV dari sumber lain
 

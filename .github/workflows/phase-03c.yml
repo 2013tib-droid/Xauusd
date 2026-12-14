@@ -1,0 +1,66 @@
+name: Phase 03C synthetic research engineering
+
+on:
+  push:
+    branches: [codex/phase-03c-research-evaluation, codex/phase-03c-iqa]
+    paths-ignore: ['reports/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONTZPATH: ""
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      ENGINEERING_BASELINE: 529cbda3bad1b8c01f9c6e1821684097de294d2c
+      APPROVED_IQA: e30c5b858e33864d0147e0abd68bfdbbdf36a53d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify exact candidate and protected Phase 02B and 03B IQA files
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$APPROVED_IQA" HEAD
+          git diff --exit-code "$APPROVED_IQA" HEAD -- xauusd ':!xauusd/research/phase03c' web configs ':!configs/phase_03c.v1.json' scripts tests ':!tests/test_phase_03c.py' ':!tests/test_phase_03c_iqa.py' ':!tests/test_phase_03c_walk_forward.py' schemas ':!schemas/phase_03c_walk_forward_manifest.v1.schema.json' '.github/workflows/phase-02b*.yml' '.github/workflows/phase-03b*.yml'
+          git merge-base --is-ancestor "$ENGINEERING_BASELINE" HEAD
+          git diff --exit-code "$ENGINEERING_BASELINE" HEAD -- xauusd/research/phase03c/execution.py xauusd/research/phase03c/portfolio.py xauusd/research/phase03c/metrics.py xauusd/research/phase03c/statistics.py xauusd/research/phase03c/registry.py
+          python scripts/check_dataset_commit.py
+      - name: Install pinned project test dependencies
+        run: python -m pip install -r requirements-data.txt jsonschema==4.26.0
+      - name: Run synthetic and regression suites
+        run: |
+          python -m pytest -q tests/ scripts/test_phase_02b_alt2.py
+          node web/tests/parity.mjs
+          python web/tests/make_fixture.py
+          git diff --exit-code -- web/tests/
+          bash web/build.sh
+      - name: Reproduce generated evidence
+        run: |
+          evidence="$RUNNER_TEMP/phase-03c"
+          mkdir -p "$evidence"
+          python -m xauusd.research.phase03c.registry --source-sha "$GITHUB_SHA" --output "$evidence/experiment-registry.json"
+          python -m xauusd.research.phase03c.registry --source-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/repeated-registry.json"
+          cmp "$evidence/experiment-registry.json" "$RUNNER_TEMP/repeated-registry.json"
+          python -m xauusd.research.phase03c.walk_forward_registry --source-sha "$GITHUB_SHA" --output "$evidence/walk-forward-registry.json"
+          python -m xauusd.research.phase03c.walk_forward_registry --source-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/repeated-walk-forward-registry.json"
+          cmp "$evidence/walk-forward-registry.json" "$RUNNER_TEMP/repeated-walk-forward-registry.json"
+          printf '%s\n' "$GITHUB_SHA" > "$evidence/candidate.sha"
+          cd "$evidence"
+          sha256sum experiment-registry.json walk-forward-registry.json candidate.sha > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase-03c-${{ github.sha }}
+          path: ${{ runner.temp }}/phase-03c/
+          if-no-files-found: error

@@ -1,0 +1,213 @@
+{
+  "candidate_sha": "0bcc8e0b2422cce642563644fcc24df8ac2c3e3c",
+  "candidate_branch": "codex/phase-05c-r3-operational-reliability",
+  "r2_failed_candidate_sha": "657f78d873df91be4016ef9df338a4176475be8e",
+  "r2_independent_qa_sha": "08032f4661668533a8dcc00a877355e0a8dc6dee",
+  "qa_branch": "claude/phase-05c-r3-independent-qa-i5w6t5",
+  "independent_test_file": "tests/realtime/test_phase_05c_r3_iqa_delta.py",
+  "prior_finding_resolution": [
+    {
+      "id": "IQA-R2-01",
+      "severity": "HIGH",
+      "status": "VERIFIED RESOLVED",
+      "evidence": "The unchanged R2 assertion fails on 657f78d and passes on the candidate. Independent tests show the latch survives reconnect, in-process restart, supervised restart with a wrong clock, worker replacement and a reconnect storm, and that latch and fault evidence commit atomically under process death. Limitations IQA-R3-03, IQA-R3-04 and IQA-R3-08 remain."
+    },
+    {
+      "id": "IQA-R2-02",
+      "severity": "HIGH",
+      "status": "PARTIALLY RESOLVED",
+      "evidence": "The unchanged ten-minute assertion passes and the 231 overdue first retries fall to 0. Admission is bounded at 1,024 active intervals and the four-slot policy measures 3.00 attempts and 1.00 exhaustion per arriving interval at steady state on the actual SQLite journal. The production collector's realisation of that policy terminates itself under in-deadline latencies (IQA-R3-01) and cannot replenish its restart budget (IQA-R3-02)."
+    },
+    {
+      "id": "IQA-R2-03",
+      "severity": "HIGH",
+      "status": "VERIFIED RESOLVED",
+      "evidence": "The unchanged recurring-clock assertion passes. A clock fault during a recovery read, alone or combined with a worker timeout, books no attempt and sets global_recovery. A repeatedly failing oldest interval is exhausted after three attempts while later intervals receive first attempts. IQA-R3-05 is a minor residual for shutdown."
+    },
+    {
+      "id": "IQA-R2-L01",
+      "severity": "LIMITATION",
+      "status": "RESOLVED IN LINUX SYNTHETIC SCOPE",
+      "evidence": "Deadlines are enforced in the parent independently of the child. Never-returning Python and GIL-holding C calls, crash, partial frame, oversized frame header, non-pickle frame, stale token, startup failure, stop during a blocked call and supervisor SIGKILL were contained on Linux. Native Windows Job Object and MT5 behaviour are unverified. IQA-R3-06 is a residual robustness gap."
+    }
+  ],
+  "findings": [
+    {
+      "id": "IQA-R3-01",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "blocks": ["Recovery capacity", "Diagnostic pilot suitability"],
+      "title": "Residual recovery budget turns in-deadline SDK latency into fatal worker failures",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:96",
+        "xauusd/realtime/market_data/tick_capture.py:97",
+        "xauusd/realtime/market_data/tick_capture.py:108",
+        "xauusd/realtime/market_data/tick_capture.py:119",
+        "xauusd/realtime/market_data/sdk_worker.py:183"
+      ],
+      "test": "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts",
+      "observed": "Each recovery slot is issued with deadline min(remaining, 0.15 s), where remaining is the unspent part of the 0.6 s poll budget, and is issued whenever remaining > 0. With a real spawned worker, 130 ms recovery reads (below the 150 ms per-call deadline) and 30 ms journal commits left 0.12 s for the fourth slot. Every fourth read timed out, the timeout killed the worker and counted as a transport failure, and the supervised collector returned False with SDK_RESTART_EXHAUSTED after 16 recovery outcomes in about 19.5 s. The probe reproduced the same exhaustion at 120 ms / 50 ms and 140 ms / 20 ms, and showed no timeouts at 120 ms / 20 ms. On negligible commit latency the fatal band starts near 146 ms. The failure condition is approximately 4 x SDK latency + 3 x commit latency > 0.6 s, or any recovery read of 150 ms or more.",
+      "expected": "A slot whose residual budget is below the minimum viable deadline is skipped, so budget pressure degrades throughput. A deadline expiry should not be fatal to the collector before the latency distribution has been qualified, and the qualification should include journal commit latency.",
+      "safety_impact": "Fails closed. No cursor, candle or coverage state is falsified. The exhausted collector stops capture."
+    },
+    {
+      "id": "IQA-R3-02",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "title": "Worker restart budget never replenishes over the collector lifetime",
+      "source": [
+        "xauusd/realtime/market_data/sdk_worker.py:19",
+        "xauusd/realtime/market_data/sdk_worker.py:111",
+        "xauusd/realtime/market_data/sdk_worker.py:116",
+        "xauusd/realtime/market_data/sdk_worker.py:184"
+      ],
+      "test": "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_restart_budget_never_replenishes_after_success_limitation",
+      "observed": "failures is incremented on every timeout, interrupted IPC, stale reply, MT5_* adapter error and stop, and is never reset after successful requests. Four transient failures separated by 20 successful reads each exhaust the worker. A multi-day collector therefore ends after its fourth slow recovery read, terminal disconnect reported as MT5_* or IPC interruption, whatever the interval between them.",
+      "expected": "A failure budget over a sliding window or reset after sustained success, with exhaustion reserved for consecutive or rapid failures. Document the expected lifetime for the pilot.",
+      "safety_impact": "Fails closed. Availability only."
+    },
+    {
+      "id": "IQA-R3-03",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "title": "Independence of the UTC attestation is procedural and its Windows procedure is unspecified",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:53",
+        "xauusd/realtime/market_data/tick_capture.py:206",
+        "docs/PHASE_05C_WINDOWS_DEPLOYMENT.md:121"
+      ],
+      "test": "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_self_attestation_from_wrong_local_clock_is_accepted_limitation",
+      "observed": "--trusted-utc accepts any offset-qualified ISO-8601 string and --clock-evidence any non-blank text. A launch script that copies the host clock, one hour fast, restores TRUSTED and publishes at the wrong time. The process has no independent time source of its own. measured_ns is taken in main() after interpreter start and imports, about 0.66 s on warm Linux, which is unaccounted latency inside the 2 s tolerance. Windows start-up time is unmeasured. The deployment guide names $independentUtcSample without a source, command or script. Stale, replayed and pre-accepted-time references are rejected as claimed.",
+      "expected": "A qualified operator launcher that samples a named independent source, such as an SNTP query to a stated server, records server, offset and round-trip time as evidence, and starts the collector within a measured margin. In-process verification against a second source is a production improvement.",
+      "safety_impact": "A wrong but stable clock can be trusted through operator or script error."
+    },
+    {
+      "id": "IQA-R3-04",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "title": "Sub-tolerance clock steps are undetected and cumulative between attestations",
+      "source": [
+        "xauusd/realtime/market_data/batch.py:14",
+        "xauusd/realtime/market_data/batch.py:87",
+        "reports/PHASE_05C_R3_CLOCK_TRUST_MODEL.md"
+      ],
+      "test": [
+        "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_backward_500ms_step_during_poll_sleep_is_accepted_limitation",
+        "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_cumulative_sub_tolerance_forward_steps_are_unbounded_limitation"
+      ],
+      "observed": "A 500 ms backward step between two samples of one poll latches CLOCK_REGRESSION. The same step during the one-second poll sleep leaves wall time ahead of the previous sample and within the 2 s wall-to-monotonic tolerance. It is accepted, and availability is then recorded 500 ms earlier than true UTC. Ten 1.5 s forward steps on consecutive polls are each accepted and move accepted time 15 s ahead of true UTC with no fault. The clock trust model states that a backward wall step latches. That is true only when the step drives wall time below the previous sample.",
+      "expected": "State the detectable step envelope (forward below 2 s, backward below the poll interval) and the unbounded cumulative drift precisely. For the pilot, monitor the host offset against an independent source and stop at a stated threshold. Re-attest at a stated interval.",
+      "safety_impact": "Availability timestamps may err by up to the tolerance per step and without bound cumulatively."
+    },
+    {
+      "id": "IQA-R3-05",
+      "severity": "LOW",
+      "status": "OPEN",
+      "title": "Shutdown during a recovery read consumes an interval attempt",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:113",
+        "xauusd/realtime/market_data/tick_capture.py:117",
+        "xauusd/realtime/market_data/sdk_worker.py:181"
+      ],
+      "test": "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_shutdown_during_recovery_must_not_consume_interval_attempt",
+      "observed": "SDK_STOPPING raised by the worker is booked by journal.recover as a failed outcome. The spawned-worker probe recorded SDK_STOPPING recovery failures at shutdown in every run. One of three attempts is lost per shutdown.",
+      "expected": "Treat stop as a global event, like a clock fault. Book no interval attempt.",
+      "safety_impact": "Fewer recovery attempts. Coverage stays UNVERIFIED."
+    },
+    {
+      "id": "IQA-R3-06",
+      "severity": "LOW",
+      "status": "OPEN",
+      "title": "Structurally malformed worker replies are not uniformly treated as transport failures",
+      "source": [
+        "xauusd/realtime/market_data/sdk_worker.py:167",
+        "xauusd/realtime/market_data/sdk_worker.py:169",
+        "xauusd/realtime/market_data/sdk_worker.py:178",
+        "xauusd/realtime/market_data/tick_capture.py:137"
+      ],
+      "test": [
+        "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_structurally_malformed_reply_is_a_transport_failure",
+        "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_unknown_reply_status_is_rejected"
+      ],
+      "observed": "A correctly tokened two-element reply raises ValueError from tuple unpacking. collect classifies ValueError as CLOCK_OR_BATCH_INVALID and latches the clock UNTRUSTED, which requires an operator attestation. An unknown status is returned to the caller as a successful value. Non-pickle bytes, partial frames, oversized frame headers and stale tokens are handled correctly.",
+      "expected": "Validate reply arity, token and status, and convert any other shape into a transport failure that replaces the worker.",
+      "safety_impact": "The worker is same-trust code. Exposure needs memory corruption or a foreign writer on the pipe. A misclassified clock latch fails closed."
+    },
+    {
+      "id": "IQA-R3-07",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "classification": "B for a time-bounded diagnostic pilot, C for production",
+      "title": "Storage grows with tick payload amplification and has no in-process disk guard",
+      "source": [
+        "xauusd/realtime/market_data/tick_journal.py:182",
+        "xauusd/realtime/market_data/tick_journal.py:218",
+        "reports/PHASE_05C_R3_WORKLOAD_QUALIFICATION.md"
+      ],
+      "test": [
+        "tests/realtime/iqa_r3_storage_probe.py",
+        "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_disk_exhaustion_fails_closed_with_consistent_journal",
+        "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_database_lock_fails_closed_without_partial_input"
+      ],
+      "observed": "Measured over 1,800 synthetic one-second polls through the production four-slot policy: 1,101 bytes per poll with empty replies (projection 2.85 GB per 30 days, consistent with the reported 2.87 GB) and 13,808 bytes per poll at 4 synthetic ticks per second (projection 35.8 GB per 30 days). Input payload is 64% of growth with ticks, because each scan payload repeats the 15 s overlap and each tick is re-recorded by three recovery reads. WAL stayed near 4.2 MB under autocheckpoint. SQLITE_FULL and lock timeout propagate out of collect and leave an intact, contiguous, replayable journal. Disk space is not checked by the collector.",
+      "expected": "For the pilot: dedicated volume or quota, a stated maximum duration, free-space monitoring with a stop threshold well above zero, and no other writer on the volume. For production: retention or compaction of redundant overlap payloads that does not delete unresolved evidence.",
+      "safety_impact": "Fails closed on exhaustion. Other applications that share the volume, the MT5 terminal included, are not protected."
+    },
+    {
+      "id": "IQA-R3-08",
+      "severity": "LOW",
+      "status": "OPEN",
+      "title": "Clock attestation is enforced by adapter type, not by the journal",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:26",
+        "xauusd/realtime/market_data/tick_capture.py:60",
+        "xauusd/realtime/market_data/tick_capture.py:72"
+      ],
+      "test": "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_process_restart_without_attestation_accepts_stepped_clock_limitation",
+      "observed": "collect() with any adapter that is not a SupervisedBatchAdapter reopens a TRUSTED journal over a wall clock one hour fast and publishes, because only the supervised path requires an attestation. The documented legacy startup probe is part of the same path. The supported CLI always constructs a SupervisedBatchAdapter.",
+      "expected": "Require a CLOCK_ATTESTED input for every collector session at the journal boundary, or restrict collect() to the supervised adapter outside tests.",
+      "safety_impact": "None for the supported CLI. Applies to library or future callers."
+    },
+    {
+      "id": "IQA-R3-09",
+      "severity": "LOW",
+      "status": "OPEN",
+      "title": "Degraded modes are not surfaced and a latched collector idles indefinitely",
+      "source": [
+        "xauusd/realtime/market_data/tick_capture.py:36",
+        "xauusd/realtime/market_data/tick_journal.py:248"
+      ],
+      "test": "tests/realtime/test_phase_05c_r3_iqa_delta.py::test_worker_is_not_reconnected_while_latched",
+      "observed": "After a clock latch, including an attestation mismatch at launch, the supervised collector logs one warning and then waits in 30 s steps until stopped. It does not exit or reconnect. recovery_metrics computes CLOCK_UNTRUSTED and RECOVERY_OVERLOAD, but no production code calls it. The dashboard deliberately cannot read the batch database. recovery_metrics and the unverified_coverage_ranges view are full scans of 0.42 s and 2.06 s at one million deferred rows.",
+      "expected": "For the pilot, an external read-only monitor that queries clock_trust, recovery counts, free space and heartbeat from inputs, with alerts. Exiting non-zero on a latch would make supervision simpler.",
+      "safety_impact": "Silent loss of capture until an operator notices."
+    },
+    {
+      "id": "IQA-R3-10",
+      "severity": "INFO",
+      "status": "OPEN",
+      "title": "Windows containment side effects and environment scope are unverified",
+      "source": [
+        "xauusd/realtime/market_data/sdk_worker.py:69",
+        "xauusd/realtime/market_data/sdk_worker.py:131",
+        "xauusd/realtime/market_data/tick_capture.py:180"
+      ],
+      "test": null,
+      "observed": "The kill-on-close Job Object is attached after the child starts. Any process the worker later creates joins the job, including a terminal that initialize() may launch, and is killed with each worker replacement. The structure layout matches JOBOBJECT_EXTENDED_LIMIT_INFORMATION by inspection only. The CLI also accepts --environment LIVE, which the account guard binds to a real account.",
+      "expected": "Native Windows smoke tests of Job Object attachment, kill-on-close, orphan cleanup and terminal behaviour. Use a dedicated MT5 installation that is not the operator's manual-trading terminal. Restrict the pilot to DEMO LIVE.",
+      "safety_impact": "Unknown until Windows is tested."
+    }
+  ],
+  "unverified": [
+    "native Windows worker, Job Object and MT5 behaviour",
+    "live MT5 connectivity",
+    "independent UTC source qualification on the target host",
+    "actual tick completeness",
+    "provider qualification",
+    "power-loss durability",
+    "historical validation",
+    "Owner UAT",
+    "profitability",
+    "production readiness"
+  ]
+}

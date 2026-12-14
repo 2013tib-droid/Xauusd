@@ -4,10 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from xauusd.data_pipeline import aggregate, config, normalize, report, validate
+from xauusd.data_pipeline import config
 from xauusd.data_pipeline.calendar import Calendar
-from xauusd.data_pipeline.cli import Run
-from xauusd.data_pipeline.ingest import RateLimiter, RawStore, partitions
 from xauusd.data_pipeline.schema import utc
 from xauusd.data_pipeline.storage import json_bytes, logical_manifest_hash, read_json, read_table, sha256
 
@@ -79,9 +77,28 @@ def main():
     parser.add_argument("--baseline-root", type=Path,
                         help="clean rebuild from the original handoff for cross-revision comparison")
     parser.add_argument("--config", type=Path, default=config.DEFAULT)
+    parser.add_argument("--partition-catalog", type=Path, help="verified JForex diagnostic catalog")
+    parser.add_argument("--partition-catalog-sha256")
+    parser.add_argument("--cache-bytes", type=int)
+    parser.add_argument("--system-volume", type=Path)
+    parser.add_argument("--max-rows-15m", type=int, default=100_000)
     args = parser.parse_args()
+    if args.partition_catalog:
+        if args.raw_directory or args.retrieve or args.sample or args.baseline_root:
+            parser.error("partition diagnostic mode requires a separate invocation")
+        from scripts.low_storage.replay import diagnostic
+
+        calendar = Calendar("jforex", config.load(args.config)["calendar"])
+        print(json_bytes(diagnostic(args, calendar)).decode(), flush=True)
+        return
     if bool(args.raw_directory) == args.retrieve:
         parser.error("choose --raw-directory or --retrieve")
+    # HistData ingestion uses POSIX file locking. Partition diagnostics need
+    # neither the ingestion modules nor their platform-specific dependencies.
+    from xauusd.data_pipeline import aggregate, normalize, report, validate
+    from xauusd.data_pipeline.cli import Run
+    from xauusd.data_pipeline.ingest import RateLimiter, RawStore, partitions
+
     manifest = json.loads(MANIFEST.read_text())
     samples = [entry for entry in manifest["samples"] if not args.sample or entry["label"] == args.sample]
     if not samples:

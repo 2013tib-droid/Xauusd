@@ -1,0 +1,26 @@
+name: Main INT-CAL provenance
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  provenance:
+    name: Main INT-CAL provenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify provenance with the pinned checker
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git show 55aff7269b8895f12ce781e0f8b614556e4d9c2f:tools/phase02b_int_cal/check_pr.py > "$RUNNER_TEMP/check_pr.py"
+          python "$RUNNER_TEMP/check_pr.py" "$BASE" "$HEAD_SHA" "$GITHUB_SHA"

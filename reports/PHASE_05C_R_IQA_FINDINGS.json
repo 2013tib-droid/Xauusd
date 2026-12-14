@@ -1,0 +1,55 @@
+{
+  "candidate_sha": "74648128f17e15bd7afa704b7f4a94dda088f5ed",
+  "test_file": "tests/realtime/test_phase_05c_r_independent_qa.py",
+  "findings": [
+    {
+      "finding_id": "IQA-01",
+      "severity": "MEDIUM",
+      "affected_file": "xauusd/realtime/market_data/tick_journal.py",
+      "line": 164,
+      "related_lines": [213, 225, 229],
+      "reproduction_procedure": "Run pytest test file with --runxfail -k late_conflicting_close. Publish a clean minute, then ingest a late different quote at the exact millisecond of its final quote.",
+      "expected_behavior": "Keep the published candle immutable and identify ambiguous provider ordering in the correction. Leave corrected open or close indeterminate where a tie affects that field.",
+      "actual_behavior": "The original stays immutable. The correction emits a concrete close from full-field sorting and its reasons omit AMBIGUOUS_ORDER.",
+      "evidence": "The computed reasons are DELAYED_RECEIPT and LATE_TICK. Tie ambiguity is evaluated during initial sealing only.",
+      "recommended_remediation": "Share equal-timestamp ambiguity evaluation between sealing and correction. Mark ambiguous corrections and make affected open or close explicitly indeterminate."
+    },
+    {
+      "finding_id": "IQA-02",
+      "severity": "MEDIUM",
+      "affected_file": "xauusd/realtime/market_data/batch.py",
+      "line": 103,
+      "reproduction_procedure": "Run pytest test file with --runxfail -k wall_clock_regression. Start a page at T+8000 ms, complete at T+7500 ms, and hold the monotonic fixture clock fixed.",
+      "expected_behavior": "Reject the regressing wall clock before accepting the page or its receipt timestamp.",
+      "actual_behavior": "The empty page is accepted with a receipt timestamp 500 ms earlier than its read start. Both times remain after the requested interval so journal ordering alone cannot catch it.",
+      "evidence": "The adapter returns normally. Its 2-second discrepancy tolerance permits negative wall-clock deltas and the first page has no preceding receipt to detect the step.",
+      "recommended_remediation": "Treat negative wall-clock progression as a separate rejection. Validate the wall and monotonic clocks through the decision boundary and persist a fault without advancing the cursor."
+    },
+    {
+      "finding_id": "IQA-03",
+      "severity": "HIGH",
+      "affected_file": "xauusd/realtime/market_data/tick_journal.py",
+      "line": 282,
+      "related_lines": [289, 294],
+      "reproduction_procedure": "Run pytest test file with --runxfail -k interrupted_replay. Create two committed batches and terminate the replay process after its first destination commit.",
+      "expected_behavior": "Expose the requested destination only after complete replay, preserving destination collision protection.",
+      "actual_behavior": "A valid-looking SQLite file remains at the final path with only the first batch. The replay cleanup handler cannot run after hard process exit.",
+      "evidence": "Destination cursor is T+5000 ms and source cursor is T+10000 ms. The destination exists with committed partial output.",
+      "recommended_remediation": "Replay into a sibling temporary database, close and checkpoint it, then publish with an atomic no-overwrite operation. Exercise process termination and destination collision."
+    },
+    {
+      "finding_id": "IQA-04",
+      "severity": "HIGH",
+      "classification": "documented capability gap against the cursor safety requirement",
+      "affected_file": "xauusd/realtime/market_data/batch.py",
+      "line": 118,
+      "related_file": "xauusd/realtime/market_data/tick_capture.py",
+      "related_line": 60,
+      "reproduction_procedure": "Run pytest test file with -k empty_and_silent_short_reads. Return an empty success then short replies omitting a tick well inside a minute. Restore the tick after overlap moves past it.",
+      "expected_behavior": "Preserve unresolved coverage independently of observation scan progress. Retain a remediation path for an omitted observation outside the normal overlap.",
+      "actual_behavior": "The cursor advances across empty and silently truncated successful replies. The late-visible row remains missing after the overlap moves past it. A sufficiently dense minute can still publish as BATCH_UNVERIFIED.",
+      "evidence": "Cursor advances past the omitted event and the row is absent from ticks after a later read. The candle carries BATCH_UNVERIFIED and both eligibility flags remain zero. There is no false completeness label.",
+      "recommended_remediation": "Expose separate scan progress and verified coverage or unresolved ranges. Support explicit quarantined backfill and require provider sequencing or independent evidence before making completeness claims."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "repository": "2013tib-droid/Xauusd",
+  "branch": "codex/phase-05c-r5-1-atomic-publication",
+  "implementation_baseline_sha": "4bd69794a792ead5ed370f341908aa7bd6c6b0c4",
+  "independent_qa_sha": "8dcc632f193e0a1860423925f39240d58f3c0e3f",
+  "independent_qa_manifest": "qa/phase_05c_r5/SHA256SUMS",
+  "finding": {
+    "id": "R5-QA-01",
+    "severity": "MEDIUM",
+    "status": "REMEDIATED_PENDING_INDEPENDENT_CLOSURE",
+    "gate": "G02",
+    "cases_a_b": "Atomic rollback on expiry, with a separate best-effort CAPTURE_STALE fault.",
+    "case_c": "A durable late commit remains ineligible for diagnostics and replay. The journal fails closed across restarts.",
+    "limitations": [
+      "Physical SQLite COMMIT and filesystem synchronization have no Python-enforceable real-time cutoff.",
+      "An unconfirmed durable journal can retain raw forensic state and requires separate review."
+    ]
+  },
+  "candidate_sha_source": "phase-05c-r5-1-head.txt in the hosted evidence artifact",
+  "hosted_workflow": "https://github.com/2013tib-droid/Xauusd/actions/workflows/phase-05c-r5-1.yml?query=branch%3Acodex%2Fphase-05c-r5-1-atomic-publication",
+  "pilot_readiness": "NO_GO"
+}

@@ -1,0 +1,14 @@
+# Original IQA defect tests (claude/xauusd-low-storage-qa-y278uh@6481e18) run unmodified against 00f5b01.
+# Each asserted the defect; failure = the asserted defect no longer occurs.
+== test_c_archive.py::test_backup_independence_is_only_a_label
+      1 6 failed in 3.49s
+      6 E           scripts.low_storage.drive.RemoteError: RECONCILIATION_REQUIRED: original publication reservation unavailable
+== test_c_archive.py::test_journal_loss_with_search_lag_creates_duplicate
+      1 1 failed in 2.95s
+      1 E           scripts.low_storage.drive.RemoteError: RECONCILIATION_REQUIRED: original publication reservation unavailable
+== test_a_storage.py::test_java_bounded_does_not_aggregate_bind_alias
+      1 1 failed in 2.28s
+      1 E       AssertionError: {'calls': 0, 'err': 'BOUNDED_STORAGE_REFUSED', 'out': ''}
+      1 E       assert (0 == 24)
+== test_d_replay.py::test_cli_partition_diagnostic_end_to_end
+      1 1 passed in 6.28s
