@@ -12,8 +12,8 @@ Pada 13 Desember 2026 API GitHub menampilkan repo publik dengan deskripsi kosong
 
 | Reader goal | Destination |
 |---|---|
-| Run a synthetic simulation | [README quick start](../../README.md) (currently Indonesian). After review of PRs #87 and #88, route to English Quickstart and Installation. |
-| Understand the research limits | [Engineering evidence](ENGINEERING_READINESS.md) and [release boundaries](RELEASE_POLICY.md) (Indonesian). Link the proposed English Limitations page once merged. |
+| Check synthetic bars | [English overview](../../README.md), [installation](INSTALLATION.md) and [quickstart](QUICKSTART.md) (Indonesian) |
+| Understand the research limits | [Engineering evidence](ENGINEERING_READINESS.md) and [release boundaries](RELEASE_POLICY.md) (Indonesian). [Limitations](LIMITATIONS.md) (English). |
 | Verify the Python and JavaScript results | [Fixture generator](../../web/tests/make_fixture.py) and [parity runner](../../web/tests/parity.mjs) |
 | Contribute safely | [Contribution guide](../../CONTRIBUTING.md) and [proposed starter tasks](PUBLIC_ROADMAP.md) (Indonesian) |
 

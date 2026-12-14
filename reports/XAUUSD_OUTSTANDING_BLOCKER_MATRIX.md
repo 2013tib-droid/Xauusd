@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.53, 13 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.56, 13 December 2026)
+
+> **v1.56 (Cloud 3 — L8 engineering, 12–13 Des).** B13/B20/L8: root cause DC-IQA-01 dipecah tiga (jam `GetTickCount64` 3.12, penjadwalan worker di bawah kontensi CPU, spawn dihitung ke deadline operasi); patch EDR-L8-01..04 (jam deadline `perf_counter_ns`, startup READY 10 dtk terpisah, `phase=` timeout, cleanup bernama) + 25 tes fault injection, **Linux saja, pending review independen**. Kontrak 150 ms dan stop sesi tidak diubah; EDR-L8-05 (anggaran 4 slot menyisakan < 10 ms untuk penjadwalan) menunggu keputusan owner. ENV-PWSH-01: fixture memakai PowerShell 5.1 bila `pwsh` tidak ada (berbasis kapabilitas, gagal-bukan-skip); CI hosted Windows hijau (5.1 + 7), pending native. CI hosted W-NAT 5/5 hijau pada `765091b` (bukan laptop). Paket uji native + preflight siap, belum dijalankan. L8 tetap **FAILED / PENDING NATIVE VERIFICATION**, DC-IQA-01 OPEN. [Laporan](XAUUSD_L8_NATIVE_RELIABILITY_20261212.md)
 
 > **v1.53 · [Laporan Cloud 2](XAUUSD_OA_NAT_03_TRANSFER_RECOVERY_20261212.md).** OA-NAT-03 OPEN. Perubahan versi selama pembacaan ulang mereproduksi penolakan di lingkungan sintetis. Penyebab di Drive belum terbukti. `VersionChanged` tetap menolak objek tanpa retry otomatis. Pemulihan transfer terputus baru diuji secara sintetis. B4 OPEN dan B7 NOT ESTABLISHED.
 

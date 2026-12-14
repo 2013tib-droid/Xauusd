@@ -13,14 +13,20 @@ record the decisions and outstanding evidence. No open-source license has been a
 
 ## Explore the framework
 
+With CPython 3.12, create a fresh environment using `python3 -m venv .venv`
+and activate it in Bash with `source .venv/bin/activate`.
+See [installation](docs/oss/INSTALLATION.md), [expected output](docs/oss/QUICKSTART.md)
+and [reproduction steps](docs/oss/REPRODUCIBLE_RESEARCH.md) in Indonesian.
+
 From the repository root in an activated Python virtual environment, use generated M15 bars.
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 -m xauusd.run --synthetic --strategy all
+python3 -m pip check
+python3 -m examples.oss.candles
 ```
 
-The example exercises the simulation with artificial prices. Its output provides no
+The example checks continuity and availability at close for 321 generated bars. Its output provides no
 evidence of market performance. Leave private data and the holdout untouched.
 
 | Research question | Where to look |
@@ -51,3 +57,14 @@ full risk can be considered. A failed stage requires stepping back.
 [The validation criteria](docs/oss/LIMITATIONS.md) explain why a CLI verdict cannot
 qualify a strategy. All existing approvals remain required. Stop if evidence or
 authorization is missing.
+
+## Contributions and distribution rights
+
+Share synthetic examples only. Report security concerns privately. Guides below are in Indonesian.
+
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- [Licensing](docs/oss/LEGAL_AND_LICENSING.md)
+- [Data distribution](docs/oss/DATA_DISTRIBUTION_POLICY.md)
+- [Public exposure](docs/oss/PUBLIC_EXPOSURE_POLICY.md)
+- [Release policy](docs/oss/RELEASE_POLICY.md)

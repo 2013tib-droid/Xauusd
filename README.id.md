@@ -37,11 +37,16 @@ sesudah berita berdampak tinggi (FOMC 30 menit sebelum hingga 60 menit sesudah).
 
 ## Mulai dengan data sintetis
 
+[Instalasi](docs/oss/INSTALLATION.md) · [Contoh pertama](docs/oss/QUICKSTART.md) · [Reproduksi](docs/oss/REPRODUCIBLE_RESEARCH.md)
+
+Periksa 321 candle M15 buatan di memori.
+
 Di lingkungan virtual Python, jalankan dari direktori utama repositori.
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 -m xauusd.run --synthetic --strategy all
+python3 -m pip check
+python3 -m examples.oss.candles
 ```
 
 Contoh ini hanya memeriksa perilaku perangkat lunak. Jangan membuka data privat
@@ -51,7 +56,7 @@ atau holdout. Filter tanggal tidak menjamin pemisahan fisik data.
 
 ```bash
 bash web/build.sh
-python3 -m http.server -d _site 8000   # lalu buka http://localhost:8000
+python3 -m http.server --bind 127.0.0.1 -d _site 8000   # lalu buka http://localhost:8000
 ```
 
 Harus lewat HTTP, bukan `file://` — halamannya memakai modul ES dan `fetch()`
@@ -129,3 +134,14 @@ verdikt CLI tidak memberi izin untuk maju. Kriteria [Phase 03C](configs/phase_03
 tetap berlaku secara terpisah. Ikuti [matriks kendala](reports/XAUUSD_OUTSTANDING_BLOCKER_MATRIX.md)
 dan Master Log. Jika bukti atau izin belum lengkap, hentikan proses.
 Lisensi sumber terbuka belum disetujui.
+
+## Kontribusi dan hak distribusi
+
+Gunakan hanya contoh sintetis. Laporkan masalah keamanan secara privat.
+
+- [Kontribusi](CONTRIBUTING.md)
+- [Keamanan](SECURITY.md)
+- [Lisensi](docs/oss/LEGAL_AND_LICENSING.md)
+- [Distribusi data](docs/oss/DATA_DISTRIBUTION_POLICY.md)
+- [Paparan publik](docs/oss/PUBLIC_EXPOSURE_POLICY.md)
+- [Kebijakan rilis](docs/oss/RELEASE_POLICY.md)
