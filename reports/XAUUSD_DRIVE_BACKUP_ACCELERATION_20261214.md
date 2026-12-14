@@ -2,7 +2,7 @@
 
 **OA-NAT-03 OPEN · B4 OPEN · B7 NOT ESTABLISHED.** Langkah laptop pertama adalah preflight dan pemeriksaan OAuth baca-saja di bawah. Usahakan sebelum 17 Desember. Tidak ada izin transfer data owner, pilot, akses holdout atau penghapusan.
 
-Basis main 14 Des `5644a43e89d02da526f4baac828788460df2dca2` (#86), kandidat kode `b82400d64487d3f88d62b9a98cae4237a784f48b` di `claude/drive-recovery-b7-20261214`. Daftar PR terbuka kosong saat diperiksa. Branch Cloud 1 dan Cloud 2 masih terlihat, komponen keduanya sudah ada di main. Tidak terlihat implementasi aktif yang bertabrakan. PR dokumentasi #92 muncul kemudian dan memakai v1.58. Paket 3 memakai v1.59. Rekonsiliasi tiga catatan progres saat integrasi.
+Basis main 14 Des `5644a43e89d02da526f4baac828788460df2dca2` (#86), kandidat kode `b82400d64487d3f88d62b9a98cae4237a784f48b` di `claude/drive-recovery-b7-20261214`. Daftar PR terbuka kosong saat diperiksa. Branch Cloud 1 dan Cloud 2 masih terlihat, komponen keduanya sudah ada di main. Tidak terlihat implementasi aktif yang bertabrakan. PR dokumentasi #92 muncul kemudian dan memakai v1.58. Paket 3 memakai v1.59. Rekonsiliasi dengan merge #92 (`2c5e826`) mempertahankan catatan v1.58 dan handoff Paket 3 pada SHA kode di atas. [CI low-storage](https://github.com/2013tib-droid/Xauusd/actions/runs/49197798847) lulus pada `834927b` sebelum rekonsiliasi.
 
 ## Diagnosis dan perubahan
 

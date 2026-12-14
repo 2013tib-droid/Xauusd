@@ -2,6 +2,18 @@
 
 > **v1.59 · [PAKET-3-20261214](XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md).** OA-NAT-03 dan B4 OPEN. Dua cacat terpisah diperbaiki dan teruji sintetis. B7 NOT ESTABLISHED. Belum ada bukti native atau review independen kandidat.
 
+**PAKET-6-20261214 · v1.58 · 14 Des 2026**
+
+Historis — Paket 2 dan kustodian menunggu D-01/D-02, D-TZ M15 dan B19 sebelum izin L5. Paket 4 menangani B17 (profil GOLD tersedia, biaya belum qualified) dan B6. Paket 1 meninjau Q22-F1, Q24-F1 dan EDR-L8. B16 menunggu D-B16-1..3 dan RQ-01 menunggu D6. Backtest dan Phase 04 BLOCKED (B2, B3, B17, P1–6, B5). P7 aktif.
+
+Realtime — Paket 5 native PENDING. B22 jam dan preflight → B20/L8 FAILED dan B8/B13 recovery terbuka → demo dan safety → B9 tertulis. Owner perlu memutuskan EDR-L8-01/05. Paket 3 menangani B4/OA-NAT-03 dan B7 NOT ESTABLISHED. Izin lane sintetis, backup owner dan pilot terpisah. Pilot dan paper/live NO-GO, profitabilitas UNKNOWN.
+
+Basis #86 5644a43e89d02da526f4baac828788460df2dca2. Saat v1.58, hasil Paket 1–4 masih ditunggu. Hasil sintetis Paket 3 tercatat di v1.59. Ringkasan lama di bawah adalah riwayat jika berbeda.
+
+[Graf dan bukti](XAUUSD_CRITICAL_PATH_ACCELERATION_20261214.md) · [Keputusan owner](XAUUSD_OWNER_DECISION_PACKAGE_20261214.md) · [Runbook laptop](XAUUSD_NATIVE_CONSOLIDATED_RUNBOOK_20261214.md) · [Checklist](XAUUSD_NEXT_MILESTONE_ACCEPTANCE_20261214.md)
+
+B1 diterima terbatas, B10/B12 tercatat closed. B15 on main, D5 perlu konfirmasi. B21 hanya memblokir ingest Windows. Rincian minimum tiap ID ada di graf.
+
 > **v1.57 (sprint akselerasi, cloud Linux).** B17: profil `GOLD` dari ekspor owner 11 Des dibuat (C3 DONE); `kelayakan` kini fail-closed (Q22-F1 FIX IMPLEMENTED) — USD 100 pada SL 12/21: 12/12 **TOLAK_MIN_LOT** di semua rate 0,5–7%, pasti walau komisi belum diketahui; stop-out 20% tidak membatasi pada lot minimum 1:1000. B17 tetap OPEN: komisi/slippage XM tertulis belum ada, Micro/Cent tidak ada di akun. B16/Q12: Q24 menerima kandidat Q12-F1/F2 dengan batasan; Q24-F1 (adaptive, MEDIUM) FIX IMPLEMENTED, review independen pending. Q3-F4 tidak lagi terbuka untuk kebijakan fixed. Gate lain tidak berubah. [Laporan sprint](XAUUSD_ACCELERATION_SPRINT_20261213.md)
 
 > **v1.56 (Cloud 3 — L8 engineering, 12–13 Des).** B13/B20/L8: root cause DC-IQA-01 dipecah tiga (jam `GetTickCount64` 3.12, penjadwalan worker di bawah kontensi CPU, spawn dihitung ke deadline operasi); patch EDR-L8-01..04 (jam deadline `perf_counter_ns`, startup READY 10 dtk terpisah, `phase=` timeout, cleanup bernama) + 25 tes fault injection, **Linux saja, pending review independen**. Kontrak 150 ms dan stop sesi tidak diubah; EDR-L8-05 (anggaran 4 slot menyisakan < 10 ms untuk penjadwalan) menunggu keputusan owner. ENV-PWSH-01: fixture memakai PowerShell 5.1 bila `pwsh` tidak ada (berbasis kapabilitas, gagal-bukan-skip); CI hosted Windows hijau (5.1 + 7), pending native. CI hosted W-NAT 5/5 hijau pada `765091b` (bukan laptop). Paket uji native + preflight siap, belum dijalankan. L8 tetap **FAILED / PENDING NATIVE VERIFICATION**, DC-IQA-01 OPEN. [Laporan](XAUUSD_L8_NATIVE_RELIABILITY_20261212.md)
