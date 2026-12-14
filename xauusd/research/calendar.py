@@ -41,5 +41,13 @@ class MarketCalendar:
                 return True
         return False
 
+    def contiguous(self, cursor, start):
+        """Evidence ending at ``cursor`` continues at ``start`` across known closures only.
+
+        Closures must be known by ``start`` (the reopen), matching the quote-side scheduled rule. An
+        unscheduled gap of any length is never bridged.
+        """
+        return cursor == start or self.covers(cursor, start, start)
+
     def overlaps(self, start, end, as_of):
         return any(c.known_at <= as_of and c.start < end and start < c.end for c in self.closures)

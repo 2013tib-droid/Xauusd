@@ -71,7 +71,8 @@ class Execution:
         timely = (q is not None and q.valid() and q.timestamp == bar.opens_at
                   and (q.bid, q.ask) == (bar.bid.open, bar.ask.open))
         for position in self.positions[:]:
-            if position.stop_covered_until != bar.opens_at or bar.opens_at >= position.deadline:
+            if (not self.calendar.contiguous(position.stop_covered_until, bar.opens_at)
+                    or bar.opens_at >= position.deadline):
                 continue
             side, plan = position.side, position.plan
             adverse = bar.bid.low if side == 1 else bar.ask.high
