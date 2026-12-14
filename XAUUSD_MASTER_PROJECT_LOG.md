@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.60 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.61 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**v1.61 · [PAKET-7-20261214](reports/XAUUSD_PAKET7_DRIVE_INDEPENDENT_QA_20261214.md) · 14 Des.** Dua perbaikan Drive lulus QA sintetis. OA-NAT-03 dan B4 OPEN menunggu preflight, lane A/B/C dan review trace. P7-01 LOW, dua tes gagal karena restore S3 membuat target sebelum menolak pin cacat. C1-25 parsial, B7 NOT ESTABLISHED. Tanpa izin transfer owner atau eviction.
+
 **v1.60 (PAKET-2-20261214, kualifikasi data historis, cloud Linux, sintetis):** basis main `5644a43` (merge #86). Tidak ada gate berubah: Phase 04 **BLOCKED**, L5 **BLOCKED**, data historis **NOT QUALIFIED**, holdout tersegel. Baru: paket `xauusd/kualifikasi/` (integritas M1, agregasi M1→M5/M15 dengan status LENGKAP/PARSIAL/TERPOTONG, konversi zona eksplisit tanpa default yang menolak jam DST ambigu, manifest provenance + hash kanonik, pemisah partisi fail-closed bermandat, kalender §7 tri-state BLACKOUT/CLEAR/UNKNOWN), checklist mesin `configs/historical_readiness.json` (exit 3 BLOCKED, 15 gate belum VERIFIED) dan `configs/historical_calendar_sources.json` (B3 NOT_QUALIFIED); 63 tes sintetis baru. Temuan rekonsiliasi: (1) D-01 menyangkut **validasi 2023–2024 + holdout** di `df7bcb69…`; berkas development 2020–2022 sudah terpisah, jadi L5 tidak bergantung pada D-01; (2) B19 dipecah: B19-2021 (9 Agu 2021 01:45 server = 2021-08-08 22:45 UTC, jendela development, tidak sensitif Athens/NY+7) PENDING pembanding independen, B19-2026 tetap BLOCKED (holdout); (3) keputusan D-TZ hanya untuk SHA M1 `a5d935ee…`, M15 `335d2db9…` dan 2023+ PENDING. Host resmi Fed/BLS/BEA/DOL/LBMA/CME/OANDA/HistData ditolak proxy cloud pada 14 Des; hanya dua halaman Dukascopy terbaca. Alat **same-author, pending review independen (Q25)**. [Laporan Paket 2](reports/XAUUSD_HISTORICAL_ACCELERATION_20261214.md)
 
 **v1.59 · [PAKET-3-20261214](reports/XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md) · 14 Des.** OA-NAT-03 dan B4 OPEN. Perbaikan jurnal dan mutasi sumber VERIFIED SYNTHETIC. B7 NOT ESTABLISHED. Penulis dan restore S3 terbatas G1-DEV dengan mock. Tidak ada transfer owner, akses holdout, izin penghapusan atau pilot. Verifikasi native dan review independen kandidat masih diperlukan. Rekonsiliasi dengan #92 (v1.58) pada `2c5e826`.
@@ -763,6 +765,10 @@ Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb
 - Phase 02B, main `5644a43e89d02da526f4baac828788460df2dca2`, kode `b82400d64487d3f88d62b9a98cae4237a784f48b`, branch `claude/drive-recovery-b7-20261214`. Dua tes gagal pada basis lalu lulus. Linux 65 lulus terarah, regresi 191 lulus dan 5 khusus Windows dilewati, keduanya dengan satu xfail ketat lama. Penyebab native belum diketahui.
 - C1-20 tetap memblokir manifest lama. C1-25 parsial, dua SHA akuisisi saja. N6, keputusan tujuan independen dan bukti restore dengan akses primer dinonaktifkan masih terbuka. Tidak ada perubahan kebijakan retensi.
 
+### 14 Desember 2026 — PAKET-7-20261214 (v1.61)
+- Phase 02B · codex/independent-drive-qa-20261214 · main f15115538d92d8fe4ce35e6757c9446879114ba2 (#94), QA 13839e6357f3419faf671448739fc42149ed8898. [Bukti dan handoff](reports/XAUUSD_PAKET7_DRIVE_INDEPENDENT_QA_20261214.md).
+- Linux sintetis. Target 65 lulus, regresi 191 lulus, 5 skip Windows, masing-masing satu strict xfail. Arsip 59 dan 45 lulus di luar sweep. Tes baru 4 lulus dan 2 gagal. Engineering perlu menolak pin S3 invalid sebelum staging. Tidak ada penerimaan native atau operasional.
+
 ## 5. Next actions — ordered gates
 
 0. **v1.60 delta.** Review independen Q25. Owner: D-TZ tertulis untuk `335d2db9…` (O1), izin L5 (O2), akun demo Dukascopy + ekspor JForex 2021-08-08 22:00–2021-08-09 00:00 UTC dan toleransi B19 sebelum melihat data (O3–O4), jalur D-01 (ekspor ulang MT5 2023–2024 disarankan) setelah D-TZ 2023+ (O6), sumber kalender dan definisi FED_CHAIR (O7), izin host resmi untuk sensus kalender (O8). [Daftar lengkap](reports/XAUUSD_HISTORICAL_ACCELERATION_20261214.md)
@@ -878,6 +884,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
 | 1.60 | 2026-12-14 | PAKET-2-20261214: tooling kualifikasi historis `xauusd/kualifikasi` + checklist mesin, 63 tes sintetis; D-01 dikoreksi ke validasi/holdout, B19 dipecah 2021/2026, D-TZ per SHA; tidak ada gate berubah. |
+| 1.61 | 2026-12-14 | PAKET-7-20261214 · QA Drive sintetis dan P7-01, B4/B7 tetap terbuka. |
 | 1.59 | 2026-12-14 | PAKET-3-20261214 · Jurnal Drive, verifikasi sumber, backup dan restore G1-DEV sintetis. B4 OPEN, B7 NOT ESTABLISHED. |
 | 1.58 | 2026-12-14 | PAKET-6-20261214 · baseline dua jalur, keputusan, runbook dan acceptance. Label sprint 1.54 di bawah merujuk entri 1.57 setelah renumber #86. |
 | 1.54 | 2026-12-13 | Sprint akselerasi: Q22-F1 verdict fail-closed + stop-out di `kelayakan`, C3 profil `GOLD` dari ekspor owner, validasi jurnal spek lot, kunci Q23-F1, Q24: Q12-F1/F2 ACCEPTED WITH LIMITATIONS, Q24-F1 (adaptive) FIX IMPLEMENTED menunggu review. [Laporan](reports/XAUUSD_ACCELERATION_SPRINT_20261213.md) |
