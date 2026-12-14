@@ -1,7 +1,7 @@
 # PAKET-13B-20261214 — B19-2021, bukti harga historis independen
 
 14 Desember 2026. Basis main `b35164f` (merge #100, log v1.67). PR #95–#101 sudah merge saat diperiksa; PR #102
-(DQA-R-01) terbuka dan memakai nomor log 1.68, jadi paket ini memakai **v1.69**. Lanjutan dari
+(DQA-R-01) terbuka dan memakai nomor log 1.68 dan PR #103 (P7-01) memakai 1.69, jadi paket ini memakai **v1.70**. Lanjutan dari
 [PAKET-13 / PR #99](XAUUSD_B19_2021_CORROBORATION_20261214.md) (merge `2074f07`). Bukti berita di sana tidak diulang.
 
 **Status: B19-2021 tetap EVENT CORROBORATED / PENDING.** Tidak ada feed bid/ask independen yang diambil. Tidak ada
