@@ -13,7 +13,7 @@ import signal
 from struct import Struct
 import sys
 from threading import Thread
-from time import monotonic, monotonic_ns
+from time import monotonic, monotonic_ns, perf_counter_ns
 
 from ..adapters import AdapterError
 from .batch import ClockAnomaly, MT5TickBatchAdapter, Page, Tick
@@ -29,8 +29,44 @@ RECOVERY_CALLS = 4
 RECOVERY_FRACTION = 0.8
 RECOVERY_SCHEDULING_RESERVE = 0.005
 FOREGROUND_TIMEOUT = 0.75
+# Startup budget: spawn, interpreter import and factory construction, ending
+# with the READY handshake. It is separate from every operation deadline, so
+# platform spawn cost (Windows ``spawn``: 1.4-4.5 s measured on the owner
+# laptop, 12 Dec 2026) is never charged to ``connect`` or to a recovery read.
+STARTUP_TIMEOUT = 10.0
+READY_TOKEN = 0
+# Cleanup budget of ``close``: graceful close, terminate, kill, reader join.
+CLOSE_GRACE = 0.05
+TERMINATE_WAIT = 0.25
+KILL_WAIT = 0.5
+READER_WAIT = 0.25
 TIMING_FRAME = Struct("!QQQ")
 LOG = logging.getLogger(__name__)
+# Deadline clock (DC-IQA-01, EDR-L8-01). ``time.monotonic`` on CPython < 3.13
+# for Windows is GetTickCount64 (15.625 ms ticks, observed lagging by up to
+# 18 ms), which fired the 150 ms recovery deadline after 131.6-148.8 ms of
+# real time. ``perf_counter_ns`` is QueryPerformanceCounter on Windows and
+# CLOCK_MONOTONIC on Linux: high resolution, monotonic and system-wide, so
+# child stamps and parent deadlines are comparable. The budget is unchanged;
+# only its measurement becomes exact.
+_clock_ns = perf_counter_ns
+
+
+def timeout_phase(token, progress, dispatched):
+    """Classify where an expired request was, from the child's progress stamps.
+
+    ``admission``: the child had not begun this request (scheduling of the
+    worker, or request IPC). ``execution``: the SDK call was in progress.
+    ``reply``: the child finished; serialization, reply IPC or parent
+    scheduling consumed the remainder. Stamps are diagnostic only: they never
+    extend a deadline.
+    """
+    stamped, started, finished, serialized = progress
+    if stamped != token or started < dispatched:
+        return "admission"
+    if finished < started:
+        return "execution"
+    return "reply"
 
 
 def _parent_watch():
@@ -47,9 +83,10 @@ def _worker(pipe, factory, args, parent_pid):
     factory_args, progress = args
     adapter = factory(*factory_args)
     try:
+        pipe.send_bytes(mp.reduction.ForkingPickler.dumps((READY_TOKEN, "ready", os.getpid())))
         while True:
             token, operation, params = mp.reduction.ForkingPickler.loads(pipe.recv_bytes(MAX_REQUEST))
-            started = monotonic_ns()
+            started = _clock_ns()
             progress[0], progress[1] = token, started
             try:
                 if operation == "connect":
@@ -57,6 +94,7 @@ def _worker(pipe, factory, args, parent_pid):
                     result = adapter.account, adapter.instrument
                 elif operation == "pages":
                     low, high, max_calls = params
+                    # Data-path durations stay on the collector clock (ReadClock), not the deadline clock.
                     result = adapter.pages(low, high, max_calls=max_calls, timer_ns=monotonic_ns)
                 elif operation == "native":
                     result = adapter.native_bid_m1(*params)
@@ -70,11 +108,11 @@ def _worker(pipe, factory, args, parent_pid):
                 reply = token, "clock", str(error)
             except AdapterError as error:
                 reply = token, "adapter", str(error)
-            finished = progress[2] = monotonic_ns()
+            finished = progress[2] = _clock_ns()
             frame = mp.reduction.ForkingPickler.dumps(reply)
             if len(frame) + TIMING_FRAME.size > MAX_REPLY:
                 frame = mp.reduction.ForkingPickler.dumps((token, "adapter", "SDK_REPLY_LIMIT"))
-            serialized = progress[3] = monotonic_ns()
+            serialized = progress[3] = _clock_ns()
             pipe.send_bytes(bytes(frame) + TIMING_FRAME.pack(started, finished, serialized))
     except (EOFError, OSError):
         pass
@@ -134,6 +172,8 @@ class SDKWorker:
         self.delivery = None
         self.progress = None
         self.close_job = None
+        self.timeout_phases = Counter()
+        self.startup_ns = None
 
     @property
     def failures(self):
@@ -168,12 +208,41 @@ class SDKWorker:
         if self.generations:
             self.restarts += 1
         self.generations += 1
+        began = _clock_ns()
+        reason = self._await_ready(pipe, process)
+        if reason is not None:
+            LOG.debug("sdk_startup outcome=%s elapsed_ns=%s budget_ns=%s",
+                      reason, _clock_ns() - began, int(STARTUP_TIMEOUT * 1e9))
+            self._failed(reason)
+        self.startup_ns = _clock_ns() - began
+        LOG.debug("sdk_startup outcome=READY elapsed_ns=%s budget_ns=%s",
+                  self.startup_ns, int(STARTUP_TIMEOUT * 1e9))
+
+    def _await_ready(self, pipe, process):
+        """Wait for the child's READY frame within the startup budget."""
+        deadline = _clock_ns() + int(STARTUP_TIMEOUT * 1e9)
+        while not self.stop.is_set():
+            remaining = (deadline - _clock_ns()) / 1e9
+            if remaining <= 0:
+                return "SDK_STARTUP_TIMEOUT"
+            try:
+                if not pipe.poll(min(remaining, 0.05)):
+                    continue
+                reply = mp.reduction.ForkingPickler.loads(pipe.recv_bytes(MAX_REQUEST))
+            except Exception:
+                return "SDK_STARTUP_FAILED"
+            if (type(reply) is tuple and len(reply) == 3 and type(reply[0]) is int
+                    and reply[0] == READY_TOKEN and reply[1] == "ready"
+                    and type(reply[2]) is int and reply[2] == process.pid):
+                return None
+            return "SDK_STARTUP_FAILED"
+        return "SDK_STOPPING"
 
     def _receive(self, pipe, result):
         try:
             frame = pipe.recv_bytes(MAX_REPLY)
             reply = mp.reduction.ForkingPickler.loads(frame)
-            self.delivery = TIMING_FRAME.unpack(frame[-TIMING_FRAME.size:]), monotonic_ns()
+            self.delivery = TIMING_FRAME.unpack(frame[-TIMING_FRAME.size:]), _clock_ns()
             result.put(reply)
         except Exception:
             result.put(None)
@@ -189,10 +258,11 @@ class SDKWorker:
     def request(self, operation, *params, timeout):
         if self.stop.is_set():
             raise AdapterError("SDK_STOPPING")
-        dispatched = monotonic_ns()
-        deadline = dispatched / 1e9 + timeout
         if self.process is None:
+            # Startup has its own budget; the operation deadline starts after READY.
             self._start()
+        dispatched = _clock_ns()
+        deadline = dispatched + int(timeout * 1e9)
         self.token += 1
         payload = mp.reduction.ForkingPickler.dumps((self.token, operation, params))
         if len(payload) > MAX_REQUEST:
@@ -203,12 +273,12 @@ class SDKWorker:
             self.progress[:] = (0, 0, 0, 0)
             self.reader = Thread(target=self._exchange, args=(self.pipe, payload, result), daemon=True)
             self.reader.start()
-            while not self.stop.is_set() and (remaining := deadline - monotonic()) > 0:
+            while not self.stop.is_set() and (remaining := (deadline - _clock_ns()) / 1e9) > 0:
                 try:
                     reply = result.get(timeout=min(remaining, 0.05))
                 except Empty:
                     continue
-                if monotonic() >= deadline:
+                if _clock_ns() >= deadline:
                     break
                 if (type(reply) is not tuple or len(reply) != 3 or type(reply[0]) is not int
                         or type(reply[1]) is not str or reply[1] not in ("ok", "clock", "adapter")):
@@ -218,7 +288,7 @@ class SDKWorker:
                 _, status, value = reply
                 self.reader.join()
                 self.reader = None
-                consumed = monotonic_ns()
+                consumed = _clock_ns()
                 if self.delivery is not None:
                     (started, finished, serialized), delivered = self.delivery
                     if dispatched <= started <= finished <= serialized <= delivered <= consumed:
@@ -243,11 +313,13 @@ class SDKWorker:
         except (EOFError, OSError):
             self._failed("SDK_INTERRUPTED_IPC")
         if not self.stop.is_set():
-            token, started, finished, serialized = self.progress[:]
-            LOG.debug("sdk_deadline operation=%s recovery=%s deadline_ns=%s elapsed_ns=%s "
+            token, started, finished, serialized = progress = tuple(self.progress[:])
+            phase = timeout_phase(self.token, progress, dispatched)
+            self.timeout_phases[phase] += 1
+            LOG.debug("sdk_deadline operation=%s recovery=%s phase=%s deadline_ns=%s elapsed_ns=%s "
                       "worker_started_ns=%s worker_finished_ns=%s worker_serialized_ns=%s",
-                      operation, operation == "pages" and params[2] == 4, int(timeout * 1e9),
-                      monotonic_ns() - dispatched,
+                      operation, operation == "pages" and params[2] == 4, phase, int(timeout * 1e9),
+                      _clock_ns() - dispatched,
                       started - dispatched if token == self.token and started >= dispatched else None,
                       finished - dispatched if token == self.token and finished >= dispatched else None,
                       serialized - dispatched if token == self.token and serialized >= dispatched else None)
@@ -270,17 +342,17 @@ class SDKWorker:
                 self.pipe.send_bytes(mp.reduction.ForkingPickler.dumps((self.token, "close", ())))
             except (OSError, EOFError):
                 pass
-            self.process.join(0.05)
+            self.process.join(CLOSE_GRACE)
         if self.process.is_alive():
             self.process.terminate()
-            self.process.join(0.25)
+            self.process.join(TERMINATE_WAIT)
         if self.process.is_alive():
             self.process.kill()
-            self.process.join(0.5)
+            self.process.join(KILL_WAIT)
         if self.process.is_alive():
             raise RuntimeError("SDK worker failed to terminate")
         if self.reader is not None:
-            self.reader.join(0.25)
+            self.reader.join(READER_WAIT)
             self.reader = None
         self.pipe.close()
         if self.close_job is not None:
