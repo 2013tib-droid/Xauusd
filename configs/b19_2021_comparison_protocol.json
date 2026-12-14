@@ -1,0 +1,52 @@
+{
+  "id": "B19-2021-PROTOKOL-BANDING",
+  "versi": 1,
+  "penanda": "PAKET-13B-20261214",
+  "status": "PROPOSED",
+  "disetujui_oleh": null,
+  "keputusan_owner_ref": null,
+  "disetujui_utc": null,
+  "catatan_status": "Usulan. Toleransi diambil apa adanya dari Paket 2 §6 langkah 4 dan BELUM disetujui owner. Skrip banding menolak membaca harga selama status bukan APPROVED dan berkas ini belum di-commit bersih.",
+  "instrumen": "XAU/USD",
+  "periode": "development",
+  "jendela_akuisisi_utc": ["2021-08-08T22:00:00Z", "2021-08-09T00:00:00Z"],
+  "bar_target_utc": ["2021-08-08T22:45:00Z", "2021-08-08T23:00:00Z"],
+  "jendela_banding_utc": ["2021-08-08T22:15:00Z", "2021-08-08T23:30:00Z"],
+  "xm": {
+    "zona_server": "Europe/Athens",
+    "catatan_zona": "Athens dan NY+7 sama-sama UTC+3 pada 8-9 Agustus 2021; bar 01:45 server = 22:45 UTC.",
+    "sisi_harga": "BID",
+    "m15_dilaporkan": {"open": "1753.56", "high": "1753.56", "low": "1680.44", "close": "1680.44"}
+  },
+  "pembanding": {
+    "sisi_utama": "BID",
+    "sisi_konteks": "ASK",
+    "resolusi_minimum": "M1"
+  },
+  "kriteria": {
+    "ambang_usd": "1700",
+    "toleransi_waktu_menit": 1,
+    "toleransi_low_usd": "5",
+    "toleransi_range_relatif": "0.15"
+  },
+  "definisi": {
+    "menit_tembus": "Menit M1 pertama di jendela banding yang low BID-nya < ambang_usd.",
+    "low_target": "Low BID terendah di bar target (agregasi M1, bukan bar M15 broker).",
+    "low_per_menit": "Selisih absolut terbesar low BID per menit atas menit yang ada di kedua sumber di dalam bar target.",
+    "range_target": "High BID dikurangi low BID bar target; selisih dibagi range XM.",
+    "menit_pulih": "Menit M1 pertama sesudah menit_tembus yang close BID-nya >= ambang_usd, di dalam jendela akuisisi; null bila tidak pernah.",
+    "kelengkapan": "Bar target dan tetangga harus LENGKAP menurut xauusd.kualifikasi.agregasi; selain itu TIDAK_DAPAT_DIBANDINGKAN."
+  },
+  "aturan_disposisi": {
+    "KONSISTEN": "Semua kriteria dalam toleransi, provenance lengkap, bar target LENGKAP di kedua sumber.",
+    "BERBEDA": "Data lengkap tetapi minimal satu kriteria di luar toleransi.",
+    "TIDAK_DAPAT_DIBANDINGKAN": "Provenance kurang, sisi harga tidak cocok, data di luar jendela akuisisi, atau bar target tidak LENGKAP.",
+    "catatan": "Keluaran skrip adalah usulan. Disposisi final ditulis kustodian. Candle XM tidak pernah diubah atau dihapus."
+  },
+  "pengungkapan_bukti_berita": "Sebelum protokol ini dibekukan, PAKET-13 (PR #99) sudah mencatat laporan publik: WGC (~4% dalam 15 menit, di bawah USD 1700), Reuters (low spot 1684,37), FOREX.com (~USD 73 dalam sepuluh menit mulai ~22:50 UTC). Penetapan toleransi oleh owner harus memperhitungkan bahwa angka-angka ini sudah diketahui.",
+  "larangan": [
+    "Tidak ada B19-2026, holdout atau berkas campuran tersegel.",
+    "Tidak ada data mentah di repo; hanya SHA, parameter, selisih dan disposisi.",
+    "Tidak ada backtest, pilot atau trading."
+  ]
+}
