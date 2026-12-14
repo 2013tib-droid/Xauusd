@@ -1,0 +1,22 @@
+{
+  "skema": "xauusd-historical-calendar-sources/v1",
+  "penanda": "PAKET-2-20261214",
+  "jendela_utc": {"mulai": "2020-01-01T00:00:00Z", "akhir": "2026-12-01T00:00:00Z"},
+  "bulan": 83,
+  "status": "NOT_QUALIFIED",
+  "aturan": "Keluarga dan jendela dibekukan dari TRADING_PLAN §7 (xauusd/kualifikasi/kalender.py KELUARGA). Sel keluarga×bulan tanpa sensus otoritas = UNKNOWN; UNKNOWN memblokir, tidak pernah CLEAR.",
+  "keluarga": {
+    "FOMC": {"otoritas": "Board of Governors of the Federal Reserve System", "sumber_jadwal": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "sumber_historis": "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm", "jam_lokal_bukti": "press release per keputusan (sampel 14 Des 2022: 14:00 ET, Q10)", "zona": "America/New_York", "kasus_khusus": ["aksi tak terjadwal (mis. Maret 2020) — known_at = waktu publikasi, tidak ada blackout pra-rilis yang bisa dibuktikan", "SEP hanya di rapat tertentu; tetap satu event gabungan 30/60"], "akses_cloud_20261214": "DITOLAK proxy (host tidak di allowlist)", "akses_q10_20261211": "HTTP 200"},
+    "CPI": {"otoritas": "BLS", "sumber_jadwal": "https://www.bls.gov/schedule/news_release/cpi.htm", "sumber_historis": "https://www.bls.gov/bls/news-release/ (arsip rilis per tanggal)", "jam_lokal_bukti": "08:30 ET (sampel CPI 13 Des 2022, Q10)", "zona": "America/New_York", "kasus_khusus": ["shutdown Okt–Nov 2025: rilis dijadwalkan ulang/dibatalkan — wajib dari pengumuman BLS, belum diverifikasi sesi ini"], "akses_cloud_20261214": "DITOLAK proxy", "akses_q10_20261211": "HTTP 200"},
+    "NFP": {"otoritas": "BLS (Employment Situation)", "sumber_jadwal": "https://www.bls.gov/schedule/news_release/empsit.htm", "sumber_historis": "https://www.bls.gov/bls/news-release/empsit.htm", "jam_lokal_bukti": "08:30 ET (sampel 2 Des 2022, Q10)", "zona": "America/New_York", "kasus_khusus": ["shutdown 2025 sama seperti CPI"], "akses_cloud_20261214": "DITOLAK proxy", "akses_q10_20261211": "HTTP 200"},
+    "PPI": {"otoritas": "BLS", "sumber_jadwal": "https://www.bls.gov/schedule/news_release/ppi.htm", "zona": "America/New_York", "akses_cloud_20261214": "DITOLAK proxy"},
+    "RETAIL_SALES": {"otoritas": "U.S. Census Bureau", "sumber_jadwal": "https://www.census.gov/economic-indicators/", "zona": "America/New_York", "akses_cloud_20261214": "tidak diuji (bukan allowlist)"},
+    "PCE": {"otoritas": "BEA (Personal Income and Outlays)", "sumber_jadwal": "https://www.bea.gov/news/schedule", "zona": "America/New_York", "akses_cloud_20261214": "DITOLAK proxy"},
+    "FED_CHAIR": {"otoritas": "Federal Reserve (speeches & testimony)", "sumber_jadwal": "https://www.federalreserve.gov/newsevents/speeches-testimony.htm", "zona": "America/New_York", "kasus_khusus": ["jadwal pidato sering diumumkan mendadak; known_at wajib dari arsip kalender Fed, bila tidak ada = UNKNOWN"], "akses_cloud_20261214": "DITOLAK proxy"},
+    "JOBLESS_CLAIMS": {"otoritas": "U.S. Department of Labor (ETA)", "sumber_jadwal": "https://oui.doleta.gov/unemploy/claims.asp", "zona": "America/New_York", "tindakan_plan": "KETATKAN_SL (§7: boleh trading)", "akses_cloud_20261214": "DITOLAK proxy"}
+  },
+  "kandidat_vendor": [
+    {"nama": "Trading Economics", "peran": "vendor tunggal kandidat", "status": "belum ada penawaran tertulis / manifest cakupan", "biaya": "berbayar — tidak diunduh tanpa persetujuan"},
+    {"nama": "MetaQuotes MT5 calendar", "peran": "fallback terminal (jam server)", "status": "perlu ekspor owner + peta offset historis independen"}
+  ]
+}
