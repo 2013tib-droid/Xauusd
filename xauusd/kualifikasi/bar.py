@@ -140,6 +140,8 @@ def periksa_m1(bars, mulai, akhir, penutupan=()):
     `mulai`/`akhir` adalah jendela UTC [mulai, akhir) yang diklaim sumber.
     """
     h = HasilIntegritas(jumlah_bar=len(bars))
+    if not bars:
+        h.temuan.append(Temuan("DATA_KOSONG", mulai))
     sebelum = None
     ada = set()
     for b in bars:
@@ -226,11 +228,12 @@ def agregasi(bars, menit, mulai, akhir, penutupan=()):
     hasil = []
     for awal in sorted(keranjang):
         isi = keranjang[awal]
-        harap = sum(1 for i in range(menit)
-                    if dalam_sesi(awal + i * MENIT, penutupan))
+        sesi = {awal + i * MENIT for i in range(menit)
+                if dalam_sesi(awal + i * MENIT, penutupan)}
+        harap = len(sesi)
         if awal < mulai or awal + lebar > akhir:
             status = "TERPOTONG"
-        elif len(isi) < harap:
+        elif {b.ts for b in isi} != sesi:
             status = "PARSIAL"
         else:
             status = "LENGKAP"

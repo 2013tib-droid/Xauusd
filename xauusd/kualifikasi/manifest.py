@@ -44,12 +44,21 @@ def baca_json_ketat(path):
 
 def periksa_provenance(m):
     """Kembalikan (status, kekurangan). Status QUALIFIABLE hanya bila tak ada kekurangan."""
-    kurang = [k for k in PROVENANCE_WAJIB if m.get(k) in _KOSONG]
-    if m.get("sisi_harga") not in _KOSONG and m.get("sisi_harga") not in SISI_HARGA:
+    kurang = [k for k in PROVENANCE_WAJIB if k != "hak_simpan" and
+              (not isinstance(m.get(k), str) or m[k].strip().lower() in _KOSONG)]
+    if "lisensi_ref" not in kurang and m["lisensi_ref"].strip().lower() in {
+            "false", "no", "tidak", "denied", "none", "n/a", "0", "pending"}:
+        kurang.append("lisensi_ref")
+    # Kontrak fixture sintetis B19 terpisah dari hak penyimpanan data asli.
+    sintetis = (m.get("provider") == "SINTETIS" and m.get("metode_ekspor") == "fixture"
+                and m.get("hak_simpan") == m.get("lisensi_ref") == "sintetis")
+    if not sintetis and m.get("hak_simpan") is not True:
+        kurang.append("hak_simpan")
+    if "sisi_harga" not in kurang and m["sisi_harga"] not in SISI_HARGA:
         kurang.append("sisi_harga:tidak_dikenal")
     sha = m.get("sha256")
-    if sha not in _KOSONG and (len(str(sha)) != 64 or any(c not in "0123456789abcdef" for c in str(sha))):
+    if "sha256" not in kurang and (len(str(sha)) != 64 or any(c not in "0123456789abcdef" for c in str(sha))):
         kurang.append("sha256:format")
-    if m.get("reviewer") not in _KOSONG and m.get("reviewer") == m.get("penulis"):
+    if "reviewer" not in kurang and m.get("reviewer") == m.get("penulis"):
         kurang.append("reviewer:tidak_independen")
     return ("QUALIFIABLE" if not kurang else "NOT_QUALIFIED"), kurang

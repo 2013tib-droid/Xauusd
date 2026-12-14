@@ -19,8 +19,10 @@ Aturan:
 - Teks baris (string desimal, CRLF, encoding + BOM) dipertahankan apa adanya.
 """
 from datetime import datetime, timedelta, timezone
+import hashlib
 import io
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -61,6 +63,10 @@ def validasi_mandat(m, *, zona, mandat_asli, sekarang):
     hilang = [k for k in FIELD_MANDAT if k not in m or m[k] in (None, "", [])]
     if hilang:
         raise PemisahanDitolak("METADATA", f"field mandat hilang: {', '.join(hilang)}")
+    ident = m["mandat_id"]
+    if (not isinstance(ident, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", ident)
+            or re.fullmatch(r"CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]", ident, re.I)):
+        raise PemisahanDitolak("METADATA", "mandat_id bukan nama berkas aman")
     if m["tujuan"] not in PARTISI:
         raise PemisahanDitolak("IZIN", f"tujuan {m['tujuan']!r} ditolak; hanya development/validation")
     wajib = {"hash_sumber", "pisah_" + m["tujuan"]}
@@ -79,7 +85,7 @@ def validasi_mandat(m, *, zona, mandat_asli, sekarang):
             raise PemisahanDitolak("IZIN", "reviewer harus berbeda dari pemberi mandat")
     if m["zona"] != zona:
         raise PemisahanDitolak("METADATA", f"zona argumen {zona!r} != zona mandat {m['zona']!r}")
-    if m["timeframe_menit"] not in (1, 5, 15):
+    if type(m["timeframe_menit"]) is not int or m["timeframe_menit"] not in (1, 5, 15):
         raise PemisahanDitolak("METADATA", "timeframe_menit harus 1, 5 atau 15")
     j = m["jendela_utc"]
     if not isinstance(j, dict) or set(j) != {"mulai", "akhir"}:
@@ -89,6 +95,8 @@ def validasi_mandat(m, *, zona, mandat_asli, sekarang):
     if not (lo <= mulai < akhir <= hi):
         raise PemisahanDitolak("PARTISI", f"jendela {m['tujuan']} harus di dalam "
                                           f"[{lo.date()}, {hi.date()}) UTC")
+    if any(t.second or t.microsecond or t.minute % m["timeframe_menit"] for t in (mulai, akhir)):
+        raise PemisahanDitolak("WAKTU", "jendela tidak sejajar timeframe")
     assert akhir <= AWAL_HOLDOUT
     if _utc(m["kedaluwarsa_utc"], "kedaluwarsa_utc") <= sekarang:
         raise PemisahanDitolak("IZIN", "mandat kedaluwarsa")
@@ -125,17 +133,17 @@ def pisah(sumber, mandat_path, keluar, *, zona, mandat_asli=False, sekarang=None
     if sumber.resolve().parent == keluar_abs.parent and sumber.resolve() == keluar_abs:
         raise PemisahanDitolak("OVERWRITE", "keluaran sama dengan sumber")
     try:
-        _ = server_ke_utc(datetime(2021, 1, 4), zona)
+        server_ke_utc(datetime(2021, 1, 4), zona)
+        versi_zona = tzdata_version(zona)
     except ZonaTidakSah as exc:
         raise PemisahanDitolak("METADATA", str(exc)) from exc
-
     st0 = sumber.stat()
     sha0 = sha256_berkas(sumber)
     if sha0 != mandat["sumber_sha256"]:
         raise PemisahanDitolak("DIGEST", "SHA sumber tidak cocok dengan mandat")
 
     lebar = timedelta(minutes=mandat["timeframe_menit"])
-    keluar.mkdir()
+    keluar.mkdir(mode=0o700)
     tmp = keluar / ".sedang-ditulis"
     try:
         hasil = _salin_jendela(sumber, tmp, mandat, zona, mulai, akhir, lebar)
@@ -145,7 +153,12 @@ def pisah(sumber, mandat_path, keluar, *, zona, mandat_asli=False, sekarang=None
             raise PemisahanDitolak("DIGEST", "sumber berubah selama pemisahan")
         nama = f"{mandat['mandat_id']}.{mandat['tujuan']}.csv"
         final = keluar / nama
-        os.rename(tmp, final)
+        # Publikasi eksklusif, tanpa mengganti tujuan yang sudah ada.
+        os.link(tmp, final)
+        tmp.unlink()
+        sha_keluar = sha256_berkas(final)
+        if sha_keluar != hasil["sha256"]:
+            raise PemisahanDitolak("DIGEST", "byte keluaran berbeda dari bar yang disalin")
         os.chmod(final, 0o444)
         manifest = {
             "jenis": "xauusd-kualifikasi/pemisahan/v1",
@@ -154,10 +167,10 @@ def pisah(sumber, mandat_path, keluar, *, zona, mandat_asli=False, sekarang=None
             "mandat_digest": digest(mandat),
             "sintetis": mandat["sintetis"],
             "sumber": {"sha256": sha0, "ukuran": st0.st_size},
-            "keluaran": {"berkas": nama, "sha256": sha256_berkas(final), **hasil},
-            "identik_dengan_sumber": sha256_berkas(final) == sha0,
+            "keluaran": {"berkas": nama, **hasil},
+            "identik_dengan_sumber": sha_keluar == sha0,
             "zona": zona,
-            "versi_tzdata": tzdata_version(),
+            "versi_tzdata": versi_zona,
             "jendela_utc": mandat["jendela_utc"],
             "timeframe_menit": mandat["timeframe_menit"],
             "versi_alat": _git_sha(),
@@ -184,13 +197,20 @@ def _salin_jendela(sumber, tmp, mandat, zona, mulai, akhir, lebar):
         teks = io.TextIOWrapper(fb, encoding=codec, errors="strict", newline="")
         n_sebelum = n_tulis = 0
         sebelum = pertama = terakhir = None
+        berurutan = False
         berhenti = "EOF"
         with open(tmp, "xb") as out:
-            out.write(bom)
+            disalin = hashlib.sha256()
+
+            def tulis(data):
+                disalin.update(data)
+                out.write(data)
+
+            tulis(bom)
             header = teks.readline()
             if header.rstrip("\r\n") != MT5_HEADER:
                 raise PemisahanDitolak("SKEMA", "header MT5 berubah")
-            out.write(header.encode(codec))
+            tulis(header.encode(codec))
             for nomor, line in enumerate(teks, start=2):
                 isi = line.rstrip("\r\n")
                 if not isi:
@@ -212,6 +232,10 @@ def _salin_jendela(sumber, tmp, mandat, zona, mulai, akhir, lebar):
                 if utc < mulai:
                     n_sebelum += 1
                     continue
+                if utc.second or utc.microsecond or utc.minute % mandat["timeframe_menit"]:
+                    raise PemisahanDitolak("WAKTU", f"baris {nomor}: tidak sejajar timeframe")
+                if terakhir is not None and utc - terakhir == lebar:
+                    berurutan = True
                 if len(f) != 9:
                     raise PemisahanDitolak("SKEMA", f"baris {nomor}: {len(f)} kolom")
                 try:
@@ -223,7 +247,7 @@ def _salin_jendela(sumber, tmp, mandat, zona, mulai, akhir, lebar):
                     raise PemisahanDitolak("SKEMA", f"baris {nomor}: {exc}") from exc
                 if not (l <= min(o, c) and h >= max(o, c)):
                     raise PemisahanDitolak("SKEMA", f"baris {nomor}: OHLC tidak konsisten")
-                out.write(line.encode(codec))
+                tulis(line.encode(codec))
                 n_tulis += 1
                 pertama = pertama or utc
                 terakhir = utc
@@ -232,7 +256,10 @@ def _salin_jendela(sumber, tmp, mandat, zona, mulai, akhir, lebar):
         teks.detach()
     if n_tulis == 0:
         raise PemisahanDitolak("PARTISI", "tidak ada bar di dalam jendela")
+    # Tanpa pasangan berurutan, M1/M5 bisa sebenarnya M5/M15 dengan celah.
+    if mandat["timeframe_menit"] < 15 and not berurutan:
+        raise PemisahanDitolak("WAKTU", "jarak bar tidak membuktikan timeframe")
     assert terakhir + lebar <= akhir  # tidak pernah ada bar holdout di keluaran
-    return {"jumlah_bar": n_tulis, "bar_sebelum_jendela": n_sebelum,
+    return {"sha256": disalin.hexdigest(), "jumlah_bar": n_tulis, "bar_sebelum_jendela": n_sebelum,
             "bar_pertama_utc": pertama.isoformat(), "bar_terakhir_utc": terakhir.isoformat(),
             "berhenti": berhenti}

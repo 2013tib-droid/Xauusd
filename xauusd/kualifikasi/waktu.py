@@ -6,6 +6,8 @@ SHA dataset, jadi pemanggil harus membawa keputusan itu sendiri.
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import zoneinfo
+from pathlib import Path
+import re
 
 NY_CLOSE = "NY+7"
 UTC = timezone.utc
@@ -15,12 +17,24 @@ class ZonaTidakSah(ValueError):
     pass
 
 
-def tzdata_version():
-    try:
-        import importlib.metadata as md
-        return "tzdata " + md.version("tzdata")
-    except Exception:  # noqa: BLE001 - sistem tanpa paket tzdata
-        return "system:" + ",".join(zoneinfo.TZPATH[:1])
+def tzdata_version(zona=NY_CLOSE):
+    """Ikuti urutan pencarian ZoneInfo, termasuk fallback paket."""
+    if zona.upper() == "UTC":
+        return "UTC (offset tetap)"
+    key = "America/New_York" if zona.upper() == NY_CLOSE else zona
+    ZoneInfo(key)  # validasi kunci sebelum pencarian
+    for root in zoneinfo.TZPATH:
+        if (Path(root) / key).is_file():
+            try:
+                with (Path(root) / "tzdata.zi").open(encoding="ascii") as f:
+                    match = re.fullmatch(r"# version ([0-9]{4}[a-z]+)", f.readline().strip())
+            except OSError as exc:
+                raise ZonaTidakSah("versi tzdata sistem tidak tersedia") from exc
+            if not match:
+                raise ZonaTidakSah("versi tzdata sistem tidak dikenal")
+            return "system:" + match[1]
+    import tzdata
+    return "tzdata " + tzdata.__version__
 
 
 def _zona(nama):
