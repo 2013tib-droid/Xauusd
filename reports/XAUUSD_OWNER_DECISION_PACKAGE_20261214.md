@@ -1,6 +1,6 @@
 # PAKET-6-20261214 · Keputusan owner
 
-Semua rekomendasi di bawah PENDING. Balas per ID dengan opsi, batas akses, SHA atau hash terkait, waktu UTC dan masa berlaku. Butir kosong tidak memberi izin. [Lembar awal](XAUUSD_OWNER_DECISION_SHEET.md), [log §2a](../XAUUSD_MASTER_PROJECT_LOG.md) dan [dasar bukti](XAUUSD_CRITICAL_PATH_ACCELERATION_20261214.md) berlaku bersama. D1 diterima terbatas. Tidak menghubungi support XM sesuai keputusan sebelumnya.
+Rekomendasi dalam tabel di bawah merupakan snapshot sebelum persetujuan owner. Status terkini mengikuti catatan Paket 8 berikut; butir lain tetap PENDING. Balas per ID dengan opsi, batas akses, SHA atau hash terkait, waktu UTC dan masa berlaku. Butir kosong tidak memberi izin. [Lembar awal](XAUUSD_OWNER_DECISION_SHEET.md), [log §2a](../XAUUSD_MASTER_PROJECT_LOG.md) dan [dasar bukti](XAUUSD_CRITICAL_PATH_ACCELERATION_20261214.md) berlaku bersama. D1 diterima terbatas. Tidak menghubungi support XM sesuai keputusan sebelumnya.
 
 |Pertanyaan|Pilihan dan konsekuensi|Bukti sebelum keputusan|Rekomendasi dan dampak persetujuan|Jika ditunda|
 |---|---|---|---|---|
@@ -28,3 +28,19 @@ Semua rekomendasi di bawah PENDING. Balas per ID dengan opsi, batas akses, SHA a
 |D5 dan D-CI kebijakan repo?|Konfirmasi #31 menjaga jejak, evaluasi ulang bila beda scope. Ruleset review wajib memperkuat kontrol tetapi perlu reviewer tersedia|diff #31, ruleset dan reviewer|Konfirmasi D5 bila sesuai, pertahankan review independen sesuai governance tanpa tahap tambahan|D5 belum pasti, aturan kini berlaku|
 |OSS-D boleh rilis?|Rilis memudahkan reuse tetapi berisiko hak, tunda membatasi distribusi|audit atribusi, lisensi, data dan privasi OSS-D|Tunda sampai hak jelas agar distribusi sah|rilis tertahan|
 |B14 paper/live?|Izin bertahap membatasi risiko, tunda tanpa eksposur|TRADING_PLAN §8 dan bukti tiap tahap|Tunda keduanya. Mandat paper dan live harus berbeda setelah validasi masing-masing|keduanya NO-GO|
+
+
+## Disposisi owner — Paket 8
+
+**Rekonsiliasi v1.63 · 14 Desember 2026.** #94–#96 sudah masuk main `db93f39` sebagai v1.60–v1.62. [Review Paket 7 (#98)](https://github.com/2013tib-droid/Xauusd/pull/98) masih terbuka saat rekonsiliasi. Kelulusan QA independen dan preflight belum dikonfirmasi. Belum ada eksekusi lane Drive dalam Paket 8.
+
+**PAKET-8-20261214 — Owner approval, 14 December 2026 (chat; exact UTC time and expiry not supplied).** Owner explicitly approved A, B1, B2, B3, B4 and C. Basis main `b078f8e952b7fe477663f654569728cd77f88ae5`, v1.59; PR #94/#95/#96 were open at the original snapshot. Decisions below supersede pending recommendations only within this scope; historical entries remain evidence at their date. No implementation, QA acceptance or operational gate closure is inferred.
+
+- A / EDR-L8-05: retain 150 ms and four slots pending native evidence; EDR-L8-01 clock acceptance remains separate. D-B16-1: per-fold and worst-fold reporting. D-B16-2: approve skip-category separation in principle; map NEWS_BLACKOUT to BLACKOUT, POSITION_* to EXPOSURE_CAP, missing/invalid quote/ATR/news to MISSING_EVIDENCE; residual categories require explicit protocol amendment and review before use. D-B16-3: retain tested upstream → RUINED → MIN_LOT → MARGIN order and censored simulator semantics, subject to evidence. D-SCOPE: retain tick standard for Phase 04. D3: prioritize free official news sources, qualification still required. I1/I2: retain cache; no deletion without verified backup/restore and separate permission. L7: one operational checkout per governance; no deletion of other clones.
+- B1 / D6: retain USD 100 research target and fallback ladder USD 100/250/500/1,000/2,000; proposed >20% skip at 1% risk arm with opportunity definition and denominator frozen before results is the research fallback criterion, subject to preregistration and review. No deposit, execution or risk policy change authorized.
+- B2: Google Drive primary storage; S3 candidate independent backup only, no purchase or real transfer authorized. B7 NOT ESTABLISHED.
+- B3 / D-01: prioritize clean development re-export rather than partitioning mixed sealed files. No authority to open, hash or process sealed holdout or mixed file. D-01/D-02 and dataset-specific D-TZ remain pending evidence.
+- B4: conditional permission for native Drive lanes A/B/C using synthetic fixtures only, after independent QA and canonical preflight pass. Pin reviewed SHA and follow native runbook; isolate test state, verify restore hashes, stop on failures. No owner-data transfer, access to sealed data, scope change, token deletion, or unrelated credential action authorized. Record exact SHA, session time and evidence before claiming execution; reconfirm if scope changes. OA-NAT-03/B4 OPEN until evidence reviewed.
+- C: defer L5/historical backtest, Phase 04, pilot, opening holdout, owner-data transfer, paper/live trading, full OSS release and paid data acquisition. B19 custodian mandate not granted; D-TZ M15, EDR-L8-01, D5, B21 and other unresolved decisions remain pending. Profitability UNKNOWN, L8 FAILED/PENDING NATIVE, pilot NO-GO, historical BLOCKED.
+
+Next: Paket 7 independent review, then laptop preflight and conditional synthetic lanes; agents may prepare protocol amendments and clean-development export plan, not execute restricted tasks.
