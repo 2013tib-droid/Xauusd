@@ -221,7 +221,7 @@ class Replay:
                   and p.covered == bar.opens_at)
         if (not bar.valid(1) or bar.available_at != bar.closes_at
                 or self.calendar.overlaps(bar.opens_at, bar.closes_at, bar.available_at)
-                or p.stop_covered_until != bar.opens_at
+                or not self.calendar.contiguous(p.stop_covered_until, bar.opens_at)
                 or bar.closes_at > p.quote.timestamp + timedelta(minutes=self.cfg.max_hold_minutes)):
             self._record("MINUTE_IGNORED", reason="M1_COVERAGE_UNVERIFIED", resolution="M1")
             return

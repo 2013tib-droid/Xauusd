@@ -1,6 +1,6 @@
 # XAUUSD QuantLab — DQA-R-01 final independent acceptance
 
-Date: 7 December 2026 · Role: Independent QA (Claude) · Branch: `claude/xauusd-dqa-r-01-acceptance-bvubb3` · Log: first recorded on this branch as v1.21, renumbered **v1.66** on 14 December 2026 (see the addendum)
+Date: 7 December 2026 · Role: Independent QA (Claude) · Branch: `claude/xauusd-dqa-r-01-acceptance-bvubb3` · Log: first recorded on this branch as v1.21, renumbered **v1.68** on 14 December 2026 (v1.66 and v1.67 were taken by PAKET-13 and PAKET-9) (see the addendum)
 
 Scope: targeted acceptance of the remaining CR-IQA-01 remediation under DQA-R-01, focused on quantitative
 correctness and historical replay reliability. The work used synthetic fixtures on local Linux (Python 3.12.3 with
@@ -215,7 +215,7 @@ in the first complete bar after a known scheduled closure. The probes gave 16 of
 This is not F1, because no bar is damaged. The break comes only from the scheduled closure, the case that F0
 already treats as continuous.
 
-**Fix** `026be3f123c2d381793fd0130df2ca681c2e7d53` on `claude/dqa-ac-01-research`, not merged:
+**Fix** `026be3f123c2d381793fd0130df2ca681c2e7d53` on `claude/dqa-ac-01-research`, merged to `main` through PR #101 as `c18d2c1`:
 
 - `MarketCalendar.contiguous(cursor, start)` treats stop evidence as continuous across a gap that known closures
   fully cover, with each closure known by the reopen.
@@ -244,6 +244,8 @@ attempt 1), **success 3/3**. Regression gave 2,282 passed, 9 skipped and 6 xfail
 passed (6 + 272 + 196) plus 46 dense. Mutants S19–S22 were killed 4/4 by both suites. The required `uji` check runs
 only on a pull request.
 
-**Disposition.** DQA-AC-01 is FIX IMPLEMENTED, PENDING INDEPENDENT REVIEW or owner acceptance. It is not merged.
+**Disposition.** DQA-AC-01 is **FIXED ON MAIN**. The owner merged [PR #101](https://github.com/2013tib-droid/Xauusd/pull/101)
+at `026be3f` on 14 December, 07:28 UTC. The merge commit is `c18d2c1`, and `uji`, `build` and `deploy` passed on
+it. No independent review was recorded. The merge is the owner's acceptance by action, not a written D1 decision.
 Phase 04, historical acquisition, pilot, paper trading and live trading remain NO-GO. Nothing in this addendum
 authorizes them.

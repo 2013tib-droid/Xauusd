@@ -74,6 +74,12 @@ RESEARCH = [
      "            position.stop_covered_until = bar.closes_at", "            pass"),
     ("S20 03C M1 stop coverage stalls", EX,
      "            p.stop_covered_until = bar.closes_at", "            pass"),
+    ("S21 03B stop evidence stops at scheduled closures", RP,
+     "not self.calendar.contiguous(position.stop_covered_until, bar.opens_at)",
+     "position.stop_covered_until != bar.opens_at"),
+    ("S22 03C M1 stop evidence stops at scheduled closures", EX,
+     "not self.calendar.contiguous(p.stop_covered_until, bar.opens_at)",
+     "p.stop_covered_until != bar.opens_at"),
 ]
 
 REALTIME = [
@@ -131,7 +137,8 @@ def suites(group, tree, py, dense=False):
                              "tests/test_phase_03c_walk_forward.py"], tree, {}),
             "independent": ([py, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", str(HERE / "research"),
                              str(HERE.parent / "consolidated_release_iqa/test_dqa_r01_consecutive.py"),
-                             str(HERE.parent / "consolidated_release_iqa/test_stop_coverage.py")]
+                             str(HERE.parent / "consolidated_release_iqa/test_stop_coverage.py"),
+                             str(HERE.parent / "dqa_r01_acceptance")]
                             + (["--dense"] if dense else []),
                             str(HERE / "research"), {"IQA_CANDIDATE_ROOT": tree}),
         }
