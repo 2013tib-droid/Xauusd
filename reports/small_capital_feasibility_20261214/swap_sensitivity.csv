@@ -1,0 +1,13 @@
+nights,stop_usd_per_oz,min_exposure,cost_usd_per_oz_incl_swap,required_capital_1pct_usd,required_capital_7pct_usd
+0,12,"1 oz (XM Standard 0,01 lot)",0.3,1230.0,175.7143
+0,12,"0,01 oz (HIPOTESIS skala XM)",0.3,12.3,1.7571
+0,21,"1 oz (XM Standard 0,01 lot)",0.3,2130.0,304.2857
+0,21,"0,01 oz (HIPOTESIS skala XM)",0.3,21.3,3.0429
+1,12,"1 oz (XM Standard 0,01 lot)",1.0475,1304.75,186.3929
+1,12,"0,01 oz (HIPOTESIS skala XM)",1.0475,13.0475,1.8639
+1,21,"1 oz (XM Standard 0,01 lot)",1.0475,2204.75,314.9643
+1,21,"0,01 oz (HIPOTESIS skala XM)",1.0475,22.0475,3.1496
+3,12,"1 oz (XM Standard 0,01 lot)",2.5425,1454.25,207.75
+3,12,"0,01 oz (HIPOTESIS skala XM)",2.5425,14.5425,2.0775
+3,21,"1 oz (XM Standard 0,01 lot)",2.5425,2354.25,336.3214
+3,21,"0,01 oz (HIPOTESIS skala XM)",2.5425,23.5425,3.3632
