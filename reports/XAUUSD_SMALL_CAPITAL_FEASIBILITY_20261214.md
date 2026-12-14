@@ -4,6 +4,8 @@
 (merge #86). **Branch:** `claude/small-capital-research-20261214`. **Sesi:** cloud Linux. Tidak ada akses MT5, laptop owner,
 data harga, holdout, maupun order.
 
+> Rekonsiliasi v1.62 dengan #92–#95 pada main `3378ef6`. Uji ulang Linux Python 3.12 menghasilkan 134 tes smallcap lulus dan empat tes API dashboard lulus setelah build. Pemeriksaan keluaran `--check` dan paritas JS/Python lulus. Suite penuh tidak diulang. B17 tetap terbuka.
+
 **Sifat dokumen.** Ini riset kelayakan **mekanis**: aritmetika spesifikasi kontrak dan modal. Dokumen ini **bukan**
 rekomendasi investasi, bukan anjuran membuka akun atau memilih broker, bukan sinyal, dan bukan bukti profitabilitas.
 Tidak ada backtest historis. Strategi, profil broker produksi (`configs/smallcap_profiles/`) dan sizing engine

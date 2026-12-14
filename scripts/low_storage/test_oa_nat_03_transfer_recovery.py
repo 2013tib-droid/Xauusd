@@ -626,3 +626,29 @@ def test_trace_rejects_unstructured_metadata():
     tracer.record(server_range=marker, content_range=marker, **tracer.describe(info))
     assert marker not in tracer.stream.getvalue()
     assert marker not in reliability.refusal(RemoteError(marker))
+
+
+def test_restart_refuses_blank_version_in_verified_record(lane):
+    assert lane.attempt("upload", "kill:multi-chunk:1:3000000")[0] == reliability.KILL_EXIT
+    state = lane.store.load()
+    record = next(x for x in state["journal"]["objects"].values() if x.get("version"))
+    record["version"] = ""
+    lane.store.save(state)
+    assert lane.window() == "INCONSISTENT"
+    with pytest.raises(RemoteError, match="version"):
+        lane.run("resume", grant=WRITE["resume"])
+    assert not lane.store.load().get("published")
+
+
+def test_mutation_during_final_readback(lane, monkeypatch):
+    original = Drive.readback
+
+    def mutate(self, record):
+        original(self, record)
+        if record["bytes"] == diagnostic.FIXTURE_BYTES:
+            (lane.store.root / "fixture-multi-chunk.bin").write_bytes(b"changed")
+
+    monkeypatch.setattr(Drive, "readback", mutate)
+    with pytest.raises(RemoteError, match="source"):
+        lane.run("upload", grant=WRITE["upload"])
+    assert not lane.store.load().get("published")

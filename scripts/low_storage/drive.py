@@ -64,6 +64,12 @@ class Response:
     data: bytes = b""
 
 
+def valid_journal_version(record):
+    # An unfinished upload has no pin. A malformed pin must never become optional.
+    return "version" not in record or (
+        isinstance(record["version"], str) and re.fullmatch(r"[0-9]+", record["version"]) is not None)
+
+
 def identifier(value):
     if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
         raise ValueError("Invalid Drive file identifier")
