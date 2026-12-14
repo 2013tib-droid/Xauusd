@@ -732,7 +732,7 @@ Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb
 
 - Branch `claude/historical-readiness-20261214` dari main `5644a43e89d02da526f4baac828788460df2dca2`; tidak ada PR terbuka saat mulai. Lingkup: tooling kualifikasi, fixture sintetis, tes, laporan. Tidak ada backtest, holdout, unduhan berbayar, unggahan data owner, atau perubahan simulator/realtime/Drive/sizing.
 - Kode: `xauusd/kualifikasi/{waktu,bar,manifest,pisah,kalender,kesiapan,cli}.py`; CLI `python -m xauusd.kualifikasi {kesiapan,pisah,periksa-m1}`. Pemisah menolak tujuan holdout, jendela di luar [2020,2023)/[2023,2025), mandat kurang/kedaluwarsa/kunci ganda, zona/encoding tidak cocok, overwrite, keluaran di checkout; data asli butuh `--mandat-asli`, `tanda_tangan_ref` dan reviewer ≠ pemberi mandat. Parser berhenti di batas; byte holdout hanya dibaca untuk hash (dicatat di manifest).
-- Tes: 63 baru lulus (bar 18, pisah 22, kalender 18, kesiapan 5). Suite penuh dan paritas web: lihat laporan §5a.
+- Tes: 63 baru lulus (bar 18, pisah 22, kalender 18, kesiapan 5). Suite penuh pada `9d39243`: 2251 lulus, 4 gagal, 5 dilewati, 4 xfail. Keempat kegagalan realtime/dashboard juga gagal di main `5644a43` karena `web/quantlab/dist` belum di-build di container (tidak terkait). Paritas web cocok (9 kasus, 420 trade).
 - Status: B2 BLOCKED; M5 NOT QUALIFIED; M15-DEV REPORTED; B3 NOT QUALIFIED; B18-M1 REPORTED (DECIDED owner); B18-M15 dan B18-2023 PENDING; B19-2021 PENDING; B19-2026 BLOCKED; D-01/D-02 PENDING; provenance dan lintas sumber NOT QUALIFIED; L5 dan B5 BLOCKED; B17 PENDING. Tidak ada VERIFIED.
 
 ## 5. Next actions — ordered gates

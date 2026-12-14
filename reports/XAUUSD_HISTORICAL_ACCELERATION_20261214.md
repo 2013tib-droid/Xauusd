@@ -146,7 +146,17 @@ Lokal (Linux, Python 3.13.18, pytest 9.1.1). Semua tes memakai fixture sintetis,
 | `tests/test_kualifikasi_kesiapan.py` | 5 | Checklist repo sah dan BLOCKED, VERIFIED tanpa bukti ditolak, status tak dikenal dan ID ganda, dokumen BLOCKED tidak bisa dilonggarkan, sumber kalender NOT_QUALIFIED |
 | **Total baru** | **63** | |
 
-Suite lengkap dan paritas web: lihat §5a. Satu temuan saat menulis tes: ekspektasi awal saya untuk konversi `NY+7`
+### 5a. Suite lengkap dan paritas
+
+Kandidat `9d39243` di Linux, setelah `pip install -r requirements-data.txt -r requirements-realtime.txt`:
+`python3 -m pytest tests/ -q` → **2251 lulus, 4 gagal, 5 dilewati, 4 xfail** (18 menit). Keempat kegagalan
+(`test_dashboard_api_opt_in_and_execution_isolation` ×3, `test_batch_db_cannot_feed_dashboard_or_execution_api`)
+**juga gagal di main `5644a43`** dengan sebab yang sama: `web/quantlab/dist` tidak ada karena dashboard belum
+di-build di container. Workflow `pages.yml` mem-build dashboard lebih dulu. Kegagalan ini tidak terkait paket ini.
+`node web/tests/parity.mjs`: paritas JS ↔ Python cocok, 9 kasus, 420 trade (engine tidak disentuh).
+`scripts/check_dataset_commit.py` dan `scripts/check_secrets_tracked.py` lulus.
+
+Satu temuan saat menulis tes: ekspektasi awal saya untuk konversi `NY+7`
 00:00 server salah (UTC 04:00). Alat benar (21:00 UTC, 17:00 New York EDT), dan tes diperbaiki.
 
 ## 6. Prosedur verifikasi B19 oleh kustodian
