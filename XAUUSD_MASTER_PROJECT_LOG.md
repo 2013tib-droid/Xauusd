@@ -1,11 +1,22 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.59 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.60 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**PAKET-8-20261214 — Owner approval, 14 December 2026 (chat; exact UTC time and expiry not supplied).** Owner explicitly approved A, B1, B2, B3, B4 and C. Basis main `b078f8e952b7fe477663f654569728cd77f88ae5`, v1.59; PR #94/#95/#96 open at reconciliation. Decisions below supersede pending recommendations only within this scope; historical entries remain evidence at their date. No implementation, QA acceptance or operational gate closure is inferred.
+
+- A / EDR-L8-05: retain 150 ms and four slots pending native evidence; EDR-L8-01 clock acceptance remains separate. D-B16-1: per-fold and worst-fold reporting. D-B16-2: approve skip-category separation in principle; map NEWS_BLACKOUT to BLACKOUT, POSITION_* to EXPOSURE_CAP, missing/invalid quote/ATR/news to MISSING_EVIDENCE; residual categories require explicit protocol amendment and review before use. D-B16-3: retain tested upstream → RUINED → MIN_LOT → MARGIN order and censored simulator semantics, subject to evidence. D-SCOPE: retain tick standard for Phase 04. D3: prioritize free official news sources, qualification still required. I1/I2: retain cache; no deletion without verified backup/restore and separate permission. L7: one operational checkout per governance; no deletion of other clones.
+- B1 / D6: retain USD 100 research target and fallback ladder USD 100/250/500/1,000/2,000; proposed >20% skip at 1% risk arm with opportunity definition and denominator frozen before results is the research fallback criterion, subject to preregistration and review. No deposit, execution or risk policy change authorized.
+- B2: Google Drive primary storage; S3 candidate independent backup only, no purchase or real transfer authorized. B7 NOT ESTABLISHED.
+- B3 / D-01: prioritize clean development re-export rather than partitioning mixed sealed files. No authority to open, hash or process sealed holdout or mixed file. D-01/D-02 and dataset-specific D-TZ remain pending evidence.
+- B4: conditional permission for native Drive lanes A/B/C using synthetic fixtures only, after independent QA and canonical preflight pass. Pin reviewed SHA and follow native runbook; isolate test state, verify restore hashes, stop on failures. No owner-data transfer, access to sealed data, scope change, token deletion, or unrelated credential action authorized. Record exact SHA, session time and evidence before claiming execution; reconfirm if scope changes. OA-NAT-03/B4 OPEN until evidence reviewed.
+- C: defer L5/historical backtest, Phase 04, pilot, opening holdout, owner-data transfer, paper/live trading, full OSS release and paid data acquisition. B19 custodian mandate not granted; D-TZ M15, EDR-L8-01, D5, B21 and other unresolved decisions remain pending. Profitability UNKNOWN, L8 FAILED/PENDING NATIVE, pilot NO-GO, historical BLOCKED.
+
+Next: Paket 7 independent review, then laptop preflight and conditional synthetic lanes; agents may prepare protocol amendments and clean-development export plan, not execute restricted tasks. No tests performed in this documentation-only reconciliation.
+
 **v1.59 · [PAKET-3-20261214](reports/XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md) · 14 Des.** OA-NAT-03 dan B4 OPEN. Perbaikan jurnal dan mutasi sumber VERIFIED SYNTHETIC. B7 NOT ESTABLISHED. Penulis dan restore S3 terbatas G1-DEV dengan mock. Tidak ada transfer owner, akses holdout, izin penghapusan atau pilot. Verifikasi native dan review independen kandidat masih diperlukan. Rekonsiliasi dengan #92 (v1.58) pada `2c5e826`.
 
 **PAKET-6-20261214 · v1.58 · 14 Des 2026**
@@ -108,9 +119,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.59)
+## 2a. Work board (canonical, v1.60)
 
-State v1.59 — #93 menambahkan uji sintetis Drive dan backup G1-DEV. OA-NAT-03 dan B4 tetap terbuka. B7 menunggu verifikasi independen dan bukti restore.
+State v1.60 — PAKET-8 owner policy approval recorded above; conditional synthetic lane permission granted, execution pending QA/preflight. Previous state v1.59 — #93 menambahkan uji sintetis Drive dan backup G1-DEV. OA-NAT-03 dan B4 tetap terbuka. B7 menunggu verifikasi independen dan bukti restore.
 
 State v1.56: L8 paket engineering (EDR-L8-01..05) + ENV-PWSH-01 + runbook native, pending review/native; L8 FAILED.
 
@@ -751,7 +762,7 @@ Cabang `codex/oss-d-readiness-integration`, main #81 `246a858b48a41974f506016ceb
 
 ## 5. Next actions — ordered gates
 
-0. **v1.59** Claude Laptop mengikuti [handoff Paket 3](reports/XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md) pada SHA kode yang dipatok. Owner memberi izin terpisah untuk lane sintetis dan kelak untuk data eligible.
+0. **v1.59** Claude Laptop mengikuti [handoff Paket 3](reports/XAUUSD_DRIVE_BACKUP_ACCELERATION_20261214.md) pada SHA kode yang dipatok. Izin lane sintetis bersyarat tercatat pada Paket 8; izin data eligible tetap terpisah dan belum diberikan.
 
 0. **v1.58** Dahulukan keputusan per hash dan mandat kustodian, QA Paket 1 serta preflight 5 secara paralel. Rekonsiliasi hasil hanya pada eksekusi berikut yang diotorisasi dengan bukti aktual.
 
@@ -862,6 +873,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
 | 1.59 | 2026-12-14 | PAKET-3-20261214 · Jurnal Drive, verifikasi sumber, backup dan restore G1-DEV sintetis. B4 OPEN, B7 NOT ESTABLISHED. |
+| 1.60 | 2026-12-14 | PAKET-8 owner policy approvals A/B1–B4/C; conditional synthetic native Drive testing only; all operational gates unchanged. |
 | 1.58 | 2026-12-14 | PAKET-6-20261214 · baseline dua jalur, keputusan, runbook dan acceptance. Label sprint 1.54 di bawah merujuk entri 1.57 setelah renumber #86. |
 | 1.54 | 2026-12-13 | Sprint akselerasi: Q22-F1 verdict fail-closed + stop-out di `kelayakan`, C3 profil `GOLD` dari ekspor owner, validasi jurnal spek lot, kunci Q23-F1, Q24: Q12-F1/F2 ACCEPTED WITH LIMITATIONS, Q24-F1 (adaptive) FIX IMPLEMENTED menunggu review. [Laporan](reports/XAUUSD_ACCELERATION_SPRINT_20261213.md) |
 | 1.56 | 2026-12-13 | Cloud 3 L8: root cause DC-IQA-01 (jam 3.12, penjadwalan worker, spawn dihitung ke deadline); patch EDR-L8-01..04 + 25 tes (Linux, pending review); EDR-L8-05 kontrak 150 ms butuh keputusan; ENV-PWSH-01 fallback PS 5.1 berbasis kapabilitas; runbook + skrip uji native; L8 tetap FAILED / PENDING NATIVE VERIFICATION. [Laporan](reports/XAUUSD_L8_NATIVE_RELIABILITY_20261212.md) |
