@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.68 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.69 | Updated: 14 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**PAKET-12-20261214 · v1.69 · remediasi P7-01.** Branch `claude/p7-01-remediation-20261214`, basis main `b35164f` (#98 sudah merge), kode kandidat `ba83d27`. `owner_backup.checkpoint` kini memakai kontrak versi yang sama dengan `verify` (`valid_version`: string non-kosong setelah strip, bukan `"null"`) dan menolak pin rusak sebagai `ValueError` sebelum GET, `mkdir` atau `.partial`. ID opaque sah tetap diterima. Dua tes merah Paket 7 kini lulus (kontrol main 4/2, kandidat 6/0); 78 tes defensif baru, termasuk nol GET/HEAD/PUT pada restore dan restart dengan pin invalid. Regresi low-storage 269 lulus, 5 skip Windows, 1 xfail ketat OA-NAT-03 tidak berubah. **FIX IMPLEMENTED / PENDING INDEPENDENT REVIEW.** B7 NOT ESTABLISHED, C1-25 parsial, OA-NAT-03/B4 OPEN. Rekonsiliasi dengan main `a2f2194` (#102, v1.68). [Laporan](reports/XAUUSD_P7_01_REMEDIATION_20261214.md)
+
 **v1.68 · 14 Desember 2026 · DQA-AC-01 (#101, #102).** Perbaikan `026be3f` sudah di `main` lewat [PR #101](https://github.com/2013tib-droid/Xauusd/pull/101), di-merge owner 07:28 UTC sebagai `c18d2c1`. Merge tanpa review, check `uji` lulus. Perbaikan ini ditulis Claude, jadi **belum ada review independen**. Merge oleh owner dicatat sebagai penerimaan lewat tindakan, bukan keputusan D1 tertulis. Bila owner ingin bukti setara B1, sesi lain yang tidak menulisnya bisa me-review `026be3f`. Masalah yang diperbaiki: kalau harga pembukaan sesudah penutupan terjadwal terlambat atau hilang, 03B dan M1 melewatkan sentuhan SL di bar lengkap pertama sesudah buka lagi dan mencatat DATA_GAP yang untung (+USD 62,40 vs seharusnya ≤ −24,00 di fixture). Kasusnya bukan F1 karena tidak ada bar rusak. F1/F2 tidak berubah. Penerimaan DQA-R-01 7 Des (semula v1.21 di cabang QA) dan QA penutupan paralel (semula v1.20) bentrok nomor dengan `main`, jadi keduanya dicatat ulang di sini lewat PR #102. Nomor v1.66 dipakai PAKET-13 dan v1.67 dipakai PAKET-9. Phase 04, akuisisi, pilot, paper trading, dan live trading tetap NO-GO.
 
 **PAKET-9-20261214 · v1.67 · QA independen Q25.** [PR #100](https://github.com/2013tib-droid/Xauusd/pull/100), basis main `4e9e9ac` (v1.63); kode `xauusd/kualifikasi/`, kedua config dan tes kualifikasi identik dengan `f151155`. Hanya fixture sintetis; tidak ada backtest, holdout, data asli, Drive/S3, simulator, sizing atau collector yang disentuh. Penerimaan independen penuh **DITOLAK**: 63 tes Paket 2 lulus ulang, tetapi 9 temuan (F1–F9) dikunci sebagai 10 xfail ketat. Tinggi: F1 bukti point-in-time, F2 satu sel, F3 inventaris gate, F4 hak simpan, F6 `mandat_id` bisa menulis keluar direktori. Q25 **OPEN**; L5 **BLOCKED** (ditunda owner, Paket 8 C); Phase 04 **BLOCKED**; data historis **NOT QUALIFIED**. L5 tidak menunggu D-01 secara sah. Rekonsiliasi dengan main `2074f07` setelah #98 dan #99. [Laporan](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md)
@@ -133,7 +135,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.67)
+## 2a. Work board (canonical, v1.69)
+
+**v1.69 · [PAKET-12-20261214](reports/XAUUSD_P7_01_REMEDIATION_20261214.md) · 14 Des.** P7-01 FIX IMPLEMENTED / PENDING INDEPENDENT REVIEW: pin S3 invalid ditolak sebelum I/O remote dan staging restore. Reviewer terpisah perlu mengulang dua tes Paket 7 dan kontrol main. B7 tetap NOT ESTABLISHED.
 
 State v1.67 — [QA Q25](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md) menolak penerimaan penuh alat kualifikasi (F1–F9). Q25 tetap OPEN; L5 dan Phase 04 tetap BLOCKED.
 
@@ -831,7 +835,14 @@ Sumber: Claude. QA di `claude/xauusd-dqa-r-01-acceptance-bvubb3` (PR #102), perb
 - **CI hosted SHA persis** (REST `head_sha`, push, attempt 1): run [49225491081](https://github.com/2013tib-droid/Xauusd/actions/runs/49225491081) success 3/3. Regresi 2.282 lulus, 9 skip, 6 xfail. Independen 474 + dense 46. Mutan S19–S22 4/4. Merge commit `c18d2c1`: `uji`, `build`, dan `deploy` success.
 - **Disposisi.** DQA-AC-01: **FIXED ON MAIN (`c18d2c1`), merge owner tanpa review independen.** Bias yang ditutup searah: tanpa perbaikan, win rate, expectancy, dan PF terlalu tinggi, sementara drawdown dan peluang ruin terlalu rendah untuk posisi yang melewati penutupan harian/akhir pekan. Tidak ada gate operasional yang berubah.
 
+### 14 Desember 2026 — PAKET-12-20261214 · remediasi P7-01 (v1.69)
+- Phase 02B backup G1-DEV · branch `claude/p7-01-remediation-20261214` · main `b35164f60c0721084415d25d962250974555565b` · kode `ba83d27ad1cf7a70e5886147decd01cf39415b46`. Sumber: Claude, same-author. [Laporan](reports/XAUUSD_P7_01_REMEDIATION_20261214.md).
+- Root cause: `checkpoint` hanya memeriksa string non-kosong, `verify` menolak spasi dan `"null"`; restore membuat target dan `.partial` sebelum GET menolak. Fix: satu predikat `valid_version` untuk keduanya, parsing pin rusak seragam `ValueError`. Urutan restore, integritas, no-clobber dan penyimpanan bukti parsial tidak berubah; jalur Drive tidak disentuh.
+- Linux CPython 3.13.18, pin CI low-storage. Tes Paket 7: main 4/2, kandidat 6/0. Gabungan Paket 7 + `test_owner_backup.py`: main 58 lulus/51 gagal, kandidat 109/0. Target 143 lulus + 1 xfail; regresi 269 lulus, 5 skip, 1 xfail; CI core 135; arsip 59 dan 45 di luar sweep. `tests/` tidak terkoleksi (fastapi) sama seperti main.
+
 ## 5. Next actions — ordered gates
+
+0. **v1.69** Reviewer bukan penulis: ulang bukti berpasangan [P7-01](reports/XAUUSD_P7_01_REMEDIATION_20261214.md) pada commit kandidat, nilai kontrak `valid_version`, lalu catat acceptance terpisah. Jangan menutup B7 dari P7-01 saja.
 
 0. **v1.67** Engineering: perbaiki F6 dan F7 lebih dulu, lalu F1–F4 dan F5, dan cabut xfail ketat yang terkait; review ulang Q25 oleh bukan penulis. Owner: putuskan apakah penundaan L5 (Paket 8 C) dicabut, beri D-TZ tertulis untuk `335d2db9` atau pilih jalur agregasi M1, kebijakan B19-2021, dan perjelas makna “ekspor ulang development bersih” bagi D-01. Kustodian: verifikasi CSV development fisik tanpa membuka holdout. [Gate L5](reports/XAUUSD_Q25_HISTORICAL_INDEPENDENT_QA_20261214.md#6-kesiapan-menuju-l5)
 
@@ -953,6 +964,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.69 | 2026-12-14 | PAKET-12-20261214 · P7-01 FIX IMPLEMENTED / PENDING INDEPENDENT REVIEW: checkpoint S3 invalid ditolak sebelum GET dan staging; 2 tes Paket 7 merah → hijau, 78 tes defensif. B7 NOT ESTABLISHED. Rekonsiliasi dengan main `a2f2194` (#102, v1.68). |
 | 1.68 | 2026-12-14 | DQA-AC-01: perbaikan Claude `026be3f` di main lewat #101 (`c18d2c1`, merge owner, tanpa review independen); penerimaan DQA-R-01 7 Des dan QA penutupan paralel dicatat ulang lewat #102 (semula v1.21/v1.20 di cabang QA); B23 FIXED ON MAIN; F1/F2 tidak berubah; gate NO-GO tetap. |
 | 1.67 | 2026-12-14 | PAKET-9-20261214 · QA independen Q25 (#100): penerimaan penuh alat kualifikasi DITOLAK, F1–F9, 10 xfail ketat; Q25 OPEN, L5/Phase 04 BLOCKED, data NOT QUALIFIED. v1.64 dicadangkan untuk #98. |
 | 1.66 | 2026-12-14 | PAKET-13-20261214 · koroborasi dokumenter flash crash 9 Agu 2021; B19-2021 PENDING, tidak ada gate berubah. Nomor 1.65 dipakai PR #100. |

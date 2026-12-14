@@ -2,6 +2,7 @@ import base64
 import errno
 import hashlib
 import io
+import os
 from pathlib import Path
 
 import pytest
@@ -170,3 +171,149 @@ def test_approval_required(case):
     with pytest.raises(ValueError, match="approval"):
         b.backup(s3, *DEST, src, state, NAME, approval=None)
     assert s3.puts == 0
+
+
+# P7-01 (PAKET-12-20261214): checkpoint divalidasi penuh sebelum I/O remote atau staging.
+OPAQUE = ["3HL4kqtJlcpXroDTDmJ+rmSpXd3dIbrHY+MTRCxf3vjVBH40Nr8X8gdRQBpUMLUo",
+          "Ab_c.D-e~f/=", "NULL", "Null", "null ", " v1", "v1\t2", "0"]
+INVALID_VERSIONS = ["", " ", "   ", "\t", "\n", "  ", "null", None, 0, 1.0, True, [], {}]
+
+
+def remote_calls(s3, monkeypatch):
+    calls = []
+    for name in ("get_object", "head_object", "put_object"):
+        def spy(*a, _name=name, **k):
+            calls.append(_name)
+            pytest.fail(f"remote {_name} on invalid checkpoint")
+        monkeypatch.setattr(s3, name, spy)
+    return calls
+
+
+def pins(state):
+    return {p.name: p.read_bytes() for p in state.iterdir()}
+
+
+def bad_checkpoints():
+    loc = b.location(*DEST, NAME)
+    out = {f"version={v!r}": b.canonical(dict(location=loc, version=v)) for v in INVALID_VERSIONS}
+    out.update({
+        "missing-version": b.canonical(dict(location=loc)),
+        "list": b.canonical([dict(location=loc, version="v1")]),
+        "string": b.canonical("v1"),
+        "number": b"1\n",
+        "empty-file": b"",
+        "not-utf8": b"\xff\xfe{}",
+        "deep-nesting": b"[" * 4000,
+        "oversized": b.canonical(dict(location=loc, version="v" * 4096)),
+        "non-canonical": b.canonical(dict(location=loc, version="v1")).replace(b",", b", "),
+        "other-location": b.canonical(dict(location=dict(loc, Key="g1-dev/v1/other"), version="v1")),
+    })
+    return out
+
+
+# Label saja saat koleksi; isi dibangun di dalam tes karena fixture `case` mengganti PINS
+# (lokasi bergantung hash). Membangunnya saat impor membuat semua kasus ditolak karena lokasi.
+LABELS = [f"version={v!r}" for v in INVALID_VERSIONS] + [
+    "missing-version", "list", "string", "number", "empty-file", "not-utf8", "deep-nesting",
+    "oversized", "non-canonical", "other-location"]
+
+
+def bad_pin(label):
+    payload = bad_checkpoints()[label]
+    if label.startswith("version="):
+        # Penjaga: satu-satunya cacat kasus ini adalah nilai versi.
+        loc = b.location(*DEST, NAME)
+        assert payload == b.canonical(dict(location=loc, version=INVALID_VERSIONS[LABELS.index(label)]))
+    return payload
+
+
+def test_labels_cover_payloads():
+    assert sorted(LABELS) == sorted(bad_checkpoints())
+
+
+@pytest.mark.parametrize("label", LABELS)
+def test_invalid_checkpoint_restore_no_remote_no_target(case, tmp_path, monkeypatch, label):
+    s3, src, state = case
+    assert send(case) == "READBACK_VERIFIED"
+    pin = state / (NAME + ".pin")
+    pin.write_bytes(bad_pin(label))
+    before = pins(state)
+    calls = remote_calls(s3, monkeypatch)
+    target = tmp_path / "restore"
+    with pytest.raises(ValueError, match="Invalid checkpoint"):
+        b.restore(s3, *DEST, state, NAME, target)
+    assert calls == []
+    assert not target.exists() and not os.path.lexists(target)
+    # Bukti tidak dibersihkan: pin rusak dan sumber tetap ada apa adanya.
+    assert pins(state) == before
+    assert (src / NAME).read_bytes() == DATA
+
+
+@pytest.mark.parametrize("label", LABELS)
+def test_invalid_checkpoint_restart_no_remote(case, monkeypatch, label):
+    s3, src, state = case
+    assert send(case) == "READBACK_VERIFIED"
+    (state / (NAME + ".pin")).write_bytes(bad_pin(label))
+    before = pins(state)
+    calls = remote_calls(s3, monkeypatch)
+    with pytest.raises(ValueError, match="Invalid checkpoint"):
+        send(case)
+    assert calls == [] and s3.puts == 1
+    assert pins(state) == before
+    assert (src / NAME).read_bytes() == DATA
+
+
+@pytest.mark.parametrize("version", OPAQUE)
+def test_opaque_version_ids_round_trip(case, tmp_path, version):
+    s3, src, state = case
+    s3.version = version
+    assert send(case) == "READBACK_VERIFIED"
+    assert b.checkpoint(state / (NAME + ".pin"), b.location(*DEST, NAME)) == version
+    assert send(case) == "ALREADY_VERIFIED"
+    target = tmp_path / "restore"
+    assert b.restore(s3, *DEST, state, NAME, target) == "RESTORE_SHA256_VERIFIED"
+    assert (target / NAME).read_bytes() == DATA and s3.puts == 1
+
+
+@pytest.mark.parametrize("version", OPAQUE + INVALID_VERSIONS)
+def test_checkpoint_and_verify_share_one_contract(case, tmp_path, version):
+    """Pin lokal diterima tepat ketika respons S3 dengan VersionId yang sama diterima."""
+    s3, src, state = case
+    loc = b.location(*DEST, NAME)
+    s3.data, s3.version = DATA, version
+    try:
+        b.verify(s3, loc, b.PINS[NAME])
+        remote_ok = True
+    except ValueError:
+        remote_ok = False
+    pin = tmp_path / "x.pin"
+    pin.write_bytes(b.canonical(dict(location=loc, version=version)))
+    try:
+        local_ok = b.checkpoint(pin, loc) == version
+    except ValueError:
+        local_ok = False
+    assert local_ok == remote_ok == b.valid_version(version)
+
+
+def test_unsafe_target_parent_rejected_before_remote(case, tmp_path, monkeypatch):
+    s3, src, state = case
+    send(case)
+    calls = remote_calls(s3, monkeypatch)
+    with pytest.raises(ValueError, match="Separate restore"):
+        b.restore(s3, *DEST, state, NAME, state / "restore")
+    assert calls == [] and not (state / "restore").exists()
+
+
+def test_failed_remote_restore_keeps_partial_and_blocks_reuse(case, tmp_path):
+    s3, src, state = case
+    send(case)
+    s3.version = "v2"
+    target = tmp_path / "restore"
+    with pytest.raises(ValueError, match="version"):
+        b.restore(s3, *DEST, state, NAME, target)
+    # Kegagalan setelah checkpoint sah tetap fail-closed: staging parsial disimpan, tanpa publikasi.
+    assert (target / (NAME + ".partial")).exists() and not (target / NAME).exists()
+    s3.version = "v1"
+    with pytest.raises(FileExistsError):
+        b.restore(s3, *DEST, state, NAME, target)
+    assert (target / (NAME + ".partial")).exists()

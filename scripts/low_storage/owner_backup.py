@@ -65,12 +65,20 @@ def location(bucket, owner, name):
     return dict(Bucket=bucket, ExpectedBucketOwner=owner, Key="g1-dev/v1/" + PINS[name])
 
 
+def valid_version(version):
+    """Satu kontrak untuk pin lokal dan respons S3: ID opaque non-kosong, bukan sentinel "null".
+
+    "null" adalah VersionId S3 untuk objek tanpa versioning, jadi tidak bisa menjadi pin.
+    Isi lain tidak ditafsirkan agar ID versi sah tetap diterima apa adanya.
+    """
+    return isinstance(version, str) and bool(version.strip()) and version != "null"
+
+
 def verify(s3, loc, sha, version=None, output=None):
     response = s3.get_object(**loc)
     with closing(response["Body"]) as stream:
         current = response.get("VersionId")
-        if (not isinstance(current, str) or not current.strip() or current == "null"
-                or (version is not None and current != version)):
+        if not valid_version(current) or (version is not None and current != version):
             raise ValueError("Missing or changed S3 version")
         check = hashlib.sha256()
         size = 0
@@ -92,10 +100,13 @@ def checkpoint(path, loc):
     regular(path)
     with path.open("rb") as f:
         data = f.read(4097)
-    record = json.loads(data)
-    version = record["version"]
-    if (len(data) > 4096 or not isinstance(version, str) or not version
-            or data != canonical(dict(location=loc, version=version))):
+    # Validasi penuh sebelum GET, mkdir atau .partial: pin yang pasti ditolak verify()
+    # tidak boleh meninggalkan target restore atau memicu I/O remote (P7-01).
+    try:
+        version = json.loads(data)["version"] if len(data) <= 4096 else None
+    except (ValueError, TypeError, KeyError, IndexError, RecursionError):
+        raise ValueError("Invalid checkpoint") from None
+    if not valid_version(version) or data != canonical(dict(location=loc, version=version)):
         raise ValueError("Invalid checkpoint")
     return version
 
