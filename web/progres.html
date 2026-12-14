@@ -103,6 +103,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
+  <p class="hint"><strong>14 Des · v1.71 · PAKET-14 — alat kualifikasi historis.</strong> <a href="https://github.com/2013tib-droid/Xauusd/pull/105">Draft #105</a> memperbaiki F1–F9. Sepuluh kasus yang dulu diperkirakan gagal kini lulus sebagai regresi biasa. Suite gabungan lulus 144 tes sintetis. Q25 tetap terbuka sampai reviewer terpisah menerima kandidat. Data belum lolos kualifikasi. L5 dan Phase 04 tetap diblokir.</p>
   <p class="hint"><strong>14 Des · v1.70 · PAKET-13B-20261214 — bukti harga flash crash 9 Agu 2021.</strong> Belum ada feed harga independen yang bisa diambil secara sah dari cloud. Jalur resmi Dukascopy (JForex) butuh akun, situs datanya diblokir jaringan cloud, dan syarat situs Dukascopy melarang pengambilan otomatis. Satu mirror GitHub memuat bulan Agustus 2021, tetapi tidak punya lisensi sehingga tidak diunduh. Yang siap: aturan pembandingan usulan (toleransi belum disetujui owner) dan alat pembanding yang menolak membaca harga sebelum aturan disetujui dan di-commit. B19-2021 tetap PENDING. Tidak ada gate berubah. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_B19_2021_PRICE_EVIDENCE_20261214.md">Laporan</a></p>
   <p class="hint"><strong>14 Des · v1.69 · PAKET-12-20261214 — remediasi P7-01.</strong> Restore backup S3 sintetis kini menolak pin versi yang rusak (spasi, <code>"null"</code>, JSON cacat) sebelum menghubungi S3 dan sebelum membuat folder target. ID versi lain tetap diterima. Dua tes merah dari QA Paket 7 kini lulus, ditambah 78 tes defensif. Status FIX IMPLEMENTED / PENDING INDEPENDENT REVIEW; B7 (backup independen) tetap belum terbukti. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_P7_01_REMEDIATION_20261214.md">Laporan</a></p>
   <p class="hint"><strong>14 Des · v1.68 · DQA-AC-01 — stop sesudah pasar buka lagi.</strong> Kalau harga pembukaan sesudah penutupan pasar terjadwal (jeda harian atau akhir pekan) terlambat atau hilang, kedua jalur backtest (03B dan M1) dulu melewatkan stop yang tersentuh di bar pertama dan mencatat untung (+USD 62,40, seharusnya ≤ −USD 24,00 di data uji). Akibatnya win rate dan expectancy tampak lebih bagus dari kenyataan. Perbaikannya sudah di main lewat PR #101 yang kamu merge (<span class="code">c18d2c1</span>), dan semua uji lulus. Perbaikan ditulis Claude sendiri dan belum di-review sesi lain. Keputusanmu soal F1/F2 tidak berubah. Phase 04, pilot, dan trading tetap NO-GO.</p>
@@ -770,7 +771,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.70. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.71. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -779,7 +780,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.70 · diperbarui 14 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.71 · diperbarui 14 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
