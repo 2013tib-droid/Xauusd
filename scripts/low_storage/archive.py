@@ -5,7 +5,7 @@ import time
 
 from scripts.mt5_history_export import private_root, writer_lock
 from .backup import BackupTrust, verify_receipt
-from .drive import CHUNK, RemoteError, Retryable, SessionExpired, identifier
+from .drive import CHUNK, RemoteError, Retryable, SessionExpired, identifier, valid_journal_version
 from .storage import canonical, cloud_admit, digest, drive_sha, durable, private_file
 
 RESERVATION_LIMIT = 1024 * 1024
@@ -42,6 +42,10 @@ class Archive:
                       "id": file_id}
             records[key] = record
             save()
+        if not valid_journal_version(record):
+            raise RemoteError("Invalid archive journal version")
+        if record.get("key") != key:
+            raise RemoteError("Invalid archive journal key")
         if (record["bytes"], record["sha256"], record["id"]) != (size, sha, file_id):
             raise RemoteError("Archive journal conflicts with publication plan")
         if found and found["id"] != file_id:
@@ -88,6 +92,8 @@ class Archive:
         unique = self.retry(lambda: self.drive.find(key))
         if unique is not None and unique["id"] != record["id"]:
             raise RemoteError("Archive key conflicts with verified object")
+        if path.stat().st_size != size or digest(path) != sha:
+            raise RemoteError("Local source changed during readback")
         record.pop("session", None)
         save()
         return {name: record[name] for name in ("id", "key", "bytes", "sha256", "version")}
