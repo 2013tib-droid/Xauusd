@@ -1,8 +1,7 @@
 """Q25 putaran 2 (PAKET-9-20261214). Orakel sintetis independen tambahan.
 
 Ditulis oleh reviewer, bukan penulis Paket 2. Hanya fixture sintetis: tidak ada data owner,
-holdout, berkas campuran, atau backtest. Kegagalan yang sudah direproduksi ditandai
-xfail strict dengan AssertionError, supaya perbaikan di masa depan memaksa xfail dicabut.
+holdout, berkas campuran, atau backtest. Penanda xfail dicabut setelah regresi Paket 14.
 """
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -83,25 +82,19 @@ def test_reproduksi_byte_dan_manifest_lintas_direktori(tmp_path):
     assert m1 == m2  # manifest tidak memuat path absolut atau waktu eksekusi
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="Q25-F6 mandat_id membentuk path keluaran tanpa sanitasi")
 @pytest.mark.parametrize("jenis", ["relatif", "absolut"])
 def test_mandat_id_tidak_boleh_keluar_dari_direktori_keluaran(tmp_path, jenis):
     korban = tmp_path / "korban.development.csv"
     korban.write_bytes(b"ASLI")
     mid = "../korban" if jenis == "relatif" else str(tmp_path / "korban")
     src, mp, _ = siapkan(tmp_path, mandat_id=mid)
-    try:
+    sebelum = set(tmp_path.rglob("*"))
+    with pytest.raises(pisah.PemisahanDitolak, match="mandat_id"):
         jalan(tmp_path, src, mp)
-    except pisah.PemisahanDitolak:
-        pass
-    assert korban.read_bytes() == b"ASLI"  # tidak ditimpa diam-diam
-    assert all(p.parent == tmp_path / "keluar" for p in tmp_path.rglob("*.csv")
-               if p.name != src.name)
+    assert korban.read_bytes() == b"ASLI"
+    assert set(tmp_path.rglob("*")) == sebelum
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="Q25-F8 timeframe mandat tidak dicocokkan dengan jarak bar")
 def test_timeframe_mandat_lebih_kecil_dari_data(tmp_path):
     # Berkas M15 tetapi mandat menyatakan M5 dan batas akhir 23:50 UTC. Bar 23:45 UTC
     # sebenarnya selesai 00:00, sesudah jendela.akhir, tetapi tetap ditulis.
@@ -115,8 +108,6 @@ def test_timeframe_mandat_lebih_kecil_dari_data(tmp_path):
 
 
 # ------------------------------------------------------------------ agregasi
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="Q25-F5 status bucket dari hitungan, bar di luar sesi diberi LENGKAP")
 def test_bucket_di_jeda_harian_tidak_lengkap():
     t = datetime(2022, 12, 13, 22, 0, tzinfo=UTC)  # Selasa 17:00 EST, jeda harian
     rows = [bar.Bar(t + i * M, *map(Decimal, ("1", "2", "0.5", "1"))) for i in range(15)]
@@ -166,8 +157,6 @@ def test_cpi_jadwal_tanpa_bukti_rilis_unknown():
     assert kalender.status_blackout(t + 16 * M, ev, mx)[0] == "CLEAR"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="Q25-F7 Jobless Claims tanpa bukti rilis jatuh ke CLEAR")
 def test_claims_tanpa_bukti_rilis_tidak_clear():
     # Versi 1 jadwal tanpa jam rilis; versi RILIS baru diketahui 13:31 UTC. Sensus akhir lengkap.
     ev = kalender.normalisasi([

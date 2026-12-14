@@ -160,5 +160,9 @@ def test_rentang_penelitian_83_bulan():
 
 def test_kualifikasi_hanya_bila_semua_lengkap():
     ev, mx = siap()
+    assert kualifikasi(mx, []) == "NOT_QUALIFIED"
+    bulan = bulan_rentang(t("2020-01-01T00:00"), t("2026-12-01T00:00"))
+    ev, mx = siap(bulan=bulan)
+    assert len(mx) == 664
     assert kualifikasi(mx, []) == "QUALIFIED_PENDING_IQA"
     assert kualifikasi(mx, [({}, "x")]) == "NOT_QUALIFIED"

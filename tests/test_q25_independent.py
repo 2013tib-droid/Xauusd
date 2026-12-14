@@ -77,7 +77,6 @@ def test_sources():
     assert cfg["bulan"] == 83 and cfg["status"] == "NOT_QUALIFIED"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="Q25-F1 sensus final tanpa bukti PIT")
 def test_bukti_pit():
     events = kalender.normalisasi([rec("s", "CPI", "2022-12-13T08:30",
                                      known="2022-12-13T13:30:00Z")]).event
@@ -86,12 +85,10 @@ def test_bukti_pit():
     assert kalender.status_blackout(T-5*M, events, matrix)[0] == "UNKNOWN"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="Q25-F2 matriks tidak lengkap")
 def test_satu_sel():
     assert kalender.kualifikasi({("CPI", "2022-12"): "LENGKAP"}, []) == "NOT_QUALIFIED"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="Q25-F3 inventaris gate hilang")
 def test_inventaris():
     doc = kesiapan.muat()
     doc["item"] = [i for i in doc["item"] if i["id"] == "L5"]
@@ -99,14 +96,12 @@ def test_inventaris():
     assert kesiapan.validasi(doc) or kesiapan.evaluasi(doc)[0] == "BLOCKED"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="Q25-F4 hak simpan ditolak")
 def test_hak():
     meta = dict.fromkeys(manifest.PROVENANCE_WAJIB, "fixture")
     meta.update(sha256="a"*64, sisi_harga="BID", hak_simpan=False)
     assert manifest.periksa_provenance(meta)[0] == "NOT_QUALIFIED"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="Q25-F5 hitungan menutupi menit hilang")
 def test_menit_salah():
     rows = seri(5)
     rows[1] = bar.Bar(T+timedelta(seconds=30), 101, 102, 99, 100)
