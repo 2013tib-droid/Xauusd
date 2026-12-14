@@ -136,6 +136,8 @@ rilis BLS saat shutdown 2025. Untuk shutdown 2025, pengumuman resmi BLS belum di
 
 ## 5. Hasil tes
 
+> Rekonsiliasi #94 (v1.60) dengan #93 di `b078f8e`. Linux Python 3.12, 63 tes kualifikasi sintetis dan 29 tes Cloud 4 serta pengaman B7 lulus. Empat tes API dashboard yang sebelumnya gagal lulus setelah build. Suite penuh tidak diulang. Review independen Q25 tetap terbuka.
+
 Lokal (Linux, Python 3.13.18, pytest 9.1.1). Semua tes memakai fixture sintetis, tanpa data owner.
 
 | Berkas | Lulus | Cakupan |
