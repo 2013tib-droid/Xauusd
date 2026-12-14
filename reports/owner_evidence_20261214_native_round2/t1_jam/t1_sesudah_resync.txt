@@ -1,0 +1,9 @@
+Lanjutan sesudah restart (keluaran terminal sesi; owner menjalankan 3_w32time_resync_ADMIN.cmd)
+22:26:13 cek ulang: UDP 123 masih timeout (2 sampel), dibatalkan owner
+22:26:44 cek ulang: UDP 123 terjangkau lagi; vs time.windows.com +0.4648 .. +0.4698 s; W32Time masih Local CMOS Clock
+22:28:07 W32Time masih belum sinkron; tidak ada event Time-Service sejak boot 22:18
+22:28:45 owner: w32tm /resync /force (Administrator, tidak permanen) -> sukses; Stratum 3, pool.ntp.org (103.155.191.184), sinkron 22:28:47, Root Dispersion 8.23 s
+22:29:25 vs time.windows.com +0.4633 .. +0.4658 s; pool.ntp.org 3 sampel timeout (UDP 123 masih putus-sambung)
+22:33:49 vs time.windows.com +0.4330 .. +0.4410 s (koreksi bertahap ~6 ms/menit)
+22:34:03-12 vs 103.155.191.184 +0.433/+0.437, time.windows.com +0.433/+0.430, time.google.com +0.432/+0.434, time.cloudflare.com +0.434/+0.434 s
+Kesimpulan: semua sumber sepakat; jam lokal meleset +-0.43 s dan dikoreksi bertahap (slew). Di atas target L8 0.1 s saat dicatat. Konfigurasi W32Time tidak diubah.

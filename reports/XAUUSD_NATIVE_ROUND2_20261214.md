@@ -103,8 +103,9 @@ Semua offset di bawah target L8 0,1 dtk. Root Dispersion 1,83 dtk.
 | Sinkron NTP otomatis | **GAGAL**: 3,5–6 menit setelah boot masih `Leap 3`, Stratum 0, sumber `Local CMOS Clock` |
 | Jangkauan UDP 123 | **GAGAL**: stripchart dan probe UDP mentah ke `time.windows.com`, `pool.ntp.org`, `time.google.com`, `time.cloudflare.com` semuanya timeout. Di SSID rumah yang sama pukul 21:49 dan 22:02 masih berhasil. Profil jaringan sesudah restart: `Public` |
 | Jam saat itu | benar: selisih dengan header HTTPS +0,4 dtk (restart singkat, charger terpasang) |
+| Lanjutan 22:26–22:34 | UDP 123 kembali terjangkau 22:26:44, tetapi W32Time tetap tidak mencoba sinkron (tidak ada event sejak boot). Owner menjalankan `3_w32time_resync_ADMIN.cmd` (`w32tm /resync /force`, tidak permanen) 22:28:45 → Stratum 3, `pool.ntp.org`. Offset terhadap empat server (Microsoft, pool, Google, Cloudflare) sepakat **+0,43 dtk**, turun bertahap ±6 ms/menit (0,465 → 0,433). Belum di bawah target L8 0,1 dtk saat dicatat. Bukti: [`t1_sesudah_resync.txt`](owner_evidence_20261214_native_round2/t1_jam/t1_sesudah_resync.txt) |
 
-Kesimpulan: perbaikan StartType terbukti bertahan, tetapi **B22 belum lulus** karena sinkronisasi tidak terjadi
+Kesimpulan: perbaikan StartType terbukti bertahan. Setelah NTP terjangkau lagi, sinkron tetap butuh resync manual dan meninggalkan offset ±0,43 dtk yang dikoreksi perlahan, jadi **B22 belum lulus** karena sinkronisasi tidak terjadi
 selama UDP 123 tidak terjangkau. Penyebab putusnya UDP 123 (router, ISP, atau profil jaringan) belum
 ditentukan. Firewall dan kebijakan keamanan tidak diubah. Akibatnya, gate jam preflight akan gagal sampai NTP
 terjangkau lagi. Itu perilaku yang benar (fail-closed). Langkah berikutnya, baca saja: ulangi
