@@ -1,4 +1,16 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.57, 14 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.58, 14 December 2026)
+
+**PAKET-6-20261214 · v1.58 · 14 Des 2026**
+
+Historis — Paket 2 dan kustodian menunggu D-01/D-02, D-TZ M15 dan B19 sebelum izin L5. Paket 4 menangani B17 (profil GOLD tersedia, biaya belum qualified) dan B6. Paket 1 meninjau Q22-F1, Q24-F1 dan EDR-L8. B16 menunggu D-B16-1..3 dan RQ-01 menunggu D6. Backtest dan Phase 04 BLOCKED (B2, B3, B17, P1–6, B5). P7 aktif.
+
+Realtime — Paket 5 native PENDING. B22 jam dan preflight → B20/L8 FAILED dan B8/B13 recovery terbuka → demo dan safety → B9 tertulis. Owner perlu memutuskan EDR-L8-01/05. Paket 3 menangani B4/OA-NAT-03 dan B7 NOT ESTABLISHED. Izin lane sintetis, backup owner dan pilot terpisah. Pilot dan paper/live NO-GO, profitabilitas UNKNOWN.
+
+Basis #86 5644a43e89d02da526f4baac828788460df2dca2. Hasil baru Paket 1–4 PENDING. Ringkasan lama di bawah adalah riwayat jika berbeda.
+
+[Graf dan bukti](XAUUSD_CRITICAL_PATH_ACCELERATION_20261214.md) · [Keputusan owner](XAUUSD_OWNER_DECISION_PACKAGE_20261214.md) · [Runbook laptop](XAUUSD_NATIVE_CONSOLIDATED_RUNBOOK_20261214.md) · [Checklist](XAUUSD_NEXT_MILESTONE_ACCEPTANCE_20261214.md)
+
+B1 diterima terbatas, B10/B12 tercatat closed. B15 on main, D5 perlu konfirmasi. B21 hanya memblokir ingest Windows. Rincian minimum tiap ID ada di graf.
 
 > **v1.57 (sprint akselerasi, cloud Linux).** B17: profil `GOLD` dari ekspor owner 11 Des dibuat (C3 DONE); `kelayakan` kini fail-closed (Q22-F1 FIX IMPLEMENTED) — USD 100 pada SL 12/21: 12/12 **TOLAK_MIN_LOT** di semua rate 0,5–7%, pasti walau komisi belum diketahui; stop-out 20% tidak membatasi pada lot minimum 1:1000. B17 tetap OPEN: komisi/slippage XM tertulis belum ada, Micro/Cent tidak ada di akun. B16/Q12: Q24 menerima kandidat Q12-F1/F2 dengan batasan; Q24-F1 (adaptive, MEDIUM) FIX IMPLEMENTED, review independen pending. Q3-F4 tidak lagi terbuka untuk kebijakan fixed. Gate lain tidak berubah. [Laporan sprint](XAUUSD_ACCELERATION_SPRINT_20261213.md)
 
