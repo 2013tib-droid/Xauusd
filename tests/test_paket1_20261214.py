@@ -1,4 +1,7 @@
-"""PAKET-1-20261214. Jam buatan, unit sintetis dan ekspor DEMO."""
+"""PAKET-1-20261214. Jam buatan, unit sintetis dan ekspor DEMO.
+
+P1-01/P1-02 semula xfail ketat; penanda dilepas di PAKET-15 setelah remediasi.
+"""
 import json
 from pathlib import Path
 from threading import Event
@@ -11,7 +14,6 @@ from xauusd.realtime.market_data import sdk_worker as sdk
 from xauusd.smallcap.kelayakan import evaluate_profile, load_profile
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="P1-01 READY lewat deadline")
 def test_late_ready(monkeypatch):
     now = [1]
     monkeypatch.setattr(sdk, "_clock_ns", lambda: now[0])
@@ -26,7 +28,6 @@ def test_late_ready(monkeypatch):
     assert result == "SDK_STARTUP_TIMEOUT"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="P1-02 fase saat deadline")
 def test_parent_resumes_after_child_finishes(monkeypatch):
     now = [1]
     worker = sdk.SDKWorker(Event(), None)
