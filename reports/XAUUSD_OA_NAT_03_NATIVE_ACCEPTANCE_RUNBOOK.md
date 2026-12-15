@@ -4,6 +4,12 @@ Untuk: sesi Claude Code lokal di laptop owner. Dasar: [laporan Cloud 2](XAUUSD_O
 Semua data sintetis (fixture tetap 0 B, 1 B, 25 MiB + manifest). **Tidak ada backup data aktual, pilot,
 order, backtest, holdout, atau penghapusan.** Folder `DriveOAuth` asli **tidak disentuh**.
 
+> **Catatan delivery 15 Des 2026 (Paket E, tanpa mengubah langkah).** Sejak #108, §1 butir 2 (branch
+> `claude/drive-recovery-b7-20261214`) dan butir 7 (`40 passed, 1 xfailed`) **digantikan** oleh
+> [MAS-A §10.0](XAUUSD_MAS_A_20261215.md#10-runbook-verifikasi-native-claude-laptop-setelah-kandidat-tersedia):
+> SHA kandidat `2217108` (blob berkas Drive identik di main `5f17bab`), harapan `107 passed` tanpa xfail, dan
+> pengecualian `VersionChanged` di §9 dicabut. Bagian lain runbook ini tetap berlaku.
+
 ## 0. Ringkasan
 
 | Lane | Tujuan | Perintah tulis |
