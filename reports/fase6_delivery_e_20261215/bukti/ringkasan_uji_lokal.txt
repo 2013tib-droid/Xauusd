@@ -1,0 +1,29 @@
+# Ringkasan reproduksi lokal, Paket E, 15 Des 2026, HEAD 5f17bab10745c31713286f3233167ffc75d9c3b6, Python 3.12, Node v22.23.5
+oss.log:+ git rev-parse HEAD
+oss.log:5f17bab10745c31713286f3233167ffc75d9c3b6
+oss.log:SYNTHETIC london_expansion v1.0.0 M15 | 321 candle
+oss.log:2026-03-26T00:00:00+00:00 -> 2026-03-29T08:15:00+00:00
+oss.log:Hasil sintetis tidak memiliki nilai prediktif atau profitabilitas.
+oss.log:EXIT_CANDLES=0
+ci.log:+ git rev-parse HEAD
+ci.log:5f17bab10745c31713286f3233167ffc75d9c3b6
+ci.log:EXIT_DATASET=0
+ci.log:EXIT_SECRETS=0
+ci.log:EXIT_PIPCHECK=0
+ci.log:EXIT_NPMCI=0
+ci.log:EXIT_BUILD=0
+ci.log:2417 passed, 5 skipped, 4 xfailed, 1352 warnings in 1131.24s (0:18:51)
+ci.log:EXIT_PYTEST=0
+ci.log:✓ 48 manual execution, 14 invalid config, 2 annualization cases
+ci.log:✓ 4 pass/fail precision boundary cases
+ci.log:✓ paritas JS ↔ Python cocok: 9 kasus, 420 trade, 30000 bar
+ci.log:EXIT_PARITY=0
+ci.log:✓ tidak ada lookahead (JS): 4308 pemeriksaan pada 8000 bar fixture
+ci.log:EXIT_NOLOOK=0
+ls.log:EXIT_PIPCHECK=0
+ls.log:107 passed in 32.31s
+ls.log:EXIT_MASA3=0
+ls.log:506 passed, 6 skipped, 7 deselected in 129.05s (0:02:09)
+ls.log:EXIT_LS=0
+ls.log:40 passed in 15.24s
+ls.log:EXIT_L8LIFE=0
