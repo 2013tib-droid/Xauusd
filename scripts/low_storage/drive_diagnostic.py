@@ -9,7 +9,8 @@ import time
 from urllib.parse import parse_qsl, urlsplit
 
 from .archive import Archive
-from .drive import API, CHUNK, FIELDS, UPLOAD, AuthorizationExpired, Drive, DriveConfig, RemoteError, identifier
+from .drive import (API, CHUNK, FIELDS, UPLOAD, AuthorizationExpired, Drive, DriveConfig, RemoteError, identifier,
+                    valid_journal_version)
 from .http_transport import HttpsTransport
 from .oauth_windows import (ProtectionError, TokenEndpointUnavailable, TokenProvider, WindowsStore, browser_grant,
                             desktop_client, exchange_token)
@@ -157,6 +158,9 @@ class DiagnosticArchive(Archive):
         update(self.store, self.pins, pending_reservation=record, plan=json.loads(data))
         super()._create_reservation(record, data)
 
+    def _anchor_reservation(self, record):
+        update(self.store, self.pins, pending_reservation=dict(record))
+
 
 FIXTURE = {"diagnostic": "xauusd-fixed-synthetic-v1"}
 
@@ -272,11 +276,19 @@ def transfer(command, drive, store, state, admission):
             if (pending["id"] != state["reservation_id"] or len(encoded) != pending["bytes"]
                     or drive_sha(encoded) != pending["sha256"]):
                 raise RemoteError("Original reservation plan changed")
+            if not valid_journal_version(pending) or "version" in pending:
+                raise RemoteError("Invalid pending reservation record")
             if drive.metadata(pending["id"]) is None:
+                if pending.get("settle_base") is not None:
+                    raise RemoteError("Previously observed reservation disappeared before its pin")
                 drive.verify_reservation_anchor(pending["id"])
                 drive.verify_empty()
                 drive.create_small(pending, encoded)
-            reservation = {**pending, "version": drive.settle(pending, archive.settle_wait)["version"]}
+
+            def anchor(version):
+                pending["settle_base"] = version
+                update(store, state, pending_reservation=dict(pending))
+            reservation = {**pending, "version": drive.settle(pending, archive.settle_wait, anchor)["version"]}
             drive.readback(reservation)
         else:
             reservation_id = state.get("reservation_id") or state.get("folder_anchor_id")
@@ -347,6 +359,9 @@ def restore(drive, store, state, target, admission):
         if path.stat().st_size != record["bytes"] or digest(path) != record["sha256"]:
             raise RemoteError("Restored data checksum mismatch")
         total += record["bytes"]
+    # Every verified entry must be durable before the directory takes the target name; a failed
+    # flush raises and leaves only the explicitly incomplete staging directory.
+    sync_directory(staging)
     if os.path.lexists(target):
         raise RemoteError("Restore target must be a new absolute directory")
     os.rename(staging, target)

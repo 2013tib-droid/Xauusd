@@ -260,11 +260,11 @@ def test_pending_reservation_with_bump_is_settled_on_resume(lane, monkeypatch):
     original = drive_module.Drive.settle
     calls = {"n": 0}
 
-    def crash_first(self, record, wait):
+    def crash_first(self, record, wait, anchor=None):
         calls["n"] += 1
         if calls["n"] == 1:
             raise TimeoutError("synthetic: process lost while the reservation settled")
-        return original(self, record, wait)
+        return original(self, record, wait, anchor)
 
     monkeypatch.setattr(drive_module.Drive, "settle", crash_first)
     with pytest.raises(TimeoutError):

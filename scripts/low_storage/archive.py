@@ -60,6 +60,9 @@ class Archive:
                 return
             if committed or record.get("version"):
                 raise RemoteError("Previously verified object disappeared")
+            if record.get("settle_base") is not None:
+                # It was observed while settling (OA-NAT-03); never upload it again under that ID.
+                raise RemoteError("Previously observed object disappeared before its pin")
             cloud_admit(self.drive.usage(), size)
             if size == 0:
                 self.drive.empty(record)
@@ -91,7 +94,7 @@ class Archive:
         self.retry(transfer)
         if path.stat().st_size != size or digest(path) != sha:
             raise RemoteError("Local source changed during upload")
-        record["version"] = self._settle(record)
+        record["version"] = self._settle(record, save)
         self.retry(lambda: self.drive.readback(record))
         unique = self.retry(lambda: self.drive.find(key))
         if unique is not None and unique["id"] != record["id"]:
@@ -102,11 +105,18 @@ class Archive:
         save()
         return {name: record[name] for name in ("id", "key", "bytes", "sha256", "version")}
 
-    def _settle(self, record):
+    def _settle(self, record, save=None):
         # A record pinned by an earlier run keeps its pin; only an unpinned one is settled (OA-NAT-03).
         if record.get("version"):
             return self.retry(lambda: self.drive.match(record))["version"]
-        return self.retry(lambda: self.drive.settle(record, self.settle_wait))["version"]
+
+        def anchor(version):
+            # R-MAS-A-1: the first observed version is journaled before settling continues, so the
+            # bounded retry below and any later resume share one base and one v -> v+1 allowance.
+            record["settle_base"] = version
+            if save is not None:
+                save()
+        return self.retry(lambda: self.drive.settle(record, self.settle_wait, anchor))["version"]
 
     def _write(self, path, value):
         data = canonical(value)
@@ -123,6 +133,9 @@ class Archive:
 
     def _create_reservation(self, record, data):
         self.retry(lambda: self.drive.create_small(record, data))
+
+    def _anchor_reservation(self, record):
+        """Persist an unpinned reservation's settle anchor where its pending record is kept."""
 
     def _inputs(self, partition_root, manifest_entry, roots):
         from .partition import load_partition
@@ -179,7 +192,7 @@ class Archive:
                       "bytes": len(data), "sha256": drive_sha(data)}
             cloud_admit(self.retry(self.drive.usage), len(data))
             self._create_reservation(record, data)
-            record["version"] = self._settle(record)
+            record["version"] = self._settle(record, lambda: self._anchor_reservation(record))
             self.retry(lambda: self.drive.readback(record))
             return record
 
