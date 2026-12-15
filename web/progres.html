@@ -103,7 +103,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p><strong>15 Desember 2026 · v1.76 · NO-GO</strong> — Belum ada izin pilot, backtest historis atau trading.</p>
+  <p><strong>15 Desember 2026 · v1.77 · Fase 6 terbuka · 9/17 selesai · NO-GO</strong> — Belum ada izin pilot, backtest historis atau trading.</p>
   <ul>
     <li><strong>Realtime.</strong> Setelah sinkronisasi manual, jam masih meleset +0,43 detik. Batas L8 kurang dari 0,1 detik. Belum ada uji ulang L8 yang sah.</li>
     <li><strong>Drive dan backup.</strong> Perbaikan #108 sudah masuk main. OA-NAT-03 dan C1-11 menunggu review independen dan bukti native. Backup terpisah belum terbukti.</li>
@@ -327,10 +327,33 @@
   <ol class="road" start="6">
     <li class="now">
       <span class="dot">6</span>
-      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">Hampir selesai</span></div>
-      <p>Sudah: CI diperbaiki, INT-CAL F01 ditutup secara engineering, QA independen 03B/03C/05A v2, low-storage, dan OAuth.</p>
-      <p>Log master dan dashboard diselaraskan. Perubahan CI penyimpanan sudah masuk <code>main</code> (PR #26). Kandidat CR-IQA-01, praregistrasi RQ-01, dan usulan kalender siap ditinjau.</p>
-      <p>Urusan GitHub sudah beres: ruleset <code>main</code> aktif, PR #11 dan PR #13 sudah di-merge, bootstrap provenance (PR #18) sudah di-merge.</p>
+      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">9/17 selesai · Terbuka</span></div>
+      <p>Target penutupan 16 Desember 2026, 23.59 WIB. Jika bukti wajib masih kurang, Fase 6 tetap terbuka.</p>
+      <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Delapan baris terbuka terdiri dari empat cloud, satu gabungan dan tiga native. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
+      <details><summary>Daftar penerimaan Fase 6 · 15 Desember 2026</summary>
+        <p>Main <code>5f17bab10745c31713286f3233167ffc75d9c3b6</code> · #109 dan #110 sudah digabung. Paket A mencatat laporan B–E. Target IQA cloud termasuk OA-NAT-03 pukul 15.00 pada 16 Desember.</p>
+        <ol>
+          <li><strong>CI / INT-CAL F01 · Selesai</strong> — #26, provenance #18 hijau pada #41/#42, §4. <small>Integrasi · ≤15 Des</small></li>
+          <li><strong>B10–12 / B15 · Selesai</strong> — Ruleset aktif, #11/13/17/18/31 terintegrasi, MAS-B. <small>Integrasi · ≤15 Des</small></li>
+          <li><strong>03B / 03C / B1 · Selesai terbatas</strong> — QA §3, #46 dan D1 menerima batas F1/F2, B23 diperbaiki #101 (review opsional). <small>IQA strategi · ≤15 Des</small></li>
+          <li><strong>05A v2 · Selesai terbatas</strong> — QA sintetis §3, RT-DQA-01 ditutup. <small>IQA realtime · ≤15 Des</small></li>
+          <li><strong>LS-IQA-01–05 · Selesai</strong> — 02B §3, penutupan engineering low-storage. <small>IQA storage · ≤15 Des</small></li>
+          <li><strong>OAuth / OA-NAT-01/02 · Selesai terbatas</strong> — OAuth dan root native v1.45, guard diterima bersyarat §2a. <small>Owner dan IQA · ≤15 Des</small></li>
+          <li><strong>Q22-F1 / Q24-F1 · Selesai terbatas</strong> — Paket 1, aritmetika GOLD dan sizing sintetis. <small>IQA risiko · ≤15 Des</small></li>
+          <li><strong>P7-01 · Selesai terbatas</strong> — Paket 16, LOW diterima, 109 tes sintetis. <small>IQA backup · ≤15 Des</small></li>
+          <li><strong>Q25 F1–F9 · Selesai terbatas</strong> — #105 dan bukti IQA #106 dipulihkan #109. <small>IQA data · ≤15 Des</small></li>
+          <li><strong>P1-01/02 + wrapper · Cloud</strong> — #107 e9d430e dan #109. IQA handshake, fase timeout dan ENV-PWSH-01 belum diterima. <small>IQA realtime · 16 Des 15.00</small></li>
+          <li><strong>OA-NAT-03 / B4 · Cloud + native</strong> — #108 2217108, lane A lama gagal 5/5. IQA settle-before-pin, grant, preflight dan trace A/B/C + restore belum ada. <small>IQA Drive dan owner · 16 Des 22.00</small></li>
+          <li><strong>C1-11 · Cloud</strong> — #108 restore bertanda RESTORE_INCOMPLETE. Belum ada IQA atas kegagalan parsial dan publikasi atomik. <small>IQA backup · 16 Des 15.00</small></li>
+          <li><strong>B19-2021 comparator · Cloud HOLD</strong> — #104, Paket 16. Bar parsial dan provenance salah bisa lolos, remediasi dan IQA tertunda. <small>Engineering data dan IQA · 16 Des 15.00</small></li>
+          <li><strong>MAS-D · Cloud</strong> — #110 326e342, sintetis. IQA isolasi holdout dan paritas adaptor tertunda. <small>IQA riset · 16 Des 15.00</small></li>
+          <li><strong>B22 / B20 / L8 · Native gagal</strong> — MAS-B, +0,43 s dan PF-01 CPU 30/28%. NTP otomatis pascarestart dan offset absolut &lt;0,1 s belum terbukti. Tunggu P1 dan keputusan EDR-L8-01 sebelum trace empat slot, 150 ms dan stop sesi. <small>Owner dan IQA realtime · 16 Des 22.00</small></li>
+          <li><strong>B8 / B13 · Native gagal</strong> — DC-IQA-01, MAS-B. Sesudah L8 perlu bukti recovery, watermark, liveness dan bridge serta penerimaan IQA. <small>Owner dan IQA realtime · 16 Des 22.00</small></li>
+          <li><strong>B7 / C1-25 · Native parsial</strong> — MAS-A, P7-01 hanya sintetis. Belum ada receipt N6/C1-20, manifest dan restore lintas mesin terverifikasi. <small>Owner dan IQA backup · 16 Des 22.00</small></li>
+        </ol>
+        <p>Rujukan bagian dan bukti mengikuti <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md#2a-work-board-canonical-v177">Master Log §2a</a>.</p>
+      </details>
+      <p>Gate berikutnya tetap terkunci. B9/L7 memerlukan izin pilot tertulis. B2/B3/B18/B19/B21 dan L5 memerlukan hak data, kalender, D-TZ, isolasi development, feed independen dan keputusan owner. B6/B16/B17, Q23, persetujuan matriks, B5/B14 dan Phase 04 tetap terpisah. MAS-D melaporkan 0/11 sel siap. Holdout 2026 tersegel. Tidak ada izin eviction, backtest historis atau trading.</p>
     </li>
     <li class="now">
       <span class="dot">7</span>
@@ -782,7 +805,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.76. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.77. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -791,7 +814,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.76 · diperbarui 15 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.77 · diperbarui 15 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
