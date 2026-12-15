@@ -116,7 +116,7 @@ Workflow `phase-02b-low-storage.yml` menjalankan berkas baru di Linux dan Window
 | Mutasi baru [`finalization_c_20261215/mutasi.py`](finalization_c_20261215/mutasi.py) | — | **18/18 terbunuh** ([log](finalization_c_20261215/mutasi.txt)) |
 | Mutasi MAS-A `mas_a_20261215/mutasi_settle.py` (anchor S14/S15 disesuaikan) | 21/21 | **21/21 terbunuh** ([log](finalization_c_20261215/mutasi_mas_a_ulang.txt)) |
 | Mutasi Cloud 2 `oa_nat_03_evidence_20261212/mutasi_n.py` | 10/10 | **10/10 terbunuh** ([log](finalization_c_20261215/mutasi_cloud2_ulang.txt)) |
-| Sweep IQA/reverify (`-k sweep`) | — | sedang berjalan saat commit ini; hasil di commit berikutnya |
+| Sweep IQA `test_c_archive.py` + reverify `test_archive_reverify.py` (`-k sweep`: remote fault crash, crash-after, lose, timeout; local write crash; reverify crash-after, lose) | — | **7 passed** (21 menit), pada kode `97d7109` |
 
 Lima skip DPAPI/NTFS dan satu skip "baseline history unavailable" sama dengan main. `tests/` (backtester) dan
 `xauusd/` tidak disentuh, jadi tidak dijalankan ulang di sini. CI hosted (Linux dan `windows-latest`) berjalan
