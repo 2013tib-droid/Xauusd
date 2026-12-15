@@ -6,7 +6,9 @@ perilaku protokol resumable yang relevan:
 * body yang terputus hanya disimpan sampai kelipatan 256 KiB (seperti Drive);
 * respons bisa hilang setelah server menerapkan request;
 * sesi bisa kedaluwarsa (404);
-* `version` objek bisa naik secara asinkron setelah dibuat (model hipotesis OA-NAT-03).
+* `version` objek bisa naik secara asinkron setelah dibuat (OA-NAT-03, H1 terkonfirmasi native
+  14 Des 2026 pada 5/5 objek; perilaku settle-before-pin diuji di sini dan di
+  `test_oa_nat_03_settle.py`).
 
 Proses yang "mati" dimodelkan dengan `SimulatedCrash` (BaseException): tidak ada blok
 `except Exception` atau retry yang menangkapnya, dan state lokal hanya yang sudah
@@ -22,6 +24,7 @@ import ssl
 import subprocess
 import sys
 import threading
+import time
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -50,6 +53,7 @@ class FaultDrive(Endpoint):
     def __init__(self):
         super().__init__()
         self.bump_after = {}       # role -> metadata reads served before version becomes "2"
+        self.tamper_after = {}     # role -> metadata reads served before one stored byte flips
         self.reads = {}
         self.begins = {}
         self.received = {}
@@ -89,6 +93,10 @@ class FaultDrive(Endpoint):
             if limit is not None and self.reads[file_id] == limit:
                 meta, payload = self.objects[file_id]
                 self.objects[file_id] = ({**meta, "version": str(int(meta["version"]) + 1)}, payload)
+            if self.tamper_after.get(role) == self.reads[file_id]:
+                # Same size and stale checksum metadata: only a byte readback can notice.
+                meta, payload = self.objects[file_id]
+                self.objects[file_id] = (meta, bytes([payload[0] ^ 1]) + payload[1:])
         if self.no_checksum and response.document and "sha256Checksum" in response.document:
             response = Response(response.status, response.headers,
                                 {k: v for k, v in response.document.items() if k != "sha256Checksum"}, response.data)
@@ -171,7 +179,10 @@ class Lane:
 
 
 @pytest.fixture
-def lane(tmp_path):
+def lane(tmp_path, monkeypatch):
+    # Importers outside this directory (Paket 7 QA) do not load its conftest; never sleep for real.
+    if diagnostic.SETTLE_WAIT is time.sleep:
+        monkeypatch.setattr(diagnostic, "SETTLE_WAIT", lambda _: None)
     lane = Lane(tmp_path)
     lane.provision()
     return lane
@@ -253,48 +264,40 @@ def test_unpinned_readback_names_a_version_change():
         drive.readback(record)
 
 
-@pytest.mark.parametrize("roles,refusals", [({"multi-chunk"}, 1), ({"multi-chunk", "publication"}, 2)])
-def test_async_version_bump_reproduces_native_signature(lane, roles, refusals):
-    """Native 12 Dec: each newly uploaded object refused once at the end of readback."""
+@pytest.mark.parametrize("roles", [{"multi-chunk"}, {"multi-chunk", "publication"}])
+def test_async_version_bump_native_signature_now_publishes_first_time(lane, roles):
+    """Native 12 and 14 Dec: every newly written object stepped 1 -> 2 once. Before the fix each was
+    refused once with VersionChanged; now it is pinned at 2 only after it settled, in one run."""
     lane.api.bump_after = {role: 2 for role in roles}
-    outcomes = []
-    command = "upload"
-    for _ in range(refusals):
-        with pytest.raises(VersionChanged):
-            lane.run(command, grant=WRITE[command])
-        command = "resume"
-        state = lane.store.load()
-        assert not state.get("published")
-        unpinned = [role for role, value in lane.classify()["roles"].items() if value == "remote-unpinned"]
-        assert len(unpinned) == 1 and unpinned[0] in roles   # refused before the version was recorded
-        outcomes.append(lane.window())
-    assert lane.run("resume", grant=WRITE["resume"]) == "SYNTHETIC_SHA256_VERIFIED"
+    assert lane.run("upload", grant=WRITE["upload"]) == "SYNTHETIC_SHA256_VERIFIED"
     verify_published(lane)
+    records = lane.store.load()["journal"]["objects"]
+    assert {role: records[key(role)]["version"] for role in roles} == dict.fromkeys(roles, "2")
     assert lane.api.begins["multi-chunk"] == 1 and lane.api.received["multi-chunk"] == diagnostic.FIXTURE_BYTES
     versions = [e["version"] for e in lane.events() if e.get("kind") == "metadata" and e.get("role") == "multi-chunk"
                 and e.get("status") == 200]
-    assert versions[:3] == ["1", "1", "2"]           # the trace shows the transition itself
-    assert outcomes == ["UNCONFIRMED_REMOTE_COMPLETE", "UPLOADED_NOT_PUBLISHED"][:refusals]
+    assert versions[:3] == ["1", "1", "2"]           # the trace still shows the transition itself
+    assert set(versions[2:]) == {"2"}
 
 
-@pytest.mark.xfail(strict=True, raises=VersionChanged, reason="OA-NAT-03 OPEN: perilaku Drive belum terkonfirmasi native; "
-                                       "perbaikan menunggu trace (runbook OA-NAT-03 lane A)")
 def test_first_publication_survives_async_version_bump(lane):
+    """Formerly a strict xfail (OA-NAT-03 OPEN). The specification it locked is now met."""
     lane.api.bump_after = {"multi-chunk": 2, "publication": 2}
     assert lane.run("upload", grant=WRITE["upload"]) == "SYNTHETIC_SHA256_VERIFIED"
+    verify_published(lane)
 
 
 def test_content_change_under_same_identity_is_never_accepted(lane):
-    """A fix for OA-NAT-03 must not accept a replaced object: bytes are verified, not versions alone."""
+    """The OA-NAT-03 fix must not accept a replaced object: bytes are verified, not versions alone.
+    Here the object steps 1 -> 2 (benign) and its bytes also change behind unchanged metadata."""
     lane.api.bump_after = {"multi-chunk": 2}
-    with pytest.raises(VersionChanged):
-        lane.run("upload", grant=WRITE["upload"])
-    file_id = lane.store.load()["plan"]["ids"]["multi-chunk"]
-    meta, payload = lane.api.objects[file_id]
-    lane.api.objects[file_id] = (meta, b"Y" + payload[1:])   # same size, checksum metadata stale
+    lane.api.tamper_after = {"multi-chunk": 3}
     with pytest.raises(RemoteError, match="SHA-256"):
-        lane.run("resume", grant=WRITE["resume"])
+        lane.run("upload", grant=WRITE["upload"])
     assert not lane.store.load().get("published")
+    with pytest.raises(RemoteError, match="SHA-256"):
+        lane.run("resume", grant=WRITE["resume"])     # still refused on every later attempt
+    assert not lane.store.load().get("published") and lane.api.conflicts == 0
 
 
 # ------------------------------------------------------------------ interrupted transfer

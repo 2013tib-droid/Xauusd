@@ -14,6 +14,17 @@ UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
 SCOPE = "https://www.googleapis.com/auth/drive.file"
 FIELDS = "id,name,parents,size,sha256Checksum,version,trashed,appProperties,mimeType"
 CHUNK = 8 * BLOCK
+# OA-NAT-03 (native 14 Dec 2026, lane A, 5/5 objects): Drive raises `version` of a newly
+# written object from v to v+1 once, 0.4-2.2 s after the write response, with no write
+# request and no change to size or checksum. An unpinned object is pinned only after its
+# metadata has stayed unchanged for SETTLE_QUIET consecutive reads, SETTLE_INTERVAL seconds
+# apart (>= 5 s of pauses, more than twice the slowest observed bump, before network time).
+SETTLE_INTERVAL = 0.5
+SETTLE_QUIET = 10
+SETTLE_MAX_READS = 4 * SETTLE_QUIET
+# Fields a settling object may not change at all. `version` may rise by one exactly once;
+# `sha256Checksum` may only appear (absent -> the local SHA-256), never change or vanish.
+SETTLE_FIXED = ("id", "name", "parents", "size", "trashed", "appProperties", "mimeType")
 
 
 class RemoteError(IOError):
@@ -245,6 +256,46 @@ class Drive:
             raise RemoteError("Remote metadata conflicts with archive identity")
         self.owner_only(record["id"])
         return info
+
+    def settle(self, record, wait):
+        """Return the metadata to pin for a still unpinned object once Drive has stopped moving it.
+
+        OA-NAT-03: only one asynchronous v -> v+1 step is accepted, and only before the first pin.
+        Everything else stays refused: identity conflicts, a second step, a jump, a decrease, any
+        change to a field in SETTLE_FIXED, a checksum that changes or disappears, and an object
+        that does not settle within SETTLE_MAX_READS. A pinned record is never settled: after
+        the pin every version change is VersionChanged, as before. The bytes are still verified
+        by the caller's full readback against the local SHA-256; settling proves nothing about
+        content.
+        """
+        if record.get("version") is not None:
+            raise RemoteError("A pinned archive object is never settled again")
+        first = self.match(record)
+        base, current, quiet, reads = int(first["version"]), first, 0, 1
+        while quiet < SETTLE_QUIET:
+            if reads >= SETTLE_MAX_READS:
+                raise VersionChanged("Remote object version did not settle")
+            wait(SETTLE_INTERVAL)
+            info = self.metadata(record["id"])
+            reads += 1
+            if info is None or self.conflicts(record, info):
+                raise RemoteError("Remote metadata conflicts with archive identity")
+            if (any(info.get(name) != current.get(name) for name in SETTLE_FIXED)
+                    or set(info) - {"sha256Checksum"} != set(current) - {"sha256Checksum"}
+                    or (current.get("sha256Checksum") is not None
+                        and info.get("sha256Checksum") != current["sha256Checksum"])):
+                raise RemoteError("Remote metadata changed while settling")
+            version = int(info["version"])
+            if version == int(current["version"]):
+                quiet += 1
+            elif version == base + 1:
+                # Only reachable from `base`: once stepped, `current` is base + 1 itself.
+                quiet = 0
+            else:
+                raise VersionChanged("Remote object version changed more than once while settling")
+            current = info
+        self.owner_only(record["id"])
+        return current
 
     def blocks(self, record, start=0):
         info = self.match(record)

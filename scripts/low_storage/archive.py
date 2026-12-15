@@ -12,11 +12,15 @@ RESERVATION_LIMIT = 1024 * 1024
 
 
 class Archive:
-    def __init__(self, drive, state, admission, *, reservation=None, backup_trust=None, wait=time.sleep):
+    def __init__(self, drive, state, admission, *, reservation=None, backup_trust=None, wait=time.sleep,
+                 settle_wait=None):
         self.drive = drive
         self.state = private_root(Path(state)).resolve(strict=True)
         self.admission = admission
         self.wait = wait
+        # Pauses between OA-NAT-03 settle reads. They follow an injected `wait` (tests) unless given
+        # separately, and are kept apart from retry backoff so the two never mask each other.
+        self.settle_wait = settle_wait if settle_wait is not None else wait
         # Supply these through trusted deployment configuration, outside the journal.
         self.reservation = json.loads(canonical(reservation))
         self.backup_trust = backup_trust
@@ -87,7 +91,7 @@ class Archive:
         self.retry(transfer)
         if path.stat().st_size != size or digest(path) != sha:
             raise RemoteError("Local source changed during upload")
-        record["version"] = self.retry(lambda: self.drive.match(record))["version"]
+        record["version"] = self._settle(record)
         self.retry(lambda: self.drive.readback(record))
         unique = self.retry(lambda: self.drive.find(key))
         if unique is not None and unique["id"] != record["id"]:
@@ -97,6 +101,12 @@ class Archive:
         record.pop("session", None)
         save()
         return {name: record[name] for name in ("id", "key", "bytes", "sha256", "version")}
+
+    def _settle(self, record):
+        # A record pinned by an earlier run keeps its pin; only an unpinned one is settled (OA-NAT-03).
+        if record.get("version"):
+            return self.retry(lambda: self.drive.match(record))["version"]
+        return self.retry(lambda: self.drive.settle(record, self.settle_wait))["version"]
 
     def _write(self, path, value):
         data = canonical(value)
@@ -169,7 +179,7 @@ class Archive:
                       "bytes": len(data), "sha256": drive_sha(data)}
             cloud_admit(self.retry(self.drive.usage), len(data))
             self._create_reservation(record, data)
-            record["version"] = self.retry(lambda: self.drive.match(record))["version"]
+            record["version"] = self._settle(record)
             self.retry(lambda: self.drive.readback(record))
             return record
 

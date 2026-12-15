@@ -1,0 +1,19 @@
+5b2362098d4a63f6202d15645963ec455c4a50f31425956b825d5b914a9b2d81  scripts/low_storage/drive.py
+8dfab0154014065381d5465c7d4b03e0b81434db52e62a97d906fdb1b646128b  scripts/low_storage/archive.py
+13960291a48b65f9e4dc136ff26016acb23240e4a6e70c298c7cea7c147ef5c4  scripts/low_storage/drive_diagnostic.py
+3b3052cfb3f7745211aff9ad76d9f8a19d5eb75ca456c2d3ea03187d6f02e883  scripts/low_storage/drive_reliability.py
+33c88604b5d0d7d43936e36912ca3cdaff4fbe63f383fb27a989d123375f1f2e  scripts/low_storage/test_oa_nat_03_settle.py
+b3703bba0d2ca1b1ecdf71788dc730536b69522ac0f00eb60fc6a274586b51f4  scripts/low_storage/test_oa_nat_03_transfer_recovery.py
+2463f9ec9075d045d70383f05b13c0505b05cf0617410df3b42686cd4afdec7f  scripts/low_storage/test_drive_diagnostic_restore.py
+fd4cfd68db43551d71de28c3938f9cb56bd6c8fcd85526bc583ad35a4c870692  scripts/low_storage/conftest.py
+commit 221710859077a651c66983820510d1911e96528e
+# SHA-256 di atas dihitung dari checkout LF (Linux). Di Windows dengan core.autocrlf=true, Get-FileHash bisa berbeda.
+# Pemeriksaan utama: git rev-parse HEAD = commit di atas, git status --porcelain kosong, dan blob ID di bawah = git hash-object <berkas>.
+blob 6543d555a3c4882ac7d90be4a32ceec7602556ed  scripts/low_storage/archive.py
+blob e3b8fb6e73e127df756989b1d628102bd1ca354e  scripts/low_storage/conftest.py
+blob a400d4a1aaa15df1b6db2cdcbc08e1e546a8443a  scripts/low_storage/drive.py
+blob 3d1df67a1fb92571cfd2c737576e2d2d098b05b0  scripts/low_storage/drive_diagnostic.py
+blob 7c96b3e021b260c7ff10d30a9433f2c85768ff71  scripts/low_storage/drive_reliability.py
+blob 4507895d166f1609727e4e060de9ff6b66c1b24d  scripts/low_storage/test_drive_diagnostic_restore.py
+blob 748ff9f9fe75f2d474c20fe057c153fb76d5eb88  scripts/low_storage/test_oa_nat_03_settle.py
+blob 703121089d0367bcd5141f01994a9a42bcb1ef4e  scripts/low_storage/test_oa_nat_03_transfer_recovery.py
