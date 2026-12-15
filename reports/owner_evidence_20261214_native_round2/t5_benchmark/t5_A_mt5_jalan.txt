@@ -1,0 +1,11 @@
+﻿[A_mt5_jalan] durasi 92 s, sampel 45
+[A_mt5_jalan] CPU total %: rata 17.0 | min 8.7 | p95 34.9 | maks 68.7
+[A_mt5_jalan] RAM tersedia MB: rata 2,270 | min 2,220 | total 8,043 | commit 8,799/15,467 MB
+[A_mt5_jalan] terminal64         CPU  0.24% mesin | WS     99 MB | private     68 MB
+[A_mt5_jalan] Code               CPU  3.08% mesin | WS  1,535 MB | private  1,797 MB
+[A_mt5_jalan] claude             CPU  0.11% mesin | WS    150 MB | private    193 MB
+[A_mt5_jalan] msedge             CPU  0.01% mesin | WS    215 MB | private    114 MB
+[A_mt5_jalan] msedgewebview2     CPU  0.01% mesin | WS    227 MB | private    173 MB
+[A_mt5_jalan] CSFalconContainer  CPU  0.00% mesin | WS    128 MB | private    149 MB
+[A_mt5_jalan] svchost            CPU  0.00% mesin | WS  1,298 MB | private    489 MB
+[A_mt5_jalan] powershell         CPU  0.17% mesin | WS    467 MB | private    486 MB

@@ -1,0 +1,35 @@
+{"command": "upload", "fault": null, "kind": "start", "lane": "a", "seq": 0, "t_ms": 0, "utc": "2026-12-14T14:22:45Z"}
+{"kind": "about", "method": "GET", "seq": 1, "status": 200, "t_ms": 531}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 2, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 1093, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 3, "status": 200, "t_ms": 1531}
+{"kind": "about", "method": "GET", "seq": 4, "status": 200, "t_ms": 1937}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 5, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 2593, "trashed": false, "version": "1"}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 6, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 3078, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 7, "status": 200, "t_ms": 3500}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 8, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 3906, "trashed": false, "version": "1"}
+{"kind": "metadata", "method": "GET", "role": "other", "seq": 9, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 4312, "trashed": null, "version": null}
+{"kind": "list", "method": "GET", "seq": 10, "status": 200, "t_ms": 4750}
+{"kind": "about", "method": "GET", "seq": 11, "status": 200, "t_ms": 5109}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 12, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 5515, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 13, "status": 200, "t_ms": 5906}
+{"kind": "allocate", "method": "GET", "seq": 14, "status": 200, "t_ms": 6265}
+{"kind": "about", "method": "GET", "seq": 15, "status": 200, "t_ms": 6593}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 16, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 7062, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 17, "status": 200, "t_ms": 7453}
+{"kind": "allocate", "method": "GET", "seq": 18, "status": 200, "t_ms": 7797}
+{"kind": "about", "method": "GET", "seq": 19, "status": 200, "t_ms": 8172}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 20, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 8562, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 21, "status": 200, "t_ms": 8968}
+{"kind": "allocate", "method": "GET", "seq": 22, "status": 200, "t_ms": 9281}
+{"kind": "about", "method": "GET", "seq": 23, "status": 200, "t_ms": 9609}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 24, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 10047, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 25, "status": 200, "t_ms": 10437}
+{"kind": "allocate", "method": "GET", "seq": 26, "status": 200, "t_ms": 10797}
+{"kind": "about", "method": "GET", "seq": 27, "status": 200, "t_ms": 11187}
+{"kind": "about", "method": "GET", "seq": 28, "status": 200, "t_ms": 11547}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 29, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 11984, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 30, "status": 200, "t_ms": 12422}
+{"kind": "upload-multipart", "method": "POST", "seq": 31, "sha256_prefix": "c705271efb0f", "size": "373", "status": 200, "t_ms": 16984, "trashed": false, "version": "1"}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 32, "sha256_prefix": "c705271efb0f", "size": "373", "status": 200, "t_ms": 17406, "trashed": false, "version": "1"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 33, "status": 200, "t_ms": 17828}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 34, "sha256_prefix": "c705271efb0f", "size": "373", "status": 200, "t_ms": 18312, "trashed": false, "version": "2"}

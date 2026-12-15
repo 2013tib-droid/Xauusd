@@ -1,0 +1,18 @@
+=== SEBELUM 14/12/2026 21:52:11,22 === 
+        START_TYPE         : 3   DEMAND_START
+[SC] ChangeServiceConfig SUCCESS
+[SC] StartService FAILED 1056:
+
+An instance of the service is already running.
+
+=== SESUDAH === 
+        START_TYPE         : 2   AUTO_START  (DELAYED)
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time
+    Start    REG_DWORD    0x2
+
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time
+    DelayedAutostart    REG_DWORD    0x1
+
+        STATE              : 4  RUNNING 

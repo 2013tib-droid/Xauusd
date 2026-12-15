@@ -1,0 +1,13 @@
+﻿2026-12-14T15:04:11.6365336Z | mulai lokal=2026-12-14T22:04:11.6365336+07:00 uji_kering=False
+2026-12-14T15:04:11.6700159Z | host=PowerShell 5.1.26100.10248 pid=13140
+2026-12-14T15:04:12.2031353Z | head=0ba6a862614de969d3c170c62aac90a8ae9c577f sha_diminta=e9d430ea9afb5d38a17af3da788472e61fee4449 bersih=False
+2026-12-14T15:04:12.3364021Z | sha256 tools\owner\uji_l8_native.ps1=f3bc9c47d3a84982968feb2830d47638f22eca3c733f599bf6bc5ad6bc6bffd4
+2026-12-14T15:04:12.3364021Z | sha256 tools\owner\preflight_native.ps1=e4a70f609739476bae84b97c93637a7e0be4e32c4b34a081b5807ae9a9f01be4
+2026-12-14T15:04:12.3364021Z | sha256 tools\owner\l8_tanpa_agen.ps1=963c388e94f14cfcef865f169ae97259bf477477e625b07a0644ba638047c17f
+2026-12-14T15:04:12.3531461Z | review_ref=[uji-penolakan] edr_l8_01_ref=[uji-penolakan]
+2026-12-14T15:04:12.3697852Z | aplikasi_berjalan=[claude=1,Code=13,msedge=5,terminal64=1]
+2026-12-14T15:04:12.4517496Z | w32time_sebelum= STATE : 4 RUNNING 
+2026-12-14T15:04:12.5870151Z | DITOLAK: VS Code / Claude Code masih berjalan
+2026-12-14T15:04:12.5870151Z | DITOLAK: HEAD 0ba6a862614de969d3c170c62aac90a8ae9c577f bukan SHA kandidat
+2026-12-14T15:04:12.5870151Z | DITOLAK: worktree tidak bersih
+2026-12-14T15:04:12.6032824Z | exit_pembungkus=3

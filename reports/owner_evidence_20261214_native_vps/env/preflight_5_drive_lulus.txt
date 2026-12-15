@@ -1,0 +1,25 @@
+Preflight native L8 - 2026-12-14T21:16:24.1528592+07:00 (jam lokal laptop)
+[OK]    HEAD 'f15115538d92d8fe4ce35e6757c9446879114ba2' = SHA kandidat f15115538d92d8fe4ce35e6757c9446879114ba2
+[OK]    worktree bersih (tanpa perubahan tracked)
+[OK]    bukan checkout bersama yang dipakai sesi paralel
+[OK]    venv ada: %USERPROFILE%\AppData\Local\QuantLab\l8-e9d430ea9afb\.venv\Scripts\python.exe
+[OK]    Python 3.12.10 AMD64 (CI Windows = 3.12.10 AMD64; 3.13 hanya diagnosis, bukan bukti)
+[OK]    pip check bersih
+[INFO]  jam Python: {'monotonic': ('GetTickCount64()', 0.015625), 'perf_counter': ('QueryPerformanceCounter()', 1e-07)}
+[OK]    RAM bebas 2.66 GiB >= 2 (ronde 2: 1,33 GiB = GAGAL)
+[OK]    C: bebas 149.4 GiB >= 40
+[OK]    CPU rata-rata 15% <= 25% (DC-IQA-01 gagal 10/10 saat CPU penuh)
+[OK]    terminal MT5 tertutup
+[INFO]  CPU logis: 8; RAM total 7.85 GiB
+[INFO]  proses berat yang masih jalan: Codex14, msedgex5
+[OK]    charger tersambung (baterai 0%; jangan dicabut selama uji)
+[INFO]  skema daya: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+[OK]    W32Time tersinkron ke sumber NTP (bukan Local CMOS Clock)
+[OK]    selisih jam vs header Date Google 1.0 dtk (<= 2)
+[OK]    NTP UDP 123 ke time.windows.com terjangkau (bukan Wi-Fi kantor)
+[INFO]  Wi-Fi: SSID                   : <ssid-rumah>
+[INFO]  host PowerShell: Desktop 5.1.26100.10248
+[INFO]  pwsh: tidak ada (tidak wajib: fixture memakai Windows PowerShell 5.1, ENV-PWSH-01)
+[INFO]  %USERPROFILE%\AppData\Local\Temp\pytest-of-<user> sekarang 800 MB; selalu pakai --basetemp eksplisit
+
+Preflight selesai: 0 syarat GAGAL.

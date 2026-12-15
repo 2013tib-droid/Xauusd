@@ -1,0 +1,108 @@
+﻿== sc qc / query / qtriggerinfo / registry (2026-12-14T22:06:25.0135948+07:00)
+[SC] QueryServiceConfig SUCCESS
+
+SERVICE_NAME: w32time
+        TYPE               : 20  WIN32_SHARE_PROCESS 
+        START_TYPE         : 2   AUTO_START  (DELAYED)
+        ERROR_CONTROL      : 1   NORMAL
+        BINARY_PATH_NAME   : C:\WINDOWS\system32\svchost.exe -k LocalService
+        LOAD_ORDER_GROUP   : 
+        TAG                : 0
+        DISPLAY_NAME       : Windows Time
+        DEPENDENCIES       : 
+        SERVICE_START_NAME : NT AUTHORITY\LocalService
+
+SERVICE_NAME: w32time 
+        TYPE               : 30  WIN32  
+        STATE              : 4  RUNNING 
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+[SC] QueryServiceConfig2 SUCCESS
+
+SERVICE_NAME: w32time
+
+        START SERVICE 
+          DOMAIN JOINED STATUS         : 1ce20aba-9851-4421-9430-1ddeb766e809 [DOMAIN JOINED]
+        START SERVICE 
+          CUSTOM SYSTEM STATE CHANGE EVENT   : 2d7a2816-0c5e-45fc-9ce7-570e5ecde9c9 
+            DATA                       : 75 10 bc a3 39 07 8b 04
+
+
+Start            : 2
+DelayedAutostart : 1
+
+
+
+== w32tm /query /status
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0211503s
+Root Dispersion: 0.8090701s
+ReferenceId: 0x679BBFB8 (source IP:  103.155.191.184)
+Last Successful Sync Time: 14/12/2026 22:00:49
+Source: pool.ntp.org,0x8 
+Poll Interval: 11 (2048s)
+
+== Fast Startup HiberbootEnabled
+1
+== powercfg /a
+The following sleep states are available on this system:
+    Standby (S3)
+    Hibernate
+    Fast Startup
+
+The following sleep states are not available on this system:
+    Standby (S1)
+	The system firmware does not support this standby state.
+
+    Standby (S2)
+	The system firmware does not support this standby state.
+
+    Standby (S0 Low Power Idle)
+	The system firmware does not support this standby state.
+
+    Hybrid Sleep
+	The hypervisor does not support this standby state.
+
+== boot
+2026-12-12T12:06:40.4267250+07:00
+unbiased_interrupt_time_h=1.27 (tidak termasuk sleep/hibernate)
+== baterai
+
+
+PowerOnline       : True
+Charging          : False
+Discharging       : True
+RemainingCapacity : 0
+
+
+
+
+
+FullChargedCapacity : 37130
+
+
+
+== BIOS/model
+
+
+Manufacturer      : American Megatrends Inc.
+SMBIOSBIOSVersion : X412FL.302
+ReleaseDate       : 3/27/2019 7:00:00 AM
+
+
+
+
+
+Manufacturer : ASUSTeK COMPUTER INC.
+Model        : VivoBook_ASUSLaptop X412FL_A412FL
+
+
+
+== tugas terjadwal Time Synchronization
+ForceSynchronizeTime state=Ready last=2026-12-12T12:08:32.0000000+07:00 result=0
+SynchronizeTime state=Ready last=2026-12-14T21:40:01.0000000+07:00 result=1056

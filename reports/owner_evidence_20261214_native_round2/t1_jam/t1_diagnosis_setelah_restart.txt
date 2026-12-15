@@ -1,0 +1,9 @@
+Diagnosis sesudah restart (sesi Claude Code, dicatat dari keluaran terminal), 14 Des 22:22-22:24 WIB
+boot=2026-12-14T22:18:12+07:00; Wi-Fi rumah (SSID sama dengan sebelum restart); profil jaringan NetworkCategory=Public, IPv4Connectivity=Internet
+w32tm 22:22: Leap 3 (not synchronized), Stratum 0, Source Local CMOS Clock, Last Successful Sync unspecified
+Selisih jam lokal - header Date HTTPS (www.google.com) = +0.4 s  -> jam saat ini benar (restart singkat, charger terpasang)
+w32tm stripchart time.windows.com 5+3 sampel, pool.ntp.org 2 sampel: semua error 0x800705B4 (timeout)
+Probe UDP 123 mentah (Python, 1 paket, timeout 3 s): time.windows.com, pool.ntp.org, time.google.com, time.cloudflare.com -> semua TIMEOUT
+Event sejak 22:15: hanya Kernel-General id=1 22:17:57 delta 1 ms; tidak ada event Time-Service sinkron (35/37) maupun koreksi (52)
+Pembanding: di SSID yang sama 21:49 dan 22:02 WIB stripchart berhasil (+24..+53 ms)
+Kesimpulan: StartType bertahan (AUTO_START DELAYED, RUNNING); sinkronisasi gagal karena UDP 123 tidak terjangkau sesudah restart. Penyebab (router/ISP/profil jaringan) belum ditentukan. Firewall dan kebijakan keamanan tidak diubah.
