@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from .storage import BLOCK, canonical, digest
+from .storage import BLOCK, canonical, digest, sync_directory
 
 API = "https://www.googleapis.com/drive/v3"
 UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
@@ -75,10 +75,15 @@ class Response:
     data: bytes = b""
 
 
+def _decimal(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9]+", value) is not None
+
+
 def valid_journal_version(record):
-    # An unfinished upload has no pin. A malformed pin must never become optional.
-    return "version" not in record or (
-        isinstance(record["version"], str) and re.fullmatch(r"[0-9]+", record["version"]) is not None)
+    # An unfinished upload has no pin. A malformed pin must never become optional, and neither
+    # may a malformed OA-NAT-03 settle anchor (the first version observed before the pin).
+    return (("version" not in record or _decimal(record["version"]))
+            and ("settle_base" not in record or _decimal(record["settle_base"])))
 
 
 def identifier(value):
@@ -257,21 +262,38 @@ class Drive:
         self.owner_only(record["id"])
         return info
 
-    def settle(self, record, wait):
+    def settle(self, record, wait, anchor=None):
         """Return the metadata to pin for a still unpinned object once Drive has stopped moving it.
 
         OA-NAT-03: only one asynchronous v -> v+1 step is accepted, and only before the first pin.
         Everything else stays refused: identity conflicts, a second step, a jump, a decrease, any
         change to a field in SETTLE_FIXED, a checksum that changes or disappears, and an object
         that does not settle within SETTLE_MAX_READS. A pinned record is never settled: after
-        the pin every version change is VersionChanged, as before. The bytes are still verified
+        the pin every version change is VersionChanged, as before. `anchor(version)` persists the
+        first observed version (journal `settle_base`); a later settle of the same record starts
+        from that base, so a retry or crash cannot buy a second step. The bytes are still verified
         by the caller's full readback against the local SHA-256; settling proves nothing about
         content.
         """
         if record.get("version") is not None:
             raise RemoteError("A pinned archive object is never settled again")
+        anchored = record.get("settle_base")
+        if anchored is not None and not _decimal(anchored):
+            raise RemoteError("Invalid persisted settle anchor")
         first = self.match(record)
-        base, current, quiet, reads = int(first["version"]), first, 0, 1
+        observed = int(first["version"])
+        if anchored is None:
+            base = observed
+            # R-MAS-A-1: persist the first observed version before any further read, so a retry,
+            # timeout or crash while settling resumes from the same base. The single v -> v+1
+            # allowance then holds across runs and is never granted a second time.
+            if anchor is not None:
+                anchor(str(base))
+        else:
+            base = int(anchored)
+            if observed not in (base, base + 1):
+                raise VersionChanged("Remote object version moved beyond the persisted settle anchor")
+        current, quiet, reads = first, 0, 1
         while quiet < SETTLE_QUIET:
             if reads >= SETTLE_MAX_READS:
                 raise VersionChanged("Remote object version did not settle")
@@ -378,4 +400,6 @@ class Drive:
             partial.unlink()
             raise RemoteError("Downloaded data checksum mismatch")
         os.replace(partial, target)
+        # Make the verified cache entry durable before anyone relies on it; errors propagate.
+        sync_directory(target.parent)
         return target

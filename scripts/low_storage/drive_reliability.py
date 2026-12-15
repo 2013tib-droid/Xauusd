@@ -363,6 +363,9 @@ def classify(state, remote):
                 roles[role] = "pinned-version-drift"
             else:
                 roles[role] = "pinned"
+        elif info is None and record.get("settle_base") is not None:
+            # Observed while settling (OA-NAT-03), then gone before its pin.
+            roles[role] = "anchored-missing"
         elif info is not None:
             roles[role] = "remote-unpinned"
         elif record.get("session"):
@@ -371,7 +374,7 @@ def classify(state, remote):
             roles[role] = "planned"
     values = set(roles.values())
     data_pinned = all(roles[role] == "pinned" for role in ROLES if role != "publication")
-    if values & {"journal-conflict", "remote-conflict", "unrecorded-remote", "pinned-missing"} \
+    if values & {"journal-conflict", "remote-conflict", "unrecorded-remote", "pinned-missing", "anchored-missing"} \
             or (state.get("published") and values != {"pinned"}):
         window = "INCONSISTENT"
     elif "pinned-version-drift" in values:

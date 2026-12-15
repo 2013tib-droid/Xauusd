@@ -10,7 +10,7 @@ import stat
 
 from scripts.mt5_history_export import private_root
 from .backup import PROVIDER, valid_destination
-from .storage import canonical, digest
+from .storage import canonical, digest, sync_directory
 
 # Acquisition K2, XAUUSD_OWNER_EXECUTION_20261209. No manifest import.
 PINS = {
@@ -144,6 +144,7 @@ def backup(s3, bucket, owner, root, state, name, *, approval):
             f.write(canonical(dict(location=loc, version=version)))
             f.flush()
             os.fsync(f.fileno())
+        sync_directory(state)  # the pin's directory entry; a failed flush raises
     return "READBACK_VERIFIED" if saved is None else "ALREADY_VERIFIED"
 
 
@@ -156,6 +157,7 @@ def restore(s3, bucket, owner, state, name, target):
     if parent.is_relative_to(state):
         raise ValueError("Separate restore location required")
     target.mkdir(mode=0o700)
+    sync_directory(parent)
     path = target / (name + ".partial")
     with path.open("xb") as output:
         verify(s3, loc, PINS[name], version, output)
@@ -165,7 +167,9 @@ def restore(s3, bucket, owner, state, name, target):
         raise ValueError("Restore digest mismatch")
     # Atomic no-clobber publication. Failed restores stay explicitly partial.
     os.link(path, target / name)
+    sync_directory(target)  # the verified name is durable before staging goes away
     path.unlink()  # only the verified restore staging link, never the source
+    sync_directory(target)
     return "RESTORE_SHA256_VERIFIED"
 
 
