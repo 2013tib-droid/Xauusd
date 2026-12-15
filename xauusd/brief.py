@@ -52,7 +52,16 @@ class ContractSpec:
     min_lot: float = 0.01
     lot_step: float = 0.01
     commission_per_lot: float = Config.commission_per_lot
+    # Spread USD/oz yang dibayar saat entry. Close M15 adalah harga bid, jadi entry BUY
+    # sebenarnya di ask: tanpa spread, risiko riil melebihi target. Dianggarkan di kedua
+    # arah (konservatif untuk SELL).
+    spread: float = Config.spread
     overridden: tuple[str, ...] = ()
+
+    @property
+    def cost_per_lot(self) -> float:
+        """Biaya per 1,00 lot yang masuk anggaran risiko: komisi + spread × oz per lot."""
+        return self.commission_per_lot + self.spread * self.contract_size
 
     @property
     def is_cent(self) -> bool:
@@ -70,6 +79,7 @@ def contract_spec(
     min_lot: float | None = None,
     lot_step: float | None = None,
     commission_per_lot: float | None = None,
+    spread: float | None = None,
 ) -> ContractSpec:
     """Gabungkan preset akun dengan nilai yang ditimpa user, lalu validasi.
 
@@ -99,6 +109,13 @@ def contract_spec(
             raise ValueError(f"{name} harus angka positif, bukan {value}")
     if not np.isfinite(commission) or commission < 0:
         raise ValueError(f"komisi per lot harus >= 0, bukan {commission}")
+    if spread is None:
+        spread = Config.spread
+    else:
+        spread = float(spread)
+        overridden += ("spread",)
+    if not np.isfinite(spread) or spread < 0:
+        raise ValueError(f"spread harus >= 0, bukan {spread}")
     if not np.isclose(_round_lot(preset["min_lot"], preset["lot_step"]), preset["min_lot"],
                       rtol=0, atol=preset["lot_step"] * 1e-8):
         raise ValueError(
@@ -108,6 +125,7 @@ def contract_spec(
     return ContractSpec(
         account_type=account_type,
         commission_per_lot=commission,
+        spread=spread,
         overridden=overridden,
         **preset,
     )
@@ -292,7 +310,7 @@ def _evaluate(
     sizing = dict(
         min_lot=contract.min_lot,
         lot_step=contract.lot_step,
-        cost_per_lot=contract.commission_per_lot,
+        cost_per_lot=contract.cost_per_lot,
         contract_size=contract.contract_size,
     )
 
@@ -326,7 +344,7 @@ def _evaluate(
         min_risk_pct = min_risk_usd / equity * 100 if equity > 0 else 0.0
         lot_raw = ideal_lot(
             equity, risk_dist, risk_pct,
-            cost_per_lot=contract.commission_per_lot, contract_size=contract.contract_size,
+            cost_per_lot=contract.cost_per_lot, contract_size=contract.contract_size,
         )
 
         min_lot = contract.min_lot

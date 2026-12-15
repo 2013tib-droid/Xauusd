@@ -61,6 +61,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--slippage", type=float, default=0, help="slippage market/stop dalam USD per oz")
     p.add_argument("--leverage", type=float, help="rasio leverage, mis. 100 untuk 100:1")
     p.add_argument("--stop-out-pct", type=float, help="persen equity terhadap used margin")
+    p.add_argument("--financing", type=float, default=0.0,
+                   help="biaya swap USD per 1,00 lot per malam, didebit di kedua arah (0 = tanpa swap)")
+    p.add_argument("--rollover-hour-utc", type=int, default=21,
+                   help="jam rollover broker dalam UTC untuk menghitung malam swap")
     p.add_argument("--min-lot", type=float, default=0.01)
     p.add_argument("--lot-step", type=float, default=0.01)
     p.add_argument("--max-lot", type=float, default=100)
@@ -149,6 +153,8 @@ def main(argv=None) -> int:
         slippage=args.slippage,
         leverage=args.leverage,
         stop_out_pct=args.stop_out_pct,
+        financing_per_lot_night=args.financing,
+        rollover_hour_utc=args.rollover_hour_utc,
         undersized_policy=args.undersized,
         sessions=tuple(s.strip() for s in args.sessions.split(",")),
         partial_at_r=None if args.no_partial else 1.0,
@@ -173,7 +179,14 @@ def main(argv=None) -> int:
             "tahap1_lolos": lolos,
             "tahap1_alasan": alasan,
             "skipped_undersized": int(bt.skipped_undersized),
+            "carry_overrun": int(trades["carry_overrun"].sum()) if not trades.empty else 0,
         }
+        if ringkasan[name]["carry_overrun"]:
+            print(
+                f"\n  ⚠️  {ringkasan[name]['carry_overrun']} trade menginap melewati allowance swap "
+                "yang dianggarkan saat entry\n"
+                "      (celah data/akhir pekan memperpanjang tahan). Kerugiannya bisa > risiko rencana."
+            )
 
         if bt.skipped_undersized:
             print(

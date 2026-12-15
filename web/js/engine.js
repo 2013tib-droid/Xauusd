@@ -48,10 +48,83 @@ export const DEFAULT_CONFIG = {
   timeframeMinutes: 15,
   leverage: null,
   stopOutPct: null,
+
+  // Swap USD per 1,00 lot per rollover, DEBIT di kedua arah. 0 = tanpa swap. Bila > 0,
+  // allowance rollover di jendela time stop masuk anggaran risiko; timeStopBars wajib.
+  financingPerLotNight: 0,
+  rolloverHourUtc: 21,
+  tripleWeekday: 2, // Senin = 0
 };
+
+const DAY_MS = 86400000;
+
+/** Malam swap untuk rollover hourUtc:00 UTC dalam (opened, closed]; cermin
+ *  `engine.rollover_nights` Python (ms bilangan bulat, 1970-01-01 = Kamis). */
+export function rolloverNights(openedMs, closedMs, hourUtc, tripleWeekday) {
+  let roll = Math.floor(openedMs / DAY_MS) * DAY_MS + hourUtc * 3600000;
+  if (roll <= openedMs) roll += DAY_MS;
+  let nights = 0;
+  while (roll <= closedMs) {
+    const weekday = (Math.floor(roll / DAY_MS) + 3) % 7;
+    if (weekday < 5) nights += weekday === tripleWeekday ? 3 : 1;
+    roll += DAY_MS;
+  }
+  return nights;
+}
 
 function roundLot(lot, step) {
   return Math.floor(lot / step + 1e-9) * step;
+}
+
+/* Q3-F4: sizing eksak, cermin `engine.size_position` Python (Fraction). Setiap angka
+ * dibaca sebagai desimal terpendeknya (String(x) = repr(x) Python), lalu dihitung
+ * dengan BigInt sebagai n / 10^k. Tidak ada toleransi yang menaikkan lot. */
+function dec(x) {
+  const m = /^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/.exec(String(x));
+  if (!m) throw new RangeError(`angka sizing tidak sah: ${x}`);
+  const frac = m[2] ?? '';
+  let k = frac.length - Number(m[3] ?? 0);
+  let n = BigInt(m[1] + frac);
+  if (k < 0) {
+    n *= 10n ** BigInt(-k);
+    k = 0;
+  }
+  return { n, k };
+}
+
+function pow10(k) {
+  return 10n ** BigInt(k);
+}
+
+function exactSteps(equity, riskPct, riskDist, contractSize, costPerLot, lotStep, maxLot) {
+  const e = dec(equity);
+  const r = dec(riskPct);
+  const d = dec(riskDist);
+  const c = dec(contractSize);
+  const cost = dec(costPerLot);
+  const step = dec(lotStep);
+  const max = dec(maxLot);
+  // perLot = d*c + cost, dengan penyebut 10^pk.
+  const pk = Math.max(d.k + c.k, cost.k);
+  const perN = d.n * c.n * pow10(pk - d.k - c.k) + cost.n * pow10(pk - cost.k);
+  // budget / (perLot * step) = (e.n r.n / 10^(e.k+r.k) / 100) / (perN step.n / 10^(pk+step.k))
+  const num = e.n * r.n * pow10(pk + step.k);
+  const den = perN * step.n * 100n * pow10(e.k + r.k);
+  let steps = den > 0n && num > 0n ? num / den : 0n;
+  const maxSteps = (max.n * pow10(step.k)) / (step.n * pow10(max.k));
+  if (steps > maxSteps) steps = maxSteps;
+  return steps;
+}
+
+function stepsToLot(steps, lotStep) {
+  const step = dec(lotStep);
+  return Number(`${steps * step.n}e-${step.k}`);
+}
+
+function stepsReach(steps, lotStep, minLot) {
+  const step = dec(lotStep);
+  const min = dec(minLot);
+  return steps * step.n * pow10(min.k) >= min.n * pow10(step.k);
 }
 
 function blackoutMask(ts, windows) {
@@ -72,7 +145,7 @@ function validate(cfg) {
   for (const key of ['initialEquity', 'minLot', 'lotStep', 'maxLot', 'trailAtrMult']) {
     if (!Number.isFinite(cfg[key]) || cfg[key] <= 0) throw new RangeError(`${key} must be finite and positive`);
   }
-  for (const key of ['spread', 'slippage', 'commissionPerLot']) {
+  for (const key of ['spread', 'slippage', 'commissionPerLot', 'financingPerLotNight']) {
     if (!Number.isFinite(cfg[key]) || cfg[key] < 0) throw new RangeError(`${key} must be finite and nonnegative`);
   }
   for (const key of ['minRr', 'partialAtR', 'breakevenAtR', 'trailAtR', 'dailyLossLimitR',
@@ -92,6 +165,14 @@ function validate(cfg) {
     throw new RangeError('timeStopBars must be null or a positive integer');
   }
   if (![5, 15].includes(cfg.timeframeMinutes)) throw new RangeError('timeframeMinutes must be 5 or 15');
+  for (const [key, upper] of [['rolloverHourUtc', 23], ['tripleWeekday', 6]]) {
+    if (!Number.isInteger(cfg[key]) || cfg[key] < 0 || cfg[key] > upper) {
+      throw new RangeError(`${key} must be an integer in [0, ${upper}]`);
+    }
+  }
+  if (cfg.financingPerLotNight > 0 && cfg.timeStopBars === null) {
+    throw new RangeError('financingPerLotNight requires timeStopBars (unbounded carry)');
+  }
   if (!['skip', 'min'].includes(cfg.undersizedPolicy)) throw new RangeError('undersizedPolicy must be skip or min');
   if (cfg.minLot > cfg.maxLot || [cfg.minLot, cfg.maxLot].some(
     (lot) => Math.abs(roundLot(lot, cfg.lotStep) - lot) > cfg.lotStep * 1e-8,
@@ -124,17 +205,26 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
   let balance = cfg.initialEquity;
   let equity = balance;
   let peakEquity = balance;
+  let derisked = false;
+  const barMs = cfg.timeframeMinutes * 60000;
   let pos = null;
+
+  function nights(position, stampMs) {
+    if (!(cfg.financingPerLotNight > 0)) return 0;
+    return rolloverNights(position.entryTime, stampMs, cfg.rolloverHourUtc, cfg.tripleWeekday);
+  }
 
   function settleFill(price, lot, reason, index) {
     const grossPnl = pos.side * (price - pos.entry) * lot * CONTRACT_SIZE;
     const commission = cfg.commissionPerLot * lot;
-    const pnl = grossPnl - commission;
+    const financing = nights(pos, ts[index]) * cfg.financingPerLotNight * lot;
+    const pnl = grossPnl - commission - financing;
     pos.grossPnl += grossPnl;
     pos.commission += commission;
+    pos.financing += financing;
     pos.realisedPnl += pnl;
     pos.openLot = Math.max(0, roundLot(pos.openLot - lot, cfg.lotStep));
-    pos.fills.push({ time: ts[index], price, lot, reason, grossPnl, commission, pnl });
+    pos.fills.push({ time: ts[index], price, lot, reason, grossPnl, commission, financing, pnl });
     balance += pnl;
     const fillR = pnl / pos.riskUsd;
     const day = df.wibDay[index];
@@ -158,11 +248,17 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
     pos.partialDone = true;
   }
 
-  function size(effectiveEquity, riskDist) {
-    const lossPerLot = riskDist * CONTRACT_SIZE + (cfg.commissionPerLot + cfg.slippage * CONTRACT_SIZE);
-    const budget = effectiveEquity * cfg.riskPct / 100;
-    let lot = roundLot(budget / lossPerLot, cfg.lotStep);
-    if (lot < cfg.minLot) {
+  function size(effectiveEquity, riskDist, carryNights) {
+    const costPerLot = cfg.commissionPerLot + cfg.slippage * CONTRACT_SIZE
+      + carryNights * cfg.financingPerLotNight;
+    const lossPerLot = riskDist * CONTRACT_SIZE + costPerLot;
+    if (!(Number.isFinite(riskDist) && Number.isFinite(effectiveEquity)) || riskDist <= 0 || effectiveEquity <= 0) {
+      return [0, 0];
+    }
+    const steps = exactSteps(effectiveEquity, cfg.riskPct, riskDist, CONTRACT_SIZE, costPerLot,
+      cfg.lotStep, cfg.maxLot);
+    let lot = stepsToLot(steps, cfg.lotStep);
+    if (!stepsReach(steps, cfg.lotStep, cfg.minLot)) {
       if (cfg.undersizedPolicy === 'skip') return [0, 0];
       lot = cfg.minLot;
     }
@@ -170,9 +266,10 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
     return [lot, lot * lossPerLot];
   }
 
-  function mark(position, quote) {
+  function mark(position, quote, stampMs) {
     return position.openLot * (
       (position.side * (quote - position.entry) - cfg.slippage) * CONTRACT_SIZE - cfg.commissionPerLot
+      - nights(position, stampMs) * cfg.financingPerLotNight
     );
   }
 
@@ -180,9 +277,9 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
     return cfg.leverage === null ? 0 : quote * lot * CONTRACT_SIZE / cfg.leverage;
   }
 
-  function stopOut(position, quote) {
+  function stopOut(position, quote, stampMs) {
     return cfg.stopOutPct !== null
-      && 100 * (balance + mark(position, quote)) <= cfg.stopOutPct * margin(quote, position.openLot);
+      && 100 * (balance + mark(position, quote, stampMs)) <= cfg.stopOutPct * margin(quote, position.openLot);
   }
 
   for (let i = 1; i < n; i += 1) {
@@ -204,10 +301,15 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
         const reward = side * (tp - entry);
         if (riskDist > 0 && side * (quote - sl) > 0 && reward + 1e-9 >= minRr * (riskDist + cfg.slippage)) {
           let effectiveEquity = equity;
-          if (equity < peakEquity * (1 - cfg.drawdownDeriskPct / 100)) {
+          if (derisked) {
             effectiveEquity *= cfg.drawdownDeriskFactor;
           }
-          const [lot, riskUsd] = size(effectiveEquity, riskDist);
+          let carry = 0;
+          if (cfg.financingPerLotNight > 0) {
+            const holdMs = cfg.timeStopBars * cfg.timeframeMinutes * 60000;
+            carry = rolloverNights(stamp, stamp + holdMs, cfg.rolloverHourUtc, cfg.tripleWeekday);
+          }
+          const [lot, riskUsd] = size(effectiveEquity, riskDist, carry);
           if (lot <= 0) {
             skippedUndersized += 1;
           } else {
@@ -215,11 +317,12 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
               side, entry, sl, tp, riskDist, lot, openLot: lot, riskUsd, entryTime: stamp,
               entryIndex: i, strategy: strategy.name ?? 'unknown', session: df.session[i],
               invLevel: sig.invLevel?.[i - 1], realisedPnl: 0, grossPnl: 0, commission: 0,
+              financing: 0, carryAllowance: carry,
               partialDone: false, beDone: false, trailing: false, pendingExit: null,
               stopReason: 'sl', fills: [],
             };
-            if ((cfg.leverage === null || balance + mark(candidate, quote) >= margin(entry, lot))
-              && !stopOut(candidate, quote)) {
+            if ((cfg.leverage === null || balance + mark(candidate, quote, stamp) >= margin(entry, lot))
+              && !stopOut(candidate, quote, stamp)) {
               pos = candidate;
             }
           }
@@ -246,7 +349,7 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
         if (side * (opening - pos.tp) >= 0) {
           reason = 'tp';
           price = pos.tp;
-        } else if (pos.pendingExit === 'stop_out' || stopOut(pos, opening)) {
+        } else if (pos.pendingExit === 'stop_out' || stopOut(pos, opening, stamp)) {
           reason = 'stop_out';
         } else if (pos.pendingExit) {
           reason = pos.pendingExit;
@@ -269,7 +372,7 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
       }
 
       if (reason === null) {
-        if (stopOut(pos, closing)) {
+        if (stopOut(pos, closing, stamp + barMs)) {
           pos.pendingExit = 'stop_out';
         } else if ((Number.isFinite(pos.invLevel) && side * (closes[i] - pos.invLevel) < 0)
           || (typeof strategy.invalidate === 'function' && strategy.invalidate(df, i, side))) {
@@ -308,14 +411,21 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
           entry: pos.entry, exit: price, sl: pos.sl, tp: pos.tp, riskDist: pos.riskDist, lot: pos.lot,
           riskUsd: pos.riskUsd, pnl: pos.realisedPnl, r, barsHeld, exitReason: reason,
           equityAfter: balance, grossPnl: pos.grossPnl, commission: pos.commission, fills: pos.fills,
+          financing: pos.financing, carryOverrun: nights(pos, stamp) > pos.carryAllowance,
         });
         pos = null;
       }
     }
 
     equity = balance;
-    if (pos !== null) equity += mark(pos, closes[i] + (pos.side === -1 ? cfg.spread : 0));
-    peakEquity = Math.max(peakEquity, equity);
+    if (pos !== null) equity += mark(pos, closes[i] + (pos.side === -1 ? cfg.spread : 0), stamp + barMs);
+    // TRADING_PLAN §3.4: risiko dipotong sampai equity kembali ke puncak lama.
+    if (equity >= peakEquity) {
+      peakEquity = equity;
+      derisked = false;
+    } else if (equity <= peakEquity * (1 - cfg.drawdownDeriskPct / 100)) {
+      derisked = true;
+    }
     balances[i] = balance;
     equities[i] = equity;
   }

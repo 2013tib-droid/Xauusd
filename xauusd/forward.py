@@ -167,8 +167,17 @@ def _check_journal_order(trades):
         previous = t
 
 
+def _stop_terbatas(t):
+    """SL ada di sisi merugikan entry. Tanpa itu risiko trade tidak terbatas (§3.4)."""
+    return t.arah * (Fraction(str(t.entry)) - Fraction(str(t.sl))) > 0
+
+
 def _reconcile(t):
-    """Risiko stop dan P&L dari fill serta biaya USD, dengan aritmetika rasional."""
+    """Risiko stop dan P&L dari fill serta biaya USD, dengan aritmetika rasional.
+
+    Tanpa stop yang membatasi, risiko dihitung tidak ada; R memakai risiko yang
+    dilaporkan agar kerugian tetap masuk batas −2R/−4R dan loss beruntun, bukan 0R.
+    """
     qty = Fraction(str(t.lot)) * CONTRACT_SIZE
     entry = Fraction(str(t.entry))
     risk = max(0, t.arah * (entry - Fraction(str(t.sl)))) * qty
@@ -179,7 +188,8 @@ def _reconcile(t):
         return risk, pnl, Fraction(str(t.hasil_r))
     pnl = t.arah * (Fraction(str(t.exit_fill)) - entry) * qty
     pnl -= Fraction(str(t.commission_usd)) + Fraction(str(t.financing_usd))
-    return risk, pnl, pnl / risk if risk else 0
+    denominator = risk if _stop_terbatas(t) and risk > 0 else Fraction(str(t.risiko_usd))
+    return risk, pnl, pnl / denominator
 
 
 def _sesi_dari_jam(jam):
@@ -210,6 +220,7 @@ def audit(trades, *, tahap, equity_awal=None, spek_lot=None):
     if equity_awal is not None and (not math.isfinite(equity_awal) or equity_awal <= 0):
         raise JurnalError("--equity harus berhingga dan > 0")
     equity = puncak = Fraction(str(equity_awal)) if equity_awal is not None else None
+    derisk = False
     hari_r, minggu_r, sesi_hari = {}, {}, {}
     kalah_beruntun, kalah_terakhir = 0, None
     for t in trades:
@@ -231,6 +242,15 @@ def audit(trades, *, tahap, equity_awal=None, spek_lot=None):
                 p.append(f"§3.2 lot {t.lot:g} bukan kelipatan lot_step {float(st):g}")
         if Fraction(str(t.risiko_usd)) < risk:
             p.append(f"§3 risiko dilaporkan {t.risiko_usd:.2f} USD < risiko dihitung {float(risk):.2f} USD")
+        if t.exit_time is not None:
+            # Biaya yang diketahui sebelum entry harus masuk anggaran; realisasi di atas
+            # rencana berarti risiko rencana dilaporkan terlalu kecil (Q3-F3/F5).
+            if Fraction(str(t.financing_usd)) > Fraction(str(t.planned_financing_usd)):
+                p.append(f"§3 financing realisasi {t.financing_usd:.2f} USD > allowance rencana "
+                         f"{t.planned_financing_usd:.2f} USD")
+            if Fraction(str(t.commission_usd)) > Fraction(str(t.planned_execution_cost_usd)):
+                p.append(f"§3 komisi realisasi {t.commission_usd:.2f} USD > biaya eksekusi rencana "
+                         f"{t.planned_execution_cost_usd:.2f} USD")
         if t.exit_time is not None and abs(Fraction(str(t.hasil_r)) - hasil) > Fraction(1, 100):
             p.append("hasil_r tidak cocok dengan P&L dan risiko yang dihitung dari fill")
         # §3.4 dan §3.1: SL wajib, di sisi yang benar; §5 RR minimum.
@@ -272,14 +292,19 @@ def audit(trades, *, tahap, equity_awal=None, spek_lot=None):
             p.append("§3.4 entry < 1 jam sesudah loss beruntun kedua")
         # §3.4 / §8 ukuran risiko terhadap equity berjalan.
         if equity is not None:
-            batas = RISIKO_DRAWDOWN if equity <= Fraction(9, 10) * puncak else batas_pct
-            batas = min(batas, batas_pct)
+            # §3.4: sesudah drawdown −10% risiko 0,5% sampai equity kembali ke puncak lama.
+            if equity <= Fraction(9, 10) * puncak:
+                derisk = True
+            batas = min(RISIKO_DRAWDOWN if derisk else batas_pct, batas_pct)
             limit = equity * Fraction(str(batas)) / 100
             audited_risk = max(risk, Fraction(str(t.risiko_usd)))
-            if audited_risk > limit:
+            if not _stop_terbatas(t):
+                p.append("§3 risiko tidak terbatas: tanpa SL yang sah risiko trade tidak dapat dibatasi")
+            elif audited_risk > limit:
                 p.append(f"§3 risiko {float(audited_risk):.2f} USD > {batas:g}% equity ({float(limit):.2f})")
             equity += pnl
-            puncak = max(puncak, equity)
+            if equity >= puncak:
+                puncak, derisk = equity, False
         settled = t.exit_time or t.waktu
         settlement_day = settled.date()
         settlement_week = tuple(settlement_day.isocalendar()[:2])

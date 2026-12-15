@@ -280,5 +280,10 @@
     "config":{"breakeven_at_r":1},
     "bars":[[100,100,100,100],[100,103,99,100],[99,101,97,100]],
     "expected":[{"pnl":-100,"exit_reason":"sl","exit":98}]
-  }
+  },
+  "D-F1 rate one ULP below budget is skipped": {"config": {"initial_equity": 100, "risk_pct": 1.9999999999999998}, "bars": [[100, 100, 100, 100], [100, 101, 97, 99]], "expected": []},
+  "D-F1 exact budget keeps minimum lot": {"config": {"initial_equity": 100, "risk_pct": 2}, "bars": [[100, 100, 100, 100], [100, 101, 97, 99]], "expected": [{"exit_reason": "sl", "lot": 0.01, "risk_usd": 2, "pnl": -2}]},
+  "D-F2 derisk holds until old peak": {"config": {"initial_equity": 1000, "risk_pct": 10}, "signals": [[0, 1, 98, 103], [2, 1, 98, 103], [4, 1, 98, 103]], "bars": [[100, 100.5, 99.5, 100], [100, 100.5, 97, 98], [100, 100.5, 99.5, 100], [100, 103.5, 99.5, 103], [100, 100.5, 99.5, 100], [100, 100.5, 99.5, 100], [100, 100.5, 99.5, 100]], "expected": [{"lot": 0.5, "pnl": -100}, {"lot": 0.22, "pnl": 66}, {"lot": 0.24}]},
+  "D-F3 swap allowance budgeted and debited": {"config": {"initial_equity": 10000, "financing_per_lot_night": 10, "time_stop_bars": 24}, "timestamps": ["2026-03-04T15:30:00.000Z", "2026-03-04T15:45:00.000Z", "2026-03-04T21:00:00.000Z"], "bars": [[100, 100, 100, 100], [100, 100.5, 99.5, 100], [100, 100.5, 99.5, 100]], "expected": [{"exit_reason": "end_of_data", "lot": 0.43, "risk_usd": 98.9, "financing": 12.9, "pnl": -12.9, "carry_overrun": false}]},
+  "D-F3 carry beyond allowance is flagged": {"config": {"initial_equity": 10000, "financing_per_lot_night": 10, "time_stop_bars": 4}, "timestamps": ["2026-03-02T15:30:00.000Z", "2026-03-02T15:45:00.000Z", "2026-03-02T21:00:00.000Z"], "bars": [[100, 100, 100, 100], [100, 100.5, 99.5, 100], [100, 100.5, 99.5, 100]], "expected": [{"lot": 0.5, "risk_usd": 100, "financing": 5, "pnl": -5, "carry_overrun": true}]}
 }

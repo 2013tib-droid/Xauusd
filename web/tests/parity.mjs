@@ -37,6 +37,12 @@ const CONFIGS = {
     sessions: ['london', 'ny'],
     timeStopBars: 24,
   },
+  overnight_financing: {
+    initialEquity: 10000,
+    timeStopBars: 48,
+    financingPerLotNight: 74.75,
+    rolloverHourUtc: 21,
+  },
 };
 
 // Fixture menyimpan ringkasan hingga 8 desimal. Verdict memakai nilai mentah.
@@ -84,6 +90,7 @@ const TRADE_FIELDS = {
   pnl: 1e-6,
   gross_pnl: 1e-6,
   commission: 1e-6,
+  financing: 1e-6,
   equity_after: 1e-6,
   r: 1e-9,
   bars_held: 0,
@@ -147,7 +154,7 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
         if (time !== expectedFill.time || fill.reason !== expectedFill.reason) {
           fail(`${caseKey} trade ${i} fill ${index}: time or reason differs`);
         }
-        for (const field of ['price', 'lot', 'gross_pnl', 'commission', 'pnl']) {
+        for (const field of ['price', 'lot', 'gross_pnl', 'commission', 'financing', 'pnl']) {
           if (!near(fill[JS_FIELD[field] ?? field], expectedFill[field], TRADE_TOL)) {
             fail(`${caseKey} trade ${i} fill ${index}: ${field} differs`);
           }
@@ -158,6 +165,9 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
         if (!near(actual, b[field], tol)) {
           fail(`${caseKey} trade ${i}: ${field} JS ${actual} vs Python ${b[field]}`);
         }
+      }
+      if (a.carryOverrun !== b.carry_overrun) {
+        fail(`${caseKey} trade ${i}: carry_overrun JS ${a.carryOverrun} vs Python ${b.carry_overrun}`);
       }
       if (a.exitReason !== b.exit_reason) {
         fail(`${caseKey} trade ${i}: exit_reason JS ${a.exitReason} vs Python ${b.exit_reason}`);

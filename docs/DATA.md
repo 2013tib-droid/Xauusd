@@ -175,6 +175,11 @@ Engine memakai bar OHLC, jadi ada hal-hal yang **tidak** bisa dimodelkan dengan 
   rollover dan saat rilis data. Untuk estimasi konservatif, pakai `--spread 0.40`.
 - **Requote dan gap.** Gap akhir pekan muncul di data, tapi eksekusi di tengah gap
   tidak dimodelkan.
+- **Swap (biaya menginap).** Default `--financing 0`: tanpa swap. Isi `--financing`
+  (USD per 1,00 lot per malam, didebit di kedua arah; kredit swap tidak dihitung) dan
+  `--rollover-hour-utc` dari spesifikasi broker. Allowance swap di jendela time stop
+  ikut dianggarkan di risiko sebelum entry. Trade yang menginap melewati allowance itu
+  (celah data, akhir pekan) ditandai `carry_overrun` dan diperingatkan di laporan.
 
 Artinya: **hasil live akan sedikit lebih buruk daripada backtest.** Kalau sebuah strategi
 hanya menang tipis di backtest, di dunia nyata ia rugi.

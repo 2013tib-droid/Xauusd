@@ -193,6 +193,7 @@ def _contract_card(brief: Brief) -> str:
         <div class="stat"><div class="k">oz per lot (USD)</div><div class="v">{c.contract_size:g}</div></div>
         <div class="stat"><div class="k">Lot min / step</div><div class="v">{c.min_lot:g} / {c.lot_step:g}</div></div>
         <div class="stat"><div class="k">Komisi / lot</div><div class="v">${c.commission_per_lot:.2f}</div></div>
+        <div class="stat"><div class="k">Spread dianggarkan</div><div class="v">${c.spread:.2f}/oz</div></div>
       </div>
       <div class="note">{escape(source)} Lot dihitung lewat engine.size_position, fungsi
       yang sama dengan backtester. Setup yang tidak muat di lot minimum pada risiko target

@@ -48,6 +48,7 @@ menampilkan hasilnya.
 | `--contract-size` | oz per 1,00 lot, dinilai dalam USD. Menimpa preset |
 | `--min-lot`, `--lot-step` | lot minimum dan kelipatan lot broker. Menimpa preset |
 | `--commission` | komisi round-turn USD per 1,00 lot. Default $7 per 100 oz, diskalakan ke `--contract-size` |
+| `--spread` | spread USD/oz yang ikut dianggarkan di risiko. Default $0,25. Close M15 adalah harga bid, jadi entry BUY sebenarnya di ask; tanpa spread, risiko riil melebihi target. Isi dari spread MT5 saat itu |
 | `--undersized` | `skip` (default) atau `min`. `min` hanya menampilkan lot minimum yang dipaksakan — setup tetap dinyatakan **tidak terjangkau** |
 | `--out`, `--json` | halaman HTML, dan opsional briefing mentah sebagai JSON |
 | `--open` | langsung buka di browser |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -61,6 +62,15 @@ class Config:
     leverage: float | None = None  # None disables margin checks
     stop_out_pct: float | None = None  # equity / used margin × 100
 
+    # Biaya menginap (swap), USD per 1,00 lot per rollover, dibebankan sebagai DEBIT
+    # di kedua arah (kredit swap tidak pernah dihitung sebagai keuntungan). 0 = tanpa
+    # biaya menginap. Bila > 0, allowance untuk rollover di dalam jendela time stop
+    # masuk ke anggaran risiko sebelum entry; time_stop_bars wajib diisi karena tanpa
+    # batas tahan, biaya menginap tidak terbatas.
+    financing_per_lot_night: float = 0.0
+    rollover_hour_utc: int = 21   # jam rollover broker dalam UTC (belum qualified)
+    triple_weekday: int = 2       # hari swap 3× (Senin = 0); rollover akhir pekan tidak ada
+
     def validate(self) -> None:
         positive = {
             "initial_equity": self.initial_equity, "min_lot": self.min_lot,
@@ -70,6 +80,7 @@ class Config:
         nonnegative = {
             "spread": self.spread, "slippage": self.slippage,
             "commission_per_lot": self.commission_per_lot,
+            "financing_per_lot_night": self.financing_per_lot_night,
         }
         for name, value in positive.items():
             if not _finite(value) or value <= 0:
@@ -105,6 +116,13 @@ class Config:
             raise ValueError("min_lot and max_lot must be ordered multiples of lot_step")
         if self.stop_out_pct is not None and self.leverage is None:
             raise ValueError("stop_out_pct requires leverage")
+        for name, upper in (("rollover_hour_utc", 23), ("triple_weekday", 6)):
+            value = getattr(self, name)
+            if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) \
+                    or not 0 <= value <= upper:
+                raise ValueError(f"{name} must be an integer in [0, {upper}]")
+        if self.financing_per_lot_night > 0 and self.time_stop_bars is None:
+            raise ValueError("financing_per_lot_night requires time_stop_bars (unbounded carry)")
 
 
 def _finite(value) -> bool:
@@ -136,6 +154,8 @@ class Trade:
     gross_pnl: float = 0.0
     commission: float = 0.0
     fills: list = field(default_factory=list)
+    financing: float = 0.0
+    carry_overrun: bool = False
 
 
 @dataclass
@@ -156,12 +176,36 @@ class _Position:
     realised_pnl: float = 0.0
     gross_pnl: float = 0.0
     commission: float = 0.0
+    financing: float = 0.0
+    carry_allowance: int = 0
+    entry_ms: int = 0
     pending_exit: str | None = None
     stop_reason: str = "sl"
     partial_done: bool = False
     be_done: bool = False
     trailing: bool = False
     exits: list = field(default_factory=list)
+
+
+_DAY_MS = 86_400_000
+
+
+def rollover_nights(opened_ms: int, closed_ms: int, hour_utc: int, triple_weekday: int) -> int:
+    """Jumlah malam swap untuk rollover `hour_utc`:00 UTC dalam (opened, closed].
+
+    Rollover Sabtu/Minggu tidak ada; hari `triple_weekday` (Senin = 0) dihitung 3.
+    Aritmetika bilangan bulat milidetik, identik dengan `rolloverNights` di port JS.
+    """
+    roll = (opened_ms // _DAY_MS) * _DAY_MS + hour_utc * 3_600_000
+    if roll <= opened_ms:
+        roll += _DAY_MS
+    nights = 0
+    while roll <= closed_ms:
+        weekday = (roll // _DAY_MS + 3) % 7  # 1970-01-01 = Kamis (3)
+        if weekday < 5:
+            nights += 3 if weekday == triple_weekday else 1
+        roll += _DAY_MS
+    return nights
 
 
 def _round_lot(lot: float, step: float) -> float:
@@ -211,16 +255,20 @@ def size_position(
     `contract_size` = oz per 1,00 lot dalam USD. Default 100 (kontrak standar);
     akun cent/micro memakai nilai lebih kecil sesuai spesifikasi broker.
     """
-    if not np.isfinite(risk_dist) or risk_dist <= 0 or equity <= 0:
+    if not (np.isfinite(risk_dist) and np.isfinite(equity)) or risk_dist <= 0 or equity <= 0:
         return 0.0, 0.0
     per_lot = loss_per_lot(risk_dist, cost_per_lot=cost_per_lot, contract_size=contract_size)
-    lot = _round_lot(
-        ideal_lot(equity, risk_dist, risk_pct, cost_per_lot=cost_per_lot,
-                  contract_size=contract_size),
-        lot_step,
-    )
+    # Q3-F4 pada engine: jumlah lot_step dihitung dengan aritmetika rasional atas nilai
+    # desimal input, tanpa toleransi ke atas. Lot tidak pernah dinaikkan melewati anggaran;
+    # port JS (`web/js/engine.js`) memakai aturan yang sama dengan BigInt.
+    budget = _dec(equity) * _dec(risk_pct) / 100
+    exact_per_lot = _dec(risk_dist) * _dec(contract_size) + _dec(cost_per_lot)
+    step = _dec(lot_step)
+    steps = budget // (exact_per_lot * step) if budget > 0 else 0
+    steps = min(steps, _dec(max_lot) // step)
+    lot = float(steps * step)
 
-    if lot < min_lot:
+    if steps * step < _dec(min_lot):
         if undersized_policy == "min":
             lot = min_lot
         else:
@@ -228,6 +276,11 @@ def size_position(
 
     lot = min(lot, max_lot)
     return lot, lot * per_lot
+
+
+def _dec(value) -> Fraction:
+    """Nilai desimal terpendek dari angka (repr round-trip), sebagai rasional eksak."""
+    return Fraction(repr(float(value)))
 
 
 def _blackout_mask(index: pd.DatetimeIndex, windows) -> pd.Series:
@@ -257,8 +310,10 @@ class Backtest:
         self.partial_blocked = 0
 
     # ---------------------------------------------------------------- sizing
-    def _size(self, equity: float, risk_dist: float) -> tuple[float, float]:
-        """Kembalikan (lot, risiko_usd). Lot 0 berarti trade harus dilewati."""
+    def _size(self, equity: float, risk_dist: float, carry_nights: int = 0) -> tuple[float, float]:
+        """Kembalikan (lot, risiko_usd). Lot 0 berarti trade harus dilewati.
+
+        `carry_nights` = allowance rollover di jendela time stop; biayanya masuk anggaran."""
         cfg = self.cfg
         return size_position(
             equity,
@@ -268,23 +323,32 @@ class Backtest:
             lot_step=cfg.lot_step,
             max_lot=cfg.max_lot,
             undersized_policy=cfg.undersized_policy,
-            cost_per_lot=cfg.commission_per_lot + cfg.slippage * CONTRACT_SIZE,
+            cost_per_lot=(cfg.commission_per_lot + cfg.slippage * CONTRACT_SIZE
+                          + carry_nights * cfg.financing_per_lot_night),
         )
 
     # ------------------------------------------------------------------ exit
-    def _close(self, pos: _Position, price: float, lot: float, reason: str, stamp) -> float:
+    def _nights(self, pos: _Position, stamp_ms: int) -> int:
+        cfg = self.cfg
+        if cfg.financing_per_lot_night <= 0:
+            return 0
+        return rollover_nights(pos.entry_ms, stamp_ms, cfg.rollover_hour_utc, cfg.triple_weekday)
+
+    def _close(self, pos: _Position, price: float, lot: float, reason: str, stamp, stamp_ms: int) -> float:
         gross = pos.side * (price - pos.entry) * lot * CONTRACT_SIZE
         commission = self.cfg.commission_per_lot * lot
-        pnl = gross - commission
+        financing = self._nights(pos, stamp_ms) * self.cfg.financing_per_lot_night * lot
+        pnl = gross - commission - financing
         pos.gross_pnl += gross
         pos.commission += commission
+        pos.financing += financing
         pos.realised_pnl += pnl
         pos.open_lot = max(0.0, _round_lot(pos.open_lot - lot, self.cfg.lot_step))
         pos.exits.append(dict(time=stamp, price=price, lot=lot, reason=reason,
-                              gross_pnl=gross, commission=commission, pnl=pnl))
+                              gross_pnl=gross, commission=commission, financing=financing, pnl=pnl))
         return pnl
 
-    def _record(self, pos: _Position, exit_time, exit_price, bars, reason, equity) -> None:
+    def _record(self, pos: _Position, exit_time, exit_price, bars, reason, equity, exit_ms: int) -> None:
         r = pos.realised_pnl / pos.risk_usd if pos.risk_usd else 0.0
         self.trades.append(
             Trade(
@@ -308,23 +372,28 @@ class Backtest:
                 gross_pnl=pos.gross_pnl,
                 commission=pos.commission,
                 fills=pos.exits,
+                financing=pos.financing,
+                carry_overrun=self._nights(pos, exit_ms) > pos.carry_allowance,
             )
         )
 
-    def _mark(self, pos: _Position, quote: float) -> float:
-        """Net liquidation value of the remaining position, excluding balance."""
+    def _mark(self, pos: _Position, quote: float, stamp_ms: int) -> float:
+        """Net liquidation value of the remaining position, excluding balance.
+
+        Swap yang sudah jatuh tempo sampai `stamp_ms` ikut dikurangkan."""
         return pos.open_lot * (
             (pos.side * (quote - pos.entry) - self.cfg.slippage) * CONTRACT_SIZE
             - self.cfg.commission_per_lot
+            - self._nights(pos, stamp_ms) * self.cfg.financing_per_lot_night
         )
 
     def _margin(self, quote: float, lot: float) -> float:
         return quote * lot * CONTRACT_SIZE / self.cfg.leverage if self.cfg.leverage else 0.0
 
-    def _stop_out(self, pos: _Position, quote: float, balance: float) -> bool:
+    def _stop_out(self, pos: _Position, quote: float, balance: float, stamp_ms: int) -> bool:
         threshold = self.cfg.stop_out_pct
         margin = self._margin(quote, pos.open_lot)
-        return threshold is not None and 100 * (balance + self._mark(pos, quote)) <= threshold * margin
+        return threshold is not None and 100 * (balance + self._mark(pos, quote, stamp_ms)) <= threshold * margin
 
     def run(self) -> "Backtest":
         cfg, df, sig = self.cfg, self.df, self.signals
@@ -345,15 +414,18 @@ class Backtest:
         week_keys = list(zip(weeks.year, weeks.week))
         daily_r, weekly_r = {}, {}
         balance = equity = peak_equity = cfg.initial_equity
+        derisked = False
         balances = np.full(n, balance, dtype=float)
         equities = balances.copy()
         pos = None
 
         days = local.date
+        stamps_ms = df.index.as_unit("ms").asi8
+        bar_ms = cfg.timeframe_minutes * 60_000
 
         def settle_fill(position, price, lot, reason, index):
             nonlocal balance
-            pnl = self._close(position, price, lot, reason, df.index[index])
+            pnl = self._close(position, price, lot, reason, df.index[index], int(stamps_ms[index]))
             balance += pnl
             fill_r = pnl / position.risk_usd
             day, week = days[index], week_keys[index]
@@ -391,20 +463,29 @@ class Backtest:
                     if (risk_dist > 0 and side * (quote - sl) > 0 and
                             reward + 1e-9 >= min_rr * (risk_dist + cfg.slippage)):
                         effective_equity = equity
-                        if equity < peak_equity * (1 - cfg.drawdown_derisk_pct / 100):
+                        if derisked:
                             effective_equity *= cfg.drawdown_derisk_factor
-                        lot, risk_usd = self._size(effective_equity, risk_dist)
+                        carry = 0
+                        if cfg.financing_per_lot_night > 0:
+                            # Allowance swap dari jendela time stop pada jam dinding. Celah data
+                            # (akhir pekan) bisa memperpanjang tahan; kelebihannya ditandai
+                            # carry_overrun pada trade, bukan diabaikan.
+                            hold_ms = cfg.time_stop_bars * cfg.timeframe_minutes * 60_000
+                            carry = rollover_nights(int(stamps_ms[i]), int(stamps_ms[i]) + hold_ms,
+                                                    cfg.rollover_hour_utc, cfg.triple_weekday)
+                        lot, risk_usd = self._size(effective_equity, risk_dist, carry)
                         if lot <= 0:
                             self.skipped_undersized += 1
                         else:
                             candidate = _Position(
                                 int(side), entry, sl, tp, risk_dist, lot, lot, risk_usd,
                                 stamp, i, getattr(self.strategy, "name", "unknown"), str(sessions[i]),
-                                inv_level=invalidation[i - 1],
+                                inv_level=invalidation[i - 1], carry_allowance=carry,
+                                entry_ms=int(stamps_ms[i]),
                             )
                             margin = self._margin(entry, lot)
-                            if ((not margin or balance + self._mark(candidate, quote) >= margin)
-                                    and not self._stop_out(candidate, quote, balance)):
+                            if ((not margin or balance + self._mark(candidate, quote, int(stamps_ms[i])) >= margin)
+                                    and not self._stop_out(candidate, quote, balance, int(stamps_ms[i]))):
                                 pos = candidate
 
             if pos is not None:
@@ -424,7 +505,7 @@ class Backtest:
                     try_partial(pos, opening, i)
                     if side * (opening - pos.tp) >= 0:
                         reason, price = "tp", pos.tp
-                    elif pos.pending_exit == "stop_out" or self._stop_out(pos, opening, balance):
+                    elif pos.pending_exit == "stop_out" or self._stop_out(pos, opening, balance, int(stamps_ms[i])):
                         reason = "stop_out"
                     elif pos.pending_exit:
                         reason = pos.pending_exit
@@ -440,7 +521,7 @@ class Backtest:
                     reason, price = "end_of_data", closing - side * cfg.slippage
 
                 if reason is None:
-                    if self._stop_out(pos, closing, balance):
+                    if self._stop_out(pos, closing, balance, int(stamps_ms[i]) + bar_ms):
                         pos.pending_exit = "stop_out"
                     elif ((np.isfinite(pos.inv_level) and side * (closes[i] - pos.inv_level) < 0)
                           or (hasattr(self.strategy, "invalidate") and self.strategy.invalidate(df, i, side))):
@@ -466,14 +547,20 @@ class Backtest:
 
                 if reason is not None:
                     settle_fill(pos, price, pos.open_lot, reason, i)
-                    self._record(pos, stamp, price, bars_held, reason, balance)
+                    self._record(pos, stamp, price, bars_held, reason, balance, int(stamps_ms[i]))
                     pos = None
 
             balance_mark = balance
             if pos is not None:
-                balance_mark += self._mark(pos, closes[i] + (cfg.spread if pos.side == -1 else 0))
+                balance_mark += self._mark(pos, closes[i] + (cfg.spread if pos.side == -1 else 0),
+                                           int(stamps_ms[i]) + bar_ms)
             equity = balance_mark
-            peak_equity = max(peak_equity, equity)
+            # TRADING_PLAN §3.4: sesudah drawdown −10% dari puncak, risiko dipotong
+            # sampai equity kembali ke puncak lama (bukan begitu naik di atas −10%).
+            if equity >= peak_equity:
+                peak_equity, derisked = equity, False
+            elif equity <= peak_equity * (1 - cfg.drawdown_derisk_pct / 100):
+                derisked = True
             balances[i], equities[i] = balance, equity
 
         self.balance_curve = pd.Series(balances, index=df.index, name="balance")
