@@ -1,0 +1,13 @@
+﻿MT5 dimulai PID 6800 pada 22:00:48
+[C_mt5_startup] durasi 91 s, sampel 45
+[C_mt5_startup] CPU total %: rata 15.0 | min 7.9 | p95 21.3 | maks 43.3
+[C_mt5_startup] RAM tersedia MB: rata 2,362 | min 2,059 | total 8,043 | commit 8,784/15,467 MB
+[C_mt5_startup] terminal64         CPU  1.07% mesin | WS    151 MB | private     62 MB
+[C_mt5_startup] Code               CPU  2.81% mesin | WS  1,481 MB | private  1,795 MB
+[C_mt5_startup] claude             CPU  0.14% mesin | WS    153 MB | private    198 MB
+[C_mt5_startup] msedge             CPU  0.00% mesin | WS    206 MB | private    114 MB
+[C_mt5_startup] msedgewebview2     CPU  0.01% mesin | WS    200 MB | private    173 MB
+[C_mt5_startup] CSFalconContainer  CPU  0.00% mesin | WS    104 MB | private     98 MB
+[C_mt5_startup] svchost            CPU  0.00% mesin | WS  1,323 MB | private    484 MB
+[C_mt5_startup] powershell         CPU -0.43% mesin | WS    434 MB | private    491 MB
+MT5 peak WS 224 MB, peak paged 150 MB

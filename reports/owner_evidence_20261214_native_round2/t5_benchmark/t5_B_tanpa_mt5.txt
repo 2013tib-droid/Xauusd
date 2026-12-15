@@ -1,0 +1,10 @@
+﻿[B_tanpa_mt5] durasi 91 s, sampel 45
+[B_tanpa_mt5] CPU total %: rata 11.8 | min 6.5 | p95 13.8 | maks 16.5
+[B_tanpa_mt5] RAM tersedia MB: rata 2,378 | min 2,292 | total 8,043 | commit 8,640/15,467 MB
+[B_tanpa_mt5] Code               CPU  2.78% mesin | WS  1,558 MB | private  1,792 MB
+[B_tanpa_mt5] claude             CPU  0.07% mesin | WS    153 MB | private    193 MB
+[B_tanpa_mt5] msedge             CPU  0.01% mesin | WS    215 MB | private    114 MB
+[B_tanpa_mt5] msedgewebview2     CPU  0.01% mesin | WS    227 MB | private    173 MB
+[B_tanpa_mt5] CSFalconContainer  CPU  0.00% mesin | WS     91 MB | private     94 MB
+[B_tanpa_mt5] svchost            CPU  0.00% mesin | WS  1,304 MB | private    484 MB
+[B_tanpa_mt5] powershell         CPU -0.48% mesin | WS    459 MB | private    478 MB

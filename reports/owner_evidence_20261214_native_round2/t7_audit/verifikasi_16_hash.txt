@@ -1,0 +1,22 @@
+# verifikasi ulang 2026-12-14T15:07:19Z, tr -d CR lalu sha256sum -c
+drive/a1.jsonl: OK
+drive/a2.jsonl: OK
+drive/a3.jsonl: OK
+drive/a4.jsonl: OK
+drive/drive_hashes.txt: OK
+drive/lane_a_transcript.txt: OK
+drive/pytest_oa_nat_03.txt: OK
+env/ntp_stripchart.txt: OK
+env/preflight_1_gagal.txt: OK
+env/preflight_2_lulus.txt: OK
+env/preflight_3_l8_gagal.txt: OK
+env/preflight_4_l8_gagal.txt: OK
+env/preflight_5_drive_lulus.txt: OK
+env/w32tm_status_sesudah_resync.txt: OK
+mt5/mt5_probe_20261214.json: OK
+mt5/mt5_probe_20261214.py: OK
+# trace commit vs mentah laptop (setelah CRLF->LF)
+a1 commit=f6e7a9e4c991f7ca9629d0e94999d9dc8afe3554d0b8dca46cfc80830115ff2e mentah_lf=f6e7a9e4c991f7ca9629d0e94999d9dc8afe3554d0b8dca46cfc80830115ff2e
+a2 commit=51e8dc79c5c677c83972962387839304e991fa4bc44bd77284fdc92bdcaca8ef mentah_lf=51e8dc79c5c677c83972962387839304e991fa4bc44bd77284fdc92bdcaca8ef
+a3 commit=e31436cf59918745db36fcb6ea28a9f03d3d0cf159bb12475c6047c4a359f10f mentah_lf=e31436cf59918745db36fcb6ea28a9f03d3d0cf159bb12475c6047c4a359f10f
+a4 commit=dfc448d8fc839e51d3aa5b2590837f3ff17eaacb618f253ac198fc5a3f03dbd4 mentah_lf=dfc448d8fc839e51d3aa5b2590837f3ff17eaacb618f253ac198fc5a3f03dbd4

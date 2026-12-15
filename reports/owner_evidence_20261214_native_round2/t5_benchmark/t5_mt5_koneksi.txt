@@ -1,0 +1,5 @@
+terminal_info 2026-12-14T21:58:24+07:00
+connected True trade_allowed False tradeapi_disabled True build 6380
+ping_ms [193.5 x5, 2 dtk]
+demo True
+jurnal: authorized 21:27:22 ping 191.14 ms Access Server SG; synchronized 21:27:23; scanning access points 21:27:24-21:27:53; tidak ada baris lost/disconnect s.d. 21:58
