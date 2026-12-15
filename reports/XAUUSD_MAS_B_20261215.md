@@ -6,6 +6,8 @@
 
 REST pulls state=all terpaginasikan (107 hasil awal), gh pr list dan refs origin. Awal 0 open, sehingga draft, konflik, stale, CI tertunda dan review tertunda masing-masing 0. Tidak ada PR yang di-merge atau ditutup oleh MAS-B.
 
+Sesudah integrasi, satu PR open yaitu [draft #109](https://github.com/2013tib-droid/Xauusd/pull/109). GitHub melaporkan MERGEABLE terhadap main, tanpa konflik atau indikasi stale, review belum tercatat dan required check uji pending pada pemeriksaan pertama. Status terbaru mengikuti head PR.
+
 | PR | Disposisi | Alasan |
 |---|---|---|
 | #103–105 | Sudah main | P7-01, protokol B19 dan remediasi Q25. HOLD penggunaan #104 tetap berlaku |
