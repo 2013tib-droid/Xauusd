@@ -51,6 +51,14 @@ CONFIGS = {
         "sessions": ("london", "ny"),
         "time_stop_bars": 24,
     },
+    # Swap debit 74,75 USD/lot/malam (profil GOLD konservatif) dengan time stop 12 jam,
+    # supaya allowance swap di sizing, debit swap per fill dan carry_overrun ikut teruji.
+    "overnight_financing": {
+        "initial_equity": 10000.0,
+        "time_stop_bars": 48,
+        "financing_per_lot_night": 74.75,
+        "rollover_hour_utc": 21,
+    },
 }
 
 TRADE_FIELDS = [
@@ -65,6 +73,8 @@ TRADE_FIELDS = [
     "pnl",
     "gross_pnl",
     "commission",
+    "financing",
+    "carry_overrun",
     "equity_after",
     "r",
     "bars_held",

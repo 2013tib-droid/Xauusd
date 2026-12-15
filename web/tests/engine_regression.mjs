@@ -66,7 +66,7 @@ for (const [name, item] of Object.entries(cases)) {
     fields({
       ...trade, entryBar: df.ts.indexOf(trade.entryTime), exitBar: df.ts.indexOf(trade.exitTime),
     }, item.expected[i], `${name} trade ${i}`);
-    check(trade.grossPnl - trade.commission, trade.pnl, `${name} net ledger`);
+    check(trade.grossPnl - trade.commission - trade.financing, trade.pnl, `${name} net ledger`);
     check(trade.fills.reduce((sum, fill) => sum + fill.pnl, 0), trade.pnl, `${name} fills ledger`);
     check(trade.fills.reduce((sum, fill) => sum + fill.lot, 0), trade.lot, `${name} lot ledger`);
   });
@@ -91,6 +91,8 @@ const invalidConfigs = [
   { minLot: 0 }, { lotStep: 0 }, { minLot: 0.1, maxLot: 0.09 }, { maxLot: 0.015 },
   { partialFraction: 1 }, { timeStopBars: 1.5 }, { timeframeMinutes: 10 },
   { stopOutPct: 100 }, { leverage: 0 }, { undersizedPolicy: 'force' },
+  { financingPerLotNight: -1 }, { financingPerLotNight: 1, timeStopBars: null },
+  { rolloverHourUtc: 24 }, { tripleWeekday: 7 }, { rolloverHourUtc: 1.5 },
 ];
 for (const config of invalidConfigs) {
   assert.throws(() => runBacktest(data([[100, 100, 100, 100]], 15), strategy([]), config), RangeError);

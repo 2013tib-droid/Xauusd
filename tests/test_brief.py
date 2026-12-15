@@ -317,7 +317,7 @@ def test_briefing_sizing_goes_through_engine_with_contract():
         setup.risk_dist,
         min_lot=contract.min_lot,
         lot_step=contract.lot_step,
-        cost_per_lot=contract.commission_per_lot,
+        cost_per_lot=contract.commission_per_lot + contract.spread * contract.contract_size,
         contract_size=contract.contract_size,
     )
 
@@ -328,7 +328,7 @@ def test_standard_100_usd_setup_is_unaffordable_with_real_min_lot_risk():
     assert not s.affordable and not s.tradable and s.lot == 0
     assert s.lot_raw < s.min_lot == 0.01
     _, expected = size_position(
-        100, s.risk_dist, risk_pct=0.0, undersized_policy="min", cost_per_lot=7.0
+        100, s.risk_dist, risk_pct=0.0, undersized_policy="min", cost_per_lot=7.0 + 0.25 * 100
     )
     assert s.min_lot_risk_usd == pytest.approx(expected)
     assert s.min_lot_risk_pct == pytest.approx(expected / 100 * 100)
@@ -405,3 +405,21 @@ def test_now_cli_applies_contract_options(tmp_path, capsys):
     assert "Cent / micro" in out.read_text(encoding="utf-8")
 
     assert now_cli.main(base + ["--min-lot", "0.015"]) == 2
+
+
+def test_briefing_budgets_spread_so_real_risk_stays_within_target():
+    """Finalisasi D: close M15 = bid; entry BUY di ask. Spread wajib masuk anggaran."""
+    contract = contract_spec()
+    assert contract.spread == 0.25 and contract.cost_per_lot == pytest.approx(7.0 + 25.0)
+    for equity in (1000, 2500, 10_000):
+        for s in _brief_at(SETUP_BAR, equity=equity).setups:
+            if s.lot:
+                real = s.lot * (s.risk_dist * 100 + 7.0 + 0.25 * 100)
+                assert real <= equity * 1.0 / 100 + 1e-9
+    # SL 9,8 pada USD 1.000: tanpa spread 0,01 lot "muat" (9,87), padahal risiko riil
+    # BUY = 9,8 + 0,25 spread + komisi = 10,12 > 10. Dengan spread: tidak terjangkau.
+    assert size_position(1000, 9.8, cost_per_lot=7.0)[0] == 0.01
+    assert size_position(1000, 9.8, cost_per_lot=contract.cost_per_lot) == (0.0, 0.0)
+    with pytest.raises(ValueError):
+        contract_spec(spread=-0.1)
+    assert "spread" in contract_spec(spread=0.4).overridden

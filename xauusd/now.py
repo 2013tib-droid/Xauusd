@@ -63,6 +63,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="komisi round-turn USD per 1,00 lot (default: $7 per 100 oz, diskalakan "
         "ke --contract-size)",
     )
+    p.add_argument("--spread", type=float,
+                   help="spread USD/oz yang dianggarkan di risiko (default 0.25; isi dari MT5)")
     p.add_argument("--undersized", choices=["skip", "min"], default="skip")
     p.add_argument("--out", default="briefing.html", help="berkas HTML yang ditulis")
     p.add_argument("--json", help="tulis juga briefing mentah sebagai JSON")
@@ -116,6 +118,7 @@ def main(argv=None) -> int:
             min_lot=args.min_lot,
             lot_step=args.lot_step,
             commission_per_lot=args.commission,
+            spread=args.spread,
         )
     except ValueError as exc:
         print(str(exc), file=sys.stderr)

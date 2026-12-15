@@ -61,7 +61,7 @@ def test_manual_engine_case(name):
         check(summarise(bt.trades_frame(), bt.equity_curve, config["initial_equity"]), case["summary"])
 
     for trade in bt.trades:
-        assert trade.pnl == pytest.approx(trade.gross_pnl - trade.commission)
+        assert trade.pnl == pytest.approx(trade.gross_pnl - trade.commission - trade.financing)
         assert trade.pnl == pytest.approx(sum(fill["pnl"] for fill in trade.fills))
         assert trade.lot == pytest.approx(sum(fill["lot"] for fill in trade.fills))
     if "fills" in case:
