@@ -1,0 +1,68 @@
+{"command": "resume", "fault": "dropkill:multi-chunk:final", "kind": "start", "lane": "b", "seq": 0, "t_ms": 0, "utc": "2026-12-15T16:02:24Z"}
+{"kind": "about", "method": "GET", "seq": 1, "status": 200, "t_ms": 657}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 2, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 1110, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 3, "status": 200, "t_ms": 1500}
+{"kind": "about", "method": "GET", "seq": 4, "status": 200, "t_ms": 1985}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 5, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 2500, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 6, "status": 200, "t_ms": 2922}
+{"kind": "list", "method": "GET", "seq": 7, "status": 200, "t_ms": 3407}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 8, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 3875, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 9, "status": 200, "t_ms": 4297}
+{"body_bytes": 373, "content_range": "bytes 0-372/373", "kind": "media", "method": "GET", "range": "bytes=0-372", "role": "reservation", "seq": 10, "status": 206, "t_ms": 5250}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 11, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 5719, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 12, "status": 200, "t_ms": 6125}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 13, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 6563, "trashed": false, "version": "2"}
+{"kind": "list", "method": "GET", "seq": 14, "status": 200, "t_ms": 7110}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 15, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 7547, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 16, "status": 200, "t_ms": 8000}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 17, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 8438, "trashed": null, "version": null}
+{"kind": "list", "method": "GET", "seq": 18, "status": 200, "t_ms": 8891}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 19, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 9329, "trashed": false, "version": "2"}
+{"kind": "list", "method": "GET", "seq": 20, "status": 200, "t_ms": 9985}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 21, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 10438, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 22, "status": 200, "t_ms": 10875}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 23, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 11344, "trashed": null, "version": null}
+{"kind": "list", "method": "GET", "seq": 24, "status": 200, "t_ms": 11813}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 25, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 12469, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 26, "status": 200, "t_ms": 12875}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 27, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 13391, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 28, "status": 200, "t_ms": 13844}
+{"body_bytes": 373, "content_range": "bytes 0-372/373", "kind": "media", "method": "GET", "range": "bytes=0-372", "role": "reservation", "seq": 29, "status": 206, "t_ms": 14813}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 30, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 15329, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 31, "status": 200, "t_ms": 15750}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 32, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 16157, "trashed": null, "version": null}
+{"kind": "list", "method": "GET", "seq": 33, "status": 200, "t_ms": 16625}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 34, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 17110, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 35, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 17563, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 36, "status": 200, "t_ms": 18032}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 37, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 18516, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 38, "status": 200, "t_ms": 18985}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 39, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 19454, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 40, "status": 200, "t_ms": 19860}
+{"kind": "list", "method": "GET", "seq": 41, "status": 200, "t_ms": 20344}
+{"kind": "list", "method": "GET", "seq": 42, "status": 200, "t_ms": 20844}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 43, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 21250, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 44, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 21672, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 45, "status": 200, "t_ms": 22141}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 46, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 22563, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 47, "status": 200, "t_ms": 23000}
+{"body_bytes": 1, "content_range": "bytes 0-0/1", "kind": "media", "method": "GET", "range": "bytes=0-0", "role": "one-byte", "seq": 48, "status": 206, "t_ms": 23954}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 49, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 24469, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 50, "status": 200, "t_ms": 24922}
+{"kind": "list", "method": "GET", "seq": 51, "status": 200, "t_ms": 25344}
+{"kind": "list", "method": "GET", "seq": 52, "status": 200, "t_ms": 25860}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 53, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 26516, "trashed": null, "version": null}
+{"kind": "about", "method": "GET", "seq": 54, "status": 200, "t_ms": 26922}
+{"kind": "about", "method": "GET", "seq": 55, "status": 200, "t_ms": 27266}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 56, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 27704, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 57, "status": 200, "t_ms": 28125}
+{"body_bytes": 0, "content_range": "bytes */26214400", "kind": "session-put", "method": "PUT", "role": "multi-chunk", "seq": 58, "server_range": "bytes=0-11534335", "status": 308, "t_ms": 28219}
+{"kind": "about", "method": "GET", "seq": 59, "status": 200, "t_ms": 28594}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 60, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 29000, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 61, "status": 200, "t_ms": 29422}
+{"body_bytes": 8388608, "content_range": "bytes 11534336-19922943/26214400", "kind": "session-put", "method": "PUT", "role": "multi-chunk", "seq": 62, "server_range": "bytes=0-19922943", "status": 308, "t_ms": 30625}
+{"kind": "about", "method": "GET", "seq": 63, "status": 200, "t_ms": 31000}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 64, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 31391, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 65, "status": 200, "t_ms": 31844}
+{"action": "dropkill", "content_range": "bytes 19922944-26214399/26214400", "kind": "fault", "lost_status": 200, "role": "multi-chunk", "seq": 66, "t_ms": 34094}
+{"code": 76, "kind": "fault-exit", "seq": 67, "t_ms": 34094}

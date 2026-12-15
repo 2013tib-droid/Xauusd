@@ -1,0 +1,14 @@
+2026-12-15T14:01:31.0106567Z | boot=2026-12-15T20:57:12.5000000+07:00 uptime_menit=4
+2026-12-15T14:01:31.1212990Z | w32time_start= START_TYPE : 2 AUTO_START (DELAYED)
+2026-12-15T14:01:31.2322834Z | w32time_state= STATE : 4 RUNNING 
+2026-12-15T14:01:31.4402890Z | source=[Local CMOS Clock] last_sync=[unspecified]
+2026-12-15T14:01:48.5539287Z | sampel=10 offset_abs_maks=0.6469s median_abs=0.6363s bukan_cmos=False sync_sesudah_boot=False
+2026-12-15T14:01:48.5579459Z | B22_KRITERIA=GAGAL  (sah hanya bila kamu TIDAK menjalankan resync manual sejak restart)
+2026-12-15T14:02:05.5719138Z | preflight_exit=1
+2026-12-15T14:49:59.1098375Z | boot=2026-12-15T20:57:12.5000000+07:00 uptime_menit=53
+2026-12-15T14:49:59.2207579Z | w32time_start= START_TYPE : 2 AUTO_START (DELAYED)
+2026-12-15T14:49:59.2861712Z | w32time_state= STATE : 4 RUNNING 
+2026-12-15T14:49:59.4106116Z | source=[pool.ntp.org,0x8] last_sync=[15/12/2026 21:34:23]
+2026-12-15T14:50:21.3105101Z | sampel=5 offset_abs_maks=0.4328s median_abs=0.4296s bukan_cmos=True sync_sesudah_boot=True
+2026-12-15T14:50:21.3262985Z | B22_KRITERIA=GAGAL  (sah hanya bila kamu TIDAK menjalankan resync manual sejak restart)
+2026-12-15T14:50:35.8225474Z | preflight_exit=0

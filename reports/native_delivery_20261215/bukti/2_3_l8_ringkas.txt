@@ -1,0 +1,4 @@
+2026-12-15T14:51:25.4782268Z | L8 UJI KERING mulai
+2026-12-15T14:53:27.6372250Z | mode=kering exit=0 ditolak=0 bukti=%USERPROFILE%\xauusd_evidence\l8run_20261215-215126-8527f1
+2026-12-15T14:53:44.1619298Z | L8 RESMI mulai (1a/1b/1c 30x, beban L1/L2, suite penuh). Jangan sentuh laptop. Jangan diulang bila gagal.
+2026-12-15T15:16:31.0325374Z | mode=resmi exit=1 ditolak=0 bukti=%USERPROFILE%\xauusd_evidence\l8run_20261215-215345-d5825e

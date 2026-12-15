@@ -1,4 +1,21 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.76, 15 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.79, 16 December 2026)
+
+**16 Desember 2026 · v1.79 · [NATIVE-DELIVERY-20261215](native_delivery_20261215/README.md) · NO-GO.** Kandidat `963f084`. Tidak ada blocker yang ditutup.
+
+| Blocker | Sebelum | Sesudah run 15 Des | Yang tersisa |
+|---|---|---|---|
+| B4 / OA-NAT-03 | OPEN, native tertunda | **Native PASS lane A/B/C + 3 restore, PENDING INDEPENDENT ACCEPTANCE** | review independen trace `bukti/`, N-C9 |
+| B20 / L8 | FAILED / PENDING NATIVE | **FAIL native**: DC-IQA-01 3/30, suite penuh tidak dijalankan, tidak diulang | perbaikan DC-IQA-01 sisa, EDR-L8-05, L8-WRAP-01, run baru berizin |
+| B22 | OPEN (+0,43 s sesudah resync manual) | **FAIL**: sinkron otomatis ±20 menit sesudah restart, offset −0,43 s | CLK-BOOT-01, keputusan konfigurasi W32Time |
+| B8 / B13 | OPEN | fail-closed terbukti native (0 yatim), recovery normal gagal 3/30 | mengikuti L8 + IQA |
+| EDR-L8-01 | menunggu owner | **disetujui owner** (OWN-20261215-02) | — |
+| ENV-PWSH-01 | pending native | **PASS native** (15 lulus, PS 5.1) | — |
+| B7 / C1-25 | NOT ESTABLISHED | tidak berubah | receipt N6/C1-20, manifest, restore lintas mesin |
+| B9 / L7 pilot | NO-GO | NO-GO, prasyarat 4/9 | izin tertulis, L8, B8/B13, B22 |
+| Data historis / L5 / Phase 04 | BLOCKED | BLOCKED, 0/16 VERIFIED, 0/11 sel; temuan HIST-EXP-01, WIN-PIN-01 | lihat kesiapan progres 9 dan 10 |
+
+## Ringkasan v1.76 (dipertahankan)
+
 
 **15 Desember 2026 · v1.76 · MAS-B · NO-GO.** Main `60e6bd9` mencakup #105, #107 dan #108. Draft ini memulihkan QA #106 dan bukti laptop v1.74–75. P7-01 dan Q25 F1–F9 lulus IQA sintetis, tetapi comparator B19-2021 HOLD dan data belum terkualifikasi. MAS-A memperbaiki OA-NAT-03 dan C1-11 secara sintetis. Review independen dan pembuktian native masih diperlukan. B22 tetap terbuka setelah resync manual (+0,43 detik). Tidak ada run L8 baru atau izin operasi. [Syarat penutupan per blocker](XAUUSD_MAS_B_20261215.md)
 

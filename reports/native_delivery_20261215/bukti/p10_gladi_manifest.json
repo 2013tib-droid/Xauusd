@@ -1,0 +1,1612 @@
+{
+ "git_head": "963f084573564c11e21d97a2a9579061353c1d53",
+ "jalur": 200,
+ "label": "SYNTHETIC",
+ "matriks_sha256": "90a3d7809e4a968953a21ff3478c6f8e19baa71c6f78804dfff7aa82d95381a5",
+ "numpy": "2.5.5",
+ "pin": {
+  "configs/phase_03b.v1.json": "6f470e18847334f514dd0dce9e43d950b2471331d8882fb0309267f24491c714",
+  "configs/phase_03c.v2.json": "38b026097100729617b1ba656b4aacf291f18c440a3cfe07b7c7cc44cf996431"
+ },
+ "python": "3.12.10",
+ "reps": 2,
+ "seed": 20261207,
+ "spec": "ILLUSTRATIVE_SPEC (tidak qualified)",
+ "status": "GLADI_SINTETIS",
+ "timeframe": {
+  "M15": {
+   "ledger": {
+    "censored": 12,
+    "excluded": {},
+    "opportunities": 12,
+    "skips": {},
+    "source_reasons": {
+     "EXIT:DATA_GAP": 12
+    },
+    "sources": [
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 0,
+      "fold_window": null,
+      "observed_end": "2026-04-05T08:17:00+00:00",
+      "opened": "2026-04-05T07:30:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 0,
+      "signal_timestamp": "2026-04-05T07:30:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 0,
+      "fold_window": null,
+      "observed_end": "2026-04-12T08:17:00+00:00",
+      "opened": "2026-04-12T07:30:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 0,
+      "signal_timestamp": "2026-04-12T07:30:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "SHORT",
+      "fold": 1,
+      "fold_window": null,
+      "observed_end": "2026-04-19T08:17:00+00:00",
+      "opened": "2026-04-19T07:30:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 1,
+      "signal_timestamp": "2026-04-19T07:30:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "SHORT",
+      "fold": 1,
+      "fold_window": null,
+      "observed_end": "2026-04-26T08:17:00+00:00",
+      "opened": "2026-04-26T07:30:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 1,
+      "signal_timestamp": "2026-04-26T07:30:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 2,
+      "fold_window": null,
+      "observed_end": "2026-05-03T08:17:00+00:00",
+      "opened": "2026-05-03T07:30:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 2,
+      "signal_timestamp": "2026-05-03T07:30:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 2,
+      "fold_window": null,
+      "observed_end": "2026-05-10T08:17:00+00:00",
+      "opened": "2026-05-10T07:30:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 2,
+      "signal_timestamp": "2026-05-10T07:30:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 3,
+      "fold_window": null,
+      "observed_end": "2026-05-17T06:17:00+00:00",
+      "opened": "2026-05-17T05:15:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 3,
+      "signal_timestamp": "2026-05-17T05:15:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 3,
+      "fold_window": null,
+      "observed_end": "2026-05-24T06:17:00+00:00",
+      "opened": "2026-05-24T05:15:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 3,
+      "signal_timestamp": "2026-05-24T05:15:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 4,
+      "fold_window": null,
+      "observed_end": "2026-05-31T08:17:00+00:00",
+      "opened": "2026-05-31T07:15:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 4,
+      "signal_timestamp": "2026-05-31T07:15:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 4,
+      "fold_window": null,
+      "observed_end": "2026-06-07T08:17:00+00:00",
+      "opened": "2026-06-07T07:15:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 4,
+      "signal_timestamp": "2026-06-07T07:15:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 5,
+      "fold_window": null,
+      "observed_end": "2026-06-14T08:17:00+00:00",
+      "opened": "2026-06-14T07:15:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 5,
+      "signal_timestamp": "2026-06-14T07:15:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 5,
+      "fold_window": null,
+      "observed_end": "2026-06-21T08:17:00+00:00",
+      "opened": "2026-06-21T07:15:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 5,
+      "signal_timestamp": "2026-06-21T07:15:00+00:00",
+      "trade_id": 1
+     }
+    ],
+    "trades": 12
+   },
+   "sel": {
+    "R3-100": {
+     "arm": 12,
+     "laporan_sha256": "b4d258b2e90bf190a341d0cbb3768542d89bc2be81c7a7ca5ed314345599816f",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 2,
+        "ekuitas_akhir": 99.76,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 10,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 2,
+        "ekuitas_akhir": 99.76,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 10,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.04,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.04,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 100,
+      "sel": "R3-100",
+      "tf": 15
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-1000": {
+     "arm": 12,
+     "laporan_sha256": "5dc0496513d1050db9f90da70e34f36d65ee25d1b6cc74acab6026035a495cc8",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 999.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 999.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 998.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 998.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 995.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 995.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 993.12,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 993.12,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 988.56,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 988.56,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 983.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 983.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 1000,
+      "sel": "R3-1000",
+      "tf": 15
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-2000": {
+     "arm": 12,
+     "laporan_sha256": "c3772b2094ad5d450be7cf58fac9a527808ff8fd17b615ecc9ebb03b4a4df2fa",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 1998.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 1998.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1995.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1995.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1990.88,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1990.88,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1985.76,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1985.76,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1976.32,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1976.32,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1967.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1967.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 2000,
+      "sel": "R3-2000",
+      "tf": 15
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-250": {
+     "arm": 12,
+     "laporan_sha256": "501b83f915c2f5392f621b6841eca8d48d4db5551337adf94a833d35bfede571",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 250.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 250.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 248.56,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 248.56,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 247.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 247.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 246.24,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 246.24,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 250,
+      "sel": "R3-250",
+      "tf": 15
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-500": {
+     "arm": 12,
+     "laporan_sha256": "46464dcb8cd2398dc628b9df006018fc275ab5cf0069277827de7d38f8d40416",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 498.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 498.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 496.8,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 496.8,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 494.32,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 494.32,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 492.24,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 492.24,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 500,
+      "sel": "R3-500",
+      "tf": 15
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    }
+   },
+   "unit": 12,
+   "units_sha256": "4b7c2aae8137d129c26783636096174da7159a8e44130bea583ec48922011be3"
+  },
+  "M5": {
+   "ledger": {
+    "censored": 12,
+    "excluded": {},
+    "opportunities": 12,
+    "skips": {},
+    "source_reasons": {
+     "EXIT:DATA_GAP": 12
+    },
+    "sources": [
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 0,
+      "fold_window": null,
+      "observed_end": "2026-04-05T07:27:00+00:00",
+      "opened": "2026-04-05T07:10:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 0,
+      "signal_timestamp": "2026-04-05T07:10:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 0,
+      "fold_window": null,
+      "observed_end": "2026-04-12T07:27:00+00:00",
+      "opened": "2026-04-12T07:10:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 0,
+      "signal_timestamp": "2026-04-12T07:10:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "SHORT",
+      "fold": 1,
+      "fold_window": null,
+      "observed_end": "2026-04-19T07:27:00+00:00",
+      "opened": "2026-04-19T07:10:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 1,
+      "signal_timestamp": "2026-04-19T07:10:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "SHORT",
+      "fold": 1,
+      "fold_window": null,
+      "observed_end": "2026-04-26T07:27:00+00:00",
+      "opened": "2026-04-26T07:10:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 1,
+      "signal_timestamp": "2026-04-26T07:10:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 2,
+      "fold_window": null,
+      "observed_end": "2026-05-03T07:27:00+00:00",
+      "opened": "2026-05-03T07:10:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 2,
+      "signal_timestamp": "2026-05-03T07:10:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 2,
+      "fold_window": null,
+      "observed_end": "2026-05-10T07:27:00+00:00",
+      "opened": "2026-05-10T07:10:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 2,
+      "signal_timestamp": "2026-05-10T07:10:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 3,
+      "fold_window": null,
+      "observed_end": "2026-05-17T05:27:00+00:00",
+      "opened": "2026-05-17T05:05:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 3,
+      "signal_timestamp": "2026-05-17T05:05:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 3,
+      "fold_window": null,
+      "observed_end": "2026-05-24T05:27:00+00:00",
+      "opened": "2026-05-24T05:05:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 3,
+      "signal_timestamp": "2026-05-24T05:05:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 4,
+      "fold_window": null,
+      "observed_end": "2026-05-31T07:27:00+00:00",
+      "opened": "2026-05-31T07:05:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 4,
+      "signal_timestamp": "2026-05-31T07:05:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 4,
+      "fold_window": null,
+      "observed_end": "2026-06-07T07:27:00+00:00",
+      "opened": "2026-06-07T07:05:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 4,
+      "signal_timestamp": "2026-06-07T07:05:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 5,
+      "fold_window": null,
+      "observed_end": "2026-06-14T07:27:00+00:00",
+      "opened": "2026-06-14T07:05:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 5,
+      "signal_timestamp": "2026-06-14T07:05:00+00:00",
+      "trade_id": 1
+     },
+     {
+      "category": "TRADE",
+      "direction": "LONG",
+      "fold": 5,
+      "fold_window": null,
+      "observed_end": "2026-06-21T07:27:00+00:00",
+      "opened": "2026-06-21T07:05:00+00:00",
+      "reason": "DATA_GAP",
+      "segment": 5,
+      "signal_timestamp": "2026-06-21T07:05:00+00:00",
+      "trade_id": 1
+     }
+    ],
+    "trades": 12
+   },
+   "sel": {
+    "R3-100": {
+     "arm": 12,
+     "laporan_sha256": "7cd3f092e39d802b913854740c18631a1383f33228cbacfd1efd241b0027f1ed",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 100.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 2,
+        "ekuitas_akhir": 99.76,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 10,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 2,
+        "ekuitas_akhir": 99.76,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 10,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.04,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 99.04,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 100,
+      "sel": "R3-100",
+      "tf": 5
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-1000": {
+     "arm": 12,
+     "laporan_sha256": "627cf3657d888f13c3b23e845652c098dc2748d043a3fc4de7cc17982bf0848e",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 999.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 999.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 998.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 998.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 995.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 995.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 993.12,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 993.12,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 988.56,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 988.56,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 983.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 983.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 1000,
+      "sel": "R3-1000",
+      "tf": 5
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-2000": {
+     "arm": 12,
+     "laporan_sha256": "8345b4db62de90c8fc1d030e6fa867580df2f6968d52b5fd8a92f1d41d46caa9",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 1998.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 1998.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1995.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1995.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1990.88,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1990.88,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1985.76,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1985.76,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1976.32,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1976.32,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1967.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 1967.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 2000,
+      "sel": "R3-2000",
+      "tf": 5
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-250": {
+     "arm": 12,
+     "laporan_sha256": "39049dd484ee7525ad87046ce420124bed66e0c2d8e918785cf223ee66450d91",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 250.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 0,
+        "ekuitas_akhir": 250.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 12,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 249.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 248.56,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 248.56,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 247.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 247.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 246.24,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 246.24,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 250,
+      "sel": "R3-250",
+      "tf": 5
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    },
+    "R3-500": {
+     "arm": 12,
+     "laporan_sha256": "363bca16595d5f9f2bc8a17c89c589b940674567d9a4422a2506bdd9070a19b1",
+     "ringkas": {
+      "arm": [
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.68,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.68,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.005,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.36,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 6,
+        "ekuitas_akhir": 499.36,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.01,
+        "skip_min_lot": 6,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 498.0,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 498.0,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.02,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 496.8,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 10,
+        "ekuitas_akhir": 496.8,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.03,
+        "skip_min_lot": 2,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 494.32,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 494.32,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.05,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 492.24,
+        "kebijakan": "fixed",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       },
+       {
+        "eksekusi": 12,
+        "ekuitas_akhir": 492.24,
+        "kebijakan": "adaptive",
+        "peluang": 12,
+        "risiko": 0.07,
+        "skip_min_lot": 0,
+        "status": "NOT EVALUABLE"
+       }
+      ],
+      "label": "SYNTHETIC",
+      "modal_awal_usd": 500,
+      "sel": "R3-500",
+      "tf": 5
+     },
+     "stress": [
+      "commission_x1.5",
+      "joint",
+      "leverage_x0.5",
+      "slippage_x2",
+      "spread_x1.5"
+     ]
+    }
+   },
+   "unit": 12,
+   "units_sha256": "11c10d07fc697b4166136efd457095b958900f4bd338be9e876eb93c414943fc"
+  }
+ }
+}

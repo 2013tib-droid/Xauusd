@@ -1,0 +1,17 @@
+== B1 upload --approve WRITE_SYNTHETIC --fault kill:multi-chunk:1:3145728 --trace %USERPROFILE%\xauusd_evidence\final-963f084573564c11e21d97a2a9579061353c1d53\b1.jsonl
+exit=75 harap=75 durasi=94s
+status: LANE_STATUS {"roles":{"empty":"pinned","multi-chunk":"session-open","one-byte":"pinned","publication":"absent"},"window":"TRANSFER_INCOMPLETE"}
+B1 SESUAI
+== B2 resume --approve RESUME_SYNTHETIC --fault dropkill:multi-chunk:final --trace %USERPROFILE%\xauusd_evidence\final-963f084573564c11e21d97a2a9579061353c1d53\b2.jsonl
+exit=76 harap=76 durasi=35s
+status: LANE_STATUS {"roles":{"empty":"pinned","multi-chunk":"remote-unpinned","one-byte":"pinned","publication":"absent"},"window":"UNCONFIRMED_REMOTE_COMPLETE"}
+B2 SESUAI
+== B3 resume --approve RESUME_SYNTHETIC --fault kill:publication:0:400 --trace %USERPROFILE%\xauusd_evidence\final-963f084573564c11e21d97a2a9579061353c1d53\b3.jsonl
+exit=75 harap=75 durasi=66s
+status: LANE_STATUS {"roles":{"empty":"pinned","multi-chunk":"pinned","one-byte":"pinned","publication":"session-open"},"window":"UPLOADED_NOT_PUBLISHED"}
+B3 SESUAI
+== B4 resume --approve RESUME_SYNTHETIC --trace %USERPROFILE%\xauusd_evidence\final-963f084573564c11e21d97a2a9579061353c1d53\b4.jsonl
+SYNTHETIC_SHA256_VERIFIED
+exit=0 harap=0 durasi=66s
+status: LANE_STATUS {"roles":{"empty":"pinned","multi-chunk":"pinned","one-byte":"pinned","publication":"pinned"},"window":"PUBLISHED"}
+B4 SESUAI

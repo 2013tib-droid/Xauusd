@@ -1,0 +1,17 @@
+2026-12-15T14:53:45.3084554Z | mulai lokal=2026-12-15T21:53:45.2924935+07:00 uji_kering=False
+2026-12-15T14:53:45.3244559Z | host=PowerShell 5.1.26100.10248 pid=12784
+2026-12-15T14:53:45.8329485Z | head=963f084573564c11e21d97a2a9579061353c1d53 sha_diminta=963f084573564c11e21d97a2a9579061353c1d53 bersih=True
+2026-12-15T14:53:45.9288352Z | sha256 tools\owner\uji_l8_native.ps1=f3bc9c47d3a84982968feb2830d47638f22eca3c733f599bf6bc5ad6bc6bffd4
+2026-12-15T14:53:45.9288352Z | sha256 tools\owner\preflight_native.ps1=e4a70f609739476bae84b97c93637a7e0be4e32c4b34a081b5807ae9a9f01be4
+2026-12-15T14:53:45.9288352Z | sha256 tools\owner\l8_tanpa_agen.ps1=2952ac9b04d4351771a31a427d48dc4030bf3ef7c8bf13d8146691e76be4f53c
+2026-12-15T14:53:45.9448801Z | review_ref=[PR #115 review Codex P1-01/02 diterima cloud (reports/XAUUSD_FASE6_DELIVERY_E_20261215.md)] edr_l8_01_ref=[OWN-20261215-02 owner menyetujui EDR-L8-01 (dialog Claude Laptop 15 Des 2026)]
+2026-12-15T14:53:45.9684311Z | aplikasi_berjalan=[chrome=16,msedge=5]
+2026-12-15T14:53:46.0246956Z | w32time_sebelum= STATE : 4 RUNNING 
+2026-12-15T14:53:46.1706723Z | jeda tenang 120 dtk sebelum paket
+2026-12-15T14:55:46.9063619Z | cegah_sleep_selama_run=True
+2026-12-15T14:55:46.9221931Z | perintah=powershell.exe -NoProfile -ExecutionPolicy Bypass -File %USERPROFILE%\AppData\Local\QuantLab\final-963f084573564c11e21d97a2a9579061353c1d53\tools\owner\uji_l8_native.ps1 -Sha 963f084573564c11e21d97a2a9579061353c1d53 -Venv %USERPROFILE%\AppData\Local\QuantLab\final-963f084573564c11e21d97a2a9579061353c1d53\.venv -Ulang 30
+2026-12-15T15:16:30.5880494Z | paket_l8_exit=1 durasi=1,244s selesai_lokal=2026-12-15T22:16:30.5880494+07:00
+2026-12-15T15:16:30.6217247Z | folder_bukti_paket=[l8_20261215-215548-883ebb]
+2026-12-15T15:16:30.6869279Z | w32time_sesudah= STATE : 4 RUNNING 
+2026-12-15T15:16:30.8094719Z | L8 PASS hanya lewat review independen atas bukti + keputusan owner. Pembungkus tidak menilai.
+2026-12-15T15:16:30.8408920Z | exit_pembungkus=1

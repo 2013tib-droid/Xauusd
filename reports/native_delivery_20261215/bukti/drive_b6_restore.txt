@@ -1,0 +1,7 @@
+RESTORE_SHA256_VERIFIED files=4 bytes=26215254
+exit=0
+incomplete=False
+4b68ab3847fe cocok=True
+92046bb89f0c cocok=True
+e3b0c44298fc cocok=True
+f5f9e475b371 cocok=True

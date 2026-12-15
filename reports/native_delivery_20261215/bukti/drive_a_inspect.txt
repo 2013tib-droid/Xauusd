@@ -1,0 +1,2 @@
+READ_ONLY_OK free_bytes=418542906732 folder=verified
+exit=0

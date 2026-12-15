@@ -1,0 +1,7 @@
+KEPUTUSAN OWNER 15 Des 2026 (dialog Claude Laptop, dicatat 2026-12-15T13:45:42.7113385Z UTC)
+OWN-20261215-01 Pin SHA kandidat: 963f084573564c11e21d97a2a9579061353c1d53 (main, PR #115, CI uji/build/deploy success)
+OWN-20261215-02 EDR-L8-01 DISETUJUI (deadline worker = time.perf_counter_ns; 150 ms tertulis tetap; pelonggaran efektif <=15,6 ms Windows/3.12 diterima owner)
+OWN-20261215-03 Drive OA-NAT-03 lane A (resume+restore) + lane B + lane C, fixture sintetis saja, dasar Paket 8 B4 + IQA C (#115). Berhenti pada kegagalan pertama.
+OWN-20261215-04 Urutan: L8 dulu (owner tanpa agen, setelah restart + cek jam), lalu Drive oleh Claude Laptop.
+Tidak termasuk: pilot, MT5, backtest, holdout, trading, transfer data owner, eviction, pembelian VPS.
+OWN-20261215-05 (2026-12-15T14:45:27.1930819Z UTC) L8 dilanjutkan sekarang berdasarkan preflight; B22 dicatat: sinkron otomatis PASS 21:17:19 WIB (+20 mnt sesudah boot), offset <0,1 s NOT MET dalam 45 mnt (-0,62 -> -0,51 s, ~0,0044 s/mnt). Tanpa resync manual.
