@@ -1,3 +1,5 @@
+> Status terkini dan cakupan bukti ada di [rekonsiliasi v1.78](../XAUUSD_FASE6_DELIVERY_E_20261215.md). Checklist berikut merekam RC sebelum #113 dan #114.
+
 # Checklist delivery final Fase 6 (Paket E, 15 Des 2026)
 
 RC engineering `5f17bab10745c31713286f3233167ffc75d9c3b6`. Tanda: ✅ terpenuhi dengan bukti, ❌ belum,

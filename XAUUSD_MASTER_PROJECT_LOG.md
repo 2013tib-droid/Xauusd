@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.77 | Updated: 15 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.78 | Updated: 15 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**15 Desember 2026 · v1.78 · Fase 6 terbuka · 12/17 selesai · BLOCKED CLOUD · NO-GO.** Target 16 Desember 23.59 WIB. #111 A, MAS-B #109, #112 E, #113 D dan #114 C terintegrasi pada `40616e7baf204a37acbc1093403cd97aaaf4ed63`. [Rekonsiliasi E](reports/XAUUSD_FASE6_DELIVERY_E_20261215.md) dan [runbook terpadu](reports/fase6_delivery_e_20261215/URUTAN_NATIVE_MALAM.md). Review independen delta B19 masih wajib. Bukti laptop belum diterima.
+
 **15 Desember 2026 · v1.77 · Fase 6 terbuka · 9/17 selesai · NO-GO.** Target penutupan 16 Desember 2026, 23.59 WIB. Jika bukti wajib masih kurang, Fase 6 tetap terbuka.
 
 Main `5f17bab10745c31713286f3233167ffc75d9c3b6` setelah fetch, 0 PR terbuka sebelum Paket A. #109 (040ff55) memulihkan bukti #106, #110 (5f17bab) mengintegrasikan MAS-D. Status di bawah §2a mengacu pada laporan yang ada tanpa audit ulang.
@@ -154,11 +156,11 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
-## 2a. Work board (canonical, v1.77)
+## 2a. Work board (canonical, v1.78)
 
 ### Fase 6 · Perbaikan integrasi dan QA independen · scope dibekukan
 
-Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Delapan baris terbuka terdiri dari empat cloud, satu gabungan dan tiga native. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing.
+Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Lima baris terbuka terdiri dari satu review cloud dan empat kelompok yang memerlukan bukti native. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing.
 
 | ID / kriteria | Status | Bukti | Blocker | Penanggung jawab | Target / tercatat |
 | --- | --- | --- | --- | --- | --- |
@@ -171,11 +173,11 @@ Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan ter
 | Q22-F1 / Q24-F1 | Selesai terbatas | Paket 1, aritmetika GOLD dan sizing sintetis | — | IQA risiko | ≤15 Des |
 | P7-01 | Selesai terbatas | Paket 16, LOW diterima, 109 tes sintetis | — | IQA backup | ≤15 Des |
 | Q25 F1–F9 | Selesai terbatas | #105 dan bukti IQA #106 dipulihkan #109 | — | IQA data | ≤15 Des |
-| P1-01/02 + wrapper | Cloud | #107 e9d430e dan #109 | IQA handshake, fase timeout dan ENV-PWSH-01 belum diterima | IQA realtime | 16 Des 15.00 |
-| OA-NAT-03 / B4 | Cloud + native | #108 2217108, lane A lama gagal 5/5 | IQA settle-before-pin, grant, preflight dan trace A/B/C + restore belum ada | IQA Drive dan owner | 16 Des 22.00 |
-| C1-11 | Cloud | #108 restore bertanda RESTORE_INCOMPLETE | Belum ada IQA atas kegagalan parsial dan publikasi atomik | IQA backup | 16 Des 15.00 |
-| B19-2021 comparator | Cloud HOLD | #104, Paket 16 | Bar parsial dan provenance salah bisa lolos, remediasi dan IQA tertunda | Engineering data dan IQA | 16 Des 15.00 |
-| MAS-D | Cloud | #110 326e342, sintetis | IQA isolasi holdout dan paritas adaptor tertunda | IQA riset | 16 Des 15.00 |
+| P1-01/02 + wrapper | Selesai terbatas | #107 dan #109, IQA cloud v1.78 | ENV-PWSH-01 di laptop tetap bagian L8 | IQA realtime | 16 Des 15.00 |
+| OA-NAT-03 / B4 | Native tertunda | #108 dan #114, IQA settle diterima di cloud | Grant, preflight dan trace A/B/C + restore belum ada | IQA Drive dan owner | 16 Des 22.00 |
+| C1-11 | Selesai terbatas | #108 dan #114, staging dan publikasi atomik diterima sintetis | Keputusan NTFS dan bukti restore di OA-NAT-03 | IQA backup | 16 Des 15.00 |
+| B19-2021 comparator | Cloud HOLD | Delta v1.78 menolak 3/3 anomali Paket 16 | Review independen delta wajib sebelum menerima comparator | Engineering data dan IQA | 16 Des 15.00 |
+| MAS-D | Selesai terbatas | #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima | 0/11 sel siap, tanpa izin historis | IQA riset | 16 Des 15.00 |
 | B22 / B20 / L8 | Native gagal | MAS-B, +0,43 s dan PF-01 CPU 30/28% | NTP otomatis pascarestart dan offset absolut <0,1 s belum terbukti. Tunggu P1 dan keputusan EDR-L8-01 sebelum trace empat slot, 150 ms dan stop sesi | Owner dan IQA realtime | 16 Des 22.00 |
 | B8 / B13 | Native gagal | DC-IQA-01, MAS-B | Sesudah L8 perlu bukti recovery, watermark, liveness dan bridge serta penerimaan IQA | Owner dan IQA realtime | 16 Des 22.00 |
 | B7 / C1-25 | Native parsial | MAS-A, P7-01 hanya sintetis | Belum ada receipt N6/C1-20, manifest dan restore lintas mesin terverifikasi | Owner dan IQA backup | 16 Des 22.00 |
@@ -306,7 +308,7 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 Verdicts: Phase 04 **BLOCKED / NOT AUTHORIZED**; realtime pilot **NO-GO**; historical data **NOT QUALIFIED**; backup **NOT ESTABLISHED**; profitability **UNKNOWN**; signals, paper and live trading **NO-GO**.
 
 ## 3. Phase register
-**Roadmap web v1.77 — Fase 6 terbuka · 9/17 selesai · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
+**Roadmap web v1.78 — Fase 6 terbuka · 12/17 selesai · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
 Delta 1.72 — P7-01 LOW ACCEPTED dengan 109 tes sintetis lulus. B7 NOT ESTABLISHED. Comparator B19-2021 HOLD karena bar tetangga parsial dan metadata tidak cocok masih dapat menghasilkan KONSISTEN. Feed belum diperoleh, B19-2021 PENDING, B19-2026 tersegel. IQA Q25 F1–F9 PASS sintetis pada #105, menunggu integrasi. Data NOT QUALIFIED, L5 dan Phase 04 BLOCKED.
 
 
@@ -912,7 +914,7 @@ Branch `claude/paket16-independent-acceptance`, QA `934476e4962e00ecf4a98139886a
 
 ## 5. Next actions — ordered gates
 
-**v1.77** — 16 Des WIB, IQA cloud termasuk OA-NAT-03 ditargetkan 15.00. Owner menangani B22 paralel dan bukti native sesuai dependensi sampai 22.00. Paket A merekonsiliasi laporan B–E pukul 23.59. Jangan ulangi implementasi yang sudah masuk main. Instruksi lama di bawah hanya berlaku jika masih terbuka menurut §2a.
+**v1.78** — 16 Des WIB, review delta B19 ditargetkan 15.00. Owner menangani B22 paralel dan bukti native sesuai dependensi sampai 22.00. Paket A merekonsiliasi laporan B–E pukul 23.59. Jangan ulangi implementasi yang sudah masuk main. Instruksi lama di bawah hanya berlaku jika masih terbuka menurut §2a.
 
 0. **v1.75 (NATIVE-R2).** Owner: ulangi `Desktop\XAUUSD-langkah\2_w32time_cek_setelah_restart.cmd` sampai NTP terjangkau (cek router bila UDP 123 tetap terblokir); putuskan uji RTC semalam dengan charger, Fast Startup, servis baterai; mandat ekspor dev (5 butir, R2 §5.4); reauthorize Drive hanya bila perlu sesudah ±17 Des. Cloud: perbaikan OA-NAT-03 (desain A/B, R2 §9.4), field trace tambahan, tahap dev-only `mt5_history_export` dengan plafon 2023-01-01 UTC, PF-01, review P1-01/02. L8 native via `l8_tanpa_agen.ps1` hanya sesudah review + EDR-L8-01.
 
@@ -1044,6 +1046,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.78 | 2026-12-15 | Rekonsiliasi A–E, comparator, runbook final. 12/17, BLOCKED CLOUD. |
 | 1.77 | 2026-12-15 | Paket A membekukan Fase 6, mencatat #109 dan #110, 9/17 selesai. NO-GO. |
 | 1.76 | 2026-12-15 | MAS-B · Rekonsiliasi #105–108 dan laptop, B19 HOLD, B22 OPEN. |
 | 1.75 | 2026-12-14 | NATIVE-R2-20261214 · T1 W32Time akar (re-register 12 Des) → Automatic (Delayed) diterapkan owner, bertahan setelah restart, NTP gagal (UDP 123), temuan RTC membeku saat mati 8/8; T2 tick 60/60 bulan, Jan 2022 = batas cache; T3 tahap `Full` mencampur holdout, prosedur dev-only + mandat; T4 OAuth ±17/±21 Des; T5 benchmark MT5 ringan, VPS min tetap; T6 pembungkus L8 tanpa agen; T7 16/16 hash OK, timeline OA-NAT-03. Tidak ada blocker tertutup. |

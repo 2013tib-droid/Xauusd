@@ -198,6 +198,9 @@ def kelengkapan(bars, prot):
     agr = agregasi(bars, 15, b0, b1)
     per_bar = {_iso(a.ts): {"status": a.status, "n_m1": a.n_m1, "n_diharapkan": a.n_diharapkan}
                for a in agr}
+    for menit in range(0, int((b1 - b0) / MENIT), 15):
+        per_bar.setdefault(_iso(b0 + menit * MENIT),
+                           {"status": "TIDAK_ADA", "n_m1": 0, "n_diharapkan": 15})
     target = per_bar.get(_iso(t0), {"status": "TIDAK_ADA", "n_m1": 0, "n_diharapkan": 15})
     return agr, per_bar, target
 
@@ -235,6 +238,8 @@ def jalankan(a):
                          "sha256_sumber_asli": prov.get("sha256_sumber_asli")}
     if st_prov != "QUALIFIABLE":
         alasan.append("provenance pembanding tidak lengkap")
+    if prov.get("simbol") != "XAUUSD" or prov.get("resolusi") != "M1":
+        alasan.append("provenance wajib XAUUSD M1")
     if prov.get("sisi_harga") not in ("BID_ASK", prot["pembanding"]["sisi_utama"]):
         alasan.append("sisi harga pembanding tidak memuat BID")
     # sha256 provenance = berkas jendela yang dibandingkan; SHA berkas asli (mis. bulanan)
@@ -264,9 +269,10 @@ def jalankan(a):
         idx = {b.ts: b for b in bid}
         terbalik = sum(1 for x in ask if x.ts in idx and x.low < idx[x.ts].low)
         out["ask_dibawah_bid_menit"] = terbalik
-    for nama, t in (("xm", tgt_xm), ("pembanding_bid", tgt_b)):
-        if t["status"] != "LENGKAP":
-            alasan.append(f"bar target {nama} {t['status']} ({t['n_m1']}/{t['n_diharapkan']})")
+    for nama in ("xm", "pembanding_bid"):
+        for waktu, bar in out["kelengkapan"][nama].items():
+            if bar["status"] != "LENGKAP" or bar["n_m1"] != 15:
+                alasan.append(f"bar {nama} {waktu} {bar['status']} ({bar['n_m1']}/15)")
 
     # D-02: agregasi M1 XM vs M15 XM yang dilaporkan (angka sudah publik di repo).
     t0 = _utc(prot["bar_target_utc"][0])

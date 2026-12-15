@@ -167,3 +167,19 @@ def test_bukti_beku_none_untuk_berkas_tak_ter_track(tmp_path):
     p = tmp_path / "x.json"
     p.write_text("{}", encoding="utf-8")
     assert banding.bukti_beku(p) is None
+
+
+@pytest.mark.parametrize("sumber", ["xm", "bid"])
+@pytest.mark.parametrize("menit", [[44], range(30, 45), range(75, 90)])
+def test_tetangga_wajib_lengkap(tmp_path, beku, sumber, menit):
+    seri = _seri(hilang=[MULAI + timedelta(minutes=i) for i in menit])
+    _siapkan(tmp_path, **{sumber: seri})
+    out, kode = banding.jalankan(_args(tmp_path, _protokol(tmp_path)))
+    assert kode == 3 and out["hasil"] == "TIDAK_DAPAT_DIBANDINGKAN"
+
+
+@pytest.mark.parametrize("ubah", [{"simbol": "EURUSD"}, {"resolusi": "H1"}])
+def test_provenance_wajib_xauusd_m1(tmp_path, beku, ubah):
+    _siapkan(tmp_path, prov_ubah=ubah)
+    out, kode = banding.jalankan(_args(tmp_path, _protokol(tmp_path)))
+    assert kode == 3 and "provenance wajib XAUUSD M1" in out["alasan"]

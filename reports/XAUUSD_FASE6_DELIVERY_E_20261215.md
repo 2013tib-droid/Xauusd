@@ -1,5 +1,51 @@
 # Paket E · Delivery Fase 6 (15 Desember 2026)
 
+## Rekonsiliasi final 15 Desember · v1.78 · BLOCKED CLOUD
+
+Basis integrasi `40616e7baf204a37acbc1093403cd97aaaf4ed63`. Catatan RC lama di bawah
+bersifat historis. A #111 menetapkan 17 baris. E #112 mendahului D #113 dan C #114.
+MAS-B #109 memulihkan bukti IQA. Tidak ditemukan branch Finalization B tersendiri
+atau bukti penerimaan delta comparator. Review terbatas pada baris terbuka §2a.
+[Runbook terpadu](fase6_delivery_e_20261215/URUTAN_NATIVE_MALAM.md) menggantikan
+urutan, pin dan hitungan tes lama. Bukti hosted mengikuti SHA masing-masing di
+[Actions](https://github.com/2013tib-droid/Xauusd/actions), tanpa mewarisi hasil RC.
+
+Review Codex atas kode penulis sebelumnya, Linux Python 3.12, fixture sintetis saja.
+
+- P1-01/02 diterima untuk cloud. sdk_worker memeriksa ulang jam setelah decode READY,
+  menolak tepat di batas dan menilai fase dari token serta timestamp sebelum deadline.
+  Wrapper menolak HEAD salah, worktree kotor, agen aktif dan referensi kosong pada run nyata.
+  Uji kering dapat mencatat DITOLAK dengan exit 0. Periksa log. ENV-PWSH-01 pada host
+  owner dan keputusan EDR tetap wajib untuk penerimaan native.
+- C1-11 diterima sintetis. drive_diagnostic menulis ke staging terpisah, menghitung
+  ulang ukuran dan SHA, lalu sync dan rename setelah semua cocok. Kegagalan sebelum
+  rename tidak menerbitkan target. Durabilitas sesudah rename di NTFS belum terbukti.
+  Tujuh blob C cocok. Drive menolak settle ulang objek pinned, membatasi versi ke
+  anchor atau anchor+1 dan memeriksa identitas setiap baca. Bagian cloud OA-NAT-03
+  diterima, baris gabungan menunggu A/B/C dan restore.
+- MAS-D diterima sintetis. masukan menolak tick dan maksimum akhir/ketersediaan
+  candle tepat di batas holdout atau sesudahnya. Paritas adaptor dan regresi engine
+  dijalankan sesudah #113. Tidak ada sel riset yang dibuka.
+- B19 tetap HOLD. Penulis rekonsiliasi memperbaiki comparator di PR ini, sehingga
+  tidak memberi penerimaan independen atas delta sendiri. Ketiga probe Paket 16
+  kini exit 3, termasuk BID 22:44 hilang, EURUSD dan H1. Delapan tes tambahan juga
+  mencakup bucket absen XM/BID. Protokol tetap PROPOSED, tanpa otorisasi data.
+
+```bash
+python -m pytest -q tests/test_b19_2021_banding.py tests/test_riset_{matriks,masukan}.py tests/test_finalisasi_d_engine.py tests/realtime/test_phase_05c_l8_lifecycle.py
+# 144 passed
+python -m reports.paket16.probe
+# 3 x TIDAK_DAPAT_DIBANDINGKAN
+python -m pytest -q scripts/low_storage/test_{oa_nat_03_transfer_recovery,oa_nat_03_settle,drive_diagnostic_restore,finalization_c_storage}.py
+# 143 passed
+```
+
+12/17 selesai termasuk cakupan terbatas. Review B19 ditargetkan 16 Des 15.00 WIB,
+bukti OA-NAT-03/B4, B22/B20/L8, B8/B13 dan B7/C1-25 pukul 22.00.
+Keputusan 23.59 WIB tetap mensyaratkan semua bukti wajib. NO-GO.
+
+## Arsip Paket E sebelum #113 dan #114
+
 Pelaksana: Claude Cloud, peran Release Engineer. Branch `finalization/e-delivery-20261215`, basis main
 `5f17bab10745c31713286f3233167ffc75d9c3b6`. Kontainer Linux. Tidak ada akses ke laptop owner, MT5, Drive, data pasar
 atau holdout. Tidak ada backtest historis, pilot, trading atau eksekusi native. Paket E tidak mengubah engine,

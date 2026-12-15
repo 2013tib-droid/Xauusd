@@ -40,7 +40,7 @@
   "aturan_disposisi": {
     "KONSISTEN": "Semua kriteria dalam toleransi, provenance lengkap, bar target LENGKAP di kedua sumber.",
     "BERBEDA": "Data lengkap tetapi minimal satu kriteria di luar toleransi.",
-    "TIDAK_DAPAT_DIBANDINGKAN": "Provenance kurang, sisi harga tidak cocok, data di luar jendela akuisisi, atau bar target tidak LENGKAP.",
+    "TIDAK_DAPAT_DIBANDINGKAN": "Provenance kurang, sisi harga tidak cocok, data di luar jendela akuisisi, simbol/resolusi selain XAUUSD M1, atau satu saja bar M15 XM/BID dalam jendela banding tidak LENGKAP.",
     "catatan": "Keluaran skrip adalah usulan. Disposisi final ditulis kustodian. Candle XM tidak pernah diubah atau dihapus."
   },
   "pengungkapan_bukti_berita": "Sebelum protokol ini dibekukan, PAKET-13 (PR #99) sudah mencatat laporan publik: WGC (~4% dalam 15 menit, di bawah USD 1700), Reuters (low spot 1684,37), FOREX.com (~USD 73 dalam sepuluh menit mulai ~22:50 UTC). Penetapan toleransi oleh owner harus memperhitungkan bahwa angka-angka ini sudah diketahui.",
