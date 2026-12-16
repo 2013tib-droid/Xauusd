@@ -293,6 +293,70 @@ def test_delay_sweep_respects_end_to_end_budget(monkeypatch, admission, executio
         supervisor.close(graceful=False)
 
 
+def _silent_worker(pipe, factory, args, parent_pid):
+    """Child entry that announces READY and then never reads a request."""
+    class Pipe:
+        def __getattr__(self, name):
+            return getattr(pipe, name)
+
+        def recv_bytes(self, *a):
+            time.sleep(60)
+            return pipe.recv_bytes(*a)
+    sdk_worker._worker(Pipe(), factory, args, parent_pid)
+
+
+def test_request_reaches_child_before_reply_reader_thread_starts(monkeypatch, worker):
+    """DC-IQA-01 Paket B: thread start/scheduling is not charged to admission.
+
+    The reply reader's ``Thread.start`` is made 400 ms slow (a starved parent
+    thread). The request must already be on the wire: the child starts at once,
+    finishes its 300 ms read, and the reply is consumed inside the unchanged
+    600 ms deadline. Sending from the reader thread would start the child only
+    after 400 ms and overrun (400 + 300 > 600).
+    """
+    import threading
+
+    class SlowStart(threading.Thread):
+        def start(self):
+            time.sleep(0.4)
+            super().start()
+
+    monkeypatch.setenv("L8_EXECUTION_DELAY", "0.3")
+    worker.request("connect", timeout=10)
+    monkeypatch.setattr(sdk_worker, "Thread", SlowStart)
+    began = sdk_worker._clock_ns()
+    assert worker.request("pages", 1, 2, 4, timeout=0.6) == (1, 2)
+    (started, finished, serialized), delivered = worker.delivery
+    assert started - began < 200_000_000, "child admission waited for the reader thread"
+    assert worker.failures == 0 and worker.timeouts == 0 and worker.generation_requests == 2
+
+
+def test_request_send_cannot_block_on_a_child_that_never_reads(monkeypatch):
+    """Sending in the caller is bounded: one frame always fits the pipe buffer."""
+    from multiprocessing import connection
+    assert sdk_worker.MAX_REQUEST + 4 <= connection.BUFSIZE  # 4-byte length header
+    monkeypatch.setattr(sdk_worker, "_worker", _silent_worker)
+    supervisor = SDKWorker(Event(), LifecycleSDK)
+    try:
+        supervisor._start()
+        pid = supervisor.process.pid
+        began = time.perf_counter()
+        with pytest.raises(AdapterError, match="SDK_TIMEOUT"):
+            supervisor.request("pages", 1, 2, 4, timeout=0.15)
+        cleanup = sdk_worker.TERMINATE_WAIT + sdk_worker.KILL_WAIT + sdk_worker.READER_WAIT
+        assert time.perf_counter() - began < 0.15 + cleanup + 0.5
+        assert supervisor.timeout_phases == {"admission": 1}
+        assert supervisor.process is None and not _alive(pid)
+    finally:
+        supervisor.close(graceful=False)
+
+
+def test_deadline_log_names_generation_and_request(monkeypatch, caplog, worker):
+    monkeypatch.setenv("L8_EXECUTION_DELAY", "1.0")
+    pid, elapsed, line = _expire(worker, caplog)
+    assert "phase=execution" in line and line.endswith("generation=1 request=2")
+
+
 def test_late_reply_is_never_delivered_to_the_next_generation(monkeypatch, worker):
     monkeypatch.setenv("L8_EXECUTION_DELAY", "0.25")
     worker.request("connect", timeout=10)

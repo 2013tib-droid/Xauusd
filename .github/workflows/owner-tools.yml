@@ -1,0 +1,55 @@
+name: Owner tools L8/CLK (PowerShell)
+
+# Tes skrip owner L8-WRAP-01 (proses terlarang pembungkus L8) dan CLK-BOOT-01 (diagnosis jam,
+# fungsi murni) di Windows PowerShell 5.1 dan PowerShell 7. Tidak ada skrip yang mengubah sistem
+# di sini: mode ubah diagnosis jam butuh admin + persetujuan owner dan tidak pernah dipanggil CI.
+
+on:
+  pull_request:
+    paths:
+      - tools/owner/**
+      - tests/test_analisis_l8_log.py
+      - .github/workflows/owner-tools.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  powershell:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            shell: powershell
+          - os: windows-latest
+            shell: pwsh
+          - os: ubuntu-latest
+            shell: pwsh
+    name: ${{ matrix.shell }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: L8-WRAP-01 proses terlarang
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tools/owner/tests/uji_l8_proses.ps1
+      - name: CLK-BOOT-01 fungsi murni
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tools/owner/tests/uji_diagnosa_jam.ps1
+
+  analisis-log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: python -m pytest -q tests/test_analisis_l8_log.py

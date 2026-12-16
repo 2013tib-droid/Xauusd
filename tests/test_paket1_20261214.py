@@ -33,6 +33,8 @@ def test_parent_resumes_after_child_finishes(monkeypatch):
     worker = sdk.SDKWorker(Event(), None)
     worker.process = object()
     worker.progress = [0] * 4
+    # Paket B (16 Des): permintaan dikirim dari thread pemanggil sebelum thread pembaca dibuat.
+    worker.pipe = SimpleNamespace(send_bytes=lambda payload: None)
 
     def delayed_parent():
         # Mulai pada 1 ms, selesai 160 ms, induk baru aktif di 170 ms.

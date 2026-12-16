@@ -14,10 +14,18 @@
     - SHA256SUMS atas semua berkas pembungkus.
 
   Pembungkus MENOLAK mulai (exit 3, tanpa menjalankan paket) bila:
-    - VS Code (Code.exe) atau Claude Code (claude.exe) masih berjalan;
+    - ada proses latar yang dilarang runbook bagian 0 (L8-WRAP-01, daftar di tools\owner\l8_proses.ps1):
+      agen (VS Code, Claude), peramban (chrome, msedge, firefox, brave, opera, vivaldi;
+      msedgewebview2 dikecualikan dan dicatat), Python lain, MT5. Diperiksa DUA kali: saat mulai
+      dan lagi tepat sesudah jeda tenang, karena Edge "Startup boost" / Chrome latar bisa hidup
+      kembali sendiri. Pembungkus tidak pernah menutup proses; owner yang menutup;
     - -ReviewRef atau -EdrL8Ref kosong (prasyarat review independen P1-01/02 dan
       keputusan owner EDR-L8-01 harus disebut, bukan diasumsikan);
     - HEAD worktree bukan -Sha atau worktree tidak bersih.
+  Selama paket berjalan, proses dipantau tiap 5 dtk. Bila proses terlarang muncul di tengah run,
+  run diberi tanda TERKONTAMINASI dan pembungkus keluar dengan exit 4 (paket tetap dibiarkan selesai,
+  exit paket dicatat terpisah). Run terkontaminasi bukan bukti L8 dan tidak boleh diulang otomatis.
+
   Preflight resmi tetap dijalankan oleh paket L8 sendiri, dengan ambang yang sama
   (CPU <= 25 %, RAM >= 2 GiB, MT5 tertutup, jam, jaringan). Pembungkus tidak mengulang
   run yang gagal. -TungguTenang hanya jeda sebelum paket dimulai agar sisa beban dari
@@ -44,6 +52,7 @@ Set-StrictMode -Version Latest
 
 $repo = (git rev-parse --show-toplevel).Trim()
 Set-Location $repo
+. (Join-Path $repo 'tools\owner\l8_proses.ps1')
 $stamp = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([Guid]::NewGuid().ToString('N').Substring(0,6))"
 $out = Join-Path $env:USERPROFILE "xauusd_evidence\l8run_$stamp"
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -63,18 +72,25 @@ Note "host=PowerShell $($PSVersionTable.PSVersion) pid=$PID"
 $head = (git -C $repo rev-parse HEAD).Trim()
 $dirty = @(git -C $repo status --porcelain)
 Note "head=$head sha_diminta=$Sha bersih=$($dirty.Count -eq 0)"
-foreach ($f in 'tools\owner\uji_l8_native.ps1', 'tools\owner\preflight_native.ps1', 'tools\owner\l8_tanpa_agen.ps1') {
+foreach ($f in 'tools\owner\uji_l8_native.ps1', 'tools\owner\preflight_native.ps1', 'tools\owner\l8_tanpa_agen.ps1', 'tools\owner\l8_proses.ps1') {
   Note "sha256 $f=$(Hash (Join-Path $repo $f))"
 }
 Note "review_ref=[$ReviewRef] edr_l8_01_ref=[$EdrL8Ref]"
-$apps = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'Code', 'claude', 'chrome', 'msedge', 'terminal64' } |
-  Group-Object ProcessName | ForEach-Object { "$($_.Name)=$($_.Count)" }
-Note "aplikasi_berjalan=[$($apps -join ',')]"
+function Periksa-Larangan([string]$tahap, [string[]]$abaikan = @()) {
+  # L8-WRAP-01: klasifikasi saja; tidak ada proses yang ditutup oleh pembungkus.
+  $proses = @(Get-Process -ErrorAction SilentlyContinue)
+  $temuan = Get-L8ProsesTerlarang -Proses $proses -AbaikanKategori $abaikan
+  $kecuali = Get-L8ProsesDikecualikan -Proses $proses
+  Note ("proses_terlarang_{0}=[{1}] dikecualikan=[{2}]" -f $tahap,
+        (($temuan | ForEach-Object { $_.Nama }) -join ','), ($kecuali -join ','))
+  return ,$temuan
+}
+$temuanAwal = Periksa-Larangan 'awal'
 Note "w32time_sebelum=$((sc.exe query w32time | Select-String STATE) -replace '\s+',' ')"
 (w32tm /query /status 2>&1) | Out-File -Encoding utf8 (Join-Path $out 'w32tm_sebelum.txt')
 
 $tolak = @()
-if (Get-Process -Name 'Code', 'claude' -ErrorAction SilentlyContinue) { $tolak += 'VS Code / Claude Code masih berjalan' }
+foreach ($baris in @(Format-L8Temuan -Temuan $temuanAwal)) { $tolak += "proses terlarang $baris" }
 if (-not $ReviewRef) { $tolak += 'ReviewRef kosong (review independen P1-01/02 belum disebut)' }
 if (-not $EdrL8Ref) { $tolak += 'EdrL8Ref kosong (keputusan owner EDR-L8-01 belum disebut)' }
 if ($head -ne $Sha) { $tolak += "HEAD $head bukan SHA kandidat" }
@@ -87,6 +103,12 @@ if ($tolak.Count -gt 0) {
 
 Note "jeda tenang $TungguTenang dtk sebelum paket"
 Start-Sleep -Seconds ([Math]::Max(0, $TungguTenang))
+# Cek ulang tepat sebelum paket: proses latar peramban bisa hidup lagi selama jeda.
+$temuanJeda = Periksa-Larangan 'sesudah_jeda'
+if ($temuanJeda.Count -gt 0) {
+  foreach ($baris in @(Format-L8Temuan -Temuan $temuanJeda)) { Note "DITOLAK (sesudah jeda): proses terlarang $baris" }
+  if (-not $UjiKering) { Finish 3 }
+}
 if ($UjiKering) { Note 'UJI KERING: paket L8 tidak dipanggil'; Finish 0 }
 
 # Cegah sleep hanya selama pembungkus hidup (bukan perubahan pengaturan daya permanen).
@@ -99,8 +121,23 @@ $t0 = Get-Date
 $argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $repo 'tools\owner\uji_l8_native.ps1'),
           '-Sha', $Sha, '-Venv', $Venv, '-Ulang', "$Ulang") | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
 Note "perintah=powershell.exe $($argv -join ' ')"
-$p = Start-Process -FilePath 'powershell.exe' -ArgumentList ($argv -join ' ') -NoNewWindow -Wait -PassThru `
+$p = Start-Process -FilePath 'powershell.exe' -ArgumentList ($argv -join ' ') -NoNewWindow -PassThru `
        -RedirectStandardOutput (Join-Path $out 'stdout.txt') -RedirectStandardError (Join-Path $out 'stderr.txt')
+$null = $p.Handle  # PS 5.1: tanpa handle tersimpan, ExitCode bisa kosong sesudah proses selesai
+# Pantau proses terlarang selama run (tiap 5 dtk). Hanya mencatat; paket dibiarkan selesai.
+$kontaminasi = @{}
+while (-not $p.HasExited) {
+  Start-Sleep -Seconds 5
+  if ($p.HasExited) { break }
+  # Kategori python diabaikan selama run: paket L8 sendiri menjalankan pytest, worker dan burner.
+  $temuanRun = @(Get-L8ProsesTerlarang -Proses @(Get-Process -ErrorAction SilentlyContinue) -AbaikanKategori 'python')
+  $baru = @($temuanRun | Where-Object { -not $kontaminasi.ContainsKey($_.Kategori) })
+  if ($baru.Count -gt 0) {
+    foreach ($t in $baru) { $kontaminasi[$t.Kategori] = $t.Nama }
+    $null = Periksa-Larangan 'selama_run' @('python')
+  }
+}
+$p.WaitForExit()
 $code = $p.ExitCode
 [L8.Daya]::SetThreadExecutionState([uint32]2147483648) | Out-Null  # ES_CONTINUOUS: kembalikan normal
 Note ("paket_l8_exit={0} durasi={1:N0}s selesai_lokal={2}" -f $code, ((Get-Date) - $t0).TotalSeconds, (Get-Date).ToString('o'))
@@ -110,4 +147,9 @@ Note "folder_bukti_paket=[$($folders -join ',')]"
 Note "w32time_sesudah=$((sc.exe query w32time | Select-String STATE) -replace '\s+',' ')"
 (w32tm /query /status 2>&1) | Out-File -Encoding utf8 (Join-Path $out 'w32tm_sesudah.txt')
 Note 'L8 PASS hanya lewat review independen atas bukti + keputusan owner. Pembungkus tidak menilai.'
+if ($kontaminasi.Count -gt 0) {
+  $daftar = ($kontaminasi.Keys | Sort-Object | ForEach-Object { "$_=$($kontaminasi[$_])" }) -join ';'
+  Note "TERKONTAMINASI: proses terlarang muncul selama run [$daftar]. Run ini BUKAN bukti L8 (exit paket=$code dicatat apa adanya). Jangan diulang otomatis."
+  Finish 4
+}
 Finish $code
