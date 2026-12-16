@@ -58,7 +58,7 @@ Berkas baru:
 | `tests/test_kualifikasi_ekspor_dev.py` di branch ini | **48 lulus, 1 skip**. Tes integrasi #117 aktif otomatis setelah merge |
 | Modul + tes ini di atas head #117 `679b853` (worktree sementara, tidak di-commit), bersama `tests/test_delivery_d.py` | **60 lulus**. Tes integrasi menjalankan `acquire()` Dev asli dengan runner sintetis lalu menurunkan 6 chunk → 360 M1 → 24 M15 LENGKAP. Offset +120 menit terpetakan ke UTC |
 | `tests/test_kualifikasi_*.py` (bar, pisah, kesiapan, ekspor_dev) | 91 lulus |
-| `python3 -m pytest -q tests/` penuh | lihat §3a |
+| `python3 -m pytest -q tests/` penuh | 2507 lulus, 4 gagal karena lingkungan (sama di baseline), lihat §3a |
 | Kinerja sintetis 3 tahun (1.080.480 M1, 132 MB UTF-16) | 24,5 detik, RSS 133 MiB, keluaran 19 MB, `SELESAI_TANPA_TEMUAN` |
 
 Skenario yang dikunci tes:
@@ -81,7 +81,16 @@ Skenario yang dikunci tes:
 
 ### 3a. Suite penuh
 
-_Diisi setelah run selesai._
+Linux, Python 3.13.18, revisi kerja sama dengan commit `d758fc3` minus penyesuaian laporan:
+`python3 -m pytest -q tests/` → **2507 lulus, 4 gagal, 9 skip, 4 xfail** (15 menit 20 detik).
+
+Keempat kegagalan juga terjadi pada baseline `6904186` tanpa perubahan sprint ini:
+`tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation`
+[SYNTHETIC, DEMO LIVE, LIVE] dan
+`tests/realtime/test_phase_05c_r_independent_qa.py::test_batch_db_cannot_feed_dashboard_or_execution_api`.
+Penyebabnya lingkungan: `web/quantlab/dist` tidak di-build di container (`RuntimeError: Directory ...
+does not exist`). Workflow CI membangun direktori itu lebih dulu. Tidak ada perubahan di `xauusd/realtime`
+atau `web/`.
 
 ## 4. Temuan
 
