@@ -138,3 +138,12 @@ Pin canonical, pemeriksaan ancestry, daftar path, tahap pengujian, protokol,
 ambang risiko dan semua gate riset tetap berlaku. Keputusan ini tidak mengizinkan
 akuisisi data. Paket A mengelola pembaruan Master Log dan progres.html melalui
 koordinasi di PR #119.
+
+Regresi independen di scripts/low_storage_iqa/test_a_storage.py juga membandingkan
+jalur akuisisi dengan 3eb7bd9. Pada run 49744598123 semua job melewati pin workflow,
+lalu tes tersebut menemukan nama tahap Full yang sudah diganti pada jalur akuisisi.
+Pembanding independen kini menuntut tepat empat blob baru dari tabel dalam cakupan
+aslinya. Dua fixture HDR2 berada di luar cakupan pembanding ini dan tetap dipatok
+di workflow. Tes memeriksa ekspresi 250/8 GiB di Full lama dan Dev sekarang, batas
+250 GiB JForex, serta penolakan Full meskipun token lama benar. Riwayat baseline
+wajib tersedia. Tidak ada perubahan kode operasional atau nilai anggaran disk.
