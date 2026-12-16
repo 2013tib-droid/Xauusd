@@ -105,11 +105,36 @@ Tidak ada pembulatan paksa ke atas atau kesimpulan kelayakan.
 berhenti di langkah Verify pin and protected paths pada sembilan job. Workflow
 phase-02b-low-storage.yml mewajibkan kesamaan terhadap 3eb7bd9 untuk eksportir MT5,
 launcher XM dan tes terkait. Enam berkas tersebut berubah untuk HIST-EXP-01.
-Suite low-storage tidak mencapai tahap eksekusi. Pin dan workflow itu tetap utuh.
-Sebelum merge, pemilik baseline perlu meninjau perubahan dan memutuskan apakah
-menerima revisi jalur akuisisi ini dalam baseline terproteksi.
+Suite low-storage tidak mencapai tahap eksekusi. Owner kemudian mengizinkan pembaruan terbatas di bawah ini.
 
 Parser Python lama tetap mengenali token Full agar pemanggil lama menerima penolakan
 eksplisit di plans sebelum akses provider. Launcher PowerShell tidak menawarkannya.
 Regresi offline winprep_iqa/test_adversarial.py, winprep_r2, winprep_r3 dan
 windows/test_winprep.py lulus 91 tes lokal, sebagian tumpang tindih dengan suite 265.
+
+### Baseline CI low-storage sebelum dan sesudah HIST-EXP-01
+
+Sebelum perubahan, seluruh jalur akuisisi dibandingkan dengan
+`3eb7bd9a3f6eb6c228287c0b916f04819af2755b`. Sesudah perubahan, workflow membangun
+indeks Git sementara dari commit yang sama dan mengganti tepat enam entri berikut
+dengan ID blob Git yang dibekukan dari `cf4073b083812d5d13dfbdd3c332409a91e61f9d`.
+Mode tetap 100644. Tidak ada pengecualian path. Setiap perubahan lanjutan harus
+lolos pemeriksaan kesamaan terhadap baseline gabungan.
+
+| Berkas | Blob lama | Blob baru |
+|---|---|---|
+| `scripts/mt5_history_export.py` | `5f3c4da37285fa898e9102ce814e6252c8c5bfe8` | `71ee9b50681c70805e680c50c1c01004b468744f` |
+| `scripts/test_phase_02b_hdr2.py` | `d9927ec09dcb386e7711305e48716ff0f26bb575` | `642c58ec0a30b2fe677a823dd49a34bead7ae996` |
+| `scripts/test_phase_02b_hdr2_r1.py` | `87a81b3a2c3a72ad2462df528e6f15338daf232f` | `ab1cda58d7e6aa175aa3aba53637ade974f1870e` |
+| `scripts/windows/02_xm_acquire.ps1` | `8370999d6b5053bec90075e1ab5afdc3fa2e72a9` | `e28ac4976797106a9e8e0a6eadd1708880482d0d` |
+| `scripts/windows/test_winprep.py` | `fb2834d8791218b5f8164b71ac0418f4416da207` | `5939e3b51dc89847483f64132cd969ecdfcd6079` |
+| `scripts/windows/winprep.py` | `bd2e192cefcaa77fbab7ac4fa12d7093a2e32208` | `d0fe70de0c18b7f82edcabc664374d347fcd08e6` |
+
+Eksportir mengunci waktu UTC, mandat dan provenance Dev. Kedua fixture HDR2
+memindahkan permintaan SDK sintetis ke tanggal development yang diizinkan.
+Launcher PowerShell dan winprep meneruskan parameter Dev dan menolak Full.
+Tes winprep memeriksa penolakan Full dan dua tanggal development.
+Pin canonical, pemeriksaan ancestry, daftar path, tahap pengujian, protokol,
+ambang risiko dan semua gate riset tetap berlaku. Keputusan ini tidak mengizinkan
+akuisisi data. Paket A mengelola pembaruan Master Log dan progres.html melalui
+koordinasi di PR #119.
