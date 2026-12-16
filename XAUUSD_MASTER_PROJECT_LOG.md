@@ -178,7 +178,7 @@ Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan ter
 | P7-01 | Selesai terbatas | Paket 16, LOW diterima, 109 tes sintetis | — | IQA backup | ≤15 Des |
 | Q25 F1–F9 | Selesai terbatas | #105 dan bukti IQA #106 dipulihkan #109 | — | IQA data | ≤15 Des |
 | P1-01/02 + wrapper | Selesai terbatas | #107 dan #109, IQA cloud v1.78; v1.79 ENV-PWSH-01 native 15 lulus | L8-WRAP-01 (pembungkus tidak menolak peramban) | IQA realtime | 16 Des 15.00 |
-| OA-NAT-03 / B4 | Terbuka | Trace A/B/C ditinjau, tiga restore sintetis PASS | Hash A9, saldo awal A, waktu status B/C dan N-C9 | IQA Drive dan owner | 16 Des |
+| OA-NAT-03 / B4 | Terbuka | Trace A/B/C ditinjau, tiga restore sintetis PASS | Hash A9, waktu status B/C dan N-C9 | IQA Drive dan owner | 16 Des |
 | C1-11 | Selesai terbatas | #108 dan #114, staging dan publikasi atomik diterima sintetis | Keputusan NTFS dan bukti restore di OA-NAT-03 | IQA backup | 16 Des 15.00 |
 | B19-2021 comparator | Selesai terbatas | 17 tes lulus, 3 probe ditolak | Data B19 tetap terbuka | IQA data | 16 Des |
 | MAS-D | Selesai terbatas | #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima | 0/11 sel siap, tanpa izin historis | IQA riset | 16 Des 15.00 |

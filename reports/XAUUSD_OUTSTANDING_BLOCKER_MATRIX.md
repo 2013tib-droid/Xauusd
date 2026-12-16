@@ -4,7 +4,7 @@
 
 | Kelompok | Keputusan | Tindakan |
 |---|---|---|
-| OA-NAT-03/B4 | OPEN · review trace selesai | Lampirkan hash A9, saldo awal A dan waktu status B/C. Owner putuskan N-C9 |
+| OA-NAT-03/B4 | OPEN · review trace selesai | Lampirkan hash A9 dan waktu status B/C. Owner putuskan N-C9 |
 | Comparator B19 | Diterima sintetis · 17 tes dan 3 probe | B19 data tetap terbuka |
 | DOC-B7-01 | CLOSED | Dua runbook sesuai CLI |
 | B7/C1-25 | NOT ESTABLISHED | Selesaikan C1-20, manifest owner, receipt N6 dan restore independen lintas mesin |
