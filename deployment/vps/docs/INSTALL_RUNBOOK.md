@@ -1,0 +1,217 @@
+# Runbook instalasi Windows VPS QuantLab
+
+Dipakai **sesudah** owner menyetujui sewa VPS secara tertulis (penyedia, region, kelas spesifikasi,
+anggaran). Paket C tidak memberi izin itu. Setiap langkah punya keluaran yang diharapkan; bila keluaran
+berbeda, berhenti dan catat. Jangan "coba saja" (aturan runbook native yang sama).
+
+Tidak ada langkah di sini yang menjalankan pilot, trading, backtest historis, transfer data nyata atau
+upload nyata. Collector baru boleh jalan sesudah §9 dan mandat tertulis tersendiri.
+
+## 0. Keputusan owner sebelum menyewa
+
+| Keputusan | Pilihan | Rujukan |
+|---|---|---|
+| Arsitektur | Windows VPS tunggal (disarankan) / hybrid / Linux | laporan §3 |
+| Kelas | Minimum 4 vCPU non-burstable, 8 GB, 150 GB; Ideal 6–8 vCPU, 16 GB, 250–300 GB | laporan §2 |
+| Region | diukur dari VPS kandidat (ping MT5), bukan dari laptop | v1.75 §7 |
+| Anggaran bulanan | USD dan IDR | laporan §4 |
+| Model sesi | ManualLogon (default) atau AutoLogon | §8.2 |
+| `client.oauth.json` | unduh ulang di VPS / klien Desktop baru khusus VPS / tanpa Drive | [OAUTH_RESTORE.md](OAUTH_RESTORE.md) §1 |
+| SHA kandidat | SHA40 yang dipatok | log v1.79 (OWN-20261215-01) |
+
+## 1. Membuat instans di penyedia
+
+1. Image **Windows Server 2022 Datacenter** atau **2025 Datacenter**, x64, lisensi termasuk (atau BYOL bila
+   owner memiliki lisensi yang sah).
+2. Tipe instans **non-burstable** (bukan t3/t4g/B-series/"shared CPU"). Kredit CPU yang habis menghasilkan
+   pola kontensi yang sama dengan laptop (DC-IQA-01 gagal 10/10 saat CPU penuh, v1.49).
+3. Disk: sistem **C: 80–100 GB** SSD; volume data **D: ≥ 100 GB** SSD (Ideal 250–300 GB NVMe), NTFS.
+4. Jaringan: IP publik statis bila tersedia. Firewall penyedia: **RDP 3389 hanya dari IP owner**; tidak
+   ada port lain yang dibuka masuk. Keluar: HTTPS 443, NTP UDP 123, port server MT5.
+5. Snapshot terjadwal volume sistem mingguan (Sabtu) sebagai titik rollback R4. Snapshot **bukan** backup
+   independen data (B7).
+6. Catat: penyedia, region, tipe, harga per jam/bulan, ID instans (di catatan owner, bukan di repo).
+
+## 2. Login pertama (Administrator, RDP)
+
+```powershell
+# Patch penuh lalu reboot. Pasang update hanya di jendela perawatan (Sabtu, pasar tutup).
+sconfig            # opsi 6: Download and install updates
+# Zona waktu: UTC disarankan (log dan collector memakai UTC; menghindari kerancuan DST server broker).
+tzutil /s "UTC"
+# Catat baseline untuk bukti V0
+Get-ComputerInfo | Select-Object OsName, OsVersion, OsBuildNumber, CsNumberOfLogicalProcessors, CsTotalPhysicalMemory
+w32tm /query /status
+```
+
+Harapkan build 20348 (2022) atau 26100 (2025). Simpan keluaran ke `C:\QuantLab\evidence\` setelah §5.
+
+## 3. Bootstrap berkas deployment
+
+Skrip deployment harus ada di mesin sebelum Git dipasang. Pilih satu:
+
+- **A (disarankan).** Pasang Git for Windows manual: unduh installer 64-bit dari halaman rilis resmi,
+  bandingkan SHA-256 dengan nilai di halaman rilis (`Get-FileHash .\Git-*.exe`), pasang, lalu
+  `git clone --no-checkout` sementara dan `git -C <tmp> checkout <SHA>` ke `C:\QuantLab\bootstrap`.
+- **B.** Unduh arsip `https://github.com/2013tib-droid/Xauusd/archive/<SHA>.zip` lewat peramban, ekstrak ke
+  `C:\QuantLab\bootstrap`. Bila repo privat, login GitHub dilakukan owner di peramban; jangan simpan token
+  di berkas.
+
+Bila Git Credential Manager meminta login (repo privat), owner yang mengetik. Sesudah deploy selesai,
+hapus kredensial GitHub dari Windows Credential Manager bila tidak diperlukan lagi.
+
+## 4. Config
+
+```powershell
+New-Item -ItemType Directory -Force C:\QuantLab\config | Out-Null
+Copy-Item C:\QuantLab\bootstrap\deployment\vps\config\vps.config.example.psd1 C:\QuantLab\config\vps.config.psd1
+notepad C:\QuantLab\config\vps.config.psd1   # isi Candidate.Sha; sesuaikan Paths.Data bila bukan D:
+```
+
+Jangan menulis password, email, token atau ID akun di config. Skrip menolak config berpola rahasia
+(`CONFIG_REFUSED_SECRET_PATTERN`).
+
+## 5. Deploy: dry-run, terapkan, ulangi dry-run
+
+```powershell
+$cfg = 'C:\QuantLab\config\vps.config.psd1'
+$d = 'C:\QuantLab\bootstrap\deployment\vps\scripts\Deploy-QuantLabVps.ps1'
+powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg -PlanOut C:\QuantLab\plan-1.txt
+# Tinjau rencana. Lalu, di PowerShell "Run as Administrator":
+powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg -Apply
+powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg
+```
+
+| Langkah | Isi | Jenis |
+|---|---|---|
+| S01–S03 | OS Server x64 build terdaftar; ≥ 4 CPU logis, ≥ 7,5 GiB; C: ≥ 40 GiB bebas, data ≥ 100 GiB NTFS | gate |
+| S04 / S04b | user lokal `quantlab` (password diketik owner) di Remote Desktop Users; **bukan** Administrators | ubah / gate |
+| S05 | folder `C:\QuantLab\*` dan `D:\QuantLabData` dengan ACL privat (tanpa pewarisan; quantlab, Administrators, SYSTEM) | ubah |
+| S06 | standby AC 0, hibernate off | ubah |
+| S07 / S07b | W32Time Automatic (bukan Delayed), Type NTP, `time.windows.com,0x9 pool.ntp.org,0x9`, poll 900 dtk | ubah |
+| S07c | penyetelan backoff CLK-BOOT-01, **hanya** bila `Time.ApplyBootTuning = $true` (keputusan owner) | ubah opsional |
+| S08 | Windows Update: unduh otomatis, pasang manual, tanpa reboot otomatis saat user login | ubah |
+| S09 / S09b | RDP NLA aktif; tidak ada aturan firewall inbound untuk dashboard 3000/8000 | ubah / gate |
+| S10 | Python 3.12.10 x64 dari paket NuGet PSF, SHA-256 terverifikasi, ke `C:\QuantLab\python\3.12.10` | ubah |
+| S11 | Git ≥ 2.45 (pasang otomatis hanya bila installer + SHA-256 diisi di config) | gate / ubah |
+| S12 | clone bare `core.autocrlf=false` (WIN-PIN-01) + worktree terlepas `C:\QuantLab\wt\<sha12>` | ubah |
+| S13 / S13b | venv `C:\QuantLab\venv\<sha12>` dari lock ber-hash, `pip check`, `pip freeze` ke Evidence; `State\current.json` | ubah |
+| S14 | `terminal64.exe` ada di `Mt5.InstallDir` dan bertanda tangan valid MetaQuotes | gate (sesudah §6) |
+| S15 | tugas `\QuantLab\Health`, `LogRotate` (aktif); `Collector`, `MT5Terminal` (nonaktif sampai diizinkan) | ubah |
+
+Harapan sesudah `-Apply`: dry-run kedua hanya menyisakan `[GAGAL] S14` bila MT5 belum dipasang (§6).
+Setelah §6 dry-run harus **exit 0** (semua `[SESUAI]`). Itu syarat V0a.
+
+Sesudah S12 ada, jalankan skrip berikutnya dari worktree (`C:\QuantLab\wt\<sha12>\deployment\vps\scripts`),
+bukan dari bootstrap. Folder bootstrap boleh dihapus owner sesudahnya.
+
+## 6. MT5 (owner, interaktif, login sebagai `quantlab`)
+
+1. Unduh installer MT5 dari situs broker. Periksa tanda tangan: `Get-AuthenticodeSignature .\*.exe`
+   harus `Valid` dengan subjek MetaQuotes.
+2. Pasang ke `C:\QuantLab\mt5`. Jalankan `C:\QuantLab\mt5\terminal64.exe /portable` (data dir di dalam folder
+   instalasi, path deterministik).
+3. Login **akun demo** (`XMGlobal-MT5 2`) diketik owner. Investor password bila tersedia. Keputusan
+   "simpan password" ada pada owner dan berlaku hanya di profil terminal.
+4. Tools → Options → Expert Advisors: **Algo Trading OFF**, centang **Disable automatic trading via external
+   Python API**. Market Watch: simbol `GOLD` terlihat.
+5. Catat build terminal (Help → About) ke bukti. Build tidak bisa dipatok karena terminal memperbarui diri.
+6. Jalankan ulang `Deploy-QuantLabVps.ps1` (dry-run) → S14 `[SESUAI]`.
+7. Probe read-only V7 memakai pola `reports/owner_evidence_20261214_native_vps/mt5/mt5_probe_20261214.py`
+   (batal bila bukan DEMO atau trading tidak terkunci). Ini butuh izin owner tersendiri.
+
+## 7. Jam (V1, B22)
+
+```powershell
+$s = 'C:\QuantLab\wt\<sha12>\deployment\vps\scripts'
+powershell -NoProfile -File "$s\Measure-QuantLabClock.ps1" -ConfigPath $cfg -Hours 26 -IntervalSeconds 300
+```
+
+Seri ≥ 24 jam, termasuk **satu reboot terjadwal** di tengahnya (jalankan ulang skrip sesudah reboot, CSV
+di-append). Jangan `w32tm /resync` manual selama seri; yang diuji adalah sinkron otomatis sesudah boot
+(CLK-BOOT-01). Bila VMICTimeProvider aktif (S07 INFO) dan offset tidak stabil, catat dan minta keputusan owner.
+
+## 8. Operasi harian
+
+### 8.1 Monitoring
+
+`State\health-latest.json` dan `Logs\health\health-<tanggal>.jsonl` (tiap 5 menit). Tindakan:
+
+| Temuan | Arti | Tindakan owner |
+|---|---|---|
+| `disk_data` WARN/CRIT | < 60 / < 25 GiB atau proyeksi penuh < 14 hari | hentikan capture baru, pindahkan journal tertutup sesuai prosedur §10, jangan hapus bukti |
+| `disk_system` CRIT | C: < 20 GiB | bersihkan `C:\QuantLab\downloads`, cache pip; jangan hapus Evidence |
+| `clock` CRIT/WARN | tidak sinkron / offset > 0,1 dtk | jangan mulai collector; periksa `w32tm /query /status`, UDP 123 |
+| `halt_latch` CRIT | latch HALT aktif | investigasi penyebab (fault jam/journal); hapus latch hanya dengan catatan tertulis |
+| `collector` CRIT | diharapkan jalan tetapi mati | baca `Logs\collector\wrapper.jsonl` dan `.err.log`; jangan relaunch sebelum penyebab diketahui |
+| `terminal` CRIT | terminal MT5 mati | buka terminal; periksa koneksi; collector akan menolak tanpa terminal |
+| `reboot_pending` WARN | update menunggu reboot | jadwalkan di jendela Sabtu lalu §8.2 |
+
+Health hanya menulis log. Ia tidak pernah memulai, menghentikan atau memperbaiki apa pun. Notifikasi ke
+luar mesin (email/Telegram) **tidak** disertakan karena butuh kredensial; bila owner menginginkannya,
+itu keputusan dan pekerjaan terpisah.
+
+### 8.2 Reboot dan pemulihan
+
+1. Sebelum reboot terencana: `Stop-QuantLabServices.ps1 -ConfigPath $cfg -Apply` (collector berhenti rapi).
+2. Reboot. **ManualLogon:** owner RDP sebagai `quantlab`, lalu *disconnect* (tutup jendela RDP), **jangan
+   sign out** — MT5 dan collector butuh sesi interaktif yang hidup. **AutoLogon:** dikonfigurasi owner
+   sendiri (mis. Sysinternals Autologon menyimpan password terenkripsi LSA); skrip tidak mengaturnya.
+3. Tugas `Collector` (bila aktif) mulai 2 menit sesudah logon. Ia menunggu jam sinkron sampai
+   `Collector.ClockWaitMinutes`, lalu menolak bila belum. Bila mandat tidak mengizinkan restart sesudah
+   reboot, keputusan `REBOOT_REQUIRES_MANDATE_RENEWAL` dicatat dan collector tidak jalan (V8).
+4. Periksa `health-latest.json` sesudah 10 menit.
+
+### 8.3 Windows Update
+
+Unduh otomatis, pasang manual Sabtu. Urutan: stop layanan (§8.2.1) → pasang → reboot → §8.2 → dry-run
+Deploy harus tetap exit 0 → catat build OS baru di bukti.
+
+## 9. Mengaktifkan collector (hanya dengan mandat)
+
+Prasyarat: V0–V2 AUTO-PASS dan butir MANUAL yang dipersyaratkan mandat sudah diterima. Mandat ditulis
+owner sendiri ke `C:\QuantLab\state\mandat-collector.json`:
+
+```json
+{
+  "mandat_id": "OWN-2026MMDD-NN",
+  "sha": "<sha40 = Candidate.Sha>",
+  "berlaku_mulai_utc": "2026-12-20T00:00:00Z",
+  "berlaku_sampai_utc": "2026-12-20T02:00:00Z",
+  "symbol": "GOLD",
+  "environment": "DEMO LIVE",
+  "restart_sesudah_reboot": false
+}
+```
+
+Lalu `Collector.Enabled = $true` di config dan `Deploy-QuantLabVps.ps1 -Apply -Only S15`. Coba dulu
+`Start-QuantLabCollector.ps1 -ConfigPath $cfg` tanpa `-Apply`: harus mencetak `WOULD_START` dan perintah
+lengkap. Untuk pilot 2 jam ikuti `docs/PHASE_05C_PILOT_2JAM_RUNBOOK.md` — mandat pilot terpisah.
+
+Latch `State\HALT` dipasang otomatis bila journal berstatus `clock_trust UNTRUSTED`. Menghapusnya hanya
+sesudah investigasi tertulis (isi `cleared_by` di catatan owner, lalu hapus berkas).
+
+## 10. Kapasitas penyimpanan
+
+| Komponen | Ukuran | Sumber |
+|---|---|---|
+| Windows Server + update | 25–35 GB di C: | estimasi |
+| Python + venv + worktree per SHA | ±3 GB per SHA (laptop 2,9 GB) | diukur v1.75 |
+| MT5 instalasi + data dir | 0,3 + 2,3–2,8 GB | diukur v1.75 |
+| Staging collector + Drive | 21,1 + 2,42·d GiB → 93,7 GiB (30 hari), 238,9 GiB (90 hari) | model Paket 3/7 |
+| Journal capture | dibatasi `JournalBudgetMiB` (60 GiB default); collector berhenti sendiri | config |
+| Data historis (riset) | ≤ 60 GB | v1.75 §4 |
+
+`MinFreeMiB` collector (20 GiB) ≥ cadangan Windows di `storage.py` (20 GB). Replay butuh ruang terpisah
+≥ dua kali ukuran journal (dokumen 05C). Jangan menjalankan replay di volume yang sama saat capture aktif.
+
+## 11. Batas sumber daya
+
+- Satu instans per tugas (`MultipleInstances IgnoreNew`); collector dan terminal tanpa batas waktu; tugas
+  pendek dibatasi 15 menit.
+- Collector: anggaran journal dan ruang bebas minimum ditegakkan collector sendiri; worker MT5 sudah berada
+  dalam Job Object kill-on-close (perilaku native NOT VERIFIED, dokumen 05C).
+- Memori collector dipantau (`MaxCollectorMemoryMiB` 1.536). Pelampauan = WARN, bukan kill otomatis:
+  membunuh collector di tengah batch lebih berisiko daripada memperingatkan.
+- Restart Task Scheduler maksimal 3× per 5 menit, dan pembungkus menolak (exit 0) bila gate tidak terpenuhi.
+- Agen/IDE (Claude Code, VS Code) **tidak** dijalankan di VPS saat uji L8 (PF-02).

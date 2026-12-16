@@ -1,0 +1,586 @@
+"""Uji sintetis paket deployment Windows VPS (Paket C).
+
+Tidak menyentuh sistem: skrip PowerShell dijalankan dalam mode simulasi (QUANTLAB_VPS_FACTS) atau
+dry-run, kecuali rotasi log dan manifest yang memakai folder sementara. Tes yang butuh `pwsh` dilewati
+bila PowerShell tidak terpasang; tes statis selalu jalan.
+
+    python3 -m pytest deployment/vps/tests -q
+"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+VPS = ROOT / "deployment" / "vps"
+SCRIPTS = VPS / "scripts"
+PWSH = shutil.which("pwsh")
+needs_pwsh = pytest.mark.skipif(PWSH is None, reason="pwsh tidak terpasang")
+SHA = "963f084573564c11e21d97a2a9579061353c1d53"
+
+sys.path.insert(0, str(ROOT))
+from scripts.check_secrets_tracked import COMPILED, EXTRA_NAMES  # noqa: E402
+from scripts.low_storage.scan_drive_secrets import SECRET_NAME  # noqa: E402
+
+
+# ----------------------------------------------------------------------------- helper
+
+def write_config(tmp, **over):
+    paths = {k: str(tmp / k.lower()) for k in
+             ("Root", "Repo", "Worktrees", "Venvs", "Python", "Downloads", "State", "Logs", "Evidence", "Data")}
+    for p in paths.values():
+        Path(p).mkdir(parents=True, exist_ok=True)
+    text = (VPS / "config" / "vps.config.example.psd1").read_text(encoding="utf-8")
+    for key, value in paths.items():
+        text = re.sub(rf"(\n\s+{key}\s+= )'[^']*'", lambda m: f"{m.group(1)}'{value}'", text, count=1)
+    text = text.replace("Sha    = ''", f"Sha    = '{over.pop('sha', SHA)}'")
+    for needle, repl in over.pop("replace", []):
+        assert needle in text, needle
+        text = text.replace(needle, repl, 1)
+    cfg = tmp / "vps.config.psd1"
+    cfg.write_text(text, encoding="utf-8")
+    return cfg, {k: Path(v) for k, v in paths.items()}
+
+
+def compliant_facts():
+    f = {
+        "UtcNow": "2026-12-16T03:00:00Z", "OsBuild": 20348, "OsArch": "AMD64", "OsProductType": 3,
+        "LogicalCpu": 4, "RamGiB": 7.8, "SystemFreeGiB": 90, "DataFreeGiB": 180, "DataFileSystem": "NTFS",
+        "ServiceUserExists": True, "ServiceUserIsAdmin": False,
+        "StandbyTimeoutAcMin": 0, "HibernateEnabled": False, "W32TimeStartType": "Automatic",
+        "W32TimeDelayedStart": False, "W32TimeNtpServer": "time.windows.com,0x9 pool.ntp.org,0x9",
+        "W32TimeType": "NTP", "W32TimeSpecialPollInterval": 900, "VmIcTimeProviderEnabled": False,
+        "WuAUOptions": 3, "WuNoAutoReboot": 1, "RdpNla": 1, "InboundDashboardRules": [],
+        "PythonVersion": "3.12.10 AMD64", "GitVersion": "2.47.1", "WorktreeHead": SHA, "WorktreeDirty": False,
+        "VenvState": "ok", "CurrentPointerSha": SHA, "Mt5Signature": "Valid|CN=MetaQuotes Ltd., O=MetaQuotes Ltd.",
+        "Mt5FileVersion": "5.0.0.6380", "Task_Health": "enabled", "Task_LogRotate": "enabled",
+        "Task_Collector": "disabled", "Task_MT5Terminal": "disabled",
+        # jam, collector, health
+        "W32TimeStatus": "Leap Indicator: 0(no warning)\nStratum: 3\nSource: time.windows.com,0x9\n",
+        "ClockOffsetS": 0.012, "LastBootUtc": "2026-12-15T20:00:00Z", "Mt5Running": True,
+        "DataFreeMiB": 180000, "JournalClockTrust": "OK", "JournalMiB": 100, "CollectorMemoryMiB": -1,
+        "CollectorLogAgeMinutes": 1, "RebootPending": False, "CollectorAlive": False, "PreflightExit": 0,
+    }
+    for k in ("Root", "Repo", "Worktrees", "Venvs", "Python", "Downloads", "State", "Logs", "Evidence", "Data"):
+        f[f"Dir_{k}"] = "private"
+    return f
+
+
+def fresh_facts():
+    f = compliant_facts()
+    f.update({"ServiceUserExists": False, "StandbyTimeoutAcMin": 30, "HibernateEnabled": True,
+              "W32TimeStartType": "Manual", "W32TimeType": "NT5DS", "W32TimeNtpServer": "time.windows.com,0x9",
+              "W32TimeSpecialPollInterval": 604800, "WuAUOptions": None, "WuNoAutoReboot": None,
+              "PythonVersion": "", "WorktreeHead": "", "VenvState": "missing", "CurrentPointerSha": "",
+              "Mt5Signature": "missing", "Mt5FileVersion": "", "Task_Health": "missing", "Task_LogRotate": "missing",
+              "Task_Collector": "missing", "Task_MT5Terminal": "missing"})
+    for k in ("Root", "Repo", "Worktrees", "Venvs", "Python", "Downloads", "State", "Logs", "Evidence", "Data"):
+        f[f"Dir_{k}"] = "missing"
+    return f
+
+
+def run_ps(tmp, script, *args, facts=None):
+    env = dict(os.environ)
+    env.pop("QUANTLAB_VPS_FACTS", None)
+    if facts is not None:
+        fp = tmp / f"facts-{time.monotonic_ns()}.json"
+        fp.write_text(json.dumps(facts), encoding="utf-8")
+        env["QUANTLAB_VPS_FACTS"] = str(fp)
+    proc = subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-File", str(SCRIPTS / script), *map(str, args)],
+                          capture_output=True, text=True, env=env, cwd=tmp, timeout=180)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def tags(out, tag):
+    return [line for line in out.splitlines() if line.startswith(f"[{tag}]")]
+
+
+# ----------------------------------------------------------------------------- statis
+
+PS_FILES = sorted(SCRIPTS.glob("*.ps*1"))
+
+
+def test_inventory_lengkap():
+    names = {p.name for p in PS_FILES}
+    assert {"QuantLabVps.psm1", "Deploy-QuantLabVps.ps1", "Start-QuantLabCollector.ps1", "Stop-QuantLabServices.ps1",
+            "Watch-QuantLabHealth.ps1", "Invoke-QuantLabLogRotation.ps1", "New-QuantLabManifest.ps1",
+            "Test-QuantLabManifest.ps1", "Measure-QuantLabClock.ps1", "Test-QuantLabVpsAcceptance.ps1",
+            "Remove-QuantLabVps.ps1"} <= names
+
+
+def test_tanpa_kredensial_tertanam():
+    for path in sorted(VPS.rglob("*")):
+        if not path.is_file() or "__pycache__" in path.parts:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        assert not SECRET_NAME.search(rel.encode()) and not EXTRA_NAMES.search(rel), rel
+        if path.suffix == ".py":
+            continue  # berkas uji memuat pola sebagai fixture penolakan
+        data = path.read_bytes()
+        assert not any(p.search(data) for p in COMPILED), rel
+        text = data.decode("utf-8")
+        assert "ConvertTo-SecureString" not in text, rel
+        assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}", text), rel
+
+
+def test_skrip_pengubah_dry_run_default():
+    for name in ("Deploy-QuantLabVps.ps1", "Start-QuantLabCollector.ps1", "Stop-QuantLabServices.ps1",
+                 "Invoke-QuantLabLogRotation.ps1", "Remove-QuantLabVps.ps1"):
+        text = (SCRIPTS / name).read_text(encoding="utf-8")
+        assert re.search(r"\[switch\]\$Apply\b", text), name
+        assert not re.search(r"\$Apply\s*=\s*\$true", text, re.I), name
+
+
+def test_lock_python_terpatok_dan_ber_hash():
+    lock = (VPS / "pins" / "requirements-vps-win-py312.lock.txt").read_text(encoding="utf-8")
+    entries = re.findall(r"^([A-Za-z0-9._-]+)==(\S+) \\\n    --hash=sha256:([0-9a-f]{64})$", lock, re.M)
+    body = [line for line in lock.splitlines() if line and not line.startswith("#")]
+    assert len(entries) * 2 == len(body) == 86
+    names = {n.lower().replace("_", "-") for n, _, _ in entries}
+    for req in ("requirements-data.txt", "requirements-realtime.txt", "requirements-drive-oauth.txt"):
+        for line in (ROOT / req).read_text(encoding="utf-8").splitlines():
+            line = line.split("#")[0].split(";")[0].strip()
+            if not line:
+                continue
+            name, version = line.split("==")
+            assert (name.lower().replace("_", "-"), version) in {(n.lower().replace("_", "-"), v) for n, v, _ in entries}, line
+    assert {"metatrader5", "pywin32", "colorama", "google-auth"} <= names
+
+
+def test_config_python_hash_sama_dengan_laporan():
+    cfg = (VPS / "config" / "vps.config.example.psd1").read_text(encoding="utf-8")
+    report = (ROOT / "reports" / "DELIVERY_C_VPS_20261216.md").read_text(encoding="utf-8")
+    sha = re.search(r"Sha256\s+= '([0-9a-f]{64})'", cfg).group(1)
+    assert sha == "0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8"
+    assert sha in report
+
+
+# ----------------------------------------------------------------------------- pwsh: sintaks
+
+@needs_pwsh
+def test_sintaks_dan_kompatibilitas_ps51(tmp_path):
+    checker = tmp_path / "check.ps1"
+    checker.write_text(r'''
+param([string[]]$Files)
+$bad = 0
+foreach ($f in $Files) {
+  $tok = $null; $err = $null
+  $ast = [System.Management.Automation.Language.Parser]::ParseFile($f, [ref]$tok, [ref]$err)
+  foreach ($e in $err) { Write-Output "PARSE $f $($e.Message)"; $bad++ }
+  $seven = $ast.FindAll({ param($n)
+      $n.GetType().Name -in @('TernaryExpressionAst', 'PipelineChainAst') -or
+      ($n -is [System.Management.Automation.Language.BinaryExpressionAst] -and $n.Operator.ToString() -eq 'QuestionQuestion') -or
+      ($n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Operator.ToString() -eq 'QuestionQuestionEquals') -or
+      ($n -is [System.Management.Automation.Language.MemberExpressionAst] -and $n.NullConditional)
+  }, $true)
+  foreach ($n in $seven) { Write-Output "PS7ONLY $f $($n.Extent.StartLineNumber)"; $bad++ }
+  foreach ($t in $tok) { if ($t.Text -match '^-(Parallel|AsHashtable)$') { Write-Output "PS7PARAM $f $($t.Text)"; $bad++ } }
+}
+exit $bad
+''', encoding="utf-8")
+    proc = subprocess.run([PWSH, "-NoProfile", "-File", str(checker), *map(str, PS_FILES)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout
+
+
+# ----------------------------------------------------------------------------- pwsh: deploy
+
+@needs_pwsh
+def test_deploy_host_baru_hanya_rencana(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=fresh_facts())
+    assert code == 1, out  # MT5 belum dipasang owner = gate S14 GAGAL
+    assert not tags(out, "UBAH")
+    assert len(tags(out, "RENCANA")) == 23, out
+    assert [l for l in tags(out, "GAGAL")] == [l for l in tags(out, "GAGAL") if " S14 " in l] and len(tags(out, "GAGAL")) == 1
+
+
+@needs_pwsh
+def test_deploy_idempotent_pada_host_sesuai(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    assert code == 0, out
+    assert not tags(out, "RENCANA") and not tags(out, "GAGAL") and not tags(out, "UBAH")
+    assert "sesuai=31 rencana=0 diubah=0 gagal=0" in out
+
+
+@needs_pwsh
+def test_deploy_dry_run_dengan_rencana_exit_10(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    facts = compliant_facts()
+    facts["W32TimeStartType"] = "Manual"
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 10, out
+    assert len(tags(out, "RENCANA")) == 1 and " S07 " in tags(out, "RENCANA")[0]
+
+
+@needs_pwsh
+@pytest.mark.parametrize("change,step", [
+    ({"RamGiB": 5.8}, "S02"), ({"LogicalCpu": 2}, "S02"), ({"DataFileSystem": "FAT32"}, "S03"),
+    ({"OsProductType": 1}, "S01"), ({"OsBuild": 19045}, "S01"), ({"ServiceUserIsAdmin": True}, "S04b"),
+    ({"InboundDashboardRules": ["dashboard 3000"]}, "S09b"), ({"GitVersion": ""}, "S11"),
+    ({"Mt5Signature": "NotSigned|"}, "S14"), ({"Mt5Signature": "Valid|CN=Other Corp"}, "S14"),
+])
+def test_deploy_gate_menolak(tmp_path, change, step):
+    cfg, _ = write_config(tmp_path)
+    facts = compliant_facts()
+    facts.update(change)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 1, out
+    assert any(f" {step} " in line for line in tags(out, "GAGAL")), out
+
+
+@needs_pwsh
+def test_deploy_tanpa_sha_tidak_membuat_worktree_atau_tugas(tmp_path):
+    cfg, _ = write_config(tmp_path, sha="")
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    assert code == 1
+    assert any(" S12 " in l for l in tags(out, "GAGAL"))
+    assert " S13 " not in out and " S15 " not in out
+
+
+@needs_pwsh
+def test_simulasi_menolak_apply(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, "-Apply", facts=compliant_facts())
+    assert code != 0 and "SIMULATION_REFUSES_APPLY" in out
+
+
+@needs_pwsh
+@pytest.mark.parametrize("needle,repl", [
+    ("ServiceUser = 'quantlab'", "ServiceUser = 'quantlab'\n        Password = 'Rahasia123'"),
+    ("FetchRef = 'main'", "FetchRef = 'main'\n        Owner = 'seseorang@contoh.co.id'"),
+    # Dirangkai saat runtime agar berkas uji sendiri tidak memicu check_secrets_tracked.
+    ("FetchRef = 'main'", "FetchRef = 'main'\n        Token = '" + "ya29" + ".abcdefghijklmnopqrstuvwxyz'"),
+])
+def test_config_berisi_rahasia_ditolak(tmp_path, needle, repl):
+    cfg, _ = write_config(tmp_path, replace=[(needle, repl)])
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    assert code != 0 and "CONFIG_REFUSED_SECRET_PATTERN" in out
+
+
+# ----------------------------------------------------------------------------- pwsh: collector wrapper
+
+def collector_setup(tmp_path, mandate=True, enabled=True, **mandate_over):
+    cfg, paths = write_config(tmp_path, replace=[("        Enabled          = $false", f"        Enabled          = ${str(enabled).lower()}")])
+    (paths["State"] / "current.json").write_text(json.dumps(
+        {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
+    if mandate:
+        m = {"mandat_id": "OWN-20261220-01", "sha": SHA, "berlaku_mulai_utc": "2026-12-15T00:00:00Z",
+             "berlaku_sampai_utc": "2026-12-17T00:00:00Z", "symbol": "GOLD", "environment": "DEMO LIVE",
+             "restart_sesudah_reboot": True}
+        m.update(mandate_over)
+        (paths["State"] / "mandat-collector.json").write_text(json.dumps(m))
+    return cfg, paths
+
+
+def last_decision(paths):
+    lines = (paths["Logs"] / "collector" / "wrapper.jsonl").read_text().splitlines()
+    return json.loads(lines[-1])["code"]
+
+
+@needs_pwsh
+def test_collector_siap_hanya_mencetak_perintah(tmp_path):
+    cfg, paths = collector_setup(tmp_path)
+    code, out = run_ps(tmp_path, "Start-QuantLabCollector.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    assert code == 0, out
+    assert last_decision(paths) == "WOULD_START"
+    assert "xauusd.realtime.market_data.tick_capture mt5-batch" in out
+    assert "--environment \"DEMO LIVE\"" in out and "--min-free-mib 20480" in out and "--journal-budget-mib 61440" in out
+
+
+@needs_pwsh
+@pytest.mark.parametrize("setup,facts_change,expected", [
+    ({"enabled": False}, {}, "COLLECTOR_DISABLED"),
+    ({"mandate": False}, {}, "NO_MANDATE"),
+    ({"berlaku_sampai_utc": "2026-12-16T02:00:00Z"}, {}, "MANDATE_NOT_ACTIVE"),
+    ({"berlaku_mulai_utc": "2026-12-16T04:00:00Z"}, {}, "MANDATE_NOT_ACTIVE"),
+    ({"sha": "0" * 40}, {}, "MANDATE_SHA_MISMATCH"),
+    ({"environment": "LIVE"}, {}, "MANDATE_SCOPE_MISMATCH"),
+    ({"restart_sesudah_reboot": False}, {"LastBootUtc": "2026-12-15T22:00:00Z"}, "REBOOT_REQUIRES_MANDATE_RENEWAL"),
+    ({}, {"WorktreeHead": "1" * 40}, "WORKTREE_MISMATCH"),
+    ({}, {"WorktreeDirty": True}, "WORKTREE_MISMATCH"),
+    ({}, {"Mt5Running": False}, "MT5_NOT_RUNNING"),
+    ({}, {"W32TimeStatus": "Source: Local CMOS Clock\n"}, "CLOCK_NOT_READY"),
+    ({}, {"ClockOffsetS": -0.62}, "CLOCK_NOT_READY"),
+    ({}, {"ClockOffsetS": None}, "CLOCK_NOT_READY"),
+    ({}, {"DataFreeMiB": 1000}, "DISK_LOW"),
+    ({}, {"JournalClockTrust": "UNTRUSTED"}, "HALT_LATCHED"),
+])
+def test_collector_gate_menolak_dengan_exit_0(tmp_path, setup, facts_change, expected):
+    mandate = setup.pop("mandate", True)
+    enabled = setup.pop("enabled", True)
+    cfg, paths = collector_setup(tmp_path, mandate=mandate, enabled=enabled, **setup)
+    facts = compliant_facts()
+    facts.update(facts_change)
+    code, out = run_ps(tmp_path, "Start-QuantLabCollector.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 0, out  # exit 0: Task Scheduler tidak mengulang penolakan
+    assert last_decision(paths) == expected, out
+    assert "WOULD_START" not in out
+    assert not (paths["State"] / "HALT").exists()  # simulasi tidak menulis latch
+
+
+@needs_pwsh
+def test_collector_reboot_diizinkan_mandat(tmp_path):
+    cfg, paths = collector_setup(tmp_path, restart_sesudah_reboot=True)
+    facts = compliant_facts()
+    facts["LastBootUtc"] = "2026-12-15T22:00:00Z"
+    code, out = run_ps(tmp_path, "Start-QuantLabCollector.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 0 and last_decision(paths) == "WOULD_START", out
+
+
+@needs_pwsh
+def test_collector_halt_latch_menang(tmp_path):
+    cfg, paths = collector_setup(tmp_path)
+    (paths["State"] / "HALT").write_text('{"reason":"uji"}')
+    code, out = run_ps(tmp_path, "Start-QuantLabCollector.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    assert code == 0 and last_decision(paths) == "HALT_PRESENT"
+
+
+# ----------------------------------------------------------------------------- pwsh: health
+
+@needs_pwsh
+def test_health_ok(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    code, out = run_ps(tmp_path, "Watch-QuantLabHealth.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    assert code == 0, out
+    latest = json.loads((paths["State"] / "health-latest.json").read_text())
+    assert latest["status"] == "OK"
+    assert (paths["Logs"] / "health" / "health-20261216.jsonl").exists()
+
+
+@needs_pwsh
+@pytest.mark.parametrize("change,check,level,exit_code", [
+    ({"DataFreeGiB": 20}, "disk_data", "CRIT", 2),
+    ({"DataFreeGiB": 50}, "disk_data", "WARN", 1),
+    ({"SystemFreeGiB": 10}, "disk_system", "CRIT", 2),
+    ({"W32TimeStatus": "Source: Free-running System Clock\n"}, "clock", "CRIT", 2),
+    ({"ClockOffsetS": 0.4}, "clock", "WARN", 1),
+    ({"JournalMiB": 60000}, "journal", "CRIT", 2),
+    ({"RebootPending": True}, "reboot_pending", "WARN", 1),
+])
+def test_health_temuan(tmp_path, change, check, level, exit_code):
+    cfg, paths = write_config(tmp_path)
+    facts = compliant_facts()
+    facts.update(change)
+    code, out = run_ps(tmp_path, "Watch-QuantLabHealth.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == exit_code, out
+    latest = json.loads((paths["State"] / "health-latest.json").read_text())
+    assert {c["check"]: c["level"] for c in latest["checks"]}[check] == level
+
+
+@needs_pwsh
+def test_health_collector_diharapkan_tetapi_mati(tmp_path):
+    cfg, paths = collector_setup(tmp_path)
+    facts = compliant_facts()
+    facts["Task_Collector"] = "enabled"
+    code, out = run_ps(tmp_path, "Watch-QuantLabHealth.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 2 and "[CRIT] collector" in out
+
+
+@needs_pwsh
+def test_health_proyeksi_hari_penuh(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    (paths["State"] / "health-disk-history.json").write_text(json.dumps(
+        [{"utc": "2026-12-15T15:00:00Z", "data_free_gib": 190.0}]))
+    facts = compliant_facts()
+    facts["DataFreeGiB"] = 70.0   # 120 GiB terpakai dalam 12 jam -> < 1 hari
+    code, out = run_ps(tmp_path, "Watch-QuantLabHealth.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 1 and "hari sampai penuh" in out
+
+
+# ----------------------------------------------------------------------------- pwsh: rotasi log (folder sementara)
+
+@needs_pwsh
+def test_rotasi_log(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    logs = paths["Logs"] / "collector"
+    logs.mkdir(parents=True)
+    big = logs / "collector-20261216T000000Z.err.log"
+    big.write_bytes(b"x" * (21 * 1024 * 1024))
+    old = logs / "wrapper.jsonl"
+    old.write_text('{"a":1}\n')
+    two_days = time.time() - 2 * 86400
+    os.utime(old, (two_days, two_days))
+    fresh = logs / "today.log"
+    fresh.write_text("hari ini\n")
+    stale_zip = logs / "wrapper.jsonl.20261101T000000Z.zip"
+    stale_zip.write_bytes(b"PK")
+    os.utime(stale_zip, (time.time() - 40 * 86400,) * 2)
+    evidence = paths["Evidence"] / "bukti.log"
+    evidence.write_bytes(b"y" * (25 * 1024 * 1024))
+    os.utime(evidence, (two_days, two_days))
+
+    code, out = run_ps(tmp_path, "Invoke-QuantLabLogRotation.ps1", "-ConfigPath", cfg)
+    assert code == 10 and big.exists() and old.exists() and stale_zip.exists(), out
+
+    code, out = run_ps(tmp_path, "Invoke-QuantLabLogRotation.ps1", "-ConfigPath", cfg, "-Apply")
+    assert code == 0, out
+    assert not big.exists() and not old.exists() and fresh.exists() and not stale_zip.exists()
+    zips = sorted(p.name for p in logs.glob("*.zip"))
+    assert len(zips) == 2 and all(re.search(r"\.\d{8}T\d{6}Z\.zip$", z) for z in zips)
+    assert evidence.exists() and evidence.stat().st_size == 25 * 1024 * 1024
+
+    code, out = run_ps(tmp_path, "Invoke-QuantLabLogRotation.ps1", "-ConfigPath", cfg, "-Apply")
+    assert code == 0 and "rencana=0 diubah=0 gagal=0" in out  # idempotent
+
+
+# ----------------------------------------------------------------------------- pwsh: manifest
+
+def make_tree(root):
+    (root / "a" / "b").mkdir(parents=True)
+    (root / "a" / "b" / "x.parquet").write_bytes(os.urandom(4096))
+    (root / "a" / "y.csv").write_text("t,bid\n1,2\n")
+    (root / "z.txt").write_text("z")
+    (root / "state.dpapi").write_bytes(b"secret")
+    (root / "client.oauth.json").write_text("{}")
+    (root / "ticks.sqlite3-wal").write_bytes(b"wal")
+
+
+@needs_pwsh
+def test_manifest_roundtrip_dan_kompatibel_sha256sum(tmp_path):
+    src = tmp_path / "src"
+    make_tree(src)
+    man = tmp_path / "m.SHA256SUMS"
+    code, out = run_ps(tmp_path, "New-QuantLabManifest.ps1", "-Root", src, "-Output", man)
+    assert code == 0 and "files=3 excluded=3" in out, out
+    text = man.read_text()
+    assert "dpapi" not in text and "client" not in text and "-wal" not in text and "\r" not in text
+    rels = [line.split("  ", 1)[1] for line in text.splitlines()]
+    assert rels == sorted(rels) == ["a/b/x.parquet", "a/y.csv", "z.txt"]
+    if shutil.which("sha256sum"):
+        assert subprocess.run(["sha256sum", "-c", str(man)], cwd=src, capture_output=True).returncode == 0
+    mhash = hashlib.sha256(man.read_bytes()).hexdigest()
+    assert mhash in out
+
+    dst = tmp_path / "dst"
+    dst.mkdir()
+    for rel in rels:
+        (dst / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / rel, dst / rel)
+    code, out = run_ps(tmp_path, "Test-QuantLabManifest.ps1", "-Root", dst, "-Manifest", man, "-ExpectedManifestSha256", mhash)
+    assert code == 0 and "RESTORE_MANIFEST_VERIFIED files=3 extra=0" in out, out
+
+    code, out = run_ps(tmp_path, "Test-QuantLabManifest.ps1", "-Root", dst, "-Manifest", man, "-ExpectedManifestSha256", "0" * 64)
+    assert code == 2 and "MANIFEST_REFUSED" in out
+
+    (dst / "a" / "y.csv").write_text("t,bid\n1,3\n")
+    (dst / "extra.bin").write_bytes(b"e")
+    code, out = run_ps(tmp_path, "Test-QuantLabManifest.ps1", "-Root", dst, "-Manifest", man)
+    assert code == 1 and "MISMATCH a/y.csv" in out and "EXTRA    extra.bin" in out
+
+    shutil.copy2(src / "a" / "y.csv", dst / "a" / "y.csv")
+    code, out = run_ps(tmp_path, "Test-QuantLabManifest.ps1", "-Root", dst, "-Manifest", man, "-AllowExtra")
+    assert code == 0, out
+    (dst / "z.txt").unlink()
+    code, out = run_ps(tmp_path, "Test-QuantLabManifest.ps1", "-Root", dst, "-Manifest", man, "-AllowExtra")
+    assert code == 1 and "MISSING  z.txt" in out
+
+
+@needs_pwsh
+@pytest.mark.parametrize("content", [
+    "abc  x\n",
+    f"{'a' * 64}  ../luar.txt\n",
+    f"{'a' * 64}  /etc/passwd\n",
+    f"{'a' * 64}  x\r\n",
+    f"{'a' * 64}  x\n{'b' * 64}  x\n",
+])
+def test_manifest_tidak_sah_ditolak(tmp_path, content):
+    man = tmp_path / "m.txt"
+    man.write_bytes(content.encode())
+    (tmp_path / "root").mkdir()
+    code, out = run_ps(tmp_path, "Test-QuantLabManifest.ps1", "-Root", tmp_path / "root", "-Manifest", man)
+    assert code == 2 and "MANIFEST_REFUSED" in out
+
+
+@needs_pwsh
+def test_manifest_tidak_menimpa_dan_tidak_di_dalam_root(tmp_path):
+    src = tmp_path / "src"
+    make_tree(src)
+    code, out = run_ps(tmp_path, "New-QuantLabManifest.ps1", "-Root", src, "-Output", src / "m.txt")
+    assert code != 0 and "MANIFEST_INSIDE_ROOT" in out
+    existing = tmp_path / "ada.txt"
+    existing.write_text("lama")
+    code, out = run_ps(tmp_path, "New-QuantLabManifest.ps1", "-Root", src, "-Output", existing)
+    assert code != 0 and existing.read_text() == "lama"
+
+
+# ----------------------------------------------------------------------------- pwsh: stop, remove, acceptance
+
+@needs_pwsh
+def test_stop_dry_run(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    (paths["State"] / "collector.pid.json").write_text('{"pid": 4242}')
+    facts = compliant_facts()
+    facts.update({"Task_Collector": "enabled", "CollectorAlive": True})
+    code, out = run_ps(tmp_path, "Stop-QuantLabServices.ps1", "-ConfigPath", cfg, "-Latch", facts=facts)
+    assert code == 10, out
+    plan = "\n".join(tags(out, "RENCANA"))
+    assert "T01" in plan and "pid 4242" in plan and "T04" in plan
+    assert not (paths["State"] / "HALT").exists()
+
+
+@needs_pwsh
+def test_rollback_dry_run_menolak_bila_collector_hidup(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    (paths["State"] / "collector.pid.json").write_text('{"pid": 4242}')
+    facts = compliant_facts()
+    facts.update({"CollectorAlive": True, "RollbackWorktreeHead": "a" * 40, "RollbackWorktreeDirty": False,
+                  "RollbackVenvExists": True})
+    code, out = run_ps(tmp_path, "Remove-QuantLabVps.ps1", "-ConfigPath", cfg, "-Mode", "Rollback", "-ToSha", "a" * 40, facts=facts)
+    assert code == 1 and any(" B01 " in l for l in tags(out, "GAGAL")) and " B04 " not in out
+    facts["CollectorAlive"] = False
+    code, out = run_ps(tmp_path, "Remove-QuantLabVps.ps1", "-ConfigPath", cfg, "-Mode", "Rollback", "-ToSha", "a" * 40, facts=facts)
+    assert code == 10 and any(" B04 " in l for l in tags(out, "RENCANA")), out
+
+
+@needs_pwsh
+def test_revert_system_membaca_nilai_lama(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    hist = [{"utc": "2026-12-20T00:00:00Z", "event": "previous-value", "id": "S07", "start_type": "Manual", "delayed": True},
+            {"utc": "2026-12-20T00:01:00Z", "event": "previous-value", "id": "S07", "start_type": "Automatic", "delayed": False},
+            {"utc": "2026-12-20T00:02:00Z", "event": "previous-value", "id": "S09", "rdp_nla": 0}]
+    (paths["State"] / "deploy-history.jsonl").write_text("".join(json.dumps(h) + "\n" for h in hist))
+    code, out = run_ps(tmp_path, "Remove-QuantLabVps.ps1", "-ConfigPath", cfg, "-Mode", "RevertSystem", facts=compliant_facts())
+    assert code == 10, out
+    plan = tags(out, "RENCANA")
+    assert len(plan) == 2 and "StartType Manual, delayed True" in plan[0] and "NLA '0'" in plan[1]
+
+
+@needs_pwsh
+def test_acceptance_otomatis(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    (paths["State"] / "current.json").write_text(json.dumps(
+        {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
+    csv = paths["Evidence"] / "series.csv"
+    rows = ["utc,boot_utc,source,synced,offset_s"]
+    for h in range(0, 26):
+        boot = "2026-12-15T00:00:00Z" if h < 12 else "2026-12-15T12:05:00Z"
+        rows.append(f'2026-12-15T{h % 24:02d}:00:00Z,{boot},"time.windows.com,0x9",True,0.0{h % 9}'
+                    if h < 24 else f'2026-12-16T{h - 24:02d}:30:00Z,{boot},"time.windows.com",True,0.01')
+    csv.write_text("\n".join(rows) + "\n")
+    code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", csv, facts=compliant_facts())
+    assert code == 0, out
+    for item in ("V0a", "V0b", "V1a", "V1b", "V2"):
+        assert re.search(rf"^{item}\s+AUTO-PASS", out, re.M), (item, out)
+    for item in ("V0c", "V3", "V4", "V5", "V6", "V7", "V8"):
+        assert re.search(rf"^{item}\s+MANUAL", out, re.M), item
+    sums = list(paths["Evidence"].glob("vps-acceptance-*.SHA256SUMS"))
+    assert len(sums) == 1 and "ringkasan.txt" in sums[0].read_text()
+
+
+@needs_pwsh
+def test_acceptance_gagal_tanpa_seri_jam_dan_preflight(tmp_path):
+    cfg, paths = write_config(tmp_path)
+    facts = compliant_facts()
+    facts["PreflightExit"] = 1
+    code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 1
+    assert re.search(r"^V1b\s+AUTO-FAIL", out, re.M) and re.search(r"^V0b\s+AUTO-FAIL", out, re.M)
