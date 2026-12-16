@@ -1,11 +1,20 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.81 | Updated: 16 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.82 | Updated: 16 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**16 Desember 2026 · v1.82 · Pre-VPS D integrasi · 13/17 · NO-GO.** Main `0d01fa91a6dde15f26d4f0b4e246decd135fb1c7` setelah fetch, 0 PR terbuka sebelum PR ini. Baseline pemeriksaan `69041868083d` (#118). Sesudahnya owner menggabungkan tiga PR. Ruleset *Protect main* meminta check `uji` dan 0 approval, dan tidak ada review GitHub pada #116–#122.
+
+- [D #117](https://github.com/2013tib-droid/Xauusd/blob/679b8535b7e76a90b9b9475fa6a6787478959a15/reports/DELIVERY_D_RESEARCH_20261216.md) merge `b1d6d6ad0b0d`, head `679b853`. Kegagalan low-storage v1.81 diselesaikan dengan baseline gabungan: `3eb7bd9` ditambah tepat enam blob dari `cf4073b`, tanpa pengecualian path. Pembanding independen `test_a_storage.py` menuntut empat blob dalam cakupannya. Pemeriksaan ancestry, kesamaan canonical, batas 250/8 GiB dan penolakan Full tetap ada. Keenam blob di main identik dengan pin. CI head: [low-storage 9/9](https://github.com/2013tib-droid/Xauusd/actions/runs/49745160858), [uji](https://github.com/2013tib-droid/Xauusd/actions/runs/49745160874) dan [Paket D 169 tes per OS](https://github.com/2013tib-droid/Xauusd/actions/runs/49745151582) lulus. Izin owner untuk pembaruan pin tercatat di badan PR dan laporan D. Teks dan waktu keputusan tertulis tidak ada di repo, jadi dicatat sebagai pernyataan PR ditambah penerimaan lewat merge owner.
+- [Pre-VPS B #121](https://github.com/2013tib-droid/Xauusd/pull/121) merge `a67c65830221`, head `3e4c24e`. Finalisasi deployment Windows VPS dry-run: 70 tes sintetis dan 2 regresi bootstrap/rollback lulus. V0–V8 native belum dijalankan. Tidak ada izin pembelian VPS atau kredensial.
+- [Pre-VPS A #122](reports/DELIVERY_PREVPS_A_DATA_20261216.md) merge `0d01fa91a6dd`, head `b5161fa`. Pipeline `ekspor-dev` M1→M5/M15 development-only dengan manifest SHA-256, resume, admisi storage dan batas holdout di kode. 48 lulus dan 1 skip sintetis, integrasi dengan #117 60 lulus. Temuan **PVA-01**: akuisisi Dev #117 baru COMPLETE dengan bukti cakupan independen. [Runbook](reports/PREVPS_A_RUNBOOK_EKSPOR_DEV_M5M15.md).
+- Pre-VPS Paket C dan E: tidak ada branch atau PR saat rekonsiliasi.
+
+Tidak ada baris Fase 6 yang berubah. Ketiga merge belum direview independen dan tidak membawa bukti native. Lane Drive PASS tidak menutup OA-NAT-03/B4. B22/B20/L8, B8/B13, B7/C1-25 dan penerimaan VPS native belum lulus. Target penutupan 16 Desember 23.59 WIB tidak tercapai, dan target baru menunggu owner. Data 0/16 VERIFIED, matriks 0/11 READY. Backtest historis, pilot dan trading NO-GO.
+
 **16 Desember 2026 · v1.81 · Paket A · 13/17 · NO-GO.** #116 masuk main di f33e5af721c68c1fa7706911ca05da0a9df214d5 ([uji PR lulus](https://github.com/2013tib-droid/Xauusd/actions/runs/49705138729)). Rekonsiliasi laporan cabang delivery/20261216-a-reports, tanpa penerimaan kode lintas paket.
 
 - [C #118](https://github.com/2013tib-droid/Xauusd/blob/a860c6d0e7517df73041f5a238073528c6b1c100/reports/DELIVERY_C_VPS_20261216.md) melaporkan 65/65 tes sintetis. V0–V8 Windows Server belum terbukti. Tidak ada izin penyediaan VPS, perubahan B22/L8 atau bukti restore B7.
@@ -170,7 +179,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 ### Fase 6 · Perbaikan integrasi dan QA independen · scope dibekukan
 
-Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing.
+Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing. Pre-VPS: Paket D menulis log dan progres, A–C dan E menyerahkan laporan.
+
+v1.82: #117, #121 dan #122 masuk main tanpa review independen dan tanpa bukti native. Tidak ada baris yang berubah. Target 16 Des terlewati untuk empat baris terbuka, dan target baru menunggu owner.
 
 | ID / kriteria | Status | Bukti | Blocker | Penanggung jawab | Target / tercatat |
 | --- | --- | --- | --- | --- | --- |
@@ -1056,6 +1067,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.82 | 2026-12-16 | Pre-VPS D integrasi · #117 (pin baseline gabungan), #121 dan #122 dicatat, PVA-01, tanpa perubahan hitungan. 13/17, NO-GO. |
 | 1.81 | 2026-12-16 | Laporan B/C/D setelah #116, tanpa perubahan hitungan atau izin. |
 | 1.80 | 2026-12-16 | Paket A #116 · comparator sintetis diterima, DOC-B7-01 CLOSED, 13/17. |
 | 1.79 | 2026-12-16 | NATIVE-DELIVERY-20261215 · Drive OA-NAT-03 lane A/B/C native PASS (pending IQA); L8 FAIL DC-IQA-01 3/30; B22 FAIL offset; EDR-L8-01 disetujui owner; ENV-PWSH-01 native PASS; persiapan progres 8/9/10; temuan WIN-PIN-01, HIST-EXP-01, CLK-BOOT-01, L8-WRAP-01, DOC-B7-01. 12/17, NO-GO. |
