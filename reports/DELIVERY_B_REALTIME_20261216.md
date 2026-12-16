@@ -167,7 +167,7 @@ tengah sesi pilot tetap ditangani atestasi jam kolektor (fail-closed).
 | `tests/realtime/test_phase_05c_l8_lifecycle.py` | 43 lulus (40 lama + 3 baru) |
 | Mutasi: 3 tes baru pada `sdk_worker.py` lama | tes inti **gagal** (`SDK_TIMEOUT`), tes log gagal, tes invarian buffer lulus (sesuai harapan) |
 | DC-IQA-01 10× (5 tenang, 5 dengan 4 burner) | 10/10 lulus. Admission p99 0,53/0,32 ms, total maks 133,3/140,5 ms. Linux memang tidak pernah gagal, jadi ini bukan bukti perbaikan |
-| `tests/` tanpa realtime | lihat PR (dijalankan ulang sesudah penyesuaian mock P1-02) |
+| `tests/` tanpa realtime | **1.672 lulus**, 12 skip, 3 xfail (sesudah penyesuaian mock P1-02; sebelum penyesuaian 1 gagal: `test_parent_resumes_after_child_finishes`) |
 | `tools/owner/tests/uji_l8_proses.ps1` (pwsh 7.7, Linux) | 26/26 lulus, termasuk parse semua skrip owner |
 | `tools/owner/tests/uji_diagnosa_jam.ps1` (pwsh 7.7, Linux) | 19/19 lulus |
 | `tests/test_analisis_l8_log.py` | 4/4 lulus |

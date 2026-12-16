@@ -35,10 +35,8 @@ jobs:
         with:
           persist-credentials: false
       - name: L8-WRAP-01 proses terlarang
-        shell: ${{ matrix.shell }}
         run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tools/owner/tests/uji_l8_proses.ps1
       - name: CLK-BOOT-01 fungsi murni
-        shell: ${{ matrix.shell }}
         run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tools/owner/tests/uji_diagnosa_jam.ps1
 
   analisis-log:
