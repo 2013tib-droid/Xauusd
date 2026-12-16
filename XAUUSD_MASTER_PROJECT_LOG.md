@@ -10,7 +10,7 @@ Build a reproducible XAUUSD M5/M15 research and realtime decision-support system
 
 - [C #118](https://github.com/2013tib-droid/Xauusd/blob/a860c6d0e7517df73041f5a238073528c6b1c100/reports/DELIVERY_C_VPS_20261216.md) melaporkan 65/65 tes sintetis. V0–V8 Windows Server belum terbukti. Tidak ada izin penyediaan VPS, perubahan B22/L8 atau bukti restore B7.
 - [D #117](https://github.com/2013tib-droid/Xauusd/blob/cf4073b083812d5d13dfbdd3c332409a91e61f9d/reports/DELIVERY_D_RESEARCH_20261216.md) melaporkan 169 tes per OS untuk WIN-PIN-01 dan HIST-EXP-01 beserta pemeriksaan riset. [Sembilan job low-storage gagal](https://github.com/2013tib-droid/Xauusd/actions/runs/49706533662) karena enam jalur terlindungi. Pemilik baseline 3eb7bd9 perlu meninjau perubahan tersebut. Pin tetap berlaku. Data 0/16 VERIFIED dan matriks 0/11 READY.
-- Belum ada laporan baru Paket B saat pemeriksaan. B22/B20/L8 dan B8/B13 tetap gagal native. OA-NAT-03/B4 dan B7/C1-25 tetap terbuka.
+- [B #120](https://github.com/2013tib-droid/Xauusd/blob/5bf524120d33cf83472d71e402304216c14571aa/reports/DELIVERY_B_REALTIME_20261216.md) melaporkan 43 tes lifecycle dan 10/10 DC-IQA-01 lulus di Linux. Perubahan admission, L8-WRAP-01 dan diagnosis CLK-BOOT-01 masih memerlukan review independen. Deadline tetap 150 ms. L8 baru perlu izin owner tersendiri. B22/B20/L8 dan B8/B13 tetap gagal native. OA-NAT-03/B4 dan B7/C1-25 tetap terbuka.
 
 **16 Desember 2026 · v1.80 · Fase 6 terbuka · 13/17 · NO-GO.** [Paket A](reports/PAKET_A_20261216.md) · PR #116 · claude/native-delivery-20261215 · main 963f084573564c11e21d97a2a9579061353c1d53 · bukti e475301c8d471424da3c92fabe46ca6bc2a1c078 ([uji lulus](https://github.com/2013tib-droid/Xauusd/actions/runs/49683584133)). Manifest 54/54, enam trace ditinjau. Tambahan satu kelompok dari comparator sintetis. DOC-B7-01 CLOSED di dua runbook. B4, B22/B20/L8, B8/B13 dan B7/C1-25 tetap terbuka. EDR-L8-01 disetujui, ENV-PWSH-01 PASS native. Belum ada laporan baru B/C/D saat rekonsiliasi.
 
@@ -1056,7 +1056,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
-| 1.81 | 2026-12-16 | Laporan C/D setelah #116, tanpa perubahan hitungan atau izin. |
+| 1.81 | 2026-12-16 | Laporan B/C/D setelah #116, tanpa perubahan hitungan atau izin. |
 | 1.80 | 2026-12-16 | Paket A #116 · comparator sintetis diterima, DOC-B7-01 CLOSED, 13/17. |
 | 1.79 | 2026-12-16 | NATIVE-DELIVERY-20261215 · Drive OA-NAT-03 lane A/B/C native PASS (pending IQA); L8 FAIL DC-IQA-01 3/30; B22 FAIL offset; EDR-L8-01 disetujui owner; ENV-PWSH-01 native PASS; persiapan progres 8/9/10; temuan WIN-PIN-01, HIST-EXP-01, CLK-BOOT-01, L8-WRAP-01, DOC-B7-01. 12/17, NO-GO. |
 | 1.78 | 2026-12-15 | Rekonsiliasi A–E, comparator, runbook final. 12/17, BLOCKED CLOUD. |
