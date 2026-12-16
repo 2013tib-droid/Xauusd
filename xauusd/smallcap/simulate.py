@@ -90,6 +90,8 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
     n_loss = np.zeros(P, int)
     skips = {r: np.zeros(P, int) for r in SKIP_REASONS}
     pnl_sum = np.zeros(P)
+    gross_profit = np.zeros(P)
+    gross_loss = np.zeros(P)
     lots_sum = np.zeros(P)
     planned_pct = np.full((P, L), np.nan)
     loss_pct = np.full((P, L), np.nan)
@@ -259,6 +261,8 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         n_win += go & (pnl > 0)
         n_loss += go & (pnl < 0)
         pnl_sum += pnl
+        gross_profit += np.maximum(pnl, 0)
+        gross_loss += np.maximum(-pnl, 0)
         lots_sum += np.where(go, lots, 0.0)
         streak = np.where(go & (pnl < 0), streak + 1, np.where(go, 0, streak))
         max_streak = np.maximum(max_streak, streak)
@@ -272,6 +276,7 @@ def simulate(arr, idx, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         "terminal": eq, "max_dd": max_dd, "min_equity": min_eq, "hit50": hit50,
         "ruin": stopped_out | (eq <= 0), "stop_out": stopped_out, "censored": censored,
         "max_streak": max_streak, "executed": n_exec, "wins": n_win, "losses": n_loss,
+        "gross_profit": gross_profit, "gross_loss": gross_loss,
         "skips": skips, "pnl_sum": pnl_sum, "lots_sum": lots_sum,
         "planned_pct": planned_pct, "loss_pct": loss_pct, "lots": lots_taken,
     }
