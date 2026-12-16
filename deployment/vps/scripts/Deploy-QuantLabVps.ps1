@@ -26,6 +26,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'QuantLabVps.psm1') -Force
+$Only = @($Only | ForEach-Object { $_ -split ',' })
+foreach ($step in $Only) {
+    if ($step -notmatch '^S(0[1-9]|1[0-5])$') { throw "UNKNOWN_STEP $step" }
+}
+$ConfigPath = (Resolve-Path -LiteralPath $ConfigPath).Path
 $repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $ctx = Initialize-QlContext -ConfigPath $ConfigPath -Apply:$Apply -RepoRoot $repoRoot
 $cfg = $ctx.Config
@@ -46,6 +51,7 @@ if ($validSha) {
 function Want([string]$id) { return ($Only.Count -eq 0) -or ($Only -contains $id) }
 
 if ($Apply -and -not $ctx.Simulated) {
+    if (-not $validSha) { throw 'CANDIDATE_SHA_REQUIRED' }
     $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     if (-not $isAdmin) { throw 'APPLY_REQUIRES_ADMINISTRATOR' }
 }
@@ -120,7 +126,13 @@ function F-Mt5Ver {
     "$(Get-QlFact 'Mt5FileVersion' { if (Test-Path -LiteralPath $term) { (Get-Item -LiteralPath $term).VersionInfo.FileVersion } else { '' } })"
 }
 function F-Task([string]$tn) {
-    "$(Get-QlFact "Task_$tn" { $x = Get-ScheduledTask -TaskPath '\QuantLab\' -TaskName $tn -ErrorAction SilentlyContinue; if ($x) { if ("$($x.State)" -eq 'Disabled') { 'disabled' } else { 'enabled' } } else { 'missing' } })"
+    "$(Get-QlFact "Task_$tn" {
+        $x = Get-ScheduledTask -TaskPath '\QuantLab\' -TaskName $tn -ErrorAction SilentlyContinue
+        if (-not $x) { return 'missing' }
+        if (@($x.Actions).Count -ne 1 -or $x.Actions[0].Execute -ne $exe -or
+            "$($x.Actions[0].Arguments)" -ne $t.Args -or $x.Actions[0].WorkingDirectory -ne $wd) { return 'stale' }
+        if ("$($x.State)" -eq 'Disabled') { 'disabled' } else { 'enabled' }
+    })"
 }
 
 # ------------------------------------------------------------------ S01-S03 pemeriksaan host (gate)
@@ -313,6 +325,9 @@ if (Want 'S14') {
 
 # ------------------------------------------------------------------ S15 tugas terjadwal
 if ((Want 'S15') -and $validSha) {
+    if ($Apply -and ((F-Current) -ne $sha -or (F-Head) -ne $sha -or (F-Dirty) -or (F-Venv) -ne 'ok')) {
+        throw 'TASK_TARGET_NOT_READY'
+    }
     $scripts = Join-QlPath $wt 'deployment\vps\scripts'
     $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
     $common = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File'
@@ -324,14 +339,16 @@ if ((Want 'S15') -and $validSha) {
     )
     foreach ($task in $tasks) {
         $t = $task
+        $exe = $ps
+        $wd = $P.Root
+        if ($t.Name -eq 'MT5Terminal') {
+            $wd = $cfg.Mt5.InstallDir
+            $exe = Join-QlPath $wd 'terminal64.exe'
+            if ($cfg.Mt5.Portable) { $t.Args = '/portable' }
+        }
         $want = 'disabled'; if ($t.Enabled) { $want = 'enabled' }
         Invoke-QlStep -Id 'S15' -Name ("tugas \QuantLab\{0} ({1}, logon {2}) = {3} (sekarang {4})" -f $t.Name, $t.Kind, $t.Logon, $want, (F-Task $t.Name)) -Test { (F-Task $t.Name) -eq $want } -Change {
-            if ($t.Name -eq 'MT5Terminal') {
-                $arg = ''; if ($cfg.Mt5.Portable) { $arg = '/portable' }
-                $action = New-ScheduledTaskAction -Execute (Join-QlPath $cfg.Mt5.InstallDir 'terminal64.exe') -Argument $arg -WorkingDirectory $cfg.Mt5.InstallDir
-            } else {
-                $action = New-ScheduledTaskAction -Execute $ps -Argument $t.Args -WorkingDirectory $P.Root
-            }
+            $action = New-ScheduledTaskAction -Execute $exe -Argument $t.Args -WorkingDirectory $wd
             switch ($t.Kind) {
                 'Repeat' { $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $cfg.Health.IntervalMinutes) }
                 'Daily' { $trigger = New-ScheduledTaskTrigger -Daily -At '00:15' }
@@ -349,8 +366,8 @@ if ((Want 'S15') -and $validSha) {
                 $settings.RestartCount = 3
                 $settings.RestartInterval = 'PT5M'
             }
+            $settings.Enabled = $t.Enabled
             Register-ScheduledTask -TaskPath '\QuantLab\' -TaskName $t.Name -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-            if (-not $t.Enabled) { Disable-ScheduledTask -TaskPath '\QuantLab\' -TaskName $t.Name | Out-Null }
             Add-QlHistory -Event 'task-registered' -Data @{ task = $t.Name; enabled = $t.Enabled }
         } | Out-Null
     }

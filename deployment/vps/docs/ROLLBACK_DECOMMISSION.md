@@ -19,7 +19,7 @@ terverifikasi native; bila V8 menunjukkan Ctrl+C tidak bekerja, catat sebagai te
 | Tingkat | Kapan | Cara |
 |---|---|---|
 | R1 config/tugas | config salah, tugas tidak diinginkan | perbaiki config → `Deploy -Apply -Only S15`; atau Stop + nonaktifkan |
-| R2 SHA | SHA baru bermasalah | Stop → `Remove-QuantLabVps.ps1 -Mode Rollback -ToSha <sha40 lama> -Apply` → set `Candidate.Sha` ke SHA lama → `Deploy -Apply -Only S15`. Mandat lama tidak berlaku (SHA berbeda); mandat baru ditulis owner |
+| R2 SHA | SHA baru bermasalah | Stop → nonaktifkan Collector.Enabled dan Mt5.AutoStart, arsipkan mandat di luar State → `Remove-QuantLabVps.ps1 -Mode Rollback -ToSha <sha40 lama> -Apply` → set `Candidate.Sha` ke SHA lama → `Deploy -Apply -Only S15`. Verifikasi dry-run penuh exit 0 dan path tindakan tugas menunjuk SHA tujuan. Perlu mandat baru sebelum aktivasi |
 | R3 sistem | perubahan Windows dari Deploy perlu dibatalkan | `Remove-QuantLabVps.ps1 -Mode RevertSystem` (tinjau rencana) lalu `-Apply`. Nilai diambil dari event `previous-value` pertama per langkah |
 | R4 snapshot | OS rusak | restore snapshot volume sistem di konsol penyedia (bukan skrip). Volume data tidak ikut di-restore kecuali disengaja; sesudahnya dry-run Deploy + V0 ulang |
 | R5 decommission | VPS tidak dipakai lagi | §3 |

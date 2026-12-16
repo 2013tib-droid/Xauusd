@@ -1,4 +1,4 @@
-# Konfigurasi deployment Windows VPS QuantLab (Paket C, 16 Des 2026).
+# Windows Server x64, 4 vCPU non-burstable, RAM 8 GB. C: bebas >= 40 GiB, D: NTFS bebas >= 100 GiB.
 #
 # Salin ke C:\QuantLab\config\vps.config.psd1 lalu isi bagian yang bertanda WAJIB.
 # Berkas ini TIDAK BOLEH memuat kredensial: tidak ada password Windows, login MT5, token OAuth,
@@ -10,8 +10,7 @@
     SchemaVersion = 1
 
     Candidate = @{
-        # WAJIB. SHA40 kandidat yang dipatok owner (pola OWN-20261215-01). Kosong = deploy berhenti
-        # setelah langkah pemeriksaan; worktree dan venv tidak dibuat.
+        # WAJIB. SHA40 kandidat yang dipatok owner (pola OWN-20261215-01). Kosong = -Apply ditolak.
         Sha    = ''
         Remote = 'https://github.com/2013tib-droid/Xauusd.git'
         # Ref yang di-fetch agar SHA tersedia (main atau branch kandidat).

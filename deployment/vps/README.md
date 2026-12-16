@@ -27,7 +27,7 @@ Algo Trading, menjalankan pilot atau backtest, atau mengunggah data nyata.
 | `docs/OAUTH_RESTORE.md` | Grant OAuth baru di VPS, restore lintas mesin, verifikasi manifest |
 | `docs/ACCEPTANCE_CHECKLIST.md` | Checklist V0–V8 dipetakan ke L8/B20, B22, B8/B13, B4, B7/C1-25, B17 |
 | `docs/ROLLBACK_DECOMMISSION.md` | Tingkat rollback, penghentian darurat, decommission |
-| `tests/test_vps_deployment.py` | Uji sintetis (simulasi fakta + dry-run), 65 tes |
+| `tests/test_vps_deployment.py` | Uji sintetis (simulasi fakta + dry-run) |
 
 ## Prinsip
 
@@ -44,18 +44,12 @@ Algo Trading, menjalankan pilot atau backtest, atau mengunggah data nyata.
 6. **Satu implementasi.** Collector, Drive, preflight dan L8 memakai modul repo yang ada. Paket ini hanya
    menambahkan provisioning, orkestrasi dan monitoring di sekitarnya.
 
-## Urutan singkat
+## Mulai dari VPS kosong
 
-```powershell
-# 1. Dry-run (tanpa perubahan)
-powershell -NoProfile -ExecutionPolicy Bypass -File deployment\vps\scripts\Deploy-QuantLabVps.ps1 -ConfigPath C:\QuantLab\config\vps.config.psd1
-# 2. Terapkan (PowerShell Administrator)
-powershell -NoProfile -ExecutionPolicy Bypass -File deployment\vps\scripts\Deploy-QuantLabVps.ps1 -ConfigPath C:\QuantLab\config\vps.config.psd1 -Apply
-# 3. Penerimaan otomatis
-powershell -NoProfile -ExecutionPolicy Bypass -File deployment\vps\scripts\Test-QuantLabVpsAcceptance.ps1 -ConfigPath C:\QuantLab\config\vps.config.psd1
-```
-
-Detail per langkah ada di [`docs/INSTALL_RUNBOOK.md`](docs/INSTALL_RUNBOOK.md).
+Ikuti [runbook owner §1–7](docs/INSTALL_RUNBOOK.md) dengan
+[profil 4 vCPU / RAM 8 GB](config/vps.config.example.psd1) dan satu entrypoint
+[Deploy-QuantLabVps.ps1](scripts/Deploy-QuantLabVps.ps1). Pertahankan collector dan autostart MT5
+nonaktif. Simulasi tidak memenuhi [acceptance native V0–V8](docs/ACCEPTANCE_CHECKLIST.md).
 
 ## Uji
 

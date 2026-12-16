@@ -127,6 +127,9 @@ function Invoke-QlStep {
         [switch]$NoVerify
     )
     $ctx = Get-QlContext
+    if ($ctx.Apply -and $ctx.Failed -gt 0 -and $ctx.RepoRoot) {
+        throw "DEPLOY_STOPPED_BEFORE_$Id"
+    }
     $ok = $false
     try { $ok = [bool](& $Test) } catch { $ok = $false; $Name = "$Name (pemeriksaan galat: $($_.Exception.Message))" }
     if ($ok) {
@@ -258,9 +261,10 @@ function Get-QlClockStatus {
     $status = Get-QlFact 'W32TimeStatus' { (w32tm /query /status 2>$null) -join "`n" }
     $source = ''
     if ($status -match 'Source:\s*(.+)') { $source = $Matches[1].Trim() }
-    $synced = ($source -ne '') -and ($source -notmatch 'Local CMOS Clock') -and ($source -notmatch 'Free-running')
+    $peers = @($script:Ctx.Config.Time.NtpServers -split '\s+' | ForEach-Object { ($_ -split ',')[0] })
+    $synced = ($peers -contains ($source -split ',')[0]) -and ($status -notmatch 'Leap Indicator:\s*3')
     $offset = Get-QlFact 'ClockOffsetS' {
-        $strip = (w32tm /stripchart /computer:time.windows.com /dataonly /samples:1 2>&1) -join ' '
+        $strip = (w32tm /stripchart "/computer:$($peers[0])" /dataonly /samples:1 2>&1) -join ' '
         if ($strip -match ',\s*([+-]\d+\.\d+)s') { [double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture) } else { $null }
     }
     return [pscustomobject]@{ Source = $source; Synced = $synced; OffsetS = $offset }

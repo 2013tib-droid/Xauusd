@@ -12,7 +12,7 @@ upload nyata. Collector baru boleh jalan sesudah §9 dan mandat tertulis tersend
 | Keputusan | Pilihan | Rujukan |
 |---|---|---|
 | Arsitektur | Windows VPS tunggal (disarankan) / hybrid / Linux | laporan §3 |
-| Kelas | Minimum 4 vCPU non-burstable, 8 GB, 150 GB; Ideal 6–8 vCPU, 16 GB, 250–300 GB | laporan §2 |
+| Kelas | Minimum 4 vCPU non-burstable, 8 GB, disk sesuai §1; Ideal 6–8 vCPU, 16 GB, 250–300 GB | laporan §2 |
 | Region | diukur dari VPS kandidat (ping MT5), bukan dari laptop | v1.75 §7 |
 | Anggaran bulanan | USD dan IDR | laporan §4 |
 | Model sesi | ManualLogon (default) atau AutoLogon | §8.2 |
@@ -21,11 +21,11 @@ upload nyata. Collector baru boleh jalan sesudah §9 dan mandat tertulis tersend
 
 ## 1. Membuat instans di penyedia
 
-1. Image **Windows Server 2022 Datacenter** atau **2025 Datacenter**, x64, lisensi termasuk (atau BYOL bila
+1. Image **Windows Server 2022 Datacenter** atau **2025 Datacenter**, x64 Desktop Experience, bahasa Inggris (nama grup dan keluaran W32Time/powercfg), lisensi termasuk (atau BYOL bila
    owner memiliki lisensi yang sah).
 2. Tipe instans **non-burstable** (bukan t3/t4g/B-series/"shared CPU"). Kredit CPU yang habis menghasilkan
    pola kontensi yang sama dengan laptop (DC-IQA-01 gagal 10/10 saat CPU penuh, v1.49).
-3. Disk: sistem **C: 80–100 GB** SSD; volume data **D: ≥ 100 GB** SSD (Ideal 250–300 GB NVMe), NTFS.
+3. Disk: sistem **C: 80–100 GB** SSD; volume data **D: ≥ 100 GiB bebas** SSD (contoh 128 GiB) (Ideal 250–300 GB NVMe), NTFS.
 4. Jaringan: IP publik statis bila tersedia. Firewall penyedia: **RDP 3389 hanya dari IP owner**; tidak
    ada port lain yang dibuka masuk. Keluar: HTTPS 443, NTP UDP 123, port server MT5.
 5. Snapshot terjadwal volume sistem mingguan (Sabtu) sebagai titik rollback R4. Snapshot **bukan** backup
@@ -48,14 +48,18 @@ Harapkan build 20348 (2022) atau 26100 (2025). Simpan keluaran ke `C:\QuantLab\e
 
 ## 3. Bootstrap berkas deployment
 
-Skrip deployment harus ada di mesin sebelum Git dipasang. Pilih satu:
+Pasang Git for Windows x64 ≥ 2.45 dari rilis resmi setelah membandingkan SHA-256 installer
+dengan hash rilis. Buka ulang Windows PowerShell 5.1 x64 sebagai Administrator.
 
-- **A (disarankan).** Pasang Git for Windows manual: unduh installer 64-bit dari halaman rilis resmi,
-  bandingkan SHA-256 dengan nilai di halaman rilis (`Get-FileHash .\Git-*.exe`), pasang, lalu
-  `git clone --no-checkout` sementara dan `git -C <tmp> checkout <SHA>` ke `C:\QuantLab\bootstrap`.
-- **B.** Unduh arsip `https://github.com/2013tib-droid/Xauusd/archive/<SHA>.zip` lewat peramban, ekstrak ke
-  `C:\QuantLab\bootstrap`. Bila repo privat, login GitHub dilakukan owner di peramban; jangan simpan token
-  di berkas.
+```powershell
+$sha = Read-Host 'SHA40 yang sudah disetujui owner dan tersedia di main'
+if ($sha -notmatch '^[0-9a-f]{40}$') { throw 'SHA40 diperlukan' }
+$boot = 'C:\QuantLab\bootstrap'
+git -c core.autocrlf=false clone --no-checkout https://github.com/2013tib-droid/Xauusd.git $boot
+if ($LASTEXITCODE) { throw 'clone gagal' }
+git -C $boot -c core.autocrlf=false checkout --detach $sha
+if ($LASTEXITCODE -or (git -C $boot rev-parse HEAD) -ne $sha) { throw 'checkout gagal' }
+```
 
 Bila Git Credential Manager meminta login (repo privat), owner yang mengetik. Sesudah deploy selesai,
 hapus kredensial GitHub dari Windows Credential Manager bila tidak diperlukan lagi.
@@ -65,10 +69,10 @@ hapus kredensial GitHub dari Windows Credential Manager bila tidak diperlukan la
 ```powershell
 New-Item -ItemType Directory -Force C:\QuantLab\config | Out-Null
 Copy-Item C:\QuantLab\bootstrap\deployment\vps\config\vps.config.example.psd1 C:\QuantLab\config\vps.config.psd1
-notepad C:\QuantLab\config\vps.config.psd1   # isi Candidate.Sha; sesuaikan Paths.Data bila bukan D:
+notepad C:\QuantLab\config\vps.config.psd1   # isi Candidate.Sha sama dengan $sha; sesuaikan Paths.Data bila bukan D:
 ```
 
-Jangan menulis password, email, token atau ID akun di config. Skrip menolak config berpola rahasia
+Pertahankan Collector.Enabled dan Mt5.AutoStart pada $false. Jangan menulis password, email, token atau ID akun di config. Skrip menolak config berpola rahasia
 (`CONFIG_REFUSED_SECRET_PATTERN`).
 
 ## 5. Deploy: dry-run, terapkan, ulangi dry-run
@@ -77,9 +81,14 @@ Jangan menulis password, email, token atau ID akun di config. Skrip menolak conf
 $cfg = 'C:\QuantLab\config\vps.config.psd1'
 $d = 'C:\QuantLab\bootstrap\deployment\vps\scripts\Deploy-QuantLabVps.ps1'
 powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg -PlanOut C:\QuantLab\plan-1.txt
-# Tinjau rencana. Lalu, di PowerShell "Run as Administrator":
-powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg -Apply
-powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg
+```
+
+Pada mesin baru S14 akan gagal sampai MT5 dipasang. Hentikan jika ada kegagalan lain.
+Tinjau rencana dahulu. Setelah persetujuan owner, terapkan S01–S13 dari Administrator.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg -Apply -Only S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,S13
+if ($LASTEXITCODE) { throw 'Periksa kegagalan provisioning sebelum lanjut' }
 ```
 
 | Langkah | Isi | Jenis |
@@ -99,11 +108,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg
 | S14 | `terminal64.exe` ada di `Mt5.InstallDir` dan bertanda tangan valid MetaQuotes | gate (sesudah §6) |
 | S15 | tugas `\QuantLab\Health`, `LogRotate` (aktif); `Collector`, `MT5Terminal` (nonaktif sampai diizinkan) | ubah |
 
-Harapan sesudah `-Apply`: dry-run kedua hanya menyisakan `[GAGAL] S14` bila MT5 belum dipasang (§6).
-Setelah §6 dry-run harus **exit 0** (semua `[SESUAI]`). Itu syarat V0a.
-
-Sesudah S12 ada, jalankan skrip berikutnya dari worktree (`C:\QuantLab\wt\<sha12>\deployment\vps\scripts`),
-bukan dari bootstrap. Folder bootstrap boleh dihapus owner sesudahnya.
+Exit 10 pada dry-run berarti ada perubahan terencana, 1 berarti gagal. Saat penerapan,
+periksa langkah pertama yang gagal sebelum melanjutkan. Perubahan sebelumnya tidak dibatalkan otomatis.
+Lihat [rollback](ROLLBACK_DECOMMISSION.md). Pertahankan bootstrap sampai verifikasi akhir.
 
 ## 6. MT5 (owner, interaktif, login sebagai `quantlab`)
 
@@ -116,20 +123,52 @@ bukan dari bootstrap. Folder bootstrap boleh dihapus owner sesudahnya.
 4. Tools → Options → Expert Advisors: **Algo Trading OFF**, centang **Disable automatic trading via external
    Python API**. Market Watch: simbol `GOLD` terlihat.
 5. Catat build terminal (Help → About) ke bukti. Build tidak bisa dipatok karena terminal memperbarui diri.
-6. Jalankan ulang `Deploy-QuantLabVps.ps1` (dry-run) → S14 `[SESUAI]`.
-7. Probe read-only V7 memakai pola `reports/owner_evidence_20261214_native_vps/mt5/mt5_probe_20261214.py`
-   (batal bila bukan DEMO atau trading tidak terkunci). Ini butuh izin owner tersendiri.
+6. Tutup MT5 di semua sesi sebelum V2. Probe V7 memerlukan izin terpisah.
+7. Kembali ke Administrator. Verifikasi S14 dan rencana S15 dengan skrip dari worktree kandidat.
+
+```powershell
+$cfg = 'C:\QuantLab\config\vps.config.psd1'
+$c = Import-PowerShellDataFile -LiteralPath $cfg
+$s = Join-Path $c.Paths.Worktrees ($c.Candidate.Sha.Substring(0,12) + '\deployment\vps\scripts')
+$d = Join-Path $s 'Deploy-QuantLabVps.ps1'
+powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg
+```
+
+Lanjut hanya bila S01–S14 sesuai dan hanya S15 direncanakan. Bila sudah exit 0, lewati penerapan.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg -Apply
+if ($LASTEXITCODE) { throw 'Deploy gagal' }
+powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg
+if ($LASTEXITCODE) { throw 'V0a belum siap' }
+```
+
+Sesudah dua interval Health, periksa kesegaran State\health-latest.json dan temuan §8.1.
+Pastikan tugas Health dan LogRotate aktif, Collector dan MT5Terminal nonaktif.
 
 ## 7. Jam (V1, B22)
 
 ```powershell
-$s = 'C:\QuantLab\wt\<sha12>\deployment\vps\scripts'
-powershell -NoProfile -File "$s\Measure-QuantLabClock.ps1" -ConfigPath $cfg -Hours 26 -IntervalSeconds 300
+powershell -NoProfile -ExecutionPolicy Bypass -File "$s\Measure-QuantLabClock.ps1" -ConfigPath $cfg -Hours 26 -IntervalSeconds 300
 ```
 
 Seri ≥ 24 jam, termasuk **satu reboot terjadwal** di tengahnya (jalankan ulang skrip sesudah reboot, CSV
 di-append). Jangan `w32tm /resync` manual selama seri; yang diuji adalah sinkron otomatis sesudah boot
 (CLK-BOOT-01). Bila VMICTimeProvider aktif (S07 INFO) dan offset tidak stabil, catat dan minta keputusan owner.
+
+Setelah reboot, definisikan ulang $cfg, $c dan $s seperti §6. Simpan seri asli. Untuk pengukuran
+baru arsipkan CSV lama secara terpisah. Sampel tanpa offset atau tidak sinkron menggagalkan V1b.
+Saat seri selesai, tutup MT5 dan IDE, pastikan QUANTLAB_VPS_FACTS tidak diset, lalu jalankan
+bagian otomatis [checklist](ACCEPTANCE_CHECKLIST.md) dari Administrator.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$s\Test-QuantLabVpsAcceptance.ps1" -ConfigPath $cfg
+```
+
+Simpan folder Evidence\vps-acceptance-* beserta SHA256SUMS. Exit 0 hanya mencakup V0a/b,
+V1a/b dan V2. Berhenti di sini. V0c dan V3–V8 perlu bukti dan izin sesuai checklist.
+Untuk V6 gunakan hash manifest dari kanal terpisah tanpa -AllowExtra sesuai [prosedur restore](OAUTH_RESTORE.md).
+Jangan aktifkan collector sebagai bagian dari provisioning.
 
 ## 8. Operasi harian
 
