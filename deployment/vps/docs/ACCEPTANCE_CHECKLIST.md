@@ -15,8 +15,8 @@ bukti + keputusan owner, dengan host disebut eksplisit.
 | V0b | Penunjuk deployment | — | AUTO | `current.json` = `Candidate.Sha`; worktree bersih | `ringkasan.txt` |
 | V0c | Tanpa credential laptop | B4 | MANUAL | tidak ada `state.dpapi`/`client.oauth.json`/login MT5 yang disalin dari laptop; grant VPS baru | pernyataan owner + daftar folder |
 | V1a | Jam saat ini | **B22** | AUTO | W32Time bersumber NTP, \|offset\| ≤ 0,1 dtk | `ringkasan.txt` |
-| V1b | Seri jam | **B22**, CLK-BOOT-01 | AUTO atas CSV | ≥ 24 jam, max \|offset\| < 0,1 dtk, ≥ 1 reboot di dalam seri, tanpa resync manual | `clock-series-<host>.csv` |
-| V2 | Preflight resmi | B20 | AUTO | `tools/owner/preflight_native.ps1` exit 0, ambang tidak diubah (CPU ≤ 25%, RAM ≥ 2 GiB, C: ≥ 40 GiB, jam, NTP) | `preflight.txt` |
+| V1b | Seri jam | **B22**, CLK-BOOT-01 | AUTO atas CSV | ≥ 24 jam, semua sampel sinkron dengan offset terukur, max \|offset\| < 0,1 dtk, ≥ 1 reboot di dalam seri, tanpa resync manual | `clock-series-<host>.csv` |
+| V2 | Preflight resmi | B20 | AUTO | `tools/owner/preflight_native.ps1` exit 0, ambang tidak diubah (MT5 tertutup, CPU ≤ 25%, RAM ≥ 2 GiB, C: ≥ 40 GiB, jam, NTP) | `preflight.txt` |
 | V3 | L8 native | **L8 / B20**, DC-IQA-01 | MANUAL | `l8_tanpa_agen.ps1` → `uji_l8_native.ps1` pada SHA ter-review: 1a lulus 0 yatim; 1b 3/3; **1c 0/30**; L1/L2 hanya gagal aman; langkah 3 suite penuh hijau; kontrol `060ab84` 10× berselang-seling gagal ≥ 1×. Agen/IDE di luar host VPS (PF-02) | folder `l8run_*`, `l8_*`, JUnit |
 | V4 | Recovery fail-closed | **B8 / B13** | MANUAL (bagian V3) | setiap kegagalan = `SDK_TIMEOUT` + `RECOVERY_SESSION_LOST`, 0 worker yatim, stop sesi fail-closed; penerimaan IQA | log `sdk_deadline … phase=` |
 | V5 | Drive sintetis | **B4 / OA-NAT-03** | MANUAL | lane A/B/C dengan grant baru di VPS, exit sesuai tabel runbook (75→76→75→0), `PUBLISHED`, 3 restore `RESTORE_SHA256_VERIFIED`, F0−F1 tanpa duplikat, settle v1→v2 sekali, 0 rahasia di trace; review independen | trace `*.jsonl`, transkrip |

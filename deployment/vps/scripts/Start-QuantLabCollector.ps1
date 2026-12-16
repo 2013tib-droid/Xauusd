@@ -61,7 +61,7 @@ function Get-JournalTrust([string]$venvPy, [string]$db) {
         if (-not (Test-Path -LiteralPath $db)) { 'missing' }
         else {
             # Tanpa tanda kutip ganda: PowerShell 5.1 merusak kutip ganda di argumen program native.
-            $code = "import sqlite3,sys,pathlib`ntry:`n  c=sqlite3.connect(pathlib.Path(sys.argv[1]).resolve().as_uri()+'?mode=ro',uri=True)`n  r=c.execute('SELECT 1 FROM clock_trust WHERE status=?',('UNTRUSTED',)).fetchone()`n  print('UNTRUSTED' if r else 'OK')`nexcept sqlite3.OperationalError:`n  print('OK')"
+            $code = "import sqlite3,sys,pathlib`ntry:`n  c=sqlite3.connect(pathlib.Path(sys.argv[1]).resolve().as_uri()+'?mode=ro',uri=True)`n  r=c.execute('SELECT 1 FROM clock_trust WHERE status=?',('UNTRUSTED',)).fetchone()`n  print('UNTRUSTED' if r else 'OK')`nexcept sqlite3.Error:`n  print('ERROR')"
             (& $venvPy -c $code $db).Trim()
         }
     })"
@@ -79,6 +79,8 @@ $cur = Get-QlCurrent
 if (-not $cur -or "$($cur.sha)" -notmatch '^[0-9a-f]{40}$') { Refuse 'NO_CURRENT_DEPLOYMENT' 'State\current.json tidak ada atau tidak sah' }
 $head = "$(Get-QlFact 'WorktreeHead' { (git -C $cur.worktree rev-parse HEAD 2>$null).Trim() })"
 $dirty = [bool](Get-QlFact 'WorktreeDirty' { [bool](git -C $cur.worktree status --porcelain --untracked-files=no 2>$null) })
+if ($cur.sha -ne $cfg.Candidate.Sha -or $cur.worktree -ne (Join-QlPath $P.Worktrees (Get-QlShaShort $cur.sha)) -or
+    $cur.venv -ne (Join-QlPath $P.Venvs (Get-QlShaShort $cur.sha))) { Refuse 'DEPLOYMENT_MISMATCH' 'current.json berbeda dari kandidat' }
 if ($head -ne $cur.sha -or $dirty) { Refuse 'WORKTREE_MISMATCH' "HEAD '$head' vs current '$($cur.sha)', kotor=$dirty" }
 
 # 4
@@ -98,7 +100,7 @@ if ("$($m.symbol)" -ne "$($C.Symbol)" -or "$($m.environment)" -ne "$($C.Environm
 # 5
 $bootRaw = "$(Get-QlFact 'LastBootUtc' { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().ToString('o') })"
 $boot = Parse-Utc $bootRaw
-if ($boot -gt $from -and -not [bool]$m.restart_sesudah_reboot) {
+if ($boot -gt $from -and -not ($m.restart_sesudah_reboot -is [bool] -and $m.restart_sesudah_reboot)) {
     Refuse 'REBOOT_REQUIRES_MANDATE_RENEWAL' ("boot {0:o} sesudah mandat mulai {1:o}; mandat tidak mengizinkan restart sesudah reboot" -f $boot, $from)
 }
 
@@ -130,6 +132,15 @@ $trust = Get-JournalTrust $venvPy $db
 if ($trust -eq 'UNTRUSTED') {
     Set-Halt "journal $db berstatus clock_trust UNTRUSTED; investigasi jam sebelum relaunch (docs/PHASE_05C_WINDOWS_DEPLOYMENT.md)"
     exit 0
+}
+
+if ($trust -notin @('OK', 'missing')) { Refuse 'JOURNAL_CHECK_FAILED' 'status jam journal tidak terbaca' }
+# Selama menunggu NTP, waktu bisa berubah dan owner bisa mencabut mandat.
+$now = Get-QlUtcNow
+if ($now -lt $from -or $now -ge $until) { Refuse 'MANDATE_NOT_ACTIVE' 'waktu di luar mandat sesudah pemeriksaan jam' }
+if (Test-Path -LiteralPath $halt) { Refuse 'HALT_PRESENT' 'HALT sebelum start' }
+if ((Read-QlJson $mandatePath | ConvertTo-Json -Compress) -ne ($m | ConvertTo-Json -Compress)) {
+    Refuse 'MANDATE_CHANGED' 'mandat berubah sebelum start'
 }
 
 $argsList = @('-m', 'xauusd.realtime.market_data.tick_capture', 'mt5-batch',

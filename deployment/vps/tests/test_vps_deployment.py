@@ -309,6 +309,9 @@ def test_collector_siap_hanya_mencetak_perintah(tmp_path):
     ({}, {"WorktreeDirty": True}, "WORKTREE_MISMATCH"),
     ({}, {"Mt5Running": False}, "MT5_NOT_RUNNING"),
     ({}, {"W32TimeStatus": "Source: Local CMOS Clock\n"}, "CLOCK_NOT_READY"),
+    ({"restart_sesudah_reboot": "false"}, {}, "REBOOT_REQUIRES_MANDATE_RENEWAL"),
+    ({}, {"JournalClockTrust": "ERROR"}, "JOURNAL_CHECK_FAILED"),
+    ({}, {"W32TimeStatus": "Source: VM IC Time Synchronization Provider"}, "CLOCK_NOT_READY"),
     ({}, {"ClockOffsetS": -0.62}, "CLOCK_NOT_READY"),
     ({}, {"ClockOffsetS": None}, "CLOCK_NOT_READY"),
     ({}, {"DataFreeMiB": 1000}, "DISK_LOW"),
@@ -555,7 +558,8 @@ def test_revert_system_membaca_nilai_lama(tmp_path):
 
 
 @needs_pwsh
-def test_acceptance_otomatis(tmp_path):
+@pytest.mark.parametrize("fault", ["", "unsynced", "missing"])
+def test_acceptance_otomatis(tmp_path, fault):
     cfg, paths = write_config(tmp_path)
     (paths["State"] / "current.json").write_text(json.dumps(
         {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
@@ -565,8 +569,15 @@ def test_acceptance_otomatis(tmp_path):
         boot = "2026-12-15T00:00:00Z" if h < 12 else "2026-12-15T12:05:00Z"
         rows.append(f'2026-12-15T{h % 24:02d}:00:00Z,{boot},"time.windows.com,0x9",True,0.0{h % 9}'
                     if h < 24 else f'2026-12-16T{h - 24:02d}:30:00Z,{boot},"time.windows.com",True,0.01')
+    if fault == "unsynced":
+        rows[2] = rows[2].replace("True", "False")
+    elif fault == "missing":
+        rows[2] = rows[2].rsplit(",", 1)[0] + ","
     csv.write_text("\n".join(rows) + "\n")
     code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", csv, facts=compliant_facts())
+    if fault:
+        assert code == 1 and re.search(r"^V1b\s+AUTO-FAIL", out, re.M), out
+        return
     assert code == 0, out
     for item in ("V0a", "V0b", "V1a", "V1b", "V2"):
         assert re.search(rf"^{item}\s+AUTO-PASS", out, re.M), (item, out)
@@ -584,3 +595,32 @@ def test_acceptance_gagal_tanpa_seri_jam_dan_preflight(tmp_path):
     code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, facts=facts)
     assert code == 1
     assert re.search(r"^V1b\s+AUTO-FAIL", out, re.M) and re.search(r"^V0b\s+AUTO-FAIL", out, re.M)
+
+
+@needs_pwsh
+def test_bootstrap_runbook(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    doc = (VPS / "docs" / "INSTALL_RUNBOOK.md").read_text(encoding="utf-8")
+    steps = re.search(r"-Apply -Only (S01,[S0-9,]+)", doc).group(1)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, "-Only", steps, facts=fresh_facts())
+    assert code == 10 and " S13b " in out and " S14 " not in out and " S15 " not in out, out
+
+
+@needs_pwsh
+def test_rollback_task_stale(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    stub = tmp_path / "scheduler.ps1"
+    stub.write_text(r'''
+param($Deploy, $Config)
+function global:Get-ScheduledTask($TaskPath, $TaskName) {
+    if ($TaskName -eq 'Health') {
+        $old = $t.Args.Replace($short, '000000000000')
+        $action = @{Execute = $exe; WorkingDirectory = $wd; Arguments = $old}
+        return @{State = 'Ready'; Actions = @($action)}
+    }
+}
+& $Deploy -ConfigPath $Config -Only S15
+exit $LASTEXITCODE
+''', encoding="utf-8")
+    code, out = run_ps(tmp_path, stub, SCRIPTS / "Deploy-QuantLabVps.ps1", cfg)
+    assert code == 10 and any("Health" in line and "stale" in line for line in tags(out, "RENCANA")), out

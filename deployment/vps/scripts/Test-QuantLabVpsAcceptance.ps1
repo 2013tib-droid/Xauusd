@@ -29,12 +29,16 @@ function Row([string]$id, [string]$status, [string]$text) { $l = '{0,-6} {1,-9} 
 # V0 provisioning: deploy dry-run harus 0 (semua langkah SESUAI)
 $deploy = Join-Path $PSScriptRoot 'Deploy-QuantLabVps.ps1'
 $psExe = (Get-Process -Id $PID).Path
-$plan = & $psExe -NoProfile -NonInteractive -File $deploy -ConfigPath $ConfigPath *>&1 | ForEach-Object { "$_" }
+$plan = & $psExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $deploy -ConfigPath $ConfigPath *>&1 | ForEach-Object { "$_" }
 $deployExit = $LASTEXITCODE
 $plan | Out-File -LiteralPath (Join-QlPath $out 'deploy-plan.txt') -Encoding utf8
 if ($deployExit -eq 0) { Row 'V0a' 'AUTO-PASS' 'Deploy dry-run: semua langkah SESUAI (exit 0)' } else { Row 'V0a' 'AUTO-FAIL' "Deploy dry-run exit $deployExit (lihat deploy-plan.txt)" }
 $cur = Get-QlCurrent
-if ($cur -and "$($cur.sha)" -eq "$($cfg.Candidate.Sha)") { Row 'V0b' 'AUTO-PASS' "current.json = Candidate.Sha $($cur.sha)" } else { Row 'V0b' 'AUTO-FAIL' 'current.json tidak sama dengan Candidate.Sha' }
+$sha = "$($cfg.Candidate.Sha)"
+$active = $cur -and $sha -match '^[0-9a-f]{40}$' -and $cur.sha -eq $sha -and
+    $cur.worktree -eq (Join-QlPath $P.Worktrees (Get-QlShaShort $sha)) -and
+    $cur.venv -eq (Join-QlPath $P.Venvs (Get-QlShaShort $sha))
+if ($active) { Row 'V0b' 'AUTO-PASS' "current.json = Candidate.Sha $($cur.sha)" } else { Row 'V0b' 'AUTO-FAIL' 'current.json tidak sama dengan Candidate.Sha' }
 Row 'V0c' 'MANUAL' 'tidak ada credential laptop di VPS: state.dpapi/client.oauth.json/login MT5 tidak disalin (pernyataan owner + daftar isi folder)'
 
 # V1 jam
@@ -44,7 +48,9 @@ if ($clk.Synced -and ($null -ne $clk.OffsetS) -and ([math]::Abs([double]$clk.Off
 } else { Row 'V1a' 'AUTO-FAIL' ("jam sekarang: sumber '{0}', synced {1}, offset {2}" -f $clk.Source, $clk.Synced, $clk.OffsetS) }
 if (-not $ClockCsv) { $ClockCsv = Join-QlPath $P.Evidence ("clock-series-{0}.csv" -f $env:COMPUTERNAME) }
 if (Test-Path -LiteralPath $ClockCsv) {
-    $series = @(Import-Csv -LiteralPath $ClockCsv)
+    $snapshot = Join-QlPath $out 'clock-series.csv'
+    Copy-Item -LiteralPath $ClockCsv -Destination $snapshot
+    $series = @(Import-Csv -LiteralPath $snapshot)
     $valid = @($series | Where-Object { $_.offset_s -ne '' })
     if ($valid.Count -ge 2) {
         $t0 = [datetime]::Parse($valid[0].utc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)
@@ -53,14 +59,16 @@ if (Test-Path -LiteralPath $ClockCsv) {
         $maxAbs = ($valid | ForEach-Object { [math]::Abs([double]::Parse($_.offset_s, [Globalization.CultureInfo]::InvariantCulture)) } | Measure-Object -Maximum).Maximum
         $unsynced = @($series | Where-Object { $_.synced -ne 'True' }).Count
         $boots = @($series | Select-Object -ExpandProperty boot_utc -Unique).Count
-        $ok = ($span -ge 24) -and ($maxAbs -lt $cfg.Time.TargetOffsetS) -and ($boots -ge 2)
+        $ok = ($span -ge 24) -and ($maxAbs -lt $cfg.Time.TargetOffsetS) -and ($boots -ge 2) -and
+            ($unsynced -eq 0) -and ($valid.Count -eq $series.Count) -and
+            (@($series | Where-Object { -not $_.boot_utc }).Count -eq 0)
         $st = 'AUTO-FAIL'; if ($ok) { $st = 'AUTO-PASS' }
         Row 'V1b' $st ("seri jam {0:N1} jam, {1} sampel, max |offset| {2:N4} s (< {3}), boot berbeda {4} (>= 2 = ada reboot), sampel tidak sinkron {5}" -f $span, $valid.Count, $maxAbs, $cfg.Time.TargetOffsetS, $boots, $unsynced)
     } else { Row 'V1b' 'AUTO-FAIL' "seri jam $ClockCsv kurang dari 2 sampel" }
 } else { Row 'V1b' 'AUTO-FAIL' "seri jam belum ada ($ClockCsv); jalankan Measure-QuantLabClock.ps1 >= 24 jam termasuk satu reboot" }
 
 # V2 preflight resmi, tanpa perubahan ambang
-if ($cur -and $cur.worktree) {
+if ($active -and $deployExit -eq 0) {
     $pre = Join-QlPath $cur.worktree 'tools\owner\preflight_native.ps1'
     $preOut = Join-QlPath $out 'preflight.txt'
     if ($ctx.Simulated) {
