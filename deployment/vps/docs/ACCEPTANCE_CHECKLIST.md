@@ -1,0 +1,43 @@
+# Checklist penerimaan Windows VPS (V0–V8)
+
+Dasar: protokol V0–V6 v1.74 §8.5, gate native yang berlaku (runbook L8, preflight resmi, runbook
+OA-NAT-03) dan status blocker v1.79 (PR #116). **Bukti VPS adalah kelas bukti tersendiri** ("VPS-native"),
+terpisah dari laptop-native dan hosted CI. Hasil VPS tidak menutup kegagalan laptop secara otomatis, dan
+riwayat kegagalan laptop tetap tercatat.
+
+AUTO = dinilai `Test-QuantLabVpsAcceptance.ps1`. MANUAL = owner menjalankan prosedur repo yang ada dan
+menyimpan bukti. **Tidak ada butir yang menutup blocker.** Penutupan hanya lewat review independen atas
+bukti + keputusan owner, dengan host disebut eksplisit.
+
+| ID | Butir | Blocker terkait | Cara | Kriteria lulus (sama dengan laptop, tanpa pelonggaran) | Bukti |
+|---|---|---|---|---|---|
+| V0a | Provisioning lengkap | — | AUTO | `Deploy-QuantLabVps.ps1` dry-run exit 0 (S01–S15 `[SESUAI]`) | `deploy-plan.txt` |
+| V0b | Penunjuk deployment | — | AUTO | `current.json` = `Candidate.Sha`; worktree bersih | `ringkasan.txt` |
+| V0c | Tanpa credential laptop | B4 | MANUAL | tidak ada `state.dpapi`/`client.oauth.json`/login MT5 yang disalin dari laptop; grant VPS baru | pernyataan owner + daftar folder |
+| V1a | Jam saat ini | **B22** | AUTO | W32Time bersumber NTP, \|offset\| ≤ 0,1 dtk | `ringkasan.txt` |
+| V1b | Seri jam | **B22**, CLK-BOOT-01 | AUTO atas CSV | ≥ 24 jam, max \|offset\| < 0,1 dtk, ≥ 1 reboot di dalam seri, tanpa resync manual | `clock-series-<host>.csv` |
+| V2 | Preflight resmi | B20 | AUTO | `tools/owner/preflight_native.ps1` exit 0, ambang tidak diubah (CPU ≤ 25%, RAM ≥ 2 GiB, C: ≥ 40 GiB, jam, NTP) | `preflight.txt` |
+| V3 | L8 native | **L8 / B20**, DC-IQA-01 | MANUAL | `l8_tanpa_agen.ps1` → `uji_l8_native.ps1` pada SHA ter-review: 1a lulus 0 yatim; 1b 3/3; **1c 0/30**; L1/L2 hanya gagal aman; langkah 3 suite penuh hijau; kontrol `060ab84` 10× berselang-seling gagal ≥ 1×. Agen/IDE di luar host VPS (PF-02) | folder `l8run_*`, `l8_*`, JUnit |
+| V4 | Recovery fail-closed | **B8 / B13** | MANUAL (bagian V3) | setiap kegagalan = `SDK_TIMEOUT` + `RECOVERY_SESSION_LOST`, 0 worker yatim, stop sesi fail-closed; penerimaan IQA | log `sdk_deadline … phase=` |
+| V5 | Drive sintetis | **B4 / OA-NAT-03** | MANUAL | lane A/B/C dengan grant baru di VPS, exit sesuai tabel runbook (75→76→75→0), `PUBLISHED`, 3 restore `RESTORE_SHA256_VERIFIED`, F0−F1 tanpa duplikat, settle v1→v2 sekali, 0 rahasia di trace; review independen | trace `*.jsonl`, transkrip |
+| V6 | Restore lintas mesin | **B7 / C1-25** | MANUAL | `Test-QuantLabManifest.ps1 -ExpectedManifestSha256` exit 0 di mesin **lain**; plus receipt N6/C1-20 dari jalur backup independen (S3, `backup_attest.py`) bila owner menyetujui. Drive saja = B7 tetap NOT ESTABLISHED | manifest + keluaran verifikasi |
+| V7 | MT5 read-only | B17 (tidak menutup) | MANUAL | DEMO, `trade_allowed=false`, `tradeapi_disabled=true`, zona server UTC+2 (musim dingin), spec `GOLD` sama dengan 11/14 Des; ping server dari VPS dicatat | JSON probe tersamar |
+| V8 | Pemulihan host | V6 v1.74 | MANUAL | reboot + putus RDP tidak menyalakan collector tanpa mandat: `wrapper.jsonl` = `NO_MANDATE` atau `REBOOT_REQUIRES_MANDATE_RENEWAL`; dengan mandat ber-`restart_sesudah_reboot`, collector menunggu jam sinkron dulu | `wrapper.jsonl`, `health-*.jsonl` |
+
+## Prasyarat masuk tiap butir MANUAL
+
+- **V3/V4:** review independen P1-01/02 sudah ada (#115); EDR-L8-01 disetujui (OWN-20261215-02);
+  perbaikan DC-IQA-01 sisa (3/30 di laptop 15 Des) dan L8-WRAP-01 sudah direview; izin run L8 baru dari
+  owner. Run yang gagal **tidak diulang** sampai lulus.
+- **V5:** izin owner per lane; folder Drive baru per lane; tanpa data nyata.
+- **V6:** izin owner terpisah (N-C9, manifest owner, restore lintas mesin) sesuai log v1.79.
+- **V7:** izin probe read-only; terminal login demo oleh owner.
+
+## Catatan host VPS yang berbeda dari laptop
+
+- Gate charger di `preflight_native.ps1` membaca `PowerLineStatus`. Di VM tanpa baterai nilainya biasanya
+  `Online`, tetapi bisa `Unknown` pada sebagian hypervisor. Bila V2 gagal **hanya** karena gate ini,
+  berhenti dan laporkan (DEP-C-01). Gate tidak boleh dilewati atau diubah tanpa penulis lain + review.
+- Resolusi jam dan penjadwalan vCPU berbeda dari laptop; hasil laptop tidak berlaku di VPS dan sebaliknya.
+- vCPU cloud adalah hyperthread. "4 vCPU non-burstable" ≈ 2 core fisik; bila V3 gagal karena kontensi,
+  kelas Ideal (6–8 vCPU) adalah variabel berikutnya, bukan pelonggaran kontrak.
