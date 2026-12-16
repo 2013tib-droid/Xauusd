@@ -1,0 +1,4 @@
+# Raw SHA-256 protocol pins and the matrix which binds them.
+/configs/phase_03b.v1.json -text
+/configs/phase_03c.v2.json -text
+/configs/research_execution_matrix.json -text

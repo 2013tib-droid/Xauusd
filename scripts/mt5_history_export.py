@@ -22,13 +22,8 @@ from scripts.hdr2_evidence import clock_for, contains, interval, load_evidence, 
 from scripts.probe_mt5_history import SPEC, TARGET_END, TARGET_START, timestamp
 
 SCHEMA = 2
-PROBE_DAYS = (
-    "2020-01-02", "2020-01-15", "2020-01-30",
-    "2020-03-02", "2020-03-09", "2020-03-30",
-    "2023-03-01", "2023-03-13", "2023-03-27",
-    "2025-03-03", "2025-03-10", "2025-03-31",
-    "2026-11-02", "2026-11-16", "2026-11-30",
-)
+DEV_START = datetime(2020, 1, 1, tzinfo=UTC)
+DEV_END = datetime(2023, 1, 1, tzinfo=UTC)
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 FIELDS = {
     "tick": {"time", "time_msc", "bid", "ask", "last", "volume", "flags", "volume_real"},
@@ -129,7 +124,7 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def save_rows(rows, kind, start, end, stage, mapping=None):
+def save_rows(rows, kind, start, end, stage, mapping=None, *, dev=False):
     lower, upper = epoch_ms(start), epoch_ms(end)
     offset = mapping["source_offset_minutes"] * 60_000 if mapping else 0
     result = {"clock_basis": "EVIDENCE_MAPPED" if mapping else "UNVERIFIED",
@@ -141,6 +136,17 @@ def save_rows(rows, kind, start, end, stage, mapping=None):
     fields = rows.dtype.names
     if not fields or not FIELDS[kind].issubset(fields):
         raise CaptureError("UNEXPECTED_SDK_SCHEMA")
+    # Validate the entire SDK batch before creating even a partial CSV.
+    if dev:
+        if not mapping:
+            raise CaptureError("CLOCK_UNVERIFIED")
+        for row in rows:
+            seconds = int(row["time"])
+            value = int(row["time_msc"]) if kind == "tick" else seconds * 1000
+            if (seconds != row["time"] or value // 1000 != seconds
+                    or (kind == "tick" and value != row["time_msc"])
+                    or not epoch_ms(DEV_START) <= lower <= value - offset < upper <= epoch_ms(DEV_END)):
+                raise CaptureError("DEV_BOUNDARY_VIOLATION")
     first = last = None
     with stage.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
@@ -193,30 +199,54 @@ def clock_sample(mt5, request, meta):
             "source_minus_host_ms": [stamp - epoch_ms(after), stamp - epoch_ms(now)]}
 
 
-APPROVALS = {"Probe": "ACQUIRE-HISTORICAL-PROBE", "Pilot": "ACQUIRE-BOUNDED-PILOT",
+APPROVALS = {"Dev": "ACQUIRE-DEV-2020-01-TO-2022-12", "Probe": "ACQUIRE-HISTORICAL-PROBE", "Pilot": "ACQUIRE-BOUNDED-PILOT",
              "Full": "ACQUIRE-2020-01-TO-2026-11"}
 
 
-PILOT_DAYS = ("2020-01-15", "2020-03-09", "2023-03-13", "2026-03-09", "2026-11-30")
+PILOT_DAYS = ("2020-01-15", "2020-03-09")
 
 
 def authorize_history(stage, approval, start, end, allowed_days=PILOT_DAYS):
     if not stage or APPROVALS.get(stage) != approval or stage not in APPROVALS:
         raise ValueError("Historical acquisition requires explicit stage approval")
-    if stage == "Full":
-        permitted = (start, end) == (TARGET_START, TARGET_END)
+    if (start.utcoffset() != timedelta(0) or end.utcoffset() != timedelta(0)
+            or not DEV_START <= start < end <= DEV_END or stage == "Full"):
+        raise ValueError("Only development history is enabled")
+    if stage == "Dev":
+        permitted = (start, end) == (DEV_START, DEV_END)
     else:
         permitted = (start.strftime("%Y-%m-%d") in allowed_days and start.hour == 14
                      and start.minute == start.second == start.microsecond == 0
                      and end - start == timedelta(minutes=5 if stage == "Probe" else 60))
-    if start.utcoffset() != timedelta(0) or end.utcoffset() != timedelta(0) or not permitted:
+    if not permitted:
         raise ValueError("Historical range exceeds stage approval")
+
+
+def dev_provenance(mandate, retention, zone):
+    fields = {"mandate_id": mandate, "retention_ref": retention, "source_zone": zone}
+    if any(not isinstance(v, str) or not v.strip() or v.upper().strip() in
+           {"UNKNOWN", "PENDING", "TBD"} or "<" in v for v in fields.values()):
+        raise ValueError("Dev requires owner mandate, retention and source zone references")
+    return {**fields, "operator": "owner", "provider": "XM MT5", "partition": "development",
+            "tool_sha256": sha256(Path(__file__)), "qualified": False}
+
+
+def check_dev_plan(plan):
+    if plan.get("stage") != "Dev":
+        return
+    meta = plan["provenance"]
+    if (plan["action"] != "acquire" or plan["kinds"] not in (["m1"], ["tick"], ["m1", "tick"])
+            or meta != dev_provenance(meta["mandate_id"], meta["retention_ref"], meta["source_zone"])):
+        raise ValueError("Invalid Dev plan")
 
 
 def capture_authorized(request):
     plan = request["approved_plan"]
     start, end = (datetime.fromisoformat(plan[field]) for field in ("start", "end"))
     authorize_history(plan["stage"], request["approval"], start, end)
+    check_dev_plan(plan)
+    if plan["stage"] == "Dev" and not request.get("mapping"):
+        raise ValueError("Dev requires clock evidence")
     lower, upper = (datetime.fromisoformat(request[field]) for field in ("start", "end"))
     kind = request["kind"]
     month = lower.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -264,6 +294,10 @@ def worker(request):
         request_shift = timedelta(minutes=mapping["request_offset_minutes"]) if mapping else timedelta()
         query_start = epoch_ms(start + request_shift)
         query_end = epoch_ms(end + request_shift)
+        dev = request["approved_plan"]["stage"] == "Dev"
+        if dev:
+            # MT5 uses inclusive endpoints in seconds.
+            query_end -= 1000
         if kind == "tick":
             rows = mt5.copy_ticks_range(request["symbol"], query_start // 1000, query_end // 1000,
                                        mt5.COPY_TICKS_ALL)
@@ -277,7 +311,7 @@ def worker(request):
             raise CaptureError("DISCONNECTED")
         if not account or (account.login, account.server) != (login, request["server"]):
             raise CaptureError("SESSION_CHANGED")
-        return {**save_rows(rows, kind, start, end, Path(request["stage"]), mapping),
+        return {**save_rows(rows, kind, start, end, Path(request["stage"]), mapping, dev=dev),
                 "sdk_request_start_epoch_ms": query_start, "sdk_request_end_epoch_ms": query_end}
     except CaptureError as error:
         return error.result
@@ -367,11 +401,8 @@ def stable_identity(meta):
 
 
 def windows(plan):
-    if plan["action"] == "probe":
-        for day in PROBE_DAYS:
-            start = datetime.fromisoformat(day + "T14:00:00+00:00")
-            yield start, start + timedelta(hours=1)
-        return
+    if plan["action"] != "acquire":
+        raise ValueError("Explicit acquisition window required")
     start = datetime.fromisoformat(plan["start"])
     end = datetime.fromisoformat(plan["end"])
     width = timedelta(minutes=plan["chunk_minutes"])
@@ -758,6 +789,8 @@ def capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout,
                            "start": start.isoformat(), "end": end.isoformat(),
                            "identity": plan["identity"], "mapping": mapping, "approved_plan": plan}, timeout)
         read_status = response["status"]
+        if read_status == "DEV_BOUNDARY_VIOLATION":
+            raise ValueError("Dev SDK batch outside approved interval")
         signature = (response.get("returned_rows"), response.get("sha256"))
         comparable = read_status in {"CLOCK_UNVERIFIED", "HISTORY_UNKNOWN", "UNEXPECTED_OUT_OF_WINDOW_ROWS"}
         stability = "UNKNOWN"
@@ -794,11 +827,18 @@ def capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout,
 def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runner=call_worker):
     manifest = root / "plan.json"
     intent = root / "initialization.json"
+    if "stage" not in plan and runner is call_worker:
+        raise ValueError("Missing acquisition stage")
+    check_dev_plan(plan)
     if "stage" in plan:
         if plan["destination"] != str(root) or plan["terminal"] != common["terminal"]:
             raise ValueError("Acquisition destination or terminal differs from the approved plan")
         authorize_history(plan["stage"], common.get("approval"),
                           datetime.fromisoformat(plan["start"]), datetime.fromisoformat(plan["end"]))
+    if plan.get("stage") == "Dev":
+        for start, end in windows(plan):
+            if not clock_for(plan["evidence"], start, end):
+                raise ValueError("Dev clock evidence incomplete or ambiguous")
     if any(redirected(path) for path in (root, manifest, intent)):
         raise ValueError("Linked acquisition plan is unsupported")
     if manifest.exists():
@@ -842,6 +882,7 @@ def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runne
     totals = {kind: {"rows": 0, "returned_rows": 0, "excluded_rows": 0,
                      "unexpected_excluded_rows": 0, "inclusive_upper_bound_rows": 0}
               for kind in plan["kinds"]}
+    files = []
     aborted = False
     for key, kind, start, end in jobs(plan):
         statuses = monthly.setdefault(start.strftime("%Y-%m"), {}).setdefault(kind, {})
@@ -856,6 +897,11 @@ def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runne
         else:
             entry = capture_chunk(root, key, kind, start, end, plan, plan_hash, common, timeout, attempts, previous, runner)
         status = entry["status"]
+        if plan.get("stage") == "Dev" and "file" in entry:
+            shift = clock_for(evidence, start, end)["source_offset_minutes"] * 60_000
+            files.append({**{k: entry[k] for k in ("file", "sha256", "bytes", "row_count", "kind")},
+                          "first_utc": utc_iso(entry["first_source_epoch_ms"] - shift),
+                          "last_utc": utc_iso(entry["last_source_epoch_ms"] - shift)})
         if status in {"DISCONNECTED", "FEED_IDENTITY_CHANGED", "SESSION_CHANGED", "AUTH_FAILURE", "AUTHORIZATION_REQUIRED",
                       "UNEXPECTED_BROKER_OR_SERVER", "UNSUPPORTED_PLATFORM", "MT5_UNAVAILABLE",
                       "LOCAL_IO_FAILURE", "SDK_PERMISSION_FAILURE", "INVALID_SYMBOL", "SYMBOL_NOT_VISIBLE",
@@ -872,6 +918,10 @@ def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runne
                "evidence_revision": plan.get("evidence", {}).get("revision"),
                "monthly_window_statuses": monthly, "missing_ratio": None,
                "coverage_verified": state == "COMPLETE"}
+    if plan.get("stage") == "Dev":
+        summary.update(provenance=plan["provenance"], plan_sha256=plan_hash, files=files,
+                       window_utc=[plan["start"], plan["end"]], kinds=plan["kinds"],
+                       exported_utc=datetime.now(UTC).isoformat(), qualified=False)
     atomic_json(root / "acquisition_summary.json", summary)
     return summary
 
@@ -894,6 +944,9 @@ def parser():
             command.add_argument("--resume", action="store_true")
             command.add_argument("--stage", choices=APPROVALS, required=True)
             command.add_argument("--approval", required=True)
+            command.add_argument("--mandate-id")
+            command.add_argument("--retention-ref")
+            command.add_argument("--source-zone")
         if action in {"probe", "acquire"}:
             command.add_argument("--start", required=True, type=timestamp)
             command.add_argument("--end", required=True, type=timestamp, help="Exclusive UTC minute")
@@ -944,6 +997,10 @@ def main(argv=None):
                 raise ValueError("The probe command requires Probe stage")
             authorize_history(args.stage, args.approval, args.start, args.end)
             plan.update(action="acquire", stage=args.stage)
+            if args.stage == "Dev":
+                if not args.evidence:
+                    raise ValueError("Dev requires clock evidence")
+                plan["provenance"] = dev_provenance(args.mandate_id, args.retention_ref, args.source_zone)
             common["approval"] = args.approval
             root = private_root(args.output)
             plan.update(destination=str(root), terminal=common["terminal"])

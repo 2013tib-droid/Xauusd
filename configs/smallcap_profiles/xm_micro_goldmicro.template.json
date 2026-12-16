@@ -14,5 +14,15 @@
  "financing_per_lot_night": null,
  "effective_date": "",
  "source": "",
- "qualified": false
+ "qualified": false,
+ "_native": {
+  "source": "reports/XAUUSD_NATIVE_ACCELERATION_VPS_TRANSITION_20261214.md",
+  "observed": "GOLDmicro absent on owner demo",
+  "verified_parameters": []
+ },
+ "_spread": "UNKNOWN: require observed bid/ask",
+ "_margin": "UNKNOWN",
+ "_swap_long": "UNKNOWN",
+ "_swap_short": "UNKNOWN",
+ "_synthetic": "xauusd.smallcap.run.ILLUSTRATIVE_SPEC only, not GOLDmicro"
 }

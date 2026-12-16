@@ -73,7 +73,7 @@ def main(argv=None):
         from .sintetis import gladi
         try:
             man = gladi(a.out, matriks=a.matriks, timeframe=tuple(a.tf), reps=a.reps, jalur=a.jalur)
-        except M.MatriksTidakSah as exc:
+        except (OSError, ValueError) as exc:
             print(f"MATRIKS TIDAK SAH: {exc}", file=sys.stderr)
             return 2
         for tf, v in man["timeframe"].items():

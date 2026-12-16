@@ -154,7 +154,7 @@ def history_approval(args):
 
 def bounds(day, probe=False):
     if day not in PILOTS:
-        raise ValueError("Select one of the five documented pilot dates.")
+        raise ValueError("Select one of the development pilot dates.")
     start = datetime.fromisoformat(day + "T14:00:00+00:00")
     return start, start + timedelta(minutes=5 if probe else 60)
 
@@ -162,9 +162,11 @@ def bounds(day, probe=False):
 def plans(args):
     authorization(args)
     if args.stage == "Full":
-        if args.window:
-            raise ValueError("Full uses the fixed January 2020 through November 2026 target.")
-        return [(mt5.TARGET_START, mt5.TARGET_END)]
+        raise ValueError("Mixed history disabled")
+    if args.stage == "Dev":
+        if args.window or not args.evidence:
+            raise ValueError("Dev requires fixed bounds and clock evidence")
+        return [(mt5.DEV_START, mt5.DEV_END)]
     return [bounds(day, args.stage == "Probe") for day in ([args.window] if args.window else PILOTS)]
 
 
@@ -191,6 +193,9 @@ def bind_run(root, name, source, request, resume):
 
 def xm(args, root):
     ranges = plans(args)
+    provenance = {}
+    if args.stage == "Dev":
+        provenance["provenance"] = mt5.dev_provenance(args.mandate_id, args.retention_ref, args.source_zone)
     approval = history_approval(args) if args.symbol else None
     if not args.symbol and (getattr(args, "run", None) or args.stage != "Probe"
                             or getattr(args, "approve_history", None) or getattr(args, "resume", False)):
@@ -213,12 +218,12 @@ def xm(args, root):
         raise ValueError("Specify a fresh -Run name to record historical probe evidence.")
     common["approval"] = approval
     kinds = ["m1", "tick"] if args.ticks else ["m1"]
-    required = (250 if args.ticks else 8) * GIB if args.stage == "Full" else GIB
+    required = (250 if args.ticks else 8) * GIB if args.stage == "Dev" else GIB
     storage(root, required)
     identity = mt5.stable_identity(meta)
     evidence = mt5.load_evidence(mt5.private_root(Path(args.evidence)), identity) if args.evidence else {}
     targets = [(child(root, f"{args.run}-{start:%Y%m%d}"), start, end) for start, end in ranges]
-    request = {"stage": args.stage, "terminal": common["terminal"], "kinds": kinds, "identity": identity,
+    request = {**provenance, "stage": args.stage, "terminal": common["terminal"], "kinds": kinds, "identity": identity,
                "ranges": [[start.isoformat(), end.isoformat()] for _, start, end in targets],
                "evidence_plan_sha256": mt5.plan_digest(evidence)}
     operation, _ = bind_run(root, args.run, "mt5", request, args.resume)
@@ -238,7 +243,7 @@ def xm(args, root):
         for target, start, end in targets:
             if not args.resume or not target.exists():
                 target.mkdir()
-            plan = {"schema": mt5.SCHEMA, "action": "acquire", "start": start.isoformat(),
+            plan = {**provenance, "schema": mt5.SCHEMA, "action": "acquire", "start": start.isoformat(),
                     "end": end.isoformat(), "stage": args.stage, "chunk_minutes": 60 if args.ticks else 360,
                     "destination": str(target), "terminal": common["terminal"],
                     "kinds": kinds, "identity": identity, "evidence": evidence}
@@ -518,7 +523,7 @@ def parser():
             command.add_argument("--window", choices=PILOTS)
             command.add_argument("--authorize-full")
             command.add_argument("--approve-history")
-            choices = {"probe": ("Probe",), "acquire": ("Pilot", "Full"),
+            choices = {"probe": ("Probe",), "acquire": ("Pilot", "Dev"),
                        "jforex": ("Pilot", "Probe", "Full")}[name]
             command.add_argument("--stage", choices=choices, default=choices[0])
         if name in ("preflight", "probe", "acquire"):
@@ -529,6 +534,10 @@ def parser():
             command.add_argument("--ticks", action="store_true" if name == "acquire" else "store_false",
                                  default=False, help=argparse.SUPPRESS if name == "probe" else None)
             command.add_argument("--evidence")
+            if name == "acquire":
+                command.add_argument("--mandate-id")
+                command.add_argument("--retention-ref")
+                command.add_argument("--source-zone")
         if name == "jforex":
             command.add_argument("--client-build")
         if name in ("preflight", "jforex"):

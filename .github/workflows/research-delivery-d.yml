@@ -1,0 +1,26 @@
+name: Research D synthetic regression
+on:
+  push:
+    branches: [delivery/20261216-d-research]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt tzdata
+      - run: python -m pytest -q tests/test_delivery_d.py tests/test_riset_masukan.py tests/test_riset_matriks.py tests/test_smallcap.py

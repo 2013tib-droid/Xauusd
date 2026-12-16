@@ -6,6 +6,8 @@ import hashlib
 import json
 import math
 
+from xauusd.kualifikasi.manifest import tolak_kunci_ganda
+
 NUMERIC = ("contract_size", "min_lot", "lot_step", "max_lot", "leverage", "stop_out_level",
            "commission_per_lot_side", "slippage", "financing_per_lot_night")
 
@@ -69,14 +71,14 @@ class BrokerSpec:
     @classmethod
     def load(cls, path):
         with open(path, encoding="utf-8") as f:
-            raw = json.load(f)
+            raw = json.load(f, object_pairs_hook=tolak_kunci_ganda)
         # Kunci berawalan "_" adalah anotasi (catatan, simbol, hasil cek export), bukan parameter spec;
         # tidak ikut digest. Kunci lain yang tak dikenal tetap ditolak dataclass (TypeError).
         raw = {k: v for k, v in raw.items() if not k.startswith("_")}
         if not isinstance(raw.get("qualified", False), bool):
             raise ValueError(f"qualified harus boolean true/false, bukan {raw['qualified']!r}")
-        if raw.get("qualified") and "financing_per_lot_night" not in raw:
-            raise ValueError("spec qualified harus mengisi financing_per_lot_night secara eksplisit")
+        if "financing_per_lot_night" not in raw:
+            raise ValueError("spec harus mengisi financing_per_lot_night secara eksplisit")
         spec = cls(**raw)
         if spec.qualified and spec.qualification_problems():
             raise ValueError("spec qualified: true tetapi tidak lengkap: " + "; ".join(spec.qualification_problems()))

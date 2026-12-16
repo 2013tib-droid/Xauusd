@@ -26,6 +26,7 @@ from pathlib import Path
 import re
 
 from xauusd.kualifikasi import kesiapan
+from xauusd.kualifikasi.manifest import tolak_kunci_ganda
 from xauusd.research.config import EXPERIMENTS, TIMEFRAMES
 from xauusd.research.phase03c.protocol import HOLDOUT_START, Blocked, load_config, qualification_gate
 
@@ -51,7 +52,7 @@ def sha256_berkas(path):
 def muat(path=BAWAAN):
     path = Path(path)
     raw = path.read_bytes()
-    doc = json.loads(raw.decode("utf-8"), parse_constant=_tolak_konstanta)
+    doc = json.loads(raw.decode("utf-8"), object_pairs_hook=tolak_kunci_ganda, parse_constant=_tolak_konstanta)
     if not isinstance(doc, dict):
         raise MatriksTidakSah("matriks harus objek JSON")
     return doc, hashlib.sha256(raw).hexdigest()
@@ -87,6 +88,9 @@ def validasi(doc, *, root=ROOT):
     if doc.get("skema") != SKEMA:
         return ["skema tidak dikenal"]
 
+    for key in ("periode", "keluarga", "seleksi", "target", "akun"):
+        if not isinstance(doc.get(key), dict):
+            return [f"{key} harus objek"]
     pin = doc.get("pin")
     if not isinstance(pin, dict) or set(pin) != {"configs/phase_03c.v2.json", "configs/phase_03b.v1.json"}:
         salah.append("pin wajib tepat phase_03c.v2 dan phase_03b.v1")
@@ -106,7 +110,7 @@ def validasi(doc, *, root=ROOT):
     jendela = doc.get("jendela")
     if not isinstance(jendela, dict) or any(jendela.get(k) != proto.get(k)
                                             for k in ("development", "validation", "holdout")):
-        salah.append("jendela berbeda dari protokol phase_03c.v2")
+        return salah + ["jendela berbeda dari protokol phase_03c.v2"]
     elif _tanggal(jendela["holdout"][0]) != HOLDOUT_START.date():
         salah.append("awal holdout berbeda dari HOLDOUT_START")
     periode = doc.get("periode") or {}
@@ -137,8 +141,19 @@ def validasi(doc, *, root=ROOT):
     sel = doc.get("sel")
     if not isinstance(sel, list) or not sel:
         return salah + ["sel kosong"]
+    # Alternate matrix paths may change descriptions, never prerequisites or pins.
+    frozen, _ = muat()
+    if pin != frozen["pin"]:
+        salah.append("pin berbeda dari matriks bawaan")
+    fields = ("id", "tahap", "tf", "jendela", "modal_awal_usd", "gate")
+    def schedule(cells):
+        return [[s.get(k) for k in fields] for s in cells if isinstance(s, dict)]
+    if schedule(sel) != schedule(frozen["sel"]):
+        salah.append("urutan, jendela atau gate sel berbeda dari matriks beku")
     ids = [s.get("id") if isinstance(s, dict) else None for s in sel]
-    if len(set(ids)) != len(ids) or any(not isinstance(i, str) for i in ids):
+    if any(not isinstance(i, str) for i in ids):
+        return salah + ["id sel tidak sah"]
+    if len(set(ids)) != len(ids):
         salah.append("id sel ganda atau tidak sah")
     urutan = {}
     for i, s in enumerate(sel):
@@ -169,7 +184,7 @@ def validasi(doc, *, root=ROOT):
         if s.get("tahap") == "R3" and s.get("modal_awal_usd") not in CAPITAL_LADDER:
             salah.append(f"{sid}: modal_awal_usd di luar tangga modal")
         urutan[sid] = i
-    r3 = sorted(s.get("modal_awal_usd") for s in sel if isinstance(s, dict) and s.get("tahap") == "R3")
+    r3 = list(s.get("modal_awal_usd") for s in sel if isinstance(s, dict) and s.get("tahap") == "R3")
     if r3 != list(CAPITAL_LADDER):
         salah.append("sel R3 harus mencakup seluruh tangga modal tepat sekali (tidak ada yang disembunyikan)")
     if sum(1 for s in sel if isinstance(s, dict) and s.get("jendela") == "holdout") != 1:
@@ -186,7 +201,7 @@ def _artefak(dir_, sel_id, matriks_sha):
     if not p.is_file():
         return False, f"{p} tidak ada"
     try:
-        m = json.loads(p.read_text(encoding="utf-8"), parse_constant=_tolak_konstanta)
+        m = json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=tolak_kunci_ganda, parse_constant=_tolak_konstanta)
     except (OSError, ValueError) as exc:
         return False, f"manifest {sel_id} tidak terbaca: {exc}"
     if not isinstance(m, dict) or m.get("sel") != sel_id or m.get("status") != SELESAI:
@@ -202,7 +217,7 @@ def cek_mandat(path, *, seleksi_sha=None):
     if path is None or not Path(path).is_file():
         return False, "mandat holdout owner tidak ada"
     try:
-        m = json.loads(Path(path).read_text(encoding="utf-8"), parse_constant=_tolak_konstanta)
+        m = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=tolak_kunci_ganda, parse_constant=_tolak_konstanta)
     except (OSError, ValueError) as exc:
         return False, f"mandat tidak terbaca: {exc}"
     masalah = []
@@ -248,9 +263,10 @@ def kumpulkan_gate(*, matriks_sha, checklist=kesiapan.BAWAAN, artefak=None, mand
     seleksi_sha = None
     if artefak is not None:
         p = Path(artefak) / "R2" / "manifest.json"
-        if p.is_file():
+        if _artefak(artefak, "R2", matriks_sha)[0]:
             try:
-                seleksi_sha = json.loads(p.read_text(encoding="utf-8")).get("seleksi_sha256")
+                seleksi_sha = json.loads(p.read_text(encoding="utf-8"),
+                                         object_pairs_hook=tolak_kunci_ganda).get("seleksi_sha256")
             except (OSError, ValueError):
                 seleksi_sha = None
 
@@ -267,6 +283,8 @@ def kumpulkan_gate(*, matriks_sha, checklist=kesiapan.BAWAAN, artefak=None, mand
         if jenis == "A":
             return _artefak(artefak, ident, matriks_sha)
         if g == "H:MANDAT":
+            if not isinstance(seleksi_sha, str) or not _HEX64.fullmatch(seleksi_sha):
+                return False, "seleksi R2 beku belum tersedia"
             return cek_mandat(mandat_holdout, seleksi_sha=seleksi_sha)
         if g == "C:HOLDOUT":
             return cek_kode_holdout()
