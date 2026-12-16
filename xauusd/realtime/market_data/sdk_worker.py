@@ -180,6 +180,7 @@ class SDKWorker:
         self.close_job = None
         self.timeout_phases = Counter()
         self.startup_ns = None
+        self.generation_requests = 0
 
     @property
     def failures(self):
@@ -219,6 +220,7 @@ class SDKWorker:
         if self.generations:
             self.restarts += 1
         self.generations += 1
+        self.generation_requests = 0
         reason = self._await_ready(pipe, process, deadline)
         if reason is not None:
             LOG.debug("sdk_startup outcome=%s elapsed_ns=%s budget_ns=%s",
@@ -285,14 +287,6 @@ class SDKWorker:
         except Exception:
             result.put(None)
 
-    def _exchange(self, pipe, payload, result):
-        try:
-            pipe.send_bytes(payload)
-        except (OSError, EOFError):
-            result.put(None)
-        else:
-            self._receive(pipe, result)
-
     def request(self, operation, *params, timeout):
         if self.stop.is_set():
             raise AdapterError("SDK_STOPPING")
@@ -309,7 +303,18 @@ class SDKWorker:
         try:
             self.delivery = None
             self.progress[:] = (0, 0, 0, 0)
-            self.reader = Thread(target=self._exchange, args=(self.pipe, payload, result), daemon=True)
+            # DC-IQA-01 (Paket B, 16 Des): the request goes on the wire from the
+            # calling thread, *before* the reply reader exists. Creating and
+            # scheduling a new thread (and the GIL hand-off to it) used to sit
+            # between ``dispatched`` and the child's first byte, inside the
+            # deadline; under CPU contention that hop alone cost 3-9 ms on Linux.
+            # The send cannot block: one outstanding request per generation and
+            # a frame <= MAX_REQUEST fit in the smallest pipe buffer
+            # (multiprocessing BUFSIZE 8192 on Windows); a dead child raises
+            # OSError/EOFError -> SDK_INTERRUPTED_IPC. The deadline is unchanged.
+            self.pipe.send_bytes(payload)
+            self.generation_requests += 1
+            self.reader = Thread(target=self._receive, args=(self.pipe, result), daemon=True)
             self.reader.start()
             while not self.stop.is_set() and (remaining := (deadline - _clock_ns()) / 1e9) > 0:
                 try:
@@ -354,13 +359,19 @@ class SDKWorker:
             token, started, finished, serialized = progress = tuple(self.progress[:])
             phase = timeout_phase(self.token, progress, dispatched, deadline)
             self.timeout_phases[phase] += 1
+            # ``generation``/``request`` locate the timeout inside its spawn
+            # generation: 4 of 6 native failures on 15 Dec hit the first
+            # recovery of a fresh worker. ``worker_started_ns`` is the
+            # admission time; phase=execution only says the child had begun.
             LOG.debug("sdk_deadline operation=%s recovery=%s phase=%s deadline_ns=%s elapsed_ns=%s "
-                      "worker_started_ns=%s worker_finished_ns=%s worker_serialized_ns=%s",
+                      "worker_started_ns=%s worker_finished_ns=%s worker_serialized_ns=%s "
+                      "generation=%s request=%s",
                       operation, operation == "pages" and params[2] == 4, phase, int(timeout * 1e9),
                       _clock_ns() - dispatched,
                       started - dispatched if token == self.token and started >= dispatched else None,
                       finished - dispatched if token == self.token and finished >= dispatched else None,
-                      serialized - dispatched if token == self.token and serialized >= dispatched else None)
+                      serialized - dispatched if token == self.token and serialized >= dispatched else None,
+                      self.generations, self.generation_requests)
         self._failed("SDK_STOPPING" if self.stop.is_set() else "SDK_TIMEOUT")
 
     def _failed(self, reason):

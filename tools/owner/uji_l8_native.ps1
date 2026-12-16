@@ -85,9 +85,12 @@ function Invoke-Run([string]$tag, [string[]]$targets) {
   $orphans = @(Get-Orphans)
   $deadline = @(Select-String -Path $log -Pattern 'sdk_deadline' -ErrorAction SilentlyContinue)
   $phases = ($deadline | ForEach-Object { if ($_.Line -match 'phase=(\w+)') { $Matches[1] } }) -join ','
+  # Admission (ms) tiap timeout: phase=execution saja tidak membedakan admission dari eksekusi molor.
+  $adm = ($deadline | Where-Object { $_.Line -match '^\d+ xauusd' } | ForEach-Object {
+      if ($_.Line -match 'worker_started_ns=(\d+)') { '{0:N1}' -f ([double]$Matches[1] / 1e6) } else { 'None' } }) -join ','
   $stopped = @(Select-String -Path $log -Pattern 'collector_stopped reason=RECOVERY_SESSION_LOST' -ErrorAction SilentlyContinue).Count
-  $line = "{0} {1:HH:mm:ss} exit={2} {3:N1}s ram_free={4:N2}GiB cpu={5}% sdk_deadline={6} phases=[{7}] session_lost={8} orphans={9}" -f `
-      $tag, $t0, $code, ((Get-Date) - $t0).TotalSeconds, ($os.FreePhysicalMemory / 1MB), $cpu, $deadline.Count, $phases, $stopped, $orphans.Count
+  $line = "{0} {1:HH:mm:ss} exit={2} {3:N1}s ram_free={4:N2}GiB cpu={5}% sdk_deadline={6} phases=[{7}] admission_ms=[{10}] session_lost={8} orphans={9}" -f `
+      $tag, $t0, $code, ((Get-Date) - $t0).TotalSeconds, ($os.FreePhysicalMemory / 1MB), $cpu, $deadline.Count, $phases, $stopped, $orphans.Count, $adm
   Say $line
   $summary.Add($line)
   foreach ($o in $orphans) { $summary.Add("  ORPHAN pid=$($o.ProcessId) cmd=$($o.CommandLine)") }
@@ -153,6 +156,8 @@ if ($step1 -and -not $TanpaSuitePenuh) {
 }
 
 $summary | Out-File -Encoding utf8 (Join-Path $evidence 'ringkasan.txt')
+# Analisis read-only admission vs eksekusi per recovery (tools\owner\analisis_l8_log.py, stdlib).
+& $py (Join-Path $repo 'tools\owner\analisis_l8_log.py') $evidence --json (Join-Path $evidence 'analisis_l8.json') *> (Join-Path $evidence 'analisis_l8.txt')
 Get-ChildItem $evidence -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object {
   "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
 } | Out-File -Encoding ascii (Join-Path $evidence 'SHA256SUMS.txt')
