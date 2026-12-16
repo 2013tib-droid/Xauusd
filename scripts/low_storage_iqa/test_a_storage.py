@@ -364,17 +364,39 @@ def test_java_bounded_resume_after_stop_is_identical(desk):
 # ---------------------------------------------------------------- legacy 250 GiB gate
 
 def test_legacy_full_gate_preserved():
-    source = (lsiqa.CANDIDATE / "scripts" / "windows" / "winprep.py").read_text()
-    assert "(250 if args.ticks else 8) * GIB if args.stage == \"Full\"" in source
+    """HIST-EXP-01 retains the bulk budget on Dev and refuses mixed Full."""
+    from types import SimpleNamespace
+    from scripts.windows import winprep
+
+    source = (lsiqa.CANDIDATE / "scripts" / "windows" / "winprep.py").read_text(encoding="utf-8")
+    assert '(250 if args.ticks else 8) * GIB if args.stage == "Dev"' in source
     assert "storage(root, 250 * GIB)" in source
-    git = shutil.which("git")
+    with pytest.raises(ValueError, match="Mixed history disabled"):
+        winprep.plans(SimpleNamespace(stage="Full", authorize_full=winprep.APPROVAL, window=None))
+
+    git = ["git", "-C", str(lsiqa.CANDIDATE)]
     base = "3eb7bd9a3f6eb6c228287c0b916f04819af2755b"
-    if not git or subprocess.run([git, "-C", str(lsiqa.CANDIDATE), "cat-file", "-e", base],
-                                 capture_output=True).returncode:
-        pytest.skip("baseline history unavailable")
-    diff = subprocess.run([git, "-C", str(lsiqa.CANDIDATE), "diff", "--quiet", base, "HEAD", "--",
-                           "scripts/windows", "scripts/mt5_history_export.py", "scripts/validate_broker_history.py"])
-    assert diff.returncode == 0
+    legacy = subprocess.check_output([*git, "show", base + ":scripts/windows/winprep.py"])
+    assert b'(250 if args.ticks else 8) * GIB if args.stage == "Full"' in legacy
+
+    # Exact post-images from cf4073b for the four affected paths in this check.
+    # Keep the original path scope, including new files and mode changes.
+    expected = {
+        "scripts/mt5_history_export.py": "71ee9b50681c70805e680c50c1c01004b468744f",
+        "scripts/windows/02_xm_acquire.ps1": "e28ac4976797106a9e8e0a6eadd1708880482d0d",
+        "scripts/windows/test_winprep.py": "5939e3b51dc89847483f64132cd969ecdfcd6079",
+        "scripts/windows/winprep.py": "d0fe70de0c18b7f82edcabc664374d347fcd08e6",
+    }
+    diff = subprocess.check_output([*git, "diff", "--raw", "--no-abbrev", "--no-renames",
+                                    base, "HEAD", "--", "scripts/windows", "scripts/mt5_history_export.py",
+                                    "scripts/validate_broker_history.py"], text=True)
+    actual = {}
+    for row in diff.splitlines():
+        metadata, name = row.split("\t")
+        before, after, _, blob, status = metadata.split()
+        assert (before, after, status) == (":100644", "100644", "M")
+        actual[name] = blob
+    assert actual == expected
 
 
 def test_prepare_admits_before_any_native_prerequisite(tmp_path, monkeypatch):

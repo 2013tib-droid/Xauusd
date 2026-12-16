@@ -97,7 +97,19 @@ jobs:
           git diff --exit-code "$canonical" HEAD -- tests/data_pipeline tests/phase02b_int tests/phase02b_int_cal tests/phase02b_int_iqa
           git merge-base --is-ancestor "$base" HEAD
           git -c core.whitespace=cr-at-eol diff --check "$base" HEAD -- scripts xauusd/data_pipeline data
-          git diff --exit-code "$base" HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r1_iqa scripts/winprep_r2 scripts/winprep_r3 scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py xauusd/data_pipeline data
+          # HIST-EXP-01 (PR #117, cf4073b). Build the expected tree from the
+          # audited base plus six exact blobs. No path exemptions or HEAD-derived pins.
+          # A temporary index also works after squash/rebase merges.
+          pin_dir=$(mktemp -d)
+          export GIT_INDEX_FILE="$pin_dir/index"
+          git read-tree "$base"
+          git update-index --add --cacheinfo 100644,71ee9b50681c70805e680c50c1c01004b468744f,scripts/mt5_history_export.py
+          git update-index --add --cacheinfo 100644,642c58ec0a30b2fe677a823dd49a34bead7ae996,scripts/test_phase_02b_hdr2.py
+          git update-index --add --cacheinfo 100644,ab1cda58d7e6aa175aa3aba53637ade974f1870e,scripts/test_phase_02b_hdr2_r1.py
+          git update-index --add --cacheinfo 100644,e28ac4976797106a9e8e0a6eadd1708880482d0d,scripts/windows/02_xm_acquire.ps1
+          git update-index --add --cacheinfo 100644,5939e3b51dc89847483f64132cd969ecdfcd6079,scripts/windows/test_winprep.py
+          git update-index --add --cacheinfo 100644,d0fe70de0c18b7f82edcabc664374d347fcd08e6,scripts/windows/winprep.py
+          git diff --exit-code --cached HEAD -- scripts/windows scripts/hdr2_evidence.py scripts/mt5_history_export.py scripts/probe_mt5_history.py scripts/validate_broker_history.py scripts/winprep_iqa scripts/winprep_r1_iqa scripts/winprep_r2 scripts/winprep_r3 scripts/test_phase_02b_hdr2.py scripts/test_phase_02b_hdr2_r1.py xauusd/data_pipeline data
       - run: python -m pip install -r requirements-drive-oauth.txt -r requirements-low-storage-backup.txt "numpy==2.3.5" "pandas==2.2.3" "pytest==8.4.2" "pyarrow==21.0.0" "duckdb==1.4.3" "PyYAML==6.0.3" "tzdata==2026.6"
       - name: Synthetic low-storage and HDR2 regression
         if: matrix.suite == 'core'

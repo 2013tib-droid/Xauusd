@@ -48,6 +48,10 @@ def _ringkas_arm(arm):
 
 def gladi(out, *, matriks=BAWAAN, timeframe=(5, 15), reps=2, jalur=200):
     """Jalankan gladi sintetis dan tulis `<out>/manifest.json` + `<out>/<tf>/<sel>.json`."""
+    if (not timeframe or any(type(tf) is not int or tf not in (5, 15) for tf in timeframe)
+            or len(set(timeframe)) != len(timeframe)
+            or any(type(n) is not int or n < 1 for n in (reps, jalur))):
+        raise MatriksTidakSah("timeframe unik M5/M15 dan jalur/reps positif wajib")
     doc, matriks_sha = muat(matriks)
     salah = validasi(doc)
     if salah:
@@ -58,6 +62,7 @@ def gladi(out, *, matriks=BAWAAN, timeframe=(5, 15), reps=2, jalur=200):
     manifest = {"label": LABEL, "status": "GLADI_SINTETIS", "matriks_sha256": matriks_sha,
                 "pin": doc["pin"], "git_head": _git_head(), "python": platform.python_version(),
                 "numpy": np_version, "seed": doc["akun"]["seed"], "jalur": jalur, "reps": reps,
+                "spec_sha256": ILLUSTRATIVE_SPEC.digest(),
                 "spec": "ILLUSTRATIVE_SPEC (tidak qualified)", "timeframe": {}}
     for tf in timeframe:
         units = make_bridged_units(timeframe=tf, reps=reps)
@@ -69,8 +74,10 @@ def gladi(out, *, matriks=BAWAAN, timeframe=(5, 15), reps=2, jalur=200):
                        "arm": [_ringkas_arm(a) for a in rep["arms"]]}
             dest = out / f"M{tf}" / f"{s['id']}.json"
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(json.dumps(rep, indent=1, default=float, sort_keys=True) + "\n", encoding="utf-8")
-            sel_out[s["id"]] = {"laporan_sha256": _digest(rep), "ringkas": ringkas,
+            payload = (json.dumps(rep, indent=1, default=float, sort_keys=True, allow_nan=False) + "\n").encode()
+            dest.write_bytes(payload)
+            sel_out[s["id"]] = {"berkas_sha256": hashlib.sha256(payload).hexdigest(),
+                                "laporan_sha256": _digest(rep), "ringkas": ringkas,
                                 "arm": len(rep["arms"]),
                                 "stress": sorted(rep["arms"][0]["chronological_stress"]) if rep["arms"] else []}
         manifest["timeframe"][f"M{tf}"] = {"units_sha256": units.digest, "unit": len(units),

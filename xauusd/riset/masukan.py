@@ -72,13 +72,13 @@ def _tolak_holdout(stamp):
 
 def lilin(row, timeframe):
     tf = row.get("timeframe_minutes")
-    if tf not in TF_SAH or tf not in (1, timeframe):
+    if type(tf) is not int or tf not in TF_SAH or tf not in (1, timeframe):
         raise ValueError(f"timeframe_minutes {tf!r} bukan M1 atau M{timeframe}")
     mulai = _stempel(row.get("bar_start_utc"), "bar_start_utc")
     akhir = _stempel(row.get("bar_end_utc"), "bar_end_utc")
     ada = _stempel(row.get("available_at_utc"), "available_at_utc")
     _tolak_holdout(max(akhir, ada))
-    flags = row.get("quality_flags") or []
+    flags = row.get("quality_flags")
     if not isinstance(flags, (list, tuple)) or not all(isinstance(f, str) for f in flags):
         raise ValueError("quality_flags harus daftar string")
     lengkap = row.get("is_complete") is True and not (set(flags) & FLAG_PENGHALANG)
@@ -101,8 +101,13 @@ def tick_ke_input(rows):
         if ask < bid:
             raise ValueError(f"bid > ask pada tick {ts.isoformat()}")
         seq = r.get("source_sequence")
-        if isinstance(seq, bool) or not isinstance(seq, int):
+        if type(seq) is not int or seq < 0:
             raise ValueError("source_sequence wajib int")
+        if r.get("quality_flags", []) != []:
+            raise ValueError("tick dengan quality_flags belum bersih")
+        if "spread" in r and (type(r["spread"]) not in (int, float, Decimal)
+                              or not math.isclose(float(r["spread"]), ask - bid, abs_tol=1e-10)):
+            raise ValueError("spread tidak sesuai bid/ask")
         siap.append((ts, seq, bid, ask))
     siap.sort(key=lambda t: (t[0], t[1]))
     out, prev, n = [], None, 0

@@ -61,8 +61,9 @@ def test_full_authorization_before_broker_access(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="requires explicit"):
         w.xm(args, tmp_path)
     args.authorize_full = w.APPROVAL
-    assert w.plans(args) == [(mt5.TARGET_START, mt5.TARGET_END)]
-    assert len(w.plans(SimpleNamespace(stage="Pilot", authorize_full=None, window=None))) == 5
+    with pytest.raises(ValueError, match="Mixed history"):
+        w.plans(args)
+    assert len(w.plans(SimpleNamespace(stage="Pilot", authorize_full=None, window=None))) == 2
 
 
 @pytest.mark.parametrize("state", ["AUTH_FAILURE", "AMBIGUOUS", "LIVE"])
@@ -102,7 +103,7 @@ def test_raw_integrity_and_invalid_manifest(tmp_path):
 
 
 def test_empty_partial_and_interrupted_resume(tmp_path):
-    start, end = w.bounds("2026-03-09", probe=True)
+    start, end = w.bounds("2020-03-09", probe=True)
     plan = {"schema": 2, "action": "acquire", "start": start.isoformat(), "end": end.isoformat(),
             "chunk_minutes": 60, "kinds": ["m1"], "identity": {}, "evidence": {}}
     rows = np.array([(mt5.epoch_ms(start) // 1000, 2000, 2010, 1990, 2005, 1, 1, 0)],

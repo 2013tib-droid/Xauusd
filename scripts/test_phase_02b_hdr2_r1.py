@@ -449,11 +449,12 @@ def test_worker_keeps_request_offset_separate_from_source_offset(tmp_path, monke
     terminal = Terminal()
     monkeypatch.setattr(export.sys, "platform", "win32")
     monkeypatch.setattr(export.importlib, "import_module", lambda _: terminal)
-    lower = START.replace(hour=14)
+    lower = datetime(2020, 3, 9, 14, tzinfo=UTC)
     start = export.epoch_ms(lower)
     end = lower + timedelta(minutes=5)
     mapping = fixture_clock()["clock"][1]
-    mapping.update(source_offset_minutes=180, request_offset_minutes=120)
+    mapping.update(start="2020-03-01T00:00:00Z", end="2020-04-01T00:00:00Z",
+                   source_offset_minutes=180, request_offset_minutes=120)
     source_tick = start + 180 * 60_000
 
     def response(symbol, lower, upper, flags):
