@@ -1,11 +1,17 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.80 | Updated: 16 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.81 | Updated: 16 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**16 Desember 2026 · v1.81 · Paket A · 13/17 · NO-GO.** #116 masuk main di f33e5af721c68c1fa7706911ca05da0a9df214d5 ([uji PR lulus](https://github.com/2013tib-droid/Xauusd/actions/runs/49705138729)). Rekonsiliasi laporan cabang delivery/20261216-a-reports, tanpa penerimaan kode lintas paket.
+
+- [C #118](https://github.com/2013tib-droid/Xauusd/blob/a860c6d0e7517df73041f5a238073528c6b1c100/reports/DELIVERY_C_VPS_20261216.md) melaporkan 65/65 tes sintetis. V0–V8 Windows Server belum terbukti. Tidak ada izin penyediaan VPS, perubahan B22/L8 atau bukti restore B7.
+- [D #117](https://github.com/2013tib-droid/Xauusd/blob/cf4073b083812d5d13dfbdd3c332409a91e61f9d/reports/DELIVERY_D_RESEARCH_20261216.md) melaporkan 169 tes per OS untuk WIN-PIN-01 dan HIST-EXP-01 beserta pemeriksaan riset. [Sembilan job low-storage gagal](https://github.com/2013tib-droid/Xauusd/actions/runs/49706533662) karena enam jalur terlindungi. Pemilik baseline 3eb7bd9 perlu meninjau perubahan tersebut. Pin tetap berlaku. Data 0/16 VERIFIED dan matriks 0/11 READY.
+- Belum ada laporan baru Paket B saat pemeriksaan. B22/B20/L8 dan B8/B13 tetap gagal native. OA-NAT-03/B4 dan B7/C1-25 tetap terbuka.
+
 **16 Desember 2026 · v1.80 · Fase 6 terbuka · 13/17 · NO-GO.** [Paket A](reports/PAKET_A_20261216.md) · PR #116 · claude/native-delivery-20261215 · main 963f084573564c11e21d97a2a9579061353c1d53 · bukti e475301c8d471424da3c92fabe46ca6bc2a1c078 ([uji lulus](https://github.com/2013tib-droid/Xauusd/actions/runs/49683584133)). Manifest 54/54, enam trace ditinjau. Tambahan satu kelompok dari comparator sintetis. DOC-B7-01 CLOSED di dua runbook. B4, B22/B20/L8, B8/B13 dan B7/C1-25 tetap terbuka. EDR-L8-01 disetujui, ENV-PWSH-01 PASS native. Belum ada laporan baru B/C/D saat rekonsiliasi.
 
 **15–16 Desember 2026 · v1.79 · NATIVE-DELIVERY-20261215 · Fase 6 terbuka · 12/17 · NO-GO.** Kandidat = main `963f084573564c11e21d97a2a9579061353c1d53` (#115, CI hijau). Owner memutuskan pin SHA, **EDR-L8-01 disetujui**, izin Drive A/B/C sintetis, urutan L8 lalu Drive, dan L8 berjalan sesuai preflight meski B22 belum memenuhi syarat (OWN-20261215-01..05). **Drive OA-NAT-03 native PASS lane A, B, C**: A7 resume terbit, B1–B7 exit 75/76/75/0/2, C1 putus koneksi dilanjutkan dari offset, 3 restore `RESTORE_SHA256_VERIFIED`, F0−F1 tanpa duplikat, settle H1 v1→v2 sekali, 0 rahasia di trace. B4 menunggu review independen trace. **L8 FAIL, tidak diulang**: 1a/1b lulus, DC-IQA-01 3/30 (fase `execution`), L1 2/5 dan L2 1/5 fail-closed tanpa worker yatim, suite penuh tidak dijalankan, Chrome terbuka selama run (L8-WRAP-01). ENV-PWSH-01 native 15 lulus. **B22 FAIL**: sesudah restart sinkron otomatis baru setelah ±20 menit, offset −0,62→−0,43 s, < 0,1 s tidak tercapai (CLK-BOOT-01). Persiapan progres 8/9/10: pilot NO-GO 4/9, data 0/16 VERIFIED, matriks 0/11 READY, gladi sintetis R2→R3 native PASS. Temuan baru WIN-PIN-01, HIST-EXP-01, L8-WRAP-01, DOC-B7-01. Penutupan Fase 6 tidak tercapai 16 Des 23.59. [Laporan](reports/native_delivery_20261215/README.md) · [Progres 7](reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md) · [8](reports/native_delivery_20261215/KESIAPAN_PROGRES_8_PILOT.md) · [9](reports/native_delivery_20261215/KESIAPAN_PROGRES_9_DATA.md) · [10](reports/native_delivery_20261215/KESIAPAN_PROGRES_10_VALIDASI.md)
@@ -312,7 +318,7 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 Verdicts: Phase 04 **BLOCKED / NOT AUTHORIZED**; realtime pilot **NO-GO**; historical data **NOT QUALIFIED**; backup **NOT ESTABLISHED**; profitability **UNKNOWN**; signals, paper and live trading **NO-GO**.
 
 ## 3. Phase register
-**Roadmap web v1.80 — Fase 6 terbuka · 13/17 selesai · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
+**Roadmap web v1.81 — Fase 6 terbuka · 13/17 selesai · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
 Delta 1.72 — P7-01 LOW ACCEPTED dengan 109 tes sintetis lulus. B7 NOT ESTABLISHED. Comparator B19-2021 HOLD karena bar tetangga parsial dan metadata tidak cocok masih dapat menghasilkan KONSISTEN. Feed belum diperoleh, B19-2021 PENDING, B19-2026 tersegel. IQA Q25 F1–F9 PASS sintetis pada #105, menunggu integrasi. Data NOT QUALIFIED, L5 dan Phase 04 BLOCKED.
 
 
@@ -1050,6 +1056,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.81 | 2026-12-16 | Laporan C/D setelah #116, tanpa perubahan hitungan atau izin. |
 | 1.80 | 2026-12-16 | Paket A #116 · comparator sintetis diterima, DOC-B7-01 CLOSED, 13/17. |
 | 1.79 | 2026-12-16 | NATIVE-DELIVERY-20261215 · Drive OA-NAT-03 lane A/B/C native PASS (pending IQA); L8 FAIL DC-IQA-01 3/30; B22 FAIL offset; EDR-L8-01 disetujui owner; ENV-PWSH-01 native PASS; persiapan progres 8/9/10; temuan WIN-PIN-01, HIST-EXP-01, CLK-BOOT-01, L8-WRAP-01, DOC-B7-01. 12/17, NO-GO. |
 | 1.78 | 2026-12-15 | Rekonsiliasi A–E, comparator, runbook final. 12/17, BLOCKED CLOUD. |
