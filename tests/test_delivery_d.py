@@ -133,3 +133,26 @@ def test_dev_refuses_incomplete_mapping_before_initialization(tmp_path):
     with pytest.raises(ValueError, match="clock"):
         mt.acquire(tmp_path, plan, common, 5, 1, False, {}, runner=pytest.fail)
     assert not list(tmp_path.iterdir())
+
+
+def test_dev_manifest_and_changed_mandate(tmp_path, monkeypatch):
+    # One synthetic chunk exercises the real writer, receipts, and resume guard.
+    monkeypatch.setattr(mt, "DEV_END", A + timedelta(hours=1))
+    clock = dict(start=A.isoformat(), end=mt.DEV_END.isoformat(), source_offset_minutes=0,
+                 request_offset_minutes=0, evidence="fixture")
+    plan = dict(stage="Dev", start=A.isoformat(), end=mt.DEV_END.isoformat(), terminal="fixture",
+                destination=str(tmp_path), action="acquire", chunk_minutes=60, kinds=["tick"],
+                evidence={"clock": [clock]}, identity={}, provenance=mt.dev_provenance("M1", "R1", "UTC"))
+    common = dict(terminal="fixture", approval=mt.APPROVALS["Dev"])
+
+    def runner(call, timeout):
+        rows = np.array([tick(mt.epoch_ms(A))], dtype=TICK_FIELDS)
+        return mt.save_rows(rows, "tick", A, mt.DEV_END, tmp_path / call["stage"], clock, dev=True)
+
+    summary = mt.acquire(tmp_path, plan, common, 5, 1, False, {}, runner=runner)
+    assert not summary["qualified"] and summary["plan_sha256"] == mt.plan_digest(plan)
+    item, = summary["files"]
+    assert item["row_count"] == 1 and mt.sha256(tmp_path / "raw" / item["file"]) == item["sha256"]
+    plan["provenance"]["mandate_id"] = "M2"
+    with pytest.raises(ValueError, match="Resume"):
+        mt.acquire(tmp_path, plan, common, 5, 1, True, {}, runner=pytest.fail)

@@ -142,7 +142,9 @@ def validasi(doc, *, root=ROOT):
     if not isinstance(sel, list) or not sel:
         return salah + ["sel kosong"]
     # Alternate matrix paths may change descriptions, never prerequisites or pins.
-    frozen, _ = muat()
+    frozen, frozen_sha = muat()
+    if frozen_sha != "90a3d7809e4a968953a21ff3478c6f8e19baa71c6f78804dfff7aa82d95381a5":
+        salah.append("SHA-256 matriks bawaan berubah, perlu review ulang")
     if pin != frozen["pin"]:
         salah.append("pin berbeda dari matriks bawaan")
     fields = ("id", "tahap", "tf", "jendela", "modal_awal_usd", "gate")

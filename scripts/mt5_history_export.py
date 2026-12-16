@@ -140,12 +140,14 @@ def save_rows(rows, kind, start, end, stage, mapping=None, *, dev=False):
     if dev:
         if not mapping:
             raise CaptureError("CLOCK_UNVERIFIED")
+        if not epoch_ms(DEV_START) <= lower < upper <= epoch_ms(DEV_END):
+            raise CaptureError("DEV_BOUNDARY_VIOLATION")
         for row in rows:
             seconds = int(row["time"])
             value = int(row["time_msc"]) if kind == "tick" else seconds * 1000
             if (seconds != row["time"] or value // 1000 != seconds
                     or (kind == "tick" and value != row["time_msc"])
-                    or not epoch_ms(DEV_START) <= lower <= value - offset < upper <= epoch_ms(DEV_END)):
+                    or not lower <= value - offset < upper):
                 raise CaptureError("DEV_BOUNDARY_VIOLATION")
     first = last = None
     with stage.open("w", encoding="utf-8", newline="") as stream:
@@ -235,7 +237,8 @@ def check_dev_plan(plan):
     if plan.get("stage") != "Dev":
         return
     meta = plan["provenance"]
-    if (plan["action"] != "acquire" or plan["kinds"] not in (["m1"], ["tick"], ["m1", "tick"])
+    if (type(plan["chunk_minutes"]) is not int or not 60 <= plan["chunk_minutes"] <= 1440
+            or plan["action"] != "acquire" or plan["kinds"] not in (["m1"], ["tick"], ["m1", "tick"])
             or meta != dev_provenance(meta["mandate_id"], meta["retention_ref"], meta["source_zone"])):
         raise ValueError("Invalid Dev plan")
 
@@ -245,8 +248,11 @@ def capture_authorized(request):
     start, end = (datetime.fromisoformat(plan[field]) for field in ("start", "end"))
     authorize_history(plan["stage"], request["approval"], start, end)
     check_dev_plan(plan)
-    if plan["stage"] == "Dev" and not request.get("mapping"):
-        raise ValueError("Dev requires clock evidence")
+    if plan["stage"] == "Dev":
+        mapping = request.get("mapping")
+        if not mapping or any(type(mapping[k]) is not int or abs(mapping[k]) > 14 * 60
+                              for k in ("source_offset_minutes", "request_offset_minutes")):
+            raise ValueError("Dev requires clock evidence")
     lower, upper = (datetime.fromisoformat(request[field]) for field in ("start", "end"))
     kind = request["kind"]
     month = lower.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -837,6 +843,8 @@ def acquire(root, plan, common, timeout, attempts, resume, preflight_meta, runne
                           datetime.fromisoformat(plan["start"]), datetime.fromisoformat(plan["end"]))
     if plan.get("stage") == "Dev":
         for start, end in windows(plan):
+            if any(contains(c, start, end) for c in plan["evidence"].get("closures", [])):
+                continue  # A dated closure never calls the SDK.
             if not clock_for(plan["evidence"], start, end):
                 raise ValueError("Dev clock evidence incomplete or ambiguous")
     if any(redirected(path) for path in (root, manifest, intent)):
