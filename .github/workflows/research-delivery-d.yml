@@ -23,4 +23,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt tzdata
-      - run: python -m pytest -q tests/test_delivery_d.py tests/test_riset_masukan.py tests/test_riset_matriks.py tests/test_smallcap.py
+      - run: python -m pytest -q tests/test_delivery_d.py tests/test_riset_masukan.py tests/test_riset_matriks.py tests/test_smallcap.py scripts/winprep_iqa/test_adversarial.py::test_launcher_stage_gate

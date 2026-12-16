@@ -523,7 +523,7 @@ def parser():
             command.add_argument("--window", choices=PILOTS)
             command.add_argument("--authorize-full")
             command.add_argument("--approve-history")
-            choices = {"probe": ("Probe",), "acquire": ("Pilot", "Dev"),
+            choices = {"probe": ("Probe",), "acquire": ("Pilot", "Dev", "Full"),
                        "jforex": ("Pilot", "Probe", "Full")}[name]
             command.add_argument("--stage", choices=choices, default=choices[0])
         if name in ("preflight", "probe", "acquire"):

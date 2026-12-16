@@ -98,3 +98,18 @@ Tidak ada pembulatan paksa ke atas atau kesimpulan kelayakan.
    mengikuti prasyarat Phase 04. L5 diperlukan untuk diagnostik, B5 untuk validasi.
 4. R4 memerlukan hasil R2 dan R3-100 yang sah, seluruh gate data terkait, mandat
    sekali pakai yang terikat ke seleksi beku dan perubahan kode terpisah.
+
+## Integrasi PR #117
+
+[CI low-storage](https://github.com/2013tib-droid/Xauusd/actions/runs/49706208588)
+berhenti di langkah Verify pin and protected paths pada sembilan job. Workflow
+phase-02b-low-storage.yml mewajibkan kesamaan terhadap 3eb7bd9 untuk eksportir MT5,
+launcher XM dan tes terkait. Enam berkas tersebut berubah untuk HIST-EXP-01.
+Suite low-storage tidak mencapai tahap eksekusi. Pin dan workflow itu tetap utuh.
+Sebelum merge, pemilik baseline perlu meninjau perubahan dan memutuskan apakah
+menerima revisi jalur akuisisi ini dalam baseline terproteksi.
+
+Parser Python lama tetap mengenali token Full agar pemanggil lama menerima penolakan
+eksplisit di plans sebelum akses provider. Launcher PowerShell tidak menawarkannya.
+Regresi offline winprep_iqa/test_adversarial.py, winprep_r2, winprep_r3 dan
+windows/test_winprep.py lulus 91 tes lokal, sebagian tumpang tindih dengan suite 265.
