@@ -1,4 +1,10 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.80, 16 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.81, 16 December 2026)
+
+**16 Desember 2026 · v1.81 · Paket A · 13/17 · NO-GO.** #116 masuk main di f33e5af721c68c1fa7706911ca05da0a9df214d5 ([uji PR lulus](https://github.com/2013tib-droid/Xauusd/actions/runs/49705138729)). Rekonsiliasi laporan cabang delivery/20261216-a-reports, tanpa penerimaan kode lintas paket.
+
+- [C #118](https://github.com/2013tib-droid/Xauusd/blob/a860c6d0e7517df73041f5a238073528c6b1c100/reports/DELIVERY_C_VPS_20261216.md) melaporkan 65/65 tes sintetis. V0–V8 Windows Server belum terbukti. Tidak ada izin penyediaan VPS, perubahan B22/L8 atau bukti restore B7.
+- [D #117](https://github.com/2013tib-droid/Xauusd/blob/cf4073b083812d5d13dfbdd3c332409a91e61f9d/reports/DELIVERY_D_RESEARCH_20261216.md) melaporkan 169 tes per OS untuk WIN-PIN-01 dan HIST-EXP-01 beserta pemeriksaan riset. [Sembilan job low-storage gagal](https://github.com/2013tib-droid/Xauusd/actions/runs/49706533662) karena enam jalur terlindungi. Pemilik baseline 3eb7bd9 perlu meninjau perubahan tersebut. Pin tetap berlaku. Data 0/16 VERIFIED dan matriks 0/11 READY.
+- [B #120](https://github.com/2013tib-droid/Xauusd/blob/5bf524120d33cf83472d71e402304216c14571aa/reports/DELIVERY_B_REALTIME_20261216.md) melaporkan 43 tes lifecycle dan 10/10 DC-IQA-01 lulus di Linux. Perubahan admission, L8-WRAP-01 dan diagnosis CLK-BOOT-01 masih memerlukan review independen. Deadline tetap 150 ms. L8 baru perlu izin owner tersendiri. B22/B20/L8 dan B8/B13 tetap gagal native. OA-NAT-03/B4 dan B7/C1-25 tetap terbuka.
 
 **16 Desember 2026 · v1.80 · [Paket A](PAKET_A_20261216.md) · 13/17 · NO-GO.** Status berikut menggantikan catatan sebelumnya.
 
