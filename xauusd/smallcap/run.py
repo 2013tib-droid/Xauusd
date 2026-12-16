@@ -71,8 +71,11 @@ def chronological(arr, spec, rate, policy, stress, initial_equity=INITIAL_EQUITY
         out["status"] = "NOT EVALUABLE"
         out["reason"] = f"closed trades {executed} < floor {MIN_CLOSED_TRADES}"
         return out, executed_idx
+    gains, losses = float(r["gross_profit"][0]), float(r["gross_loss"][0])
     out.update({
         "status": "EVALUATED",
+        "profit_factor": gains / losses if losses else None,
+        "profit_factor_status": "DEFINED" if losses else ("UNBOUNDED" if gains else "UNDEFINED"),
         "win_rate": int(r["wins"][0]) / executed,
         "expectancy_usd": float(r["pnl_sum"][0]) / executed,
         "planned_risk_pct": {"median": float(np.median(planned)), "max": float(planned.max())},
