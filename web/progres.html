@@ -103,7 +103,8 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p><strong>BLOCKED CLOUD</strong> · Review independen perubahan B19 tersisa. Target 16 Desember 2026, 23.59 WIB. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_FASE6_DELIVERY_E_20261215.md">Rekonsiliasi A–E</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/fase6_delivery_e_20261215/URUTAN_NATIVE_MALAM.md">Runbook malam ini</a></p>
+  <p><strong>16 Desember 2026 · v1.80 · Fase 6 terbuka · 13/17 · NO-GO.</strong> Malam 15 Des di laptopmu: uji sintetis Google Drive <strong>lulus di ketiga jalur</strong> (A, B, C), termasuk tiga kali pemulihan berkas yang cocok byte per byte. Review menemukan bukti pendukung yang masih kurang. Backup independen belum terbukti. Comparator B19 lulus review sintetis. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/PAKET_A_20261216.md">Bukti Paket A</a> Uji L8 <strong>gagal</strong>: kasus DC-IQA-01 gagal 3 dari 30 kali. Setiap kegagalan berhenti dengan aman, tetapi syaratnya 0 dari 30. Uji tidak diulang. Jam sesudah restart baru sinkron sendiri sekitar 20 menit kemudian dan selisihnya masih ±0,4 detik, jadi B22 belum lulus. Penutupan Fase 6 tidak tercapai 16 Des. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/README.md">Laporan malam ini</a></p>
+  <p class="hint"><strong>Sebelumnya (v1.78):</strong> BLOCKED CLOUD · Review independen perubahan B19 tersisa. Target 16 Desember 2026, 23.59 WIB. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_FASE6_DELIVERY_E_20261215.md">Rekonsiliasi A–E</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/fase6_delivery_e_20261215/URUTAN_NATIVE_MALAM.md">Runbook malam ini</a></p>
   <p><strong>15 Desember 2026 · v1.78 · Fase 6 terbuka · 12/17 selesai · NO-GO</strong> — Belum ada izin pilot, backtest historis atau trading.</p>
   <ul>
     <li><strong>Realtime.</strong> Setelah sinkronisasi manual, jam masih meleset +0,43 detik. Batas L8 kurang dari 0,1 detik. Belum ada uji ulang L8 yang sah.</li>
@@ -111,6 +112,7 @@
     <li><strong>Historis.</strong> #105 sudah masuk main. QA #106 menerima F1–F9 dan P7-01 secara sintetis. Pembanding harga 2021 ditahan sampai perbaikan bar dan provenance direview independen. Holdout 2026 tetap terkunci.</li>
   </ul>
   <h3>Catatan pada tanggal pelaksanaan</h3>
+  <p class="hint"><strong>15 Des malam · v1.79 · NATIVE-DELIVERY.</strong> Kamu menyetujui SHA <code>963f084</code> dan EDR-L8-01, mengizinkan uji Drive sintetis A/B/C, lalu menjalankan L8 tanpa Claude. Drive: jalur A yang tertahan sejak 14 Des akhirnya terbit; jalur B (proses dimatikan, balasan hilang) dan C (koneksi diputus) pulih dari titik terakhir tanpa mengunggah ulang dan tanpa duplikat. L8: 3 dari 30 gagal, semuanya berhenti aman tanpa proses yatim; Chrome masih terbuka saat uji. Temuan baru: alat matriks riset menolak checkout Windows biasa karena akhir baris (WIN-PIN-01), dan alat ekspor MT5 tahap Probe/Pilot bisa menyentuh tanggal holdout (HIST-EXP-01). Kesiapan pilot 4/9, data 0/16, matriks 0/11 siap. Pilot, backtest dan trading tetap tidak dijalankan. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/README.md">Laporan</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md">tahap 7</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_8_PILOT.md">8</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_9_DATA.md">9</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_10_VALIDASI.md">10</a></p>
   <p class="hint"><strong>14 Des malam · v1.75 · NATIVE-R2 — ronde kedua di laptop.</strong> Penyebab jam Windows yang mati setiap menyala sudah ketemu: pengaturan layanan waktu sempat diubah ke "Manual" pada 12 Des. Kamu sudah mengembalikannya ke "Automatic", dan setelah restart pengaturannya bertahan. Tetapi jam belum bisa disinkronkan karena jaringan rumah tiba-tiba memblokir layanan waktu internet (NTP) sesudah restart; ini perlu dicek ulang. Ada temuan tambahan: jam laptop berhenti berjalan selama laptop mati dan baterainya tidak menyimpan muatan, jadi tiap menyala jam bisa salah berjam-jam sampai disinkronkan. Data tick di MT5 hanya ada mulai Januari 2022, dan belum pasti itu batas server. Alat ekspor yang ada belum bisa mengambil data 2020–2022 saja tanpa ikut periode holdout, jadi perlu diperbaiki dulu. MT5 ternyata ringan (sekitar 70 MB RAM), yang berat adalah VS Code. Uji L8 sekarang bisa dijalankan tanpa VS Code dan Claude, tetapi belum dijalankan karena review dan keputusan EDR-L8-01 belum ada. Tidak ada blocker yang ditutup. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_NATIVE_ROUND2_20261214.md">Laporan</a></p>
   <p class="hint"><strong>14 Des malam · v1.74 · NATIVE-VPS — sesi native laptop dan persiapan VPS.</strong> Penyebab penolakan Drive OA-NAT-03 kini terlihat di laptop: Google menaikkan nomor versi objek baru sekitar 0,4–2 detik sesudah upload tanpa ada penulisan, sehingga setiap objek ditolak sekali. Perbaikannya perlu ditulis dan direview dulu. Uji L8 tidak sempat berjalan karena pemeriksaan awal gagal (beban CPU dan layanan jam Windows yang mati). Spesifikasi GOLD dicek ulang di akun demo, hasilnya sama dengan 11 Des, dan modal USD 100 tetap tidak muat lot minimum. Rencana pindah ke Windows VPS (kebutuhan, spesifikasi, cara uji) sudah ditulis, tetapi belum ada izin pembelian. Tidak ada blocker yang ditutup. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_NATIVE_ACCELERATION_VPS_TRANSITION_20261214.md">Laporan</a></p>
   <p class="hint"><strong>14 Des · v1.73 · PAKET-15-20261214 — perbaikan dua cacat L8 dari review Paket 1.</strong> Worker MT5 dulu bisa menerima sinyal "siap" yang datang sesudah batas waktu startup, dan saat batas 150 ms habis kadang mencatat fase yang salah. Keduanya sudah diperbaiki di cloud (Linux, data sintetis): sinyal siap yang terlambat kini ditolak dan worker-nya dimatikan, dan fase dinilai pada saat batas habis. Batas 150 ms, empat slot dan stop sesi tidak diubah. Statusnya menunggu review independen; L8 tetap gagal sampai diuji ulang di laptopmu, dan uji Windows di GitHub bukan pengganti laptop. <a href="https://github.com/2013tib-droid/Xauusd/blob/claude/paket15-l8-closure/reports/XAUUSD_L8_CLOSURE_PAKET15_20261214.md">Laporan</a></p>
@@ -328,11 +330,11 @@
   <ol class="road" start="6">
     <li class="now">
       <span class="dot">6</span>
-      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">12/17 selesai · Terbuka</span></div>
+      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">13/17 selesai · Terbuka</span></div>
       <p>Target penutupan 16 Desember 2026, 23.59 WIB. Jika bukti wajib masih kurang, Fase 6 tetap terbuka.</p>
-      <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Lima baris terbuka terdiri dari satu review cloud dan empat kelompok yang memerlukan bukti native. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
-      <details><summary>Daftar penerimaan Fase 6 · 15 Desember 2026</summary>
-        <p>Main <code>5f17bab10745c31713286f3233167ffc75d9c3b6</code> · #109 dan #110 sudah digabung. Paket A mencatat laporan B–E. Target IQA cloud termasuk OA-NAT-03 pukul 15.00 pada 16 Desember.</p>
+      <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
+      <details><summary>Daftar penerimaan Fase 6 · 16 Desember 2026</summary>
+        <p>Kandidat 963f084 · PR #116 · EDR-L8-01 disetujui owner.</p>
         <ol>
           <li><strong>CI / INT-CAL F01 · Selesai</strong> — #26, provenance #18 hijau pada #41/#42, §4. <small>Integrasi · ≤15 Des</small></li>
           <li><strong>B10–12 / B15 · Selesai</strong> — Ruleset aktif, #11/13/17/18/31 terintegrasi, MAS-B. <small>Integrasi · ≤15 Des</small></li>
@@ -343,13 +345,13 @@
           <li><strong>Q22-F1 / Q24-F1 · Selesai terbatas</strong> — Paket 1, aritmetika GOLD dan sizing sintetis. <small>IQA risiko · ≤15 Des</small></li>
           <li><strong>P7-01 · Selesai terbatas</strong> — Paket 16, LOW diterima, 109 tes sintetis. <small>IQA backup · ≤15 Des</small></li>
           <li><strong>Q25 F1–F9 · Selesai terbatas</strong> — #105 dan bukti IQA #106 dipulihkan #109. <small>IQA data · ≤15 Des</small></li>
-          <li><strong>P1-01/02 + wrapper · Selesai terbatas</strong> — #107 dan #109, IQA cloud v1.78. ENV-PWSH-01 di laptop tetap bagian L8. <small>IQA realtime · 16 Des 15.00</small></li>
-          <li><strong>OA-NAT-03 / B4 · Native tertunda</strong> — #108 dan #114, IQA settle diterima di cloud. Grant, preflight dan trace A/B/C + restore belum ada. <small>IQA Drive dan owner · 16 Des 22.00</small></li>
+          <li><strong>P1-01/02 + wrapper · Selesai terbatas</strong> — #107 dan #109, IQA cloud v1.78. ENV-PWSH-01 lulus native. <small>IQA realtime · 16 Des 15.00</small></li>
+          <li><strong>OA-NAT-03 / B4 · Terbuka</strong> — Trace diterima terbatas. Lengkapi hash A9, waktu status B/C dan keputusan N-C9.</li>
           <li><strong>C1-11 · Selesai terbatas</strong> — #108 dan #114, staging dan publikasi atomik diterima sintetis. Keputusan NTFS dan bukti restore di OA-NAT-03. <small>IQA backup · 16 Des 15.00</small></li>
-          <li><strong>B19-2021 comparator · Cloud HOLD</strong> — Delta v1.78 menolak 3/3 anomali Paket 16. Review independen delta wajib sebelum menerima comparator. <small>Engineering data dan IQA · 16 Des 15.00</small></li>
+          <li><strong>B19-2021 comparator · Selesai terbatas</strong> — 17 tes lulus dan 3 probe ditolak. Data tetap belum terkualifikasi.</li>
           <li><strong>MAS-D · Selesai terbatas</strong> — #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima. 0/11 sel siap, tanpa izin historis. <small>IQA riset · 16 Des 15.00</small></li>
-          <li><strong>B22 / B20 / L8 · Native gagal</strong> — MAS-B, +0,43 s dan PF-01 CPU 30/28%. NTP otomatis pascarestart dan offset absolut &lt;0,1 s belum terbukti. Tunggu P1 dan keputusan EDR-L8-01 sebelum trace empat slot, 150 ms dan stop sesi. <small>Owner dan IQA realtime · 16 Des 22.00</small></li>
-          <li><strong>B8 / B13 · Native gagal</strong> — DC-IQA-01, MAS-B. Sesudah L8 perlu bukti recovery, watermark, liveness dan bridge serta penerimaan IQA. <small>Owner dan IQA realtime · 16 Des 22.00</small></li>
+          <li><strong>B22 / B20 / L8 · Native gagal</strong> — v1.79: L8 FAIL (DC-IQA-01 3/30, tidak diulang), B22 FAIL (sinkron otomatis baru ±20 menit sesudah restart, selisih −0,43 s). EDR-L8-01 disetujui. <small>Engineering, owner dan IQA realtime · ≥ 17 Des</small></li>
+          <li><strong>B8 / B13 · Native gagal</strong> — v1.79: kegagalan terbukti berhenti aman (0 proses yatim), tetapi recovery normal gagal 3/30. Mengikuti L8 dan penerimaan IQA. <small>Owner dan IQA realtime · ≥ 17 Des</small></li>
           <li><strong>B7 / C1-25 · Native parsial</strong> — MAS-A, P7-01 hanya sintetis. Belum ada receipt N6/C1-20, manifest dan restore lintas mesin terverifikasi. <small>Owner dan IQA backup · 16 Des 22.00</small></li>
         </ol>
         <p>Rujukan bagian dan bukti mengikuti <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md#2a-work-board-canonical-v178">Master Log §2a</a>.</p>
@@ -358,7 +360,8 @@
     </li>
     <li class="now">
       <span class="dot">7</span>
-      <div class="step-head"><h3>7 · Verifikasi di laptop kamu (Jalur C)</h3><span class="tag cond">Sebagian sudah</span></div>
+      <div class="step-head"><h3>7 · Verifikasi di laptop kamu (Jalur C)</h3><span class="tag cond">13/22 PASS</span></div>
+      <p><strong>v1.79 (15 Des):</strong> 22 kelompok bukti sejak 9 Des: PASS 13, FAIL 3 (B22, L8, DC-IQA-01), menunggu review independen 3, BLOCKED 2, belum dijalankan 1 (pilot). <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md">Rincian</a>.</p>
       <p>Menurut laporan sudah jalan: setup Windows, Python 3.12.10, MT5, akun demo XM $10.000, koneksi Python–MT5 &amp; broker, simbol GOLD, dashboard jalan, UAT desktop 12/12, 5 halaman mobile.</p>
       <p>Belum: bukti mentahnya dicocokkan ke versi kode terbaru, lalu cek UTC/pemulihan. Dukascopy/JForex terblokir jaringan.</p>
       <p>v1.28 (laporan owner 9 Des): tugas 1 dan 5 PASS, tugas 2 PR CREATED (sekarang sudah merge tanpa review), tugas 3/4/6/7/8 PARTIAL, tugas 9 BLOCKED. Rincian di kartu <a href="#eksekusi-owner">Eksekusi owner 9 Des</a>.</p>
@@ -366,17 +369,20 @@
     </li>
     <li class="next">
       <span class="dot">8</span>
-      <div class="step-head"><h3>8 · Pilot realtime terbatas 2 jam</h3><span class="tag lock">Butuh izin tertulis</span></div>
+      <div class="step-head"><h3>8 · Pilot realtime terbatas 2 jam</h3><span class="tag lock">NO-GO · 4/9 prasyarat</span></div>
+      <p><strong>v1.79:</strong> belum terpenuhi: izin tertulis, L8, penerimaan B8/B13, B22. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_8_PILOT.md">Checklist</a>.</p>
       <p>Bereskan sisa temuan R5.1 (penyimpanan ±1,1 GiB/hari, drift jam), ukur kepadatan tick asli, lalu jalankan pilot diagnostik di akun demo dan audit hasilnya. Tidak menaruh order, tidak menghasilkan sinyal.</p>
     </li>
     <li class="next">
       <span class="dot">9</span>
-      <div class="step-head"><h3>9 · Akuisisi data historis berkualifikasi</h3><span class="tag lock">Butuh izin terpisah</span></div>
+      <div class="step-head"><h3>9 · Akuisisi data historis berkualifikasi</h3><span class="tag lock">BLOCKED · 0/16</span></div>
+      <p><strong>v1.79:</strong> berkas development cocok dengan laporan (metadata). Alat ekspor belum punya tahap khusus development (HIST-EXP-01). <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_9_DATA.md">Kesiapan</a>.</p>
       <p>Pilot provider, lalu akuisisi penuh Jan 2020–Nov 2026: data tick bid/ask yang lolos kualifikasi dan kalender yang terverifikasi. Saat ini status pilot NO-GO dan kualifikasi provider BLOCKED.</p>
     </li>
     <li class="next">
       <span class="dot">10</span>
-      <div class="step-head"><h3>10 · Validasi strategi historis</h3><span class="code">Phase 04</span><span class="tag no">Belum diizinkan</span></div>
+      <div class="step-head"><h3>10 · Validasi strategi historis</h3><span class="code">Phase 04</span><span class="tag no">0/11 sel siap</span></div>
+      <p><strong>v1.79:</strong> gladi sintetis M5/M15 lulus di laptop. Ini hanya membuktikan alatnya jalan, bukan bukti edge. Risiko 2–7% hanya skenario simulasi; Trading Plan tetap 1%. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_10_VALIDASI.md">Kesiapan</a>.</p>
       <p>Ini tahap pertama yang benar-benar menjawab "strateginya layak atau tidak". Syaratnya: data dari tahap 9, protokol beku yang sudah dikoreksi (temuan F-06 dan F-07), handoff yang direview, dan izin eksplisit.</p>
     </li>
     <li class="next">

@@ -1,0 +1,8 @@
+READ_ONLY_OK free_bytes=418542906732 folder=pending
+exit=0
+PRIVATE_ROOT_PINNED
+exit=0
+READ_ONLY_OK free_bytes=418542906732 folder=verified
+exit=0
+LANE_STATUS {"roles":{},"window":"NO_WINDOW"}
+exit=0

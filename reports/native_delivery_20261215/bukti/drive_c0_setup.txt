@@ -1,0 +1,12 @@
+== c inspect
+READ_ONLY_OK free_bytes=418516691105 folder=pending
+exit=0
+== c provision --approve CREATE_PRIVATE_ROOT
+PRIVATE_ROOT_PINNED
+exit=0
+== c inspect
+READ_ONLY_OK free_bytes=418516691105 folder=verified
+exit=0
+== c status
+LANE_STATUS {"roles":{},"window":"NO_WINDOW"}
+exit=0

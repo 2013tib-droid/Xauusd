@@ -1,0 +1,2 @@
+LANE_STATUS {"roles":{"empty":"pinned","multi-chunk":"pinned","one-byte":"pinned","publication":"remote-unpinned"},"window":"UPLOADED_NOT_PUBLISHED"}
+exit=0

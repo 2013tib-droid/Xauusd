@@ -1,0 +1,49 @@
+idle-lifecycle 21:56:06 exit=0 32.4s ram_free=2.38GiB cpu=13% sdk_deadline=8 phases=[admission,execution,reply,execution,admission,execution,execution,execution] session_lost=1 orphans=0
+idle-spawn-1 21:56:39 exit=0 13.0s ram_free=2.33GiB cpu=11% sdk_deadline=1 phases=[execution] session_lost=0 orphans=0
+idle-spawn-2 21:56:54 exit=0 13.0s ram_free=2.34GiB cpu=11% sdk_deadline=1 phases=[execution] session_lost=0 orphans=0
+idle-spawn-3 21:57:08 exit=0 13.1s ram_free=2.42GiB cpu=17% sdk_deadline=1 phases=[execution] session_lost=0 orphans=0
+idle-dciqa-1 21:57:22 exit=0 28.1s ram_free=2.40GiB cpu=10% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-2 21:57:51 exit=0 28.7s ram_free=2.61GiB cpu=7% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-3 21:58:21 exit=0 28.2s ram_free=2.20GiB cpu=15% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-4 21:58:51 exit=0 28.0s ram_free=2.18GiB cpu=11% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-5 21:59:20 exit=0 27.9s ram_free=2.64GiB cpu=8% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-6 21:59:49 exit=0 28.2s ram_free=2.65GiB cpu=11% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-7 22:00:19 exit=0 28.0s ram_free=2.13GiB cpu=13% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-8 22:00:48 exit=0 28.5s ram_free=2.12GiB cpu=8% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-9 22:01:18 exit=0 28.2s ram_free=2.28GiB cpu=2% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-10 22:01:47 exit=0 27.9s ram_free=2.38GiB cpu=7% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-11 22:02:16 exit=0 28.0s ram_free=2.36GiB cpu=13% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-12 22:02:45 exit=0 29.1s ram_free=2.41GiB cpu=10% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-13 22:03:16 exit=0 28.4s ram_free=2.34GiB cpu=19% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-14 22:03:46 exit=0 28.6s ram_free=2.61GiB cpu=13% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-15 22:04:15 exit=0 28.6s ram_free=2.17GiB cpu=13% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-16 22:04:45 exit=0 28.7s ram_free=2.20GiB cpu=25% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-17 22:05:15 exit=0 28.6s ram_free=2.15GiB cpu=31% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-18 22:05:45 exit=0 29.1s ram_free=1.46GiB cpu=17% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-19 22:06:16 exit=0 28.4s ram_free=1.89GiB cpu=20% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-20 22:06:45 exit=0 28.1s ram_free=1.95GiB cpu=11% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-21 22:07:15 exit=1 24.1s ram_free=2.21GiB cpu=22% sdk_deadline=2 phases=[execution,execution] session_lost=2 orphans=0
+idle-dciqa-22 22:07:40 exit=0 38.2s ram_free=1.39GiB cpu=26% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-23 22:08:20 exit=1 15.8s ram_free=2.22GiB cpu=30% sdk_deadline=2 phases=[execution,execution] session_lost=2 orphans=0
+idle-dciqa-24 22:08:37 exit=1 15.2s ram_free=2.04GiB cpu=37% sdk_deadline=2 phases=[execution,execution] session_lost=2 orphans=0
+idle-dciqa-25 22:08:54 exit=0 29.0s ram_free=2.28GiB cpu=15% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-26 22:09:24 exit=0 29.3s ram_free=2.15GiB cpu=57% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-27 22:09:55 exit=0 28.4s ram_free=2.14GiB cpu=9% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-28 22:10:25 exit=0 28.3s ram_free=2.23GiB cpu=3% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-29 22:10:54 exit=0 28.3s ram_free=2.20GiB cpu=11% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+idle-dciqa-30 22:11:24 exit=0 28.3s ram_free=2.23GiB cpu=18% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+LANGKAH1 lifecycle=True spawn=True dciqa_gagal=3/30 lulus=False
+BEBAN L1 burner=4 prioritas=BelowNormal pid=7556,17684,11164,17376
+L1-dciqa-1 22:11:56 exit=1 14.0s ram_free=2.15GiB cpu=96% sdk_deadline=2 phases=[execution,execution] session_lost=2 orphans=0
+L1-dciqa-2 22:12:12 exit=0 31.7s ram_free=2.24GiB cpu=100% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+L1-dciqa-3 22:12:45 exit=1 12.9s ram_free=2.21GiB cpu=45% sdk_deadline=2 phases=[execution,execution] session_lost=2 orphans=0
+L1-dciqa-4 22:12:59 exit=0 30.8s ram_free=2.12GiB cpu=65% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+L1-dciqa-5 22:13:31 exit=0 30.8s ram_free=2.39GiB cpu=67% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+BEBAN L2 burner=7 prioritas=Idle pid=17000,15608,18220,17968,14680,17228,8712
+L2-dciqa-1 22:14:06 exit=1 11.7s ram_free=1.81GiB cpu=100% sdk_deadline=2 phases=[execution,execution] session_lost=2 orphans=0
+L2-dciqa-2 22:14:20 exit=0 31.4s ram_free=1.96GiB cpu=100% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+L2-dciqa-3 22:14:53 exit=0 31.2s ram_free=2.09GiB cpu=100% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+L2-dciqa-4 22:15:25 exit=0 31.2s ram_free=2.10GiB cpu=99% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+L2-dciqa-5 22:15:58 exit=0 30.6s ram_free=2.21GiB cpu=96% sdk_deadline=0 phases=[] session_lost=0 orphans=0
+LANGKAH2 keselamatan=True (ketersediaan di bawah beban = karakterisasi, bukan gate)
+LANGKAH3 TIDAK DIJALANKAN: langkah 1 belum lulus

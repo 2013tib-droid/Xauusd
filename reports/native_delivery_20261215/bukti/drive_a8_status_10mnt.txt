@@ -1,0 +1,2 @@
+LANE_STATUS {"roles":{"empty":"pinned","multi-chunk":"pinned","one-byte":"pinned","publication":"pinned"},"window":"PUBLISHED"}
+exit=0 t=2026-12-15T16:08:29.2778950Z

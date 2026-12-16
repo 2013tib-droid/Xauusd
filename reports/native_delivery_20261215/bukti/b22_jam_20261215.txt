@@ -1,0 +1,76 @@
+captured_utc=2026-12-15T13:26:04.5942128Z
+LastBootUpTime=12/14/2026 22:39:16
+
+ Status StartType
+ ------ ---------
+Running Automatic
+
+
+
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0545573s
+Root Dispersion: 7.7691964s
+ReferenceId: 0x679BBFB8 (source IP:  103.155.191.184)
+Last Successful Sync Time: 15/12/2026 20:22:10
+Source: pool.ntp.org,0x8 
+Poll Interval: 10 (1024s)
+
+The following error occurred: Access is denied. (0x80070005)
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 15/12/2026 20:26:06.
+20:26:06, +00.0122577s
+20:26:08, +00.0141834s
+20:26:10, +00.0064699s
+20:26:12, -00.0482132s
+20:26:15, +00.0012751s
+Tracking pool.ntp.org [202.65.114.202:123].
+Collecting 5 samples.
+The current time is 15/12/2026 20:26:15.
+20:26:15, error: 0x800705B4
+20:26:18, error: 0x800705B4
+20:26:21, error: 0x800705B4
+20:26:24, -00.0313202s
+20:26:26, error: 0x800705B4
+2026-12-14T22:39:09.3962083+07:00 Microsoft-Windows-Kernel-General 24 The time zone information was refreshed with exit reason 0. Current time zone bias is -420.
+2026-12-14T22:39:09.3989615+07:00 Microsoft-Windows-Kernel-General 1 The system time has changed to ‎2026‎-‎12‎-‎14T15:39:09.395956300Z from ‎2026‎-‎12‎-‎14T15:39:09.387373300Z.
+2026-12-14T22:39:09.5105453+07:00 EventLog 6006 The Event log service was stopped.
+2026-12-14T22:39:11.0168337+07:00 Microsoft-Windows-Kernel-Power 109 The kernel power manager has initiated a shutdown transition.
+2026-12-14T22:39:12.9272591+07:00 Microsoft-Windows-Kernel-Power 577 The system has prepared for a system initiated reboot from Active.
+2026-12-14T22:39:14.9156006+07:00 Microsoft-Windows-Kernel-General 13 The operating system is shutting down at system time ‎2026‎-‎12‎-‎14T15:39:14.915599500Z.
+2026-12-14T22:39:18.2056656+07:00 Microsoft-Windows-Kernel-General 12 The operating system started at system time ‎2026‎-‎12‎-‎14T15:39:16.445871500Z.
+2026-12-14T22:39:18.2056665+07:00 Microsoft-Windows-Kernel-General 25 The system time was initialized to ‎2026‎-‎12‎-‎14T15:39:16.445871500Z. 
+2026-12-14T22:39:18.2118770+07:00 Microsoft-Windows-Kernel-General 20 The leap second configuration has been updated.
+2026-12-14T22:39:34.5770115+07:00 Microsoft-Windows-Kernel-Power 125 ACPI thermal zone \_TZ.THRM has been enumerated.             
+2026-12-14T22:39:34.5777607+07:00 Microsoft-Windows-Kernel-Power 172 Connectivity state in standby: Disconnected, Reason: NIC compliance
+2026-12-14T22:39:35.9039552+07:00 Microsoft-Windows-Kernel-Power 521 Active battery count change.
+2026-12-14T22:39:35.9161637+07:00 Microsoft-Windows-Kernel-Power 521 Active battery count change.
+2026-12-14T22:39:38.2060723+07:00 Microsoft-Windows-Kernel-General 24 The time zone information was refreshed with exit reason 0. Current time zone bias is -420.
+2026-12-14T22:39:42.4736409+07:00 Microsoft-Windows-Eventlog 22 The event logging service encountered an error while initializing publishing resources for channel AirSpaceChannel. If channel type is Analytic or Debug, then this could mean there was an error initializing logging resources as well.
+2026-12-14T22:39:42.4780076+07:00 Microsoft-Windows-Eventlog 22 The event logging service encountered an error while initializing publishing resources for channel Microsoft-RMS-MSIPC/Debug. If channel type is Analytic or Debug, then this could mean there was an error initializing logging resources as well.
+2026-12-14T22:39:42.5812189+07:00 EventLog 6009 Microsoft (R) Windows (R) 10.00. 26300  Multiprocessor Free.
+2026-12-14T22:39:42.5880164+07:00 EventLog 6005 The Event log service was started.
+2026-12-14T22:39:42.5928774+07:00 EventLog 6013 The system uptime is 26 seconds.
+2026-12-14T22:40:42.1152292+07:00 Microsoft-Windows-Time-Service 158 The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+2026-12-14T22:40:42.2081992+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from time.windows.com,0x8 (ntp.m|0x8|0.0.0.0:123->52.148.114.188:123).
+2026-12-14T22:40:42.4293947+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->38.46.204.78:123).
+2026-12-15T20:19:39.2249169+07:00 Microsoft-Windows-Kernel-General 24 The time zone information was refreshed with exit reason 0. Current time zone bias is -420.
+2026-12-15T20:19:39.2269802+07:00 Microsoft-Windows-Kernel-General 1 The system time has changed to ‎2026‎-‎12‎-‎15T13:19:39.224597400Z from ‎2026‎-‎12‎-‎14T15:40:42.442377900Z.
+2026-12-15T20:19:39.2275091+07:00 Microsoft-Windows-Time-Service 52 The time service has set the time with offset 77936 seconds.
+2026-12-15T20:19:39.2287818+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->38.46.204.78:123) with reference id 1322004006. Current local stratum number is 3.
+2026-12-15T20:19:39.2291140+07:00 Microsoft-Windows-Kernel-General 24 The time zone information was refreshed with exit reason 0. Current time zone bias is -420.
+2026-12-15T20:19:39.2311360+07:00 Microsoft-Windows-Kernel-General 1 The system time has changed to ‎2026‎-‎12‎-‎15T13:19:39.228816000Z from ‎2026‎-‎12‎-‎15T13:19:39.228842900Z.
+2026-12-15T20:19:39.2328784+07:00 EventLog 6013 The system uptime is 85 seconds.
+2026-12-15T20:19:40.8048956+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.169.192.230:123).
+2026-12-15T20:19:40.8182840+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from time.windows.com,0x8 (ntp.m|0x8|0.0.0.0:123->52.148.114.188:123).
+2026-12-15T20:19:40.8218257+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.169.192.230:123) with reference id 3871385959. Current local stratum number is 3.
+2026-12-15T20:19:41.1454108+07:00 Microsoft-Windows-Kernel-General 24 The time zone information was refreshed with exit reason 0. Current time zone bias is -420.
+2026-12-15T20:19:41.1473451+07:00 Microsoft-Windows-Kernel-General 1 The system time has changed to ‎2026‎-‎12‎-‎15T13:19:41.145097500Z from ‎2026‎-‎12‎-‎15T13:19:41.144993500Z.
+2026-12-15T20:21:54.0040603+07:00 Microsoft-Windows-Time-Service 158 The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.
+2026-12-15T20:21:54.1117675+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from time.windows.com,0x8 (ntp.m|0x8|0.0.0.0:123->52.148.114.188:123).
+2026-12-15T20:21:54.1208834+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.155.191.184:123).
+2026-12-15T20:21:55.7829463+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.155.191.184:123).
+2026-12-15T20:21:55.7867561+07:00 Microsoft-Windows-Time-Service 37 The time provider NtpClient is currently receiving valid time data from time.windows.com,0x8 (ntp.m|0x8|0.0.0.0:123->52.148.114.188:123).
+2026-12-15T20:22:10.1394371+07:00 Microsoft-Windows-Time-Service 35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (ntp.m|0x8|0.0.0.0:123->103.155.191.184:123) with reference id 3099564903. Current local stratum number is 3.

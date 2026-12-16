@@ -1,0 +1,32 @@
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 15/12/2026 21:01:31.
+21:01:31, -00.6363741s
+21:01:33, -00.6358229s
+21:01:35, -00.6330717s
+21:01:37, -00.6469138s
+21:01:39, -00.6339346s
+Tracking pool.ntp.org [103.105.57.11:123].
+Collecting 5 samples.
+The current time is 15/12/2026 21:01:39.
+21:01:39, -00.6362650s
+21:01:41, -00.6375722s
+21:01:44, -00.6362762s
+21:01:46, -00.6350951s
+21:01:48, -00.6349751s
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 15/12/2026 21:49:59.
+21:49:59, -00.4296089s
+21:50:01, -00.4327626s
+21:50:03, -00.4271263s
+21:50:05, -00.4284114s
+21:50:07, -00.4299179s
+Tracking pool.ntp.org [38.46.204.78:123].
+Collecting 5 samples.
+The current time is 15/12/2026 21:50:07.
+21:50:07, error: 0x800705B4
+21:50:10, error: 0x800705B4
+21:50:13, error: 0x800705B4
+21:50:16, error: 0x800705B4
+21:50:19, error: 0x800705B4

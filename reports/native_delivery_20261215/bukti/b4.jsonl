@@ -1,0 +1,101 @@
+{"command": "resume", "fault": null, "kind": "start", "lane": "b", "seq": 0, "t_ms": 0, "utc": "2026-12-15T16:04:14Z"}
+{"kind": "about", "method": "GET", "seq": 1, "status": 200, "t_ms": 515}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 2, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 953, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 3, "status": 200, "t_ms": 1343}
+{"kind": "about", "method": "GET", "seq": 4, "status": 200, "t_ms": 1781}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 5, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 2406, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 6, "status": 200, "t_ms": 2781}
+{"kind": "list", "method": "GET", "seq": 7, "status": 200, "t_ms": 3250}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 8, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 5062, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 9, "status": 200, "t_ms": 5484}
+{"body_bytes": 373, "content_range": "bytes 0-372/373", "kind": "media", "method": "GET", "range": "bytes=0-372", "role": "reservation", "seq": 10, "status": 206, "t_ms": 6359}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 11, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 6781, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 12, "status": 200, "t_ms": 7234}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 13, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 7718, "trashed": false, "version": "2"}
+{"kind": "list", "method": "GET", "seq": 14, "status": 200, "t_ms": 8172}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 15, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 8593, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 16, "status": 200, "t_ms": 11062}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 17, "sha256_prefix": "f5f9e475b371", "size": "26214400", "status": 200, "t_ms": 11828, "trashed": false, "version": "2"}
+{"kind": "list", "method": "GET", "seq": 18, "status": 200, "t_ms": 12328}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 19, "sha256_prefix": "f5f9e475b371", "size": "26214400", "status": 200, "t_ms": 13000, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "multi-chunk", "seq": 20, "status": 200, "t_ms": 13437}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 21, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 13922, "trashed": false, "version": "2"}
+{"kind": "list", "method": "GET", "seq": 22, "status": 200, "t_ms": 14390}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 23, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 14843, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 24, "status": 200, "t_ms": 15281}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 25, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 15656, "trashed": null, "version": null}
+{"kind": "list", "method": "GET", "seq": 26, "status": 200, "t_ms": 16187}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 27, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 16703, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 28, "status": 200, "t_ms": 17078}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 29, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 17531, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 30, "status": 200, "t_ms": 17968}
+{"body_bytes": 373, "content_range": "bytes 0-372/373", "kind": "media", "method": "GET", "range": "bytes=0-372", "role": "reservation", "seq": 31, "status": 206, "t_ms": 18890}
+{"kind": "metadata", "method": "GET", "role": "reservation", "seq": 32, "sha256_prefix": "e07cfc81a299", "size": "373", "status": 200, "t_ms": 19297, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "reservation", "seq": 33, "status": 200, "t_ms": 19734}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 34, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 20140, "trashed": null, "version": null}
+{"kind": "list", "method": "GET", "seq": 35, "status": 200, "t_ms": 20609}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 36, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 21047, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 37, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 21484, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 38, "status": 200, "t_ms": 21953}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 39, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 22406, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 40, "status": 200, "t_ms": 22828}
+{"kind": "metadata", "method": "GET", "role": "empty", "seq": 41, "sha256_prefix": "e3b0c44298fc", "size": "0", "status": 200, "t_ms": 23265, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "empty", "seq": 42, "status": 200, "t_ms": 23718}
+{"kind": "list", "method": "GET", "seq": 43, "status": 200, "t_ms": 24203}
+{"kind": "list", "method": "GET", "seq": 44, "status": 200, "t_ms": 24703}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 45, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 25140, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 46, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 25562, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 47, "status": 200, "t_ms": 26031}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 48, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 26500, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 49, "status": 200, "t_ms": 26922}
+{"body_bytes": 1, "content_range": "bytes 0-0/1", "kind": "media", "method": "GET", "range": "bytes=0-0", "role": "one-byte", "seq": 50, "status": 206, "t_ms": 27922}
+{"kind": "metadata", "method": "GET", "role": "one-byte", "seq": 51, "sha256_prefix": "4b68ab3847fe", "size": "1", "status": 200, "t_ms": 28359, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "one-byte", "seq": 52, "status": 200, "t_ms": 28797}
+{"kind": "list", "method": "GET", "seq": 53, "status": 200, "t_ms": 29328}
+{"kind": "list", "method": "GET", "seq": 54, "status": 200, "t_ms": 29906}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 55, "sha256_prefix": "f5f9e475b371", "size": "26214400", "status": 200, "t_ms": 30343, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 56, "sha256_prefix": "f5f9e475b371", "size": "26214400", "status": 200, "t_ms": 31062, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "multi-chunk", "seq": 57, "status": 200, "t_ms": 31468}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 58, "sha256_prefix": "f5f9e475b371", "size": "26214400", "status": 200, "t_ms": 31890, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "multi-chunk", "seq": 59, "status": 200, "t_ms": 32297}
+{"body_bytes": 8388608, "content_range": "bytes 0-8388607/26214400", "kind": "media", "method": "GET", "range": "bytes=0-8388607", "role": "multi-chunk", "seq": 60, "status": 206, "t_ms": 35906}
+{"body_bytes": 8388608, "content_range": "bytes 8388608-16777215/26214400", "kind": "media", "method": "GET", "range": "bytes=8388608-16777215", "role": "multi-chunk", "seq": 61, "status": 206, "t_ms": 38312}
+{"body_bytes": 8388608, "content_range": "bytes 16777216-25165823/26214400", "kind": "media", "method": "GET", "range": "bytes=16777216-25165823", "role": "multi-chunk", "seq": 62, "status": 206, "t_ms": 40343}
+{"body_bytes": 1048576, "content_range": "bytes 25165824-26214399/26214400", "kind": "media", "method": "GET", "range": "bytes=25165824-26214399", "role": "multi-chunk", "seq": 63, "status": 206, "t_ms": 41562}
+{"kind": "metadata", "method": "GET", "role": "multi-chunk", "seq": 64, "sha256_prefix": "f5f9e475b371", "size": "26214400", "status": 200, "t_ms": 42015, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "multi-chunk", "seq": 65, "status": 200, "t_ms": 42484}
+{"kind": "list", "method": "GET", "seq": 66, "status": 200, "t_ms": 42968}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 67, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 43531, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 68, "status": 200, "t_ms": 43906}
+{"kind": "list", "method": "GET", "seq": 69, "status": 200, "t_ms": 44343}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 70, "sha256_prefix": null, "size": null, "status": 404, "t_ms": 44750, "trashed": null, "version": null}
+{"kind": "about", "method": "GET", "seq": 71, "status": 200, "t_ms": 45187}
+{"kind": "about", "method": "GET", "seq": 72, "status": 200, "t_ms": 45547}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 73, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 46000, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 74, "status": 200, "t_ms": 46422}
+{"body_bytes": 0, "content_range": "bytes */853", "kind": "session-put", "method": "PUT", "role": "publication", "seq": 75, "status": 308, "t_ms": 46531}
+{"kind": "about", "method": "GET", "seq": 76, "status": 200, "t_ms": 46890}
+{"kind": "metadata", "method": "GET", "role": "folder", "seq": 77, "sha256_prefix": null, "size": null, "status": 200, "t_ms": 47422, "trashed": false, "version": null}
+{"kind": "permissions", "method": "GET", "role": "folder", "seq": 78, "status": 200, "t_ms": 47843}
+{"body_bytes": 853, "content_range": "bytes 0-852/853", "kind": "session-put", "method": "PUT", "role": "publication", "seq": 79, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 49375, "trashed": false, "version": "1"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 80, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 49812, "trashed": false, "version": "1"}
+{"kind": "permissions", "method": "GET", "role": "publication", "seq": 81, "status": 200, "t_ms": 50234}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 82, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 51593, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 83, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 52562, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 84, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 53500, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 85, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 54422, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 86, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 55328, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 87, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 56281, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 88, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 57203, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 89, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 58422, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 90, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 59375, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 91, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 60390, "trashed": false, "version": "2"}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 92, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 61359, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "publication", "seq": 93, "status": 200, "t_ms": 61843}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 94, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 62297, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "publication", "seq": 95, "status": 200, "t_ms": 62750}
+{"body_bytes": 853, "content_range": "bytes 0-852/853", "kind": "media", "method": "GET", "range": "bytes=0-852", "role": "publication", "seq": 96, "status": 206, "t_ms": 63968}
+{"kind": "metadata", "method": "GET", "role": "publication", "seq": 97, "sha256_prefix": "92046bb89f0c", "size": "853", "status": 200, "t_ms": 64406, "trashed": false, "version": "2"}
+{"kind": "permissions", "method": "GET", "role": "publication", "seq": 98, "status": 200, "t_ms": 64843}
+{"kind": "list", "method": "GET", "seq": 99, "status": 200, "t_ms": 65297}
+{"kind": "result", "result": "SYNTHETIC_SHA256_VERIFIED", "seq": 100, "t_ms": 65343}

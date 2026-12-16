@@ -1,0 +1,29 @@
+-- upload --approve WRITE_SYNTHETIC
+python.exe : LANE_REFUSED class=RemoteError
+At line:1 char:884
++ ... .exe"; $r={ & $py -m scripts.low_storage.drive_reliability --lane b @ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (LANE_REFUSED class=RemoteError:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit=2
+-- interrupt --approve INTERRUPT_SYNTHETIC
+python.exe : LANE_REFUSED class=RemoteError
+At line:1 char:884
++ ... .exe"; $r={ & $py -m scripts.low_storage.drive_reliability --lane b @ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (LANE_REFUSED class=RemoteError:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit=2
+-- resume --approve RESUME_SYNTHETIC
+python.exe : LANE_REFUSED class=RemoteError
+At line:1 char:884
++ ... .exe"; $r={ & $py -m scripts.low_storage.drive_reliability --lane b @ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (LANE_REFUSED class=RemoteError:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit=2
+LANE_STATUS {"roles":{"empty":"pinned","multi-chunk":"pinned","one-byte":"pinned","publication":"pinned"},"window":"PUBLISHED"}
+exit=0
