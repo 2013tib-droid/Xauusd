@@ -1,4 +1,17 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.79, 16 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.80, 16 December 2026)
+
+**16 Desember 2026 · v1.80 · [Paket A](PAKET_A_20261216.md) · 13/17 · NO-GO.** Status berikut menggantikan catatan sebelumnya.
+
+| Kelompok | Keputusan | Tindakan |
+|---|---|---|
+| OA-NAT-03/B4 | OPEN · review trace selesai | Lampirkan hash A9, saldo awal A dan waktu status B/C. Owner putuskan N-C9 |
+| Comparator B19 | Diterima sintetis · 17 tes dan 3 probe | B19 data tetap terbuka |
+| DOC-B7-01 | CLOSED | Dua runbook sesuai CLI |
+| B7/C1-25 | NOT ESTABLISHED | Selesaikan C1-20, manifest owner, receipt N6 dan restore independen lintas mesin |
+| B22/B20/L8 | FAIL · EDR-L8-01 disetujui, ENV-PWSH-01 PASS native | Tangani CLK-BOOT-01, DC-IQA-01, EDR-L8-05 dan L8-WRAP-01 sebelum izin run baru |
+| B8/B13 | OPEN | Buktikan recovery normal lalu IQA |
+
+### Riwayat
 
 **16 Desember 2026 · v1.79 · [NATIVE-DELIVERY-20261215](native_delivery_20261215/README.md) · NO-GO.** Kandidat `963f084`. Tidak ada blocker yang ditutup.
 

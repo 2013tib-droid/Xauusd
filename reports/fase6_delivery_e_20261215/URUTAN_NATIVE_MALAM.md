@@ -179,7 +179,7 @@ $r = { & $python -m scripts.low_storage.drive_reliability --lane $lane @args; "e
 | B4 | `& $r resume --approve RESUME_SYNTHETIC --trace "$ev\b4.jsonl"` | 0 | `PUBLISHED` |
 | B5 | `& $r inspect` | 0 | catat free_bytes (F1) |
 | B6 | `& $r restore --approve RESTORE_SYNTHETIC --target "$env:LOCALAPPDATA\QuantLab\restore-oanat03-b"` | 0 | `RESTORE_SHA256_VERIFIED files=4` |
-| B7 | `& $r upload --approve WRITE_SYNTHETIC`; `& $r interrupt --approve INTERRUPT_SYNTHETIC`; `& $r resume --approve RESUME_SYNTHETIC` | 2, 2, 2 | ditolak: `…requires resume`, `…requires resume`, `…already published`; `status` tetap `PUBLISHED` |
+| B7 | `& $r upload --approve WRITE_SYNTHETIC`; `& $r interrupt --approve INTERRUPT_SYNTHETIC`; `& $r resume --approve RESUME_SYNTHETIC` | 2, 2, 2 | ketiganya ditolak dengan `LANE_REFUSED class=RemoteError` (DOC-B7-01); `status` tetap `PUBLISHED` |
 
 
 

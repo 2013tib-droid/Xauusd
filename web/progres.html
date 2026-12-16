@@ -103,7 +103,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
-  <p><strong>16 Desember 2026 · v1.79 · Fase 6 terbuka · 12/17 · NO-GO.</strong> Malam 15 Des di laptopmu: uji backup Google Drive <strong>lulus di ketiga jalur</strong> (A, B, C), termasuk tiga kali pemulihan berkas yang cocok byte per byte. Penerimaannya masih menunggu review independen. Uji L8 <strong>gagal</strong>: kasus DC-IQA-01 gagal 3 dari 30 kali. Setiap kegagalan berhenti dengan aman, tetapi syaratnya 0 dari 30. Uji tidak diulang. Jam sesudah restart baru sinkron sendiri sekitar 20 menit kemudian dan selisihnya masih ±0,4 detik, jadi B22 belum lulus. Penutupan Fase 6 tidak tercapai 16 Des. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/README.md">Laporan malam ini</a></p>
+  <p><strong>16 Desember 2026 · v1.80 · Fase 6 terbuka · 13/17 · NO-GO.</strong> Malam 15 Des di laptopmu: uji sintetis Google Drive <strong>lulus di ketiga jalur</strong> (A, B, C), termasuk tiga kali pemulihan berkas yang cocok byte per byte. Review menemukan bukti pendukung yang masih kurang. Backup independen belum terbukti. Comparator B19 lulus review sintetis. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/PAKET_A_20261216.md">Bukti Paket A</a> Uji L8 <strong>gagal</strong>: kasus DC-IQA-01 gagal 3 dari 30 kali. Setiap kegagalan berhenti dengan aman, tetapi syaratnya 0 dari 30. Uji tidak diulang. Jam sesudah restart baru sinkron sendiri sekitar 20 menit kemudian dan selisihnya masih ±0,4 detik, jadi B22 belum lulus. Penutupan Fase 6 tidak tercapai 16 Des. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/README.md">Laporan malam ini</a></p>
   <p class="hint"><strong>Sebelumnya (v1.78):</strong> BLOCKED CLOUD · Review independen perubahan B19 tersisa. Target 16 Desember 2026, 23.59 WIB. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/XAUUSD_FASE6_DELIVERY_E_20261215.md">Rekonsiliasi A–E</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/fase6_delivery_e_20261215/URUTAN_NATIVE_MALAM.md">Runbook malam ini</a></p>
   <p><strong>15 Desember 2026 · v1.78 · Fase 6 terbuka · 12/17 selesai · NO-GO</strong> — Belum ada izin pilot, backtest historis atau trading.</p>
   <ul>
@@ -330,11 +330,11 @@
   <ol class="road" start="6">
     <li class="now">
       <span class="dot">6</span>
-      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">12/17 selesai · Terbuka</span></div>
+      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">13/17 selesai · Terbuka</span></div>
       <p>Target penutupan 16 Desember 2026, 23.59 WIB. Jika bukti wajib masih kurang, Fase 6 tetap terbuka.</p>
-      <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Lima baris terbuka terdiri dari satu review cloud dan empat kelompok yang memerlukan bukti native. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
-      <details><summary>Daftar penerimaan Fase 6 · 15 Desember 2026</summary>
-        <p>Main <code>5f17bab10745c31713286f3233167ffc75d9c3b6</code> · #109 dan #110 sudah digabung. Paket A mencatat laporan B–E. Target IQA cloud termasuk OA-NAT-03 pukul 15.00 pada 16 Desember.</p>
+      <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
+      <details><summary>Daftar penerimaan Fase 6 · 16 Desember 2026</summary>
+        <p>Kandidat 963f084 · PR #116 · EDR-L8-01 disetujui owner.</p>
         <ol>
           <li><strong>CI / INT-CAL F01 · Selesai</strong> — #26, provenance #18 hijau pada #41/#42, §4. <small>Integrasi · ≤15 Des</small></li>
           <li><strong>B10–12 / B15 · Selesai</strong> — Ruleset aktif, #11/13/17/18/31 terintegrasi, MAS-B. <small>Integrasi · ≤15 Des</small></li>
@@ -345,10 +345,10 @@
           <li><strong>Q22-F1 / Q24-F1 · Selesai terbatas</strong> — Paket 1, aritmetika GOLD dan sizing sintetis. <small>IQA risiko · ≤15 Des</small></li>
           <li><strong>P7-01 · Selesai terbatas</strong> — Paket 16, LOW diterima, 109 tes sintetis. <small>IQA backup · ≤15 Des</small></li>
           <li><strong>Q25 F1–F9 · Selesai terbatas</strong> — #105 dan bukti IQA #106 dipulihkan #109. <small>IQA data · ≤15 Des</small></li>
-          <li><strong>P1-01/02 + wrapper · Selesai terbatas</strong> — #107 dan #109, IQA cloud v1.78. ENV-PWSH-01 di laptop tetap bagian L8. <small>IQA realtime · 16 Des 15.00</small></li>
-          <li><strong>OA-NAT-03 / B4 · Native PASS, menunggu IQA</strong> — v1.79: lane A, B, C dan tiga restore lulus di laptop, trace tanpa rahasia. Review independen trace belum ada. <small>IQA Drive dan owner · 16 Des 22.00</small></li>
+          <li><strong>P1-01/02 + wrapper · Selesai terbatas</strong> — #107 dan #109, IQA cloud v1.78. ENV-PWSH-01 lulus native. <small>IQA realtime · 16 Des 15.00</small></li>
+          <li><strong>OA-NAT-03 / B4 · Terbuka</strong> — Trace diterima terbatas. Lengkapi hash A9, saldo awal A, waktu status B/C dan keputusan N-C9.</li>
           <li><strong>C1-11 · Selesai terbatas</strong> — #108 dan #114, staging dan publikasi atomik diterima sintetis. Keputusan NTFS dan bukti restore di OA-NAT-03. <small>IQA backup · 16 Des 15.00</small></li>
-          <li><strong>B19-2021 comparator · Cloud HOLD</strong> — Delta v1.78 menolak 3/3 anomali Paket 16. Review independen delta wajib sebelum menerima comparator. <small>Engineering data dan IQA · 16 Des 15.00</small></li>
+          <li><strong>B19-2021 comparator · Selesai terbatas</strong> — 17 tes lulus dan 3 probe ditolak. Data tetap belum terkualifikasi.</li>
           <li><strong>MAS-D · Selesai terbatas</strong> — #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima. 0/11 sel siap, tanpa izin historis. <small>IQA riset · 16 Des 15.00</small></li>
           <li><strong>B22 / B20 / L8 · Native gagal</strong> — v1.79: L8 FAIL (DC-IQA-01 3/30, tidak diulang), B22 FAIL (sinkron otomatis baru ±20 menit sesudah restart, selisih −0,43 s). EDR-L8-01 disetujui. <small>Engineering, owner dan IQA realtime · ≥ 17 Des</small></li>
           <li><strong>B8 / B13 · Native gagal</strong> — v1.79: kegagalan terbukti berhenti aman (0 proses yatim), tetapi recovery normal gagal 3/30. Mengikuti L8 dan penerimaan IQA. <small>Owner dan IQA realtime · ≥ 17 Des</small></li>
