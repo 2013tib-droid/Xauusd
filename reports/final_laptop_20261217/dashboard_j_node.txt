@@ -1,0 +1,35 @@
+# Dashboard J (web/research-readiness.mjs), Node v22.23.4, Windows
+# PAKET_C_JSON = keluaran python -m xauusd.riset.paket_c pada worktree ini (sintetis, 705.904 byte)
+# Subtest: UI: laporan sah menampilkan 12 baris (6 risiko × fixed/adaptive) per pilihan
+ok 1 - UI: laporan sah menampilkan 12 baris (6 risiko × fixed/adaptive) per pilihan
+# Subtest: UI: ganti modal memperbarui profil, kondisi biaya dan tabel
+ok 2 - UI: ganti modal memperbarui profil, kondisi biaya dan tabel
+# Subtest: UI: statistik tersensor/tidak terevaluasi tampil sebagai —
+ok 3 - UI: statistik tersensor/tidak terevaluasi tampil sebagai —
+# Subtest: UI: klaim READY, label historis, JSON rusak dan berkas >4 MiB ditolak; hasil lama dibersihkan
+ok 4 - UI: klaim READY, label historis, JSON rusak dan berkas >4 MiB ditolak; hasil lama dibersihkan
+# Subtest: UI: dua berkas dipilih cepat — hanya yang terakhir ditampilkan
+ok 5 - UI: dua berkas dipilih cepat — hanya yang terakhir ditampilkan
+# Subtest: laporan Paket C asli (PAKET_C_JSON) terbaca utuh dan konsisten dengan Paket F
+ok 6 - laporan Paket C asli (PAKET_C_JSON) terbaca utuh dan konsisten dengan Paket F
+# Subtest: complete local fixture has 432 comparable rows
+ok 7 - complete local fixture has 432 comparable rows
+# Subtest: reject real or authorized claims
+ok 8 - reject real or authorized claims
+# Subtest: reject incomplete or duplicate stress cells
+ok 9 - reject incomplete or duplicate stress cells
+# Subtest: censored and insufficient sample suppress selection statistics
+ok 10 - censored and insufficient sample suppress selection statistics
+# Subtest: reject NaN and malformed identity
+ok 11 - reject NaN and malformed identity
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 610.5145
+
+# Uji mutasi viewer (dipulihkan sesudahnya): 4/4 mutasi tertangkap
+# batas 4 MiB -> 8 MiB: fail 1 | penjaga revisi dihapus: fail 1 | label CENSORED dihapus: fail 1 | '—' -> '0': fail 1

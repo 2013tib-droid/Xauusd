@@ -1,0 +1,22 @@
+# Regresi Windows · tests/ + tools/owner/tests · Windows 11, Python 3.12.10 (venv wnat-060ab84), --continue-on-collection-errors
+# Head kerja: main 44bd443 + #137 + #138 + perbaikan A9 (sebelum tes gladi F–J/J ditambahkan)
+5 failed, 2415 passed, 16 skipped, 3 xfailed, 1339 warnings, 8 errors, 26 subtests passed in 3664.65s (1:01:04)
+
+# 8 ERROR koleksi: ModuleNotFoundError fcntl (modul khusus POSIX; bukan target Windows)
+# 5 FAILED, identik pada worktree bersih main 44bd443 (5 failed, 7 passed) -> sudah ada sebelumnya, bukan regresi:
+FAILED tests/phase02b_int_iqa/test_iqa_adapters.py::test_receipt_validation[kwargs6]
+FAILED tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[SYNTHETIC]
+FAILED tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[DEMO LIVE]
+FAILED tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation[LIVE]
+FAILED tests/realtime/test_phase_05c_r_independent_qa.py::test_batch_db_cannot_feed_dashboard_or_execution_api
+ERROR tests/data_pipeline/test_pipeline.py
+ERROR tests/data_pipeline/test_qa_resolution.py
+ERROR tests/phase02b_int/test_integration.py
+ERROR tests/phase02b_int_cal/test_calendar.py
+ERROR tests/phase02b_int_iqa/test_iqa_calendar_gaps.py
+ERROR tests/phase02b_int_iqa/test_iqa_engine_parity.py
+ERROR tests/phase02b_int_iqa/test_iqa_publication.py
+ERROR tests/phase02b_int_iqa/test_iqa_reconcile_schema.py
+#   4x: web/quantlab/dist tidak ada (keluaran build, di-.gitignore; tidak dibangun di worktree baru)
+#   1x: PermissionError membuka direktori tzdata/zoneinfo/America sebagai berkas (perilaku Windows)
+# A9 (tools/owner/tests): seluruhnya lulus, lihat a9_windows_pytest.txt
