@@ -108,6 +108,8 @@ if ($LASTEXITCODE) { throw 'Periksa kegagalan provisioning sebelum lanjut' }
 | S14 | `terminal64.exe` ada di `Mt5.InstallDir` dan bertanda tangan valid MetaQuotes | gate (sesudah §6) |
 | S15 | tugas `\QuantLab\Health`, `LogRotate` (aktif); `Collector`, `MT5Terminal` (nonaktif sampai diizinkan) | ubah |
 
+Sebelum S13, kandidat wajib memuat perbaikan MIG-E-01 (Paket 7A), hasil CI lock Windows dan review independen yang diterima. Jangan memasang paket tambahan secara manual; bila lock atau uji gagal, hentikan S13.
+
 Exit 10 pada dry-run berarti ada perubahan terencana, 1 berarti gagal. Saat penerapan,
 periksa langkah pertama yang gagal sebelum melanjutkan. Perubahan sebelumnya tidak dibatalkan otomatis.
 Lihat [rollback](ROLLBACK_DECOMMISSION.md). Pertahankan bootstrap sampai verifikasi akhir.

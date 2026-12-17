@@ -1,0 +1,39 @@
+name: VPS Python lock (Windows)
+on:
+  pull_request:
+    paths:
+      - deployment/vps/**
+      - requirements-data.txt
+      - requirements-realtime.txt
+      - requirements-drive-oauth.txt
+      - requirements-low-storage-backup.txt
+      - scripts/low_storage/backup.py
+      - scripts/low_storage/storage.py
+      - .github/workflows/vps-python-lock.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lock-and-import:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Install exact lock in clean venv
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP/quantlab-lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $vpy = "$env:RUNNER_TEMP/quantlab-lock/Scripts/python.exe"
+          & $vpy -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: -r deployment/vps/pins/requirements-vps-win-py312.lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $vpy -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $vpy -m pytest deployment/vps/tests/test_vps_deployment.py -q -k 'lock_python or backup_receipt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
