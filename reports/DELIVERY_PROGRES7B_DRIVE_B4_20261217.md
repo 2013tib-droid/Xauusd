@@ -85,3 +85,15 @@ Kedua jeda ≥ 600 s dan berstatus `PUBLISHED`. Status segera B (16:09:12–16:0
 - **N-C9:** tidak berubah; keputusan tertulis owner belum ada.
 
 **B4 tetap OPEN** sampai reviewer menerima A9/N-C8 dan owner memutuskan N-C9. Tidak ada perubahan hitungan: Progres 7 13/22 PASS, Fase 6 13/17, B7/C1-25 NOT ESTABLISHED, NO-GO.
+
+
+## 5. Disposisi reviewer dan keputusan owner · 17 Desember 2026 (v1.88)
+
+Review terarah **PR #136** terhadap head penulis `6c2f0f4f31a73452950590d7b7cce70b8e1c8c76`; lihat [review GitHub](https://github.com/2013tib-droid/Xauusd/pull/136#pullrequestreview-6386502591). Reviewer bukan pelaksana/penulis ekstrak laptop. `sha256sum -c` 3/3 PASS untuk ekstrak; empat nama hash = empat hash aktual dan ukuran [0, 1, 853, 26214400] dijumlahkan ulang menjadi 26.215.254. Log mentah dan hash per-record sumber **tidak** dapat diperiksa dari cloud; penerimaan dibatasi pada ekstrak tersamar yang dilampirkan dan konsistensi dengan bukti 15 Des sebelumnya. Baris kosong akhir ekstrak dipertahankan agar checksum tidak berubah.
+
+- **A9 ACCEPTED:** output Get-FileHash asli memenuhi kriteria empat fixture, bukan rehash saat ini.
+- **N-C8 B ACCEPTED WITH LIMITATIONS:** secara eksplisit menerima pembuktian dengan batas interval. Perintah `status` berjalan setelah loop jam host ≥16:15:25Z; keluaran PUBLISHED pertama dicatat paling lambat 16:05:23.714Z. Selisih minimum 601,286 s dalam basis jam host; tidak diklaim timestamp titik atau durasi monotonic.
+- **N-C8 C ACCEPTED WITH LIMITATIONS:** timestamp host sebelum perintah status 16:29:33.5466161Z dikurangi batas atas PUBLISHED pertama 16:19:23.180Z = 610,3666161 s. Kedua lane PUBLISHED dan exit 0. B22 tetap FAIL; tidak membuktikan UTC atau kontinuitas jam independen. Kriteria observasi host yang sama dipakai pada A.
+- **N-C9 ACCEPTED LIMITED:** owner menjawab 17 Des melalui chat: “itu impcatnya besar apa tidak kalo besar tolak kalo tidak setuju”. Evaluasi: dalam lingkup fixture sintetis, kehilangan entri rename setelah mati mendadak hanya berisiko memerlukan pemulihan ulang fixture, selama sumber dipertahankan. Dampak terbatas, sehingga keputusan bersyarat owner dicatat setuju **khusus B4 sintetis**. Dampak dapat besar pada salinan tunggal data asli; keputusan ini tidak menerima durabilitas untuk backup operasional, penghapusan sumber, eviction, atau data asli. Risiko power-loss NTFS tetap belum terbukti; N-C10/host VPS harus dinilai terpisah sesuai runbook.
+
+**Verdict kandidat: B4/OA-NAT-03 ACCEPTED WITH LIMITATIONS — native sintetis 15 Des, SHA `963f084`.** Baris 14 dan 15 pada baseline Progres 7 menjadi PASS terbatas, baris B4 pada Fase 6 menjadi selesai terbatas. Setelah integrasi #136: Progres 7 **15/22** (15 PASS termasuk penerimaan terbatas, 3 FAIL, 1 PIA, 2 BLOCKED, 1 NOT RUN); Fase 6 **14/17**, tersisa B22/B20/L8, B8/B13, B7/C1-25. Sampai PR merged, main masih memakai hitungan sebelumnya. B7 NOT ESTABLISHED, V0–V8 VPS belum dibuktikan, B22/L8 gagal, pilot/backtest/holdout/trading NO-GO. Tidak ada perubahan kode produksi, data asli, pengulangan lane, atau otorisasi operasional.

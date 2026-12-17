@@ -103,6 +103,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
+  <p><strong>17 Desember 2026 · v1.88 · B4 diterima terbatas.</strong> PR #136 merekonsiliasi hash A9 4/4, batas jeda B/C dalam jam host dan keputusan N-C9 khusus fixture sintetis. Setelah integrasi: Fase 6 14/17, Progres 7 15/22. B22 dan L8 tetap FAIL, B7 NOT ESTABLISHED, pilot NO-GO. <a href="https://github.com/2013tib-droid/Xauusd/pull/136">Penerimaan</a>.</p>
   <p><strong>17 Desember 2026 · v1.87 · 7B pelengkapan.</strong> Dari log sesi 15 Des: hash A9 asli 4/4 cocok (26.215.254 byte); jeda status PUBLISHED lane B ≥ 601 detik dan C ≥ 610 detik. Tidak ada uji ulang. Menunggu penerimaan reviewer, N-C9 menunggu owner; B4 tetap OPEN. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/progres7b_bukti_20261217/README.md">Bukti</a>.</p>
   <p><strong>17 Desember 2026 · v1.86 · Progres 7B.</strong> Bukti Drive 54/54 dan 7 blob cocok. Helper rehash A9 read-only lulus 5 tes sintetis; hash A9 dan waktu status B/C asli masih perlu arsip laptop, N-C9 menunggu keputusan owner. B4 tetap OPEN; tidak ada upload/restore ulang atau kelulusan baru. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_PROGRES7B_DRIVE_B4_20261217.md">Laporan 7B</a>.</p>
   <p><strong>17 Desember 2026 · v1.85 · Progres 7A.</strong> Lock VPS 44 wheel ber-hash, 41 pin/hash lama tetap; cakupan empat requirements, dry-run Windows offline 44/44 dan verifier B7 sintetis lulus lokal. CI Windows dan review independen masih menunggu; S13 tetap ditahan. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_PROGRES7A_MIG_E_01_20261217.md">Laporan 7A</a>. Tidak ada kenaikan hitungan PASS.</p>
@@ -346,11 +347,11 @@
   <ol class="road" start="6">
     <li class="now">
       <span class="dot">6</span>
-      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">13/17 selesai · Terbuka</span></div>
+      <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">14/17 selesai · Terbuka</span></div>
       <p>Target 16 Desember 2026, 23.59 WIB tidak tercapai. Target baru menunggu owner; Fase 6 tetap terbuka sampai bukti wajib terpenuhi.</p>
-      <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
+      <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Tiga kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
       <details><summary>Daftar penerimaan Fase 6 · 17 Desember 2026</summary>
-        <p>Kandidat 963f084 · PR #116 · EDR-L8-01 disetujui owner. v1.82: #117, #121 dan #122 di main <code>0d01fa9</code> tidak mengubah baris mana pun. v1.83: Paket C #124 sintetis dan Paket E #131 tidak menutup blocker. Target baru untuk empat baris terbuka menunggu owner.</p>
+        <p>Kandidat 963f084 · PR #116 · EDR-L8-01 disetujui owner. v1.82: #117, #121 dan #122 di main <code>0d01fa9</code> tidak mengubah baris mana pun. v1.83: Paket C #124 sintetis dan Paket E #131 tidak menutup blocker. v1.88: B4 diterima terbatas; target tiga baris terbuka menunggu owner.</p>
         <ol>
           <li><strong>CI / INT-CAL F01 · Selesai</strong> — #26, provenance #18 hijau pada #41/#42, §4. <small>Integrasi · ≤15 Des</small></li>
           <li><strong>B10–12 / B15 · Selesai</strong> — Ruleset aktif, #11/13/17/18/31 terintegrasi, MAS-B. <small>Integrasi · ≤15 Des</small></li>
@@ -362,7 +363,7 @@
           <li><strong>P7-01 · Selesai terbatas</strong> — Paket 16, LOW diterima, 109 tes sintetis. <small>IQA backup · ≤15 Des</small></li>
           <li><strong>Q25 F1–F9 · Selesai terbatas</strong> — #105 dan bukti IQA #106 dipulihkan #109. <small>IQA data · ≤15 Des</small></li>
           <li><strong>P1-01/02 + wrapper · Selesai terbatas</strong> — #107 dan #109, IQA cloud v1.78. ENV-PWSH-01 lulus native. <small>IQA realtime · 16 Des 15.00</small></li>
-          <li><strong>OA-NAT-03 / B4 · Terbuka</strong> — Trace diterima terbatas. Hash A9 dan jeda status B/C sudah dilampirkan (v1.87), menunggu reviewer; N-C9 menunggu keputusan owner.</li>
+          <li><strong>OA-NAT-03 / B4 · Selesai terbatas</strong> — A9 4/4, jeda status B/C diterima dalam basis jam host, keputusan N-C9 terbatas fixture sintetis. Durabilitas power-loss NTFS operasional dan B7 belum terbukti.</li>
           <li><strong>C1-11 · Selesai terbatas</strong> — #108 dan #114, staging dan publikasi atomik diterima sintetis. Keputusan NTFS dan bukti restore di OA-NAT-03. <small>IQA backup · 16 Des 15.00</small></li>
           <li><strong>B19-2021 comparator · Selesai terbatas</strong> — 17 tes lulus dan 3 probe ditolak. Data tetap belum terkualifikasi.</li>
           <li><strong>MAS-D · Selesai terbatas</strong> — #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima. 0/11 sel siap, tanpa izin historis. <small>IQA riset · 16 Des 15.00</small></li>
@@ -376,15 +377,15 @@
     </li>
     <li class="now">
       <span class="dot">7</span>
-      <div class="step-head"><h3>7 · Verifikasi native (laptop / VPS, Jalur C)</h3><span class="tag cond">13/22 PASS · Prioritas</span></div>
-      <p><strong>17 Des · v1.84:</strong> baseline 15 Des tetap 13 PASS, 3 FAIL, 3 menunggu penerimaan, 2 BLOCKED, 1 NOT RUN (pilot). B22 masih FAIL pada 17 Des. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md">Bukti awal</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_E_LAPTOP_MIGRATION_20261217.md">Rekonsiliasi #132</a>.</p>
+      <div class="step-head"><h3>7 · Verifikasi native (laptop / VPS, Jalur C)</h3><span class="tag cond">15/22 PASS · Prioritas</span></div>
+      <p><strong>17 Des · v1.88:</strong> 15 PASS (termasuk dua baris OA-NAT-03 diterima terbatas), 3 FAIL, 1 menunggu penerimaan, 2 BLOCKED, 1 NOT RUN (pilot). Baseline 15 Des tetap arsip. B22 masih FAIL pada 17 Des. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md">Bukti awal</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_E_LAPTOP_MIGRATION_20261217.md">Rekonsiliasi #132</a>.</p>
       <ol>
         <li><strong>Cloud · 7A:</strong> perbaikan MIG-E-01 diimplementasikan; 44 wheel ber-hash, tes cakupan dan verifier B7 sintetis PASS lokal. Tunggu CI Windows dan review independen sebelum S13.</li>
         <li><strong>VPS:</strong> keputusan owner, bangun ulang dari SHA terpatok; V0–V8 sesuai runbook dan izin. B22 &lt; 0,1 detik sesudah restart, preflight, L8/DC-IQA-01 0/30; deadline 150 ms tetap. Berhenti aman saat gagal.</li>
-        <li><strong>Bukti yang ada:</strong> 7B: hash A9 asli dan jeda status B/C sudah dilampirkan dari log sesi 15 Des (v1.87), menunggu penerimaan reviewer; N-C9 menunggu keputusan owner; B4/B8/B13 tetap terbuka. Tidak mengulang lane laptop. B7/C1-25 perlu bukti backup independen/restore lintas mesin dengan mandat terpisah.</li>
+        <li><strong>Bukti yang ada:</strong> 7B: B4 diterima terbatas dari bukti asli 15 Des dan keputusan N-C9. B8/B13 tetap terbuka. Tidak mengulang lane laptop. B7/C1-25 perlu bukti backup independen/restore lintas mesin dengan mandat terpisah.</li>
         <li><strong>Delta:</strong> #117/#122 sudah memperbaiki WIN-PIN-01/HIST-EXP-01 dan menyiapkan ekspor dev-only. Uji native delta masih diperlukan; ekspor data aktual perlu mandat dan bukti cakupan PVA-01. UAT hanya bila berubah.</li>
       </ol>
-      <p>Setup Windows, MT5 demo, koneksi Python–MT5 dan UAT lama tetap tercatat sesuai SHA bukti, tidak di-reset. Tidak membuka audit baru; tanggal kelulusan menunggu bukti native. Fase 6 tetap 13/17 terbuka. Pilot tetap NO-GO dan merupakan tahap 8; tidak ada izin operasi baru.</p>
+      <p>Setup Windows, MT5 demo, koneksi Python–MT5 dan UAT lama tetap tercatat sesuai SHA bukti, tidak di-reset. Tidak membuka audit baru; tanggal kelulusan menunggu bukti native. Fase 6 tetap 14/17 terbuka. Pilot tetap NO-GO dan merupakan tahap 8; tidak ada izin operasi baru.</p>
     </li>
     <li class="next">
       <span class="dot">8</span>
