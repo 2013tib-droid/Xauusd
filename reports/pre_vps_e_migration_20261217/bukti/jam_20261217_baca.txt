@@ -1,0 +1,44 @@
+# Pre-VPS E · pembacaan jam read-only · laptop owner
+# Tidak ada w32tm /resync, /config, perubahan service atau registry.
+waktu_lokal=2026-12-17 08:43:39 +07:00 utc=2026-12-17T01:43:39Z tz=SE Asia Standard Time
+service W32Time: Running / Automatic / DelayedAutostart=1
+HiberbootEnabled(Fast Startup)=1 baterai_persen=0
+registry: Type=NTP NtpServer='time.windows.com,0x8 pool.ntp.org,0x8' MaxPos/NegPhaseCorrection=54000/54000 UtilizeSslTimeData=1 SpecialPollInterval=32768 ResolvePeerBackoffMinutes=15 ResolvePeerBackoffMaxTimes=7
+--- w32tm /query /status
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0445858s
+Root Dispersion: 8.6148140s
+ReferenceId: 0xCA4172CA (source IP:  202.65.114.202)
+Last Successful Sync Time: 17/12/2026 08:29:40
+Source: pool.ntp.org,0x8 
+Poll Interval: 10 (1024s)
+
+--- Kernel-General id 1 (perubahan jam) 3 hari terakhir, |delta| > 1 s
+2026-12-17 08:25:48 old=2026-12-15T16:39:12.5239524Z new=2026-12-17T01:25:48.7312008Z delta_ms=117996207 reason=1
+2026-12-15 20:19:39 old=2026-12-14T15:40:42.4423779Z new=2026-12-15T13:19:39.2245974Z delta_ms=77936782 reason=1
+2026-12-14 20:54:27 old=2026-12-12T05:10:41.0395193Z new=2026-12-14T13:54:27.2462955Z delta_ms=204226206 reason=1
+--- Time-Service (System) sejak 2026-12-17 08:20
+08:25:48 id=52 The time service has set the time with offset 117996 seconds.
+08:26:22 id=47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. 
+08:26:22 id=47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. 
+08:26:22 id=47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. 
+08:26:22 id=47 Time Provider NtpClient: No valid response has been received from manually configured peer pool.ntp.org,0x8 after 8 attempts to contact it. 
+08:26:22 id=47 Time Provider NtpClient: No valid response has been received from manually configured peer time.windows.com,0x8 after 8 attempts to contact 
+08:29:40 id=35 The time service is now synchronizing the system time with the time source pool.ntp.org,0x8 (…) with reference id 3396485578. Current local 
+08:29:40 id=158 The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. Thi
+--- stripchart pool.ntp.org (6 sampel)
+The current time is 17/12/2026 08:43:41.
+08:43:41, +00.6322528s
+08:43:43, +00.6082225s
+08:43:45, error: 0x800705B4
+08:43:48, error: 0x800705B4
+08:43:51, +00.1484515s
+08:43:54, error: 0x800705B4
+--- stripchart time.windows.com (4 sampel)
+The current time is 17/12/2026 08:43:56.
+08:43:56, error: 0x800705B4
+08:43:59, error: 0x800705B4
+08:44:02, error: 0x800705B4
+08:44:05, +00.5027318s

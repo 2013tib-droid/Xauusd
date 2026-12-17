@@ -1,0 +1,19 @@
+# Pre-VPS E - dependensi venv laptop vs lock VPS (pip freeze read-only, 17 Des 2026)
+# A = venv kandidat final-963f084 (Python 3.12.10; venv tempat Drive A/B/C dan L8 15 Des berjalan)
+# B = venv clone pilot 060ab84 (Python 3.12.10; satu-satunya venv laptop dengan MetaTrader5)
+# L = deployment/vps/pins/requirements-vps-win-py312.lock.txt di main 4bf945b
+sha256 A = 485b628565f66956a4703026abd9d9ee8b53c85d9c4fb3728a1c4d6945eb58c0  paket=43
+sha256 B = 1721de1e9b0278a99f147776cfaa0eeea060ed07bdb3f7f65ad40163cfff821f  paket=30
+sha256 L = 218b2cee2797b78ac5621bd9b9c2eba25cb942c0f8e06724f152f25d3739b4e7  paket=43
+# Pin requirements di main 4bf945b
+requirements-data.txt: numpy==2.5.5, pandas==3.1.2, python-dateutil==4.0.0, pytest==9.2.0, iniconfig==2.3.1, packaging==26.4, pluggy==1.7.0, Pygments==2.21.0, tzdata==2026.6, PyYAML==6.0.3, pyarrow==21.0.0, duckdb==1.4.3
+requirements-drive-oauth.txt: google-auth-oauthlib==1.2.2, pywin32==311; sys_platform == "win32"
+requirements-low-storage-backup.txt: cryptography==50.0.0, PyNaCl==1.6.2
+requirements-realtime.txt: fastapi==0.141.1, starlette==0.52.1, pydantic==2.14.4, uvicorn==0.52.1, httpx==0.28.1
+requirements.txt: 
+# Paket yang berbeda (- = tidak terpasang / tidak ada di lock)
+paket                    A            B            L           
+cryptography             50.0.0       -            51.0.1      
+google-auth              2.63.6       -            2.63.5      
+metatrader5              -            5.0.6231     5.0.6231    
+pynacl                   1.6.2        -            -           

@@ -1,6 +1,15 @@
 # XAUUSD QuantLab — Outstanding blocker matrix (log v1.83, 17 December 2026)
 
-**17 Desember 2026 · v1.83 · 13/17 · NO-GO.** Main `4bf945bcdcaca7ee54fd67b78f6ef3c3f5958fc3`, #124 merged setelah rekonsiliasi A–D; F–J draft, E menunggu laptop. Tidak ada perubahan status blocker/ambang. Data 0/16 VERIFIED, riset 0/11 READY, native V0–V8 belum terbukti. Lihat §2 Master Log untuk PR dan hasil tes terarah. Holdout, historical backtest, pilot, sinyal actionable dan trading tetap terkunci.
+**17 Desember 2026 · v1.83 · Pre-VPS C/E · 13/17 · NO-GO.** Main `4bf945b` (#124, 229+6 tes sintetis dilaporkan, 0/11 READY). [Paket E](pre_vps_e_migration_20261217/README.md) pada draft #131 (`d297846`) melaporkan inventaris, manifest lokal 280+1 entri (exit 0), tanpa transfer atau uji ulang L8/Drive. Review independen prosedur masih diperlukan. Tidak ada blocker tertutup.
+
+| Kelompok | v1.83 | Tindakan |
+|---|---|---|
+| MIG-E-01 / B7 | OPEN · lock VPS tidak mencakup low-storage-backup; cryptography tidak sesuai pin, PyNaCl tidak ada | regenerasi lock ber-hash, tes cakupan dan impor, review sebelum S13 |
+| MIG-E-04 / B7 | OPEN · akses/restore lintas instalasi Drive belum terbukti | klarifikasi desain dan bukti berizin sebelum V6 |
+| B22 / MIG-E-02 | FAIL · jam beku +117.996 s; offset 0,15–0,74 s sesudah sinkron | penerimaan jam VPS V1b, keputusan owner; ambang tetap |
+| VPS V0–V8 | native belum; migrasi bangun ulang, bukan salin | review prosedur; mandat VPS, klien OAuth dan transfer opsional terpisah |
+
+F–J (#125–129) sudah masuk main melalui rangkaian merge hingga #130. Tidak ada perubahan status blocker/ambang. Data 0/16 VERIFIED, riset 0/11 READY, native V0–V8 belum terbukti. Lihat §2 Master Log untuk PR dan hasil tes terarah. Holdout, historical backtest, pilot, sinyal actionable dan trading tetap terkunci.
 
 **16 Desember 2026 · v1.82 · Pre-VPS D integrasi · 13/17 · NO-GO.** Main `0d01fa91a6dde15f26d4f0b4e246decd135fb1c7`. #117 (`b1d6d6a`) menyelesaikan kegagalan low-storage dengan baseline `3eb7bd9` ditambah enam blob dari `cf4073b`; izin owner tercatat di badan PR, teks keputusannya tidak ada di repo. #121 (`a67c658`) dry-run VPS, V0–V8 native belum. #122 (`0d01fa9`) ekspor-dev M5/M15, temuan PVA-01. Ketiganya tanpa review independen. Tidak ada blocker tertutup.
 

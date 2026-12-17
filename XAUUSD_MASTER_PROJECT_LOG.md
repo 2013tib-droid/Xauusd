@@ -6,18 +6,26 @@ Version: 1.83 | Updated: 17 December 2026 | Baseline: 6 December 2026 | Reposito
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
-**17 Desember 2026 · v1.83 · Research & Execution Readiness E–J · 13/17 · NO-GO.** Main `4bf945bcdcaca7ee54fd67b78f6ef3c3f5958fc3` setelah #124; workflow GitHub Situs & Uji pada main sukses. A (#122), B (#121), D (#123) sudah masuk main dan C (#124) kini juga merged. [Laporan Pre-VPS C](reports/DELIVERY_PRE_VPS_C_RESEARCH.md) melaporkan 235 tes terarah, 10 kandidat × 8 fold, fixture R3 independen dari R2 dan enam risiko × dua kebijakan × enam kondisi biaya; suite penuh lokal tidak dilaporkan. Workflow PR #124 Situs & Uji, INT-CAL provenance dan Phase 02B INT-CAL sukses. Ini bukti software, bukan penerimaan independen atau native.
+**17 Desember 2026 · v1.83 · Pre-VPS C/E · 13/17 · NO-GO.** Basis `main` `4bf945bcdcaca7ee54fd67b78f6ef3c3f5958fc3` (#124), tidak ada PR terbuka saat pemeriksaan awal. Paket E: `sprint/pre-vps-e-migration`, bukti penulis `d297846d7f9a2283a4eeb9411e1010f0d652e4a6`, draft #131.
+
+- [Pre-VPS C #124](reports/DELIVERY_PRE_VPS_C_RESEARCH.md) sudah di main; laporan menyebut 229 tes regresi + 6 tes Paket C lulus pada Linux Python 3.12, suite penuh belum berjalan. Fixture sintetis untuk 11 sel riset dan simulator USD 100, tidak memberi kualifikasi data, broker, strategi, ataupun otorisasi; 0/11 READY, data 0/16 VERIFIED, profitabilitas UNKNOWN.
+- [Pre-VPS E](reports/pre_vps_e_migration_20261217/README.md) melaporkan inventaris native ±10,7 GiB, 159,6 GB bebas; migrasi = bangun ulang dari SHA terpatok, lock yang dikoreksi, installer resmi, login owner dan OAuth baru. Tidak ada berkas laptop wajib dipindah. Manifest lokal 280 + 1 entri (`9ad2f9d4…`, `c4bfbfc8…`), verifikasi read-only exit 0 dilaporkan; staging satu berkas saja, tanpa transfer. Kelas M opsional berizin; 25 bukti kelas K dan EA lama tetap ditahan default; store OAuth/DPAPI, konfigurasi akun, cache pasar (mencakup holdout), venv dan worktree tidak dipindah. Manifest lokal/worktree dipertahankan.
+- **MIG-E-01 MEDIUM · OPEN:** lock VPS mengabaikan `requirements-low-storage-backup.txt`; `cryptography` 51.0.1 vs pin 50.0.0, `PyNaCl==1.6.2` belum ada, dan `google-auth` 2.63.5 vs 2.63.6 pada venv bukti Drive. Regenerasi lock ber-hash dan uji cakupan/impor B7 sebelum S13; review independen wajib. MIG-E-04: akses/restore lintas instalasi Drive belum terbukti; MIG-E-02/03/05/06/07 tercatat di laporan (jam, instalasi MT5/EA lama, manifest allow-list, masa grant laptop belum dicek, isolasi data pasar).
+- **B22 FAIL** (laporan 17 Des): jam kembali membeku saat mati, koreksi +117.996 detik (~32,8 jam), sinkron NTP ±4 menit setelah koreksi, offset 0,15–0,74 detik masih di atas batas 0,1 detik. L8 dan Drive A/B/C tidak diulang. Tidak ada blocker tertutup. Prosedur E perlu review independen; hasil native/manifest adalah laporan pelaksana, bukan verifikasi independen.
+- Keputusan owner belum diberikan: transfer bukti M atau tetap lokal; kelas K/EA; pilihan klien OAuth baru VPS; grant laptop dibiarkan atau reauthorize jika diperlukan; sewa/provision VPS, uji native, dan keputusan sebelumnya. Tidak ada izin baru untuk transfer/upload, akses holdout, perubahan keamanan, historical backtest, pilot atau trading. B7 NOT ESTABLISHED; V0–V8 native belum lulus; target Fase 6 baru menunggu owner.
+
+**Research & Execution Readiness E–J.** Baseline main `4bf945bcdcaca7ee54fd67b78f6ef3c3f5958fc3` setelah #124; workflow GitHub Situs & Uji pada main sukses. A (#122), B (#121), D (#123) sudah masuk main dan C (#124) kini juga merged. [Laporan Pre-VPS C](reports/DELIVERY_PRE_VPS_C_RESEARCH.md) melaporkan 235 tes terarah, 10 kandidat × 8 fold, fixture R3 independen dari R2 dan enam risiko × dua kebijakan × enam kondisi biaya; suite penuh lokal tidak dilaporkan. Workflow PR #124 Situs & Uji, INT-CAL provenance dan Phase 02B INT-CAL sukses. Ini bukti software, bukan penerimaan independen atau native.
 
 | Paket | Status | Head | Bukti / pekerjaan tersisa |
 |---|---|---|---|
-| E | Belum native | — | Owner/Claude Laptop: inventaris, manifest migrasi dan OAuth grant baru; tanpa pengulangan L8/Drive atau pemindahan token. |
-| F | Draft PR [#125](https://github.com/2013tib-droid/Xauusd/pull/125) | `325b3a98c2e5` | Inventory metadata dari keluarga S01–S05 × M5/M15; liquidity sweep ditunda di luar registry. 5 tes lokal lulus; full CI/review belum. |
-| G | Draft PR [#126](https://github.com/2013tib-droid/Xauusd/pull/126) | `4386059143b5` | Receipt mock sintetis; expiry, duplikasi satu sesi dan sticky stop. 9 tes lokal lulus; integrasi API/writer belum. |
-| H | Draft PR [#128](https://github.com/2013tib-droid/Xauusd/pull/128) | `b8a67bf651bf` | Resume registry sintetis per fold, checkpoint atomik terikat identitas. 5 tes lokal lulus; integrasi interrupt/resume belum dijalankan. |
-| I | Draft PR [#129](https://github.com/2013tib-droid/Xauusd/pull/129) | `936799a2a1a5` | Bootstrap smoke 6 kasus akun/72 arm; 56 memenuhi floor, 16 tidak; 64 jalur per arm/stress yang memenuhi syarat. 3 tes lokal lulus. Tidak ada kesimpulan historis. |
-| J | Draft PR [#127](https://github.com/2013tib-droid/Xauusd/pull/127) | `eb79dd403796` | Viewer JSON Paket C lokal tanpa broker/network; laporan fixed/adaptive. 5 tes Node lulus pada fixture konstruksi; browser/full report belum diuji. Kurva/sesi/sensitivitas tidak tersedia. |
+| E | Draft #131 | `d297846` | Inventaris dan manifest laptop dilaporkan, grant OAuth VPS masih menunggu; tanpa pengulangan L8/Drive atau pemindahan token. |
+| F | Merged PR [#125](https://github.com/2013tib-droid/Xauusd/pull/125) | `325b3a98c2e5` | Inventory metadata dari keluarga S01–S05 × M5/M15; liquidity sweep ditunda di luar registry. 5 tes lokal lulus; full CI/review belum. |
+| G | Merged PR [#126](https://github.com/2013tib-droid/Xauusd/pull/126) | `4386059143b5` | Receipt mock sintetis; expiry, duplikasi satu sesi dan sticky stop. 9 tes lokal lulus; integrasi API/writer belum. |
+| H | Merged PR [#128](https://github.com/2013tib-droid/Xauusd/pull/128) | `b8a67bf651bf` | Resume registry sintetis per fold, checkpoint atomik terikat identitas. 5 tes lokal lulus; integrasi interrupt/resume belum dijalankan. |
+| I | Merged PR [#129](https://github.com/2013tib-droid/Xauusd/pull/129) | `936799a2a1a5` | Bootstrap smoke 6 kasus akun/72 arm; 56 memenuhi floor, 16 tidak; 64 jalur per arm/stress yang memenuhi syarat. 3 tes lokal lulus. Tidak ada kesimpulan historis. |
+| J | Merged PR [#127](https://github.com/2013tib-droid/Xauusd/pull/127) | `eb79dd403796` | Viewer JSON Paket C lokal tanpa broker/network; laporan fixed/adaptive. 5 tes Node lulus pada fixture konstruksi; browser/full report belum diuji. Kurva/sesi/sensitivitas tidak tersedia. |
 
-F–J berupa draft PR terpisah, belum terintegrasi. Angka tes adalah hasil lokal terarah yang dilaporkan agent; F dan I menggunakan subset sumber baseline, G dan H tes terisolasi. Tidak ada penambahan audit atau perubahan safety gate. E belum dieksekusi karena memerlukan perangkat owner. Integrasikan setelah review yang diperlukan dan CI pada head aktual; jangan menyamakan smoke dengan kualifikasi. Fase 6 tetap 13/17, data 0/16 VERIFIED, matriks 0/11 READY, L8/B22 gagal native, B4 menunggu penerimaan independen, B7/C1-25 dan V0–V8 belum terbukti. Holdout terkunci; backtest historis, pilot, sinyal actionable dan trading NO-GO. Target penutupan baru belum ditetapkan; bergantung pada native acceptance dan keputusan owner. Sprint software tidak menambah scope Fase 6.
+F–J sudah masuk main (#125–129), disusul koordinasi #130. Angka tes adalah hasil lokal terarah yang dilaporkan agent; F dan I menggunakan subset sumber baseline, G dan H tes terisolasi. Tidak ada penambahan audit atau perubahan safety gate. Paket E masih memerlukan review prosedur dan keputusan owner. Periksa CI pada head aktual, jangan menyamakan smoke dengan kualifikasi. Fase 6 tetap 13/17, data 0/16 VERIFIED, matriks 0/11 READY, L8/B22 gagal native, B4 menunggu penerimaan independen, B7/C1-25 dan V0–V8 belum terbukti. Holdout terkunci; backtest historis, pilot, sinyal actionable dan trading NO-GO. Target penutupan baru belum ditetapkan; bergantung pada native acceptance dan keputusan owner. Sprint software tidak menambah scope Fase 6.
 
 **16 Desember 2026 · v1.82 · Pre-VPS D integrasi · 13/17 · NO-GO.** Main `0d01fa91a6dde15f26d4f0b4e246decd135fb1c7` setelah fetch, 0 PR terbuka sebelum PR ini. Baseline pemeriksaan `69041868083d` (#118). Sesudahnya owner menggabungkan tiga PR. Ruleset *Protect main* meminta check `uji` dan 0 approval, dan tidak ada review GitHub pada #116–#122.
 
@@ -194,7 +202,9 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing. Pre-VPS: Paket D menulis log dan progres, A–C dan E menyerahkan laporan.
 
-v1.83: #124 juga merged, sementara F–J masih draft dan E menunggu laptop; tidak ada bukti native baru. v1.82: #117, #121 dan #122 masuk main tanpa review independen dan tanpa bukti native. Tidak ada baris yang berubah. Target 16 Des terlewati untuk empat baris terbuka, dan target baru menunggu owner.
+v1.83: Paket C #124 sintetis tercatat, F–J sudah masuk main; Paket E laporan native pada draft #131, MIG-E-01 OPEN sebelum instalasi VPS (S13), B22 tetap FAIL. Tidak ada baris yang berubah; target 16 Des terlewati, target baru menunggu owner.
+
+v1.82: #117, #121 dan #122 masuk main tanpa review independen dan tanpa bukti native.
 
 | ID / kriteria | Status | Bukti | Blocker | Penanggung jawab | Target / tercatat |
 | --- | --- | --- | --- | --- | --- |
@@ -212,9 +222,9 @@ v1.83: #124 juga merged, sementara F–J masih draft dan E menunggu laptop; tida
 | C1-11 | Selesai terbatas | #108 dan #114, staging dan publikasi atomik diterima sintetis | Keputusan NTFS dan bukti restore di OA-NAT-03 | IQA backup | 16 Des 15.00 |
 | B19-2021 comparator | Selesai terbatas | 17 tes lulus, 3 probe ditolak | Data B19 tetap terbuka | IQA data | 16 Des |
 | MAS-D | Selesai terbatas | #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima | 0/11 sel siap, tanpa izin historis | IQA riset | 16 Des 15.00 |
-| B22 / B20 / L8 | Native gagal | v1.79: L8 FAIL (DC-IQA-01 3/30, tidak diulang), B22 FAIL (sinkron otomatis +20 menit, offset −0,43 s), EDR-L8-01 disetujui | Perbaikan DC-IQA-01 sisa, EDR-L8-05, CLK-BOOT-01, lalu run L8 baru berizin | Engineering, owner dan IQA realtime | ≥ 17 Des |
+| B22 / B20 / L8 | Native gagal | v1.79: L8 FAIL (DC-IQA-01 3/30, tidak diulang), B22 FAIL (sinkron otomatis +20 menit, offset −0,43 s), EDR-L8-01 disetujui; v1.83 B22 offset 0,15–0,74 s setelah sinkron | Perbaikan DC-IQA-01 sisa, EDR-L8-05, CLK-BOOT-01, lalu run L8 baru berizin | Engineering, owner dan IQA realtime | ≥ 17 Des |
 | B8 / B13 | Native gagal | v1.79: kegagalan fail-closed (`SDK_TIMEOUT` + `RECOVERY_SESSION_LOST`, 0 yatim) terbukti native; recovery normal gagal 3/30 | Mengikuti L8; penerimaan IQA | Owner dan IQA realtime | ≥ 17 Des |
-| B7 / C1-25 | Native parsial | MAS-A, P7-01 hanya sintetis | Belum ada receipt N6/C1-20, manifest dan restore lintas mesin terverifikasi | Owner dan IQA backup | 16 Des 22.00 |
+| B7 / C1-25 | Native parsial | MAS-A, P7-01 hanya sintetis | Belum ada receipt N6/C1-20, manifest dan restore lintas mesin terverifikasi; MIG-E-01 lock VPS dan MIG-E-04 akses lintas instalasi | Owner dan IQA backup | target baru menunggu owner |
 
 Gate berikutnya tetap terkunci. B9/L7 memerlukan izin pilot tertulis. B2/B3/B18/B19/B21 dan L5 memerlukan hak data, kalender, D-TZ, isolasi development, feed independen dan keputusan owner. B6/B16/B17, Q23, persetujuan matriks, B5/B14 dan Phase 04 tetap terpisah. MAS-D melaporkan 0/11 sel siap. Holdout 2026 tersegel. Tidak ada izin eviction, backtest historis atau trading.
 
@@ -342,7 +352,7 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 Verdicts: Phase 04 **BLOCKED / NOT AUTHORIZED**; realtime pilot **NO-GO**; historical data **NOT QUALIFIED**; backup **NOT ESTABLISHED**; profitability **UNKNOWN**; signals, paper and live trading **NO-GO**.
 
 ## 3. Phase register
-**Roadmap web v1.81 — Fase 6 terbuka · 13/17 selesai · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
+**Roadmap web v1.83 — Fase 6 terbuka · 13/17 selesai · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
 Delta 1.72 — P7-01 LOW ACCEPTED dengan 109 tes sintetis lulus. B7 NOT ESTABLISHED. Comparator B19-2021 HOLD karena bar tetangga parsial dan metadata tidak cocok masih dapat menghasilkan KONSISTEN. Feed belum diperoleh, B19-2021 PENDING, B19-2026 tersegel. IQA Q25 F1–F9 PASS sintetis pada #105, menunggu integrasi. Data NOT QUALIFIED, L5 dan Phase 04 BLOCKED.
 
 
@@ -363,6 +373,9 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 17 Dec 2026 — Pre-VPS C/E (v1.83)
+- Rekonsiliasi #124 dan laporan E `d297846` pada draft #131, lihat §2. Bukti lokal native dilaporkan, review independen pending; MIG-E-01 sebelum S13, MIG-E-04 sebelum V6, B22 FAIL; tidak ada perubahan gate.
+
 ### 10 Dec 2026 — Q6-F1 remediation and C7 `cekdata` fixes (v1.39)
 - **Reconciliation.** `main` = `6a11d6fb7f04372ccb764216a8506d1e171cadfb` (PR #64 merge, v1.35). PR #63 head `c57eca8` and PR #64 head `20ff1db` merged. Open: #65 `d1b0c76` at preflight (Q7, v1.36, `mergeable=false`; later `8664224`, v1.38), #66 `a5b701da4d19a589473d015de5126ac47cb109da` (Q6 draft, v1.36, base = merged #64 branch), #67 `99f0699` (Q8, v1.37). Branch `claude/xauusd-quantlab-pr66-ru6vff` = `main` + merge of #66 head + implementation `7c5a2481d480498c9ca0a994ceae2c9eccfb52c9`. #68 `5d31688` (Q3 draft, v1.38) appeared after this PR's first push. Version v1.39 because v1.36, v1.37 and v1.38 are claimed by open PRs #66, #67, #65/#68. Author session `session_016CYgn11Bf22bcGQZ6QXtD6` (not Q6/Q9 reviewer, not C6/PR #55 author).
 - **Q6-F1.** `tick_journal._commit_replay`: directory preflight flush; POSIX hard-link copy of the prior replay; post-publication flush failure → rollback (held descriptor + identity/size/mtime check, so a third-party file is never overwritten, including inode reuse found by the author's tests) → `ReplayPublicationError` with outcome; staging kept only when the old replay could not be restored. `journal_rebuild` uses the same path and reports `GAGAL_PUBLIKASI`. Windows path unchanged (directory flush still a no-op). Codex probe xfail marker removed (body unchanged); `test_directory_sync_failure_*` in R2 tightened from asserting the defect to asserting preservation.
@@ -948,6 +961,8 @@ Branch `claude/paket16-independent-acceptance`, QA `934476e4962e00ecf4a98139886a
 
 ## 5. Next actions — ordered gates
 
+**v1.83 — prioritas pre-VPS:** engineering deployment memperbaiki MIG-E-01 (lock gabungan termasuk low-storage backup, hash, tes impor dan cakupan) sebelum S13; review independen prosedur E dan delta lock, klarifikasi MIG-E-04 sebelum V6. Owner menentukan VPS, akun/klien OAuth baru, transfer M opsional, kelas K/EA tetap lokal default, dan penggunaan grant laptop. Sesudah mandat, V0–V8 sesuai runbook, tanpa mengulang L8/Drive sebelum syarat dan izin. Tidak mengakses holdout. Target penutupan baru belum diputuskan.
+
 **v1.78** — 16 Des WIB, review delta B19 ditargetkan 15.00. Owner menangani B22 paralel dan bukti native sesuai dependensi sampai 22.00. Paket A merekonsiliasi laporan B–E pukul 23.59. Jangan ulangi implementasi yang sudah masuk main. Instruksi lama di bawah hanya berlaku jika masih terbuka menurut §2a.
 
 0. **v1.75 (NATIVE-R2).** Owner: ulangi `Desktop\XAUUSD-langkah\2_w32time_cek_setelah_restart.cmd` sampai NTP terjangkau (cek router bila UDP 123 tetap terblokir); putuskan uji RTC semalam dengan charger, Fast Startup, servis baterai; mandat ekspor dev (5 butir, R2 §5.4); reauthorize Drive hanya bila perlu sesudah ±17 Des. Cloud: perbaikan OA-NAT-03 (desain A/B, R2 §9.4), field trace tambahan, tahap dev-only `mt5_history_export` dengan plafon 2023-01-01 UTC, PF-01, review P1-01/02. L8 native via `l8_tanpa_agen.ps1` hanya sesudah review + EDR-L8-01.
@@ -1080,7 +1095,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
-| 1.83 | 2026-12-17 | Rekonsiliasi #124, Sprint E–J: F–J draft PR, E pending native. 13/17, data 0/16, riset 0/11, NO-GO. |
+| 1.83 | 2026-12-17 | Pre-VPS C #124 sintetis, F–J #125–129 masuk main dan E #131 laporan migrasi; MIG-E-01 OPEN, B22 FAIL, 13/17 NO-GO; prosedur pending IQA. |
 | 1.82 | 2026-12-16 | Pre-VPS D integrasi · #117 (pin baseline gabungan), #121 dan #122 dicatat, PVA-01, tanpa perubahan hitungan. 13/17, NO-GO. |
 | 1.81 | 2026-12-16 | Laporan B/C/D setelah #116, tanpa perubahan hitungan atau izin. |
 | 1.80 | 2026-12-16 | Paket A #116 · comparator sintetis diterima, DOC-B7-01 CLOSED, 13/17. |
