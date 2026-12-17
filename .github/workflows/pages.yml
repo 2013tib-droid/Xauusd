@@ -62,6 +62,9 @@ jobs:
       - name: Uji tanpa lookahead JavaScript
         run: node web/tests/no_lookahead.mjs
 
+      - name: Uji viewer riset sintetis (Paket J)
+        run: node --test tests/research-readiness.test.mjs tests/research-readiness-ui.test.mjs
+
       # Fixture dibangkitkan ulang lalu dibandingkan: kalau engine Python berubah
       # tapi fixture-nya lupa diperbarui, uji paritas di atas akan lolos padahal
       # web dan CLI sudah berbeda. Langkah ini yang menutup celah itu.
