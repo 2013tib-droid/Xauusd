@@ -1,0 +1,27 @@
+# Ringkasan manifest lokal Pre-VPS E (manifest penuh tetap di laptop, di luar repo)
+lokasi=%LOCALAPPDATA%\QuantLab\migrasi-pre-vps-e-20261217
+xauusd_evidence.SHA256SUMS sha256=9ad2f9d4f57115d913edf9eb7a575bcc820b23f219557e675764f52509a05fab entri=280
+evidence-native-20261215.SHA256SUMS sha256=c4bfbfc806c6a023e347d7bfbc2d84f0ab95f0d3e3a50c9b4b688f8220950edb entri=1
+xauusd_evidence.DIKECUALIKAN.tsv sha256=30f9c872c5a55ecfb469b3b6337ed8a52c21ed87ef21257ad92b9e2ab8ea8f06
+--- dikecualikan per kelas (berkas, byte)
+BASETEMP 501 2056390456
+KEPUTUSAN_OWNER 25 136828
+RAHASIA 5 3427
+--- set diizinkan per folder puncak (berkas, byte) — dihitung dari manifest + ukuran sumber
+(berkas di akar) 2 26196
+final-963f084573564c11e21d97a2a9579061353c1d53 102 4894185
+l8_20261214-211022-4fbd81 1 1645
+l8_20261214-211411-68c382 1 1635
+l8_20261215-215548-883ebb 93 3429390
+l8run_20261214-220356-63d831 3 2169
+l8run_20261214-220411-0f4118 3 1768
+l8run_20261215-205112-cfd834 3 1965
+l8run_20261215-215126-8527f1 3 1772
+l8run_20261215-215345-d5825e 6 11669
+native-vps-20261214 8 9930
+native_r2_20261214 17 58944
+owner_20261210 6 106713
+wnat_20261210-214603 9 315891
+wnat_20261211-212837-16a869d8 9 331764
+wnat_20261211-221251-d89b1259 7 176166
+wnat_20261211-222831-282ae76e 7 167674
