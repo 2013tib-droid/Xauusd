@@ -159,7 +159,7 @@ di-append). Jangan `w32tm /resync` manual selama seri; yang diuji adalah sinkron
 (CLK-BOOT-01). Bila VMICTimeProvider aktif (S07 INFO) dan offset tidak stabil, catat dan minta keputusan owner.
 
 Setelah reboot, definisikan ulang $cfg, $c dan $s seperti §6. Simpan seri asli. Untuk pengukuran
-baru arsipkan CSV lama secara terpisah. Sampel tanpa offset atau tidak sinkron menggagalkan V1b.
+baru arsipkan CSV lama secara terpisah. Sampel tanpa offset atau tidak sinkron menggagalkan V1b. Jadwalkan reboot dan lanjutkan pengukuran segera; gap > 600 detik (termasuk reboot) menahan AUTO-PASS untuk disposisi IQA. Jangan menutup gap dengan sampel buatan atau mengulang sampai hijau. Skrip mengambil sampel akhir setelah durasi monotonic tercapai; timestamp jam tetap bukti yang diperiksa.
 Saat seri selesai, tutup MT5 dan IDE, pastikan QUANTLAB_VPS_FACTS tidak diset, lalu jalankan
 bagian otomatis [checklist](ACCEPTANCE_CHECKLIST.md) dari Administrator.
 
