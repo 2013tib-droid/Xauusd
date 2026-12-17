@@ -103,6 +103,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
+  <p><strong>17 Desember 2026 · v1.83 · 13/17 · NO-GO.</strong> <a href="https://github.com/2013tib-droid/Xauusd/pull/124">Pre-VPS C #124</a> telah masuk main; laporan mencatat 229 tes regresi dan 6 tes sintetis, tetapi 0/11 sel riset siap. <a href="https://github.com/2013tib-droid/Xauusd/pull/131">Pre-VPS E #131</a> melaporkan inventaris dan manifest laptop terverifikasi lokal; VPS dibangun ulang tanpa menyalin kredensial atau data pasar. Perbaiki lock dependensi (MIG-E-01) sebelum instalasi Python VPS dan review prosedur. Jam laptop kembali membeku saat mati; setelah sinkron masih berselisih 0,15–0,74 detik (B22 gagal). L8 dan Drive tidak diuji ulang. Keempat kelompok blocker tetap terbuka; review dan keputusan owner masih diperlukan.</p>
   <p><strong>16 Desember 2026 · v1.82 · 13/17 · NO-GO.</strong> Tiga PR baru masuk main (<code>0d01fa9</code>). <a href="https://github.com/2013tib-droid/Xauusd/pull/117">Paket D #117</a> lolos CI setelah pin pemeriksaan low-storage diperbarui terbatas: baseline lama tetap, ditambah tepat enam berkas yang dikunci per isi. <a href="https://github.com/2013tib-droid/Xauusd/pull/121">Pre-VPS B #121</a> menyiapkan deployment VPS Windows, masih dry-run. <a href="https://github.com/2013tib-droid/Xauusd/pull/122">Pre-VPS A #122</a> menambah ekspor M5/M15 khusus data development, dengan temuan PVA-01: hasil unduhan Dev baru lengkap kalau cakupannya dibuktikan terpisah. Ketiganya belum direview independen dan tidak menutup baris Fase 6. Target 16 Des tidak tercapai. L8, jam B22, backup B7 dan VPS native belum lulus.</p>
   <p><strong>16 Desember 2026 · v1.81 · 13/17 · NO-GO.</strong> #116 sudah masuk main. <a href="https://github.com/2013tib-droid/Xauusd/blob/a860c6d0e7517df73041f5a238073528c6b1c100/reports/DELIVERY_C_VPS_20261216.md">Paket C</a> melaporkan 65 tes sintetis lulus. Windows Server belum diuji. <a href="https://github.com/2013tib-droid/Xauusd/blob/cf4073b083812d5d13dfbdd3c332409a91e61f9d/reports/DELIVERY_D_RESEARCH_20261216.md">Paket D</a> masih tertahan di pemeriksaan jalur terlindungi. Data 0/16 terverifikasi dan 0/11 sel siap. <a href="https://github.com/2013tib-droid/Xauusd/blob/5bf524120d33cf83472d71e402304216c14571aa/reports/DELIVERY_B_REALTIME_20261216.md">Paket B</a> melaporkan DC-IQA-01 lulus 10/10 di Linux. L8 Windows tetap gagal hingga review dan uji resmi baru berizin.</p>
   <p><strong>16 Desember 2026 · v1.80 · Fase 6 terbuka · 13/17 · NO-GO.</strong> Malam 15 Des di laptopmu: uji sintetis Google Drive <strong>lulus di ketiga jalur</strong> (A, B, C), termasuk tiga kali pemulihan berkas yang cocok byte per byte. Review menemukan bukti pendukung yang masih kurang. Backup independen belum terbukti. Comparator B19 lulus review sintetis. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/PAKET_A_20261216.md">Bukti Paket A</a> Uji L8 <strong>gagal</strong>: kasus DC-IQA-01 gagal 3 dari 30 kali. Setiap kegagalan berhenti dengan aman, tetapi syaratnya 0 dari 30. Uji tidak diulang. Jam sesudah restart baru sinkron sendiri sekitar 20 menit kemudian dan selisihnya masih ±0,4 detik, jadi B22 belum lulus. Penutupan Fase 6 tidak tercapai 16 Des. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/README.md">Laporan malam ini</a></p>
@@ -333,10 +334,10 @@
     <li class="now">
       <span class="dot">6</span>
       <div class="step-head"><h3>6 · Perbaikan integrasi &amp; QA independen</h3><span class="tag wip">13/17 selesai · Terbuka</span></div>
-      <p>Target penutupan 16 Desember 2026, 23.59 WIB. Jika bukti wajib masih kurang, Fase 6 tetap terbuka.</p>
+      <p>Target 16 Desember 2026, 23.59 WIB tidak tercapai. Target baru menunggu owner; Fase 6 tetap terbuka sampai bukti wajib terpenuhi.</p>
       <p>Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan.</p>
-      <details><summary>Daftar penerimaan Fase 6 · 16 Desember 2026</summary>
-        <p>Kandidat 963f084 · PR #116 · EDR-L8-01 disetujui owner. v1.82: #117, #121 dan #122 di main <code>0d01fa9</code> tidak mengubah baris mana pun. Target baru untuk empat baris terbuka menunggu owner.</p>
+      <details><summary>Daftar penerimaan Fase 6 · 17 Desember 2026</summary>
+        <p>Kandidat 963f084 · PR #116 · EDR-L8-01 disetujui owner. v1.82: #117, #121 dan #122 di main <code>0d01fa9</code> tidak mengubah baris mana pun. v1.83: Paket C #124 sintetis dan Paket E #131 tidak menutup blocker. Target baru untuk empat baris terbuka menunggu owner.</p>
         <ol>
           <li><strong>CI / INT-CAL F01 · Selesai</strong> — #26, provenance #18 hijau pada #41/#42, §4. <small>Integrasi · ≤15 Des</small></li>
           <li><strong>B10–12 / B15 · Selesai</strong> — Ruleset aktif, #11/13/17/18/31 terintegrasi, MAS-B. <small>Integrasi · ≤15 Des</small></li>
@@ -352,9 +353,9 @@
           <li><strong>C1-11 · Selesai terbatas</strong> — #108 dan #114, staging dan publikasi atomik diterima sintetis. Keputusan NTFS dan bukti restore di OA-NAT-03. <small>IQA backup · 16 Des 15.00</small></li>
           <li><strong>B19-2021 comparator · Selesai terbatas</strong> — 17 tes lulus dan 3 probe ditolak. Data tetap belum terkualifikasi.</li>
           <li><strong>MAS-D · Selesai terbatas</strong> — #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima. 0/11 sel siap, tanpa izin historis. <small>IQA riset · 16 Des 15.00</small></li>
-          <li><strong>B22 / B20 / L8 · Native gagal</strong> — v1.79: L8 FAIL (DC-IQA-01 3/30, tidak diulang), B22 FAIL (sinkron otomatis baru ±20 menit sesudah restart, selisih −0,43 s). EDR-L8-01 disetujui. <small>Engineering, owner dan IQA realtime · ≥ 17 Des</small></li>
+          <li><strong>B22 / B20 / L8 · Native gagal</strong> — v1.79: L8 FAIL (DC-IQA-01 3/30, tidak diulang), B22 FAIL (sinkron otomatis baru ±20 menit sesudah restart, selisih −0,43 s). EDR-L8-01 disetujui. 17 Des: B22 tetap FAIL, offset 0,15–0,74 s sesudah sinkron. <small>Engineering, owner dan IQA realtime · ≥ 17 Des</small></li>
           <li><strong>B8 / B13 · Native gagal</strong> — v1.79: kegagalan terbukti berhenti aman (0 proses yatim), tetapi recovery normal gagal 3/30. Mengikuti L8 dan penerimaan IQA. <small>Owner dan IQA realtime · ≥ 17 Des</small></li>
-          <li><strong>B7 / C1-25 · Native parsial</strong> — MAS-A, P7-01 hanya sintetis. Belum ada receipt N6/C1-20, manifest dan restore lintas mesin terverifikasi. <small>Owner dan IQA backup · 16 Des 22.00</small></li>
+          <li><strong>B7 / C1-25 · Native parsial</strong> — MAS-A, P7-01 hanya sintetis. Belum ada receipt N6/C1-20, manifest dan restore lintas mesin terverifikasi; lock VPS MIG-E-01 dan akses Drive lintas instalasi MIG-E-04 belum selesai. <small>Owner dan IQA backup · target baru menunggu owner</small></li>
         </ol>
         <p>Rujukan bagian dan bukti mengikuti <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md#2a-work-board-canonical-v178">Master Log §2a</a>.</p>
       </details>
@@ -823,7 +824,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.78 · diperbarui 15 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.83 · diperbarui 17 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 
