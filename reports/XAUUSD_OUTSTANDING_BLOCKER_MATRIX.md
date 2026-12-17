@@ -1,6 +1,6 @@
 # XAUUSD QuantLab — Outstanding blocker matrix (log v1.92, 17 December 2026)
 
-**17 Desember · v1.92 · Pre-VPS Final A–D (PR kandidat) · NO-GO.** #136/#137 merged; #138 dan #139 direkonsiliasi di kandidat. Tidak ada blocker operasional tertutup. [Handoff](DELIVERY_PRE_VPS_FINAL_ACCELERATION_20261217.md).
+**17 Desember · v1.92 · Pre-VPS Final A–D (PR kandidat) · NO-GO.** #136–#139 sudah masuk main (`5a8047e`). Tidak ada blocker operasional tertutup. [Handoff](DELIVERY_PRE_VPS_FINAL_ACCELERATION_20261217.md).
 
 | Butir | Software / bukti | Masih diperlukan |
 |---|---|---|
