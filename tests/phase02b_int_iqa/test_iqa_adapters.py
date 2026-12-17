@@ -332,3 +332,23 @@ def test_receipt_validation(tmp_path, kwargs):
     kind = kwargs.pop("kind", "m1")
     with pytest.raises(ValueError):
         make_receipt(path, layout, provider, kind, **kwargs)
+
+
+@pytest.mark.parametrize("error", [IsADirectoryError, PermissionError, FileNotFoundError])
+def test_tzdata_folder_rejected_as_value_error_on_every_os(tmp_path, monkeypatch, error):
+    # Regresi Windows (final laptop 17 Des, kwargs6): membuka folder tzdata
+    # "America" melempar PermissionError di Windows, IsADirectoryError di Linux.
+    # Keduanya harus jadi ValueError (receipt ditolak), bukan crash yang lolos.
+    from importlib import resources
+
+    from _iqa_common import make_receipt
+    from tools.phase02b_int import adapters
+    assert resources.files("tzdata.zoneinfo").joinpath("America").is_dir()
+
+    def refuse(key):
+        raise error(13, "simulated tzdata open", key)
+
+    monkeypatch.setattr(adapters, "pinned_zone", refuse)
+    path = write(tmp_path, "r.csv", "x")
+    with pytest.raises(ValueError, match="unknown source timezone"):
+        make_receipt(path, "m1-csv", "iqa", "m1", timezone="America")

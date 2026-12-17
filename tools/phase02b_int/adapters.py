@@ -78,7 +78,9 @@ class Source:
                     raise ValueError("invalid source timezone")
                 try:
                     pinned_zone(self.timezone)
-                except (FileNotFoundError, IsADirectoryError) as error:
+                # Nama folder tzdata (mis. "America") bukan zona. Linux melempar
+                # IsADirectoryError, Windows PermissionError; keduanya tetap ditolak.
+                except (FileNotFoundError, IsADirectoryError, PermissionError) as error:
                     raise ValueError("unknown source timezone") from error
         else:
             raise ValueError("unsupported source format or kind")

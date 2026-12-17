@@ -80,3 +80,26 @@ def test_refuse_before_hash(target, kind, monkeypatch):
     monkeypatch.setattr(a9.hashlib, 'sha256', lambda: pytest.fail('unexpected hash read'))
     with pytest.raises(a9.Refused):
         a9.collect(target)
+
+
+def _stat(ctime, birth=None):
+    from types import SimpleNamespace
+    fields = dict(st_dev=1, st_ino=2, st_size=853, st_mtime_ns=10, st_ctime_ns=ctime)
+    if birth is not None:
+        fields['st_birthtime_ns'] = birth
+    return SimpleNamespace(**fields)
+
+
+@pytest.mark.parametrize('os_name', ['nt', 'posix'])
+def test_fingerprint_third_time_per_os(monkeypatch, os_name):
+    # A9-WIN-01, tanpa bergantung host: di Windows CPython 3.12 lstat() mengisi st_ctime
+    # dengan waktu pembuatan dan fstat() dengan waktu perubahan. Sidik jari Windows harus
+    # memakai st_birthtime_ns; di POSIX st_ctime_ns tetap dipakai (deteksi perubahan inode).
+    from types import SimpleNamespace
+    monkeypatch.setattr(a9, 'os', SimpleNamespace(name=os_name))
+    via_lstat, via_fstat = _stat(ctime=100, birth=100), _stat(ctime=200, birth=100)
+    same = a9.fingerprint(via_lstat) == a9.fingerprint(via_fstat)
+    assert same is (os_name == 'nt')
+    # Penjaga tidak dilemahkan: birthtime berbeda (berkas diganti) tetap terdeteksi di Windows.
+    if os_name == 'nt':
+        assert a9.fingerprint(_stat(100, birth=100)) != a9.fingerprint(_stat(100, birth=101))

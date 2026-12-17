@@ -15,11 +15,17 @@
 
   Lama: 05C ±10–20 menit; suite 05A/dashboard bisa ±1 jam di Windows karena setiap
   commit SQLite (synchronous=FULL) memanggil FlushFileBuffers. Itu wajar.
+
+  -RegresiPenuh: regresi Windows seluruh tests/ + tools/owner/tests (±1 jam) di venv
+  yang sama, sesudah build dashboard, dengan keempat requirements. Tanpa
+  --continue-on-collection-errors: error koleksi menggagalkan run. Modul POSIX-only
+  W-NAT-07 dikecualikan oleh tests/conftest.py dan dicantumkan di ringkasan pytest.
 #>
 param(
   [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Sha,
   [string]$Branch = 'main',
   [switch]$Hanya05C,
+  [switch]$RegresiPenuh,
   [switch]$TanpaFetch   # dipakai CI hosted; owner tidak perlu
 )
 # 'Continue', bukan 'Stop': di PowerShell 5.1 stderr program native yang
@@ -29,6 +35,7 @@ $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
 
 function Info($m) { Write-Host "[W-NAT] $m" }
+if ($Hanya05C -and $RegresiPenuh) { throw "-Hanya05C dan -RegresiPenuh tidak boleh dipakai bersamaan" }
 
 $repo = (git rev-parse --show-toplevel).Trim()
 $stamp = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([Guid]::NewGuid().ToString('N').Substring(0,8))"
@@ -68,7 +75,11 @@ $py = Join-Path $work '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { throw "venv gagal dibuat" }
 & $py -c "import platform, sys; sys.exit(0 if sys.version_info[:3] == (3, 12, 10) and platform.machine() == 'AMD64' else 1)"
 if ($LASTEXITCODE -ne 0) { throw "Butuh Python 3.12.10 x64 untuk bukti B20. Periksa interpreter $py." }
-& $py -m pip install --disable-pip-version-check -q -r requirements-data.txt -r requirements-realtime.txt
+$requirements = @('-r', 'requirements-data.txt', '-r', 'requirements-realtime.txt')
+if ($RegresiPenuh) {
+  $requirements += @('-r', 'requirements-drive-oauth.txt', '-r', 'requirements-low-storage-backup.txt')
+}
+& $py -m pip install --disable-pip-version-check -q @requirements
 if ($LASTEXITCODE -ne 0) { throw "pip install gagal" }
 & $py -m pip check | Tee-Object (Join-Path $evidence 'pip-check.txt')
 if ($LASTEXITCODE -ne 0) { throw "pip check gagal" }
@@ -90,8 +101,12 @@ if ($LASTEXITCODE -ne 0) { throw "npm build gagal" }
 
 $env:PYTHONTZPATH = ''
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
-$suites = @(@{ Nama = '05c'; Filter = 'phase_05c or collector_v2' })
-if (-not $Hanya05C) { $suites += @{ Nama = 'lain'; Filter = 'not (phase_05c or collector_v2)' } }
+if ($RegresiPenuh) {
+  $suites = @(@{ Nama = 'regresi'; Args = @('tests', 'tools/owner/tests') })
+} else {
+  $suites = @(@{ Nama = '05c'; Args = @('tests/realtime', '-k', 'phase_05c or collector_v2') })
+  if (-not $Hanya05C) { $suites += @{ Nama = 'lain'; Args = @('tests/realtime', '-k', 'not (phase_05c or collector_v2)') } }
+}
 $hasil = @()
 New-Item -ItemType Directory -Path $tempRoot -ErrorAction Stop | Out-Null
 foreach ($s in $suites) {
@@ -100,7 +115,8 @@ foreach ($s in $suites) {
   $log = Join-Path $evidence "pytest-$($s.Nama).txt"
   # Temp di luar Git untuk journal sintetis, tanpa junction pytest-current.
   $baseTemp = Join-Path $tempRoot $s.Nama
-  & $py -m pytest tests/realtime -k $s.Filter -v -rfE -p no:cacheprovider --durations=25 `
+  $pytestArgs = $s.Args
+  & $py -m pytest @pytestArgs -v -rfE -p no:cacheprovider --durations=25 `
       "--basetemp=$baseTemp" "--junitxml=$xml" 2>&1 | Tee-Object $log
   $hasil += "suite=$($s.Nama) exit=$LASTEXITCODE"
 }
