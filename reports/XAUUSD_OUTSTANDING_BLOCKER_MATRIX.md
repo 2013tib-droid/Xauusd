@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.86, 17 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.87, 17 December 2026)
+
+**17 Desember · v1.87 · 7B pelengkapan:** B4/OA-NAT-03 tetap OPEN. Dari log sesi 15 Des ([bukti](progres7b_bukti_20261217/README.md)): hash A9 asli 4/4 cocok; jeda PUBLISHED B ≥ 601,286 s (batas interval) dan C ≥ 610,367 s. Menunggu penerimaan reviewer; N-C9 menunggu owner. Tanpa uji ulang.
 
 **17 Desember · v1.86 · Paket 7B:** B4/OA-NAT-03 OPEN. [Laporan](DELIVERY_PROGRES7B_DRIVE_B4_20261217.md) memuat helper rehash A9 read-only (5 tes sintetis PASS), permintaan bukti waktu status B/C asli dan keputusan N-C9. Tidak ada uji ulang. B7 NOT ESTABLISHED, 13/22 PASS Progres 7, 13/17 Fase 6.
 
@@ -33,7 +35,7 @@ F–J (#125–129) sudah masuk main melalui rangkaian merge hingga #130. Tidak a
 
 | Kelompok | Keputusan | Tindakan |
 |---|---|---|
-| OA-NAT-03/B4 | OPEN · review trace selesai | Lampirkan hash A9 dan waktu status B/C. Owner putuskan N-C9 |
+| OA-NAT-03/B4 | OPEN · review trace selesai | Hash A9 dan jeda status B/C sudah dilampirkan (v1.87), menunggu penerimaan reviewer. Owner putuskan N-C9 |
 | Comparator B19 | Diterima sintetis · 17 tes dan 3 probe | B19 data tetap terbuka |
 | DOC-B7-01 | CLOSED | Dua runbook sesuai CLI |
 | B7/C1-25 | NOT ESTABLISHED | Selesaikan C1-20, manifest owner, receipt N6 dan restore independen lintas mesin |

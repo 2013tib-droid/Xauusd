@@ -45,3 +45,43 @@ Owner diminta memutuskan apakah menerima keterbatasan rename NTFS tanpa flush di
 Pelaksana laptop: kerjakan A9 dan N-C8 B/C saja, keluarkan satu laporan tersamar hasil lama atau `NOT RECOVERABLE`, checksum bukti dan status N-C9 yang berasal dari owner; jangan mengulang lane, upload, status Drive, restore, authorize, pilot atau backtest. Jangan memindahkan fixture, store, data akun atau data pasar. Pelaksana cloud kemudian mencatat penerimaan atas bukti tambahan, dan tidak menutup B4 sebelum ketiga item diterima. Jika arsip tidak lengkap, ajukan keputusan berikutnya kepada owner; tidak melakukan uji ulang otomatis.
 
 CI #134 `VPS Python lock (Windows)` dilaporkan success pada head `feb92ec`; review independen 7A masih perlu. Tidak ada izin baru untuk S13 atau kegiatan native/operasional.
+
+## 4. Hasil pelengkapan · 17 Desember 2026 · log v1.87
+
+Pelaksana laptop (Claude Code) hanya **membaca** arsip yang sudah ada. Tidak ada upload, restore, `status` Drive, OAuth, pilot, backtest atau trading, dan helper A9 tidak dijalankan. Ekstrak tersamar, sumber dan checksum ada di [`progres7b_bukti_20261217/`](progres7b_bukti_20261217/README.md).
+
+Temuan arsip: `drive_a9_restore.txt` memang hanya agregat, dan berkas status B/C tidak bertimestamp. Rekaman lengkapnya ternyata ada di **log sesi Claude Code 15 Des** yang menjalankan lane tersebut (`6bb23c8b-….jsonl`, SHA-256 `6060f9144dc8b95cfc00bc2d55a3b1b2d9f6d312e77318caafe36d1c9acc89b6`, tetap di laptop owner). Setiap record dikutip dengan nomor baris, uuid, timestamp record dan SHA-256 baris mentah.
+
+### A9 · keluaran `Get-FileHash` asli ditemukan
+
+Perintah `Get-ChildItem restore-mas-a-a | Get-FileHash` dijalankan 2026-12-15T16:08:51.497Z, keluaran dicatat 16:08:56.824Z (baris 1012–1013), 9 detik sesudah A9 `RESTORE_SHA256_VERIFIED`.
+
+| Nama file (SHA-256 harapan) | SHA-256 aktual (Get-FileHash) | Byte | Cocok |
+|---|---|---:|---|
+| `4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015` | identik | 1 | ya |
+| `cecfff3ccd4317f83d1de77f126ffa9f755aa651313827ec3053bf329540e136` | identik | 853 | ya |
+| `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | identik | 0 | ya |
+| `f5f9e475b37189c3509eae53a71486d08664bc02f4f6b721b28b46651cfa1cfb` | identik | 26.214.400 | ya |
+
+4/4 cocok, total 26.215.254 byte, sesuai agregat A9. `.capture.lock` 1 byte (kunci alat) tidak dihitung. File 853 byte adalah publikasi lane A, sehingga berbeda dari B (`92046bb89f0c…`) dan C (`05b2e3671827…`); tiga file isi identik di ketiga lane. Ini output asli 15 Des, sehingga rehash baru tidak diperlukan dan disposisi "bukti tambahan" tidak berlaku.
+
+### N-C8 B/C · waktu status dari rekaman asli
+
+| Lane | PUBLISHED pertama (batas atas) | Status +10 (batas bawah) | Jeda minimum | Dasar |
+|---|---|---|---:|---|
+| A (pembanding) | 15:58:06.077443Z | 16:08:29.277895Z | 623,200 s | Timestamp eksplisit di berkas arsip (sudah diterima) |
+| B | ≤ 16:05:23.714Z: status sesudah B4 di record keluaran B1–B4 (baris 977); trace `b4.jsonl` selesai ≈16:05:19,3Z | ≥ 16:15:25Z: perintah +10 (baris 1058) baru memanggil `status` setelah loop `while ((Get-Date).ToUniversalTime() -lt '…16:15:25')`. Keluaran dicatat 16:16:07.817Z (baris 1059) | **≥ 601,286 s** | Batas interval, bukan satu titik waktu |
+| C | ≤ 16:19:23.180Z: C2 status (baris 1085); C1 selesai 16:19:18.9438710Z | 16:29:33.5466161Z: dicetak eksplisit tepat sebelum `status` (baris 1133) | **≥ 610,367 s** | Timestamp eksplisit + batas record |
+
+Kedua jeda ≥ 600 s dan berstatus `PUBLISHED`. Status segera B (16:09:12–16:09:32Z) juga PUBLISHED. Keterbatasan:
+1. Untuk B tidak ada timestamp titik pada keluaran `status` +10; buktinya adalah penjaga waktu di perintah asli ditambah urutan eksekusi. Reviewer perlu menerima pembuktian batas interval ini secara eksplisit.
+2. Semua waktu memakai satu jam host yang sama (PowerShell `Get-Date` dan klien Claude Code), sedangkan B22 FAIL. Offset absolut tidak memengaruhi selisih pada jam yang sama. Drift slew yang tercatat malam itu (~0,0044 s/menit, ≈0,05 s per 10 menit) jauh di bawah margin B 1,286 s.
+3. mtime berkas tidak dipakai sebagai waktu observasi.
+
+### Status sesudah 7B
+
+- **A9:** bukti per file lengkap (asli 15 Des). Menunggu penerimaan reviewer.
+- **N-C8 B/C:** jeda ≥ 10 menit terbukti dari rekaman asli dengan batasan di atas. Menunggu penerimaan reviewer.
+- **N-C9:** tidak berubah; keputusan tertulis owner belum ada.
+
+**B4 tetap OPEN** sampai reviewer menerima A9/N-C8 dan owner memutuskan N-C9. Tidak ada perubahan hitungan: Progres 7 13/22 PASS, Fase 6 13/17, B7/C1-25 NOT ESTABLISHED, NO-GO.
