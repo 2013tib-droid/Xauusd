@@ -1,4 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.88, 17 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.89, 17 December 2026)
+
+**17 Desember · v1.89 · Progres 7C:** V1b kini menolak seri jarang, urutan waktu/boot tidak valid, sumber NTP tidak sesuai, offset nonfinite atau ≥0,1 s. Gap >600 s perlu disposisi IQA. CI sintetis dan review pending; B22 FAIL; L8/B20 dan B8/B13 tetap terbuka, syarat 0/30 dan deadline 150 ms tetap. Tidak ada perubahan hitungan kandidat 14/17 dan 15/22, B7 NOT ESTABLISHED, NO-GO. [Laporan 7C](DELIVERY_PROGRES7C_NATIVE_20261217.md).
 
 **17 Desember · v1.88 · PR #136:** B4/OA-NAT-03 ACCEPTED WITH LIMITATIONS (native sintetis 15 Des, SHA `963f084`); A9 dan N-C8 diterima, N-C9 keputusan owner khusus fixture sintetis. B22 FAIL, durabilitas NTFS operasional dan B7 tetap NOT ESTABLISHED. Kandidat setelah merge: Progres 7 15/22, Fase 6 14/17. [Review dan keputusan](DELIVERY_PROGRES7B_DRIVE_B4_20261217.md#5-disposisi-reviewer-dan-keputusan-owner--17-desember-2026-v188).
 

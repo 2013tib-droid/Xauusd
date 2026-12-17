@@ -23,17 +23,18 @@ $csv = Join-QlPath $cfg.Paths.Evidence ("clock-series-{0}.csv" -f $env:COMPUTERN
 if (-not (Test-Path -LiteralPath $csv)) {
     [IO.File]::WriteAllText($csv, "utc,boot_utc,source,synced,offset_s`n", (New-Object System.Text.UTF8Encoding($false)))
 }
-$end = (Get-QlUtcNow).AddHours($Hours)
+if ([double]::IsNaN($Hours) -or [double]::IsInfinity($Hours) -or $Hours -le 0) { throw 'HOURS_INVALID' }
+$elapsed = [Diagnostics.Stopwatch]::StartNew()
 do {
     $clk = Get-QlClockStatus
     $boot = "$(Get-QlFact 'LastBootUtc' { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().ToString('o') })"
     $off = ''
     if ($null -ne $clk.OffsetS) { $off = ([double]$clk.OffsetS).ToString('0.000000', [Globalization.CultureInfo]::InvariantCulture) }
-    $src = ($clk.Source -replace '[,"]', ' ')
+    $src = ($clk.Source -replace '"', '""')
     $line = '{0},{1},"{2}",{3},{4}' -f (Get-QlUtcNow).ToString('o'), $boot, $src, $clk.Synced, $off
     [IO.File]::AppendAllText($csv, $line + "`n", (New-Object System.Text.UTF8Encoding($false)))
     Write-QlLine $line
-    if ($ctx.Simulated) { break }
+    if ($ctx.Simulated -or $elapsed.Elapsed.TotalHours -ge $Hours) { break }
     Start-Sleep -Seconds $IntervalSeconds
-} while ((Get-QlUtcNow) -lt $end)
+} while ($true)
 exit 0
