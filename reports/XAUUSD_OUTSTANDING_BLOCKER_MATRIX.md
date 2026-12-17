@@ -9,6 +9,8 @@
 | B22 / MIG-E-02 | FAIL · jam beku +117.996 s; offset 0,15–0,74 s sesudah sinkron | penerimaan jam VPS V1b, keputusan owner; ambang tetap |
 | VPS V0–V8 | native belum; migrasi bangun ulang, bukan salin | review prosedur; mandat VPS, klien OAuth dan transfer opsional terpisah |
 
+F–J (#125–129) sudah masuk main melalui rangkaian merge hingga #130. Tidak ada perubahan status blocker/ambang. Data 0/16 VERIFIED, riset 0/11 READY, native V0–V8 belum terbukti. Lihat §2 Master Log untuk PR dan hasil tes terarah. Holdout, historical backtest, pilot, sinyal actionable dan trading tetap terkunci.
+
 **16 Desember 2026 · v1.82 · Pre-VPS D integrasi · 13/17 · NO-GO.** Main `0d01fa91a6dde15f26d4f0b4e246decd135fb1c7`. #117 (`b1d6d6a`) menyelesaikan kegagalan low-storage dengan baseline `3eb7bd9` ditambah enam blob dari `cf4073b`; izin owner tercatat di badan PR, teks keputusannya tidak ada di repo. #121 (`a67c658`) dry-run VPS, V0–V8 native belum. #122 (`0d01fa9`) ekspor-dev M5/M15, temuan PVA-01. Ketiganya tanpa review independen. Tidak ada blocker tertutup.
 
 | Kelompok | v1.82 | Tindakan |

@@ -14,6 +14,19 @@ Build a reproducible XAUUSD M5/M15 research and realtime decision-support system
 - **B22 FAIL** (laporan 17 Des): jam kembali membeku saat mati, koreksi +117.996 detik (~32,8 jam), sinkron NTP ±4 menit setelah koreksi, offset 0,15–0,74 detik masih di atas batas 0,1 detik. L8 dan Drive A/B/C tidak diulang. Tidak ada blocker tertutup. Prosedur E perlu review independen; hasil native/manifest adalah laporan pelaksana, bukan verifikasi independen.
 - Keputusan owner belum diberikan: transfer bukti M atau tetap lokal; kelas K/EA; pilihan klien OAuth baru VPS; grant laptop dibiarkan atau reauthorize jika diperlukan; sewa/provision VPS, uji native, dan keputusan sebelumnya. Tidak ada izin baru untuk transfer/upload, akses holdout, perubahan keamanan, historical backtest, pilot atau trading. B7 NOT ESTABLISHED; V0–V8 native belum lulus; target Fase 6 baru menunggu owner.
 
+**Research & Execution Readiness E–J.** Baseline main `4bf945bcdcaca7ee54fd67b78f6ef3c3f5958fc3` setelah #124; workflow GitHub Situs & Uji pada main sukses. A (#122), B (#121), D (#123) sudah masuk main dan C (#124) kini juga merged. [Laporan Pre-VPS C](reports/DELIVERY_PRE_VPS_C_RESEARCH.md) melaporkan 235 tes terarah, 10 kandidat × 8 fold, fixture R3 independen dari R2 dan enam risiko × dua kebijakan × enam kondisi biaya; suite penuh lokal tidak dilaporkan. Workflow PR #124 Situs & Uji, INT-CAL provenance dan Phase 02B INT-CAL sukses. Ini bukti software, bukan penerimaan independen atau native.
+
+| Paket | Status | Head | Bukti / pekerjaan tersisa |
+|---|---|---|---|
+| E | Draft #131 | `d297846` | Inventaris dan manifest laptop dilaporkan, grant OAuth VPS masih menunggu; tanpa pengulangan L8/Drive atau pemindahan token. |
+| F | Merged PR [#125](https://github.com/2013tib-droid/Xauusd/pull/125) | `325b3a98c2e5` | Inventory metadata dari keluarga S01–S05 × M5/M15; liquidity sweep ditunda di luar registry. 5 tes lokal lulus; full CI/review belum. |
+| G | Merged PR [#126](https://github.com/2013tib-droid/Xauusd/pull/126) | `4386059143b5` | Receipt mock sintetis; expiry, duplikasi satu sesi dan sticky stop. 9 tes lokal lulus; integrasi API/writer belum. |
+| H | Merged PR [#128](https://github.com/2013tib-droid/Xauusd/pull/128) | `b8a67bf651bf` | Resume registry sintetis per fold, checkpoint atomik terikat identitas. 5 tes lokal lulus; integrasi interrupt/resume belum dijalankan. |
+| I | Merged PR [#129](https://github.com/2013tib-droid/Xauusd/pull/129) | `936799a2a1a5` | Bootstrap smoke 6 kasus akun/72 arm; 56 memenuhi floor, 16 tidak; 64 jalur per arm/stress yang memenuhi syarat. 3 tes lokal lulus. Tidak ada kesimpulan historis. |
+| J | Merged PR [#127](https://github.com/2013tib-droid/Xauusd/pull/127) | `eb79dd403796` | Viewer JSON Paket C lokal tanpa broker/network; laporan fixed/adaptive. 5 tes Node lulus pada fixture konstruksi; browser/full report belum diuji. Kurva/sesi/sensitivitas tidak tersedia. |
+
+F–J sudah masuk main (#125–129), disusul koordinasi #130. Angka tes adalah hasil lokal terarah yang dilaporkan agent; F dan I menggunakan subset sumber baseline, G dan H tes terisolasi. Tidak ada penambahan audit atau perubahan safety gate. Paket E masih memerlukan review prosedur dan keputusan owner. Periksa CI pada head aktual, jangan menyamakan smoke dengan kualifikasi. Fase 6 tetap 13/17, data 0/16 VERIFIED, matriks 0/11 READY, L8/B22 gagal native, B4 menunggu penerimaan independen, B7/C1-25 dan V0–V8 belum terbukti. Holdout terkunci; backtest historis, pilot, sinyal actionable dan trading NO-GO. Target penutupan baru belum ditetapkan; bergantung pada native acceptance dan keputusan owner. Sprint software tidak menambah scope Fase 6.
+
 **16 Desember 2026 · v1.82 · Pre-VPS D integrasi · 13/17 · NO-GO.** Main `0d01fa91a6dde15f26d4f0b4e246decd135fb1c7` setelah fetch, 0 PR terbuka sebelum PR ini. Baseline pemeriksaan `69041868083d` (#118). Sesudahnya owner menggabungkan tiga PR. Ruleset *Protect main* meminta check `uji` dan 0 approval, dan tidak ada review GitHub pada #116–#122.
 
 - [D #117](https://github.com/2013tib-droid/Xauusd/blob/679b8535b7e76a90b9b9475fa6a6787478959a15/reports/DELIVERY_D_RESEARCH_20261216.md) merge `b1d6d6ad0b0d`, head `679b853`. Kegagalan low-storage v1.81 diselesaikan dengan baseline gabungan: `3eb7bd9` ditambah tepat enam blob dari `cf4073b`, tanpa pengecualian path. Pembanding independen `test_a_storage.py` menuntut empat blob dalam cakupannya. Pemeriksaan ancestry, kesamaan canonical, batas 250/8 GiB dan penolakan Full tetap ada. Keenam blob di main identik dengan pin. CI head: [low-storage 9/9](https://github.com/2013tib-droid/Xauusd/actions/runs/49745160858), [uji](https://github.com/2013tib-droid/Xauusd/actions/runs/49745160874) dan [Paket D 169 tes per OS](https://github.com/2013tib-droid/Xauusd/actions/runs/49745151582) lulus. Izin owner untuk pembaruan pin tercatat di badan PR dan laporan D. Teks dan waktu keputusan tertulis tidak ada di repo, jadi dicatat sebagai pernyataan PR ditambah penerimaan lewat merge owner.
@@ -189,7 +202,7 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing. Pre-VPS: Paket D menulis log dan progres, A–C dan E menyerahkan laporan.
 
-v1.83: Paket C #124 sintetis tercatat; Paket E laporan native pada draft #131, MIG-E-01 OPEN sebelum instalasi VPS (S13), B22 tetap FAIL. Tidak ada baris yang berubah; target 16 Des terlewati, target baru menunggu owner.
+v1.83: Paket C #124 sintetis tercatat, F–J sudah masuk main; Paket E laporan native pada draft #131, MIG-E-01 OPEN sebelum instalasi VPS (S13), B22 tetap FAIL. Tidak ada baris yang berubah; target 16 Des terlewati, target baru menunggu owner.
 
 v1.82: #117, #121 dan #122 masuk main tanpa review independen dan tanpa bukti native.
 
@@ -1082,7 +1095,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
-| 1.83 | 2026-12-17 | Pre-VPS C #124 sintetis dan E #131 laporan migrasi; MIG-E-01 OPEN, B22 FAIL, 13/17 NO-GO; prosedur pending IQA. |
+| 1.83 | 2026-12-17 | Pre-VPS C #124 sintetis, F–J #125–129 masuk main dan E #131 laporan migrasi; MIG-E-01 OPEN, B22 FAIL, 13/17 NO-GO; prosedur pending IQA. |
 | 1.82 | 2026-12-16 | Pre-VPS D integrasi · #117 (pin baseline gabungan), #121 dan #122 dicatat, PVA-01, tanpa perubahan hitungan. 13/17, NO-GO. |
 | 1.81 | 2026-12-16 | Laporan B/C/D setelah #116, tanpa perubahan hitungan atau izin. |
 | 1.80 | 2026-12-16 | Paket A #116 · comparator sintetis diterima, DOC-B7-01 CLOSED, 13/17. |
