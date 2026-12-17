@@ -1,4 +1,4 @@
-# Progres 7 finalisasi dan kesiapan Progres 8 · 17 Desember 2026 (log v1.89)
+# Progres 7 finalisasi dan kesiapan Progres 8 · 17 Desember 2026 (log v1.90; semula v1.89 di PR #138, dinomori ulang saat rekonsiliasi dengan #137)
 
 Dijalankan di laptop owner (Windows 11, Python 3.12.10 AMD64, PowerShell 5.1), 13.40–14.20 WIB, jaringan
 hotspot ponsel (bukan Wi-Fi kantor GUEST). Kandidat kode = main `aa6aaa4de7a755a90c5037b359519aad55df3bf4`

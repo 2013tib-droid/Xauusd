@@ -29,7 +29,11 @@ def checked_stat(path, kind):
 
 
 def fingerprint(s):
-    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+    # A9-WIN-01: on Windows CPython 3.12, lstat() puts the creation time in st_ctime while
+    # fstat() puts the change time there, so the two never agree after an overwrite.
+    # st_birthtime_ns is consistent across both; dev/ino/size/mtime still catch changes.
+    third_time = s.st_birthtime_ns if os.name == 'nt' else s.st_ctime_ns
+    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, third_time
 
 
 def collect(target):

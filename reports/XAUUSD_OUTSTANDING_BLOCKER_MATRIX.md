@@ -1,8 +1,20 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.89, 17 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.91, 17 December 2026)
 
-**17 Desember · v1.89 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot 4/9 prasyarat gagal. #136 dan #137 sudah masuk main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
+**17 Desember · v1.91 · Final Laptop Delivery · NO-GO.** Tidak ada blocker tertutup. #137/#138 direkonsiliasi (v1.89/v1.90); #136 sudah di main (`44bd443`). [Laporan](DELIVERY_FINAL_LAPTOP_20261217.md).
 
-| Kelompok | v1.89 | Tindakan |
+| Butir | v1.91 | Tindakan |
+|---|---|---|
+| A9-WIN-01 | diperbaiki, 6/1 skip di Windows 3.12/3.13 | review independen; helper tetap tidak dijalankan pada bukti asli |
+| L8-ANL-01 | tervalidasi silang PS 5.1 = analisis | review independen bersama #120 |
+| Handoff VPS | disiapkan, manifest utuh, 29 berkas baru belum diklasifikasi | keputusan owner 5 butir; tanpa transfer |
+| Gladi F–J (Windows) | PASS 4/4; FJ-INT-01 INFO | review independen |
+| Dashboard J | PASS 11/11; FJ-J-01 LOW (tidak di CI) | tambah ke CI web |
+| Integrasi #136 | **sudah di main** `44bd443` | — |
+| B22 / L8 / B8-B13 / B7 | FAIL / NOT RUN / PIA / NOT ESTABLISHED | VPS V1b, review #120, L8 resmi berizin |
+
+**17 Desember · v1.90 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot 4/9 prasyarat gagal. #136 dan #137 sudah masuk main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
+
+| Kelompok | v1.90 | Tindakan |
 |---|---|---|
 | B22 | FAIL · tunak 0,13 s > 0,1 s | VPS V1b; ambang tetap; pembacaan formal laptop opsional |
 | B20/L8 · DC-IQA-01 | NOT RUN · 6/6 timeout 15 Des = admission | review independen #120 + L8-ANL-01, A/B OWN-20261216-01, run resmi berizin di host lolos B22 |

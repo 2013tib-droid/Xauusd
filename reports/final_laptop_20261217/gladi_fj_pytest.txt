@@ -1,0 +1,14 @@
+# Gladi integrasi F–J, Windows 11, Python 3.12.10 (venv wnat-060ab84), PAKET_C_JSON = paket-c.json sintetis (sha256 ee9e97a4…d176)
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- %USERPROFILE%\AppData\Local\QuantLab\wnat-060ab8428049\.venv\Scripts\python.exe
+tests/realtime/test_gladi_integrasi_fj.py::test_g_receives_real_mock_api_v2_row_once_and_never_orders PASSED
+tests/realtime/test_gladi_integrasi_fj.py::test_i_ladder_matches_r3_cells_and_is_deterministic PASSED
+tests/realtime/test_gladi_integrasi_fj.py::test_f_inventory_matches_paket_c_candidates_seen_by_j PASSED
+tests/realtime/test_gladi_integrasi_fj.py::test_r3_cells_in_paket_c_follow_i_ladder_and_stay_blocked PASSED
+332.70s setup    tests/realtime/test_gladi_integrasi_fj.py::test_g_receives_real_mock_api_v2_row_once_and_never_orders
+34.26s call     tests/realtime/test_gladi_integrasi_fj.py::test_i_ladder_matches_r3_cells_and_is_deterministic
+0.06s call     tests/realtime/test_gladi_integrasi_fj.py::test_g_receives_real_mock_api_v2_row_once_and_never_orders
+======================== 4 passed in 369.10s (0:06:09) ========================
+--- tanpa PAKET_C_JSON (seperti CI):
+SKIPPED [2] tests\realtime\test_gladi_integrasi_fj.py:45: PAKET_C_JSON tidak diisi (laporan Paket C dibuat terpisah)
+
+# Percobaan pertama (fixture writer 05A apa adanya): G menolak baris ELIGIBLE -> FJ-INT-01 (provider TEST_FIXTURE, G hanya MOCK_V1)
