@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>QuantLab — Laporan Riset Sintetis</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Laporan riset sintetis</h1>
+<p><a href="progres.html">Progres proyek</a> · <strong>NO-GO / BUKAN sinyal trading</strong></p>
+<p>Bandingkan hasil fixture Paket C secara lokal. Tidak ada pengiriman file, akses data pasar, koneksi broker, ranking strategi atau perubahan gate.</p>
+</header>
+<section class="card">
+<h2>Buka laporan lokal</h2>
+<p>Jalankan <code>python -m xauusd.riset.paket_c &gt; paket-c.json</code> dari checkout yang bersih. Pilih hanya JSON sintetis tersebut. SHA dan digest ditampilkan sebagai klaim laporan, bukan verifikasi kriptografis.</p>
+<label for="file">Paket C JSON (maksimal 4 MiB)</label>
+<input type="file" id="file" accept=".json,application/json">
+<p id="error" role="alert"></p>
+</section>
+<section class="card" id="result" hidden>
+<h2>0/11 sel READY · 10 kandidat · 8 fold</h2>
+<p id="meta"></p>
+<p><strong>Kandidat terdaftar:</strong> <span id="candidates"></span></p>
+<p>Angka hanya untuk satu fixture buatan, tidak menunjukkan profitabilitas; bootstrap belum berjalan. Equity curve, performa per sesi dan sensitivitas parameter tidak tersedia dalam keluaran ini sehingga tidak ditampilkan.</p>
+<label for="capital">Modal simulasi (USD)</label> <select id="capital"></select>
+<label for="profile">Profil kontrak sintetis</label> <select id="profile"></select>
+<label for="stress">Kondisi biaya</label> <select id="stress"></select>
+<div class="tablewrap">
+<table>
+<caption>Fixed vs adaptive — enam skenario risiko; bukan rekomendasi alokasi.</caption>
+<thead><tr><th>Risiko</th><th>Kebijakan</th><th>Status</th><th>Eksekusi</th><th>Ekuitas akhir (USD)</th><th>DD</th><th>Streak rugi</th><th>Win rate</th><th>Expectancy (USD)</th><th>PF</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<p>— berarti statistik tidak tersedia atau disembunyikan untuk hasil tersensor / di bawah sampel minimum. DD dari fixture mark-to-market; ekuitas akhir bukan kurva ekuitas.</p>
+</section>
+</div>
+<script type="module" src="research-readiness.mjs"></script>
+</body>
+</html>
