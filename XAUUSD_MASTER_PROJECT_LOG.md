@@ -1,11 +1,17 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.85 | Updated: 17 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.88 | Updated: 17 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**17 Desember 2026 · v1.88 · Penerimaan terbatas B4 (PR #136).** Reviewer terarah pada `6c2f0f4` memeriksa ekstrak: checksum 3/3, A9 4/4 = nama, 26.215.254 byte, N-C8 B ≥601,286 s (batas interval secara eksplisit diterima), C ≥610,366616 s dalam basis jam host, bukan bukti UTC/monotonic; B22 tetap FAIL. Log mentah tetap di laptop, tidak diverifikasi independen. Owner memberikan keputusan bersyarat via chat (setuju jika dampak kecil, tolak jika besar); N-C9 diterima **terbatas untuk fixture sintetis B4**, karena sumber dipertahankan dan dampak kehilangan rename dapat dipulihkan. Tidak menerima durabilitas data operasional atau izin eviction. [Review dan keputusan](reports/DELIVERY_PROGRES7B_DRIVE_B4_20261217.md#5-disposisi-reviewer-dan-keputusan-owner--17-desember-2026-v188). Kandidat **B4/OA-NAT-03 ACCEPTED WITH LIMITATIONS** pada bukti native sintetis SHA `963f084`; setelah #136 terintegrasi, Fase 6 **14/17**, Progres 7 **15/22 PASS** (dua baris OA-NAT-03 diterima, baseline 13/22 tetap arsip). PR masih draft bertingkat; main belum berubah. B7 NOT ESTABLISHED, B22/L8 dan B8/B13 tetap terbuka, V0–V8 belum terbukti; tidak ada izin data asli, backtest, pilot, trading atau penghapusan sumber.
+
+**17 Desember 2026 · v1.87 · Progres 7B, pelengkapan bukti B4.** Ditumpuk di head #135 `3b398a6`. Hanya membaca arsip 15 Des; tidak ada upload, restore, `status` Drive, OAuth, pilot, backtest atau trading, dan helper A9 tidak dijalankan. Sumber: log sesi Claude Code 15 Des (SHA-256 `6060f914…89b6`, tetap di laptop owner) dan [ekstrak tersamar](reports/progres7b_bukti_20261217/README.md). **A9:** keluaran `Get-FileHash` asli 16:08:56Z, 4/4 hash = nama, 26.215.254 byte, sehingga rehash tidak diperlukan. **N-C8:** jeda PUBLISHED B ≥ 601,286 s (batas interval: penjaga waktu ≥16:15:25Z vs record ≤16:05:23.714Z, tanpa timestamp titik), C ≥ 610,367 s (timestamp eksplisit 16:29:33.5466Z vs ≤16:19:23.180Z). Jam host sama, B22 FAIL. Keduanya menunggu penerimaan reviewer; N-C9 tetap menunggu keputusan owner. **B4 OPEN.** Tidak ada perubahan hitungan: Progres 7 13/22, Fase 6 13/17, B7 NOT ESTABLISHED, NO-GO.
+
+**17 Desember 2026 · v1.86 · Progres 7B (B4/OA-NAT-03).** Basis main `be94aa3` (#133), ditumpuk di head #134 `feb92ec` agar tidak konflik. [Laporan 7B](reports/DELIVERY_PROGRES7B_DRIVE_B4_20261217.md): manifest bukti 54/54 dan 7 blob Finalization C cocok; review Paket A tetap berlaku, tidak diulang. A8 selisih 623,200452 s PUBLISHED; A9 hanya agregat 4 file/26.215.254 byte; status B/C tertunda tidak mencantumkan timestamp. Helper `tools/owner/collect_drive_a9_evidence.py` read-only untuk fixture A9 yang sudah ada (5 tes sintetis PASS), bukan hasil native; bila transkrip hash asli tidak ditemukan, rehash baru perlu disposisi reviewer. N-C8 B/C membutuhkan timestamp asli, N-C9 menunggu keputusan tertulis owner. **B4 OPEN / PENDING EVIDENCE AND OWNER DECISION**. Tidak ada perubahan hitungan Progres 7 13/22, Fase 6 13/17, B7 NOT ESTABLISHED, NO-GO. CI Windows #134 success; review independen 7A masih pending, S13 ditahan. Tidak ada operasi Drive, data pasar atau uji native baru.
+
 **17 Desember 2026 · v1.85 · Progres 7A (MIG-E-01).** Basis `be94aa3cd70bc5d05bf5d1777e92eaea295dcf47` (#133), 0 PR terbuka saat mulai. [Laporan 7A](reports/DELIVERY_PROGRES7A_MIG_E_01_20261217.md): lock Windows CPython 3.12.10 diregenerasi dari 44 wheel PyPI ber-hash (41 pin/hash lama identik; cryptography 50.0.0, PyNaCl 1.6.2, google-auth 2.63.6). Cakupan empat requirements, resolusi, metadata target Windows 47 persyaratan aktif serta dry-run offline 44/44 PASS. Venv Linux 3.12.16 dengan paket delta: pip check bersih, suite deployment 6 PASS/67 SKIP (tanpa pwsh), uji terarah 2 PASS, kontrol negatif lock lama gagal sesuai harapan. CI hosted Windows exact lock ditambahkan, belum diterima. MIG-E-01 **FIX IMPLEMENTED / PENDING HOSTED WINDOWS CI AND INDEPENDENT ACCEPTANCE**; S13 tetap ditahan sampai keduanya lulus. Tidak ada izin atau penutupan blocker operasional: B7 NOT ESTABLISHED, Fase 6 13/17, Progres 7 13/22 PASS baseline, data 0/16 VERIFIED, matriks 0/11 READY, NO-GO. Tidak ada kerja native atau operasi broker/Drive.
 
 **17 Desember 2026 · v1.84 · Fokus delivery Progres 7 (Jalur C native).** Arahan owner: percepat penyelesaian Progres 7; jangan memperluas Fase 6 atau membuka audit baru. Basis main `0715fe2571dbb69f3fad4582fef15cd3e757a6e7` (#132); #131 dan #132 sudah merged, 0 PR terbuka saat pemeriksaan. [Laporan #132](reports/DELIVERY_E_LAPTOP_MIGRATION_20261217.md) mengonfirmasi MIG-E-01 dari repo, bukan bukti native atau penerimaan IQA. Fase 6 **13/17, terbuka**. Progres 7 menggunakan [baseline 15 Des](reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md): **13/22 PASS**, 3 FAIL, 3 PIA, 2 BLOCKED, 1 NOT RUN. Tidak ada kelulusan baru. #117 dan #122 sudah mengimplementasikan perbaikan WIN-PIN-01/HIST-EXP-01 dan pipeline dev-only; verifikasi native dan mandat data masih diperlukan (tidak mengulang implementasi). B22 tetap FAIL sesudah pembacaan 17 Des.
@@ -14,7 +20,7 @@ Urutan delivery (delta saja, bukan audit baru):
 
 1. Cloud — selesaikan MIG-E-01: regenerasi lock Python Windows 3.12.10 ber-hash dengan seluruh requirements termasuk low-storage-backup, periksa pin konflik, tes cakupan dan impor backup, CI serta review yang sudah diwajibkan. Jangan menebak hash atau menginstal paket manual di VPS. S13 tetap ditahan sampai diterima.
 2. Owner/VPS — keputusan sewa/provision, SHA kandidat, sumber OAuth dan izin uji; bangun ulang sesuai #121/#131, bukan salin token, cache pasar atau EA. Laksanakan V0–V8 sesuai urutan dan izin di runbook; B22 (<0,1 s sesudah restart), preflight, lalu L8/DC-IQA-01 (0/30; deadline 150 ms tetap). Jika gagal, hentikan sesuai runbook, jangan rerun sampai hijau.
-3. Bukti lama — lengkapi hash A9, waktu status B/C dan keputusan N-C9, penerimaan B4/B8/B13 yang sudah terbuka; gunakan bukti A/B/C 15 Des, bukan mengulang lane laptop. B7/C1-25 (backup independen) dan restore lintas mesin tetap memerlukan mandat/receipt dan verifikasi; transfer bukti laptop tidak menutupnya.
+3. Bukti lama — hash A9 dan jeda status B/C sudah dilampirkan dari log sesi 15 Des (v1.87); berikutnya penerimaan reviewer atas keduanya, keputusan N-C9 owner, lalu penerimaan B4/B8/B13 yang sudah terbuka; gunakan bukti A/B/C 15 Des, bukan mengulang lane laptop. B7/C1-25 (backup independen) dan restore lintas mesin tetap memerlukan mandat/receipt dan verifikasi; transfer bukti laptop tidak menutupnya.
 4. Verifikasi delta Windows untuk #117/#122 dan bukti dashboard hanya bila berubah. Ekspor development aktual memerlukan mandat tersendiri dan cakupan independen (PVA-01); pilot adalah NOT RUN/NO-GO dan dilaksanakan hanya pada tahap 8 setelah gate dan izin dipenuhi, tidak dipaksa menjadi PASS untuk menutup verifikasi.
 
 Tidak ada target tanggal kelulusan yang dijanjikan tanpa bukti native. Keputusan ini hanya prioritas kerja, bukan izin baru untuk pengadaan, L8, Drive, transfer, ekspor, historical backtest, holdout, pilot, sinyal actionable atau trading. B7 NOT ESTABLISHED; data 0/16 VERIFIED; matriks 0/11 READY.
@@ -213,7 +219,7 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 ### Fase 6 · Perbaikan integrasi dan QA independen · scope dibekukan
 
-Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Empat kelompok masih terbuka dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing. Pre-VPS: Paket D menulis log dan progres, A–C dan E menyerahkan laporan.
+Satu baris dihitung sekali per kelompok pekerjaan yang sudah ada. Penerimaan terbatas hanya berlaku pada cakupan bukti. Tiga kelompok masih terbuka dalam kandidat v1.88 (#136, belum merged) dan memerlukan bukti native atau keputusan owner. Target koordinasi dalam WIB, bukan janji kelulusan. Paket A satu-satunya penulis log dan progres selama sprint. B–E menyerahkan laporan masing-masing. Pre-VPS: Paket D menulis log dan progres, A–C dan E menyerahkan laporan.
 
 v1.83: Paket C #124 sintetis tercatat, F–J sudah masuk main; Paket E laporan native pada draft #131, MIG-E-01 OPEN sebelum instalasi VPS (S13), B22 tetap FAIL. Tidak ada baris yang berubah; target 16 Des terlewati, target baru menunggu owner.
 
@@ -231,8 +237,8 @@ v1.82: #117, #121 dan #122 masuk main tanpa review independen dan tanpa bukti na
 | P7-01 | Selesai terbatas | Paket 16, LOW diterima, 109 tes sintetis | — | IQA backup | ≤15 Des |
 | Q25 F1–F9 | Selesai terbatas | #105 dan bukti IQA #106 dipulihkan #109 | — | IQA data | ≤15 Des |
 | P1-01/02 + wrapper | Selesai terbatas | #107 dan #109, IQA cloud v1.78; v1.79 ENV-PWSH-01 native 15 lulus | L8-WRAP-01 (pembungkus tidak menolak peramban) | IQA realtime | 16 Des 15.00 |
-| OA-NAT-03 / B4 | Terbuka | Trace A/B/C ditinjau, tiga restore sintetis PASS | Hash A9, waktu status B/C dan N-C9 | IQA Drive dan owner | 16 Des |
-| C1-11 | Selesai terbatas | #108 dan #114, staging dan publikasi atomik diterima sintetis | Keputusan NTFS dan bukti restore di OA-NAT-03 | IQA backup | 16 Des 15.00 |
+| OA-NAT-03 / B4 | Selesai terbatas (kandidat #136) | Native sintetis `963f084`: trace A/B/C, A9 4/4, batas jeda B/C diterima; N-C9 owner terbatas | B7 dan durabilitas operasional tetap terpisah; bukan VPS native | IQA Drive dan owner | 17 Des |
+| C1-11 | Selesai terbatas | #108 dan #114, staging dan publikasi atomik diterima sintetis | N-C9 diterima terbatas di B4; durabilitas operasional belum terbukti | IQA backup | 16 Des 15.00 |
 | B19-2021 comparator | Selesai terbatas | 17 tes lulus, 3 probe ditolak | Data B19 tetap terbuka | IQA data | 16 Des |
 | MAS-D | Selesai terbatas | #110 dan #113, isolasi holdout dan paritas adaptor sintetis diterima | 0/11 sel siap, tanpa izin historis | IQA riset | 16 Des 15.00 |
 | B22 / B20 / L8 | Native gagal | v1.79: L8 FAIL (DC-IQA-01 3/30, tidak diulang), B22 FAIL (sinkron otomatis +20 menit, offset −0,43 s), EDR-L8-01 disetujui; v1.83 B22 offset 0,15–0,74 s setelah sinkron | Perbaikan DC-IQA-01 sisa, EDR-L8-05, CLK-BOOT-01, lalu run L8 baru berizin | Engineering, owner dan IQA realtime | ≥ 17 Des |
@@ -365,7 +371,7 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 Verdicts: Phase 04 **BLOCKED / NOT AUTHORIZED**; realtime pilot **NO-GO**; historical data **NOT QUALIFIED**; backup **NOT ESTABLISHED**; profitability **UNKNOWN**; signals, paper and live trading **NO-GO**.
 
 ## 3. Phase register
-**Roadmap web v1.83 — Fase 6 terbuka · 13/17 selesai · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
+**Roadmap web v1.88 — Fase 6 terbuka · 14/17 selesai dalam kandidat #136 · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
 Delta 1.72 — P7-01 LOW ACCEPTED dengan 109 tes sintetis lulus. B7 NOT ESTABLISHED. Comparator B19-2021 HOLD karena bar tetangga parsial dan metadata tidak cocok masih dapat menghasilkan KONSISTEN. Feed belum diperoleh, B19-2021 PENDING, B19-2026 tersegel. IQA Q25 F1–F9 PASS sintetis pada #105, menunggu integrasi. Data NOT QUALIFIED, L5 dan Phase 04 BLOCKED.
 
 
@@ -1108,6 +1114,12 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.88 | 2026-12-17 | PR #136: A9 dan N-C8 diterima dengan batasan waktu host, N-C9 keputusan owner terbatas sintetis; kandidat B4 diterima, 14/17 dan 15/22 setelah merge. |
+
+| 1.87 | 2026-12-17 | 7B pelengkapan: hash A9 asli 4/4 dan jeda status B ≥601 s / C ≥610 s dari log sesi 15 Des; menunggu reviewer, N-C9 owner, B4 OPEN. |
+
+| 1.86 | 2026-12-17 | Paket 7B: bukti lama direkonsiliasi; helper rehash A9 read-only 5 tes PASS; timestamp B/C dan N-C9 menunggu, B4 OPEN. |
+
 | 1.85 | 2026-12-17 | Paket 7A: lock Windows 44 wheel ber-hash; cakupan dan uji verifier B7 sintetis lulus lokal; CI Windows dan IQA pending, S13 ditahan. |
 
 | 1.84 | 2026-12-17 | Owner memprioritaskan Progres 7; #131/#132 merged; urutan delivery native delta, tanpa perubahan gate atau hitungan PASS. |

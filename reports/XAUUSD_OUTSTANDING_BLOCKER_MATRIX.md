@@ -1,4 +1,10 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.85, 17 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.88, 17 December 2026)
+
+**17 Desember · v1.88 · PR #136:** B4/OA-NAT-03 ACCEPTED WITH LIMITATIONS (native sintetis 15 Des, SHA `963f084`); A9 dan N-C8 diterima, N-C9 keputusan owner khusus fixture sintetis. B22 FAIL, durabilitas NTFS operasional dan B7 tetap NOT ESTABLISHED. Kandidat setelah merge: Progres 7 15/22, Fase 6 14/17. [Review dan keputusan](DELIVERY_PROGRES7B_DRIVE_B4_20261217.md#5-disposisi-reviewer-dan-keputusan-owner--17-desember-2026-v188).
+
+**17 Desember · v1.87 · 7B pelengkapan:** B4/OA-NAT-03 tetap OPEN. Dari log sesi 15 Des ([bukti](progres7b_bukti_20261217/README.md)): hash A9 asli 4/4 cocok; jeda PUBLISHED B ≥ 601,286 s (batas interval) dan C ≥ 610,367 s. Menunggu penerimaan reviewer; N-C9 menunggu owner. Tanpa uji ulang.
+
+**17 Desember · v1.86 · Paket 7B:** B4/OA-NAT-03 OPEN. [Laporan](DELIVERY_PROGRES7B_DRIVE_B4_20261217.md) memuat helper rehash A9 read-only (5 tes sintetis PASS), permintaan bukti waktu status B/C asli dan keputusan N-C9. Tidak ada uji ulang. B7 NOT ESTABLISHED, 13/22 PASS Progres 7, 13/17 Fase 6.
 
 **17 Desember · v1.85 · Paket 7A:** MIG-E-01 FIX IMPLEMENTED / PENDING HOSTED WINDOWS CI AND INDEPENDENT ACCEPTANCE. Lock 44 wheel ber-hash, cakupan/impor sintetis dan dry-run lulus lokal; S13 tetap ditahan. [Laporan](DELIVERY_PROGRES7A_MIG_E_01_20261217.md). B7 NOT ESTABLISHED; tidak ada perubahan hitungan atau gate.
 
@@ -31,7 +37,7 @@ F–J (#125–129) sudah masuk main melalui rangkaian merge hingga #130. Tidak a
 
 | Kelompok | Keputusan | Tindakan |
 |---|---|---|
-| OA-NAT-03/B4 | OPEN · review trace selesai | Lampirkan hash A9 dan waktu status B/C. Owner putuskan N-C9 |
+| OA-NAT-03/B4 | ACCEPTED WITH LIMITATIONS (kandidat #136) | Native sintetis saja, N-C9 diterima terbatas; backup independen dan durabilitas operasional terpisah |
 | Comparator B19 | Diterima sintetis · 17 tes dan 3 probe | B19 data tetap terbuka |
 | DOC-B7-01 | CLOSED | Dua runbook sesuai CLI |
 | B7/C1-25 | NOT ESTABLISHED | Selesaikan C1-20, manifest owner, receipt N6 dan restore independen lintas mesin |

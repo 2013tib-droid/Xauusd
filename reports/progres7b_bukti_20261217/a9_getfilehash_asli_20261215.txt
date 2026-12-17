@@ -1,0 +1,31 @@
+sumber: log sesi Claude Code 15 Des 2026 di laptop owner (tidak di-commit)
+sumber_sha256: 6060f9144dc8b95cfc00bc2d55a3b1b2d9f6d312e77318caafe36d1c9acc89b6
+sumber_bytes: 3047245 | baris: 1320
+penyamaran: path pengguna diganti %USERPROFILE%/%LOCALAPPDATA%; baris 'Shell cwd was reset' dan notifikasi background klien dibuang;
+  lebar kolom Format-Table bisa bergeser karena penggantian path. Isi lain verbatim.
+timestamp_record = jam host saat klien Claude Code mencatat pesan (jam Windows yang sama, B22 belum terverifikasi).
+
+--- baris 1012 | uuid 51c987a9-e503-48ab-b671-83c4998b52ae | timestamp_record 2026-12-15T16:08:51.497Z | tool_use (perintah) | toolu_01U17ZXWhKNFsTFfuAVVi7iM
+--- sha256_baris_mentah d584dfb606bd7bddf81cf0fd2608aa60246bfe672fef84fd343c0b56745bebdd
+$target="$env:LOCALAPPDATA\QuantLab\restore-mas-a-a"; Get-ChildItem $target -Recurse | Select FullName,Length | Format-Table -AutoSize | Out-String -Width 250; Get-ChildItem $target -File -Recurse | Get-FileHash | Select @{n='nama';e={Split-Path $_.Path -Leaf}},Hash | Format-Table -AutoSize | Out-String -Width 250
+
+--- baris 1013 | uuid 4462c3b6-0a9b-4405-9019-bc38ed3cd26d | timestamp_record 2026-12-15T16:08:56.824Z | tool_result (keluaran) | toolu_01U17ZXWhKNFsTFfuAVVi7iM
+--- sha256_baris_mentah 51e2bc4cf1b3e85f4d9fb3068dc5cb86e0fbfcb24567d3faa3dd73df93d204b0
+FullName                                                                                                                  Length
+--------                                                                                                                  ------
+%LOCALAPPDATA%\QuantLab\restore-mas-a-a\.capture.lock                                                           1
+%LOCALAPPDATA%\QuantLab\restore-mas-a-a\4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015        1
+%LOCALAPPDATA%\QuantLab\restore-mas-a-a\cecfff3ccd4317f83d1de77f126ffa9f755aa651313827ec3053bf329540e136      853
+%LOCALAPPDATA%\QuantLab\restore-mas-a-a\e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855        0
+%LOCALAPPDATA%\QuantLab\restore-mas-a-a\f5f9e475b37189c3509eae53a71486d08664bc02f4f6b721b28b46651cfa1cfb 26214400
+
+
+
+
+nama                                                             Hash
+----                                                             ----
+.capture.lock                                                    5FECEB66FFC86F38D952786C6D696C79C2DBC239DD4E91B46729D73A27FB57E9
+4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015 4B68AB3847FEDA7D6C62C1FBCBEEBFA35EAB7351ED5E78F4DDADEA5DF64B8015
+cecfff3ccd4317f83d1de77f126ffa9f755aa651313827ec3053bf329540e136 CECFFF3CCD4317F83D1DE77F126FFA9F755AA651313827EC3053BF329540E136
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+f5f9e475b37189c3509eae53a71486d08664bc02f4f6b721b28b46651cfa1cfb F5F9E475B37189C3509EAE53A71486D08664BC02F4F6B721B28B46651CFA1CFB
