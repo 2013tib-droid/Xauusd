@@ -1,4 +1,17 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.91, 17 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.92, 17 December 2026)
+
+**17 Desember · v1.92 · Pre-VPS Final A–D (PR kandidat) · NO-GO.** #136–#139 sudah masuk main (`5a8047e`). Tidak ada blocker operasional tertutup. [Handoff](DELIVERY_PRE_VPS_FINAL_ACCELERATION_20261217.md).
+
+| Butir | Software / bukti | Masih diperlukan |
+|---|---|---|
+| A: A9-WIN-01 / L8-ANL-01 | Delta #139 dibawa utuh, 7/7 hash dan Linux 12 PASS | CI gabungan, penerimaan delta; tidak mengulang L8 laptop |
+| MIG-E-01 / 7C | Hosted Windows #134/#137 success | Penerimaan independen sebelum S13/V1b native |
+| B: Progres 8 | M5/M15 writer/API/receipt sintetis, 11 PASS | B22, L8 0/30, B8/B13, izin pilot, preflight dan revalidasi broker/DEMO |
+| C: Progres 9 / PVA-01 | Inventaris metadata Dev-only, 13 PASS | Bukti cakupan independen, mandat data, verifikasi dan hak data; 0/16 |
+| D: FJ-J-01 | Node viewer J masuk check uji; 10 PASS/1 SKIP lokal | CI kandidat dan UAT aktual bila diperlukan |
+| B7/C1-25 | NOT ESTABLISHED | Restore independen lintas host, receipt dan mandat; sumber dipertahankan |
+
+Fase 6 14/17, Progres 7 15/22 (B4 penerimaan sintetis terbatas), 0/11 READY. B22 FAIL, L8 run terakhir FAIL 3/30 dan 17 Des NOT RUN. V0–V8 belum terbukti; semua safety gate tetap.
 
 **17 Desember · v1.91 · Final Laptop Delivery · NO-GO.** Tidak ada blocker tertutup. #137/#138 direkonsiliasi (v1.89/v1.90); #136 sudah di main (`44bd443`). [Laporan](DELIVERY_FINAL_LAPTOP_20261217.md).
 
@@ -12,7 +25,7 @@
 | Integrasi #136 | **sudah di main** `44bd443` | — |
 | B22 / L8 / B8-B13 / B7 | FAIL / NOT RUN / PIA / NOT ESTABLISHED | VPS V1b, review #120, L8 resmi berizin |
 
-**17 Desember · v1.90 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot 4/9 prasyarat gagal. #136 dan #137 sudah masuk main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
+**17 Desember · v1.90 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot empat gate inti belum terpenuhi; preflight host gagal saat agen aktif, koneksi broker baru perlu dicek ulang. #136 dan #137 sudah masuk main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
 
 | Kelompok | v1.90 | Tindakan |
 |---|---|---|
