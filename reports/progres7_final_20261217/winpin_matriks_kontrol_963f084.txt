@@ -1,0 +1,3 @@
+MATRIKS TIDAK SAH:
+  pin configs/phase_03c.v2.json: SHA-256 berubah (ambang/parameter protokol tidak boleh diubah diam-diam)
+  pin configs/phase_03b.v1.json: SHA-256 berubah (ambang/parameter protokol tidak boleh diubah diam-diam)

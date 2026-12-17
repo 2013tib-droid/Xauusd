@@ -1,0 +1,16 @@
+== winpin-ctl-963f084 HEAD=963f084573564c11e21d97a2a9579061353c1d53 autocrlf=true status=0
+configs/phase_03b.v1.json crlf=33 sha256=62d4a1ecf253936b blob=6f470e18847334f5
+configs/phase_03c.v2.json crlf=57 sha256=32443dc65ba8582b blob=38b0260971007296
+configs/research_execution_matrix.json crlf=79 sha256=69b18782fbef3754 blob=90a3d7809e4a9689
+matriks exit=2
+MATRIKS TIDAK SAH:
+  pin configs/phase_03c.v2.json: SHA-256 berubah (ambang/parameter protokol tidak boleh diubah diam-diam)
+  pin configs/phase_03b.v1.json: SHA-256 berubah (ambang/parameter protokol tidak boleh diubah diam-diam)
+== winpin-cand-aa6aaa4 HEAD=aa6aaa4de7a755a90c5037b359519aad55df3bf4 autocrlf=true status=0
+configs/phase_03b.v1.json crlf=33 sha256=6f470e18847334f5 blob=6f470e18847334f5
+configs/phase_03c.v2.json crlf=57 sha256=38b0260971007296 blob=38b0260971007296
+configs/research_execution_matrix.json crlf=79 sha256=90a3d7809e4a9689 blob=90a3d7809e4a9689
+matriks exit=3
+| H:MANDAT | 1 | R4-HOLDOUT |
+| K:B19-2026 | 1 | R4-HOLDOUT |
+

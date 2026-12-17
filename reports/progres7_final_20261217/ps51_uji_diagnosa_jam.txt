@@ -1,0 +1,20 @@
+LULUS  selisih kunci dihitung (167 s, 1026 s, 1207 s)
+LULUS  H-POLL cocok (1026 vs 1024)
+LULUS  H-BACKOFF tidak didukung tanpa event 134/129
+LULUS  H-NET tidak dapat dinilai tanpa stempel jaringan
+LULUS  H-RTC cocok untuk -0,63 s
+LULUS  H-SLEW cocok tanpa step
+LULUS  H-BACKOFF cocok bila event ada dan jeda ~900 s
+LULUS  H-POLL tidak cocok (901 vs 1024)
+LULUS  H-NET cocok bila W32Time start sebelum jaringan
+LULUS  H-RTC tidak cocok untuk +1,7 s
+LULUS  H-SLEW tidak cocok bila ada step
+LULUS  data kosong dinilai TIDAK DAPAT DINILAI
+LULUS  stripchart: 2 offset, error diabaikan
+LULUS  ref persetujuan valid
+LULUS  ref persetujuan kosong ditolak
+LULUS  ref persetujuan sembarang ditolak
+LULUS  profil poll-cepat hanya Min/MaxPollInterval
+LULUS  mode baca tidak memanggil resync
+LULUS  perubahan hanya di blok gated
+Semua tes lulus
