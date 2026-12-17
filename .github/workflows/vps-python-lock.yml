@@ -35,5 +35,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $vpy -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $vpy -m pytest deployment/vps/tests/test_vps_deployment.py -q -k 'lock_python or backup_receipt'
+          & $vpy -m pytest deployment/vps/tests/test_vps_deployment.py -q -k 'lock_python or backup_receipt or acceptance_'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
