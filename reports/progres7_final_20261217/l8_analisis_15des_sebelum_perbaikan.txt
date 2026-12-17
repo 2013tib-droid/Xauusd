@@ -1,0 +1,27 @@
+Folder: %USERPROFILE%/xauusd_evidence/l8_20261215-215548-883ebb  log: 44
+
+[L1] run=5
+  admission_ms         -
+  first_admission_ms   -
+  later_admission_ms   -
+  execution_ms         -
+  total_ms             -
+
+[L2] run=5
+  admission_ms         -
+  first_admission_ms   -
+  later_admission_ms   -
+  execution_ms         -
+  total_ms             -
+
+[idle] run=34
+  admission_ms         -
+  first_admission_ms   -
+  later_admission_ms   -
+  execution_ms         -
+  total_ms             -
+
+SDK_TIMEOUT recovery:
+  (tidak ada)
+
+Timeout pada recovery PERTAMA generasi: 0/0

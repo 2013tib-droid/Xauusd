@@ -1,0 +1,47 @@
+# Matriks eksekusi riset historis � 0/11 sel READY
+
+Matriks `configs/research_execution_matrix.json` SHA-256 `90a3d7809e4a968953a21ff3478c6f8e19baa71c6f78804dfff7aa82d95381a5`.
+
+| Sel | Tahap | TF | Jendela | Status | Gate belum lulus |
+|---|---|---|---|---|---|
+| R0-M15 | R0 | M15 | development | BLOCKED | K:B18-M15 |
+| R0-M5 | R0 | M5 | development | BLOCKED | K:B18-M1 |
+| R1-M15 | R1 | M15 | development | BLOCKED | A:R0-M15, K:L5, K:B18-M15, K:M15-DEV, K:B19-2021, K:D-02, K:PROV, K:B3, P:P6 |
+| R1-M5 | R1 | M5 | development | BLOCKED | A:R0-M5, K:L5, K:B18-M1, K:M5, K:B19-2021, K:D-02, K:PROV, K:B3, P:P6 |
+| R2 | R2 | keluarga | validation | BLOCKED | A:R1-M15, A:R1-M5, K:B2, K:B3, K:M5, K:M15-DEV, K:B18-M1, K:B18-M15, K:B18-2023, K:B19-2021, K:D-01, K:D-02, K:PROV, K:XSRC, K:B17, K:B5, P:P1, P:P2, P:P3, P:P4, P:P5, P:P6 |
+| R3-100 | R3 | keluarga | validation | BLOCKED | A:R2, K:B17, P:P4, P:P5, P:P6 |
+| R3-250 | R3 | keluarga | validation | BLOCKED | A:R2, K:B17, P:P4, P:P5, P:P6 |
+| R3-500 | R3 | keluarga | validation | BLOCKED | A:R2, K:B17, P:P4, P:P5, P:P6 |
+| R3-1000 | R3 | keluarga | validation | BLOCKED | A:R2, K:B17, P:P4, P:P5, P:P6 |
+| R3-2000 | R3 | keluarga | validation | BLOCKED | A:R2, K:B17, P:P4, P:P5, P:P6 |
+| R4-HOLDOUT | R4 | keluarga | holdout | BLOCKED | A:R2, A:R3-100, K:B18-2023, K:B19-2026, K:D-01, H:MANDAT, C:HOLDOUT |
+
+## Gate akar menurut dampak (transitif lewat artefak hulu)
+
+| Gate | Jumlah sel | Sel |
+|---|---|---|
+| K:B18-M1 | 9 | R0-M5, R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:B18-M15 | 9 | R0-M15, R1-M15, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:B19-2021 | 9 | R1-M15, R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:B3 | 9 | R1-M15, R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:D-02 | 9 | R1-M15, R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:L5 | 9 | R1-M15, R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:PROV | 9 | R1-M15, R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| P:P6 | 9 | R1-M15, R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:M15-DEV | 8 | R1-M15, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:M5 | 8 | R1-M5, R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:B17 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:B18-2023 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:B2 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:B5 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:D-01 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| K:XSRC | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| P:P1 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| P:P2 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| P:P3 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| P:P4 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| P:P5 | 7 | R2, R3-100, R3-250, R3-500, R3-1000, R3-2000, R4-HOLDOUT |
+| C:HOLDOUT | 1 | R4-HOLDOUT |
+| H:MANDAT | 1 | R4-HOLDOUT |
+| K:B19-2026 | 1 | R4-HOLDOUT |
+
