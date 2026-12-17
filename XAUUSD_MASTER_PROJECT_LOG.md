@@ -1,11 +1,22 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.83 | Updated: 17 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.84 | Updated: 17 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**17 Desember 2026 · v1.84 · Fokus delivery Progres 7 (Jalur C native).** Arahan owner: percepat penyelesaian Progres 7; jangan memperluas Fase 6 atau membuka audit baru. Basis main `0715fe2571dbb69f3fad4582fef15cd3e757a6e7` (#132); #131 dan #132 sudah merged, 0 PR terbuka saat pemeriksaan. [Laporan #132](reports/DELIVERY_E_LAPTOP_MIGRATION_20261217.md) mengonfirmasi MIG-E-01 dari repo, bukan bukti native atau penerimaan IQA. Fase 6 **13/17, terbuka**. Progres 7 menggunakan [baseline 15 Des](reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md): **13/22 PASS**, 3 FAIL, 3 PIA, 2 BLOCKED, 1 NOT RUN. Tidak ada kelulusan baru. #117 dan #122 sudah mengimplementasikan perbaikan WIN-PIN-01/HIST-EXP-01 dan pipeline dev-only; verifikasi native dan mandat data masih diperlukan (tidak mengulang implementasi). B22 tetap FAIL sesudah pembacaan 17 Des.
+
+Urutan delivery (delta saja, bukan audit baru):
+
+1. Cloud — selesaikan MIG-E-01: regenerasi lock Python Windows 3.12.10 ber-hash dengan seluruh requirements termasuk low-storage-backup, periksa pin konflik, tes cakupan dan impor backup, CI serta review yang sudah diwajibkan. Jangan menebak hash atau menginstal paket manual di VPS. S13 tetap ditahan sampai diterima.
+2. Owner/VPS — keputusan sewa/provision, SHA kandidat, sumber OAuth dan izin uji; bangun ulang sesuai #121/#131, bukan salin token, cache pasar atau EA. Laksanakan V0–V8 sesuai urutan dan izin di runbook; B22 (<0,1 s sesudah restart), preflight, lalu L8/DC-IQA-01 (0/30; deadline 150 ms tetap). Jika gagal, hentikan sesuai runbook, jangan rerun sampai hijau.
+3. Bukti lama — lengkapi hash A9, waktu status B/C dan keputusan N-C9, penerimaan B4/B8/B13 yang sudah terbuka; gunakan bukti A/B/C 15 Des, bukan mengulang lane laptop. B7/C1-25 (backup independen) dan restore lintas mesin tetap memerlukan mandat/receipt dan verifikasi; transfer bukti laptop tidak menutupnya.
+4. Verifikasi delta Windows untuk #117/#122 dan bukti dashboard hanya bila berubah. Ekspor development aktual memerlukan mandat tersendiri dan cakupan independen (PVA-01); pilot adalah NOT RUN/NO-GO dan dilaksanakan hanya pada tahap 8 setelah gate dan izin dipenuhi, tidak dipaksa menjadi PASS untuk menutup verifikasi.
+
+Tidak ada target tanggal kelulusan yang dijanjikan tanpa bukti native. Keputusan ini hanya prioritas kerja, bukan izin baru untuk pengadaan, L8, Drive, transfer, ekspor, historical backtest, holdout, pilot, sinyal actionable atau trading. B7 NOT ESTABLISHED; data 0/16 VERIFIED; matriks 0/11 READY.
+
 **17 Desember 2026 · v1.83 · Pre-VPS C/E · 13/17 · NO-GO.** Basis `main` `4bf945bcdcaca7ee54fd67b78f6ef3c3f5958fc3` (#124), tidak ada PR terbuka saat pemeriksaan awal. Paket E: `sprint/pre-vps-e-migration`, bukti penulis `d297846d7f9a2283a4eeb9411e1010f0d652e4a6`, draft #131.
 
 - [Pre-VPS C #124](reports/DELIVERY_PRE_VPS_C_RESEARCH.md) sudah di main; laporan menyebut 229 tes regresi + 6 tes Paket C lulus pada Linux Python 3.12, suite penuh belum berjalan. Fixture sintetis untuk 11 sel riset dan simulator USD 100, tidak memberi kualifikasi data, broker, strategi, ataupun otorisasi; 0/11 READY, data 0/16 VERIFIED, profitabilitas UNKNOWN.
@@ -1095,6 +1106,8 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.84 | 2026-12-17 | Owner memprioritaskan Progres 7; #131/#132 merged; urutan delivery native delta, tanpa perubahan gate atau hitungan PASS. |
+
 | 1.83 | 2026-12-17 | Pre-VPS C #124 sintetis, F–J #125–129 masuk main dan E #131 laporan migrasi; MIG-E-01 OPEN, B22 FAIL, 13/17 NO-GO; prosedur pending IQA. |
 | 1.82 | 2026-12-16 | Pre-VPS D integrasi · #117 (pin baseline gabungan), #121 dan #122 dicatat, PVA-01, tanpa perubahan hitungan. 13/17, NO-GO. |
 | 1.81 | 2026-12-16 | Laporan B/C/D setelah #116, tanpa perubahan hitungan atau izin. |
