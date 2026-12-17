@@ -7,6 +7,8 @@ bila PowerShell tidak terpasang; tes statis selalu jalan.
     python3 -m pytest deployment/vps/tests -q
 """
 
+from datetime import datetime, timedelta, timezone
+
 import hashlib
 import json
 import os
@@ -594,21 +596,48 @@ def test_revert_system_membaca_nilai_lama(tmp_path):
 
 
 @needs_pwsh
-@pytest.mark.parametrize("fault", ["", "unsynced", "missing"])
+@pytest.mark.parametrize("fault", ["", "unsynced", "missing", "sparse", "duplicate", "reversed",
+                                   "bad_boot", "future_boot", "bad_source", "nan", "edge", "malformed",
+                                   "no_reboot", "short", "future_sample"])
 def test_acceptance_otomatis(tmp_path, fault):
     cfg, paths = write_config(tmp_path)
     (paths["State"] / "current.json").write_text(json.dumps(
         {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
     csv = paths["Evidence"] / "series.csv"
     rows = ["utc,boot_utc,source,synced,offset_s"]
-    for h in range(0, 26):
-        boot = "2026-12-15T00:00:00Z" if h < 12 else "2026-12-15T12:05:00Z"
-        rows.append(f'2026-12-15T{h % 24:02d}:00:00Z,{boot},"time.windows.com,0x9",True,0.0{h % 9}'
-                    if h < 24 else f'2026-12-16T{h - 24:02d}:30:00Z,{boot},"time.windows.com",True,0.01')
+    start = datetime(2026, 12, 15, tzinfo=timezone.utc)
+    for i in range(289):
+        at = start + timedelta(minutes=5*i)
+        boot = start if i < 144 else start + timedelta(minutes=5*144-1)
+        rows.append(f'{at.isoformat()},{boot.isoformat()},"time.windows.com,0x9",True,0.01')
     if fault == "unsynced":
         rows[2] = rows[2].replace("True", "False")
     elif fault == "missing":
         rows[2] = rows[2].rsplit(",", 1)[0] + ","
+    elif fault == "sparse":
+        rows = [rows[0], rows[1], rows[-1]]
+    elif fault == "duplicate":
+        rows[3] = rows[2]
+    elif fault == "reversed":
+        rows[2], rows[3] = rows[3], rows[2]
+    elif fault == "bad_boot":
+        rows[145] = rows[145].replace("2026-12-15T11:59:00", "2026-12-15T11:00:00")
+    elif fault == "future_boot":
+        rows[2] = rows[2].replace("2026-12-15T00:00:00", "2026-12-15T01:00:00")
+    elif fault == "bad_source":
+        rows[2] = rows[2].replace("time.windows.com", "Local CMOS Clock")
+    elif fault == "nan":
+        rows[2] = rows[2].replace("0.01", "NaN")
+    elif fault == "edge":
+        rows[2] = rows[2].replace("0.01", "0.1")
+    elif fault == "malformed":
+        rows[2] = rows[2].replace("0.01", "invalid")
+    elif fault == "no_reboot":
+        rows = [r.replace("2026-12-15T11:59:00", "2026-12-15T00:00:00") for r in rows]
+    elif fault == "short":
+        rows.pop()
+    elif fault == "future_sample":
+        rows[-1] = rows[-1].replace("2026-12-16T00:00:00", "2026-12-16T04:00:00")
     csv.write_text("\n".join(rows) + "\n")
     code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", csv, facts=compliant_facts())
     if fault:

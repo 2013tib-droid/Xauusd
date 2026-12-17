@@ -43,28 +43,65 @@ Row 'V0c' 'MANUAL' 'tidak ada credential laptop di VPS: state.dpapi/client.oauth
 
 # V1 jam
 $clk = Get-QlClockStatus
-if ($clk.Synced -and ($null -ne $clk.OffsetS) -and ([math]::Abs([double]$clk.OffsetS) -le $cfg.Time.TargetOffsetS)) {
+if ($clk.Synced -and ($null -ne $clk.OffsetS) -and ([math]::Abs([double]$clk.OffsetS) -le [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS))) {
     Row 'V1a' 'AUTO-PASS' ("jam sekarang: sumber '{0}', offset {1} s" -f $clk.Source, $clk.OffsetS)
 } else { Row 'V1a' 'AUTO-FAIL' ("jam sekarang: sumber '{0}', synced {1}, offset {2}" -f $clk.Source, $clk.Synced, $clk.OffsetS) }
 if (-not $ClockCsv) { $ClockCsv = Join-QlPath $P.Evidence ("clock-series-{0}.csv" -f $env:COMPUTERNAME) }
 if (Test-Path -LiteralPath $ClockCsv) {
     $snapshot = Join-QlPath $out 'clock-series.csv'
     Copy-Item -LiteralPath $ClockCsv -Destination $snapshot
-    $series = @(Import-Csv -LiteralPath $snapshot)
-    $valid = @($series | Where-Object { $_.offset_s -ne '' })
-    if ($valid.Count -ge 2) {
-        $t0 = [datetime]::Parse($valid[0].utc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)
-        $t1 = [datetime]::Parse($valid[-1].utc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)
-        $span = ($t1 - $t0).TotalHours
-        $maxAbs = ($valid | ForEach-Object { [math]::Abs([double]::Parse($_.offset_s, [Globalization.CultureInfo]::InvariantCulture)) } | Measure-Object -Maximum).Maximum
-        $unsynced = @($series | Where-Object { $_.synced -ne 'True' }).Count
-        $boots = @($series | Select-Object -ExpandProperty boot_utc -Unique).Count
-        $ok = ($span -ge 24) -and ($maxAbs -lt $cfg.Time.TargetOffsetS) -and ($boots -ge 2) -and
-            ($unsynced -eq 0) -and ($valid.Count -eq $series.Count) -and
-            (@($series | Where-Object { -not $_.boot_utc }).Count -eq 0)
-        $st = 'AUTO-FAIL'; if ($ok) { $st = 'AUTO-PASS' }
-        Row 'V1b' $st ("seri jam {0:N1} jam, {1} sampel, max |offset| {2:N4} s (< {3}), boot berbeda {4} (>= 2 = ada reboot), sampel tidak sinkron {5}" -f $span, $valid.Count, $maxAbs, $cfg.Time.TargetOffsetS, $boots, $unsynced)
-    } else { Row 'V1b' 'AUTO-FAIL' "seri jam $ClockCsv kurang dari 2 sampel" }
+    # Konservatif: cadence runbook 300 detik, toleransi satu sampel terlambat.
+    # Gap yang lebih panjang (termasuk reboot) memerlukan disposisi IQA, bukan AUTO-PASS.
+    try {
+        $series = @(Import-Csv -LiteralPath $snapshot)
+        if ($series.Count -lt 2) { throw 'SERI_KURANG_DARI_2' }
+        $culture = [Globalization.CultureInfo]::InvariantCulture
+        $peers = @($cfg.Time.NtpServers -split '\s+' | ForEach-Object { ($_ -split ',')[0] })
+        $prev = $null
+        $prevBoot = $null
+        $first = $null
+        $reboots = 0
+        $maxAbs = 0.0
+        $maxGap = 0.0
+        foreach ($sample in $series) {
+            # UTC eksplisit; jangan menerima tanggal lokal/boot kosong atau palsu.
+            foreach ($value in @($sample.utc, $sample.boot_utc)) {
+                if ($value -notmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,7})?(Z|\+00:00)$') {
+                    throw 'TIMESTAMP_UTC_INVALID'
+                }
+            }
+            $t = [datetimeoffset]::Parse($sample.utc, $culture)
+            $boot = [datetimeoffset]::Parse($sample.boot_utc, $culture)
+            if ($boot -gt $t) { throw 'BOOT_SETELAH_SAMPEL' }
+            if ($t -gt ([datetimeoffset](Get-QlUtcNow))) { throw 'SAMPEL_MASA_DEPAN' }
+            if ($sample.synced -ne 'True' -or $peers -notcontains (($sample.source -split '[,\s]+')[0])) {
+                throw 'SUMBER_NTP_ATAU_SYNC_INVALID'
+            }
+            $offset = [double]::Parse($sample.offset_s, $culture)
+            if ([double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or
+                [math]::Abs($offset) -ge [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)) {
+                throw 'OFFSET_INVALID_ATAU_DI_LUAR_AMBANG'
+            }
+            $maxAbs = [math]::Max($maxAbs, [math]::Abs($offset))
+            if ($null -eq $prev) { $first = $t }
+            else {
+                $gap = ($t - $prev).TotalSeconds
+                if ($gap -le 0 -or $gap -gt 600) { throw 'CADENCE_INVALID_ATAU_GAP_PERLU_IQA' }
+                $maxGap = [math]::Max($maxGap, $gap)
+                if ($boot -ne $prevBoot) {
+                    if ($boot -le $prev) { throw 'URUTAN_BOOT_INVALID' }
+                    $reboots++
+                }
+            }
+            $prev = $t
+            $prevBoot = $boot
+        }
+        $span = ($prev - $first).TotalHours
+        if ($span -lt 24 -or $reboots -lt 1) { throw 'DURASI_ATAU_REBOOT_BELUM_CUKUP' }
+        Row 'V1b' 'AUTO-PASS' ("seri jam {0:N2} jam, {1} sampel, max |offset| {2:N4} s, max gap {3:N1} s, reboot {4}; tanpa resync manual tetap perlu bukti owner/IQA" -f $span, $series.Count, $maxAbs, $maxGap, $reboots)
+    } catch {
+        Row 'V1b' 'AUTO-FAIL' ("seri jam gagal validasi: {0}; snapshot disimpan, jangan rerun sampai hijau" -f $_.Exception.Message)
+    }
 } else { Row 'V1b' 'AUTO-FAIL' "seri jam belum ada ($ClockCsv); jalankan Measure-QuantLabClock.ps1 >= 24 jam termasuk satu reboot" }
 
 # V2 preflight resmi, tanpa perubahan ambang

@@ -24,6 +24,16 @@ bukti + keputusan owner, dengan host disebut eksplisit.
 | V7 | MT5 read-only | B17 (tidak menutup) | MANUAL | DEMO, `trade_allowed=false`, `tradeapi_disabled=true`, zona server UTC+2 (musim dingin), spec `GOLD` sama dengan 11/14 Des; ping server dari VPS dicatat | JSON probe tersamar |
 | V8 | Pemulihan host | V6 v1.74 | MANUAL | reboot + putus RDP tidak menyalakan collector tanpa mandat: `wrapper.jsonl` = `NO_MANDATE` atau `REBOOT_REQUIRES_MANDATE_RENEWAL`; dengan mandat ber-`restart_sesudah_reboot`, collector menunggu jam sinkron dulu | `wrapper.jsonl`, `health-*.jsonl` |
 
+### V1b: validasi seri sebelum AUTO-PASS
+Gunakan cadence runbook 300 detik; toleransi gap paling banyak 600 detik, termasuk
+reboot. Ini batas konservatif untuk penilaian otomatis, bukan perubahan ambang B22:
+gap di atasnya membutuhkan disposisi IQA atas bukti yang ada, tidak otomatis lulus
+dan bukan perintah mengulang sampai hijau. Timestamp UTC harus naik ketat, boot
+tidak boleh setelah sampel, perubahan boot harus berada di antara dua sampel,
+sumber harus NTP yang dikonfigurasi, dan offset harus terukur/finite serta < 0,1 s.
+CSV bukan bukti tidak ada resync manual; owner/IQA tetap harus membuktikannya.
+AUTO-PASS bukan penerimaan native.
+
 ## Prasyarat masuk tiap butir MANUAL
 
 - **V3/V4:** review independen P1-01/02 sudah ada (#115); EDR-L8-01 disetujui (OWN-20261215-02);
