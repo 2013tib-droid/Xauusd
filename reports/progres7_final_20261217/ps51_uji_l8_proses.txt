@@ -1,0 +1,27 @@
+LULUS  run 15 Des (chrome=16, msedge=5) ditolak
+LULUS  diagnostik memuat PID dan saran Startup boost
+LULUS  host bersih tidak ditolak
+LULUS  msedgewebview2 dicatat sebagai pengecualian
+LULUS  empat kategori terdeteksi berurutan
+LULUS  nama dinormalkan huruf kecil
+LULUS  python dan pythonw terhitung
+LULUS  abaikan python selama run, lainnya tetap
+LULUS  nama mirip tidak ditolak
+LULUS  masukan kosong
+LULUS  objek tanpa nama diabaikan
+LULUS  format satu baris per kategori
+LULUS  parse ab_dciqa.ps1
+LULUS  parse diagnosa_jam_boot.ps1
+LULUS  parse l8_proses.ps1
+LULUS  parse l8_tanpa_agen.ps1
+LULUS  parse preflight_native.ps1
+LULUS  parse uji_l8_native.ps1
+LULUS  parse uji_native_05c.ps1
+LULUS  parse uji_diagnosa_jam.ps1
+LULUS  parse uji_l8_proses.ps1
+LULUS  pembungkus dot-source l8_proses.ps1
+LULUS  pembungkus cek ulang sesudah jeda tenang
+LULUS  pembungkus memantau selama run
+LULUS  pembungkus mengabaikan python hanya selama run
+LULUS  pembungkus tidak membunuh proses
+Semua tes lulus

@@ -1,0 +1,8 @@
+dibuat_lokal=2026-12-17T14:11:01.2140438+07:00 boot=2026-12-15T23:36:57.9993440+07:00 mode=read-only
+boot->w32time_start_s=-7.4 boot->jaringan_s=41.6 w32time->ntp_pertama_s=118369.9 jaringan->ntp_pertama_s=118320.9 boot->sinkron_pertama_s=118362.5
+H-POLL TIDAK COCOK: w32time->ntp_pertama 118369.9 dtk vs 2^MinPollInterval 1024 dtk
+H-BACKOFF SEBAGIAN (event resolusi gagal ada, jeda tidak cocok): jeda 118369.9 dtk vs backoff 900 dtk
+H-NET COCOK: W32Time start sebelum jaringan tersambung
+H-RTC TIDAK DAPAT DINILAI (belum ada sampel offset sebelum sinkron)
+H-SLEW TIDAK COCOK: ada step jam sesudah sinkron
+offset_stripchart_n=3 maks_abs_s=0.1312 B22(<0,1 s)=TIDAK TERPENUHI (sah hanya tanpa resync manual sejak restart)

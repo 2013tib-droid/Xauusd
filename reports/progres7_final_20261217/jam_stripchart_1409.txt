@@ -1,0 +1,48 @@
+2026-12-17T07:09:18.6225765Z
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0535482s
+Root Dispersion: 8.4130669s
+ReferenceId: 0x67A9C0E6 (source IP:  103.169.192.230)
+Last Successful Sync Time: 17/12/2026 13:55:06
+Source: pool.ntp.org,0x8 
+Poll Interval: 10 (1024s)
+
+The following error occurred: Access is denied. (0x80070005)
+Tracking pool.ntp.org [103.155.190.252:123].
+Collecting 6 samples.
+The current time is 17/12/2026 14:09:19.
+14:09:19, error: 0x800705B4
+14:09:22, error: 0x800705B4
+14:09:25, error: 0x800705B4
+14:09:28, error: 0x800705B4
+14:09:31, error: 0x800705B4
+14:09:34, error: 0x800705B4
+== 103.169.192.230
+Tracking 103.169.192.230 [103.169.192.230:123].
+Collecting 5 samples.
+The current time is 17/12/2026 14:09:39.
+14:09:39, +00.1390222s
+14:09:41, +00.1336434s
+14:09:43, error: 0x800705B4
+14:09:46, +00.1332865s
+14:09:48, +00.1354269s
+== time.google.com
+Tracking time.google.com [216.239.35.12:123].
+Collecting 5 samples.
+The current time is 17/12/2026 14:09:48.
+14:09:48, +00.1308641s
+14:09:50, +00.1325668s
+14:09:52, +00.1332429s
+14:09:54, +00.1406638s
+14:09:56, +00.1383081s
+== time.windows.com
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 17/12/2026 14:09:57.
+14:09:57, +00.1286086s
+14:09:59, +00.1371453s
+14:10:01, +00.1317389s
+14:10:03, +00.1368662s
+14:10:05, +00.1329944s

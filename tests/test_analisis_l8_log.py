@@ -72,3 +72,15 @@ def test_cli_rejects_missing_folder(tmp_path, capsys):
     import pytest
     with pytest.raises(SystemExit):
         analisis.main([str(tmp_path / "tidak-ada")])
+
+
+def test_powershell51_utf16_log_is_read(tmp_path):
+    # L8-ANL-01: ``*> $log`` di Windows PowerShell 5.1 menulis UTF-16 LE ber-BOM dan CRLF.
+    # Sebelum perbaikan, log native 15 Des terbaca 0 recovery dan 0 SDK_TIMEOUT.
+    lines = [READY] + [ok(10 + i, 0.7) for i in range(3)] + [deadline(50, 27.8, 158.1, 158.8)]
+    for name, encoding in (("idle-u16.log", "utf-16"), ("idle-u8bom.log", "utf-8-sig")):
+        (tmp_path / name).write_bytes("\r\n".join(lines).encode(encoding))
+    result = analisis.analyse(tmp_path)
+    assert result["groups"]["idle"]["runs"] == 2
+    assert [t["run"] for t in result["timeouts"]] == ["idle-u16", "idle-u8bom"]
+    assert all(t["verdict"].startswith("ADMISSION") for t in result["timeouts"])

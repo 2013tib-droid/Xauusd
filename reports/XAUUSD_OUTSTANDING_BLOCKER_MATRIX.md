@@ -1,5 +1,15 @@
 # XAUUSD QuantLab — Outstanding blocker matrix (log v1.89, 17 December 2026)
 
+**17 Desember · v1.89 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot 4/9 prasyarat gagal. #136 dan #137 sudah masuk main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
+
+| Kelompok | v1.89 | Tindakan |
+|---|---|---|
+| B22 | FAIL · tunak 0,13 s > 0,1 s | VPS V1b; ambang tetap; pembacaan formal laptop opsional |
+| B20/L8 · DC-IQA-01 | NOT RUN · 6/6 timeout 15 Des = admission | review independen #120 + L8-ANL-01, A/B OWN-20261216-01, run resmi berizin di host lolos B22 |
+| L8-WRAP-01 | PASS native (uji kering) | review independen |
+| WIN-PIN-01 / HIST-EXP-01 | delta native PASS | review independen; mandat Dev tetap terpisah (PVA-01) |
+| Integrasi #136 | masuk main (`44bd443`) | selesai sebelum #137 |
+
 **17 Desember · v1.89 · Progres 7C:** V1b kini menolak seri jarang, urutan waktu/boot tidak valid, sumber NTP tidak sesuai, offset nonfinite atau ≥0,1 s. Gap >600 s perlu disposisi IQA. CI sintetis dan review pending; B22 FAIL; L8/B20 dan B8/B13 tetap terbuka, syarat 0/30 dan deadline 150 ms tetap. Tidak ada perubahan hitungan kandidat 14/17 dan 15/22, B7 NOT ESTABLISHED, NO-GO. [Laporan 7C](DELIVERY_PROGRES7C_NATIVE_20261217.md).
 
 **17 Desember · v1.88 · PR #136:** B4/OA-NAT-03 ACCEPTED WITH LIMITATIONS (native sintetis 15 Des, SHA `963f084`); A9 dan N-C8 diterima, N-C9 keputusan owner khusus fixture sintetis. B22 FAIL, durabilitas NTFS operasional dan B7 tetap NOT ESTABLISHED. Kandidat setelah merge: Progres 7 15/22, Fase 6 14/17. [Review dan keputusan](DELIVERY_PROGRES7B_DRIVE_B4_20261217.md#5-disposisi-reviewer-dan-keputusan-owner--17-desember-2026-v188).

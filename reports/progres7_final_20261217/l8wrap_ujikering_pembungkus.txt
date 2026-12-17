@@ -1,0 +1,19 @@
+2026-12-17T07:08:55.4611838Z | mulai lokal=2026-12-17T14:08:55.4444870+07:00 uji_kering=True
+2026-12-17T07:08:55.5339616Z | host=PowerShell 5.1.26100.10248 pid=15132
+2026-12-17T07:08:56.3657915Z | head=aa6aaa4de7a755a90c5037b359519aad55df3bf4 sha_diminta=aa6aaa4de7a755a90c5037b359519aad55df3bf4 bersih=True
+2026-12-17T07:08:56.5729103Z | sha256 tools\owner\uji_l8_native.ps1=f8d3181592dfd99f0c0873757d90d0061b1a446b09dd204226be69fdda8d0f16
+2026-12-17T07:08:56.6119885Z | sha256 tools\owner\preflight_native.ps1=e4a70f609739476bae84b97c93637a7e0be4e32c4b34a081b5807ae9a9f01be4
+2026-12-17T07:08:56.6291141Z | sha256 tools\owner\l8_tanpa_agen.ps1=af5500a129a53b30e3edc3dbc3576b172b7a231f706458309b7e0a3d52aaa150
+2026-12-17T07:08:56.6411451Z | sha256 tools\owner\l8_proses.ps1=5493dde03e667b852c7fb03eca985f9005c2fd00adea71daa2f41837903e7eef
+2026-12-17T07:08:56.6466491Z | review_ref=[BELUM DIREVIEW - uji kering p7final] edr_l8_01_ref=[OWN-20261215-02]
+2026-12-17T07:08:57.3708677Z | proses_terlarang_awal=[claude=3,code=14,chrome=18,msedge=5] dikecualikan=[msedgewebview2=6]
+2026-12-17T07:08:57.4643173Z | w32time_sebelum= STATE : 4 RUNNING 
+2026-12-17T07:08:57.6332311Z | DITOLAK: proses terlarang agen: claude=3,code=14 (pid 1460,6256,7604,8188,9572,13384,13936,15972,17772,17872,17932,19408,19492,19884,20316,21064,21172). Tutup VS Code dan aplikasi/CLI Claude (termasuk ikon tray), lalu ulangi.
+2026-12-17T07:08:57.6375107Z | DITOLAK: proses terlarang peramban: chrome=18,msedge=5 (pid 1912,3820,5980,6568,9420,9828,9920,9976,10128,10804,11328,11584,12920,14328,15564,16000,16516,17660,18388,18984,19020,19528,19780). Tutup semua jendela peramban. Bila proses tetap ada sesudah jendela ditutup: Chrome "Continue running background apps" atau Edge "Startup boost"/"Continue running background extensions" masih aktif. Akhiri lewat Task Manager.
+2026-12-17T07:08:57.6447186Z | uji kering: penolakan dicatat, paket L8 tetap tidak dijalankan
+2026-12-17T07:08:57.6492076Z | jeda tenang 5 dtk sebelum paket
+2026-12-17T07:09:02.9983908Z | proses_terlarang_sesudah_jeda=[claude=3,code=14,chrome=18,msedge=5] dikecualikan=[msedgewebview2=6]
+2026-12-17T07:09:03.0045013Z | DITOLAK (sesudah jeda): proses terlarang agen: claude=3,code=14 (pid 1460,6256,7604,8188,9572,13384,13936,15972,17772,17872,17932,19408,19492,19884,20316,21064,21172). Tutup VS Code dan aplikasi/CLI Claude (termasuk ikon tray), lalu ulangi.
+2026-12-17T07:09:03.0045013Z | DITOLAK (sesudah jeda): proses terlarang peramban: chrome=18,msedge=5 (pid 1912,3820,5980,6568,9420,9828,9920,9976,10128,10804,11328,11584,12920,14328,15564,16000,16516,17660,18388,18984,19020,19528,19780). Tutup semua jendela peramban. Bila proses tetap ada sesudah jendela ditutup: Chrome "Continue running background apps" atau Edge "Startup boost"/"Continue running background extensions" masih aktif. Akhiri lewat Task Manager.
+2026-12-17T07:09:03.0045013Z | UJI KERING: paket L8 tidak dipanggil
+2026-12-17T07:09:03.0213875Z | exit_pembungkus=0
