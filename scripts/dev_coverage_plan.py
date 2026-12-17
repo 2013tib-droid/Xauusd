@@ -102,6 +102,33 @@ def inventory(evidence, *, chunk_minutes, kinds):
     }
 
 
+def request_template(evidence, result):
+    """Build a non-importable worksheet only for gaps in the validated inventory."""
+    coverage = set(result["missing_coverage"])
+    clock = set(result["missing_clock"])
+    start, end = result["window_utc"]
+    plan = {"action": "acquire", "start": start, "end": end,
+            "chunk_minutes": result["chunk_minutes"], "kinds": result["kinds"]}
+    requests = []
+    for key, kind, begin, finish in jobs(plan):
+        if key not in coverage and key not in clock:
+            continue
+        row = {"key": key, "kind": kind, "start": begin.isoformat(), "end": finish.isoformat()}
+        if key in coverage:
+            row["independent_coverage"] = dict.fromkeys(
+                ("row_count", "sha256", "evidence", "artifact_name", "source", "independence_basis"))
+            row["alternative_dated_closure"] = dict.fromkeys(
+                ("start", "end", "evidence", "artifact_name", "source"))
+        if key in clock:
+            row["clock"] = dict.fromkeys(
+                ("start", "end", "season", "source_offset_minutes", "request_offset_minutes",
+                 "evidence", "artifact_name", "source"))
+        row["review"] = dict.fromkeys(("reviewer", "reviewed_utc", "decision"))
+        requests.append(row)
+    return {"purpose": "PVA-01_REQUEST_ONLY", "identity": evidence["identity"],
+            "revision": evidence["revision"], "requests": requests}
+
+
 def _reject_constant(value):
     raise ValueError("Nonfinite JSON constant not allowed")
 
@@ -112,6 +139,8 @@ def main(argv=None):
                         help="Dev-only evidence JSON metadata, not market data or supporting artifacts")
     parser.add_argument("--chunk-minutes", type=int, required=True)
     parser.add_argument("--kinds", required=True, nargs="+", choices=("m1", "tick"))
+    parser.add_argument("--request-template", action="store_true",
+                        help="Include a blank PVA-01 worksheet for missing Dev evidence only")
     args = parser.parse_args(argv)
     try:
         if args.evidence_metadata.suffix.lower() != ".json":
@@ -119,6 +148,8 @@ def main(argv=None):
         doc = json.loads(args.evidence_metadata.read_text(encoding="utf-8"),
                          object_pairs_hook=unique_object, parse_constant=_reject_constant)
         result = inventory(doc, chunk_minutes=args.chunk_minutes, kinds=args.kinds)
+        if args.request_template:
+            result["request_template"] = request_template(doc, result)
     except (OSError, ValueError, TypeError, KeyError) as error:
         print(f"DITOLAK: {error}", file=sys.stderr)
         return 2
