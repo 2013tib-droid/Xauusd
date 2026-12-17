@@ -12,7 +12,7 @@
 | Integrasi #136 | **sudah di main** `44bd443` | — |
 | B22 / L8 / B8-B13 / B7 | FAIL / NOT RUN / PIA / NOT ESTABLISHED | VPS V1b, review #120, L8 resmi berizin |
 
-**17 Desember · v1.90 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot 4/9 prasyarat gagal. #136 (v1.86–v1.88) belum di main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
+**17 Desember · v1.90 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot 4/9 prasyarat gagal. #136 dan #137 sudah masuk main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
 
 | Kelompok | v1.90 | Tindakan |
 |---|---|---|
@@ -20,7 +20,7 @@
 | B20/L8 · DC-IQA-01 | NOT RUN · 6/6 timeout 15 Des = admission | review independen #120 + L8-ANL-01, A/B OWN-20261216-01, run resmi berizin di host lolos B22 |
 | L8-WRAP-01 | PASS native (uji kering) | review independen |
 | WIN-PIN-01 / HIST-EXP-01 | delta native PASS | review independen; mandat Dev tetap terpisah (PVA-01) |
-| Integrasi #136 | belum di main | arahkan base #136 ke main, merge |
+| Integrasi #136 | masuk main (`44bd443`) | selesai sebelum #137 |
 
 **17 Desember · v1.89 · Progres 7C:** V1b kini menolak seri jarang, urutan waktu/boot tidak valid, sumber NTP tidak sesuai, offset nonfinite atau ≥0,1 s. Gap >600 s perlu disposisi IQA. CI sintetis dan review pending; B22 FAIL; L8/B20 dan B8/B13 tetap terbuka, syarat 0/30 dan deadline 150 ms tetap. Tidak ada perubahan hitungan kandidat 14/17 dan 15/22, B7 NOT ESTABLISHED, NO-GO. [Laporan 7C](DELIVERY_PROGRES7C_NATIVE_20261217.md).
 
