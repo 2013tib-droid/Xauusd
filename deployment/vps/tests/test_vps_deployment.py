@@ -143,16 +143,52 @@ def test_lock_python_terpatok_dan_ber_hash():
     lock = (VPS / "pins" / "requirements-vps-win-py312.lock.txt").read_text(encoding="utf-8")
     entries = re.findall(r"^([A-Za-z0-9._-]+)==(\S+) \\\n    --hash=sha256:([0-9a-f]{64})$", lock, re.M)
     body = [line for line in lock.splitlines() if line and not line.startswith("#")]
-    assert len(entries) * 2 == len(body) == 86
+    assert len(entries) * 2 == len(body) == 88
     names = {n.lower().replace("_", "-") for n, _, _ in entries}
-    for req in ("requirements-data.txt", "requirements-realtime.txt", "requirements-drive-oauth.txt"):
+    assert len(names) == len(entries), "nama paket duplikat"
+    for req in ("requirements-data.txt", "requirements-realtime.txt", "requirements-drive-oauth.txt",
+                "requirements-low-storage-backup.txt"):
         for line in (ROOT / req).read_text(encoding="utf-8").splitlines():
             line = line.split("#")[0].split(";")[0].strip()
             if not line:
                 continue
             name, version = line.split("==")
             assert (name.lower().replace("_", "-"), version) in {(n.lower().replace("_", "-"), v) for n, v, _ in entries}, line
-    assert {"metatrader5", "pywin32", "colorama", "google-auth"} <= names
+    versions = {n.lower().replace("_", "-"): v for n, v, _ in entries}
+    assert {name: versions.get(name) for name in ("metatrader5", "pywin32", "colorama", "google-auth")} == {
+        "metatrader5": "5.0.6231", "pywin32": "311", "colorama": "0.4.6", "google-auth": "2.63.6",
+    }
+
+
+def test_backup_receipt_dependencies_and_synthetic_signature():
+    """Uji impor malas verifier B7, bukan hanya import modul yang tidak memuat crypto."""
+    from importlib.metadata import version
+    import google.auth
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from nacl.bindings import crypto_core_ed25519_is_valid_point
+    from scripts.low_storage.backup import BackupTrust, verify_receipt
+    from scripts.low_storage.storage import canonical
+
+    assert version("cryptography") == "50.0.0"
+    assert version("PyNaCl") == "1.6.2"
+    assert version("google-auth") == "2.63.6"
+    assert google.auth.__version__ == "2.63.6"
+    key = Ed25519PrivateKey.generate()
+    public = key.public_key().public_bytes_raw()
+    assert crypto_core_ed25519_is_valid_point(public)
+    trust = BackupTrust("arn:aws:s3:::synthetic-vault", "123456789012", "aws-s3", public)
+    now = int(time.time())
+    records = [{"id": "synthetic", "bytes": 3, "sha256": hashlib.sha256(b"abc").hexdigest()}]
+    receipt = {"schema": 2, "source_provider": "google-drive", "source_account_id": "primary-test",
+               "source_destination_id": "folder-test", "destination_id": trust.destination_id,
+               "account_id": trust.account_id, "failure_domain": trust.failure_domain,
+               "primary_access_disabled": True, "provenance_ref": "synthetic-only", "restore_run_id": "test-1",
+               "restored_at": now, "expires_at": now + 60,
+               "restored": {"synthetic": {"bytes": 3, "sha256": records[0]["sha256"]}}}
+    signed = {"receipt": receipt, "ed25519": key.sign(canonical(receipt)).hex()}
+    assert verify_receipt(signed, trust, "primary-test", "folder-test", records) is not None
+    signed["ed25519"] = "00" * 64
+    assert verify_receipt(signed, trust, "primary-test", "folder-test", records) is None
 
 
 def test_config_python_hash_sama_dengan_laporan():

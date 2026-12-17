@@ -12,7 +12,7 @@ Algo Trading, menjalankan pilot atau backtest, atau mengunggah data nyata.
 | Berkas | Fungsi |
 |---|---|
 | `config/vps.config.example.psd1` | Satu-satunya config. Tanpa kredensial; config berpola rahasia ditolak |
-| `pins/requirements-vps-win-py312.lock.txt` | Lock 43 paket Python (win_amd64, cp312) dengan hash SHA-256 |
+| `pins/requirements-vps-win-py312.lock.txt` | Lock 44 paket Python (win_amd64, cp312) dengan hash SHA-256 |
 | `scripts/QuantLabVps.psm1` | Fungsi bersama: dry-run/apply, fakta sistem, ACL, JSON atomik, riwayat |
 | `scripts/Deploy-QuantLabVps.ps1` | Provisioning idempotent S01–S15 (dry-run default) |
 | `scripts/Start-QuantLabCollector.ps1` | Pembungkus ber-gate untuk collector **yang sudah ada** (`tick_capture mt5-batch`) |

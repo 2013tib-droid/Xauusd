@@ -1,14 +1,12 @@
-# Lock dependensi Python untuk Windows VPS QuantLab (Paket C, 16 Des 2026).
-# Target: CPython 3.12.10 AMD64 (win_amd64, cp312). Dipasang dengan:
+# Lock dependensi Python untuk Windows VPS QuantLab (Paket 7A, 17 Des 2026).
+# Target: CPython 3.12.10 AMD64 (win_amd64, cp312), wheel kompatibel ABI3/universal.
 #   python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-vps-win-py312.lock.txt
-# Sumber: requirements-data.txt + requirements-realtime.txt + requirements-drive-oauth.txt pada main 963f084,
-# ditambah MetaTrader5==5.0.6231 (docs/PHASE_05C_WINDOWS_DEPLOYMENT.md), pywin32==311 dan colorama
-# (penanda sys_platform == "win32" yang tidak terevaluasi saat lock dibuat di Linux), serta
-# google-auth==2.63.5 (versi yang terukur di laptop owner, v1.74 §8.1).
-# Dependensi transitif di-resolve dari PyPI dengan --platform win_amd64 --python-version 3.12, lalu
-# hash SHA-256 dihitung dari wheel yang diunduh. Konsistensi diuji dengan
-# pip install --dry-run --no-index --require-hashes (43 paket, tanpa konflik).
-# Jangan mengedit manual. Bila requirements-*.txt berubah, buat ulang lock dan ulangi uji.
+# Sumber: requirements-data.txt + requirements-realtime.txt + requirements-drive-oauth.txt
+# + requirements-low-storage-backup.txt pada main be94aa3; MetaTrader5==5.0.6231,
+# pywin32==311 dan colorama==0.4.6 (marker Windows eksplisit untuk resolusi dari Linux),
+# google-auth==2.63.6 (venv bukti Drive 15 Des). Pin lain dipertahankan dari lock Paket C.
+# Seluruh wheel Windows di-resolve dan diunduh dari PyPI; SHA-256 dihitung dari byte wheel.
+# Regenerasi dan verifikasi ulang bila requirements berubah; lihat laporan Paket 7A.
 annotated-doc==0.0.7 \
     --hash=sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6
 annotated-types==0.8.0 \
@@ -25,14 +23,14 @@ click==8.5.1 \
     --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
 colorama==0.4.6 \
     --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
-cryptography==51.0.1 \
-    --hash=sha256:4cff43c6fde29acf0466adca952a9be5832e08fc4486d2e2bc500578b15c4854
+cryptography==50.0.0 \
+    --hash=sha256:bd1c592e4d5974f0d08d4888e432157adba757c66da0246918e43677fafa2d30
 duckdb==1.4.3 \
     --hash=sha256:ef7ef15347ce97201b1b5182a5697682679b04c3374d5a01ac10ba31cf791b95
 fastapi==0.141.1 \
     --hash=sha256:bfb91aa2d334c61cb35ba9a116fc123b3d3df31640b801cf57a7a78ec3f603b3
-google-auth==2.63.5 \
-    --hash=sha256:f3f9ca7647419e331d8e3683f4347afc0ef55e7d1f7e7d350de3291fa8dfaf42
+google-auth==2.63.6 \
+    --hash=sha256:c42e7b4d62e15881fd41c222faa23b282c50b49814402c06f1dbe19619505606
 google-auth-oauthlib==1.2.2 \
     --hash=sha256:fd619506f4b3908b5df17b65f39ca8d66ea56986e5472eb5978fd8f3786f00a2
 h11==0.16.0 \
@@ -71,6 +69,8 @@ pydantic-core==2.50.5 \
     --hash=sha256:baa107902f8e38011a5f79836d905eb6bfaac1d4b0bd09fc86509b711d0b09c8
 pygments==2.21.0 \
     --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9
+pynacl==1.6.2 \
+    --hash=sha256:62985f233210dee6548c223301b6c25440852e13d59a8b81490203c3227c5ba0
 pytest==9.2.0 \
     --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588
 python-dateutil==4.0.0 \

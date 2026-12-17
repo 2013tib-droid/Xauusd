@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.84 | Updated: 17 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.85 | Updated: 17 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**17 Desember 2026 · v1.85 · Progres 7A (MIG-E-01).** Basis `be94aa3cd70bc5d05bf5d1777e92eaea295dcf47` (#133), 0 PR terbuka saat mulai. [Laporan 7A](reports/DELIVERY_PROGRES7A_MIG_E_01_20261217.md): lock Windows CPython 3.12.10 diregenerasi dari 44 wheel PyPI ber-hash (41 pin/hash lama identik; cryptography 50.0.0, PyNaCl 1.6.2, google-auth 2.63.6). Cakupan empat requirements, resolusi, metadata target Windows 47 persyaratan aktif serta dry-run offline 44/44 PASS. Venv Linux 3.12.16 dengan paket delta: pip check bersih, suite deployment 6 PASS/67 SKIP (tanpa pwsh), uji terarah 2 PASS, kontrol negatif lock lama gagal sesuai harapan. CI hosted Windows exact lock ditambahkan, belum diterima. MIG-E-01 **FIX IMPLEMENTED / PENDING HOSTED WINDOWS CI AND INDEPENDENT ACCEPTANCE**; S13 tetap ditahan sampai keduanya lulus. Tidak ada izin atau penutupan blocker operasional: B7 NOT ESTABLISHED, Fase 6 13/17, Progres 7 13/22 PASS baseline, data 0/16 VERIFIED, matriks 0/11 READY, NO-GO. Tidak ada kerja native atau operasi broker/Drive.
+
 **17 Desember 2026 · v1.84 · Fokus delivery Progres 7 (Jalur C native).** Arahan owner: percepat penyelesaian Progres 7; jangan memperluas Fase 6 atau membuka audit baru. Basis main `0715fe2571dbb69f3fad4582fef15cd3e757a6e7` (#132); #131 dan #132 sudah merged, 0 PR terbuka saat pemeriksaan. [Laporan #132](reports/DELIVERY_E_LAPTOP_MIGRATION_20261217.md) mengonfirmasi MIG-E-01 dari repo, bukan bukti native atau penerimaan IQA. Fase 6 **13/17, terbuka**. Progres 7 menggunakan [baseline 15 Des](reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md): **13/22 PASS**, 3 FAIL, 3 PIA, 2 BLOCKED, 1 NOT RUN. Tidak ada kelulusan baru. #117 dan #122 sudah mengimplementasikan perbaikan WIN-PIN-01/HIST-EXP-01 dan pipeline dev-only; verifikasi native dan mandat data masih diperlukan (tidak mengulang implementasi). B22 tetap FAIL sesudah pembacaan 17 Des.
 
 Urutan delivery (delta saja, bukan audit baru):
@@ -1106,6 +1108,8 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.85 | 2026-12-17 | Paket 7A: lock Windows 44 wheel ber-hash; cakupan dan uji verifier B7 sintetis lulus lokal; CI Windows dan IQA pending, S13 ditahan. |
+
 | 1.84 | 2026-12-17 | Owner memprioritaskan Progres 7; #131/#132 merged; urutan delivery native delta, tanpa perubahan gate atau hitungan PASS. |
 
 | 1.83 | 2026-12-17 | Pre-VPS C #124 sintetis, F–J #125–129 masuk main dan E #131 laporan migrasi; MIG-E-01 OPEN, B22 FAIL, 13/17 NO-GO; prosedur pending IQA. |
