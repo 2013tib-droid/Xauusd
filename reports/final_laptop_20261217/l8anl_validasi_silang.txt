@@ -1,0 +1,73 @@
+# L8-ANL-01 validasi silang, 17 Des 2026 — tanpa menjalankan L8
+# Sumber: %USERPROFILE%/xauusd_evidence/l8_20261215-215548-883ebb (44 log PS 5.1)
+# Metode A: hitungan independen Windows PowerShell 5.1 (Get-Content, dekoder BOM bawaan PS)
+Integritas SHA256SUMS: 92 entri, 0 tidak cocok
+BOM: fffe=44
+[idle] run=34 recovery_ok=2555
+[L1] run=5 recovery_ok=284
+[L2] run=5 recovery_ok=356
+SDK_TIMEOUT recovery (deadline recovery=True): 17
+idle-dciqa-21 phase=execution
+idle-dciqa-23 phase=execution
+idle-dciqa-24 phase=execution
+idle-lifecycle phase=admission
+idle-lifecycle phase=execution
+idle-lifecycle phase=reply
+idle-lifecycle phase=execution
+idle-lifecycle phase=admission
+idle-lifecycle phase=execution
+idle-lifecycle phase=execution
+idle-lifecycle phase=execution
+idle-spawn-1 phase=execution
+idle-spawn-2 phase=execution
+idle-spawn-3 phase=execution
+L1-dciqa-1 phase=execution
+L1-dciqa-3 phase=execution
+L2-dciqa-1 phase=execution
+
+# Metode B: tools/owner/analisis_l8_log.py (perbaikan #138) dijalankan ulang, python -I 3.12.10
+# Dibandingkan dengan reports/progres7_final_20261217/l8_analisis_15des.txt (tanpa baris Folder): IDENTIK
+# tests/test_analisis_l8_log.py: 5 passed (Windows 3.12.10)
+
+
+[L1] run=5
+  admission_ms         n=284 p50=0.872 p95=1.194 p99=5.696 max=15.514
+  first_admission_ms   n=5 p50=0.85 p95=0.904 p99=0.904 max=0.904
+  later_admission_ms   n=279 p50=0.874 p95=1.199 p99=5.696 max=15.514
+  execution_ms         n=284 p50=130.392 p95=130.599 p99=130.635 max=131.032
+  total_ms             n=284 p50=131.67 p95=132.255 p99=144.743 max=148.301
+
+[L2] run=5
+  admission_ms         n=356 p50=0.941 p95=1.066 p99=1.845 max=4.295
+  first_admission_ms   n=5 p50=0.88 p95=1.353 p99=1.353 max=1.353
+  later_admission_ms   n=351 p50=0.941 p95=1.063 p99=1.845 max=4.295
+  execution_ms         n=356 p50=130.349 p95=130.607 p99=130.778 max=134.375
+  total_ms             n=356 p50=131.713 p95=132.143 p99=134.4 max=145.298
+
+[idle] run=34
+  admission_ms         n=2555 p50=0.673 p95=0.941 p99=2.799 max=50.895
+  first_admission_ms   n=42 p50=0.596 p95=2.213 p99=50.895 max=50.895
+  later_admission_ms   n=2513 p50=0.674 p95=0.941 p99=2.734 max=13.906
+  execution_ms         n=2555 p50=130.458 p95=130.823 p99=130.917 max=134.565
+  total_ms             n=2555 p50=131.489 p95=131.935 p99=133.665 max=146.389
+
+SDK_TIMEOUT recovery:
+  idle-dciqa-21: generasi=1 recovery_ke=61 phase=execution elapsed=150.5 admission=19.8 anak=130.3 ms -> ADMISSION menghabiskan slack (slack 19.6 ms)
+  idle-dciqa-23: generasi=1 recovery_ke=12 phase=execution elapsed=156.9 admission=26.2 anak=130.3 ms -> ADMISSION menghabiskan slack (slack 19.6 ms)
+  idle-dciqa-24: generasi=1 recovery_ke=8 phase=execution elapsed=163.1 admission=147.3 anak=15.8 ms -> ADMISSION menghabiskan slack (slack 19.7 ms)
+  idle-lifecycle: generasi=3 recovery_ke=1 phase=admission elapsed=153.3 admission=- anak=- ms -> ADMISSION (anak belum mulai sebelum deadline)
+  idle-lifecycle: generasi=4 recovery_ke=1 phase=execution elapsed=159.2 admission=0.6 anak=158.7 ms -> EKSEKUSI molor (slack 109.5 ms)
+  idle-lifecycle: generasi=5 recovery_ke=1 phase=reply elapsed=156.8 admission=0.7 anak=0.0 ms -> GABUNGAN admission + eksekusi, dominan admission (slack 109.5 ms)
+  idle-lifecycle: generasi=9 recovery_ke=1 phase=execution elapsed=153.2 admission=0.4 anak=152.7 ms -> EKSEKUSI molor (slack 109.5 ms)
+  idle-lifecycle: generasi=10 recovery_ke=1 phase=admission elapsed=151.2 admission=- anak=- ms -> ADMISSION (anak belum mulai sebelum deadline)
+  idle-lifecycle: generasi=11 recovery_ke=1 phase=execution elapsed=161.1 admission=0.5 anak=160.5 ms -> EKSEKUSI molor (slack 109.5 ms)
+  idle-lifecycle: generasi=13 recovery_ke=1 phase=execution elapsed=151.3 admission=0.4 anak=150.8 ms -> EKSEKUSI molor (slack 109.5 ms)
+  idle-lifecycle: generasi=15 recovery_ke=1 phase=execution elapsed=160.7 admission=0.7 anak=160.0 ms -> EKSEKUSI molor (slack 109.5 ms)
+  idle-spawn-1: generasi=1 recovery_ke=1 phase=execution elapsed=161.8 admission=0.5 anak=161.4 ms -> EKSEKUSI molor (slack 150.0 ms)
+  idle-spawn-2: generasi=1 recovery_ke=1 phase=execution elapsed=160.1 admission=0.5 anak=159.6 ms -> EKSEKUSI molor (slack 150.0 ms)
+  idle-spawn-3: generasi=1 recovery_ke=1 phase=execution elapsed=166.4 admission=0.5 anak=165.9 ms -> EKSEKUSI molor (slack 150.0 ms)
+  L1-dciqa-1: generasi=1 recovery_ke=3 phase=execution elapsed=178.7 admission=52.8 anak=125.9 ms -> ADMISSION menghabiskan slack (slack 19.6 ms)
+  L1-dciqa-3: generasi=1 recovery_ke=18 phase=execution elapsed=187.9 admission=24.3 anak=130.8 ms -> ADMISSION menghabiskan slack (slack 19.7 ms)
+  L2-dciqa-1: generasi=1 recovery_ke=6 phase=execution elapsed=152.9 admission=49.5 anak=103.3 ms -> ADMISSION menghabiskan slack (slack 19.5 ms)
+
+Timeout pada recovery PERTAMA generasi: 11/17

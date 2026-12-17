@@ -1,0 +1,34 @@
+# Verifikasi manifest read-only, 17 Des 2026 (Test-QuantLabManifest.ps1, PS 5.1)
+xauusd_evidence: RESTORE_MANIFEST_VERIFIED files=280 extra=560 manifest_sha256=9ad2f9d4f57115d913edf9eb7a575bcc820b23f219557e675764f52509a05fab exit=0
+evidence-native-20261215: RESTORE_MANIFEST_VERIFIED files=1 extra=0 manifest_sha256=c4bfbfc806c6a023e347d7bfbc2d84f0ab95f0d3e3a50c9b4b688f8220950edb exit=0
+
+# 29 berkas tambahan di luar manifest dan di luar daftar pengecualian 531 (belum diklasifikasi)
+clk_20261217-141100-f605d3/SHA256SUMS.txt
+clk_20261217-141100-f605d3/analisis.txt
+clk_20261217-141100-f605d3/garis_waktu.txt
+clk_20261217-141100-f605d3/jaringan.txt
+clk_20261217-141100-f605d3/layanan.txt
+clk_20261217-141100-f605d3/registry.txt
+clk_20261217-141100-f605d3/w32tm_configuration.txt
+clk_20261217-141100-f605d3/w32tm_peers.txt
+clk_20261217-141100-f605d3/w32tm_source.txt
+clk_20261217-141100-f605d3/w32tm_status.txt
+l8run_20261217-140855-aab847/SHA256SUMS.txt
+l8run_20261217-140855-aab847/pembungkus.txt
+l8run_20261217-140855-aab847/w32tm_sebelum.txt
+p7final_20261217/histexp/junit_cand.xml
+p7final_20261217/histexp/pytest_cand.txt
+p7final_20261217/jam/diagnosa_tunak_stdout.txt
+p7final_20261217/jam/jam_1410.txt
+p7final_20261217/l8prep/analisis_l8_20261215.json
+p7final_20261217/l8prep/analisis_l8_20261215.txt
+p7final_20261217/l8prep/analisis_l8_20261215_SEBELUM_PERBAIKAN.txt
+p7final_20261217/l8prep/preflight_1412.txt
+p7final_20261217/l8prep/uji_diagnosa_jam.txt
+p7final_20261217/l8prep/uji_l8_proses.txt
+p7final_20261217/l8prep/ujikering_wrapper.txt
+p7final_20261217/oauth_metadata.txt
+p7final_20261217/p8/collector_help.txt
+p7final_20261217/winpin/matriks_winpin-cand-aa6aaa4.txt
+p7final_20261217/winpin/matriks_winpin-ctl-963f084.txt
+p7final_20261217/winpin/ringkas.txt

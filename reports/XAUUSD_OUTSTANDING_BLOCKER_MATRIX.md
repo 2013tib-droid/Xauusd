@@ -1,4 +1,16 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.89, 17 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.91, 17 December 2026)
+
+**17 Desember · v1.91 · Final Laptop Delivery · NO-GO.** Tidak ada blocker tertutup. #137/#138 direkonsiliasi (v1.89/v1.90); #136 sudah di main (`44bd443`). [Laporan](DELIVERY_FINAL_LAPTOP_20261217.md).
+
+| Butir | v1.91 | Tindakan |
+|---|---|---|
+| A9-WIN-01 | diperbaiki, 6/1 skip di Windows 3.12/3.13 | review independen; helper tetap tidak dijalankan pada bukti asli |
+| L8-ANL-01 | tervalidasi silang PS 5.1 = analisis | review independen bersama #120 |
+| Handoff VPS | disiapkan, manifest utuh, 29 berkas baru belum diklasifikasi | keputusan owner 5 butir; tanpa transfer |
+| Gladi F–J (Windows) | PASS 4/4; FJ-INT-01 INFO | review independen |
+| Dashboard J | PASS 11/11; FJ-J-01 LOW (tidak di CI) | tambah ke CI web |
+| Integrasi #136 | **sudah di main** `44bd443` | — |
+| B22 / L8 / B8-B13 / B7 | FAIL / NOT RUN / PIA / NOT ESTABLISHED | VPS V1b, review #120, L8 resmi berizin |
 
 **17 Desember · v1.90 · Progres 7 final / kesiapan Progres 8 · NO-GO.** Tidak ada blocker tertutup. B22 FAIL (tunak +0,129…+0,141 s, stop-rule → VPS V1b). B20/L8 NOT RUN: #120 belum direview independen, preflight resmi butuh prosedur tanpa agen. L8-WRAP-01 PASS native (uji kering menolak agen dan peramban). L8-ANL-01 LOW baru, diperbaiki (log UTF-16 PS 5.1). B8/B13 PIA. WIN-PIN-01 dan HIST-EXP-01: delta native PASS sintetis, penerimaan independen pending. OAuth laptop berakhir ±17 Des 22:08 WIB (metadata). Pilot 4/9 prasyarat gagal. #136 (v1.86–v1.88) belum di main. [Laporan](DELIVERY_PROGRES7_FINAL_P8_20261217.md).
 
@@ -9,6 +21,7 @@
 | L8-WRAP-01 | PASS native (uji kering) | review independen |
 | WIN-PIN-01 / HIST-EXP-01 | delta native PASS | review independen; mandat Dev tetap terpisah (PVA-01) |
 | Integrasi #136 | belum di main | arahkan base #136 ke main, merge |
+
 **17 Desember · v1.89 · Progres 7C:** V1b kini menolak seri jarang, urutan waktu/boot tidak valid, sumber NTP tidak sesuai, offset nonfinite atau ≥0,1 s. Gap >600 s perlu disposisi IQA. CI sintetis dan review pending; B22 FAIL; L8/B20 dan B8/B13 tetap terbuka, syarat 0/30 dan deadline 150 ms tetap. Tidak ada perubahan hitungan kandidat 14/17 dan 15/22, B7 NOT ESTABLISHED, NO-GO. [Laporan 7C](DELIVERY_PROGRES7C_NATIVE_20261217.md).
 
 **17 Desember · v1.88 · PR #136:** B4/OA-NAT-03 ACCEPTED WITH LIMITATIONS (native sintetis 15 Des, SHA `963f084`); A9 dan N-C8 diterima, N-C9 keputusan owner khusus fixture sintetis. B22 FAIL, durabilitas NTFS operasional dan B7 tetap NOT ESTABLISHED. Kandidat setelah merge: Progres 7 15/22, Fase 6 14/17. [Review dan keputusan](DELIVERY_PROGRES7B_DRIVE_B4_20261217.md#5-disposisi-reviewer-dan-keputusan-owner--17-desember-2026-v188).

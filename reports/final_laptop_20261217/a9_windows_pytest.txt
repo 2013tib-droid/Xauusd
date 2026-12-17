@@ -1,0 +1,23 @@
+# A9-WIN-01 · tools/owner/tests/test_collect_drive_a9_evidence.py · Windows 11, 2026-12-17T08:06:45Z (jam host, B22 belum lolos)
+## Python 3.12.10
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_match_without_writes PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_mismatch_not_pass PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_overwritten_fixture_still_matches PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_change_between_plan_and_hash_refused PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_refuse_before_hash[extra] PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_refuse_before_hash[marker] PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_refuse_before_hash[link] SKIPPED
+SKIPPED [1] tools\owner\tests\test_collect_drive_a9_evidence.py:79: symlink not permitted on host
+======================== 6 passed, 1 skipped in 1.84s =========================
+## Python 3.13.2
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_match_without_writes PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_mismatch_not_pass PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_overwritten_fixture_still_matches PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_change_between_plan_and_hash_refused PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_refuse_before_hash[extra] PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_refuse_before_hash[marker] PASSED
+tools/owner/tests/test_collect_drive_a9_evidence.py::test_refuse_before_hash[link] SKIPPED
+SKIPPED [1] tools\owner\tests\test_collect_drive_a9_evidence.py:79: symlink not permitted on host
+======================== 6 passed, 1 skipped in 1.80s =========================
+## Kode lama (main 44bd443) dengan tes baru, 3.12.10: 3 failed, 3 passed, 1 skipped
+##   gagal: test_match_without_writes, test_mismatch_not_pass, test_overwritten_fixture_still_matches -> Refused: FILE_CHANGED
