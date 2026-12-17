@@ -9,7 +9,7 @@ python -m xauusd.smallcap.ladder_smoke > ladder-smoke.json
 python -m unittest discover -s tests -p test_smallcap_ladder_smoke.py
 ```
 
-Fixture generator bawaan yang sama: 64 peluang fiktif, empat segmen, seed 7, win_rate generator 0,4. Enam kasus (mikro USD 100 dan lima tingkat Standard USD 100/250/500/1.000/2.000), enam risiko × dua kebijakan per kasus. Kedua spesifikasi ilustratif, bukan bukti broker. Sampel evaluasi baru tiap arm; blockchain/hash bukan otorisasi. Untuk arm dengan minimal 30 penutupan, evaluator menjalankan 64 jalur block bootstrap pada masing-masing skenario stress. Jumlah ini sengaja kecil untuk smoke test; bukan 10.000 jalur preregistrasi. Pool bootstrap bersyarat pada transaksi yang dieksekusi masing-masing arm, sehingga tidak dimaknai sebagai perbandingan probabilitas lintas akun. Tidak ada pemilihan modal, peringkat strategi, data nyata atau trading.
+Fixture generator bawaan yang sama: 64 peluang fiktif, empat segmen, seed 7, win_rate generator 0,4. Enam kasus (mikro USD 100 dan lima tingkat Standard USD 100/250/500/1.000/2.000), enam risiko × dua kebijakan per kasus. Kedua spesifikasi ilustratif, bukan bukti broker. Sampel evaluasi baru tiap arm; hash laporan bukan otorisasi. Untuk arm dengan minimal 30 penutupan, evaluator menjalankan 64 jalur block bootstrap pada masing-masing skenario stress. Jumlah ini sengaja kecil untuk smoke test; bukan 10.000 jalur preregistrasi. Pool bootstrap bersyarat pada transaksi yang dieksekusi masing-masing arm, sehingga tidak dimaknai sebagai perbandingan probabilitas lintas akun. Tidak ada pemilihan modal, peringkat strategi, data nyata atau trading.
 
 Hasil langsung di Python 3.12.16, Linux, source subset diambil melalui GitHub connector pada SHA basis; bukan checkout penuh:
 
