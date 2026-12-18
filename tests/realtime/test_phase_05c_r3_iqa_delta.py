@@ -1051,14 +1051,11 @@ class LatencySDK:
     def __init__(self, *args):
         self.account = (42, "iqa")
         self.instrument = Instrument()
-        self.latency = float(os.environ.get("IQA_RECOVERY_LATENCY", "0"))
 
     def connect(self):
         pass
 
     def pages(self, low, high, *, max_calls, timer_ns):
-        if max_calls == 4:
-            time.sleep(self.latency)
         now = utc_ms(datetime.now(timezone.utc))
         return (Page(low, high, now, 0, ()),)
 
@@ -1076,24 +1073,43 @@ def _recovery_backlog(path):
 
 
 def test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts(tmp_path, monkeypatch):
-    # 130 ms SDK reads (below the 150 ms per-call deadline) and 30 ms journal
-    # commits (synchronous=FULL on an ordinary disk) leave 0.6 - 3 * 0.16 =
-    # 0.12 s for the fourth slot, which is issued anyway with a 120 ms deadline.
-    monkeypatch.setenv("IQA_RECOVERY_LATENCY", "0.13")
+    # Keep the spawned SDK and its real timeout. Pad the observed read in
+    # the parent so Windows scheduling and IPC need not fit in just 20 ms.
+    # Three 130 ms reads plus 80 ms commits leave at most 170 ms of the
+    # 800 ms budget, too little for a fourth read and its commit reserve.
     path = tmp_path / "j.db"
     _recovery_backlog(path)
+    stop = Event()
+    adapter = SupervisedBatchAdapter("XAUUSD", "DEMO LIVE", 1.0, stop, factory=LatencySDK)
+    request = adapter.worker.request
+    deadlines = []
+
+    def timed_request(operation, *params, timeout):
+        started = time.monotonic()
+        result = request(operation, *params, timeout=timeout)
+        if operation == "pages" and params[-1] == 4:
+            deadlines.append(timeout)
+            time.sleep(max(0, 0.130 - (time.monotonic() - started)))
+        return result
+
+    monkeypatch.setattr(adapter.worker, "request", timed_request)
     original = storage.TickJournal.append
+    recoveries_per_batch = []
 
     def fsync_latency(self, kind, *args, **kwargs):
         result = original(self, kind, *args, **kwargs)
-        if kind == "RECOVERY":
-            time.sleep(0.03)
+        if kind == "BATCH":
+            recoveries_per_batch.append(0)
+        elif kind == "RECOVERY":
+            recoveries_per_batch[-1] += 1
+            time.sleep(0.080)
+            if len(deadlines) >= 12:
+                stop.set()
         return result
+
     monkeypatch.setattr(storage.TickJournal, "append", fsync_latency)
-    stop = Event()
     timer = Timer(25, stop.set)
     timer.start()
-    adapter = SupervisedBatchAdapter("XAUUSD", "DEMO LIVE", 1.0, stop, factory=LatencySDK)
     reference = utc_ms(datetime.now(timezone.utc))
     try:
         result = collect(adapter, path, stop, clock_attestation=(
@@ -1103,8 +1119,13 @@ def test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts(tmp_path,
     with closing(sqlite3.connect(path)) as db:
         failures = [json.loads(p)["failure"] for (p,) in db.execute(
             "SELECT payload FROM inputs WHERE kind='RECOVERY'")]
-    assert result is not False, f"collector exhausted restarts: {failures}"
-    assert "SDK_TIMEOUT" not in failures
+        faults = [json.loads(p)["reason"] for (p,) in db.execute(
+            "SELECT payload FROM inputs WHERE kind='FAULT'")]
+    assert result is not False, (faults, failures, adapter.worker.failure_counts)
+    assert len(failures) >= 12 and not any(failures), failures
+    assert deadlines == [sdk_worker.RECOVERY_TIMEOUT] * len(failures)
+    assert max(recoveries_per_batch) <= 3
+    assert adapter.worker.restarts == 0
 
 
 # ---------------------------------------------------------------------------
