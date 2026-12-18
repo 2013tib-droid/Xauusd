@@ -71,7 +71,7 @@ dan tidak dijalankan sesi ini.
 
 ## 4. Status dan tindakan owner
 
-**VPS-SEC-01: OPEN, BLOCKED pada owner.** Sesi agen tidak boleh dan tidak mengubah firewall/RDP secara sepihak.
+**Status pukul 19:50: VPS-SEC-01 OPEN, BLOCKED pada owner.** Sesi agen tidak boleh dan tidak mengubah firewall/RDP secara sepihak. Status terbaru ada di §5.
 
 1. **Ulangi §12.4 ronde 5 sekarang, interaktif** (laporan VPS ronde 5). Prasyarat langkah 5 terpenuhi. Pastikan jalur pemulihan
    konsol web provider bisa dibuka **sebelum** mulai. Sesudah disconnect, **sambung ulang dalam 1–5 menit** dan
@@ -84,3 +84,26 @@ dan tidak dijalankan sesi ini.
 
 Tidak ada uji native delta yang dijalankan. Host belum aman, dan tidak ada PR baru yang memerlukannya. K1 tetap
 GAGAL (S02/S03), K2 tetap `ba16a0a`, B22 formal NOT RUN, L8 tidak berubah. Laporan ini tidak memberi izin apa pun.
+
+## 5. Pembaruan 20:24: §12.4 dijalankan owner, firewall LULUS
+
+Owner menjalankan `Aktifkan-Firewall.ps1 -Menit 30` sendiri di sesi RDP-nya. Hasilnya diverifikasi agen secara read-only.
+
+| Waktu | Bukti |
+|---|---|
+| 20:12:19 | event 2003: ketiga profil Enabled=Yes (WMI, akun admin). Cadangan `firewall-sebelum-20261218-201214.wfw`, dead-man 20:42 |
+| 20:13:20 / 20:14:14–16 | disconnect (24), lalu **reconnect saat firewall aktif**: 1149 (autentikasi jaringan RDP) + 25 |
+| 20:17:40 / 20:22:55–56 | disconnect kedua, lalu **reconnect kedua**: 1149 + 25 |
+| 20:23:38 | owner menyimpan `C:\QuantLab\state\firewall\verifikasi-owner.txt`: Domain/Private/Public True/Block, 5 event RCM 261 |
+| 20:24:05 | profil masih True/Block. **Tugas `FirewallDeadman` sudah tidak ada** (dibatalkan owner). Tidak ada event 2003 OFF sesudah 20:12:19 |
+
+**VPS-SEC-01 (firewall + RDP lewat firewall): LULUS.** RDP terbukti berfungsi dua kali melalui firewall aktif tanpa dead-man.
+Rollback tetap tersedia lewat `rollback.ps1` (dibuat 20:12) dan konsol provider.
+
+Yang masih terbuka (keputusan owner terpisah, tidak dijalankan):
+
+- Percobaan sandi masih berlanjut lewat RDP/NLA, yang tetap terbuka untuk Any: 4625 tercatat 402 pada 20:10–20:19 dan 168 pada 20:20–20:24.
+  SMB 445 dan RPC 135 kini tertutup.
+- Langkah 6 (batasi RDP ke IP owner) dan ambang lockout akun direkomendasikan sebagai langkah berikutnya.
+
+Ini tidak mengubah K1 (GAGAL S02/S03), K2 `ba16a0a`, B22 formal (NOT RUN) atau L8. Tidak ada izin deploy.
