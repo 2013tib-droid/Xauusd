@@ -5,6 +5,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import stat
 from urllib.parse import urlsplit
 
 from .storage import BLOCK, canonical, digest, sync_directory
@@ -376,10 +377,7 @@ class Drive:
         partial = target.with_name(f".{target.name}.{identifier(record['id'])}.{record['version']}.part")
         if target.is_symlink() or partial.is_symlink():
             raise RemoteError("Linked cache artifact")
-        entries = list(target.parent.iterdir())
-        if any(p.is_symlink() or not p.is_file() for p in entries):
-            raise RemoteError("Replay cache must contain regular files only")
-        occupied = sum(p.stat().st_size for p in entries)
+        occupied = cache_bytes(target.parent)
         if target.exists():
             admission.check(0, cache_used=occupied)
             if target.stat().st_size != record["bytes"] or digest(target) != record["sha256"]:
@@ -403,3 +401,15 @@ class Drive:
         # Make the verified cache entry durable before anyone relies on it; errors propagate.
         sync_directory(target.parent)
         return target
+
+
+def cache_bytes(root):
+    """Count the locked cache in constant space, without following links."""
+    occupied = 0
+    with os.scandir(root) as entries:
+        for entry in entries:
+            info = entry.stat(follow_symlinks=False)
+            if not stat.S_ISREG(info.st_mode):
+                raise RemoteError("Replay cache must contain regular files only")
+            occupied += info.st_size
+    return occupied
