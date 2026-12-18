@@ -1,2 +1,5 @@
 google-auth-oauthlib==1.2.2
+# MIG-E-01: samakan dengan lock VPS (google-auth 2.63.6 = venv bukti Drive 15 Des). Tanpa pin,
+# pip menarik rilis terbaru dan tes penerimaan B7 di deployment/vps/tests gagal di luar lock.
+google-auth==2.63.6
 pywin32==311; sys_platform == "win32"
