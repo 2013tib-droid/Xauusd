@@ -1,4 +1,16 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.98, 18 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.99, 18 December 2026)
+
+**18 Desember · v1.99 · Continuation A–D · NO-GO.** Host Helipod sudah tersedia menurut konfirmasi owner (Windows Server 2022, 2 shared vCPU, 8 GB, 80 GB); pengadaan selesai, K1 tidak lulus. Tidak ada blocker operasional tertutup. [Delivery dan handoff](DELIVERY_CONTINUATION_ABCD_20261218.md).
+
+| Butir | Status kini | Tindakan |
+|---|---|---|
+| VPS-K1-01 | S02/S03 gagal, deployment resmi dihentikan | Tidak ada upgrade/pembelian baru tanpa owner; Helipod hanya diagnostik sah |
+| VPS-SEC-01 | Firewall terakhir OFF, RDP melalui firewall belum terbukti | Owner + Claude VPS: §12.4, rollback, reconnect dan bukti; tanpa agen membuat tugas SYSTEM |
+| K2 / K4 | K2 tetap ba16a0a; main ebd7429 13 commit di depan termasuk #147; K4 draft | Pernyataan K4 tertulis terikat SHA; keputusan ulang K2 hanya dengan owner dan CI |
+| VPS-CFG-01 | #147 merged, 93 PASS rerun dilaporkan | Tidak mengulang tes yang sudah lulus |
+| P8 | NO-GO; B22 formal/L8 NOT RUN Helipod, B8/B13 PIA, B7 NOT ESTABLISHED | D2 mock artefak saja; B22/L8 hanya host qualified dengan izin |
+| P9 | PVA-01 OPEN, 0/16 VERIFIED | C: rekonsiliasi jawaban metadata, bukan bukti coverage independen |
+| P10 | 0/11 READY; D1 viewer 14 PASS/1 SKIP lokal | CI laporan sintetis asli + review; D2 verifier artefak offline |
 
 **18 Desember · v1.98 · VPS ronde 5 · NO-GO, deployment produksi di host lama dihentikan.** VPS-CFG-01 ditutup (software). [Laporan §12](DELIVERY_VPS_DEPLOY_20261218.md), [arsitektur ekonomis](VPS_ARSITEKTUR_EKONOMIS_20261218.md).
 
