@@ -1,5 +1,6 @@
 """Gladi tanpa input pasar, pemilihan modal, bootstrap atau akses holdout."""
 
+import argparse
 import json
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -27,8 +28,8 @@ def _development():
     return evidence
 
 
-def _walk_forward(sha):
-    result = registry(sha)
+def _walk_forward(sha, checkpoint_dir):
+    result = registry(sha, checkpoint_dir=checkpoint_dir)
     cfg = protocol.load_config()
     size = cfg["selection"]["family_size"]
     if len(result["manifest"]["candidates"]) != size:
@@ -71,6 +72,14 @@ def _target(stats):
     return stats["win_rate"] > 0.60 and stats["expectancy_usd"] > 0
 
 
+def _assessment(stats):
+    if stats["status"] == "NOT EVALUABLE":
+        return "NOT_EVALUABLE"
+    if stats["censored"] or stats["target_only"]:
+        return "INSUFFICIENT_EVIDENCE"
+    return "FAILED_TARGET"
+
+
 def _pairs(arr, spec, capital, account):
     pairs = []
     for stress in stress_set():
@@ -80,12 +89,13 @@ def _pairs(arr, spec, capital, account):
                 stats, _ = chronological(arr, spec, rate, policy, stress, capital)
                 if stats["status"] == "EVALUATED" and not stats["censored"]:
                     stats["target_only"] = _target(stats)
+                stats["assessment"] = _assessment(stats)
                 pair[policy] = stats
             pairs.append(pair)
     return {"spec": spec.to_dict(), "pairs": pairs}
 
 
-def report():
+def report(*, checkpoint_dir=None):
     doc, sha = matriks.muat()
     errors = matriks.validasi(doc)
     if errors:
@@ -100,20 +110,24 @@ def report():
     micro = replace(standard, contract_size=1, commission_per_lot_side=0.03,
                     financing_per_lot_night=0.05, source="SYNTHETIC micro 1 oz")
     evidence = {}
+    streams = {}
+    rungs = {}
     for cell in doc["sel"]:
         stage, tf, key = cell["tahap"], cell["tf"], cell["id"]
         if stage == "R0":
             evidence[key] = dev[f"M{tf}"]
         elif stage == "R1":
             stream = make_bridged_units(timeframe=tf, reps=1)
+            streams[key] = to_arrays(stream)
             evidence[key] = {"units_sha256": stream.digest, "ledger": stream.ledger}
         elif stage == "R2":
-            evidence[key] = _walk_forward(head)
+            evidence[key] = _walk_forward(head, checkpoint_dir)
         elif stage == "R3":
             capital = cell["modal_awal_usd"]
             profiles = {"standard": standard}
             if capital == doc["akun"]["modal_awal_usd"]:
                 profiles["micro"] = micro
+            rungs[key] = capital, profiles
             evidence[key] = {name: _pairs(arr, spec, capital, doc["akun"])
                              for name, spec in profiles.items()}
         elif stage == "R4":
@@ -125,6 +139,20 @@ def report():
                 raise RuntimeError("holdout tidak terkunci")
         else:
             raise ValueError(key)
+    # Same costs and account constraints as the independent R3 fixture.
+    # Preserve the source cell, without pooling folds for strategy selection.
+    for source, data in streams.items():
+        ladder = {}
+        for rung, (capital, profiles) in rungs.items():
+            ladder[rung] = {}
+            for name, spec in profiles.items():
+                rows = _pairs(data, spec, capital, doc["akun"])["pairs"]
+                ladder[rung][name] = [
+                    {**{k: pair[k] for k in ("stress", "risk")}, "policy": policy,
+                     **{k: pair[policy][k] for k in ("executed", "censored", "assessment",
+                                                     "max_drawdown_mtm", "terminal_equity")}}
+                    for pair in rows for policy in doc["akun"]["kebijakan"]]
+        evidence[source]["synthetic_ladder"] = ladder
     return {"label": "SYNTHETIC", "historical_execution": "BLOCKED", "git_head": head,
             "matrix_sha256": sha, "account_plan": doc["akun"], "pins": doc["pin"], "cells": cells,
             "root_blockers": matriks.akar_per_sel(cells), "development": dev,
@@ -134,4 +162,7 @@ def report():
 
 
 if __name__ == "__main__":
-    print(json.dumps(report(), indent=2, sort_keys=True, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint-dir", help="Direktori lokal fold R2 sintetis")
+    args = parser.parse_args()
+    print(json.dumps(report(checkpoint_dir=args.checkpoint_dir), sort_keys=True, allow_nan=False))

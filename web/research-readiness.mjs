@@ -44,7 +44,10 @@ export function parseReport(r) {
           if (evaluable) insist(finite(s.win_rate) && s.win_rate >= 0 && s.win_rate <= 1 && finite(s.expectancy_usd) &&
             ((s.profit_factor_status === "DEFINED" && finite(s.profit_factor) && s.profit_factor >= 0) ||
               (["UNBOUNDED","UNDEFINED"].includes(s.profit_factor_status) && s.profit_factor === null)), "Statistik evaluasi tidak sah.");
-          rows.push({capital,profile,stress:p.stress,risk:p.risk,policy,status:s.status,censored:s.censored,
+          const assessment = s.status === "NOT EVALUABLE" ? "NOT_EVALUABLE" :
+            s.censored || (s.win_rate > .60 && s.expectancy_usd > 0) ? "INSUFFICIENT_EVIDENCE" : "FAILED_TARGET";
+          insist(s.assessment === undefined || s.assessment === assessment, "Penilaian fixture tidak konsisten.");
+          rows.push({assessment,capital,profile,stress:p.stress,risk:p.risk,policy,status:s.status,censored:s.censored,
             executed:s.executed,opportunities:s.opportunities,terminal:s.terminal_equity,dd:s.max_drawdown_mtm,
             streak:s.longest_losing_streak,wr:evaluable?s.win_rate:null,expectancy:evaluable?s.expectancy_usd:null,
             pf:evaluable?(s.profit_factor ?? s.profit_factor_status):null});
@@ -73,7 +76,7 @@ if (typeof document !== "undefined") {
     for (const r of rows) {
       const tr = document.createElement("tr");
       for (const v of [pct(r.risk),r.policy,r.status+(r.censored?" / CENSORED":""),r.executed+"/"+r.opportunities,
-        num(r.terminal),pct(r.dd),r.streak,pct(r.wr),num(r.expectancy),num(r.pf)]) {
+        num(r.terminal),pct(r.dd),r.streak,pct(r.wr),num(r.expectancy),num(r.pf),r.assessment]) {
         const td = document.createElement("td"); td.textContent = String(v); tr.append(td);
       }
       $("rows").append(tr);

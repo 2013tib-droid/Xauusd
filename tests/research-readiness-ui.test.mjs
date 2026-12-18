@@ -73,6 +73,8 @@ test("UI: statistik tersensor/tidak terevaluasi tampil sebagai —", async () =>
   p.fixed.censored = true; p.adaptive.status = "NOT EVALUABLE";
   await load(f);
   const [fixed, adaptive] = cells();
+  assert.equal(fixed[10], "INSUFFICIENT_EVIDENCE");
+  assert.equal(adaptive[10], "NOT_EVALUABLE");
   assert.equal(fixed[2], "EVALUATED / CENSORED");
   assert.deepEqual([fixed[7], fixed[8], fixed[9]], ["—","—","—"]);
   assert.deepEqual([adaptive[7], adaptive[8], adaptive[9]], ["—","—","—"]);
@@ -135,9 +137,9 @@ test("laporan Paket C asli (PAKET_C_JSON) terbaca utuh dan konsisten dengan Pake
             return [(100*p.risk).toFixed(2)+"%", policy, s.executed+"/"+s.opportunities,
               s.terminal_equity.toFixed(2), ...(masked ? ["—","—","—"] :
                 [(100*s.win_rate).toFixed(2)+"%", s.expectancy_usd.toFixed(2),
-                 s.profit_factor?.toFixed(2) ?? s.profit_factor_status])];
+                 s.profit_factor?.toFixed(2) ?? s.profit_factor_status]), s.assessment];
           }));
-        assert.deepEqual(cells().map(r => [r[0], r[1], r[3], r[4], ...r.slice(7)]), expected);
+        assert.deepEqual(cells().map(r => [r[0], r[1], r[3], r[4], ...r.slice(7,10),r[10]]), expected);
         displayed += expected.length;
       }
     }
