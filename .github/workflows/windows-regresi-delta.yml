@@ -82,7 +82,7 @@ jobs:
           "tests/phase02b_int_iqa/test_iqa_adapters.py::test_receipt_validation"
           tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation
           tests/realtime/test_phase_05c_r_independent_qa.py::test_batch_db_cannot_feed_dashboard_or_execution_api
-          tests/test_regresi_windows_tzdata.py tests/test_posix_only_isolasi.py
+          tests/test_regresi_windows_tzdata.py tests/test_posix_only_isolation.py
           tests/test_analisis_l8_log.py tools/owner/tests
 
   boot-probe:
