@@ -37,7 +37,7 @@ class El {
   addEventListener(t, f) { this.listeners[t] = f; }
   async fire(t) { await this.listeners[t]?.(); }
 }
-const els = Object.fromEntries(["file","error","result","meta","candidates","capital","profile","stress","rows"].map(i=>[i,new El(i)]));
+const els = Object.fromEntries(["file","error","result","meta","candidates","source","source-note","capital","profile","stress","rows"].map(i=>[i,new El(i)]));
 globalThis.document = {getElementById: id => els[id], createElement: () => new El(undefined)};
 const {parseReport} = await import("../web/research-readiness.mjs");
 const fileOf = (obj, size) => { const text = typeof obj === "string" ? obj : JSON.stringify(obj);
@@ -111,6 +111,8 @@ test("laporan Paket C asli (PAKET_C_JSON) terbaca utuh dan konsisten dengan Pake
   if (process.env.GITHUB_SHA) assert.equal(report.git_head, process.env.GITHUB_SHA);
   const parsed = parseReport(report);
   assert.equal(parsed.rows.length, 432);
+  assert.equal(parsed.ladderRows.length, 864);
+  assert.deepEqual(Object.keys(parsed.ladderHashes), ["R1-M5", "R1-M15"]);
   assert.deepEqual([...parsed.candidates].sort(), planned);
   for (const r of parsed.rows) if (r.censored || r.status !== "EVALUATED") assert.equal(r.wr, null);
   await load(raw.toString("utf8"), raw.length);
@@ -145,4 +147,76 @@ test("laporan Paket C asli (PAKET_C_JSON) terbaca utuh dan konsisten dengan Pake
     }
   }
   assert.equal(displayed, 432);
+});
+
+function withLadders() {
+  const report = fixture();
+  for (const [source, executed, digest] of [["R1-M5", 7, "1"], ["R1-M15", 11, "2"]]) {
+    const synthetic_ladder = {};
+    for (const id of ids.filter(i => i.startsWith("R3-"))) {
+      synthetic_ladder[id] = {};
+      for (const [profile, data] of Object.entries(report.evidence[id])) {
+        synthetic_ladder[id][profile] = data.pairs.flatMap(p => ["fixed", "adaptive"].map(policy => ({
+          stress:p.stress, risk:p.risk, policy, executed, censored:false,
+          assessment:"NOT_EVALUABLE", max_drawdown_mtm:.05, terminal_equity:92
+        })));
+      }
+    }
+    report.evidence[source] = {units_sha256:digest.repeat(64), synthetic_ladder};
+  }
+  return report;
+}
+
+test("R1: dua ladder lengkap, masing-masing 432 baris terpisah dari R3", () => {
+  const parsed = parseReport(withLadders());
+  assert.equal(parsed.rows.length, 432);
+  assert.equal(parsed.ladderRows.length, 864);
+  assert.equal(parsed.ladderRows.filter(r => r.source === "R1-M5").length, 432);
+  assert.equal(parsed.ladderRows.filter(r => r.source === "R1-M15").length, 432);
+  assert.ok(parsed.ladderRows.every(r => r.opportunities === null && r.wr === null &&
+    r.pf === null && r.expectancy === null && r.streak === null));
+});
+
+test("R1: tolak sumber parsial, hash salah, profil ekstra, baris duplikat, angka invalid dan penilaian palsu", () => {
+  const mutate = [
+    f => delete f.evidence["R1-M5"].synthetic_ladder,
+    f => f.evidence["R1-M5"].units_sha256 = "invalid",
+    f => f.evidence["R1-M5"].synthetic_ladder["R3-250"].micro = [],
+    f => { const a = f.evidence["R1-M5"].synthetic_ladder["R3-100"].standard; a[1] = a[0]; },
+    f => f.evidence["R1-M5"].synthetic_ladder["R3-100"].standard[0].executed = -1,
+    f => f.evidence["R1-M5"].synthetic_ladder["R3-100"].standard[0].assessment = "FAILED_TARGET",
+    f => f.evidence["R1-M5"].synthetic_ladder["R3-100"].standard[0].terminal_equity = Infinity,
+    f => delete f.evidence["R1-M15"].synthetic_ladder["R3-2000"],
+  ];
+  for (const change of mutate) {
+    const bad = withLadders(); change(bad);
+    assert.throws(() => parseReport(bad), /R1/);
+  }
+});
+
+test("UI: R1 M5 dan M15 dapat dipilih tanpa mencampur R3 atau mengarang metrik", async () => {
+  await load(withLadders());
+  assert.deepEqual(options("source"), ["R3", "R1-M5", "R1-M15"]);
+  assert.equal(cells()[0][3], "30/40");
+  for (const [source, count, digest] of [["R1-M5", "7", "1"], ["R1-M15", "11", "2"]]) {
+    els.source.value = source; await els.source.fire("change");
+    assert.match(els["source-note"].textContent, new RegExp(digest.repeat(64)));
+    assert.equal(cells().length, 12);
+    assert.ok(cells().every(r => r[3] === count && r[10] === "NOT_EVALUABLE"));
+    assert.deepEqual(cells()[0].slice(6,10), ["—", "—", "—", "—"]);
+    els.capital.value = "2000"; await els.capital.fire("change");
+    assert.deepEqual(options("profile"), ["standard"]);
+    els.stress.value = "joint"; await els.stress.fire("change");
+    assert.equal(cells().length, 12);
+  }
+  els.source.value = "R3"; await els.source.fire("change");
+  assert.equal(cells()[0][3], "30/40");
+  await load(fixture());
+  assert.deepEqual(options("source"), ["R3"]);
+  assert.match(els["source-note"].textContent, /tidak tersedia/);
+  const bad = withLadders(); delete bad.evidence["R1-M5"].synthetic_ladder;
+  await load(bad);
+  assert.equal(els.result.hidden, true);
+  assert.equal(els["source-note"].textContent, "");
+  assert.equal(cells().length, 0);
 });
