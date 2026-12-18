@@ -305,6 +305,38 @@ def test_config_berisi_rahasia_ditolak(tmp_path, needle, repl):
     assert code != 0 and "CONFIG_REFUSED_SECRET_PATTERN" in out
 
 
+def _drop_node_block(cfg):
+    text = cfg.read_text(encoding="utf-8")
+    new, n = re.subn(r"\n    Node = @\{.*?\n    \}\n", "\n", text, count=1, flags=re.S)
+    assert n == 1
+    cfg.write_text(new, encoding="utf-8")
+
+
+@needs_pwsh
+def test_config_tanpa_blok_node_ditolak_sebelum_langkah_apa_pun(tmp_path):
+    # VPS-CFG-01: config produksi dari template lama (tanpa S10b) dulu baru gagal di S10b dengan
+    # "Cannot bind argument to parameter 'Path'". Sekarang ditolak di awal dan menyebut kunci yang hilang.
+    cfg, _ = write_config(tmp_path)
+    _drop_node_block(cfg)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    flat = re.sub(r"\s+", " ", out)  # pwsh membungkus pesan exception
+    assert code != 0 and "CONFIG_MISSING_KEYS Node (salin blok yang hilang dari" in flat
+    assert "vps.config.example.psd1" in flat
+    assert not tags(out, "SESUAI") and not tags(out, "RENCANA") and "Cannot bind argument" not in out
+
+
+@needs_pwsh
+def test_config_kunci_bersarang_hilang_ditolak_kunci_tambahan_dibiarkan(tmp_path):
+    cfg, _ = write_config(tmp_path, replace=[("FetchRef = 'main'", "FetchRef = 'main'\n        Catatan = 'lokal'")])
+    text = cfg.read_text(encoding="utf-8")
+    cfg.write_text(re.sub(r"\n\s+Sha256\s+= '4263b6f7[0-9a-f]+'", "", text, count=1), encoding="utf-8")
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=compliant_facts())
+    assert code != 0 and "CONFIG_MISSING_KEYS Node.Sha256 (" in re.sub(r"\s+", " ", out)
+    cfg2, _ = write_config(tmp_path / "b", replace=[("FetchRef = 'main'", "FetchRef = 'main'\n        Catatan = 'lokal'")])
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg2, facts=compliant_facts())
+    assert code == 0 and "CONFIG_MISSING_KEYS" not in out
+
+
 # ----------------------------------------------------------------------------- pwsh: collector wrapper
 
 def collector_setup(tmp_path, mandate=True, enabled=True, **mandate_over):

@@ -75,6 +75,12 @@ notepad C:\QuantLab\config\vps.config.psd1   # isi Candidate.Sha sama dengan $sh
 Pertahankan Collector.Enabled dan Mt5.AutoStart pada $false. Jangan menulis password, email, token atau ID akun di config. Skrip menolak config berpola rahasia
 (`CONFIG_REFUSED_SECRET_PATTERN`).
 
+Config wajib memuat semua kunci template dari SHA yang sama. Deploy membandingkan config dengan
+`deployment\vps\config\vps.config.example.psd1` di worktree skrip sebelum langkah pertama dan berhenti dengan
+`CONFIG_MISSING_KEYS <kunci>` bila ada yang hilang (VPS-CFG-01: config dari template lama tanpa blok `Node`
+dulu baru gagal di S10b dengan `Cannot bind argument to parameter 'Path'`). Perbaikannya: salin blok yang disebut
+dari template, nilai lain tidak berubah. Kunci tambahan di config dibiarkan. Hanya kunci yang dicek, bukan nilai.
+
 ## 5. Deploy: dry-run, terapkan, ulangi dry-run
 
 ```powershell
