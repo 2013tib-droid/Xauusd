@@ -1,0 +1,56 @@
+cek silang 2026-12-18T13:12:05.7900062+08:00 (lokal UTC+8)
+== time.windows.com
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 5 samples.
+The current time is 12/18/2026 1:12:05 PM.
+13:12:05, +00.0002690s
+13:12:07, +00.0002662s
+13:12:09, +00.0002220s
+13:12:11, +00.0003362s
+13:12:14, +00.0001727s
+== time.google.com
+Tracking time.google.com [216.239.35.12:123].
+Collecting 5 samples.
+The current time is 12/18/2026 1:12:14 PM.
+13:12:14, -00.0004545s
+13:12:16, -00.0002086s
+13:12:18, -00.0003272s
+13:12:20, -00.0002173s
+13:12:22, -00.0001189s
+== time.cloudflare.com
+Tracking time.cloudflare.com [162.159.200.123:123].
+Collecting 5 samples.
+The current time is 12/18/2026 1:12:22 PM.
+13:12:22, -00.0001479s
+13:12:24, -00.0003255s
+13:12:26, -00.0003650s
+13:12:28, -00.0001637s
+13:12:30, -00.0003658s
+== pool.ntp.org
+Tracking pool.ntp.org [51.79.230.17:123].
+Collecting 5 samples.
+The current time is 12/18/2026 1:12:30 PM.
+13:12:30, -00.0006004s
+13:12:32, -00.0005746s
+13:12:34, -00.0005657s
+13:12:36, -00.0005796s
+13:12:38, -00.0005877s
+== time.nist.gov
+Tracking time.nist.gov [132.163.97.1:123].
+Collecting 5 samples.
+The current time is 12/18/2026 1:12:38 PM.
+13:12:38, -00.0053874s
+13:12:40, -00.0050819s
+13:12:42, -00.0053830s
+13:12:45, -00.0055498s
+13:12:47, -00.0055876s
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0369185s
+Root Dispersion: 0.0363633s
+ReferenceId: 0xA9FE0053 (source IP:  169.254.0.83)
+Last Successful Sync Time: 12/18/2026 1:08:35 PM
+Source: time5.tencentyun.com,0x1 
+Poll Interval: 10 (1024s)
+

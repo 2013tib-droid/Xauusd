@@ -4,10 +4,10 @@
 
 | Butir | Bukti VPS 18 Des | Masih diperlukan |
 |---|---|---|
-| VPS-K1-01 (HIGH) | dry-run S02 GAGAL 2 CPU logis, S03 GAGAL tanpa D: | keputusan owner K1-R; gate tidak dilonggarkan |
-| VPS-L8-01 (HIGH) | 10–11 jeda > 150 ms / 180 s, maks 331 ms, prioritas High, DPC ≈ 0 (diagnostik, IDE terbuka) | ukur bersih owner; L8 resmi hanya di host lolos K1/V1b dengan K4/K5 |
-| B22 / VPS-CLK-01 | NOT RUN formal; offset < 1 ms; config server penyedia: S07b SESUAI, `synced=True` (diagnostik) | konfirmasi opsi (a), seri 24 jam + reboot dengan cek silang time.windows.com |
-| VPS-SEC-01 | firewall aktif 3 profil, RDP tetap terbuka, pengaman lockout | konfirmasi RDP baru; pembatasan IP sesudah konsol penyedia terverifikasi |
+| VPS-K1-01 (HIGH) | dry-run S02 GAGAL 2 CPU logis, S03 GAGAL tanpa D:; v1.94: kebutuhan staging 93,7 (model) / 98,7 (tanpa Crit) / 113,4 GiB (+20 %), S03 dipertahankan; 2 vs 4 vCPU dibandingkan, angka 4 tetap kebijakan | keputusan owner K1-R; gate tidak dilonggarkan |
+| VPS-L8-01 (HIGH) | 10–11 jeda > 150 ms / 180 s, maks 331 ms, prioritas High, DPC ≈ 0 (diagnostik, IDE terbuka); v1.94: ukur bersih belum dijalankan owner | ukur bersih owner; L8 resmi hanya di host lolos K1/V1b dengan K4/K5 |
+| B22 / VPS-CLK-01 | NOT RUN formal; v1.94 opsi A diterapkan di config produksi: S07/S07b SESUAI, 6/6 `synced=True`, cek silang 5 server independen maks 5,6 ms | seri ≥ 24 jam + reboot di host ter-deploy, cek silang awal/tengah/akhir |
+| VPS-SEC-01 | ronde 2 dan 3: firewall aktif lalu dikembalikan OFF oleh dead-man (12:39, 13:40) karena tidak ada koneksi RDP baru di jendela; rollback terbukti, RDP lewat firewall belum terbukti; kini OFF | aktivasi ulang + reconnect RDP owner dalam 30 menit; lalu pembatasan IP RDP |
 | L8 / B8-B13 / B7 | NOT RUN / PIA / NOT ESTABLISHED | sama dengan v1.92 |
 
 **17 Desember · v1.92 · Pre-VPS Final A–D (PR kandidat) · NO-GO.** #136–#139 sudah masuk main (`5a8047e`). Tidak ada blocker operasional tertutup. [Handoff](DELIVERY_PRE_VPS_FINAL_ACCELERATION_20261217.md).

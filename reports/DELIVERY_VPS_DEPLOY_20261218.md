@@ -237,3 +237,126 @@ independen; K4 dan merge tetap keputusan owner. SHA kandidat (K2) baru dipatok s
 Folder [`vps_deploy_20261218/`](vps_deploy_20261218/) (sudah disanitasi: tanpa IP publik VPS, nama host, kredensial
 atau token) dengan [SHA256SUMS](vps_deploy_20261218/SHA256SUMS.txt): dry-run, preflight, jam, probe penjadwalan,
 counter DPC/CPU, ringkasan smoke, inventaris.
+
+## 10. Ronde 3 — kualifikasi sumber daya final (18 Des, sore; log v1.94)
+
+Fokus: menutup blocker dan delivery, bukan audit baru. Tanpa historical backtest, holdout, pilot, collector,
+order, OAuth/transfer, upgrade/pembelian, perubahan gate atau ambang. Bukti: [`ronde3/`](vps_deploy_20261218/ronde3/).
+
+### 10.1 VPS-SEC-01: firewall diaktifkan ulang dengan rollback otomatis
+
+Pengaman ronde 2 bekerja sesuai rancangan: firewall aktif 12:19:48, owner disconnect 12:38:19, dead-man mematikan
+ketiga profil 12:39:47 (event 2003), dan reconnect owner berikutnya (13:03, 13:07) terjadi saat firewall **OFF**.
+Jadi ronde 2 tidak menghasilkan bukti RDP lewat firewall.
+
+Ronde 3 ([`Aktifkan-Firewall.ps1`](vps_deploy_20261218/ronde3/Aktifkan-Firewall.ps1)): cadangan `netsh export` +
+`rollback.ps1` baru di `C:\QuantLab\state\firewall\` (di luar repo), prasyarat aturan RDP bawaan TCP/UDP 3389
+aktif, dead-man SYSTEM **30 menit** dipasang *sebelum* aktivasi (20 menit terbukti terlalu pendek), lalu ketiga
+profil Enabled, inbound Block kecuali allow, outbound Allow, log paket diblokir. Aktif 13:10:09; HTTPS dan NTP
+tetap terjangkau. [`Pantau-RdpFirewall.ps1`](vps_deploy_20261218/ronde3/Pantau-RdpFirewall.ps1) membatalkan
+dead-man hanya bila event 1149 (autentikasi jaringan RDP) dan 21/25 (logon/reconnect) muncul sesudah aktivasi
+**dan** ketiga profil masih Enabled pada saat itu.
+
+**Hasil: TIDAK TERVERIFIKASI.** Tidak ada koneksi RDP baru selama 29 menit (pemantau 13:39:15, [bukti](vps_deploy_20261218/ronde3/firewall-verifikasi-rdp.txt)); dead-man berjalan 13:40 (exit 0) dan ketiga profil kembali OFF. Rollback otomatis terbukti dua kali; RDP lewat firewall belum terbukti. **VPS-SEC-01 tetap MEDIUM terbuka.** Ulangi dengan skrip yang sama saat owner siap disconnect/reconnect dalam jendela 30 menit.
+
+RDP belum dibatasi ke IP owner (jalur konsol penyedia belum diverifikasi; IP owner dinamis).
+
+### 10.2 VPS-CLK-01 opsi A diterapkan (keputusan owner)
+
+- Config produksi `C:\QuantLab\config\vps.config.psd1` (cadangan di `state\`): `Time.NtpServers` = string
+  kebijakan penyedia persis (tencentyun ×5, `0x1`), `SpecialPollInterval` 300. Kebijakan
+  `HKLM\SOFTWARE\Policies\Microsoft\W32Time` **tidak disentuh**; ambang 0,1 s dan logika V1b tidak berubah.
+- Dry-run resmi pada config produksi: **S07 dan S07b SESUAI** (S07b tidak menulis apa pun). Gagal tetap 3:
+  S02, S03, S14 ([dry-run](vps_deploy_20261218/ronde3/dryrun-config-produksi-opsiA.txt)). Catatan: S11 sempat
+  GAGAL karena PATH proses VS Code belum memuat Git; dengan PATH mesin, S11 SESUAI (2.56.1), bukan regresi.
+- `Measure-QuantLabClock` 6 sampel/60 s (config salinan yang hanya beda folder bukti, agar seri V1b resmi tetap
+  bersih): **6/6 `synced=True`**, offset −0,000036…+0,000444 s ([CSV](vps_deploy_20261218/ronde3/clk01a-seri-6menit.csv)).
+- **Cek silang independen** (`w32tm /stripchart`, 5 sampel tiap server, 13:12):
+
+| Server | Offset (s) | Catatan |
+|---|---|---|
+| time.windows.com | +0,000173…+0,000336 | |
+| time.google.com | −0,000455…−0,000119 | |
+| time.cloudflare.com | −0,000366…−0,000148 | |
+| pool.ntp.org | −0,000600…−0,000566 | |
+| time.nist.gov | −0,005588…−0,005082 | jalur AS panjang, asimetri rute |
+
+Maksimum |offset| 0,0056 s = 5,6 % ambang 0,1 s. [Bukti](vps_deploy_20261218/ronde3/clk01a-cek-silang-independen.txt).
+**B22 tetap NOT RUN formal**: syarat V1b adalah seri ≥ 24 jam dengan reboot di host yang sudah di-deploy; ini
+bukti konfigurasi dan diagnostik, bukan penutupan.
+
+### 10.3 Ukur CPU bersih (VPS-L8-01): belum ada hasil
+
+Pencarian `probe-bersih-*` di seluruh C: kosong; `UKUR CPU BERSIH.cmd` belum dijalankan owner. Tidak ada data
+bersih yang bisa dievaluasi, dan sesi agen ini **tidak** menjalankannya sendiri (agen/IDE terbuka justru variabel
+yang hendak disingkirkan; menjalankannya ulang sampai "lulus" juga dilarang). VPS-L8-01 tetap HIGH-diagnostik
+dengan batasan ronde 1. Aturan evaluasi yang dipatok sebelum hasil ada (bukan gate baru):
+jeda > 150 ms masih muncul saat bersih → konsisten hypervisor, bukti untuk K1-R; nol jeda > 150 ms → beban guest
+ikut berperan, tetapi host tetap gagal S02 (shared) dan L8 resmi tetap wajib.
+
+### 10.4 Dedicated 2 vCPU vs 4 vCPU (bukti, tanpa mengubah gate)
+
+| Aspek | 2 vCPU dedicated | 4 vCPU dedicated | Sifat bukti |
+|---|---|---|---|
+| Steal/kuota hypervisor (VPS-L8-01) | hilang bila benar dedicated | hilang | mekanisme: terbukti di shared; dedicated belum diuji |
+| Profil uji L8 (runbook L8 §2) | L1 = CPU/2 = **1** burner, L2 = CPU−1 = **1** burner → L1 ≡ L2, uji kehilangan satu tingkat beban | L1 = 2, L2 = 3 → dua tingkat berbeda | aturan runbook (fakta) |
+| CPU tersisa saat L2 untuk MT5 + worker + collector | 1 vCPU | 1 vCPU | sama; tetapi di 2 vCPU juga harus memikul OS + Defender |
+| Hyperthread | 2 vCPU bisa = 1 core fisik: burner di sibling HT memotong throughput worker | ≈ 2 core | estimasi (DELIVERY_C §3) |
+| Spawn worker | laptop 4C/8T 3,9–4,5 s vs batas 5 s (margin 10–22 %) | sama | diukur v1.49; 2 vCPU Xeon E5 v4 lebih lambat per thread → margin bisa habis (estimasi) |
+| DC-IQA-01 terhadap kontensi | 10/10 gagal CPU penuh, 3/30 idle + peramban (laptop) | sama | diukur; menunjukkan kepekaan, bukan angka vCPU |
+| Pekerjaan bersamaan (pytest, transformasi tick 1,5 GiB RSS, Defender) | bersaing langsung dengan collector | ada ruang | estimasi |
+
+**Kesimpulan:** tidak ada uji yang membuktikan 2 vCPU *dedicated* gagal L8; angka 4 tetap margin kebijakan,
+dengan satu alasan teknis tambahan yang terverifikasi dari runbook: pada 2 CPU, profil L1 dan L2 runtuh
+menjadi satu. Menurunkan S02 ke 2 memerlukan run native di host dedicated 2 vCPU + keputusan owner + IQA; tidak
+dilakukan. Tidak ada pembelian/upgrade.
+
+### 10.5 Kebutuhan disk staging aktual
+
+Volume collector **terukur: 0 B** (collector belum pernah jalan; dilarang). Maka kebutuhan dihitung dari model
+Paket 3/7 (pertumbuhan harian 2,2·r = mentah + salinan staging penuh + temp 10 %; tetap = cadangan 20 GiB +
+scratch restore 1 hari) dengan sensitivitas laju r:
+
+- Kepadatan tick nyata (scan Dukascopy, broker berbeda): Mar 2026 **5,17 tick/s**, Nov 2026 **6,21 tick/s**
+  rata-rata menit teramati. Encoding R5.2 sintetis: 4 tick/s 0,31–0,41 GiB/hari, 10 tick/s 0,58–0,60. Laju
+  perencanaan 1,1 GiB/hari ≈ R5.2 pada 20 tick/s, yaitu ±3–4× kepadatan rata-rata: konservatif, belum terukur.
+- Retensi lokal 30 hari tanpa eviction (B7 NOT ESTABLISHED, N-C9 hanya fixture sintetis).
+- Ambang operasional config: `CritDataFreeGiB` 25, `WarnDataFreeGiB` 60, collector `MinFreeMiB` 20 GiB,
+  `JournalBudgetMiB` 60 GiB.
+
+| r (GiB/hari) | Tumbuh 30 hari | Model (+20 cadangan) | Tanpa Crit 25 | Tanpa Warn 60 | +20 % margin, tanpa Crit |
+|---|---|---|---|---|---|
+| 0,41 (R5.2, 4 tick/s) | 27,5 | 47,5 | 52,5 | 87,5 | 58,0 |
+| 0,60 (R5.2, 10 tick/s) | 40,2 | 60,2 | 65,2 | 100,2 | 73,2 |
+| **1,10 (perencanaan)** | **73,7** | **93,7** | **98,7** | 133,7 | 113,4 |
+
+Pada D: 100 GiB dan r = 1,1: Warn mulai hari ke-16, Crit hari ke-30, `JournalBudget` 60 GiB habis hari ke-54.
+Gate S03 100 GiB = model 93,7 + 6,3 GiB (≈ 2,6 hari), konsisten dengan "tidak Crit dalam 30 hari" dengan sisa
+1,3 GiB. **S03 dipertahankan.** C: hanya punya 8,7 GiB di atas gate sistem 40 GiB, jadi staging di C: tidak
+mungkin. Bila owner membeli disk, 120 GiB memberi margin 20 % pada laju perencanaan; 100 GiB adalah minimum
+gate. Angka aktual baru bisa diganti sesudah pilot/collector mengukur journal nyata (mandat terpisah).
+
+### 10.6 PR #142: rekonsiliasi (tanpa merge)
+
+Head `87daeeb` tidak berubah sejak pagi. CI **lengkap: 28 success, 3 skipped, 0 gagal** (job `windows-latest`
+yang tadi pagi berjalan sudah selesai). **Review: 0, komentar: 0.** Mergeable `clean`. Tidak ada berkas yang
+disentuh #142 dan branch ini sekaligus; #142 tidak mengubah log (puncak v1.92), merge-tree branch ini × #142
+tanpa konflik. Karena tinjauan independen belum ada, **#142 tidak di-merge dan SHA kandidat K2 tidak dipatok**.
+
+### 10.7 Pekerjaan Progres 7–10 yang bisa dikerjakan di VPS ini tanpa melanggar gate
+
+| Progres | Bisa sekarang | Syarat | Tidak bisa (gate) |
+|---|---|---|---|
+| 7 · B22 | seri jam ≥ 26 jam config opsi A + reboot Sabtu (sudah diizinkan) + cek silang awal/tengah/akhir | diagnostik VPS-native; berlaku formal hanya bila host dipertahankan sesudah K1-R | — |
+| 7 · L8/B20 | ukur CPU bersih owner (±6 menit) | owner, tanpa agen | L8 resmi (S02, PF-02, K4/K5) |
+| 7 · delta | suite sintetis main/#142 native (sudah: 92 + 174 lulus) | bukan approval | penerimaan independen |
+| 7 · VPS-SEC-01 | firewall + pembatasan IP RDP sesudah konsol penyedia diverifikasi | owner | — |
+| 8 · pilot | perbarui checklist | — | pilot (izin, L8, B8/B13, B22) |
+| 9 · akuisisi | tinjauan dokumen PVA-01/manifest saja | — | unduh/akuisisi (mandat; C: 48,7 GiB < data historis ≤ 60 GB) |
+| 10 · validasi | — | — | semua (data tahap 9, holdout tertutup) |
+
+### 10.8 Status
+
+Tidak ada blocker tertutup. VPS-K1-01 HIGH tetap (S02/S03). VPS-L8-01 HIGH, menunggu ukur bersih owner. VPS-CLK-01
+**opsi A diterapkan** (konfigurasi SESUAI, cek silang ≤ 5,6 ms), B22 tetap NOT RUN formal. VPS-SEC-01: lihat
+§10.1. Fase 6 14/17, Progres 7 15/22, Progres 8 NO-GO, Progres 9 0/16, Progres 10 0/11 READY. B7 NOT ESTABLISHED.
