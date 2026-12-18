@@ -55,7 +55,12 @@ $started = New-Object System.Collections.Generic.List[object]
 function Check([bool]$ok, [string]$what) {
     if ($ok) { Write-Host "LULUS  $what" } else { Write-Host "GAGAL  $what"; $script:fail++ }
 }
-function Get-DeployHistory { $h = Join-Path $paths.State 'deploy-history.jsonl'; if (Test-Path $h) { Get-Content $h -Raw } else { '' } }
+function Get-DeployHistory {
+    # Selalu satu string: -match atas array mengembalikan array, bukan bool (PS 5.1).
+    $h = Join-Path $paths.State 'deploy-history.jsonl'
+    if (Test-Path $h) { return [string]::Join("`n", [string[]]@(Get-Content -LiteralPath $h)) }
+    return ''
+}
 
 function Start-Dummy([string]$mode) {
     $marker = Join-Path $tmp "marker-$mode.txt"
