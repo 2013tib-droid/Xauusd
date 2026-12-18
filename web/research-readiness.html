@@ -27,6 +27,8 @@
 <p id="meta"></p>
 <p><strong>Kandidat terdaftar:</strong> <span id="candidates"></span></p>
 <p>Angka hanya untuk satu fixture buatan, tidak menunjukkan profitabilitas; bootstrap belum berjalan. Equity curve, performa per sesi dan sensitivitas parameter tidak tersedia dalam keluaran ini sehingga tidak ditampilkan.</p>
+<label for="source">Sumber fixture</label> <select id="source"></select>
+<p id="source-note" aria-live="polite"></p>
 <label for="capital">Modal simulasi (USD)</label> <select id="capital"></select>
 <label for="profile">Profil kontrak sintetis</label> <select id="profile"></select>
 <label for="stress">Kondisi biaya</label> <select id="stress"></select>
@@ -37,7 +39,7 @@
 <tbody id="rows"></tbody>
 </table>
 </div>
-<p>— berarti statistik tidak tersedia atau disembunyikan untuk hasil tersensor / di bawah sampel minimum. DD dari fixture mark-to-market; ekuitas akhir bukan kurva ekuitas.</p>
+<p>— berarti statistik tidak tersedia atau disembunyikan untuk hasil tersensor / di bawah sampel minimum. DD dari fixture mark-to-market; ekuitas akhir bukan kurva ekuitas. Pada R1, eksekusi ditampilkan sebagai jumlah tanpa penyebut; data statistik yang tidak diterbitkan tetap —.</p>
 </section>
 </div>
 <script type="module" src="research-readiness.mjs"></script>
