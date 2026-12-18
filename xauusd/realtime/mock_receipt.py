@@ -137,3 +137,40 @@ class MockReceiptConsumer:
             return result("DUPLICATE")
         self._seen.add(signal)
         return result("RECEIVED_MOCK")
+
+
+def export_summary(*, git_sha, timeframe, row, observed_at, payload, invalidated,
+                   expired, receipts):
+    """Summarize one #140 rehearsal. Only emit allowlisted metadata."""
+    if (type(git_sha) is not str or not re.fullmatch("[0-9a-f]{40}", git_sha)
+            or timeframe not in ("M5", "M15")):
+        raise ValueError("invalid rehearsal identity")
+    if envelope_from_latest(row, observed_at=observed_at) != payload:
+        raise ValueError("receipt does not match snapshot")
+    keys = ("source", "config_hash", "signal_id", "experiment_id", "generation",
+            "execution_contract_version", "experimental_status", "historical_qualification")
+    for snapshot, state in ((row, "ELIGIBLE"), (invalidated, "INVALIDATED"), (expired, "EXPIRED")):
+        if (type(snapshot) is not dict or snapshot.get("timeframe") != timeframe
+                or snapshot.get("current_eligibility") != state
+                or snapshot.get("scope", "SYNTHETIC_ONLY") != "SYNTHETIC_ONLY"
+                or snapshot.get("source", {}).get("synthetic") is not True
+                or type(snapshot.get("generation")) is not int
+                or any(snapshot.get(k) != row[k] for k in keys)):
+            raise ValueError("inconsistent mock snapshot")
+
+    codes = ("RECEIVED_MOCK", "DUPLICATE", "STOPPED", "STOPPED", "EXPIRED")
+    if len(receipts) != len(codes):
+        raise ValueError("incomplete rehearsal")
+    for result, code in zip(receipts, codes):
+        if (result != {"scope": SCOPE, "receipt": code, "order_created": False}
+                or result["order_created"] is not False):
+            raise ValueError("unexpected receipt")
+    # INVALIDATED is refused before consumption. EXPIRED is counted once
+    # via the fresh session. Both post-stop attempts are rejected.
+    return {"schema": "quantlab.mock-summary.v1", "scope": "SYNTHETIC_ONLY",
+            "git_sha": git_sha, "timeframe": timeframe, "config_hash": payload["config_hash"],
+            "generation": payload["generation"], "signal_id": payload["signal_id"],
+            "experiment_id": payload["experiment_id"],
+            "statuses": [codes[0], codes[1], invalidated["current_eligibility"], codes[-1]],
+            "sticky_stop": True, "rejected_events": len(codes) - codes.count("RECEIVED_MOCK") + 1,
+            "pilot": "NO-GO", "authorized": False}

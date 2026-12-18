@@ -6,6 +6,8 @@ No MT5, external transport, orders, historical data or actual pilot.
 from dataclasses import replace
 from datetime import timedelta
 import json
+import os
+import subprocess
 
 from fastapi.testclient import TestClient
 import pytest
@@ -16,7 +18,7 @@ from test_phase_05a_writer_integration import ControlledClock
 from xauusd.realtime import storage
 from xauusd.realtime.adapters import event_for
 from xauusd.realtime.api_v2 import create_v2_app
-from xauusd.realtime.mock_receipt import MockReceiptConsumer, envelope_from_latest
+from xauusd.realtime.mock_receipt import MockReceiptConsumer, envelope_from_latest, export_summary
 from xauusd.realtime.storage import Journal
 
 
@@ -75,7 +77,8 @@ def test_mock_receipt_from_observed_writer(case, tmp_path, monkeypatch):
             result = sink.consume(payload, at=clock.wall)
             assert result == {"scope": "SYNTHETIC_RECEIPT_ONLY", "receipt": "RECEIVED_MOCK",
                               "order_created": False}
-            assert sink.consume(payload, at=clock.wall)["receipt"] == "DUPLICATE"
+            duplicate = sink.consume(payload, at=clock.wall)
+            assert duplicate["receipt"] == "DUPLICATE"
 
             # The unbound reader must not provide a consumable receipt.
             with TestClient(create_v2_app(path, clock=lambda: clock.wall)) as unbound:
@@ -92,7 +95,8 @@ def test_mock_receipt_from_observed_writer(case, tmp_path, monkeypatch):
             assert journal.offset == offset
 
             sink.emergency_stop()
-            assert sink.consume(payload, at=clock.wall)["receipt"] == "STOPPED"
+            stops = [sink.consume(payload, at=clock.wall) for _ in range(2)]
+            assert all(r["receipt"] == "STOPPED" for r in stops)
 
             clock.set(close + timedelta(seconds=5))
             expired = latest(client)
@@ -101,5 +105,27 @@ def test_mock_receipt_from_observed_writer(case, tmp_path, monkeypatch):
                 envelope_from_latest(expired, observed_at=clock.wall)
             # New mock session is not a persistent idempotency claim.
             fresh_sink = MockReceiptConsumer(config_hash=row["config_hash"], generation=row["generation"])
-            assert fresh_sink.consume(payload, at=clock.wall) == {
+            late = fresh_sink.consume(payload, at=clock.wall)
+            assert late == {
                 "scope": "SYNTHETIC_RECEIPT_ONLY", "receipt": "EXPIRED", "order_created": False}
+
+            args = dict(git_sha=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                        timeframe=case[0], row=row, observed_at=payload["observed_at"],
+                        payload=payload, invalidated=invalid, expired=expired,
+                        receipts=[result, duplicate, *stops, late])
+            summary = export_summary(**args)
+            assert summary["rejected_events"] == 5 and summary["sticky_stop"]
+            assert summary["authorized"] is False and summary["pilot"] == "NO-GO"
+            assert summary["statuses"] == ["RECEIVED_MOCK", "DUPLICATE", "INVALIDATED", "EXPIRED"]
+            assert set(summary) == {"schema", "scope", "git_sha", "timeframe", "config_hash",
+                                    "generation", "signal_id", "experiment_id", "statuses",
+                                    "sticky_stop", "rejected_events", "pilot", "authorized"}
+            for change in (dict(git_sha="bad"), dict(timeframe="M1"),
+                           dict(expired=dict(expired, signal_id="0"*64)),
+                           dict(invalidated=dict(invalid, scope="LIVE")),
+                           dict(receipts=[result, duplicate, *stops, result])):
+                with pytest.raises(ValueError):
+                    export_summary(**(args | change))
+            if directory := os.getenv("P8_OUTPUT_DIR"):
+                with open(os.path.join(directory, case[0]+".json"), "x", encoding="utf8") as stream:
+                    json.dump(summary, stream, sort_keys=True)
