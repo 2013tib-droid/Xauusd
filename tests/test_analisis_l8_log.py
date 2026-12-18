@@ -84,3 +84,21 @@ def test_powershell51_utf16_log_is_read(tmp_path):
     assert result["groups"]["idle"]["runs"] == 2
     assert [t["run"] for t in result["timeouts"]] == ["idle-u16", "idle-u8bom"]
     assert all(t["verdict"].startswith("ADMISSION") for t in result["timeouts"])
+
+
+def test_stream_matches_original_decoder(tmp_path, monkeypatch):
+    path = tmp_path / "idle.log"
+    text = "x" * 8191 + "\r\n" + ok(1, 2) + "\u2028\n\r" + deadline(2, 23, None, 151)
+
+    def refuse_bulk_read(self):
+        raise AssertionError("whole-file read")
+
+    monkeypatch.setattr(Path, "read_bytes", refuse_bulk_read)
+    for codec, prefix in [("utf-8", b""), ("utf-8-sig", b""),
+                          ("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")]:
+        data = prefix + text.encode(codec) + b"\xff"
+        path.write_bytes(data)
+        expected = data.decode("utf-16" if prefix else "utf-8-sig", errors="replace")
+        assert list(analisis.iter_log_lines(path)) == expected.splitlines()
+    path.write_bytes(b"")
+    assert list(analisis.iter_log_lines(path)) == []
