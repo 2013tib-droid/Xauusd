@@ -1,4 +1,17 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.96, 18 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.98, 18 December 2026)
+
+**18 Desember · v1.98 · VPS ronde 5 · NO-GO, deployment produksi di host lama dihentikan.** VPS-CFG-01 ditutup (software). [Laporan §12](DELIVERY_VPS_DEPLOY_20261218.md), [arsitektur ekonomis](VPS_ARSITEKTUR_EKONOMIS_20261218.md).
+
+| Butir | Ukuran ronde 5 | Status | Masih diperlukan |
+|---|---|---|---|
+| VPS-K1-01 (HIGH) | tidak diukur ulang (struktural) | **host lama tidak layak; deploy dihentikan** | K1-R owner: opsi D Contabo VDS S Singapura ± USD 60–75 (S03 via partisi, perlu keputusan) atau A Tencent S5 ± 90–110; ≤ USD 50 tidak feasible |
+| VPS-L8-01 (HIGH) | ukur bersih sengaja tidak diulang | NOT RUN; tidak relevan untuk verdict host lama | L8 resmi di host K1 baru |
+| VPS-SEC-01 (MEDIUM) | firewall OFF; tugas SYSTEM tidak didaftarkan agen | TIDAK TERVERIFIKASI | prosedur interaktif owner §12.4, atau hentikan sewa host |
+| VPS-CFG-01 (LOW) | `CONFIG_MISSING_KEYS` + 2 tes, 93 PASS native; config produksi disinkronkan | **DITUTUP** (PR terpisah, merge menunggu) | — |
+| K2 | aturan: SHA main sesudah merge #145 + check wajib lulus | lihat laporan §12.6 | catat SHA lengkap |
+| K4 | teks `OWN-20261218-K4` siap | menunggu tanda tangan owner | pernyataan tertulis |
+| #145 | CI 12/3 skip/0 gagal; review tanpa temuan pemblokir | lihat laporan §12.6 | — |
+| B22 / V0–V8 / L8 / B8-B13 / B7 | tidak berubah | NOT RUN / NOT RUN / NOT RUN / PIA / NOT ESTABLISHED | host K1 baru |
 
 **18 Desember · v1.96 · VPS ronde 4 · NO-GO, deployment resmi dihentikan.** Tidak ada blocker tertutup. [Laporan §11](DELIVERY_VPS_DEPLOY_20261218.md).
 

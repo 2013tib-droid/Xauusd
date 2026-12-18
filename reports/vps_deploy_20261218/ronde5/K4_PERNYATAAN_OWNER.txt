@@ -1,0 +1,37 @@
+PERNYATAAN PENERIMAAN OWNER K4 (DRAF, BELUM BERLAKU)
+Repositori: 2013tib-droid/Xauusd
+Nomor: OWN-20261218-K4
+Dasar bukti: reports/DELIVERY_PRE_VPS_ACCEPTANCE_DELTA_20261218.md §2 dan §3
+
+Saya, owner repositori di atas, menyatakan:
+
+1. MIG-E-01 DITERIMA sebagai engineering change untuk langkah S13 deploy VPS.
+   Lingkup: lock Python 44 paket (cp312 win_amd64 / abi3 / py3-none-any), Python 3.12.10 NuGet
+   dengan hash 0eb85c2d..., dan pin google-auth==2.63.6 di requirements-drive-oauth.txt.
+   Bukti: 44/44 hash lock cocok dengan berkas PyPI, tidak ada yang yanked; pip download
+   --require-hashes win_amd64 cp312 44/44; hash NuGet dicek ulang; CI "VPS Python lock (Windows)" sukses.
+   Penerimaan ini menyangkut keutuhan lock dan provenance, BUKAN perilaku runtime di VPS (itu V2/V3).
+
+2. #120 / DC-IQA-01 DITERIMA sebagai engineering change.
+   Lingkup: sdk_worker.py menulis request dari thread pemanggil sebelum thread pembaca dimulai, ditambah
+   field log generation/request; batas MAX_REQUEST + 4 <= BUFSIZE dikunci tes.
+   Bukti: 43 PASS Linux test_phase_05c_l8_lifecycle.py; mutan (kirim dari thread pembaca) gagal tepat di
+   test_request_reaches_child_before_reply_reader_thread_starts; CI #120 head 5bf5241 hijau termasuk Windows.
+   Efektivitasnya di Windows BELUM terbukti. Hanya V3 yang memutuskan: 30 run idle 1c, 0/30 gagal,
+   deadline 150 ms, di host yang lolos K1.
+
+3. Saya memahami bahwa peninjauan §2-§3 dilakukan oleh sesi Claude lain, bukan oleh manusia, dan bahwa
+   merge PR #142 bukan penerimaan formal. Pernyataan inilah penerimaan formalnya.
+
+4. Pernyataan ini TIDAK mengubah gate atau ambang apa pun (deadline 150 ms, L8 1c 0/30, B22/V1b,
+   S01-S03). Pernyataan ini juga TIDAK memberi izin L8 resmi (K5), V5 (K6), pilot, trading, historical
+   backtest, holdout, eviction, atau pembelian layanan.
+
+5. Berlaku untuk SHA K2 (main sesudah merge #145 dengan semua check wajib lulus):
+   ________________________________________ (40 heksadesimal, diisi dari §12.6 laporan VPS)
+
+Tanggal dan waktu (UTC): ______________________
+Owner: ______________________
+
+Cara menyatakan: balas di sesi atau tulis di PR "Saya menyetujui OWN-20261218-K4 untuk SHA <sha>".
+Sampai itu terjadi, K4 tetap TERBUKA dan S13/V3 tidak boleh dimulai.

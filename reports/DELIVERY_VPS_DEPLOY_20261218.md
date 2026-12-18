@@ -478,3 +478,68 @@ NOT RUN), VPS-SEC-01 MEDIUM (firewall OFF, RDP belum terverifikasi), VPS-CLK-01 
    `bersih`. Alternatif manual: `Aktifkan-Firewall.ps1` + reconnect, dan `UKUR CPU BERSIH.cmd`.
 4. **K2/K4:** patok SHA (usulan §11.5) dan nyatakan penerimaan MIG-E-01/#120 secara tertulis; tinjau/merge #145.
 5. Sinkronkan config produksi dengan template main (VPS-CFG-01) di host yang dipakai.
+
+## 12. Ronde 5: penutupan VPS dan arsitektur ekonomis (18 Des, 15:55–16:30 CST; log v1.98)
+
+Mandat: deployment produksi di VPS ini dihentikan karena S02/S03. Prioritas delivery, bukan audit baru.
+Tetap dilarang: membeli layanan, historical backtest, holdout, pilot, trading. Gate, ambang dan syarat kualitas
+tidak berubah. Benchmark hardware tidak diulang (tidak bisa mengubah verdict S02/S03).
+
+### 12.1 GitHub, #145 dan K2
+
+| Butir | Hasil | Status |
+|---|---|---|
+| Login `gh` | device flow dimulai 15:58 CST (kode berlaku 15 menit); menunggu owner memasukkan kode di github.com/login/device | lihat §12.6 |
+| CI #145 (head `abf8aa6`) | **12 sukses, 3 skip, 0 gagal** (API publik 15:55 CST). Skip sesuai desain: Pages `build`/`deploy` tidak jalan di PR, INT-CAL `regression` hanya push | lengkap |
+| Review #145 | diff tiga-titik 7 berkas dibaca ulang. `cache_bytes` mempertahankan semantik lama (link/non-regular → `RemoteError`) dalam ruang konstan; `stage_gzip` membuat target eksklusif dan mengecek digest hasil dekompresi **dan** sumber; Python CI 3.12 (`hashlib.file_digest` ≥ 3.11). Tidak ada gate, ambang, protokol Drive produksi atau eviction yang berubah. Nit terdokumentasi: kegagalan `stage_gzip` dapat meninggalkan berkas tidak sah (docstring + laporan). Native VPS ronde 4: 145 PASS | **tidak ada temuan pemblokir**; peninjau sesi Claude, bukan manusia |
+| K2 | disetujui owner secara prinsip: SHA main sesudah #145 di-merge dan semua check wajib lulus | lihat §12.6 |
+
+### 12.2 K4: pernyataan untuk ditandatangani owner
+
+Teks lengkap ada di [`ronde5/K4_PERNYATAAN_OWNER.txt`](vps_deploy_20261218/ronde5/K4_PERNYATAAN_OWNER.txt).
+Belum berlaku sebelum owner menyatakannya secara tertulis. Merge #142 bukan penerimaan formal.
+
+### 12.3 VPS-CFG-01: ditutup lewat PR terpisah
+
+Branch `claude/vps-cfg-01-20261218` (`77136f3`, dasar main `6dc1a6c`): `Deploy-QuantLabVps.ps1` membandingkan kunci
+config dengan `vps.config.example.psd1` dari SHA yang sama sebelum langkah pertama dan berhenti dengan
+`CONFIG_MISSING_KEYS <kunci>`. Hanya kunci yang dicek, kunci tambahan dibiarkan. 2 tes baru; `deployment/vps/tests`
+**93 PASS** native VPS (pwsh 7, Python 3.12.10). Mutan tanpa pemeriksaan membuat kedua tes gagal. Config produksi
+VPS ini ditolak sebelum disinkronkan (`CONFIG_MISSING_KEYS Node`), lalu disinkronkan: hanya blok `Node` (10 baris)
+ditambah dari template, cadangan `C:\QuantLab\config\vps.config.psd1.pra-cfg01-20261218-160628.bak`, sesudahnya lolos.
+
+### 12.4 Firewall dan RDP: prosedur interaktif owner (VPS-SEC-01)
+
+Pendaftaran tugas SYSTEM `\QuantLab\SaatDisconnect` ditolak pengaman sesi agen pada ronde 4. Ronde ini **tidak**
+mencoba lagi dan tidak mencari jalan lain. Prosedur di bawah dijalankan **owner sendiri** di sesi RDP-nya. Host ini
+masih terbuka tanpa firewall selama belum dimatikan, jadi prosedur ini tetap relevan sampai sewa dihentikan.
+
+1. Tutup VS Code/Claude/peramban. Buka PowerShell **Run as Administrator**.
+2. `powershell -NoProfile -ExecutionPolicy Bypass -File C:\QuantLab\tools\Aktifkan-Firewall.ps1 -Menit 30`.
+   Skrip mencadangkan kebijakan, memasang dead-man (`\QuantLab\FirewallDeadman`, mematikan firewall dalam 30 menit)
+   **sebelum** mengaktifkan firewall, lalu mencetak `AKTIF … dead-man …`.
+3. Tutup jendela RDP (disconnect, **bukan** sign out). Sambung ulang dalam 1–5 menit.
+4. **Berhasil masuk:** RDP lewat firewall terbukti. Batalkan dead-man:
+   `Unregister-ScheduledTask -TaskPath '\QuantLab\' -TaskName FirewallDeadman -Confirm:$false`, lalu simpan bukti:
+   `Get-NetFirewallProfile | Select Name,Enabled,DefaultInboundAction | Out-File C:\QuantLab\state\firewall\verifikasi-owner.txt`
+   dan `Get-WinEvent -LogName 'Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational' -MaxEvents 5 | Out-File -Append C:\QuantLab\state\firewall\verifikasi-owner.txt`.
+5. **Gagal masuk:** tunggu ≤ 30 menit. Dead-man mematikan firewall dan RDP terbuka lagi. Laporkan. Jangan ulang tanpa
+   memeriksa aturan RDP bawaan.
+6. Langkah lanjut (sesudah 4): batasi aturan RDP ke IP owner. Ini terpisah dan juga dengan persetujuan owner.
+
+Ukur CPU bersih (VPS-L8-01) **tidak dijalankan lagi**: hasilnya tidak bisa membalik verdict S02/S03.
+
+### 12.5 Arsitektur ekonomis
+
+Lihat [VPS_ARSITEKTUR_EKONOMIS_20261218.md](VPS_ARSITEKTUR_EKONOMIS_20261218.md). Ringkasnya: USD 10/20/30/50
+**tidak feasible** untuk host collector yang lolos gate. USD 100 **feasible bersyarat**. Biaya minimum indikatif
+± USD 60–75/bulan (Contabo Cloud VDS S Singapura, core dedicated, + lisensi Windows). D: sebagai partisi pada
+disk 180 GB hanya lolos S03 secara tipis, jadi perlu keputusan owner. Tencent S5 (± USD 90–110) lolos S03 bersih.
+Pemisahan komponen hanya menghemat riset dan dashboard statis, yang sudah USD 0. Drive tidak mengurangi D:
+karena eviction mati. Semua harga indikatif dan perlu dicek di situs resmi.
+
+### 12.6 Status dan tindakan owner
+
+Tidak ada blocker operasional tertutup. VPS-CFG-01 ditutup (software). Fase 6 **14/17**, Progres 7 **15/22**, Progres 8
+NO-GO, 9 0/16, 10 0/11. Tindakan owner: (1) masukkan kode login GitHub; (2) tanda tangani K4; (3) K1-R: pilih D atau
+A sesudah cek harga resmi; (4) jalankan §12.4; (5) putuskan nasib sewa VPS sekarang.
