@@ -45,12 +45,14 @@ $result = [ordered]@{
     rows = $steady
 }
 
+$result | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $Out
+$result.steady | ConvertTo-Json -Depth 4
 if ($env:GITHUB_ACTIONS -eq 'true' -and $env:QL_PROBE_ALLOW_CLOCK_STEP -eq '1') {
     # Hanya runner sekali pakai: loncatkan jam +2 s lalu kembalikan.
     $before = Read-Boot
-    Set-Date -Adjustment ([TimeSpan]::FromSeconds(2)) | Out-Null
+    Set-Date -Adjust ([TimeSpan]::FromSeconds(2)) | Out-Null
     $after = Read-Boot
-    Set-Date -Adjustment ([TimeSpan]::FromSeconds(-2)) | Out-Null
+    Set-Date -Adjust ([TimeSpan]::FromSeconds(-2)) | Out-Null
     $restored = Read-Boot
     $result.stepped = @($before, $after, $restored)
 }

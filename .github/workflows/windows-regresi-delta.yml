@@ -68,7 +68,8 @@ jobs:
           code=$?
           set -e
           test "$code" -ne 0
-          test "$(grep -c '^ERROR tests/' strict.txt)" = 8
+          grep -E '^ERROR tests' strict.txt || true
+          test "$(grep -cE '^ERROR tests[/\\]' strict.txt)" = 8
       - name: Build dashboard
         run: |
           npm ci --prefix web/quantlab

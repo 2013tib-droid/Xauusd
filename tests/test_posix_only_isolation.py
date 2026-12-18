@@ -85,7 +85,7 @@ def test_strict_collection_without_fcntl_fails_exactly_on_the_list():
     env = {**os.environ, "XAUUSD_POSIX_ONLY_STRICT": "1", "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"}
     run = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env,
                          capture_output=True, text=True, timeout=600)
-    errors = set(re.findall(r"^ERROR (\S+\.py)", run.stdout, re.M))
+    errors = {e.replace("\\", "/") for e in re.findall(r"^ERROR (\S+\.py)", run.stdout, re.M)}
     assert errors == {f"tests/{name}" for name in POSIX_ONLY}, run.stdout[-4000:]
     blocks = re.split(r"_+ ERROR collecting ", run.stdout)[1:]
     assert len(blocks) == len(POSIX_ONLY)
