@@ -126,6 +126,16 @@ def test_mock_receipt_from_observed_writer(case, tmp_path, monkeypatch):
                            dict(receipts=[result, duplicate, *stops, result])):
                 with pytest.raises(ValueError):
                     export_summary(**(args | change))
+            # Always exercise actual exclusive creation and readback in the
+            # isolated test directory; optional external export is additional.
+            output = tmp_path / (case[0] + ".json")
+            with output.open("x", encoding="utf8") as stream:
+                json.dump(summary, stream, sort_keys=True)
+            assert json.loads(output.read_text(encoding="utf8")) == summary
+            with pytest.raises(FileExistsError):
+                with output.open("x", encoding="utf8"):
+                    pytest.fail("existing receipt was overwritten")
+            assert json.loads(output.read_text(encoding="utf8")) == summary
             if directory := os.getenv("P8_OUTPUT_DIR"):
                 with open(os.path.join(directory, case[0]+".json"), "x", encoding="utf8") as stream:
                     json.dump(summary, stream, sort_keys=True)
