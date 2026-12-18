@@ -17,7 +17,7 @@ padahal direktori itu dipatok `git diff --exit-code 4ce07f9…` oleh workflow Ph
 dikembalikan ke kanonis dan tesnya dipindah ke `tests/test_regresi_windows_tzdata.py`. Pemeriksaan
 `git diff 4ce07f9 HEAD -- tests/data_pipeline tests/phase02b_int tests/phase02b_int_cal tests/phase02b_int_iqa`
 kosong di head akhir. Sesi paralel kemudian menambah `85b293b` (`-TanpaRealtime` untuk CI hosted saja) dan
-digabung dengan merge biasa (`7095b1d`).
+digabung dengan merge biasa (`7095b1d`). Perbaikan alias `history` di `ci_emergency_stop.ps1` dibuat bersamaan oleh kedua sesi; nama `Get-DeployHistory` dari sesi paralel dipertahankan (`4eb46a5`).
 
 ## 2. MIG-E-01: penerimaan independen sebelum S13
 
@@ -79,12 +79,30 @@ bukan menutup gap. Keputusan B21 (port ke `msvcrt`/`portalocker` atau terima POS
 
 ## 7. Hasil uji
 
-Head kandidat: `7095b1d9884b4f0c4c20910c6bab064f00941009`.
+Head kode yang diuji CI: `4eb46a50e537a90c1db7731fc67db81616b457cd`. Commit sesudahnya hanya memperbarui laporan ini.
 
 Lokal Linux (Python 3.13.18, pwsh 7.7.1, dist dibangun): `tests tools/owner/tests deployment/vps/tests`
-→ HASIL_LOKAL.
+di `7095b1d` (sesudahnya hanya skrip CI PowerShell dan dokumen berubah) → **2697 passed, 20 skipped, 4 xfailed,
+0 failed**, 26 subtests, 25 menit. Termasuk `deployment/vps/tests` dan `tools/owner/tests`. Ke-8 modul fcntl
+dikoleksi dan lulus di Linux.
 
-CI di head kandidat: HASIL_CI.
+CI di head kandidat:
+
+| Workflow / job | Hasil | Isi |
+|---|---|---|
+| [Regresi Windows delta](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957952) · delta | sukses | koleksi Windows: 0 error, daftar W-NAT-07 tepat 8 modul; koleksi strict: tepat 8 `ERROR tests/…` fcntl; sesudah build dist: **56 passed, 2 xfailed** (dashboard, tzdata, isolasi, analisis L8, `tools/owner/tests` dengan PS 5.1 dan pwsh wajib) |
+| · emergency-stop (PS 5.1) | sukses | **14/14 LULUS**: A graceful Ctrl+C, tugas Disabled, HALT, `HALT_PRESENT` menolak start, dry-run sesudahnya exit 0; B hard stop sesudah 19,0 s (batas 15 s), tanpa HALT |
+| · boot-probe | sukses | `LastBootUpTime` distinct=1 dari 30 sampel sebelum dan sesudah `Set-Date -Adjust`; boot turunan tick distinct=30 |
+| [VPS Python lock (Windows)](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957932) | sukses | 44 paket ber-hash, import |
+| [Main INT-CAL provenance](https://github.com/2013tib-droid/Xauusd/actions/runs/50201958000) · [Phase 02B INT-CAL](https://github.com/2013tib-droid/Xauusd/actions/runs/50201958057) | sukses | — |
+| [Owner tools L8/CLK](https://github.com/2013tib-droid/Xauusd/actions/runs/50201958095) | sukses | owner pytest Windows 3.12.10 dan 3.13, powershell/pwsh, analisis-log; **regresi-windows** (`uji_native_05c.ps1 -RegresiPenuh -TanpaRealtime`, PS 5.1, dist dibangun): **1768 passed, 3 skipped, 4 xfailed, 0 failed, 0 error koleksi**, 8 modul W-NAT-07 dicantumkan "Bukan PASS". Tiga skip: `jsonschema` tidak terpasang di venv owner (`test_cloud4::test_schema`, `test_phase_03b::test_schema_validation`, `test_phase_03b_iqa::test_iqa_schema_reason_codes_and_registry`), sudah ada sebelum sprint |
+| [Phase 02B low-storage](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957945) | sukses | termasuk pin `git diff --exit-code 4ce07f9…` |
+| [Situs & Uji](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957939) | sukses | — |
+| [Phase 05C W-NAT](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957942) | 05c ubuntu/windows, lain ubuntu, owner-command sukses; `lain (windows-latest)` masih berjalan saat laporan ditulis; lihat PR | `tests/realtime` di Windows; regresi-windows melewatinya karena sudah dicakup di sini |
+
+Dibandingkan #139 (2415 PASS, 5 FAIL, 8 collection error): kini 0 FAIL dan 0 collection error di Windows
+hosted, dengan 8 modul POSIX-only tercantum eksplisit. Jumlah lulus tidak sebanding langsung karena
+`tests/realtime` dijalankan di job W-NAT terpisah.
 
 ## 8. Blocker tersisa (usulan untuk integrator, belum dicatat di log)
 
