@@ -35,6 +35,12 @@ for item in filter(None, tracked):
             "reports/vps_deploy_20261218/dpc-counters.csv",
             "reports/vps_deploy_20261218/ronde3/clk01a-seri-6menit.csv",
             "reports/vps_deploy_20261218/sched-probe-counters.csv",
+            # B3 Dev 20261218: manifest provenans jadwal rilis makro (URL, SHA-256,
+            # kutipan header), bukan data harga pasar.
+            "reports/b3_dev/census.csv",
+            "reports/b3_dev/index.csv",
+            "reports/b3_dev/matrix.csv",
+            "reports/b3_dev/releases.csv",
         } or
         item.startswith("tests/data_pipeline/fixtures/")
     )
