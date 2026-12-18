@@ -1,0 +1,25 @@
+== sebelum
+Name                  : Domain
+Enabled               : False
+DefaultInboundAction  : NotConfigured
+DefaultOutboundAction : NotConfigured
+LogBlocked            : False
+Name                  : Private
+Enabled               : False
+DefaultInboundAction  : NotConfigured
+DefaultOutboundAction : NotConfigured
+LogBlocked            : False
+Name                  : Public
+Enabled               : False
+DefaultInboundAction  : NotConfigured
+DefaultOutboundAction : NotConfigured
+LogBlocked            : False
+== sesudah (18 Des, pengaman otomatis 20 menit aktif)
+Name=Domain Enabled=True In=Block Out=Allow LogBlocked=True
+Name=Private Enabled=True In=Block Out=Allow LogBlocked=True
+Name=Public Enabled=True In=Block Out=Allow LogBlocked=True
+== aturan RDP
+Remote Desktop - Shadow (TCP-In) Enabled=True Profile=Any
+Remote Desktop - User Mode (TCP-In) Enabled=True Profile=Any
+Remote Desktop - User Mode (UDP-In) Enabled=True Profile=Any
+== port publik yang kini tertutup: 445, 135, 139, 5985(non-subnet)

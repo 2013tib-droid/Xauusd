@@ -1,0 +1,13 @@
+os=Microsoft Windows Server 2022 Datacenter build=20348
+cpu=Intel(R) Xeon(R) CPU E5-26xx v4 logis=2
+ram_gib=8.0 hypervisor=KVM (Red Hat VirtIO)
+disk=1x80GB VirtIO; C: NTFS 79.9GB, bebas 49.9GiB; D:=CD-ROM (tidak ada volume data)
+tz=China Standard Time
+defender_rtp=True nla=1 firewall_profil=Domain/Private/Public OFF
+w32time=NTP via kebijakan lokal image penyedia (tencentyun x5), VMICTimeProvider aktif
+agen_penyedia=BaradAgentSvc, StargateSvc (Running), cloudbase-init (Stopped)
+windows_update_tertunda=3 (KB890830, KB5139776, KB5143584), reboot_pending=False
+git=2.56.1.windows.2 sha256 rilis cocok
+python=3.12.10 python.org, Authenticode PSF Valid (sistem; S10 NuGet belum diterapkan)
+gh=2.108.0 digest rilis cocok, Authenticode Valid
+venv_diag=lock 44/44 --require-hashes --no-deps, pip check bersih

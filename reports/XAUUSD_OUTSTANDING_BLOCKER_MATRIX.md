@@ -1,4 +1,39 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.92, 17 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.98, 18 December 2026)
+
+**18 Desember · v1.98 · VPS ronde 5 · NO-GO, deployment produksi di host lama dihentikan.** VPS-CFG-01 ditutup (software). [Laporan §12](DELIVERY_VPS_DEPLOY_20261218.md), [arsitektur ekonomis](VPS_ARSITEKTUR_EKONOMIS_20261218.md).
+
+| Butir | Ukuran ronde 5 | Status | Masih diperlukan |
+|---|---|---|---|
+| VPS-K1-01 (HIGH) | tidak diukur ulang (struktural) | **host lama tidak layak; deploy dihentikan** | K1-R owner: opsi D Contabo VDS S Singapura ± USD 60–75 (S03 via partisi, perlu keputusan) atau A Tencent S5 ± 90–110; ≤ USD 50 tidak feasible |
+| VPS-L8-01 (HIGH) | ukur bersih sengaja tidak diulang | NOT RUN; tidak relevan untuk verdict host lama | L8 resmi di host K1 baru |
+| VPS-SEC-01 (MEDIUM) | firewall OFF; tugas SYSTEM tidak didaftarkan agen | TIDAK TERVERIFIKASI | prosedur interaktif owner §12.4, atau hentikan sewa host |
+| VPS-CFG-01 (LOW) | `CONFIG_MISSING_KEYS` + 2 tes, 93 PASS native; config produksi disinkronkan | **DITUTUP** (PR terpisah, merge menunggu) | — |
+| K2 | main sesudah merge #145, CI 12/12 sukses | **`ba16a0ac5a84a590305cd4f7fc723da99b1a867f`** | — (dipakai K4 dan S12 host baru) |
+| K4 | teks `OWN-20261218-K4` siap | menunggu tanda tangan owner | pernyataan tertulis |
+| #145 | CI 12/3 skip/0 gagal; review tanpa temuan pemblokir | **merged** `ba16a0a` | — |
+| B22 / V0–V8 / L8 / B8-B13 / B7 | tidak berubah | NOT RUN / NOT RUN / NOT RUN / PIA / NOT ESTABLISHED | host K1 baru |
+
+**18 Desember · v1.96 · VPS ronde 4 · NO-GO, deployment resmi dihentikan.** Tidak ada blocker tertutup. [Laporan §11](DELIVERY_VPS_DEPLOY_20261218.md).
+
+| Butir | Ukuran ronde 4 | Status | Masih diperlukan |
+|---|---|---|---|
+| VPS-K1-01 (HIGH) | dry-run SHA K2 `857d495`: S02 2 CPU logis (min 4), S03 D: 0 GiB (min 100) | **host tidak layak; deploy resmi berhenti** | K1-R owner: 4 vCPU non-burstable + D: 128 GB (≥ USD 300,33 terverifikasi; ± USD 90–110 indikatif) |
+| VPS-L8-01 (HIGH) | ukur bersih tidak ada | NOT RUN | pemicu SaatDisconnect (izin owner) atau `UKUR CPU BERSIH.cmd`; tidak mengubah K1 |
+| VPS-SEC-01 (MEDIUM) | ketiga profil OFF sejak 13:40:40; 0 koneksi RDP baru saat aktif | TIDAK TERVERIFIKASI | disconnect/reconnect dalam 30 menit dengan pemicu/skrip |
+| VPS-CFG-01 (LOW, baru) | config produksi tanpa blok Node; dry-run `857d495` berhenti di S10b | terbuka | sinkron template main sebelum `-Apply` |
+| K2 / K4 | usulan `857d4959c6e9…` atau main pasca-#145; MIG-E-01/#120 diterima sesi Claude lain, #142 di-merge | menunggu owner | patok tertulis + penerimaan tertulis |
+| #145 | mergeable, 10 sukses/2 berjalan, native VPS 145 PASS | terbuka | review + merge owner |
+| B22 / V0–V8 / L8 / B8-B13 / B7 | NOT RUN formal / V0a GAGAL / NOT RUN / PIA / NOT ESTABLISHED | tidak berubah | host K1 |
+
+**18 Desember · v1.94 · VPS hari pertama (ronde 1–3) · NO-GO.** Tidak ada blocker tertutup. [Laporan](DELIVERY_VPS_DEPLOY_20261218.md).
+
+| Butir | Bukti VPS 18 Des | Masih diperlukan |
+|---|---|---|
+| VPS-K1-01 (HIGH) | dry-run S02 GAGAL 2 CPU logis, S03 GAGAL tanpa D:; v1.94: kebutuhan staging 93,7 (model) / 98,7 (tanpa Crit) / 113,4 GiB (+20 %), S03 dipertahankan; 2 vs 4 vCPU dibandingkan, angka 4 tetap kebijakan | keputusan owner K1-R; gate tidak dilonggarkan |
+| VPS-L8-01 (HIGH) | 10–11 jeda > 150 ms / 180 s, maks 331 ms, prioritas High, DPC ≈ 0 (diagnostik, IDE terbuka); v1.94: ukur bersih belum dijalankan owner | ukur bersih owner; L8 resmi hanya di host lolos K1/V1b dengan K4/K5 |
+| B22 / VPS-CLK-01 | NOT RUN formal; v1.94 opsi A diterapkan di config produksi: S07/S07b SESUAI, 6/6 `synced=True`, cek silang 5 server independen maks 5,6 ms | seri ≥ 24 jam + reboot di host ter-deploy, cek silang awal/tengah/akhir |
+| VPS-SEC-01 | ronde 2 dan 3: firewall aktif lalu dikembalikan OFF oleh dead-man (12:39, 13:40) karena tidak ada koneksi RDP baru di jendela; rollback terbukti, RDP lewat firewall belum terbukti; kini OFF | aktivasi ulang + reconnect RDP owner dalam 30 menit; lalu pembatasan IP RDP |
+| L8 / B8-B13 / B7 | NOT RUN / PIA / NOT ESTABLISHED | sama dengan v1.92 |
 
 **17 Desember · v1.92 · Pre-VPS Final A–D (PR kandidat) · NO-GO.** #136–#139 sudah masuk main (`5a8047e`). Tidak ada blocker operasional tertutup. [Handoff](DELIVERY_PRE_VPS_FINAL_ACCELERATION_20261217.md).
 

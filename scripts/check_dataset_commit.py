@@ -29,6 +29,12 @@ for item in filter(None, tracked):
             "reports/small_capital_feasibility_20261214/adaptive_effective_rates.csv",
             "reports/small_capital_feasibility_20261214/swap_sensitivity.csv",
             "reports/small_capital_feasibility_20261214/breakeven_winrate.csv",
+            # Diagnostik VPS 20261218: sinkronisasi jam dan beban CPU.
+            "reports/vps_deploy_20261218/clk01-config-penyedia.csv",
+            "reports/vps_deploy_20261218/clock-series-diag.csv",
+            "reports/vps_deploy_20261218/dpc-counters.csv",
+            "reports/vps_deploy_20261218/ronde3/clk01a-seri-6menit.csv",
+            "reports/vps_deploy_20261218/sched-probe-counters.csv",
         } or
         item.startswith("tests/data_pipeline/fixtures/")
     )

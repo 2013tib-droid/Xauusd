@@ -1,0 +1,18 @@
+
+[OK]    HEAD '29c9f44cb7e5fa8604068a93051045bdbaef1e39' = SHA kandidat 29c9f44cb7e5fa8604068a93051045bdbaef1e39
+[OK]    worktree bersih (tanpa perubahan tracked)
+[OK]    bukan checkout bersama yang dipakai sesi paralel
+[OK]    venv ada: C:\QuantLab\diag\venv-29c9f44cb7e5\Scripts\python.exe
+[OK]    Python 3.12.10 AMD64 (CI Windows = 3.12.10 AMD64; 3.13 hanya diagnosis, bukan bukti)
+[OK]    pip check bersih
+[OK]    RAM bebas 3.35 GiB >= 2 (ronde 2: 1,33 GiB = GAGAL)
+[OK]    C: bebas 49.9 GiB >= 40
+[OK]    CPU rata-rata 16% <= 25% (DC-IQA-01 gagal 10/10 saat CPU penuh)
+[OK]    terminal MT5 tertutup
+[INFO]  CPU logis: 2; RAM total 8.00 GiB
+[OK]    charger tersambung (baterai 100%; jangan dicabut selama uji)
+[OK]    W32Time tersinkron ke sumber NTP (bukan Local CMOS Clock)
+[OK]    selisih jam vs header Date Google 0.3 dtk (<= 2)
+[OK]    NTP UDP 123 ke time.windows.com terjangkau (bukan Wi-Fi kantor)
+Preflight selesai: 0 syarat GAGAL.
+

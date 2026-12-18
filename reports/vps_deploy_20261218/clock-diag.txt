@@ -1,0 +1,33 @@
+== time.windows.com
+Tracking time.windows.com [<ip>:123].
+Collecting 5 samples.
+The current time is 12/18/2026 11:54:17 AM.
+11:54:17, +00.0000631s
+11:54:19, +00.0000062s
+11:54:21, +00.0003207s
+11:54:23, +00.0002746s
+11:54:25, +00.0000512s
+== pool.ntp.org
+Tracking pool.ntp.org [<ip>:123].
+Collecting 5 samples.
+The current time is 12/18/2026 11:54:25 AM.
+11:54:25, error: 0x800705B4
+11:54:28, -00.0040740s
+11:54:30, -00.0039999s
+11:54:32, -00.0033441s
+11:54:34, error: 0x800705B4
+== time2.tencentyun.com
+Tracking time2.tencentyun.com [169.254.0.80:123].
+Collecting 5 samples.
+The current time is 12/18/2026 11:54:35 AM.
+11:54:35, +00.0000963s
+11:54:37, +00.0007841s
+11:54:39, +00.0007932s
+11:54:41, +00.0002780s
+11:54:43, -00.0001400s
+== Measure-QuantLabClock (diag 4 sampel)
+[INFO]    mode=DRY-RUN config=C:\QuantLab\config\vps.config.psd1 utc=2026-12-18T03:54:44.7605882Z
+2026-12-18T03:54:45.2679304Z,2026-12-18T03:06:53.3563170Z,"time5.tencentyun.com,0x1",False,0.000136
+2026-12-18T03:55:45.4583326Z,2026-12-18T03:06:53.3563170Z,"time5.tencentyun.com,0x1",False,0.000258
+2026-12-18T03:56:45.6951575Z,2026-12-18T03:06:53.3563170Z,"time5.tencentyun.com,0x1",False,0.000137
+2026-12-18T03:57:45.8441037Z,2026-12-18T03:06:53.3563170Z,"time5.tencentyun.com,0x1",False,0.000072

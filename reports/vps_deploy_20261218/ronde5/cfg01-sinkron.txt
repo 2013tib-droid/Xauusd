@@ -1,0 +1,28 @@
+VPS-CFG-01 sinkron config produksi, 18 Des 2026 16:06 CST (08:06 UTC)
+Sebelum: CONFIG_MISSING_KEYS Node (Initialize-QlContext -TemplatePath, branch claude/vps-cfg-01-20261218 77136f3)
+Sesudah: lolos, tidak ada kunci hilang
+
+05628019cce5a4999f216231911fb6967cae8dffb2146f9f7575c9cddf21d9a9 */c/QuantLab/config/vps.config.psd1.pra-cfg01-20261218-160628.bak
+88ab801d083b6662a57eab0c9d9cec986597381bd0215c65e65516d5ce591b93 */c/QuantLab/config/vps.config.psd1
+
+diff --git a/C:/QuantLab/config/vps.config.psd1.pra-cfg01-20261218-160628.bak b/C:/QuantLab/config/vps.config.psd1
+index cbd4a4a..0024471 100644
+--- a/C:/QuantLab/config/vps.config.psd1.pra-cfg01-20261218-160628.bak
++++ b/C:/QuantLab/config/vps.config.psd1
+@@ -55,6 +55,16 @@
+         Sha256   = '0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8'
+         Lock     = 'deployment\vps\pins\requirements-vps-win-py312.lock.txt'
+     }
++    Node = @{
++        # S10b. Node.js portabel resmi untuk build web/quantlab/dist. Tanpa dist, suite penuh V3 langkah 3
++        # (uji_native_05c.ps1) gagal 4 tes API dashboard, persis regresi laptop 17 Des.
++        Version    = '22.24.0'
++        Url        = 'https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip'
++        # terverifikasi 18 Des 2026: SHA-256 = SHASUMS256.txt resmi nodejs.org = hash unduhan (35.732.120 byte).
++        Sha256     = '4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366'
++        InstallDir = 'C:\QuantLab\node\22.24.0'
++    }
++
+ 
+     Git = @{
+         MinVersion = '2.45.0'
