@@ -102,3 +102,23 @@ jobs:
         with:
           name: boot-probe
           path: boot-probe.json
+
+  emergency-stop:
+    # Stop-QuantLabServices.ps1 -Apply sungguhan (tugas + proses dummy milik tes, config temp):
+    # Ctrl+C lintas konsol -> berhenti rapi + HALT + Start menolak; Ctrl+C diabaikan -> hard stop.
+    # Bukti hosted Windows Server 2022, bukan VPS-native (DEP-C-02 tetap diverifikasi di V8).
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Emergency stop -Apply (PowerShell 5.1)
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion
+          powershell -NoProfile -ExecutionPolicy Bypass -File deployment\vps\tests\ci_emergency_stop.ps1 -Python (Get-Command python).Source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
