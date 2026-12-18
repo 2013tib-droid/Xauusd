@@ -18,3 +18,14 @@ test("reject real or authorized claims",()=>{ const f=fixture(); f.label="HISTOR
 test("reject incomplete or duplicate stress cells",()=>{const f=fixture();f.evidence["R3-100"].micro.pairs[1]=f.evidence["R3-100"].micro.pairs[0];assert.throws(()=>parseReport(f));});
 test("censored and insufficient sample suppress selection statistics",()=>{const f=fixture(),p=f.evidence["R3-100"].standard.pairs[0];p.fixed.censored=true;p.adaptive.status="NOT EVALUABLE";const rows=parseReport(f).rows;assert.equal(rows[0].wr,null);assert.equal(rows[1].pf,null);});
 test("reject NaN and malformed identity",()=>{const f=fixture();f.evidence["R3-100"].standard.pairs[0].fixed.terminal_equity=NaN;assert.throws(()=>parseReport(f));f.git_head="bad";assert.throws(()=>parseReport(f));});
+
+test("fixture assessment cannot promote a failed target", () => {
+  const f = fixture();
+  const stats = f.evidence["R3-100"].standard.pairs[0].fixed;
+  assert.equal(parseReport(f).rows[0].assessment, "FAILED_TARGET");
+  stats.assessment = "INSUFFICIENT_EVIDENCE";
+  assert.throws(() => parseReport(f), /Penilaian/);
+  stats.win_rate = .61;
+  stats.expectancy_usd = .1;
+  assert.equal(parseReport(f).rows[0].assessment, "INSUFFICIENT_EVIDENCE");
+});

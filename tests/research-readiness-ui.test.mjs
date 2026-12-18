@@ -73,6 +73,8 @@ test("UI: statistik tersensor/tidak terevaluasi tampil sebagai —", async () =>
   p.fixed.censored = true; p.adaptive.status = "NOT EVALUABLE";
   await load(f);
   const [fixed, adaptive] = cells();
+  assert.equal(fixed[10], "INSUFFICIENT_EVIDENCE");
+  assert.equal(adaptive[10], "NOT_EVALUABLE");
   assert.equal(fixed[2], "EVALUATED / CENSORED");
   assert.deepEqual([fixed[7], fixed[8], fixed[9]], ["—","—","—"]);
   assert.deepEqual([adaptive[7], adaptive[8], adaptive[9]], ["—","—","—"]);
@@ -103,13 +105,44 @@ test("UI: dua berkas dipilih cepat — hanya yang terakhir ditampilkan", async (
 });
 
 test("laporan Paket C asli (PAKET_C_JSON) terbaca utuh dan konsisten dengan Paket F", {skip: !process.env.PAKET_C_JSON}, async () => {
-  const report = JSON.parse(readFileSync(process.env.PAKET_C_JSON, "utf8"));
+  const raw = readFileSync(process.env.PAKET_C_JSON);
+  const report = JSON.parse(raw.toString("utf8"));
+  assert.equal(report.evidence["R4-HOLDOUT"].denied, "FINAL_HOLDOUT_LOCKED");
+  if (process.env.GITHUB_SHA) assert.equal(report.git_head, process.env.GITHUB_SHA);
   const parsed = parseReport(report);
   assert.equal(parsed.rows.length, 432);
   assert.deepEqual([...parsed.candidates].sort(), planned);
   for (const r of parsed.rows) if (r.censored || r.status !== "EVALUATED") assert.equal(r.wr, null);
-  await load(report);
+  await load(raw.toString("utf8"), raw.length);
   assert.equal(els.error.textContent, "");
   assert.equal(els.rows.children.length, 12);
   assert.equal(els.meta.textContent.includes(report.git_head), true);
+  assert.ok(els.meta.textContent.includes(report.digest));
+  let displayed = 0;
+  for (const capital of options("capital")) {
+    els.capital.value = capital;
+    await els.capital.fire("change");
+    for (const profile of options("profile")) {
+      els.profile.value = profile;
+      await els.profile.fire("change");
+      const pairs = report.evidence["R3-" + capital][profile].pairs;
+      assert.deepEqual(options("stress").sort(), [...stresses].sort());
+      for (const stress of options("stress")) {
+        els.stress.value = stress;
+        await els.stress.fire("change");
+        const expected = pairs.filter(p => p.stress === stress)
+          .flatMap(p => ["fixed", "adaptive"].map(policy => {
+            const s = p[policy];
+            const masked = s.censored || s.status !== "EVALUATED";
+            return [(100*p.risk).toFixed(2)+"%", policy, s.executed+"/"+s.opportunities,
+              s.terminal_equity.toFixed(2), ...(masked ? ["—","—","—"] :
+                [(100*s.win_rate).toFixed(2)+"%", s.expectancy_usd.toFixed(2),
+                 s.profit_factor?.toFixed(2) ?? s.profit_factor_status]), s.assessment];
+          }));
+        assert.deepEqual(cells().map(r => [r[0], r[1], r[3], r[4], ...r.slice(7,10),r[10]]), expected);
+        displayed += expected.length;
+      }
+    }
+  }
+  assert.equal(displayed, 432);
 });

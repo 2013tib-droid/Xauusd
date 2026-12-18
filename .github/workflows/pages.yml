@@ -51,8 +51,15 @@ jobs:
           npm ci --prefix web/quantlab
           npm run build --prefix web/quantlab
 
+      - name: Buat dan uji laporan sintetis Paket C
+        env:
+          PAKET_C_TEST_OUTPUT: ${{ runner.temp }}/paket-c-synthetic.json
+        run: python -m pytest -q tests/test_paket_c.py::test_readiness
+
       - name: Uji engine Python
-        run: python -m pytest tests/ -q
+        env:
+          PAKET_C_JSON: ${{ runner.temp }}/paket-c-synthetic.json
+        run: python -m pytest tests/ -q --deselect=tests/test_paket_c.py::test_readiness
 
       - name: Uji paritas JavaScript ↔ Python
         run: node web/tests/parity.mjs
@@ -63,6 +70,8 @@ jobs:
         run: node web/tests/no_lookahead.mjs
 
       - name: Uji viewer riset sintetis (Paket J)
+        env:
+          PAKET_C_JSON: ${{ runner.temp }}/paket-c-synthetic.json
         run: node --test tests/research-readiness.test.mjs tests/research-readiness-ui.test.mjs
 
       # Fixture dibangkitkan ulang lalu dibandingkan: kalau engine Python berubah

@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import replace
 
 import pytest
@@ -10,17 +11,27 @@ from xauusd.smallcap.synthetic import make_units
 from xauusd.smallcap.units import to_arrays
 
 
-def test_readiness(monkeypatch):
+def test_readiness(monkeypatch, tmp_path):
     def forbidden(*args, **kwargs):
         pytest.fail("bootstrap tidak boleh berjalan")
 
     monkeypatch.setattr("xauusd.smallcap.run.monte_carlo", forbidden)
-    result = paket_c.report()
-    json.dumps(result, allow_nan=False)
+    result = paket_c.report(checkpoint_dir=tmp_path)
+    assert len(list(tmp_path.glob("fold-*.json"))) == 8
+    assert all(c["status"] == "BLOCKED" for c in result["cells"])
+    payload = json.dumps(result, allow_nan=False)
     evidence = result["evidence"]
     assert len(evidence) == 11 and set(evidence) == {c["id"] for c in result["cells"]}
     assert evidence["R4-HOLDOUT"]["denied"] == "FINAL_HOLDOUT_LOCKED"
     assert result["development"]["m15_comparison"]["mismatch"] == 0
+    for source in ("R1-M5", "R1-M15"):
+        ladder = evidence[source]["synthetic_ladder"]
+        assert set(ladder) == {k for k in evidence if k.startswith("R3-")}
+        for rung, profiles in ladder.items():
+            assert profiles.keys() == evidence[rung].keys()
+            for rows in profiles.values():
+                assert len({(r["stress"], r["risk"], r["policy"]) for r in rows}) == 72
+                assert all(r["assessment"] == "NOT_EVALUABLE" for r in rows)
     r2 = evidence["R2"]
     assert r2["training_attempts"] == 80 and len(r2["windows"]) == 8
     assert r2["windows"][-1]["test_end_exclusive"] == "2025-01-01T00:00:00+00:00"
@@ -42,6 +53,11 @@ def test_readiness(monkeypatch):
     micro = evidence["R3-100"]["micro"]["pairs"]
     assert any(p["fixed"]["deployed_lots"] != p["adaptive"]["deployed_lots"] for p in micro)
     assert evidence["R3-100"]["standard"]["pairs"][0]["fixed"]["skips"]["MIN_LOT"] > 0
+
+    # Reuse this checked synthetic report in the Node dashboard step.
+    if output := os.environ.get("PAKET_C_TEST_OUTPUT"):
+        with open(output, "x", encoding="utf-8") as stream:
+            stream.write(payload)
 
 
 def test_net_profit_factor_and_swap():
@@ -66,3 +82,13 @@ def test_no_loss_has_json_safe_factor():
 @pytest.mark.parametrize("win,net,met", [(0.60, 1, False), (0.61, 0, False), (0.61, 1, True)])
 def test_strict_target(win, net, met):
     assert paket_c._target({"win_rate": win, "expectancy_usd": net}) is met
+
+
+@pytest.mark.parametrize("censored,target,expected", [
+    (True, False, "INSUFFICIENT_EVIDENCE"),
+    (False, True, "INSUFFICIENT_EVIDENCE"),
+    (False, False, "FAILED_TARGET"),
+])
+def test_fixture_assessment(censored, target, expected):
+    stats = dict(status="EVALUATED", censored=censored, target_only=target)
+    assert paket_c._assessment(stats) == expected
