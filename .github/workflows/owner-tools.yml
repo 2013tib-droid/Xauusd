@@ -79,11 +79,13 @@ jobs:
         env:
           XAUUSD_REQUIRE_PS: powershell,pwsh
 
-  # Regresi Windows seluruh tests/ + tools/owner/tests lewat perintah owner apa adanya
-  # (PowerShell 5.1, Python 3.12.10, build dashboard seperti CI). Error koleksi = gagal.
+  # Regresi Windows tests/ + tools/owner/tests lewat perintah owner (PowerShell 5.1,
+  # Python 3.12.10, build dashboard seperti CI). Error koleksi = gagal. tests/realtime
+  # dijalankan job W-NAT 05c/lain pada SHA yang sama; run 50170007260 menunjukkan
+  # keduanya dalam satu job hosted melewati 180 menit (49%, 0 gagal).
   regresi-windows:
     runs-on: windows-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,7 +102,7 @@ jobs:
         shell: powershell
         run: |
           $PSVersionTable.PSVersion
-          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.event.pull_request.head.sha || github.sha }}" -RegresiPenuh -TanpaFetch
+          powershell -ExecutionPolicy Bypass -File tools\owner\uji_native_05c.ps1 -Sha "${{ github.event.pull_request.head.sha || github.sha }}" -RegresiPenuh -TanpaRealtime -TanpaFetch
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - if: always()
         uses: actions/upload-artifact@v4

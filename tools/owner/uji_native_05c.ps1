@@ -20,6 +20,9 @@
   yang sama, sesudah build dashboard, dengan keempat requirements. Tanpa
   --continue-on-collection-errors: error koleksi menggagalkan run. Modul POSIX-only
   W-NAT-07 dikecualikan oleh tests/conftest.py dan dicantumkan di ringkasan pytest.
+  -TanpaRealtime (hanya CI, bersama -RegresiPenuh): tests/realtime dilewati karena job
+  W-NAT 05c/lain menjalankannya di Windows pada SHA yang sama; runner hosted terlalu
+  lambat untuk keduanya dalam satu job. Owner menjalankan -RegresiPenuh tanpa switch ini.
 
   -Venv <folder>: pakai venv yang sudah ada (di VPS: venv S13 dari lock ber-hash) alih-alih membuat
   venv baru dari requirements. Tidak ada pip install; versi 3.12.10 AMD64 dan pip check tetap wajib.
@@ -34,6 +37,7 @@ param(
   [string]$Branch = 'main',
   [switch]$Hanya05C,
   [switch]$RegresiPenuh,
+  [switch]$TanpaRealtime,   # hanya CI; lihat keterangan di atas
   [switch]$TanpaFetch,  # dipakai CI hosted; owner tidak perlu
   [string]$Venv = '',
   [string]$Node = ''
@@ -46,6 +50,7 @@ Set-StrictMode -Version Latest
 
 function Info($m) { Write-Host "[W-NAT] $m" }
 if ($Hanya05C -and $RegresiPenuh) { throw "-Hanya05C dan -RegresiPenuh tidak boleh dipakai bersamaan" }
+if ($TanpaRealtime -and -not $RegresiPenuh) { throw "-TanpaRealtime hanya berlaku bersama -RegresiPenuh" }
 
 $repo = (git rev-parse --show-toplevel).Trim()
 $stamp = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([Guid]::NewGuid().ToString('N').Substring(0,8))"
@@ -124,7 +129,9 @@ if ($LASTEXITCODE -ne 0) { throw "npm build gagal" }
 $env:PYTHONTZPATH = ''
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
 if ($RegresiPenuh) {
-  $suites = @(@{ Nama = 'regresi'; Args = @('tests', 'tools/owner/tests', 'deployment/vps/tests') })
+  $regresiArgs = @('tests', 'tools/owner/tests', 'deployment/vps/tests')
+  if ($TanpaRealtime) { $regresiArgs += '--ignore=tests/realtime' }
+  $suites = @(@{ Nama = 'regresi'; Args = $regresiArgs })
 } else {
   $suites = @(@{ Nama = '05c'; Args = @('tests/realtime', '-k', 'phase_05c or collector_v2') })
   if (-not $Hanya05C) { $suites += @{ Nama = 'lain'; Args = @('tests/realtime', '-k', 'not (phase_05c or collector_v2)') } }
