@@ -239,6 +239,8 @@ Consolidated documentation CONDITIONAL PASS; targeted integration IQA PASS WITH 
 
 **v1.17 (LS-IQA-01 final independent acceptance, 7 Dec):** candidate `6d2d79f` (codex/ls-iqa-final-targeted-remediation), hosted run 47789049424 9/9 jobs passed at the exact SHA. LS-IQA-01 engineering scope **CLOSED** (synthetic; hosted Linux and hosted Windows only, native NOT VERIFIED). LS-IQA-02–05 closure preserved. No further engineering remediation cycle required for LS-IQA-01. Software readiness is separate from operational readiness: independent backup remains **NOT ESTABLISHED**, and `BACKUP_VERIFIED` currently gates nothing (source deletion and local eviction stay disabled). AWS S3 is not required for any current gate; owner may defer it. Two divergent v1.16 logs (consolidated IQA and candidate branch) are reconciled here as v1.17 (FA-01). Historical pilot **NO-GO**; provider **BLOCKED**; Phase 04 **NOT AUTHORIZED**.
 
+**18 Desember 2026 · Demo MVP · target 22 Desember.** [Runbook Windows Server](web/quantlab/private/README.md). Snapshot S01 sintetis M5 BUY dan M15 SELL, grafik, jurnal, risiko dan target rencana. Linux Chromium lulus start, restart, status, penolakan akses file dan stop tanpa token, serta emergency stop. Belum diuji di Helipod. Tidak ada hasil transaksi, broker, collector, order atau data privat. S02/S03 tetap gagal, produksi NO-GO.
+
 ## 2a. Work board (canonical, v1.79)
 
 ### Fase 6 · Perbaikan integrasi dan QA independen · scope dibekukan

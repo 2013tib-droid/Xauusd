@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantLab · Demo XAUUSD</title>
+<style>
+body{background:#0c141c;color:#edf3f6;font:16px/1.6 system-ui;margin:4vh auto;padding:0 4%;max-width:1020px}
+header,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between}
+b,h2{color:#efc478}small,p{color:#aac0cf}
+button,section{background:#152331;color:inherit;border:1px solid #344554;border-radius:10px;padding:10px 20px}
+button{font:inherit;cursor:pointer}button[aria-pressed=true]{background:#efc478;color:#121922}
+#stop,.SELL{color:#ff9999}#stop{border-color:#c96060}.BUY{color:#63dcc0}
+section{margin:20px 0;overflow:auto}svg,table{width:100%}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #344554;white-space:nowrap}
+h2{font-size:18px}#state{font-family:monospace}
+</style>
+<body data-token="TOKEN">
+<header><b>QUANTLAB　 /　 DEMO PRIVAT</b><span id="state">Memeriksa sistem…</span><button id="stop">Emergency stop</button></header>
+<main>
+<h1>XAUUSD · Replay sintetis</h1>
+<p>Dua skenario terpisah · S01 · Tanpa broker, collector, atau order · NO-GO</p>
+<section>
+<nav><button>M5</button><button>M15</button><strong id="signal"></strong></nav>
+<p id="levels"></p>
+<svg viewBox="0 0 920 230" role="img" aria-label="Harga penutupan bid sintetis"></svg>
+<small id="range"></small>
+</section>
+<section>
+<h2>Jurnal simulasi</h2>
+<table><thead><tr><th>Waktu UTC</th><th>Frame</th><th>Sinyal</th><th>Entry</th><th>SL</th><th>TP</th><th>Risiko USD</th></tr></thead><tbody></tbody></table>
+<p id="stats"></p>
+<small>Rasio target terhadap risiko berdasarkan jarak harga. Fixture berakhir di rencana entry. Transaksi selesai 0 · Win rate dan P/L belum tersedia.</small>
+</section>
+</main>
+<script>
+const rows=SNAPSHOTS
+const $=selector=>document.querySelector(selector)
+const stamp=t=>t.slice(0,16).replace('T',' ')
+const price=x=>x.toFixed(2)
+function show(row){
+  for(const button of document.querySelectorAll('nav button')){
+    button.setAttribute('aria-pressed',button.textContent===row.frame)
+    button.onclick=()=>show(rows.find(r=>r.frame===button.textContent))
+  }
+  $('#signal').className=row.direction
+  $('#signal').textContent=row.direction+' · '+row.scenario
+  $('#levels').textContent='Entry '+price(row.entry)+'　 /　 SL '+price(row.sl)+'　 /　 TP '+price(row.tp)
+  const values=row.bars.map(bar=>bar[1]),lo=Math.min(...values),hi=Math.max(...values)
+  const points=values.map((v,i)=>[i*820/(values.length-1),210-190*(v-lo)/(hi-lo||1)])
+  $('svg').innerHTML=[0,.25,.5,.75,1].map(f=>
+    `<path stroke="#344554" d="M0 ${20+190*f}h820"/><text x="835" y="${25+190*f}" fill="#aac0cf">${price(hi-f*(hi-lo))}</text>`
+  ).join('')+`<polyline points="${points.join(' ')}" fill="none" stroke="#efc478" stroke-width="3"/>`
+  $('#range').textContent=values.length+' candle · Bid close · Waktu buka UTC '+stamp(row.bars[0][0])+' — '+stamp(row.bars.at(-1)[0])
+}
+for(const r of rows){
+  const line=$('tbody').insertRow()
+  for(const v of [stamp(r.at),r.frame,r.direction,...[r.entry,r.sl,r.tp,r.risk].map(price)]) line.insertCell().textContent=v
+  line.cells[2].className=r.direction
+}
+const mean=rows.reduce((sum,r)=>sum+Math.abs((r.tp-r.entry)/(r.entry-r.sl)),0)/rows.length
+$('#stats').textContent=rows.length+' rencana · Rata-rata target '+price(mean)+' R'
+show(rows[0])
+const state=$('#state')
+async function check(){
+  try{
+    const response=await fetch('/status')
+    if(await response.text()!=='QUANTLAB-SYNTHETIC-V1') throw Error()
+    state.textContent='ONLINE · SNAPSHOT'
+  }catch{
+    state.textContent='OFFLINE · Muat ulang setelah start'
+    $('main').hidden=true
+    clearInterval(timer)
+  }
+}
+const timer=setInterval(check,3000)
+check()
+$('#stop').onclick=async()=>{
+  try{
+    const result=await fetch('/stop',{method:'POST',headers:{'X-QuantLab':document.body.dataset.token}})
+    if(!result.ok) throw Error()
+    clearInterval(timer)
+    $('main').hidden=true
+    state.textContent='STOPPED'
+    $('#stop').disabled=true
+  }catch{state.textContent='Periksa status melalui owner.py'}
+}
+</script>
+</body></html>
