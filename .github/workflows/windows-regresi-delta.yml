@@ -1,0 +1,125 @@
+name: Regresi Windows delta (pre-VPS)
+
+# Mereproduksi di runner hosted Windows tiga penyebab hasil regresi laptop 17 Des
+# (5 failed / 8 error koleksi) dan membuktikan perbaikannya tanpa melonggarkan tes:
+#   * 4 tes API dashboard: dist dibangun seperti CI W-NAT, lalu tes yang sama dijalankan.
+#   * tzdata kwargs6: tes asli + regresi semantik Windows.
+#   * 8 modul fcntl: koleksi harus exit 0 dengan tepat 8 modul POSIX-only tercetak (B21 tetap OPEN).
+# Ditambah L8-ANL-01 (log *> PowerShell 5.1 asli). Regresi penuh PS 5.1 ada di owner-tools
+# (job regresi-windows); job ini sengaja cepat dan terarah.
+# Hosted CI BUKAN bukti native laptop/VPS.
+
+on:
+  pull_request:
+    paths:
+      - tests/conftest.py
+      - tests/_posix_only.py
+      - tests/test_posix_only_isolation.py
+      - tests/test_regresi_windows_tzdata.py
+      - tools/phase02b_int/**
+      - tools/owner/**
+      - deployment/vps/**
+      - .github/workflows/windows-regresi-delta.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONTZPATH: ""
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  delta:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install (seperti runbook owner)
+        run: |
+          git rev-parse HEAD
+          python -m pip install -r requirements-data.txt -r requirements-realtime.txt
+          python -m pip check
+      - name: Koleksi tanpa build harus menyebut dist
+        shell: bash
+        run: |
+          python -m pytest --collect-only -q -p no:cacheprovider tests tools/owner/tests deployment/vps/tests > collect.txt
+          grep -q "web/quantlab/dist belum dibangun" collect.txt
+      - name: Koleksi exit 0, tepat 8 modul POSIX-only tercetak
+        shell: bash
+        run: |
+          tail -20 collect.txt
+          grep -q "W-NAT-07: 8 modul POSIX-only tidak dikoleksi di Windows" collect.txt
+          ! grep -q "^ERROR " collect.txt
+      - name: Koleksi strict tetap memperlihatkan error aslinya
+        shell: bash
+        run: |
+          set +e
+          XAUUSD_POSIX_ONLY_STRICT=1 python -m pytest --collect-only -q -p no:cacheprovider tests > strict.txt
+          code=$?
+          set -e
+          test "$code" -ne 0
+          grep -E '^ERROR tests' strict.txt || true
+          test "$(grep -cE '^ERROR tests[/\\]' strict.txt)" = 8
+      - name: Build dashboard
+        run: |
+          npm ci --prefix web/quantlab
+          npm run build --prefix web/quantlab
+      - name: Lima tes yang gagal di laptop 17 Des + regresi delta
+        env:
+          XAUUSD_REQUIRE_PS: powershell,pwsh
+        run: >
+          python -m pytest -v -rfEs -p no:cacheprovider
+          "tests/phase02b_int_iqa/test_iqa_adapters.py::test_receipt_validation"
+          tests/realtime/test_phase_05c_market_data.py::test_dashboard_api_opt_in_and_execution_isolation
+          tests/realtime/test_phase_05c_r_independent_qa.py::test_batch_db_cannot_feed_dashboard_or_execution_api
+          tests/test_regresi_windows_tzdata.py tests/test_posix_only_isolation.py
+          tests/test_analisis_l8_log.py tools/owner/tests
+
+  boot-probe:
+    # V1b: apakah LastBootUpTime stabil antar-sampel di Windows Server 2022? Bukti hosted, bukan VPS.
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probe LastBootUpTime
+        shell: pwsh
+        env:
+          QL_PROBE_ALLOW_CLOCK_STEP: "1"
+        run: pwsh -NoProfile -File deployment/vps/tests/probe_boot_stability.ps1 -Samples 30 -Out boot-probe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-probe
+          path: boot-probe.json
+
+  emergency-stop:
+    # Stop-QuantLabServices.ps1 -Apply sungguhan (tugas + proses dummy milik tes, config temp):
+    # Ctrl+C lintas konsol -> berhenti rapi + HALT + Start menolak; Ctrl+C diabaikan -> hard stop.
+    # Bukti hosted Windows Server 2022, bukan VPS-native (DEP-C-02 tetap diverifikasi di V8).
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Emergency stop -Apply (PowerShell 5.1)
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion
+          powershell -NoProfile -ExecutionPolicy Bypass -File deployment\vps\tests\ci_emergency_stop.ps1 -Python (Get-Command python).Source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

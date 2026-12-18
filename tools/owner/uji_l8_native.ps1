@@ -25,14 +25,18 @@
 
   PowerShell 5.1 atau 7, dari worktree kandidat yang venv-nya sudah dibuat:
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\uji_l8_native.ps1 `
-      -Sha <sha40> -Venv <path venv 3.12.10> [-Ulang 30] [-TanpaBeban] [-TanpaSuitePenuh]
+      -Sha <sha40> -Venv <path venv 3.12.10> [-Ulang 30] [-TanpaBeban] [-TanpaSuitePenuh] [-Node <folder Node>]
+  Langkah 3 memakai venv -Venv yang sama (tanpa pip install), sehingga suite penuh diuji pada paket
+  yang sama dengan langkah 1 (di VPS: venv S13 dari lock ber-hash).
 #>
 param(
   [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Sha,
   [Parameter(Mandatory = $true)][string]$Venv,
   [int]$Ulang = 30,
   [switch]$TanpaBeban,
-  [switch]$TanpaSuitePenuh
+  [switch]$TanpaSuitePenuh,
+  # VPS: folder Node S10b untuk build dist di langkah 3. Langkah 3 memakai -Venv yang sama (lock S13).
+  [string]$Node = ''
 )
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
@@ -149,7 +153,9 @@ if (-not $TanpaBeban) {
 # ---- 3. Suite penuh ---------------------------------------------------------
 if ($step1 -and -not $TanpaSuitePenuh) {
   Say "Langkah 3: suite penuh W-NAT (uji_native_05c.ps1)"
-  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\owner\uji_native_05c.ps1') -Sha $Sha -TanpaFetch
+  $suiteArgs = @('-Sha', $Sha, '-TanpaFetch', '-Venv', $Venv)
+  if ($Node) { $suiteArgs += @('-Node', $Node) }
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\owner\uji_native_05c.ps1') @suiteArgs
   $summary.Add("LANGKAH3 suite_penuh_exit=$LASTEXITCODE (artefak di folder wnat_* terpisah)")
 } elseif (-not $step1) {
   $summary.Add("LANGKAH3 TIDAK DIJALANKAN: langkah 1 belum lulus")
