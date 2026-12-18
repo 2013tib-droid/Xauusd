@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import replace
 
 import pytest
@@ -16,7 +17,7 @@ def test_readiness(monkeypatch):
 
     monkeypatch.setattr("xauusd.smallcap.run.monte_carlo", forbidden)
     result = paket_c.report()
-    json.dumps(result, allow_nan=False)
+    payload = json.dumps(result, allow_nan=False)
     evidence = result["evidence"]
     assert len(evidence) == 11 and set(evidence) == {c["id"] for c in result["cells"]}
     assert evidence["R4-HOLDOUT"]["denied"] == "FINAL_HOLDOUT_LOCKED"
@@ -42,6 +43,11 @@ def test_readiness(monkeypatch):
     micro = evidence["R3-100"]["micro"]["pairs"]
     assert any(p["fixed"]["deployed_lots"] != p["adaptive"]["deployed_lots"] for p in micro)
     assert evidence["R3-100"]["standard"]["pairs"][0]["fixed"]["skips"]["MIN_LOT"] > 0
+
+    # Reuse this checked synthetic report in the Node dashboard step.
+    if output := os.environ.get("PAKET_C_TEST_OUTPUT"):
+        with open(output, "x", encoding="utf-8") as stream:
+            stream.write(payload)
 
 
 def test_net_profit_factor_and_swap():
