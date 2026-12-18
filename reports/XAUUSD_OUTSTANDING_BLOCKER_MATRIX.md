@@ -1,4 +1,16 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.99, 18 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.00, 18 December 2026)
+
+**18 Desember · v2.00 · Gate Unlock A–E · NO-GO.** [Laporan/prompt](DELIVERY_GATE_UNLOCK_AE_20261218.md). #148/#149 merged; #150/#151 konsolidasi kandidat, review/CI kandidat pending. Fase 6 14/17, Progres 7 15/22, Progres 8 NO-GO, Progres 9 0/16 VERIFIED, Progres 10 0/11 READY.
+
+| Butir | Status kini | Tindakan |
+|---|---|---|
+| VPS-K1-01 | Helipod tersedia, S02/S03 struktural gagal | Owner K1-R; tanpa pembelian/upgrade/gate relaxation |
+| VPS-SEC-01 | LULUS firewall/RDP (§5 #150), tiga profil True/Block dan dua reconnect | RDP Any tetap terbuka; batasi bersama owner dan recovery console, lockout/rotasi terpisah |
+| K2/K4 | ba16a0a tetap, K4 pending | Penerimaan engineering SHA tertulis owner, tidak memberi izin native |
+| P8 / B22 / L8 / B8-B13 / B7 | NO-GO; formal NOT RUN Helipod / NOT RUN / PIA / NOT ESTABLISHED | Host K1 qualified dan izin; tidak ulang diagnostik lulus; #151 artefak mock saja |
+| PVA-01 | OPEN; #149 32 PASS sintetis, METADATA_MAPPED_UNVERIFIED maksimum | Hak/identitas/feed independen per exact Dev key, D-TZ dan review |
+| B19-2021 / 2026 | PENDING / SEALED | Protokol/toleransi tertulis sebelum harga; hak dan provenance feed; jangan buka holdout |
+| P10 | 0/11 READY; verifier #151 sintetis, penulisan test dir tambahan pending | Codex review dan output M5/M15 pada kandidat, tidak menjalankan R2 ulang/historical |
 
 **18 Desember · v1.99 · Continuation A–D · NO-GO.** Host Helipod sudah tersedia menurut konfirmasi owner (Windows Server 2022, 2 shared vCPU, 8 GB, 80 GB); pengadaan selesai, K1 tidak lulus. Tidak ada blocker operasional tertutup. [Delivery dan handoff](DELIVERY_CONTINUATION_ABCD_20261218.md).
 
