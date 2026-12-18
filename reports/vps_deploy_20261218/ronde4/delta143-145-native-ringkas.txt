@@ -1,0 +1,3 @@
+worktree: main 6dc1a6c + #145 abf8aa6 (merge sintetis 3710a31, tree 9db54b5), venv lock 44 paket, Python 3.12.10, VPS native
+perintah: pytest tests/test_analisis_l8_log.py scripts/low_storage/test_low_storage.py tools/owner/tests deployment/vps/tests
+tests=145 failures=0 errors=0 skipped=0 time=197.147s

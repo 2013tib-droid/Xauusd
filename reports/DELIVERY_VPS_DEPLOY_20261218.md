@@ -1,4 +1,4 @@
-# VPS deployment & native delivery · 18 Desember 2026 (log v1.93)
+# VPS deployment & native delivery · 18 Desember 2026 (log v1.94, ronde 4 v1.96)
 
 Sesi Claude Code di VPS baru (Windows Server 2022, region Singapura), dijalankan dari RDP owner. Basis main
 `29c9f44cb7e5fa8604068a93051045bdbaef1e39` (#141). PR terbuka saat mulai: #142 (`87daeeb`, pre-VPS acceptance
@@ -360,3 +360,121 @@ tanpa konflik. Karena tinjauan independen belum ada, **#142 tidak di-merge dan S
 Tidak ada blocker tertutup. VPS-K1-01 HIGH tetap (S02/S03). VPS-L8-01 HIGH, menunggu ukur bersih owner. VPS-CLK-01
 **opsi A diterapkan** (konfigurasi SESUAI, cek silang ≤ 5,6 ms), B22 tetap NOT RUN formal. VPS-SEC-01: lihat
 §10.1. Fase 6 14/17, Progres 7 15/22, Progres 8 NO-GO, Progres 9 0/16, Progres 10 0/11 READY. B7 NOT ESTABLISHED.
+
+## 11. Ronde 4: penutupan kualifikasi native VPS (18 Des, 15:00–15:30 CST; log v1.96)
+
+Mandat: menutup Fase 6 dan Progres 7 tanpa memperluas audit. Tetap dilarang: historical backtest, holdout,
+collector nyata, pilot, eviction produksi, trading, upgrade/pembelian tanpa owner, dan perubahan gate atau ambang.
+Bukti: [`ronde4/`](vps_deploy_20261218/ronde4/) dengan [SHA256SUMS](vps_deploy_20261218/ronde4/SHA256SUMS.txt).
+
+**Ringkasnya: deployment resmi dihentikan.** Dry-run resmi pada SHA kandidat K2 tetap gagal S02 dan S03.
+Kedua kegagalan ini bersifat struktural (jumlah vCPU dan tidak adanya volume D:), jadi tidak berubah walaupun
+pengukuran CPU diulang. Konsekuensinya, B22 formal, V0–V8 dan L8 tidak bisa dimulai di host ini. Solusi dan
+biaya minimum ada di §11.4.
+
+### 11.1 Rekonsiliasi main dan PR #142–#145
+
+| PR | Base ← head | Status (API publik, 15:10 CST) | Isi yang relevan untuk VPS |
+|---|---|---|---|
+| #142 | main ← `87daeeb` | **merged** 06:24 UTC, merge `857d4959c6e9a97628ab326a91edd2b1c68019bf` | MIG-E-01, S10b Node, `-Venv/-Node`, penilai bukti L8; 0 review formal |
+| #143 | main ← `8c0b7de` | **merged** 06:24 UTC, main = `6dc1a6c` | pembaca log L8 streaming (`analisis_l8_log.py`), model staging gangguan Drive; 0 review |
+| #144 | `codex/resource-optimization-l8` ← `f226540` | merged 06:55 UTC ke **branch #143**, bukan main (`abf8aa6`) | lifecycle sintetis, scan cache, gzip offline |
+| #145 | main ← `abf8aa6` | **terbuka**, mergeable, tanpa konflik dengan main; CI 10 sukses, 1 skip, 2 masih berjalan; 0 review | membawa #144 ke main (7 berkas, +229/−5); mencadangkan v1.94 untuk laporan VPS |
+
+Catatan: diff dua-titik `main..abf8aa6` tampak menghapus 1.542 baris (#142) karena `abf8aa6` belum memuat
+#142. Diff PR yang sebenarnya (tiga-titik) hanya 7 berkas. Merge #145 aman: `merge-tree` main × `abf8aa6` bersih.
+
+**Uji native delta #143 + #145 di VPS** (belum pernah dijalankan native; #142 sudah, ronde 2): pohon main +
+#145 (merge sintetis lokal `3710a31`, tidak di-push), venv lock 44 paket, Python 3.12.10:
+`tests/test_analisis_l8_log.py`, `scripts/low_storage/test_low_storage.py`, `tools/owner/tests`,
+`deployment/vps/tests` → **145 passed, 0 failed, 0 skipped**, worktree bersih
+([ringkas](vps_deploy_20261218/ronde4/delta143-145-native-ringkas.txt)). Ini bukti pendukung reviewer, bukan approval.
+
+Branch ronde 1–3 (`claude/vps-deploy-20261218`) belum pernah ter-push karena `gh` belum login. Isinya kini
+digabung dengan main di branch `claude/vps-ronde4-20261218`. Konflik hanya di Master Log/progres: ronde 1–3
+memakai **v1.94** (sesuai cadangan #145), main v1.93 (Resource Optimization) tetap, #145 v1.95, dan ronde ini **v1.96**.
+
+### 11.2 Verifikasi firewall, RDP, GitHub, dan CPU bersih
+
+| Butir | Hasil ronde 4 | Status terukur |
+|---|---|---|
+| Firewall Windows | ketiga profil **OFF** (rollback dead-man ronde 3, 13:40:40, exit 0); tugas `FirewallDeadman` sisa (Ready, tanpa run berikutnya) | VPS-SEC-01 MEDIUM **terbuka** |
+| RDP lewat firewall | belum ada koneksi RDP baru selama firewall aktif (2 percobaan, 2× rollback otomatis) | **TIDAK TERVERIFIKASI** |
+| Pemicu otomatis | [`Saat-Disconnect.ps1`](vps_deploy_20261218/ronde4/Saat-Disconnect.ps1) dibuat: setiap disconnect RDP → firewall aktif + dead-man 30 menit + pemantau reconnect; probe CPU 300 dtk sekali saat sesi kosong. **Pendaftaran tugas SYSTEM-nya ditolak pengaman sesi agen**, jadi menunggu persetujuan owner. Belum aktif | — |
+| Login GitHub | device flow `gh auth login --web` dimulai 15:05 CST; owner belum memasukkan kode | **belum**; push/PR tertahan |
+| CPU bersih (VPS-L8-01) | tidak ada `probe-bersih-*` di C:; owner belum menjalankan `UKUR CPU BERSIH.cmd` | **NOT RUN**; tidak memengaruhi keputusan §11.3 |
+
+### 11.3 Kelayakan VPS: hasil terukur
+
+| Gate | Ukuran (dry-run 15:12 CST, SHA `857d495`) | Batas | Hasil |
+|---|---|---|---|
+| S01 OS | build 20348 | 20348/26100 | SESUAI |
+| **S02** | **2 CPU logis**, RAM 8,0 GiB | ≥ 4 vCPU non-burstable, ≥ 7,5 GiB | **GAGAL** |
+| **S03** | C: 48,5 GiB bebas; **D: tidak ada** (CD-ROM) | C ≥ 40, D ≥ 100 GiB NTFS | **GAGAL** |
+| S07/S07b | config opsi A, kebijakan penyedia | — | SESUAI |
+| S14 | MT5 belum terpasang | — | GAGAL (diharapkan) |
+
+Ringkasan: **sesuai 8, rencana 21, diubah 0, gagal 3, exit 1** ([dry-run](vps_deploy_20261218/ronde4/dryrun-k2-857d495.txt)).
+Jeda hypervisor 218–331 ms (VPS-L8-01, ronde 1) melebihi deadline 150 ms pada vCPU shared. Walaupun ukur bersih
+nanti menunjukkan nol jeda, host tetap gagal S02/S03. **Keputusan teknis: host ini TIDAK LAYAK untuk deployment
+resmi.** Sesuai stop-rule H1.5 dan mandat ronde ini, `-Apply` tidak dijalankan. Host tetap boleh dipakai untuk
+pekerjaan sintetis/non-gate (tes, review, persiapan dokumen).
+
+Catatan untuk pemilihan host baru: S02 hanya menghitung CPU logis. Sifat **non-burstable/dedicated** tidak
+diperiksa skrip, jadi harus dijamin lewat jenis instans yang dipilih owner, lalu dibuktikan oleh V3/L8. VPS
+murah berlabel "4 vCPU" pada umumnya vCPU shared: lolos S02, tetapi kemungkinan besar mengulang VPS-L8-01.
+
+### 11.4 Solusi konkret dan biaya minimum (tanpa pembelian; keputusan owner K1-R)
+
+| Opsi | Spesifikasi yang lolos S02/S03 | Biaya/bulan | Kepastian harga |
+|---|---|---|---|
+| **A. Tencent Cloud CVM Singapura** (keluarga image host sekarang) | Standard S5.LARGE8 / SA5.LARGE8: 4 vCPU non-burstable, 8 GB, Windows Server 2022; sistem 80 GB + **data 128 GB** | **± USD 90–110** (≈ Rp 1,7–2,0 juta) = komputasi ± USD 47 + lisensi Windows (wilayah luar Tiongkok: termasuk dalam tarif instans, contoh resmi USD 0,05/jam ≈ USD 36) + disk ± USD 10–20 + bandwidth | **indikatif, belum terverifikasi**: komputasi dari indeks pihak ketiga; owner wajib cek kalkulator resmi Tencent (region ap-singapore, Windows, bulanan) |
+| B. Penyedia sekarang: ganti kelas ke 4 vCPU dedicated + tambah disk 128 GB sebagai D: | sama | tidak diketahui; disk ± Rp 150.000/bulan (pembanding pasar ronde 2) | cek panel penyedia; pastikan tertulis "dedicated/non-shared" |
+| C. AWS Singapura c6i.xlarge Windows + gp3 180 GB | 4 vCPU non-burstable, 8 GB | **USD 300,33** on-demand (Rp 5,53 juta), USD 252,22 RI 1 tahun | **terverifikasi** (Price List API, Paket C 16 Des) |
+
+**Biaya minimum yang terverifikasi: USD 300,33/bulan (AWS on-demand). Biaya minimum indikatif: ± USD 90–110/bulan
+(Tencent CVM S5/SA5 Singapura).** Kurs Rp 18.417/USD (Paket C). Usul urutan: (1) owner cek opsi A di kalkulator
+resmi dan opsi B di panel penyedia (±15 menit); (2) pilih instans termurah yang tertulis non-burstable/dedicated
+dengan D: ≥ 100 GiB (128 GiB disarankan, §10.5); (3) dry-run resmi pertama harus SESUAI di S02/S03 sebelum ada
+langkah lain. Tidak ada yang dibeli di ronde ini. Biaya ± USD 100 tetap ± 10 % modal per bulan untuk akun
+USD 1.000 (Paket C §5).
+
+### 11.5 Kandidat SHA (K2) dan prasyarat K1–K6
+
+| # | Status ronde 4 | Bukti | Yang masih diperlukan |
+|---|---|---|---|
+| K1 | **GAGAL** di host ini | §11.3 | keputusan owner K1-R (§11.4) |
+| K2 | **usulan: `857d4959c6e9a97628ab326a91edd2b1c68019bf`** (merge #142, definisi harfiah HARI_PERTAMA §0) | dry-run S12/S13 merencanakan worktree/venv `857d4959c6e9` dengan benar | patok tertulis owner. Alternatif: SHA main sesudah #145 di-merge, karena #143 memperbaiki memori `analisis_l8_log.py` yang dipakai `uji_l8_native.ps1` (V3). Delta `857d495..6dc1a6c` hanya 5 berkas (laporan, log, analisis log L8 + tesnya); deploy/lock tidak berubah. **Rekomendasi:** patok SHA main pasca-#145 tepat sebelum S12 di host baru, karena host baru belum ada, sehingga tidak ada biaya menunggu |
+| K3 | belum diputuskan (default runbook ManualLogon) | runbook §8.2 | owner |
+| K4 | bahan siap: MIG-E-01 dan #120 diterima sebagai engineering change oleh sesi Claude lain (bukan manusia); #142 di-merge owner | laporan acceptance delta §2–3 | pernyataan penerimaan tertulis owner (`OWN-…`); merge bukan penerimaan formal |
+| K5 | tidak ada | — | izin L8 resmi; baru relevan sesudah K1 + V1b |
+| K6 | tidak ada | — | hanya bila V5 dijadwalkan |
+| Config | **temuan baru VPS-CFG-01 (LOW):** config produksi dibuat dari template `29c9f44` dan tidak memuat blok `Node` (S10b, #142). Dry-run di `857d495` berhenti di S10b (`Cannot bind argument to parameter 'Path'`). Dengan blok Node dari template main, dry-run selesai | [dry-run](vps_deploy_20261218/ronde4/dryrun-k2-857d495.txt) (salinan config diagnostik) | sinkronkan config produksi ke template main sebelum `-Apply` di host mana pun. Config produksi **tidak diubah** ronde ini |
+
+### 11.6 B22, V0–V8, L8, B8/B13, B7
+
+| Butir | Status | Alasan terukur | Langkah pertama sesudah host K1 tersedia |
+|---|---|---|---|
+| B22 (V1b ≥ 24 jam + reboot) | **NOT RUN formal** | syarat formal: host ter-deploy (S01–S13). S02/S03 gagal; menjalankan seri di host yang sudah diputuskan tidak layak tidak menghasilkan bukti penutupan | H1.10 di host baru: config opsi A atau NTP penyedia baru, seri ≥ 26 jam dengan satu reboot, cek silang awal/tengah/akhir |
+| V0a | GAGAL (S02/S03) | §11.3 | dry-run baru |
+| V0b–V8 | NOT RUN | bergantung V0a dan V1b | berurutan sesuai HARI_PERTAMA §2–3 |
+| L8 / DC-IQA-01 | **NOT RUN** | S02 gagal, K5 tidak ada, PF-02 (agen aktif), V1b belum ada | V3 hanya dengan K4 + K5, tanpa agen |
+| B8 / B13 | **PIA** (tidak berubah) | penerimaan bergantung pada V4 (sesudah V3/L8) | — |
+| B7 | **NOT ESTABLISHED** | butuh restore independen lintas host (V6), receipt dan mandat; N-C9 hanya fixture sintetis; #145 menambah lifecycle sintetis (bukan bukti B7) | persiapan: host lama (VPS ini atau laptop) dapat menjadi host restore kedua untuk V6 sesudah K6. Tidak ada eviction atau penghapusan sumber |
+
+### 11.7 Status
+
+Tidak ada blocker tertutup, tidak ada gate atau ambang yang diubah. **Fase 6: 14/17 terbuka. Progres 7: 15/22
+PASS** (tambahan bukti native delta #143/#145, tidak ada baris baru lulus). Progres 8 NO-GO, 9 0/16, 10 0/11.
+Temuan: VPS-K1-01 HIGH (dikonfirmasi ulang di SHA K2; **deployment resmi dihentikan**), VPS-L8-01 HIGH (ukur bersih
+NOT RUN), VPS-SEC-01 MEDIUM (firewall OFF, RDP belum terverifikasi), VPS-CLK-01 opsi A SESUAI, **VPS-CFG-01 LOW baru**.
+
+### 11.8 Tindakan owner (urut, minimum)
+
+1. **K1-R:** pilih opsi A/B/C di §11.4. Ini satu-satunya jalan untuk membuka B22, V0–V8 dan L8.
+2. **GitHub:** `gh auth login` di VPS (device flow) agar branch `claude/vps-ronde4-20261218` bisa di-push dan PR dibuat.
+3. **Firewall/RDP + CPU bersih:** setujui pendaftaran tugas `\QuantLab\SaatDisconnect`. Sesudah itu cukup disconnect
+   dan reconnect RDP dalam 30 menit. Tutup VS Code/Claude/Edge sebelum disconnect agar probe masuk kelas
+   `bersih`. Alternatif manual: `Aktifkan-Firewall.ps1` + reconnect, dan `UKUR CPU BERSIH.cmd`.
+4. **K2/K4:** patok SHA (usulan §11.5) dan nyatakan penerimaan MIG-E-01/#120 secara tertulis; tinjau/merge #145.
+5. Sinkronkan config produksi dengan template main (VPS-CFG-01) di host yang dipakai.

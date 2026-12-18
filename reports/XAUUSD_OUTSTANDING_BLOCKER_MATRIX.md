@@ -1,6 +1,18 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v1.93, 18 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v1.96, 18 December 2026)
 
-**18 Desember · v1.93 · VPS hari pertama · NO-GO.** Tidak ada blocker tertutup. [Laporan](DELIVERY_VPS_DEPLOY_20261218.md).
+**18 Desember · v1.96 · VPS ronde 4 · NO-GO, deployment resmi dihentikan.** Tidak ada blocker tertutup. [Laporan §11](DELIVERY_VPS_DEPLOY_20261218.md).
+
+| Butir | Ukuran ronde 4 | Status | Masih diperlukan |
+|---|---|---|---|
+| VPS-K1-01 (HIGH) | dry-run SHA K2 `857d495`: S02 2 CPU logis (min 4), S03 D: 0 GiB (min 100) | **host tidak layak; deploy resmi berhenti** | K1-R owner: 4 vCPU non-burstable + D: 128 GB (≥ USD 300,33 terverifikasi; ± USD 90–110 indikatif) |
+| VPS-L8-01 (HIGH) | ukur bersih tidak ada | NOT RUN | pemicu SaatDisconnect (izin owner) atau `UKUR CPU BERSIH.cmd`; tidak mengubah K1 |
+| VPS-SEC-01 (MEDIUM) | ketiga profil OFF sejak 13:40:40; 0 koneksi RDP baru saat aktif | TIDAK TERVERIFIKASI | disconnect/reconnect dalam 30 menit dengan pemicu/skrip |
+| VPS-CFG-01 (LOW, baru) | config produksi tanpa blok Node; dry-run `857d495` berhenti di S10b | terbuka | sinkron template main sebelum `-Apply` |
+| K2 / K4 | usulan `857d4959c6e9…` atau main pasca-#145; MIG-E-01/#120 diterima sesi Claude lain, #142 di-merge | menunggu owner | patok tertulis + penerimaan tertulis |
+| #145 | mergeable, 10 sukses/2 berjalan, native VPS 145 PASS | terbuka | review + merge owner |
+| B22 / V0–V8 / L8 / B8-B13 / B7 | NOT RUN formal / V0a GAGAL / NOT RUN / PIA / NOT ESTABLISHED | tidak berubah | host K1 |
+
+**18 Desember · v1.94 · VPS hari pertama (ronde 1–3) · NO-GO.** Tidak ada blocker tertutup. [Laporan](DELIVERY_VPS_DEPLOY_20261218.md).
 
 | Butir | Bukti VPS 18 Des | Masih diperlukan |
 |---|---|---|

@@ -61,7 +61,7 @@ def compliant_facts():
         "W32TimeDelayedStart": False, "W32TimeNtpServer": "time.windows.com,0x9 pool.ntp.org,0x9",
         "W32TimeType": "NTP", "W32TimeSpecialPollInterval": 900, "VmIcTimeProviderEnabled": False,
         "WuAUOptions": 3, "WuNoAutoReboot": 1, "RdpNla": 1, "InboundDashboardRules": [],
-        "PythonVersion": "3.12.10 AMD64", "GitVersion": "2.47.1", "WorktreeHead": SHA, "WorktreeDirty": False,
+        "PythonVersion": "3.12.10 AMD64", "NodeVersion": "v22.24.0", "GitVersion": "2.47.1", "WorktreeHead": SHA, "WorktreeDirty": False,
         "VenvState": "ok", "CurrentPointerSha": SHA, "Mt5Signature": "Valid|CN=MetaQuotes Ltd., O=MetaQuotes Ltd.",
         "Mt5FileVersion": "5.0.0.6380", "Task_Health": "enabled", "Task_LogRotate": "enabled",
         "Task_Collector": "disabled", "Task_MT5Terminal": "disabled",
@@ -81,7 +81,7 @@ def fresh_facts():
     f.update({"ServiceUserExists": False, "StandbyTimeoutAcMin": 30, "HibernateEnabled": True,
               "W32TimeStartType": "Manual", "W32TimeType": "NT5DS", "W32TimeNtpServer": "time.windows.com,0x9",
               "W32TimeSpecialPollInterval": 604800, "WuAUOptions": None, "WuNoAutoReboot": None,
-              "PythonVersion": "", "WorktreeHead": "", "VenvState": "missing", "CurrentPointerSha": "",
+              "PythonVersion": "", "NodeVersion": "", "WorktreeHead": "", "VenvState": "missing", "CurrentPointerSha": "",
               "Mt5Signature": "missing", "Mt5FileVersion": "", "Task_Health": "missing", "Task_LogRotate": "missing",
               "Task_Collector": "missing", "Task_MT5Terminal": "missing"})
     for k in ("Root", "Repo", "Worktrees", "Venvs", "Python", "Downloads", "State", "Logs", "Evidence", "Data"):
@@ -236,7 +236,8 @@ def test_deploy_host_baru_hanya_rencana(tmp_path):
     code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=fresh_facts())
     assert code == 1, out  # MT5 belum dipasang owner = gate S14 GAGAL
     assert not tags(out, "UBAH")
-    assert len(tags(out, "RENCANA")) == 23, out
+    assert len(tags(out, "RENCANA")) == 24, out  # 23 + S10b Node (build dist suite penuh V3)
+    assert any(" S10b " in line for line in tags(out, "RENCANA")), out
     assert [l for l in tags(out, "GAGAL")] == [l for l in tags(out, "GAGAL") if " S14 " in l] and len(tags(out, "GAGAL")) == 1
 
 
@@ -246,7 +247,7 @@ def test_deploy_idempotent_pada_host_sesuai(tmp_path):
     code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=compliant_facts())
     assert code == 0, out
     assert not tags(out, "RENCANA") and not tags(out, "GAGAL") and not tags(out, "UBAH")
-    assert "sesuai=31 rencana=0 diubah=0 gagal=0" in out
+    assert "sesuai=32 rencana=0 diubah=0 gagal=0" in out  # 31 + S10b
 
 
 @needs_pwsh
@@ -598,9 +599,13 @@ def test_revert_system_membaca_nilai_lama(tmp_path):
 @needs_pwsh
 @pytest.mark.parametrize("fault", ["", "unsynced", "missing", "sparse", "duplicate", "reversed",
                                    "bad_boot", "future_boot", "bad_source", "nan", "edge", "malformed",
-                                   "no_reboot", "short", "future_sample"])
+                                   "no_reboot", "short", "future_sample",
+                                   # Kontrol mutasi penerimaan 17 Des: batas keras 0,1 s walau config
+                                   # longgar, gap >600 s di tengah seri, boot di depan sampel pertama.
+                                   "loose_target", "gap_900", "gap_600", "boot_ahead"])
 def test_acceptance_otomatis(tmp_path, fault):
-    cfg, paths = write_config(tmp_path)
+    loose = [("TargetOffsetS     = 0.1", "TargetOffsetS     = 0.5")] if fault == "loose_target" else []
+    cfg, paths = write_config(tmp_path, replace=loose)
     (paths["State"] / "current.json").write_text(json.dumps(
         {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
     csv = paths["Evidence"] / "series.csv"
@@ -638,9 +643,18 @@ def test_acceptance_otomatis(tmp_path, fault):
         rows.pop()
     elif fault == "future_sample":
         rows[-1] = rows[-1].replace("2026-12-16T00:00:00", "2026-12-16T04:00:00")
+    elif fault == "loose_target":
+        rows[2] = rows[2].replace("0.01", "0.2")
+    elif fault == "gap_900":
+        del rows[100:102]
+    elif fault == "gap_600":
+        del rows[100]
+    elif fault == "boot_ahead":
+        rows[1:145] = [r.replace(",2026-12-15T00:00:00+00:00,", ",2026-12-15T00:30:00+00:00,") for r in rows[1:145]]
+        assert all(",2026-12-15T00:30:00+00:00," in r for r in rows[1:145])
     csv.write_text("\n".join(rows) + "\n")
     code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", csv, facts=compliant_facts())
-    if fault:
+    if fault not in ("", "gap_600"):
         assert code == 1 and re.search(r"^V1b\s+AUTO-FAIL", out, re.M), out
         return
     assert code == 0, out
@@ -689,3 +703,25 @@ exit $LASTEXITCODE
 ''', encoding="utf-8")
     code, out = run_ps(tmp_path, stub, SCRIPTS / "Deploy-QuantLabVps.ps1", cfg)
     assert code == 10 and any("Health" in line and "stale" in line for line in tags(out, "RENCANA")), out
+
+
+# ----------------------------------------------------------------------------- Node S10b (pre-VPS delta 18 Des)
+
+def test_node_portable_dipatok_hash_resmi():
+    """S10b memasang Node dari zip resmi nodejs.org dengan SHA-256 yang dipatok (bukan PATH bebas)."""
+    text = (VPS / "config" / "vps.config.example.psd1").read_text(encoding="utf-8")
+    block = re.search(r"Node = @\{(.*?)\n    \}", text, re.S).group(1)
+    version = re.search(r"Version\s+= '([0-9.]+)'", block).group(1)
+    assert re.search(rf"Url\s+= 'https://nodejs\.org/dist/v{re.escape(version)}/node-v{re.escape(version)}-win-x64\.zip'", block)
+    assert re.search(r"Sha256\s+= '[0-9a-f]{64}'", block)
+    assert version.split(".")[0] == "22"  # sama dengan node-version CI W-NAT
+
+
+@needs_pwsh
+def test_deploy_s10b_merencanakan_node_bila_versi_beda(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    facts = compliant_facts()
+    facts["NodeVersion"] = "v20.0.0"
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 10, out
+    assert [l for l in tags(out, "RENCANA")] and all(" S10b " in l for l in tags(out, "RENCANA")), out

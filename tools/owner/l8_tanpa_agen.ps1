@@ -45,7 +45,9 @@ param(
   [string]$EdrL8Ref = '',
   [int]$Ulang = 30,
   [int]$TungguTenang = 120,
-  [switch]$UjiKering
+  [switch]$UjiKering,
+  # VPS: folder Node S10b, diteruskan ke uji_l8_native.ps1 untuk build dist di langkah 3.
+  [string]$Node = ''
 )
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
@@ -119,7 +121,7 @@ Note "cegah_sleep_selama_run=$($prev -ne 0)"
 $t0 = Get-Date
 # Start-Process di PowerShell 5.1 tidak mengutip argumen; path berspasi dikutip manual.
 $argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $repo 'tools\owner\uji_l8_native.ps1'),
-          '-Sha', $Sha, '-Venv', $Venv, '-Ulang', "$Ulang") | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
+          '-Sha', $Sha, '-Venv', $Venv, '-Ulang', "$Ulang") + $(if ($Node) { @('-Node', $Node) } else { @() }) | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
 Note "perintah=powershell.exe $($argv -join ' ')"
 $p = Start-Process -FilePath 'powershell.exe' -ArgumentList ($argv -join ' ') -NoNewWindow -PassThru `
        -RedirectStandardOutput (Join-Path $out 'stdout.txt') -RedirectStandardError (Join-Path $out 'stderr.txt')

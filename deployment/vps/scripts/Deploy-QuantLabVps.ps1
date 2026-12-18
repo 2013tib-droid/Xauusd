@@ -98,6 +98,10 @@ function F-PyVer {
     $pyExe = Join-QlPath $P.Python 'python.exe'
     "$(Get-QlFact 'PythonVersion' { if (Test-Path -LiteralPath $pyExe) { (& $pyExe -c "import sys, platform; print(sys.version.split()[0], platform.machine())").Trim() } else { '' } })"
 }
+function F-NodeVer {
+    $nodeExe = Join-QlPath $cfg.Node.InstallDir 'node.exe'
+    "$(Get-QlFact 'NodeVersion' { if (Test-Path -LiteralPath $nodeExe) { (& $nodeExe --version).Trim() } else { '' } })"
+}
 function F-GitVer { "$(Get-QlFact 'GitVersion' { $o = (git --version 2>$null); if ($o -match '(\d+\.\d+\.\d+)') { $Matches[1] } else { '' } })" }
 function F-Head { "$(Get-QlFact 'WorktreeHead' { if (Test-Path -LiteralPath (Join-QlPath $wt '.git')) { (git -C $wt rev-parse HEAD 2>$null).Trim() } else { '' } })" }
 function F-Dirty { [bool](Get-QlFact 'WorktreeDirty' { if (Test-Path -LiteralPath (Join-QlPath $wt '.git')) { [bool](git -C $wt status --porcelain --untracked-files=no 2>$null) } else { $false } }) }
@@ -248,6 +252,25 @@ if (Want 'S10') {
         Copy-Item -Path (Join-QlPath $stage 'tools\*') -Destination $P.Python -Recurse -Force
         Remove-Item -LiteralPath $stage -Recurse -Force
         Add-QlHistory -Event 'python-installed' -Data @{ version = $cfg.Python.Version; sha256 = $cfg.Python.Sha256 }
+    } | Out-Null
+}
+
+# ------------------------------------------------------------------ S10b Node.js portabel terpatok hash
+if (Want 'S10') {
+    $wantNode = "v$($cfg.Node.Version)"
+    Invoke-QlStep -Id 'S10b' -Name ("Node.js '{0}' di {1} (sekarang '{2}'); zip resmi SHA-256 {3}; untuk build dist suite penuh V3" -f $wantNode, $cfg.Node.InstallDir, (F-NodeVer), $cfg.Node.Sha256) -Test { (F-NodeVer) -eq $wantNode } -Change {
+        $zip = Join-QlPath $P.Downloads ('node-v{0}-win-x64.zip' -f $cfg.Node.Version)
+        if (-not (Test-QlSha256 -Path $zip -Expected $cfg.Node.Sha256)) {
+            Invoke-WebRequest -Uri $cfg.Node.Url -OutFile $zip -UseBasicParsing
+        }
+        if (-not (Test-QlSha256 -Path $zip -Expected $cfg.Node.Sha256)) { throw 'NODE_ZIP_HASH_MISMATCH (berkas dibiarkan untuk diperiksa)' }
+        $stage = Join-QlPath $P.Downloads ("node-stage-{0}" -f $PID)
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip, $stage)
+        New-Item -ItemType Directory -Force -Path $cfg.Node.InstallDir | Out-Null
+        Copy-Item -Path (Join-QlPath $stage ('node-v{0}-win-x64\*' -f $cfg.Node.Version)) -Destination $cfg.Node.InstallDir -Recurse -Force
+        Remove-Item -LiteralPath $stage -Recurse -Force
+        Add-QlHistory -Event 'node-installed' -Data @{ version = $cfg.Node.Version; sha256 = $cfg.Node.Sha256 }
     } | Out-Null
 }
 

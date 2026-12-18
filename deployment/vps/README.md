@@ -27,6 +27,8 @@ Algo Trading, menjalankan pilot atau backtest, atau mengunggah data nyata.
 | `docs/OAUTH_RESTORE.md` | Grant OAuth baru di VPS, restore lintas mesin, verifikasi manifest |
 | `docs/ACCEPTANCE_CHECKLIST.md` | Checklist V0–V8 dipetakan ke L8/B20, B22, B8/B13, B4, B7/C1-25, B17 |
 | `docs/ROLLBACK_DECOMMISSION.md` | Tingkat rollback, penghentian darurat, decommission |
+| `docs/HARI_PERTAMA_VPS.md` | Urutan hari pertama: keputusan owner, durasi, titik berhenti, V3 dengan `-Venv/-Node` |
+| `tests/ci_emergency_stop.ps1`, `tests/probe_boot_stability.ps1` | Uji `-Apply` emergency stop dan probe `LastBootUpTime` di runner Windows hosted saja (bukan VPS-native) |
 | `tests/test_vps_deployment.py` | Uji sintetis (simulasi fakta + dry-run) |
 
 ## Prinsip

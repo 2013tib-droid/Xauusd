@@ -102,6 +102,7 @@ if ($LASTEXITCODE) { throw 'Periksa kegagalan provisioning sebelum lanjut' }
 | S08 | Windows Update: unduh otomatis, pasang manual, tanpa reboot otomatis saat user login | ubah |
 | S09 / S09b | RDP NLA aktif; tidak ada aturan firewall inbound untuk dashboard 3000/8000 | ubah / gate |
 | S10 | Python 3.12.10 x64 dari paket NuGet PSF, SHA-256 terverifikasi, ke `C:\QuantLab\python\3.12.10` | ubah |
+| S10b | Node.js 22.24.0 portabel dari zip resmi nodejs.org, SHA-256 terverifikasi, ke `C:\QuantLab\node\22.24.0`; hanya untuk build `web/quantlab/dist` di suite penuh V3 | ubah |
 | S11 | Git ≥ 2.45 (pasang otomatis hanya bila installer + SHA-256 diisi di config) | gate / ubah |
 | S12 | clone bare `core.autocrlf=false` (WIN-PIN-01) + worktree terlepas `C:\QuantLab\wt\<sha12>` | ubah |
 | S13 / S13b | venv `C:\QuantLab\venv\<sha12>` dari lock ber-hash, `pip check`, `pip freeze` ke Evidence; `State\current.json` | ubah |

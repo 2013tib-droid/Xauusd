@@ -56,6 +56,16 @@
         Lock     = 'deployment\vps\pins\requirements-vps-win-py312.lock.txt'
     }
 
+    Node = @{
+        # S10b. Node.js portabel resmi untuk build web/quantlab/dist. Tanpa dist, suite penuh V3 langkah 3
+        # (uji_native_05c.ps1) gagal 4 tes API dashboard, persis regresi laptop 17 Des.
+        Version    = '22.24.0'
+        Url        = 'https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip'
+        # terverifikasi 18 Des 2026: SHA-256 = SHASUMS256.txt resmi nodejs.org = hash unduhan (35.732.120 byte).
+        Sha256     = '4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366'
+        InstallDir = 'C:\QuantLab\node\22.24.0'
+    }
+
     Git = @{
         MinVersion = '2.45.0'
         # Opsional. Bila owner menaruh installer Git for Windows di Downloads, isi SHA-256 dari halaman

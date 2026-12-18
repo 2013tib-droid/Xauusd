@@ -13,6 +13,7 @@ Tidak menulis apa pun selain stdout dan (opsional) berkas JSON yang diminta.
 """
 
 import argparse
+import io
 import json
 import math
 import re
@@ -100,15 +101,19 @@ def classify_timeout(event, execution_ok_ms):
     return f"{verdict} (slack {slack:.1f} ms)", started, duration
 
 
-def read_log(path):
+def iter_log_lines(path):
     """Baca log paket. ``*> $log`` di Windows PowerShell 5.1 menulis UTF-16 LE ber-BOM, bukan UTF-8.
 
     Tanpa deteksi BOM, log native 15 Des terbaca sebagai teks kosong-bermakna dan analisis
     melaporkan 0 recovery (L8-ANL-01)."""
-    data = Path(path).read_bytes()
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16", errors="replace")
-    return data.decode("utf-8-sig", errors="replace")
+    with Path(path).open("rb") as raw:
+        bom = raw.read(2)
+        raw.seek(0)
+        encoding = "utf-16" if bom in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+        with io.TextIOWrapper(raw, encoding=encoding, errors="replace", newline="") as stream:
+            for line in stream:
+                # Pertahankan pemisah Unicode yang dikenali str.splitlines().
+                yield from line.splitlines()
 
 
 def analyse(folder):
@@ -118,7 +123,7 @@ def analyse(folder):
     for path in runs:
         tag = path.stem
         group = tag.split("-")[0]
-        events = parse_run(read_log(path).splitlines())
+        events = parse_run(iter_log_lines(path))
         ok = [e for e in events if e["kind"] == "sdk_latency" and e["recovery"]]
         g = groups.setdefault(group, {"admission_ms": [], "execution_ms": [], "total_ms": [],
                                       "first_admission_ms": [], "later_admission_ms": [], "runs": 0})
