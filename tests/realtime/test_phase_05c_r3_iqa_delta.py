@@ -1051,11 +1051,16 @@ class LatencySDK:
     def __init__(self, *args):
         self.account = (42, "iqa")
         self.instrument = Instrument()
+        # Dipakai test_phase_05c_l8_lifecycle untuk recovery yang melewati deadline;
+        # default 0 sehingga tes di file ini tidak terpengaruh.
+        self.latency = float(os.environ.get("IQA_RECOVERY_LATENCY", "0"))
 
     def connect(self):
         pass
 
     def pages(self, low, high, *, max_calls, timer_ns):
+        if max_calls == 4 and self.latency:
+            time.sleep(self.latency)
         now = utc_ms(datetime.now(timezone.utc))
         return (Page(low, high, now, 0, ()),)
 
