@@ -8,6 +8,7 @@
    diimpor di Windows, tes ini XPASS dan memaksa daftar diperbarui.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -54,10 +55,38 @@ def test_w_nat_07_import_on_this_os(module):
     __import__(module)
 
 
-def test_conftest_isolates_only_on_windows():
+def _root_conftest():
     # Muat berdasarkan path: nama modul "conftest" bisa milik direktori lain.
     import importlib.util
     spec = importlib.util.spec_from_file_location("tests_root_conftest", TESTS / "conftest.py")
     conftest = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(conftest)
-    assert conftest.collect_ignore == (list(POSIX_ONLY) if os.name == "nt" else [])
+    return conftest
+
+
+def test_conftest_isolates_only_on_windows(monkeypatch):
+    monkeypatch.delenv("XAUUSD_POSIX_ONLY_STRICT", raising=False)
+    assert _root_conftest().collect_ignore == (list(POSIX_ONLY) if os.name == "nt" else [])
+    monkeypatch.setenv("XAUUSD_POSIX_ONLY_STRICT", "1")
+    assert _root_conftest().collect_ignore == []
+
+
+def test_strict_collection_without_fcntl_fails_exactly_on_the_list():
+    """Pelengkap pemindai statis: impor sungguhan tanpa fcntl (seperti Windows).
+
+    Dengan isolasi dimatikan, koleksi tests/ + tools/owner/tests + deployment/vps/tests harus
+    gagal tepat pada delapan modul, dan setiap error itu harus karena fcntl, bukan sebab
+    lain yang ikut tertutup pengecualian.
+    """
+    code = ("import sys; sys.modules['fcntl'] = None\n"
+            "import pytest\n"
+            "sys.exit(pytest.main(['--collect-only', '-q', '-p', 'no:cacheprovider', "
+            "'tests', 'tools/owner/tests', 'deployment/vps/tests']))")
+    env = {**os.environ, "XAUUSD_POSIX_ONLY_STRICT": "1", "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"}
+    run = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env,
+                         capture_output=True, text=True, timeout=600)
+    errors = set(re.findall(r"^ERROR (\S+\.py)", run.stdout, re.M))
+    assert errors == {f"tests/{name}" for name in POSIX_ONLY}, run.stdout[-4000:]
+    blocks = re.split(r"_+ ERROR collecting ", run.stdout)[1:]
+    assert len(blocks) == len(POSIX_ONLY)
+    assert all("fcntl" in block for block in blocks), run.stdout[-4000:]

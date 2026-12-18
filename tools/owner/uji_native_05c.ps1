@@ -16,7 +16,7 @@
   Lama: 05C ±10–20 menit; suite 05A/dashboard bisa ±1 jam di Windows karena setiap
   commit SQLite (synchronous=FULL) memanggil FlushFileBuffers. Itu wajar.
 
-  -RegresiPenuh: regresi Windows seluruh tests/ + tools/owner/tests (±1 jam) di venv
+  -RegresiPenuh: regresi Windows seluruh tests/ + tools/owner/tests + deployment/vps/tests (±1 jam) di venv
   yang sama, sesudah build dashboard, dengan keempat requirements. Tanpa
   --continue-on-collection-errors: error koleksi menggagalkan run. Modul POSIX-only
   W-NAT-07 dikecualikan oleh tests/conftest.py dan dicantumkan di ringkasan pytest.
@@ -102,7 +102,7 @@ if ($LASTEXITCODE -ne 0) { throw "npm build gagal" }
 $env:PYTHONTZPATH = ''
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
 if ($RegresiPenuh) {
-  $suites = @(@{ Nama = 'regresi'; Args = @('tests', 'tools/owner/tests') })
+  $suites = @(@{ Nama = 'regresi'; Args = @('tests', 'tools/owner/tests', 'deployment/vps/tests') })
 } else {
   $suites = @(@{ Nama = '05c'; Args = @('tests/realtime', '-k', 'phase_05c or collector_v2') })
   if (-not $Hanya05C) { $suites += @{ Nama = 'lain'; Args = @('tests/realtime', '-k', 'not (phase_05c or collector_v2)') } }
