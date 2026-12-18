@@ -98,7 +98,7 @@ CI di head kandidat:
 | [Owner tools L8/CLK](https://github.com/2013tib-droid/Xauusd/actions/runs/50201958095) | sukses | owner pytest Windows 3.12.10 dan 3.13, powershell/pwsh, analisis-log; **regresi-windows** (`uji_native_05c.ps1 -RegresiPenuh -TanpaRealtime`, PS 5.1, dist dibangun): **1768 passed, 3 skipped, 4 xfailed, 0 failed, 0 error koleksi**, 8 modul W-NAT-07 dicantumkan "Bukan PASS". Tiga skip: `jsonschema` tidak terpasang di venv owner (`test_cloud4::test_schema`, `test_phase_03b::test_schema_validation`, `test_phase_03b_iqa::test_iqa_schema_reason_codes_and_registry`), sudah ada sebelum sprint |
 | [Phase 02B low-storage](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957945) | sukses | termasuk pin `git diff --exit-code 4ce07f9…` |
 | [Situs & Uji](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957939) | sukses | — |
-| [Phase 05C W-NAT](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957942) | 05c ubuntu/windows, lain ubuntu, owner-command sukses; `lain (windows-latest)` masih berjalan saat laporan ditulis; lihat PR | `tests/realtime` di Windows; regresi-windows melewatinya karena sudah dicakup di sini |
+| [Phase 05C W-NAT](https://github.com/2013tib-droid/Xauusd/actions/runs/50201957942) | sukses, kelima job; `lain (windows-latest)` 393 passed, 2 skipped, 0 failed (63 menit) | `tests/realtime` di Windows; regresi-windows melewatinya karena sudah dicakup di sini |
 
 Dibandingkan #139 (2415 PASS, 5 FAIL, 8 collection error): kini 0 FAIL dan 0 collection error di Windows
 hosted, dengan 8 modul POSIX-only tercantum eksplisit. Jumlah lulus tidak sebanding langsung karena
