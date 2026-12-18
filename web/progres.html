@@ -90,7 +90,8 @@
 
 <header>
   <h1>XAUUSD QuantLab — Progres Proyek</h1>
-  <p class="hint"><strong>12 Des · v1.48 — audit Q21–Q23.</strong> Saat audit #78, jalur kritis mencakup OA-NAT-02 dan DC-IQA-01/L8 paralel; D-TZ 2020–2022 tercatat pada #77 yang sudah masuk main; L5 tetap perlu izin dan input development terpisah. USD 100 Standard: 12/12 MIN_LOT bahkan sebelum biaya; Micro/Cent belum qualified. Audit metodologi menemukan klarifikasi target win rate dan blackout. Tidak ada backtest atau suite dijalankan. Phase 04 BLOCKED, pilot NO-GO, backup NOT ESTABLISHED, profitabilitas UNKNOWN. Riwayat #76 dan #77 dipertahankan. <a href="https://github.com/2013tib-droid/Xauusd/tree/main/reports">Laporan audit Q21–Q23</a>.</p>
+  <p class="hint"><strong>18 Des · v1.99 · Helipod tersedia; deployment BLOCKED.</strong> S02/S03 gagal; tidak ada pembelian/upgrade baru. NTP diagnostik lulus, B22 formal dan L8 belum dijalankan di Helipod. K2 tetap; K4 pending. Pilot NO-GO.</p>
+  <details><summary>Riwayat v1.48</summary><p class="hint"><strong>12 Des · v1.48 — audit Q21–Q23.</strong> Saat audit #78, jalur kritis mencakup OA-NAT-02 dan DC-IQA-01/L8 paralel; D-TZ 2020–2022 tercatat pada #77 yang sudah masuk main; L5 tetap perlu izin dan input development terpisah. USD 100 Standard: 12/12 MIN_LOT bahkan sebelum biaya; Micro/Cent belum qualified. Audit metodologi menemukan klarifikasi target win rate dan blackout. Tidak ada backtest atau suite dijalankan. Phase 04 BLOCKED, pilot NO-GO, backup NOT ESTABLISHED, profitabilitas UNKNOWN. Riwayat #76 dan #77 dipertahankan. <a href="https://github.com/2013tib-droid/Xauusd/tree/main/reports">Laporan audit Q21–Q23</a>.</p></details>
   <p>Sudah sampai mana, apa saja yang sudah dilalui, dan berapa tahap lagi sampai akhir.</p>
 </header>
 
@@ -103,6 +104,7 @@
 <!-- ============================================================ RINGKASAN -->
 <div class="card">
   <h2>Ringkasan satu layar</h2>
+  <p><strong>18 Desember 2026 · v1.99 · Continuation A–D.</strong> Pengadaan VPS Helipod <strong>SELESAI</strong> (Windows Server 2022, Singapura, 2 shared vCPU, RAM 8 GB, disk 80 GB); kualifikasi host <strong>GAGAL S02/S03</strong>, deployment resmi tetap dihentikan. Jangan membeli upgrade, mengulang benchmark, atau menjalankan B22 formal/L8 di host gagal K1. K2 <code>ba16a0a</code> tidak berubah, main terbaru <code>ebd7429</code> (#146, termasuk #147), K4 masih perlu persetujuan tertulis. Firewall/RDP masih menunggu bukti prosedur owner. Fase 6 14/17, Progres 7 15/22, 8 NO-GO, 9 0/16, 10 0/11. Viewer <a href="research-readiness.html">R1 M5/M15 dan R3</a> kini terpisah (14 tes Node lulus, 1 skip laporan asli; CI/review pending). Handoff Claude VPS, Claude Cloud dan Codex <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_CONTINUATION_ABCD_20261218.md">tersedia</a>, belum dieksekusi.</p>
   <p><strong>18 Desember 2026 · v1.98 · VPS ronde 5 · NO-GO.</strong> Deploy di VPS lama dihentikan karena gagal S02/S03. VPS-CFG-01 ditutup lewat PR terpisah. K4 tinggal ditandatangani owner. Opsi hemat: anggaran USD 10–50 tidak cukup untuk host collector yang lolos gate; minimum indikatif ± USD 60–75/bulan (core dedicated + Windows), harga belum diverifikasi. Gate tidak berubah. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/VPS_ARSITEKTUR_EKONOMIS_20261218.md">Opsi arsitektur</a>.</p>
   <p><strong>18 Desember 2026 · v1.97 · VPS-CFG-01 ditutup · NO-GO.</strong> Deploy kini berhenti di awal dengan <code>CONFIG_MISSING_KEYS</code> bila config lebih tua dari template SHA kandidat (dulu gagal samar di S10b karena blok <code>Node</code> tidak ada). 2 tes baru, 93 tes deploy lulus di VPS. Config VPS lama disinkronkan, hanya blok Node ditambah. Gate dan ambang tidak berubah; host tetap gagal S02/S03.</p>
   <p><strong>18 Desember 2026 · v1.96 · VPS ronde 4 · NO-GO, deployment resmi dihentikan.</strong> Pemeriksaan deploy resmi diulang pada SHA kandidat (merge #142) dan tetap menolak: VPS ini hanya punya 2 vCPU shared (minimum 4 non-burstable) dan tidak punya disk data D: ≥100 GiB. Kekurangan ini struktural, jadi seri jam 24 jam, V0–V8 dan L8 tidak dimulai di host ini. Solusi: instans 4 vCPU non-burstable + disk data 128 GB; biaya minimum terverifikasi USD 300/bulan (AWS), indikatif ±USD 90–110 (Tencent Cloud Singapura, perlu dicek owner). Tes native untuk perubahan #143/#145: 145 lulus. Firewall masih mati dan RDP lewat firewall belum terbukti; login GitHub dan ukur CPU bersih menunggu owner. B8/B13 PIA, B7 belum terbukti. Fase 6 14/17, Progres 7 15/22.</p>
@@ -392,8 +394,8 @@
       <div class="step-head"><h3>7 · Verifikasi native (laptop / VPS, Jalur C)</h3><span class="tag cond">15/22 PASS · Prioritas</span></div>
       <p><strong>17 Des · v1.88:</strong> 15 PASS (termasuk dua baris OA-NAT-03 diterima terbatas), 3 FAIL, 1 menunggu penerimaan, 2 BLOCKED, 1 NOT RUN (pilot). Baseline 15 Des tetap arsip. B22 masih FAIL pada 17 Des. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/REKONSILIASI_PROGRES_7.md">Bukti awal</a> · <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_E_LAPTOP_MIGRATION_20261217.md">Rekonsiliasi #132</a>.</p>
       <ol>
-        <li><strong>Cloud · 7A:</strong> perbaikan MIG-E-01 diimplementasikan; 44 wheel ber-hash, tes cakupan dan verifier B7 sintetis PASS lokal. CI Windows #134 lulus; tunggu penerimaan independen sebelum S13.</li>
-        <li><strong>VPS:</strong> keputusan owner, bangun ulang dari SHA terpatok; V0–V8 sesuai runbook dan izin. B22 &lt; 0,1 detik sesudah restart, preflight, L8/DC-IQA-01 0/30; deadline 150 ms tetap. Berhenti aman saat gagal.</li>
+        <li><strong>Cloud · 7A:</strong> MIG-E-01 diremediasi dan diterima secara engineering oleh sesi reviewer (#142); K4 tertulis masih diperlukan. S13 tetap BLOCKED pada host Helipod.</li>
+        <li><strong>VPS Helipod sudah tersedia:</strong> S02/S03 gagal struktural. Hanya diagnostik offline yang diizinkan; selesaikan firewall/RDP bersama owner. V0–V8, B22 formal dan L8 belum boleh dimulai. Jika host memenuhi K1 kelak, gunakan SHA yang diterima owner dan urutan runbook; B22 &lt; 0,1 detik, L8/DC-IQA-01 0/30, deadline 150 ms tetap.</li>
         <li><strong>Bukti yang ada:</strong> 7B: B4 diterima terbatas dari bukti asli 15 Des dan keputusan N-C9. B8/B13 tetap terbuka. Tidak mengulang lane laptop. B7/C1-25 perlu bukti backup independen/restore lintas mesin dengan mandat terpisah.</li>
         <li><strong>Delta:</strong> #117/#122 sudah memperbaiki WIN-PIN-01/HIST-EXP-01 dan menyiapkan ekspor dev-only. v1.90: uji native delta lulus (matriks exit 2→3 pada checkout standar, 60 tes sintetis), menunggu review independen; ekspor data aktual perlu mandat dan bukti cakupan PVA-01. UAT hanya bila berubah.</li>
       </ol>
@@ -404,18 +406,18 @@
       <div class="step-head"><h3>8 · Pilot realtime terbatas 2 jam</h3><span class="tag lock">NO-GO · 4 gate inti belum terpenuhi</span></div>
       <p><strong>v1.90 · 17 Des:</strong> checklist diperbarui (storage 162,6 GiB, flag collector, emergency stop). Empat gate inti belum terpenuhi: izin tertulis, L8, B8/B13, B22 0,13 detik; preflight host juga gagal saat agen aktif dan koneksi broker perlu validasi ulang di VPS. Izin pilot belum diajukan. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_PROGRES7_FINAL_P8_20261217.md#5-checklist-progres-8-pilot-diagnostik-2-jam">Checklist 17 Des</a>.</p>
       <p><strong>v1.79:</strong> belum terpenuhi: izin tertulis, L8, penerimaan B8/B13, B22. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_8_PILOT.md">Checklist</a>.</p>
-      <p>Bereskan sisa temuan R5.1 (penyimpanan ±1,1 GiB/hari, drift jam), ukur kepadatan tick asli, lalu jalankan pilot diagnostik di akun demo dan audit hasilnya. Tidak menaruh order, tidak menghasilkan sinyal.</p>
+      <p>v1.99: pilot tetap NO-GO; Helipod gagal K1, B22 formal dan L8 NOT RUN. Paket D2 hanya artefak receipt mock sintetis, tanpa collector nyata. Pilot diagnostik demo hanya sesudah seluruh gate dan izin tertulis terpenuhi.</p>
     </li>
     <li class="next">
       <span class="dot">9</span>
       <div class="step-head"><h3>9 · Akuisisi data historis berkualifikasi</h3><span class="tag lock">BLOCKED · 0/16</span></div>
-      <p><strong>v1.83:</strong> #117 dan #122 menambahkan ekspor khusus development dan manifest M5/M15; PVA-01 menuntut bukti cakupan independen. Belum ada data historis berkualifikasi. Catatan metadata sebelumnya: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_9_DATA.md">Kesiapan</a>.</p>
+      <p><strong>v1.99:</strong> #141 sudah menambahkan lembar permintaan PVA-01 Dev-only. Paket C melanjutkan rekonsiliasi metadata jawaban tanpa akses data/holdout. <strong>v1.83:</strong> #117 dan #122 menambahkan ekspor khusus development dan manifest M5/M15; PVA-01 menuntut bukti cakupan independen. Belum ada data historis berkualifikasi. Catatan metadata sebelumnya: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_9_DATA.md">Kesiapan</a>.</p>
       <p>Pilot provider, lalu akuisisi penuh Jan 2020–Nov 2026: data tick bid/ask yang lolos kualifikasi dan kalender yang terverifikasi. Saat ini status pilot NO-GO dan kualifikasi provider BLOCKED.</p>
     </li>
     <li class="next">
       <span class="dot">10</span>
       <div class="step-head"><h3>10 · Validasi strategi historis</h3><span class="code">Phase 04</span><span class="tag no">0/11 sel siap</span></div>
-      <p><strong>v1.83:</strong> #124 menambah gladi 11 sel, tanpa mengubah 0/11 READY. F–J sudah masuk main, hasilnya masih sintetis. Gladi sintetis M5/M15 v1.79 lulus di laptop. Ini hanya membuktikan alatnya jalan, bukan bukti edge. Risiko 2–7% hanya skenario simulasi; Trading Plan tetap 1%. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_10_VALIDASI.md">Kesiapan</a>.</p>
+      <p><strong>v1.99:</strong> viewer R1-M5/R1-M15 menampilkan ringkasan terpisah dari R3; 14 tes Node lulus lokal, 1 skip laporan Paket C asli. Tidak ada metrik tambahan yang direka, tidak ada ranking. <a href="research-readiness.html">Viewer sintetis</a>. <strong>v1.83:</strong> #124 menambah gladi 11 sel, tanpa mengubah 0/11 READY. F–J sudah masuk main, hasilnya masih sintetis. Gladi sintetis M5/M15 v1.79 lulus di laptop. Ini hanya membuktikan alatnya jalan, bukan bukti edge. Risiko 2–7% hanya skenario simulasi; Trading Plan tetap 1%. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_10_VALIDASI.md">Kesiapan</a>.</p>
       <p>Ini tahap pertama yang benar-benar menjawab "strateginya layak atau tidak". Syaratnya: data dari tahap 9, protokol beku yang sudah dikoreksi (temuan F-06 dan F-07), handoff yang direview, dan izin eksplisit.</p>
     </li>
     <li class="next">
@@ -845,7 +847,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.78. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v1.99; paragraf bertanggal lama adalah riwayat, bukan status saat ini. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
@@ -854,7 +856,7 @@
 <footer>
   <p class="source">
     Sumber: <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md" target="_blank" rel="noopener">XAUUSD_MASTER_PROJECT_LOG.md</a>
-    · versi 1.83 · diperbarui 17 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
+    · versi 1.99 · diperbarui 18 Desember 2026. Halaman ini tidak ikut berubah otomatis; kalau log naik versi, halaman ini harus diperbarui juga.
   </p>
 </footer>
 

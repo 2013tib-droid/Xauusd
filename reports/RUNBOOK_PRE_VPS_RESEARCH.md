@@ -32,6 +32,12 @@ untuk revisi baru. Jangan mengedit checkpoint. Untuk UAT, jalankan
 `python -m http.server 8000 --bind 127.0.0.1 --directory web` lalu buka
 `/research-readiness.html` dan pilih report.json. Periksa 12 baris per kombinasi,
 profil micro hanya pada USD 100 dan hasil lama hilang saat JSON rusak dimuat.
+Pada viewer v1.99 pilih sumber R3 (fixture independen), R1-M5 atau R1-M15.
+Periksa 12 baris per kombinasi pada setiap sumber (432 keseluruhan per sumber).
+Ladder R1 hanya menampilkan ringkasan yang memang tersedia; hash unit adalah klaim
+laporan, seluruh metrik yang tidak diterbitkan ditampilkan —. Jangan campurkan
+hasil R1 dengan R3 atau membuat ranking. Laporan R3-only lama diberi label ladder
+tidak tersedia; ladder parsial/rusak ditolak. Tidak ada akses data atau gate baru.
 
 R1-M5 dan R1-M15 menyimpan synthetic_ladder masing-masing, dengan hash unit
 di sel sumber. R3 di viewer tetap memakai fixture akun independen untuk menguji
