@@ -598,9 +598,13 @@ def test_revert_system_membaca_nilai_lama(tmp_path):
 @needs_pwsh
 @pytest.mark.parametrize("fault", ["", "unsynced", "missing", "sparse", "duplicate", "reversed",
                                    "bad_boot", "future_boot", "bad_source", "nan", "edge", "malformed",
-                                   "no_reboot", "short", "future_sample"])
+                                   "no_reboot", "short", "future_sample",
+                                   # Kontrol mutasi penerimaan 17 Des: batas keras 0,1 s walau config
+                                   # longgar, gap >600 s di tengah seri, boot di depan sampel pertama.
+                                   "loose_target", "gap_900", "gap_600", "boot_ahead"])
 def test_acceptance_otomatis(tmp_path, fault):
-    cfg, paths = write_config(tmp_path)
+    loose = [("TargetOffsetS     = 0.1", "TargetOffsetS     = 0.5")] if fault == "loose_target" else []
+    cfg, paths = write_config(tmp_path, replace=loose)
     (paths["State"] / "current.json").write_text(json.dumps(
         {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
     csv = paths["Evidence"] / "series.csv"
@@ -638,9 +642,18 @@ def test_acceptance_otomatis(tmp_path, fault):
         rows.pop()
     elif fault == "future_sample":
         rows[-1] = rows[-1].replace("2026-12-16T00:00:00", "2026-12-16T04:00:00")
+    elif fault == "loose_target":
+        rows[2] = rows[2].replace("0.01", "0.2")
+    elif fault == "gap_900":
+        del rows[100:102]
+    elif fault == "gap_600":
+        del rows[100]
+    elif fault == "boot_ahead":
+        rows[1:145] = [r.replace(",2026-12-15T00:00:00+00:00,", ",2026-12-15T00:30:00+00:00,") for r in rows[1:145]]
+        assert all(",2026-12-15T00:30:00+00:00," in r for r in rows[1:145])
     csv.write_text("\n".join(rows) + "\n")
     code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", csv, facts=compliant_facts())
-    if fault:
+    if fault not in ("", "gap_600"):
         assert code == 1 and re.search(r"^V1b\s+AUTO-FAIL", out, re.M), out
         return
     assert code == 0, out
