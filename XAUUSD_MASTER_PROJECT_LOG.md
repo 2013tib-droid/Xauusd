@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.99 | Updated: 18 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.01 | Updated: 18 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**18 Desember 2026 · v2.01 · [Data Qualification Dev](reports/b3_dev/README.md) · NO-GO.** Main c8b21da (#153), codex/b3-dev d32acb5, #154 f761b6b sebagai referensi. 245 rilis, 167 pasangan jadwal, 105/288 sel LENGKAP menurut validator, 183 UNKNOWN. B3 NOT_QUALIFIED. Nomor v2.00 dicadangkan integrator #152 yang masih draft saat penulisan. Tidak ada penerimaan IQA atau perubahan izin.
+
 **18 Desember 2026 · v1.99 · [Continuation A–D](reports/DELIVERY_CONTINUATION_ABCD_20261218.md) · NO-GO.** Main `ebd742908643abee07edc07e1651a7dfbfba9666` (#146) telah memuat #141–#147 (delta #144 lewat #145); 0 PR terbuka saat mulai. **Helipod sudah tersedia** (owner mengonfirmasi; Windows Server 2022, Singapura, 2 shared vCPU, RAM 8 GB, disk 80 GB); pengadaan selesai, kualifikasi/deployment resmi tetap BLOCKED karena S02/S03. Host bukan pengganti dan tidak ada pembelian/upgrade baru. NTP diagnostik lulus, B22 formal NOT RUN; L8 NOT RUN di Helipod, run laptop terakhir FAIL 3/30. VPS-SEC-01 tetap terbuka; gunakan prosedur interaktif owner §12.4, bukan tugas SYSTEM agen. K2 tetap `ba16a0ac5a84a590305cd4f7fc723da99b1a867f`; GitHub compare: main 13 commit di depan, termasuk fix config #147, K2 tidak otomatis dipindah. K4 masih menunggu persetujuan tertulis terikat SHA tersebut. #147 komentar pelaksana: rerun 93 PASS, dua kegagalan sebelumnya tidak terulang; CI main terbaru saat pemeriksaan masih berjalan. **D1**: viewer offline menampilkan R1-M5/R1-M15 ladder terpisah dari R3 (432 baris tiap sumber, R1 tidak mengarang metrik yang absen); 14 PASS/1 SKIP/0 FAIL Node lokal, laporan asli dan CI masih menunggu. Paket B (Claude VPS), C (Claude Cloud, PVA-01 metadata) dan D2 (Codex, artefak mock P8/riset sintetis) berupa handoff terpisah; belum dieksekusi. Tidak ada perubahan gate/ambang, pembukaan data atau izin baru. Fase 6 14/17, Progres 7 15/22, 8 NO-GO, 9 0/16 VERIFIED, 10 0/11 READY; B7 NOT ESTABLISHED, B8/B13 PIA.
 
 **18 Desember 2026 · v1.98 · [VPS ronde 5: penutupan VPS dan arsitektur ekonomis](reports/DELIVERY_VPS_DEPLOY_20261218.md) §12 · NO-GO.** Deployment produksi di VPS ini dihentikan (S02/S03, struktural). CI #145 lengkap 12 sukses/3 skip by design/0 gagal; review delta 7 berkas tanpa temuan pemblokir (peninjau sesi Claude). #145 merged (`ba16a0a`). **K2 = `ba16a0ac5a84a590305cd4f7fc723da99b1a867f`** (CI main 12/12 sukses, termasuk check wajib `uji`). K4: [teks pernyataan](reports/vps_deploy_20261218/ronde5/K4_PERNYATAAN_OWNER.txt) siap, belum ditandatangani. **VPS-CFG-01 ditutup** lewat PR terpisah (v1.97, `CONFIG_MISSING_KEYS`, 93 PASS native), config produksi disinkronkan. VPS-SEC-01: prosedur interaktif owner (§12.4); tugas SYSTEM tidak didaftarkan agen. Ukur CPU bersih tidak diulang. [Arsitektur ekonomis](reports/VPS_ARSITEKTUR_EKONOMIS_20261218.md): USD 10/20/30/50 tidak feasible untuk collector yang lolos gate; USD 100 feasible bersyarat; minimum indikatif ± USD 60–75 (Contabo VDS S Singapura dedicated + Windows, S03 tipis via partisi, perlu keputusan owner), Tencent S5 ± 90–110 lolos bersih. Gate dan ambang tidak berubah. Fase 6 14/17, Progres 7 15/22, Progres 8 NO-GO.
@@ -395,6 +397,8 @@ State Q10: `main` = `a2c1f48fbedab52a78e252d1a3b31f6b468ca140` (PR #70), 11 Dese
 Verdicts: Phase 04 **BLOCKED / NOT AUTHORIZED**; realtime pilot **NO-GO**; historical data **NOT QUALIFIED**; backup **NOT ESTABLISHED**; profitability **UNKNOWN**; signals, paper and live trading **NO-GO**.
 
 ## 3. Phase register
+**Delta v2.01 · Phase 04 BLOCKED.** Kalender Dev saja. B18 enam waktu acuan cocok, reproduksi privat M1 dan keputusan M15 tersisa. PVA-01 OPEN, B19-2021 dan B17 PENDING. [Tindakan provider, kustodian dan owner](reports/b3_dev/README.md).
+
 **Roadmap web v1.88 — Fase 6 terbuka · 14/17 selesai dalam kandidat #136 · NO-GO.** Lihat §2a. Nomor fase teknis di bawah mengikuti register asli.
 Delta 1.72 — P7-01 LOW ACCEPTED dengan 109 tes sintetis lulus. B7 NOT ESTABLISHED. Comparator B19-2021 HOLD karena bar tetangga parsial dan metadata tidak cocok masih dapat menghasilkan KONSISTEN. Feed belum diperoleh, B19-2021 PENDING, B19-2026 tersegel. IQA Q25 F1–F9 PASS sintetis pada #105, menunggu integrasi. Data NOT QUALIFIED, L5 dan Phase 04 BLOCKED.
 
@@ -416,6 +420,8 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+**18 Des 2026 · d32acb5 · B3.** 22 tes terarah lulus lokal (test_b3_dev dan test_kualifikasi_kalender). Atasi urutan rilis simultan. DOL 403, beda 90 menit BEA November 2021 dan known_at yang belum terbukti tetap terbuka. IQA perlu verifikasi kutipan, sensus dan waktu publikasi sebelum pemakaian.
+
 ### 17 Dec 2026 — Pre-VPS C/E (v1.83)
 - Rekonsiliasi #124 dan laporan E `d297846` pada draft #131, lihat §2. Bukti lokal native dilaporkan, review independen pending; MIG-E-01 sebelum S13, MIG-E-04 sebelum V6, B22 FAIL; tidak ada perubahan gate.
 
@@ -1141,6 +1147,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
 | 1.99 | 2026-12-18 | Continuation A–D: Helipod tersedia namun tidak qualified, K2 tetap, K4 pending, viewer offline R1 M5/M15 (14 PASS/1 SKIP), handoff B/C/D terpisah. NO-GO. |
+| 2.01 | 2026-12-18 | B3 Dev d32acb5, 105 sel BLS lengkap lokal. NO-GO. Koordinasikan dengan #152 v2.00. |
 | 1.98 | 2026-12-18 | VPS ronde 5: deploy di host lama dihentikan, CI/review #145, K2 aturan, teks K4, VPS-CFG-01 ditutup (v1.97 PR terpisah), prosedur firewall interaktif, arsitektur ekonomis USD 10–100. NO-GO. |
 | 1.97 | 2026-12-18 | VPS-CFG-01: deploy menolak config yang kehilangan kunci template (`CONFIG_MISSING_KEYS`), 2 tes. NO-GO. |
 | 1.96 | 2026-12-18 | VPS ronde 4: rekonsiliasi #142–#145, uji native delta 145 PASS, dry-run K2 S02/S03 GAGAL, deployment resmi dihentikan, solusi + biaya, VPS-CFG-01. NO-GO. |
