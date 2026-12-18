@@ -55,7 +55,7 @@ $started = New-Object System.Collections.Generic.List[object]
 function Check([bool]$ok, [string]$what) {
     if ($ok) { Write-Host "LULUS  $what" } else { Write-Host "GAGAL  $what"; $script:fail++ }
 }
-function History { $h = Join-Path $paths.State 'deploy-history.jsonl'; if (Test-Path $h) { Get-Content $h -Raw } else { '' } }
+function Get-DeployHistory { $h = Join-Path $paths.State 'deploy-history.jsonl'; if (Test-Path $h) { Get-Content $h -Raw } else { '' } }
 
 function Start-Dummy([string]$mode) {
     $marker = Join-Path $tmp "marker-$mode.txt"
@@ -81,8 +81,8 @@ try {
     Check ("$((Get-ScheduledTask -TaskPath '\QuantLab\' -TaskName 'Collector').State)" -eq 'Disabled') 'A: tugas \QuantLab\Collector nonaktif'
     Check ($a.Process.HasExited) 'A: proses collector berhenti'
     Check ((Get-Content $a.Marker -Raw).Trim() -eq 'graceful') 'A: collector menerima Ctrl+C dan keluar rapi (DEP-C-02 hosted)'
-    Check ((History) -match 'collector-graceful-stop') 'A: riwayat collector-graceful-stop'
-    Check ((History) -notmatch 'collector-hard-stop') 'A: tanpa hard stop'
+    Check ((Get-DeployHistory) -match 'collector-graceful-stop') 'A: riwayat collector-graceful-stop'
+    Check ((Get-DeployHistory) -notmatch 'collector-hard-stop') 'A: tanpa hard stop'
     Check (Test-Path (Join-Path $paths.State 'HALT')) 'A: latch HALT terpasang'
 
     # Start-QuantLabCollector harus menolak karena HALT (Enabled dipaksa true di salinan config).
@@ -107,7 +107,7 @@ try {
     $took = ((Get-Date) - $t0).TotalSeconds
     Check ($code -eq 0) "B: Stop -Apply exit 0 (dapat $code)"
     Check ($b.Process.HasExited) 'B: proses yang mengabaikan Ctrl+C tetap dihentikan'
-    Check ((History) -match 'collector-hard-stop') 'B: riwayat collector-hard-stop'
+    Check ((Get-DeployHistory) -match 'collector-hard-stop') 'B: riwayat collector-hard-stop'
     Check ($took -ge $StopTimeoutSeconds) ("B: menunggu batas waktu {0} dtk sebelum paksa ({1:N1} dtk)" -f $StopTimeoutSeconds, $took)
     Check (-not (Test-Path (Join-Path $paths.State 'HALT'))) 'B: tanpa -Latch tidak memasang HALT'
 } finally {
