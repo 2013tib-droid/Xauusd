@@ -17,7 +17,7 @@ collector pada hari pertama.
 | K1 | Penyedia, region, kelas (min 4 vCPU **non-burstable**, 8 GB, C: 80–100 GB, D: ≥ 100 GiB), anggaran | instans | runbook §0–1 |
 | K2 | `Candidate.Sha` = SHA40 merge PR pre-VPS acceptance delta di main (memuat MIG-E-01, S10b, `-Venv/-Node`) | S12–S13 dan V3 memakai SHA ini | log v1.79 OWN-20261215-01 |
 | K3 | Model sesi ManualLogon/AutoLogon | MT5 dan collector butuh sesi interaktif | runbook §8.2 |
-| K4 | Penerimaan MIG-E-01 (laporan acceptance delta §2) dan review #120 | prasyarat S13 dan V3 | checklist "Prasyarat masuk" |
+| K4 | Penerimaan MIG-E-01 ([laporan acceptance delta](../../../reports/DELIVERY_PRE_VPS_ACCEPTANCE_DELTA_20261218.md) §2) dan review #120 (§3) | prasyarat S13 dan V3 | checklist "Prasyarat masuk" |
 | K5 | Izin run L8 resmi baru di VPS (ref `OWN-YYYYMMDD-NN`) | V3 tidak boleh jalan tanpanya | runbook L8 |
 | K6 | Sumber klien OAuth VPS (a/b/c) | hanya bila V5 dijadwalkan; bukan hari pertama | OAUTH_RESTORE §1 |
 
