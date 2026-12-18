@@ -1,0 +1,5 @@
+PR #142 head 87daeeb2e2e24d4b6b98044d37a1be9b607861c0, VPS native WS2022, Py 3.12.10, PS 5.1 (XAUUSD_TEST_POWERSHELL=powershell.exe)
+suite: tools/owner/tests deployment/vps/tests tests/test_posix_only_isolation.py tests/test_regresi_windows_tzdata.py tests/realtime/test_phase_05c_r3_iqa_delta.py
+tests=181 failures=0 errors=0 skipped=7 time=330.078
+hasil: 174 passed, 5 skipped + 2 xfailed = 7 kasus terdokumentasi (W-NAT-07 x2, karakterisasi R3 x5); worktree bersih
+bukan approval; tinjauan independen dan K4 tetap keputusan owner

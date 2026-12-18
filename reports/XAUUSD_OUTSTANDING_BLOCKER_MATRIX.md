@@ -6,8 +6,8 @@
 |---|---|---|
 | VPS-K1-01 (HIGH) | dry-run S02 GAGAL 2 CPU logis, S03 GAGAL tanpa D: | keputusan owner K1-R; gate tidak dilonggarkan |
 | VPS-L8-01 (HIGH) | 10–11 jeda > 150 ms / 180 s, maks 331 ms, prioritas High, DPC ≈ 0 (diagnostik, IDE terbuka) | ukur bersih owner; L8 resmi hanya di host lolos K1/V1b dengan K4/K5 |
-| B22 / VPS-CLK-01 | NOT RUN formal; offset < 1 ms; `synced=False` karena kebijakan NTP penyedia | keputusan (a)/(b), seri 24 jam + reboot |
-| VPS-SEC-01 | firewall Windows OFF di semua profil | aktifkan bersama owner tanpa lockout |
+| B22 / VPS-CLK-01 | NOT RUN formal; offset < 1 ms; config server penyedia: S07b SESUAI, `synced=True` (diagnostik) | konfirmasi opsi (a), seri 24 jam + reboot dengan cek silang time.windows.com |
+| VPS-SEC-01 | firewall aktif 3 profil, RDP tetap terbuka, pengaman lockout | konfirmasi RDP baru; pembatasan IP sesudah konsol penyedia terverifikasi |
 | L8 / B8-B13 / B7 | NOT RUN / PIA / NOT ESTABLISHED | sama dengan v1.92 |
 
 **17 Desember · v1.92 · Pre-VPS Final A–D (PR kandidat) · NO-GO.** #136–#139 sudah masuk main (`5a8047e`). Tidak ada blocker operasional tertutup. [Handoff](DELIVERY_PRE_VPS_FINAL_ACCELERATION_20261217.md).

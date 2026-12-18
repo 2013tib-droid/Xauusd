@@ -164,6 +164,74 @@ hypervisor 218–331 ms, diagnostik), **VPS-CLK-01** MEDIUM (kebijakan NTP penye
    26 jam dengan satu reboot (V1b) → V0–V2 → L8 resmi dengan K5 (tanpa agen) → `nilai_bukti_l8.py` → IQA.
 3. V5 Drive (K6), V7 probe MT5 read-only dan V8 sesuai izin masing-masing.
 
+## 9. Ronde 2 — keputusan owner 18 Des (siang)
+
+Owner menyetujui: PR dari branch ini, aktivasi firewall dengan perlindungan lockout, UTC + Windows Update +
+reboot terkontrol pada Sabtu, dan menolak upgrade VPS sebelum ukur bersih. Gate S02/S03 dan ambang L8 tetap.
+
+### 9.1 VPS-SEC-01: firewall aktif (menunggu konfirmasi RDP baru)
+
+- Cadangan `netsh advfirewall export` + `rollback.ps1` di `C:\QuantLab\state\firewall\` (di luar repo).
+- Pengaman lockout: tugas SYSTEM sekali jalan `\QuantLab\FirewallDeadman` mematikan firewall 20 menit sesudah
+  aktivasi, kecuali dibatalkan sesudah owner berhasil membuka koneksi RDP **baru**.
+- Diterapkan: ketiga profil `Enabled`, inbound Block kecuali aturan allow, outbound Allow, log paket diblokir.
+  Aturan bawaan RDP (TCP/UDP 3389, Any) tetap aktif; sesi RDP berjalan tidak putus; HTTPS dan NTP tetap
+  terjangkau. Port yang kini tertutup dari publik: 445, 135, 139; WinRM 5985 hanya subnet lokal.
+- RDP **tidak** dibatasi ke IP owner: jalur alternatif (konsol penyedia) belum diverifikasi.
+  [Bukti](vps_deploy_20261218/firewall-sebelum-sesudah.txt).
+
+### 9.2 VPS-CLK-01: config server penyedia valid tanpa menyentuh kebijakan
+
+Salinan config diagnostik dengan `Time.NtpServers` = string kebijakan penyedia persis (tencentyun ×5, `0x1`) dan
+`SpecialPollInterval = 300` (nilai kebijakan):
+
+- S07/S07b dry-run **SESUAI**, sehingga S07b tidak menulis apa pun dan kebijakan penyedia tetap.
+- `Measure-QuantLabClock` 3 sampel: `synced=True` (dibaca dari `w32tm`, sumber `time4.tencentyun.com`),
+  offset 0,000050–0,000655 s ([CSV](vps_deploy_20261218/clock-series-diag.csv) asli tetap `False`;
+  [CSV config penyedia](vps_deploy_20261218/clk01-config-penyedia.csv)).
+- Sesuai runbook: template menandai NtpServers/SpecialPollInterval sebagai default usulan yang boleh diubah
+  owner (bukan nilai "terverifikasi"); ambang 0,1 s dan logika V1b tidak berubah.
+- **Batasan:** offset skrip diukur ke peer pertama (server penyedia, link-local), bukan referensi independen.
+  Usul: lampirkan cek silang `w32tm /stripchart` ke time.windows.com di awal, tengah dan akhir seri sebagai
+  bukti tambahan untuk IQA (pagi ini +0,000006…+0,000549 s). Penerapan ke config produksi menunggu
+  konfirmasi owner atas opsi (a).
+
+### 9.3 Dasar syarat 4 vCPU non-burstable (tanpa mengubah gate)
+
+| Komponen | Dasar | Sifat |
+|---|---|---|
+| non-burstable / bukan shared | DC-IQA-01 gagal 10/10 saat CPU penuh (v1.49), 3/30 idle dengan peramban (v1.79); VPS-L8-01 hari ini: jeda hypervisor 218–331 ms > 150 ms pada vCPU shared | **terbukti teknis** (mekanisme kontensi/jeda) |
+| angka 4 vCPU | DELIVERY_C §2: "vCPU cloud = hyperthread: 4 vCPU ≈ 2 core fisik (estimasi risiko)"; v1.74/v1.75: ruang untuk L8 + pytest + collector; burner L1/L2 = CPU logis/2 dan −1 | **kebijakan konservatif**: tidak ada uji yang menunjukkan 2 vCPU dedicated gagal |
+| 8 GB | Windows Server ±2,5–3,5 GB, puncak transformasi tick 1,5 GiB RSS, suite | estimasi terukur sebagian (v1.75) |
+
+Kesimpulan: gate S02 menggabungkan syarat teknis yang terbukti (tidak shared) dengan margin kebijakan (angka 4).
+Mengubah angka 4 memerlukan bukti native di host dedicated 2 vCPU dan keputusan owner; tidak dilakukan.
+
+### 9.4 Alternatif storage
+
+| Opsi | Memenuhi S03? | Catatan |
+|---|---|---|
+| Disk data tambahan ≥ 100 GiB NTFS sebagai D: | **ya**, langsung | satu-satunya opsi yang lolos gate tanpa perubahan arsitektur. Harga Helipod belum diketahui (perlu dicek di panel); pembanding pasar Indonesia ±Rp1.500/GB/bulan → 100 GB ≈ Rp150.000/bulan |
+| Data di C: (80 GB) | tidak | C: bebas ±50 GiB, gate sistem ≥ 40 GiB; staging 30 hari 93,7 GiB tidak muat |
+| Google Drive sebagai pengganti staging | tidak | journal collector ditulis lokal dulu; eviction sumber lokal butuh B7 ESTABLISHED + izin eviction (N-C9 hanya fixture sintetis). Drive tetap storage utama untuk arsip/backup sesudah settle, bukan staging |
+| Anggaran staging lebih kecil + Drive | belum | perubahan arsitektur `JournalBudgetMiB`/retensi perlu desain, IQA dan acceptance resmi; bukan sekarang |
+
+### 9.5 Tinjauan PR #142 (bukan approval)
+
+Sesi ini bukan penulis #142. Tes delta #142 dijalankan **native di VPS** pada head `87daeeb`:
+174 passed, 5 skipped + 2 xfailed (7 kasus terdokumentasi: W-NAT-07 ×2, karakterisasi R3 ×5), worktree bersih
+([ringkas](vps_deploy_20261218/pr142-native-ringkas.txt)). CI GitHub: 27 sukses, 3 skip, 1 job
+`lain (windows-latest)` masih berjalan saat pemeriksaan; belum ada review. Ini bukti pendukung untuk reviewer
+independen; K4 dan merge tetap keputusan owner. SHA kandidat (K2) baru dipatok sesudah merge #142.
+
+### 9.6 Disiapkan untuk owner (di luar repo, `C:\QuantLab\tools\`)
+
+- `UKUR CPU BERSIH.cmd` di desktop → `Ukur-CpuBersih.ps1`: menolak jalan bila Claude/VS Code/peramban/MT5/
+  python terbuka, tunggu 30 dtk, probe 300 dtk prioritas High + counter CPU/DPC/interrupt, SHA256SUMS.
+- `Pemeliharaan-Sabtu.ps1 -Tahap Sebelum|Reboot|Sesudah`: catat kondisi, `tzutil /s UTC`, pasang update tanpa
+  reboot otomatis, reboot 60 dtk yang bisa dibatalkan, catat sesudah. Zona waktu tidak diubah hari ini karena
+  pemicu pengaman firewall memakai jam lokal.
+
 ## Bukti
 
 Folder [`vps_deploy_20261218/`](vps_deploy_20261218/) (sudah disanitasi: tanpa IP publik VPS, nama host, kredensial
