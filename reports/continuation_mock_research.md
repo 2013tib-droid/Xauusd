@@ -42,9 +42,20 @@ atau penulisan checkpoint oleh verifier.
 
 ## Bukti dan batas
 
-13 tes metadata P10 lulus lokal dengan Python 3.12.14. Uji writer P8
-sedang berjalan. CI draft belum diverifikasi. Saat PAKET_C_JSON tersedia,
-tes memeriksa laporan aktual terhadap GITHUB_SHA. Tidak ada rerun R2 lokal.
+Draft [#151](https://github.com/2013tib-droid/Xauusd/pull/151). Python 3.12.14 lokal.
+
+- `python -m pytest -q tests/realtime/test_mock_receipt*.py` lulus 11 tes
+  dan 22 subtes dalam 688,33 detik, termasuk ringkasan M5 dan M15 di
+  memori. P8_OUTPUT_DIR tidak disetel. Penulisan file opsional belum
+  diuji. Ada peringatan deprecasi anyio/pytest dan Starlette/httpx.
+- `python -m pytest -q tests/test_synthetic_handoff.py` lulus 13 tes
+  metadata dalam 0,87 detik. Tidak ada rerun R2 lokal.
+- Pada commit `52115f9dd2f82dec3cf083e6a12379d30d504348` kedua workflow
+  INT-CAL lulus. [Situs & Uji](https://github.com/2013tib-droid/Xauusd/actions/runs/50290517335)
+  sudah melewati pembuatan JSON dan masih berjalan, demikian pula
+  [W-NAT](https://github.com/2013tib-droid/Xauusd/actions/runs/50290517269).
+  Tes dengan PAKET_C_JSON memeriksa laporan aktual terhadap GITHUB_SHA.
+  Lihat Checks pada HEAD draft untuk hasil terbaru.
 
 Pilot NO-GO, 0/16 VERIFIED, 0/11 READY, R4 FINAL_HOLDOUT_LOCKED.
 Tanpa historical backtest, akses holdout, collector nyata, eviction
