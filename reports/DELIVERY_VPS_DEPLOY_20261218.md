@@ -489,10 +489,11 @@ tidak berubah. Benchmark hardware tidak diulang (tidak bisa mengubah verdict S02
 
 | Butir | Hasil | Status |
 |---|---|---|
-| Login `gh` | device flow dimulai 15:58 CST (kode berlaku 15 menit); menunggu owner memasukkan kode di github.com/login/device | lihat §12.6 |
+| Login `gh` | dua kode device flow kedaluwarsa (15:58, 16:13); kode ketiga 16:29 CST dimasukkan owner. Akun `2013tib-droid`, admin | **selesai**; branch ronde 4–5 di-push, PR #146 |
 | CI #145 (head `abf8aa6`) | **12 sukses, 3 skip, 0 gagal** (API publik 15:55 CST). Skip sesuai desain: Pages `build`/`deploy` tidak jalan di PR, INT-CAL `regression` hanya push | lengkap |
 | Review #145 | diff tiga-titik 7 berkas dibaca ulang. `cache_bytes` mempertahankan semantik lama (link/non-regular → `RemoteError`) dalam ruang konstan; `stage_gzip` membuat target eksklusif dan mengecek digest hasil dekompresi **dan** sumber; Python CI 3.12 (`hashlib.file_digest` ≥ 3.11). Tidak ada gate, ambang, protokol Drive produksi atau eviction yang berubah. Nit terdokumentasi: kegagalan `stage_gzip` dapat meninggalkan berkas tidak sah (docstring + laporan). Native VPS ronde 4: 145 PASS | **tidak ada temuan pemblokir**; peninjau sesi Claude, bukan manusia |
-| K2 | disetujui owner secara prinsip: SHA main sesudah #145 di-merge dan semua check wajib lulus | lihat §12.6 |
+| Merge #145 | sudah di-merge akun owner 08:23:51 UTC (16:23 CST) sebelum panggilan merge sesi ini; review diposting sebagai komentar #145. Ruleset "Protect main": PR, 0 approval, check wajib `uji` | **merged**, merge `ba16a0a` |
+| K2 | disetujui owner secara prinsip: SHA main sesudah #145 di-merge dan semua check wajib lulus. CI main `ba16a0a`: **12/12 sukses** termasuk `uji` (wajib), Pages build/deploy, Windows synthetic core | **K2 = `ba16a0ac5a84a590305cd4f7fc723da99b1a867f`** |
 
 ### 12.2 K4: pernyataan untuk ditandatangani owner
 
@@ -540,6 +541,6 @@ karena eviction mati. Semua harga indikatif dan perlu dicek di situs resmi.
 
 ### 12.6 Status dan tindakan owner
 
-Tidak ada blocker operasional tertutup. VPS-CFG-01 ditutup (software). Fase 6 **14/17**, Progres 7 **15/22**, Progres 8
-NO-GO, 9 0/16, 10 0/11. Tindakan owner: (1) masukkan kode login GitHub; (2) tanda tangani K4; (3) K1-R: pilih D atau
+**K2 = `ba16a0ac5a84a590305cd4f7fc723da99b1a867f`** (main sesudah #145, CI 12/12 sukses). Tidak ada blocker operasional tertutup. VPS-CFG-01 ditutup (software). Fase 6 **14/17**, Progres 7 **15/22**, Progres 8
+NO-GO, 9 0/16, 10 0/11. Tindakan owner: (1) review/merge PR #146 dan PR VPS-CFG-01; (2) tanda tangani K4 untuk SHA K2; (3) K1-R: pilih D atau
 A sesudah cek harga resmi; (4) jalankan §12.4; (5) putuskan nasib sewa VPS sekarang.

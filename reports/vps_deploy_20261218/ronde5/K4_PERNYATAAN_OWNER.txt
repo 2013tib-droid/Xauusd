@@ -28,7 +28,8 @@ Saya, owner repositori di atas, menyatakan:
    backtest, holdout, eviction, atau pembelian layanan.
 
 5. Berlaku untuk SHA K2 (main sesudah merge #145 dengan semua check wajib lulus):
-   ________________________________________ (40 heksadesimal, diisi dari §12.6 laporan VPS)
+   ba16a0ac5a84a590305cd4f7fc723da99b1a867f
+   (main sesudah merge #145; CI main 12/12 sukses termasuk check wajib uji)
 
 Tanggal dan waktu (UTC): ______________________
 Owner: ______________________

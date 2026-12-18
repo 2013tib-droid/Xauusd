@@ -8,9 +8,9 @@
 | VPS-L8-01 (HIGH) | ukur bersih sengaja tidak diulang | NOT RUN; tidak relevan untuk verdict host lama | L8 resmi di host K1 baru |
 | VPS-SEC-01 (MEDIUM) | firewall OFF; tugas SYSTEM tidak didaftarkan agen | TIDAK TERVERIFIKASI | prosedur interaktif owner §12.4, atau hentikan sewa host |
 | VPS-CFG-01 (LOW) | `CONFIG_MISSING_KEYS` + 2 tes, 93 PASS native; config produksi disinkronkan | **DITUTUP** (PR terpisah, merge menunggu) | — |
-| K2 | aturan: SHA main sesudah merge #145 + check wajib lulus | lihat laporan §12.6 | catat SHA lengkap |
+| K2 | main sesudah merge #145, CI 12/12 sukses | **`ba16a0ac5a84a590305cd4f7fc723da99b1a867f`** | — (dipakai K4 dan S12 host baru) |
 | K4 | teks `OWN-20261218-K4` siap | menunggu tanda tangan owner | pernyataan tertulis |
-| #145 | CI 12/3 skip/0 gagal; review tanpa temuan pemblokir | lihat laporan §12.6 | — |
+| #145 | CI 12/3 skip/0 gagal; review tanpa temuan pemblokir | **merged** `ba16a0a` | — |
 | B22 / V0–V8 / L8 / B8-B13 / B7 | tidak berubah | NOT RUN / NOT RUN / NOT RUN / PIA / NOT ESTABLISHED | host K1 baru |
 
 **18 Desember · v1.96 · VPS ronde 4 · NO-GO, deployment resmi dihentikan.** Tidak ada blocker tertutup. [Laporan §11](DELIVERY_VPS_DEPLOY_20261218.md).
