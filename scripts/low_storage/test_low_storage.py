@@ -286,3 +286,105 @@ def test_archive_publication_restart_privacy_and_retention(workspace):
 
 def root_files_present(raw, commitment):
     return len(list(raw.glob("*.receipt"))) == len(list(commitment.glob("*.committed"))) == 24
+
+
+@pytest.mark.parametrize("keep", [3, 7, 14])
+@pytest.mark.parametrize("outage", [0, 7, 14])
+def test_synthetic_lifecycle(workspace, keep, outage):
+    from scripts.low_storage.offline_stage import restored_digest, stage_gzip
+
+    mock, drive, archive = setup_archive(workspace)
+    policy = workspace.admit(workspace.dest)
+    journal, pending, verified = {}, {}, set()
+
+    def offline(*args):
+        raise ConnectionError
+
+    def publish(day):
+        source, packed, original, key = pending[day]
+        record = archive._put(packed, key, packed.stat().st_size, key, lambda: None,
+                              journal, f"fixture-{day}")
+        with drive.replay_cache(record, policy, maximum=GB) as restored:
+            assert digest(restored) == key
+            assert restored_digest(restored) == original == digest(source)
+        verified.add(day)
+        del pending[day]
+
+    # Model complete UTC days. Eligibility is a hypothetical age + evidence
+    # filter only, never authorization to evict or a substitute for custody.
+    def candidates(now, online, independent):
+        if not online:
+            return set()
+        return {day for day in verified & independent if now - day >= keep}
+
+    total = keep + outage
+    backups = set()
+    for day in range(total):
+        source = workspace.raw / f"{day}.csv"
+        source.write_bytes(f"{day},1930.01,1930.09\n".encode() * 256)
+        original = digest(source)
+        backup = workspace.state / f"{day}.copy"
+        backup.write_bytes(source.read_bytes())
+        assert digest(backup) == original
+        backups.add(day)
+        packed = workspace.dest / f"{day}.gz"
+        key = stage_gzip(source, packed, original)
+        assert packed.stat().st_size < source.stat().st_size
+        pending[day] = source, packed, original, key
+        if day < keep:
+            publish(day)
+        else:
+            mock.hook = offline
+            with pytest.raises(Retryable):
+                publish(day)
+            assert not candidates(day + 1, False, backups)
+            assert len(pending) == day + 1 - keep
+
+    assert len(mock.objects) == keep
+    mock.hook = lambda *_: None
+    assert not candidates(total, True, backups) & pending.keys()
+    for day in sorted(pending):
+        publish(day)
+    assert not candidates(total, True, set())
+    assert candidates(total, True, backups) == set(range(outage + 1))
+    assert len(mock.objects) == total == len(verified)
+    assert {p.name for p in workspace.cache.iterdir()} <= {".capture.lock"}
+    for day in range(total):
+        assert restored_digest(workspace.dest / f"{day}.gz") == digest(workspace.raw / f"{day}.csv")
+
+
+def test_stage_rejects_bad_manifest_and_overwrite(workspace):
+    from scripts.low_storage.offline_stage import stage_gzip
+
+    source, target = workspace.raw / "input", workspace.dest / "copy.gz"
+    source.write_bytes(b"fixture")
+    with pytest.raises(ValueError, match="integrity"):
+        stage_gzip(source, target, "0" * 64)
+    with pytest.raises(FileExistsError):
+        stage_gzip(source, target, digest(source))
+    assert source.read_bytes() == b"fixture"
+
+
+def test_cache_accounting(workspace):
+    from scripts.low_storage.drive import cache_bytes
+
+    for i in range(100):
+        (workspace.cache / str(i)).write_bytes(bytes(i))
+    assert cache_bytes(workspace.cache) == 4950
+    (workspace.cache / "directory").mkdir()
+    with pytest.raises(RemoteError, match="regular"):
+        cache_bytes(workspace.cache)
+
+
+def test_corrupt_restore_never_reaches_verification(workspace):
+    mock, drive, archive = setup_archive(workspace)
+    source = workspace.raw / "original"
+    source.write_bytes(b"synthetic closed file")
+    key = digest(source)
+    record = archive._put(source, key, source.stat().st_size, key, lambda: None, {}, "fixture-bad")
+    mock.read_corruption = True
+    with pytest.raises(RemoteError):
+        with drive.replay_cache(record, workspace.admit(workspace.dest), maximum=GB):
+            pytest.fail("Corrupt data reached eligibility check")
+    assert digest(source) == key
+    assert not (workspace.cache / key).exists()
