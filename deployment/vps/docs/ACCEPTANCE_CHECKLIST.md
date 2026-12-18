@@ -43,6 +43,20 @@ AUTO-PASS bukan penerimaan native.
 - **V6:** izin owner terpisah (N-C9, manifest owner, restore lintas mesin) sesuai log v1.79.
 - **V7:** izin probe read-only; terminal login demo oleh owner.
 
+### V3 di VPS: perintah
+
+Venv lock S13 dipakai untuk semua langkah, termasuk suite penuh langkah 3 (tanpa pip install), dan
+dist dibangun dengan Node S10b. Tanpa `-Node`, langkah 3 berhenti di build dist (tidak melewati tes).
+
+```powershell
+$c = Import-PowerShellDataFile C:\QuantLab\config\vps.config.psd1
+$short = $c.Candidate.Sha.Substring(0,12)
+Set-Location (Join-Path $c.Paths.Worktrees $short)
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\l8_tanpa_agen.ps1 `
+  -Sha $c.Candidate.Sha -Venv (Join-Path $c.Paths.Venvs $short) -Node $c.Node.InstallDir `
+  -ReviewRef "<review #120/DC-IQA-01>" -EdrL8Ref "<izin run L8 owner>"
+```
+
 ## Catatan host VPS yang berbeda dari laptop
 
 - Gate charger di `preflight_native.ps1` membaca `PowerLineStatus`. Di VM tanpa baterai nilainya biasanya

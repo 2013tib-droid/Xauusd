@@ -74,7 +74,10 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install pytest==9.2.0
+      # L8-ANL-01: tes *> PowerShell asli wajib jalan (bukan skip) di runner Windows.
       - run: python -m pytest -v -rfEs -p no:cacheprovider tools/owner/tests tests/test_analisis_l8_log.py
+        env:
+          XAUUSD_REQUIRE_PS: powershell,pwsh
 
   # Regresi Windows tests/ + tools/owner/tests lewat perintah owner (PowerShell 5.1,
   # Python 3.12.10, build dashboard seperti CI). Error koleksi = gagal. tests/realtime

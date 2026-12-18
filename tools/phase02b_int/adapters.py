@@ -4,6 +4,7 @@ import hashlib
 import io
 import re
 import zipfile
+from importlib import resources
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
@@ -76,10 +77,13 @@ class Source:
             if self.timezone != "UTC":
                 if not re.fullmatch(r"[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*", self.timezone):
                     raise ValueError("invalid source timezone")
+                # A tzdata folder such as ``America`` is not a zone. Opening it raises
+                # IsADirectoryError on POSIX but PermissionError on Windows, so check
+                # the resource type first instead of relying on the platform error.
+                if not resources.files("tzdata.zoneinfo").joinpath(*self.timezone.split("/")).is_file():
+                    raise ValueError("unknown source timezone")
                 try:
                     pinned_zone(self.timezone)
-                # Nama folder tzdata (mis. "America") bukan zona. Linux melempar
-                # IsADirectoryError, Windows PermissionError; keduanya tetap ditolak.
                 except (FileNotFoundError, IsADirectoryError, PermissionError) as error:
                     raise ValueError("unknown source timezone") from error
         else:
