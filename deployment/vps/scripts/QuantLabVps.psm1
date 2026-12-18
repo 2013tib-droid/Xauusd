@@ -34,11 +34,33 @@ function Test-QlSecretText {
     return $false
 }
 
+function Get-QlMissingConfigKey {
+    <#
+      VPS-CFG-01. Mengembalikan jalur kunci (mis. 'Node', 'Node.Sha256') yang ada di template tetapi tidak ada
+      di config. Hanya kunci yang diperiksa, nilainya tidak. Kunci tambahan di config dibiarkan.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][hashtable]$Template,
+        [Parameter(Mandatory = $true)][hashtable]$Config,
+        [string]$Prefix = ''
+    )
+    foreach ($key in @($Template.Keys | Sort-Object)) {
+        $path = if ($Prefix) { "$Prefix.$key" } else { "$key" }
+        if (-not $Config.ContainsKey($key)) { $path; continue }
+        if ($Template[$key] -is [hashtable]) {
+            if ($Config[$key] -is [hashtable]) { Get-QlMissingConfigKey -Template $Template[$key] -Config $Config[$key] -Prefix $path }
+            else { $path }
+        }
+    }
+}
+
 function Initialize-QlContext {
     param(
         [Parameter(Mandatory = $true)][string]$ConfigPath,
         [switch]$Apply,
-        [string]$RepoRoot = ''
+        [string]$RepoRoot = '',
+        # Bila diisi: config wajib memuat semua kunci template SHA yang sama (VPS-CFG-01).
+        [string]$TemplatePath = ''
     )
     if (-not (Test-Path -LiteralPath $ConfigPath)) { throw "CONFIG_NOT_FOUND $ConfigPath" }
     $raw = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ConfigPath).Path)
@@ -47,6 +69,13 @@ function Initialize-QlContext {
     if (Test-QlSecretText $code) { throw 'CONFIG_REFUSED_SECRET_PATTERN (config tidak boleh memuat kredensial atau email)' }
     $cfg = Import-PowerShellDataFile -LiteralPath $ConfigPath
     if ($cfg.SchemaVersion -ne 1) { throw "CONFIG_SCHEMA_UNSUPPORTED $($cfg.SchemaVersion)" }
+    if ($TemplatePath) {
+        if (-not (Test-Path -LiteralPath $TemplatePath)) { throw "CONFIG_TEMPLATE_NOT_FOUND $TemplatePath" }
+        $missing = @(Get-QlMissingConfigKey -Template (Import-PowerShellDataFile -LiteralPath $TemplatePath) -Config $cfg)
+        if ($missing.Count -gt 0) {
+            throw ("CONFIG_MISSING_KEYS {0} (salin blok yang hilang dari {1}; nilai lain tidak berubah)" -f ($missing -join ', '), $TemplatePath)
+        }
+    }
 
     $factsFile = $env:QUANTLAB_VPS_FACTS
     $facts = $null

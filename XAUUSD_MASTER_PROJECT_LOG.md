@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 1.95 | Updated: 18 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 1.97 | Updated: 18 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**18 Desember 2026 · v1.97 · VPS-CFG-01 ditutup (PR terpisah) · NO-GO.** `Deploy-QuantLabVps.ps1` kini membandingkan kunci config dengan `vps.config.example.psd1` dari SHA yang sama sebelum langkah pertama dan berhenti dengan `CONFIG_MISSING_KEYS <kunci>`. Sebelumnya config produksi dari template `29c9f44` (tanpa blok `Node`) baru gagal di S10b dengan `Cannot bind argument to parameter 'Path'`. Hanya kunci yang dicek, kunci tambahan dibiarkan. 2 tes baru, suite `deployment/vps/tests` 93 PASS native VPS (pwsh 7, Python 3.12.10); mutan tanpa pemeriksaan membuat kedua tes gagal. Config produksi VPS lama disinkronkan (hanya blok `Node` ditambah, cadangan `vps.config.psd1.pra-cfg01-20261218-160628.bak`). Tidak ada gate, ambang, nilai config, atau langkah deploy yang diubah. Host tetap tidak layak (S02/S03).
+
 **18 Desember 2026 · v1.95 · [Implementasi efisiensi](reports/RESOURCE_IMPLEMENTATION.md) · NO-GO.** 9 skenario sintetis retensi 3/7/14 hari × gangguan Drive 0/7/14 hari lulus. Scan cache lebih hemat CPU dan RAM di Linux, gzip opsional untuk salinan riset. Eviction produksi mati. v1.94 dicadangkan untuk laporan VPS yang dirujuk owner, nomor belum terverifikasi di #142. Hasil hosted #142 tidak membuktikan V0–V8. L8 native VPS belum diuji, 150 ms dan 0/30 tetap wajib. Minimum operasional belum terbukti.
 
 **18 Desember 2026 · v1.93 · [Resource Optimization Sprint](reports/RESOURCE_OPTIMIZATION.md) · NO-GO.** Basis #141. Minimum 4 dedicated vCPU / 8 GB, C dan D bebas 40 dan 100 GiB. Dua vCPU gagal S02. Staging 7+7 hari gangguan Drive membutuhkan 54,98 GiB menurut model sebelum floor S03. Ruang kumulatif, eviction mati. Riset terpisah. Analisis log L8 offline per baris, 6 tes sintetis lulus. Tanpa perubahan gate, izin atau progres operasional.
@@ -1126,6 +1128,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 1.97 | 2026-12-18 | VPS-CFG-01: deploy menolak config yang kehilangan kunci template (`CONFIG_MISSING_KEYS`), 2 tes. NO-GO. |
 | 1.95 | 2026-12-18 | Lifecycle sintetis, scan cache satu lintasan dan staging gzip offline. NO-GO. |
 | 1.94 | — | Referensi laporan VPS dari owner, versi belum terkonfirmasi pada branch #142. |
 | 1.93 | 2026-12-18 | Resource Optimization Sprint, 16 skenario storage dan pembaca log L8 hemat memori. NO-GO. |

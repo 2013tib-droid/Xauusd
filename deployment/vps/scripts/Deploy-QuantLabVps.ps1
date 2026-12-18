@@ -32,7 +32,8 @@ foreach ($step in $Only) {
 }
 $ConfigPath = (Resolve-Path -LiteralPath $ConfigPath).Path
 $repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
-$ctx = Initialize-QlContext -ConfigPath $ConfigPath -Apply:$Apply -RepoRoot $repoRoot
+$template = Join-Path (Split-Path -Parent $PSScriptRoot) 'config\vps.config.example.psd1'
+$ctx = Initialize-QlContext -ConfigPath $ConfigPath -Apply:$Apply -RepoRoot $repoRoot -TemplatePath $template
 $cfg = $ctx.Config
 $P = $cfg.Paths
 $user = $cfg.Account.ServiceUser
