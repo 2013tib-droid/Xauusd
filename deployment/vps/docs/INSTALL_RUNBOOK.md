@@ -135,17 +135,59 @@ Lihat [rollback](ROLLBACK_DECOMMISSION.md). Pertahankan bootstrap sampai verifik
 
 ## 6. MT5 (owner, interaktif, login sebagai `quantlab`)
 
-1. Unduh installer MT5 dari situs broker. Periksa tanda tangan: `Get-AuthenticodeSignature .\*.exe`
-   harus `Valid` dengan subjek MetaQuotes.
-2. Pasang ke `C:\QuantLab\mt5`. Jalankan `C:\QuantLab\mt5\terminal64.exe /portable` (data dir di dalam folder
-   instalasi, path deterministik).
+**Periksa sesi RDP.** Jalankan `whoami` di PowerShell pada VPS. Jika hasilnya `NAMA-VPS\administrator`,
+tutup jendela RDP dengan **X** lalu pilih **Disconnect**. **Jangan pilih Sign out** karena seri jam B22
+berjalan di sesi Administrator. Dari komputer owner, buka kembali Remote Desktop Connection (`mstsc`)
+ke VPS yang sama, pilih **More choices → Use a different account**, lalu masuk sebagai `.\quantlab`.
+Jalankan `whoami` lagi dan pastikan hasilnya `NAMA-VPS\quantlab` (sesuai nama mesin).
+
+1. Unduh installer MT5 dari situs broker. Sebelum menjalankannya, periksa berkas yang diunduh
+   (sesuaikan nama dan lokasi bila berbeda).
+
+   ```powershell
+   Get-AuthenticodeSignature -LiteralPath "$env:USERPROFILE\Downloads\mt5setup.exe" |
+       Select-Object Status, @{Name='Subjek'; Expression={$_.SignerCertificate.Subject}}
+   ```
+
+   Lanjut hanya jika `Status` adalah `Valid` dan subjek sertifikat menunjukkan MetaQuotes.
+
+2. Jalankan installer. Jika tersedia pilihan folder, pilih `Mt5.InstallDir` (`C:\QuantLab\mt5`).
+   Jika installer XM langsung memasang ke `C:\Program Files\MetaTrader 5` seperti pada
+   [Helipod, 19 Desember 2026 (v2.07)](../../../reports/fase6_20261219/LAPORAN_APPLY_REBOOT_MT5_20261219.md), tutup MT5 bila terbuka otomatis,
+   lalu salin seluruh folder ke `Mt5.InstallDir`.
+
+   ```powershell
+   robocopy 'C:\Program Files\MetaTrader 5' 'C:\QuantLab\mt5' /E
+   if ($LASTEXITCODE -ge 8) { throw 'Penyalinan MT5 gagal' }
+   ```
+
+   Untuk kedua cara instalasi, periksa ulang tanda tangan terminal di folder tujuan.
+
+   ```powershell
+   Get-AuthenticodeSignature -LiteralPath 'C:\QuantLab\mt5\terminal64.exe' |
+       Select-Object Status, @{Name='Subjek'; Expression={$_.SignerCertificate.Subject}}
+   ```
+
+   **Berhenti** jika status bukan `Valid` atau penanda tangan bukan MetaQuotes. Jika keduanya sesuai,
+   jalankan terminal dari folder tujuan sebagai `quantlab`.
+
+   ```powershell
+   & 'C:\QuantLab\mt5\terminal64.exe' /portable
+   ```
+
+   Pastikan terminal terbuka dan **File → Open Data Folder** mengarah ke `C:\QuantLab\mt5`.
+   Hanya setelah pemeriksaan ini berhasil, uninstall instalasi XM di `C:\Program Files\MetaTrader 5`
+   bila ada. Jika tidak ada entri uninstall atau masih ada sisa berkas, pastikan folder itu hanya berisi
+   salinan lama sebelum menghapusnya. Jangan hapus `Mt5.InstallDir`.
+
 3. Login **akun demo** (`XMGlobal-MT5 2`) diketik owner. Investor password bila tersedia. Keputusan
    "simpan password" ada pada owner dan berlaku hanya di profil terminal.
 4. Tools → Options → Expert Advisors: **Algo Trading OFF**, centang **Disable automatic trading via external
    Python API**. Market Watch: simbol `GOLD` terlihat.
 5. Catat build terminal (Help → About) ke bukti. Build tidak bisa dipatok karena terminal memperbarui diri.
 6. Tutup MT5 di semua sesi sebelum V2. Probe V7 memerlukan izin terpisah.
-7. Kembali ke Administrator. Verifikasi S14 dan rencana S15 dengan skrip dari worktree kandidat.
+7. Putuskan koneksi RDP, sambungkan kembali ke sesi Administrator dan cek `whoami`.
+   Verifikasi S14 dan rencana S15 dengan skrip dari worktree kandidat.
 
 ```powershell
 $cfg = 'C:\QuantLab\config\vps.config.psd1'
