@@ -1,4 +1,12 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.03, 19 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.04, 19 December 2026)
+
+**19 Desember · v2.04 · Ukur CPU bersih dan K2/K4 · NO-GO.** Tidak ada blocker tertutup.
+
+| Butir | Status kini | Tindakan |
+|---|---|---|
+| VPS-L8-01 | Terbuka. Run 1 (Normal): 2 jeda > 150 ms hanya dalam 16 s reconnect RDP; run 2 (High): 0 celah ≥ 20 ms dalam 300 s; tidak terlihat steal | L8/V3 memutuskan; saat V3 IDE/agen tertutup, tanpa reconnect RDP |
+| K2 / K4 | **K2 = `44b41c8` ditetapkan owner.** K4 disetujui untuk SHA itu, menunggu konfirmasi nomor (disebut OWN-20261218-K4; teksnya OWN-20261219-K4) | Owner mengonfirmasi nomor; lalu K5 |
+| Probe `probe_jeda_cpu.py` | Bug prioritas High diperbaiki + tes regresi | — |
 
 **19 Desember · v2.03 · Fase 6 native Helipod · NO-GO.** [Laporan](fase6_20261219/LAPORAN_FASE6_B22_L8_20261219.md). Tidak ada blocker tertutup.
 
@@ -7,9 +15,9 @@
 | VPS-K1-01 S03 | Dry-run native: di ambang (45,9 GiB GAGAL, 46,009 GiB SESUAI); pasca-Apply diperkirakan ±40 GiB | Owner memutuskan ruang (bebaskan + perluas, atau revisi ambang lewat PR) |
 | S14 MT5 | GAGAL (belum dipasang) | Owner sesudah `-Apply` |
 | VPS-SEC-01 RDP | **Terbuka; pembatasan ditunda atas keputusan owner, risiko diterima** (19 Des). Firewall ON, RDP Any, brute-force ±880/10 menit | Runbook owner §A saat owner memutuskan; rotasi sandi/lockout terpisah |
-| VPS-L8-01 | Terbuka. Ukur bersih 19 Des: 2 jeda > 150 ms hanya dalam 16 s reconnect RDP; 284 s sepi tanpa jeda > 100 ms (prioritas Normal karena bug probe, sudah diperbaiki). Run 2 High: 0 celah ≥ 20 ms dalam 300 s | L8/V3 memutuskan; jangan reconnect RDP saat V3 |
+| VPS-L8-01 | Terbuka; ukur bersih disiapkan | Runbook owner §B |
 | B22 | Seri berjalan sejak 03:23:58 UTC, belum ada reboot | Runbook owner §C, analisis sesudah ≥ 24 jam |
-| K2 / K4 | **K2 = `44b41c8` ditetapkan owner.** K4 disetujui untuk SHA itu, menunggu konfirmasi nomor (disebut OWN-20261218-K4; teksnya OWN-20261219-K4) | Owner mengonfirmasi nomor K4; lalu K5 |
+| K2 / K4 | Usulan K2 `44b41c8` (uji sukses, tree = head #158); teks OWN-20261219-K4 siap, belum ditandatangani | Owner menetapkan K2 dan menyatakan K4 |
 | L8 / B8-B13 | NOT RUN / PIA | K4, K5, `-Apply`, preflight ≥ 40 GiB |
 | Ruang C: | Daftar per item: rendah ≈ 3,24 GiB; semua item tetap < 46 GiB pasca-Apply | Owner menyetujui per ID; perluasan disk atau keputusan gate |
 
