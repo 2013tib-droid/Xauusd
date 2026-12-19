@@ -36,7 +36,8 @@ param(
   [switch]$TanpaBeban,
   [switch]$TanpaSuitePenuh,
   # VPS: folder Node S10b untuk build dist di langkah 3. Langkah 3 memakai -Venv yang sama (lock S13).
-  [string]$Node = ''
+  [string]$Node = '',
+  [switch]$KontrolHelipod
 )
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
@@ -102,6 +103,12 @@ function Invoke-Run([string]$tag, [string[]]$targets) {
 }
 
 # ---- 1. Tertarget, tenang ---------------------------------------------------
+$kontrolFails = 0
+if ($KontrolHelipod) {
+  if ($Ulang -ne 30 -or $Sha -ne '44b41c81c2172cb1db05a3d9117e4f86cee7ca30') { throw 'Perlu K2 dan 30 run' }
+  . "$PSScriptRoot\kontrol_helipod.ps1"
+  Initialize-Kontrol
+}
 Say "Langkah 1a: lifecycle L8"
 $r = Invoke-Run 'idle-lifecycle' @('tests/realtime/test_phase_05c_l8_lifecycle.py')
 $okLifecycle = ($r.Code -eq 0 -and $r.Orphans -eq 0)
@@ -113,9 +120,16 @@ for ($i = 1; $i -le 3; $i++) {
 }
 $fails = 0
 for ($i = 1; $i -le $Ulang; $i++) {
+  if ($KontrolHelipod -and $i -le 10) {
+    $kontrolFails += Invoke-Kontrol $i
+  }
+  if ($KontrolHelipod) { $summary.Add("idle-dciqa-$i start=$([datetime]::UtcNow.ToString('o'))") }
   Say "Langkah 1c: DC-IQA-01 run $i/$Ulang"
   $r = Invoke-Run "idle-dciqa-$i" @($dciqa)
   if ($r.Code -ne 0 -or $r.Orphans -ne 0) { $fails++ }
+}
+if ($KontrolHelipod) {
+  $summary.Add("kontrol_gagal=$kontrolFails/10 diskriminatif=$($kontrolFails -gt 0)")
 }
 $step1 = $okLifecycle -and $okSpawn -and ($fails -eq 0)
 $summary.Add("LANGKAH1 lifecycle=$okLifecycle spawn=$okSpawn dciqa_gagal=$fails/$Ulang lulus=$step1")
@@ -169,5 +183,6 @@ Get-ChildItem $evidence -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach
 } | Out-File -Encoding ascii (Join-Path $evidence 'SHA256SUMS.txt')
 Say "Artefak: $evidence (basetemp tidak dihapus: $tempRoot)"
 Say "Kirim seluruh folder bukti. L8 PASS hanya ditetapkan lewat review independen + keputusan owner."
+if ($KontrolHelipod -and $kontrolFails -eq 0) { Say 'Kontrol tidak diskriminatif'; exit 1 }
 if (-not $step1 -or -not $safety) { exit 1 }
 exit 0
