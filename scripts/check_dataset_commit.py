@@ -39,6 +39,7 @@ for item in filter(None, tracked):
             "reports/fase6_20261219/bukti/b22-clock-series-awal.csv",
             "reports/fase6_20261219/bukti/b22-clock-crosscheck-awal.csv",
             "reports/fase6_20261219/bukti/probe-bersih-20261219-121306/counter.csv",
+            "reports/fase6_20261219/bukti/probe-bersih-20261219-123706/counter.csv",
             # B3 Dev 20261218: manifest provenans jadwal rilis makro (URL, SHA-256,
             # kutipan header), bukan data harga pasar.
             "reports/b3_dev/census.csv",

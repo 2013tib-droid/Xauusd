@@ -173,6 +173,7 @@ Historical backtest, pilot, holdout, order dan trading tetap **NO-GO**.
 |---|---|
 | [OWNER_RUNBOOK_20261219.md](OWNER_RUNBOOK_20261219.md) | Langkah owner: A RDP, B CPU, C reboot B22 || [K4_PERNYATAAN_OWNER_44b41c8.txt](K4_PERNYATAAN_OWNER_44b41c8.txt) | Usulan K2 `44b41c8` dan teks K4 baru (draf) |
 | [DAFTAR_DISK_20261219.md](DAFTAR_DISK_20261219.md) | Daftar ruang yang bisa dibebaskan, per item |
+| [K2_K4_PERNYATAAN_OWNER_20261219.txt](K2_K4_PERNYATAAN_OWNER_20261219.txt) | Kutipan pernyataan owner K2/K4 dan statusnya |
 
 | `Ukur-CpuBersih.ps1`, `Mulai-SeriJam.ps1`, `Cek-SilangJam.ps1` | Salinan skrip aktif di `C:\QuantLab\tools` |
 | `bukti/` | Log dry-run, plan JSON, verifikasi RDP tersanitasi, sampel ruang C:, config uji, CSV awal B22 |
@@ -260,3 +261,47 @@ mewakili kondisi L8.
 **Pemantauan B22 (sampai 04:27:58 UTC):** 14 sampel, 0 tidak sinkron, offset −0,343 sampai +0,542 ms. Cek silang:
 time.windows.com 14/14 terukur, maks |offset| 2,01 ms; pool.ntp.org 12/14 terukur, maks 6,07 ms. Kedua proses berjalan
 (PID 5284, 8636), termasuk selama probe. Belum ada reboot.
+
+## 12. Probe kedua (prioritas High) dan pernyataan K2/K4
+
+### 12.1 Ukur CPU bersih run 2
+
+Dijalankan owner dengan skrip yang sudah diperbaiki (sha256 `2969c2aa…`). Probe berjalan 04:37:37–04:42:37 UTC
+(12:37:37–12:42:37 waktu host). Bukti di [bukti/probe-bersih-20261219-123706/](bukti/probe-bersih-20261219-123706/);
+SHA256SUMS bawaan diverifikasi ulang dan keempat berkas cocok.
+
+| Ukuran | Run 1 (Normal, §11) | **Run 2 (High)** |
+|---|---:|---:|
+| `prioritas_tinggi` | false (bug) | **true** |
+| Celah > 20 / > 50 / > 100 / > 150 ms | 29 / 9 / 4 / 2 | **0 / 0 / 0 / 0** |
+| Maks | 259,3 ms | **< 20 ms** (ambang catat) |
+| CPU guest rata / maks | 54,0 / 100% | 53,4 / 86,0% |
+| Antrean prosesor maks | 40 | 22 |
+| DPC / interrupt maks | 0,78 / 0,39% | 1,55 / 0,78% |
+| Event RDP (LSM), Defender, System dalam jendela | reconnect 12:14 | **tidak ada** |
+
+Puncak CPU 86% (12:37:59) dan antrean 21–22 (12:40:20) terjadi tanpa celah. Puncak 12:37:59 bertepatan dengan sampel seri
+jam B22 (04:37:59 UTC).
+
+**Interpretasi (karakterisasi, bukan L8):**
+- Pada prioritas High tidak ada satu pun celah ≥ 20 ms dalam 300 s, walaupun guest sedang sibuk. Dalam jendela ini
+  **tidak terlihat CPU diambil hypervisor (steal) ≥ 20 ms**. Gabungan run 1 dan 2 menunjukkan bahwa jeda > 100 ms yang
+  pernah terukur berasal dari kontensi di dalam guest (IDE/agen pada 18 Des, reconnect RDP pada run 1), yang menimpa
+  proses berprioritas Normal.
+- Proses L8 berjalan di prioritas Normal, jadi risiko kontensi guest tetap ada. Syarat V3: tutup IDE, agen dan peramban,
+  jangan connect atau reconnect RDP selama run, dan pertimbangkan jendela tanpa pemindaian Defender terjadwal.
+- Batas: dua jendela 5 menit pada vCPU shared. Beban tetangga bisa berubah sesuai jam dan hari. **VPS-L8-01 tetap
+  terbuka**; hanya L8/V3 (150 ms, 0/30) yang memutuskan.
+
+### 12.2 Pernyataan owner K2/K4
+
+Kutipan dan status dicatat di [K2_K4_PERNYATAAN_OWNER_20261219.txt](K2_K4_PERNYATAAN_OWNER_20261219.txt).
+- **K2 DITETAPKAN = `44b41c81c2172cb1db05a3d9117e4f86cee7ca30`.**
+- **K4: disetujui untuk SHA itu, menunggu konfirmasi nomor.** Owner menyebut OWN-20261218-K4, padahal draf bernomor itu
+  di butir 5 berlaku untuk `ba16a0a`; teks untuk `44b41c8` adalah OWN-20261219-K4. Isi butir 1–4 sama. Konfirmasi satu
+  kalimat dari owner akan mengubah status menjadi DITERIMA.
+- Masih dibutuhkan sebelum L8: K5 (izin L8 resmi), keputusan ruang disk, persetujuan `-Apply` dan S03 yang stabil,
+  serta MT5 (S14) sesudah Apply.
+
+**B22 sampai 04:42:59 UTC:** 17 sampel, semuanya synced; offset tiga sampel terakhir −0,051 / +0,289 / +0,325 ms. Kedua
+proses masih berjalan. Belum ada reboot.
