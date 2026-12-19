@@ -59,3 +59,21 @@ def test_b18_reference_times_only():
         ("2021-12-03", "NFP", "08:30", "13:30"),
     ]:
         assert events[f"{family}-{day}T{local}"] == f"{day}T{utc}:00Z"
+
+
+def test_pending_partitions_unknown_by_publication_month():
+    from tools.b3_dev import pending
+
+    census = read("census.csv")
+    files, _ = build(read("releases.csv"), census)
+    groups = pending(files["matrix.csv"], census)
+    cells = [(family, month) for (family, _), months in groups.items() for month in months]
+    assert len(cells) == len(set(cells)) == 183
+    assert set(cells) == {(r["keluarga"], r["bulan"]) for r in read("matrix.csv")
+                          if r["status"] == "UNKNOWN"}
+    assert len(groups["PCE", "sensus"]) == 31
+    assert len(groups["RETAIL_SALES", "sensus"]) == 28
+    assert {"2020-10", "2021-10", "2022-12"} <= set(groups["PCE", "sensus"])
+    assert groups["PCE", "sensus+jadwal"] == ["2020-01", "2021-11"]
+    assert groups["CPI", "jadwal"] == ["2020-01"]
+    assert len(groups["JOBLESS_CLAIMS", "sensus+referensi"]) == 36
