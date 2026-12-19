@@ -1,6 +1,7 @@
 """Tes sintetis probe jeda CPU (VPS-L8-01): jam palsu, tanpa beban nyata."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -55,3 +56,22 @@ def test_cli_singkat_menulis_json(tmp_path, capsys):
 def test_cli_menolak_durasi_tidak_sah(detik):
     with pytest.raises(SystemExit):
         probe.main(['--detik', detik])
+
+@pytest.mark.skipif(os.name != 'nt', reason='SetPriorityClass hanya ada di Windows')
+def test_prioritas_tinggi_benar_terpasang_di_windows():
+    # Regresi 19 Des 2026: tanpa tipe ctypes eksplisit panggilan gagal diam-diam dan probe jalan di prioritas Normal.
+    import ctypes
+    from ctypes import wintypes
+    assert probe.set_prioritas_tinggi() is True
+    k32 = ctypes.WinDLL('kernel32')
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.GetPriorityClass.argtypes = [wintypes.HANDLE]
+    k32.GetPriorityClass.restype = wintypes.DWORD
+    assert k32.GetPriorityClass(k32.GetCurrentProcess()) == 0x80
+    k32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k32.SetPriorityClass(k32.GetCurrentProcess(), 0x20)  # kembalikan ke Normal untuk tes lain
+
+
+def test_prioritas_tinggi_false_di_luar_windows(monkeypatch):
+    monkeypatch.setattr(probe.os, 'name', 'posix')
+    assert probe.set_prioritas_tinggi() is False

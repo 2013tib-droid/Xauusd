@@ -7,7 +7,7 @@
 | VPS-K1-01 S03 | Dry-run native: di ambang (45,9 GiB GAGAL, 46,009 GiB SESUAI); pasca-Apply diperkirakan ±40 GiB | Owner memutuskan ruang (bebaskan + perluas, atau revisi ambang lewat PR) |
 | S14 MT5 | GAGAL (belum dipasang) | Owner sesudah `-Apply` |
 | VPS-SEC-01 RDP | **Terbuka; pembatasan ditunda atas keputusan owner, risiko diterima** (19 Des). Firewall ON, RDP Any, brute-force ±880/10 menit | Runbook owner §A saat owner memutuskan; rotasi sandi/lockout terpisah |
-| VPS-L8-01 | Terbuka; ukur bersih disiapkan | Runbook owner §B |
+| VPS-L8-01 | Terbuka. Ukur bersih 19 Des: 2 jeda > 150 ms hanya dalam 16 s reconnect RDP; 284 s sepi tanpa jeda > 100 ms (satu sampel, prioritas Normal karena bug probe, sudah diperbaiki) | L8/V3 memutuskan; jangan reconnect RDP saat V3; probe High opsional |
 | B22 | Seri berjalan sejak 03:23:58 UTC, belum ada reboot | Runbook owner §C, analisis sesudah ≥ 24 jam |
 | K2 / K4 | Usulan K2 `44b41c8` (uji sukses, tree = head #158); teks OWN-20261219-K4 siap, belum ditandatangani | Owner menetapkan K2 dan menyatakan K4 |
 | L8 / B8-B13 | NOT RUN / PIA | K4, K5, `-Apply`, preflight ≥ 40 GiB |
