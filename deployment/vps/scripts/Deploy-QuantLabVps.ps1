@@ -70,6 +70,32 @@ function F-DataShared { [bool](Get-QlFact 'DataOnSystemVolume' { $s = "$env:Syst
 function F-DataFs { $l = $P.Data.Substring(0, 1); "$(Get-QlFact 'DataFileSystem' { (Get-Volume -DriveLetter $l -ErrorAction SilentlyContinue).FileSystemType })" }
 function F-UserExists { [bool](Get-QlFact 'ServiceUserExists' { [bool](Get-LocalUser -Name $user -ErrorAction SilentlyContinue) }) }
 function F-UserIsAdmin { [bool](Get-QlFact 'ServiceUserIsAdmin' { [bool](Get-LocalGroupMember -Group 'Administrators' -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*\$user" }) }) }
+function Get-QlTempDir { if ($env:TEMP) { return $env:TEMP }; return [IO.Path]::GetTempPath() }
+function Get-QlServiceUserSid {
+    try { $u = Get-LocalUser -Name $user } catch { return '' }
+    if ($u -and $u.SID) { return [string]$u.SID.Value }
+    return ''
+}
+function Get-QlBatchRightValue {
+    # Nilai SeBatchLogonRight dari kebijakan lokal efektif (secedit /export), '' bila tidak ada.
+    $f = Join-QlPath (Get-QlTempDir) ("ql-s04c-export-{0}.inf" -f [guid]::NewGuid().ToString('N'))
+    try {
+        secedit /export /cfg $f /areas USER_RIGHTS /quiet | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "SECEDIT_EXPORT_FAILED $LASTEXITCODE" }
+        $line = @(Get-Content -LiteralPath $f | Where-Object { $_ -match '^\s*SeBatchLogonRight\s*=' }) | Select-Object -First 1
+        if (-not $line) { return '' }
+        return ($line -split '=', 2)[1].Trim()
+    } finally { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+}
+function F-UserBatchRight {
+    [bool](Get-QlFact 'ServiceUserHasBatchLogonRight' {
+        $sid = Get-QlServiceUserSid
+        if (-not $sid) { return $false }
+        $entries = @((Get-QlBatchRightValue) -split ',' | ForEach-Object { $_.Trim() })
+        # secedit menulis SID dengan bintang; akun yang bisa diresolusi kadang ditulis dengan nama.
+        [bool]($entries | Where-Object { $_ -eq "*$sid" -or $_ -eq $user -or $_ -eq "$env:COMPUTERNAME\$user" })
+    })
+}
 function F-Dir([string]$key) {
     $path = $P[$key]
     "$(Get-QlFact "Dir_$key" { if (Test-Path -LiteralPath $path) { if (Test-QlPrivateAcl -Path $path -User $user) { 'private' } else { 'open' } } else { 'missing' } })"
@@ -190,6 +216,29 @@ if (Want 'S04') {
         Add-QlHistory -Event 'user-created' -Data @{ user = $user }
     } | Out-Null
     Invoke-QlStep -Gate -Id 'S04b' -Name "user '$user' BUKAN anggota Administrators" -Test { -not (F-UserIsAdmin) } | Out-Null
+    # DEPLOY-S15-01: tugas S4U (S15) butuh hak "Log on as a batch job". Hanya hak itu yang ditulis
+    # (SID lama dipertahankan); keanggotaan grup tidak diubah.
+    Invoke-QlStep -Id 'S04c' -Name "user '$user' punya hak SeBatchLogonRight (Log on as a batch job) untuk tugas S4U (sekarang $(F-UserBatchRight))" -Test { F-UserBatchRight } -Change {
+        $sid = Get-QlServiceUserSid
+        if (-not $sid) { throw "SERVICE_USER_SID_NOT_FOUND $user" }
+        $id = [guid]::NewGuid().ToString('N')
+        $inf = Join-QlPath (Get-QlTempDir) "ql-s04c-$id.inf"
+        $db = Join-QlPath (Get-QlTempDir) "ql-s04c-$id.sdb"
+        try {
+            $value = Get-QlBatchRightValue
+            $sids = @()
+            if ($value) { $sids = @($value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+            if ($sids -notcontains "*$sid") { $sids += "*$sid" }
+            $lines = @('[Unicode]', 'Unicode=yes', '[Version]', 'signature="$CHICAGO$"', 'Revision=1', '[Privilege Rights]',
+                ('SeBatchLogonRight = {0}' -f ($sids -join ',')))
+            Set-Content -LiteralPath $inf -Value $lines -Encoding Unicode
+            secedit /configure /db $db /cfg $inf /areas USER_RIGHTS /quiet | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "SECEDIT_CONFIGURE_FAILED $LASTEXITCODE" }
+        } finally {
+            Remove-Item -LiteralPath $inf, $db, ($db -replace '\.sdb$', '.jfm') -Force -ErrorAction SilentlyContinue
+        }
+        Add-QlHistory -Event 'batch-right-granted' -Data @{ user = $user; sid = $sid }
+    } | Out-Null
 }
 
 # ------------------------------------------------------------------ S05 folder + ACL privat
@@ -372,10 +421,18 @@ if (Want 'S14') {
 }
 
 # ------------------------------------------------------------------ S15 tugas terjadwal
+$batchReady = $true
 if ((Want 'S15') -and $validSha) {
     if ($Apply -and ((F-Current) -ne $sha -or (F-Head) -ne $sha -or (F-Dirty) -or (F-Venv) -ne 'ok')) {
         throw 'TASK_TARGET_NOT_READY'
     }
+    # DEPLOY-S15-01: tanpa hak batch, Task Scheduler menolak S4U dengan "Access is denied".
+    # Periksa sebelum registrasi pertama, supaya tidak ada tugas yang terdaftar sebagian.
+    if ($Apply) {
+        $batchReady = Invoke-QlStep -Gate -Id 'S15' -Name "user '$user' punya SeBatchLogonRight untuk tugas S4U Health/LogRotate (bila belum: -Apply -Only S04 untuk S04c; DEPLOY-S15-01)" -Test { F-UserBatchRight }
+    }
+}
+if ((Want 'S15') -and $validSha -and $batchReady) {
     $scripts = Join-QlPath $wt 'deployment\vps\scripts'
     $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
     $common = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File'

@@ -237,7 +237,7 @@ def test_deploy_host_baru_hanya_rencana(tmp_path):
     code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=fresh_facts())
     assert code == 1, out  # MT5 belum dipasang owner = gate S14 GAGAL
     assert not tags(out, "UBAH")
-    assert len(tags(out, "RENCANA")) == 24, out  # 23 + S10b Node (build dist suite penuh V3)
+    assert len(tags(out, "RENCANA")) == 25, out  # 23 + S10b Node (build dist suite penuh V3) + S04c hak batch
     assert any(" S10b " in line for line in tags(out, "RENCANA")), out
     assert [l for l in tags(out, "GAGAL")] == [l for l in tags(out, "GAGAL") if " S14 " in l] and len(tags(out, "GAGAL")) == 1
 
@@ -248,7 +248,7 @@ def test_deploy_idempotent_pada_host_sesuai(tmp_path):
     code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=compliant_facts())
     assert code == 0, out
     assert not tags(out, "RENCANA") and not tags(out, "GAGAL") and not tags(out, "UBAH")
-    assert "sesuai=32 rencana=0 diubah=0 gagal=0" in out  # 31 + S10b
+    assert "sesuai=33 rencana=0 diubah=0 gagal=0" in out  # 31 + S10b + S04c
 
 
 @needs_pwsh
@@ -446,7 +446,7 @@ def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path, free):
     sesuai = tags(out, "SESUAI")
     assert any(" S03 " in l and "ruang volume tunggal" in l and "tidak dijumlahkan" in l for l in sesuai), out
     assert any(" S03b " in l for l in sesuai), out
-    assert "sesuai=33 rencana=0 diubah=0 gagal=0" in out  # 32 + S03b
+    assert "sesuai=34 rencana=0 diubah=0 gagal=0" in out  # 32 + S03b + S04c
 
 
 @needs_pwsh
@@ -932,11 +932,6 @@ HAK_BATCH = "SeBatchLogonRight"
 LINUX_BATCH = pytest.mark.skipif(sys.platform != "linux", reason="Mock Apply hanya aman di Linux")
 
 
-def cek_s04c(out):
-    if "S04c" not in (SCRIPTS / DEPLOY_BATCH).read_text(encoding="utf-8") and " S04c " not in out:
-        pytest.xfail("DEPLOY-S15-01 menunggu implementasi S04c setelah L8")
-
-
 @needs_pwsh
 @pytest.mark.parametrize("ada,tag,rc", [(False, "RENCANA", 10), (True, "SESUAI", 0)])
 def test_s04c_dry_run(tmp_path, ada, tag, rc):
@@ -944,7 +939,6 @@ def test_s04c_dry_run(tmp_path, ada, tag, rc):
     facts = dict(compliant_facts(), ServiceUserHasBatchLogonRight=ada)
     code, out = run_ps(tmp_path, DEPLOY_BATCH, "-ConfigPath", cfg, "-Only", "S04", facts=facts)
     assert code in (0, 10) and any(" S04b " in s for s in tags(out, "SESUAI")), out
-    cek_s04c(out)
     lines = [s for s in out.splitlines() if " S04c " in s]
     assert code == rc and len(lines) == 1 and lines[0].startswith(f"[{tag}]"), out
     assert "pemeriksaan galat" not in out and not tags(out, "UBAH"), out
@@ -994,7 +988,6 @@ def test_s04c_apply_idempoten_dan_terbatas(host_batch):
     apply, _ = host_batch
     code, out, writes, _ = apply("S04")
     assert code == 0, out
-    cek_s04c(out)
     assert any(" S04c " in s for s in tags(out, "UBAH")), out
     assert len(writes) == 1 and writes[0].split("=")[0].strip() == HAK_BATCH, writes
     code, out, again, entries = apply("S04")

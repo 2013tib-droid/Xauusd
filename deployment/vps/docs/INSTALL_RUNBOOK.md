@@ -113,6 +113,7 @@ if ($LASTEXITCODE) { throw 'Periksa kegagalan provisioning sebelum lanjut' }
 | S01–S03 | OS Server x64 build terdaftar; ≥ 2 CPU logis (kelayakan CPU diputuskan L8/V3 di host itu, keputusan owner 19 Des 2026), ≥ 7,5 GiB; C: ≥ 40 GiB bebas, data ≥ 100 GiB NTFS (profil volume tunggal: folder data di C:, C: ≥ 42 GiB, ambang tidak dijumlahkan) | gate |
 | S03b | hanya profil volume tunggal: WARN data < ambang data, CRIT data di antara WARN dan titik henti collector, titik henti ≥ CRIT sistem | gate |
 | S04 / S04b | user lokal `quantlab` (password diketik owner) di Remote Desktop Users; **bukan** Administrators | ubah / gate |
+| S04c | `quantlab` punya hak *Log on as a batch job* (`SeBatchLogonRight`) untuk tugas S4U di S15. Hanya hak itu yang ditulis lewat `secedit`; SID lama dipertahankan, grup tidak diubah (DEPLOY-S15-01). S15 `-Apply` menolak sebelum registrasi bila hak belum ada | ubah |
 | S05 | folder `C:\QuantLab\*` dan `D:\QuantLabData` dengan ACL privat (tanpa pewarisan; quantlab, Administrators, SYSTEM) | ubah |
 | S06 | standby AC 0, hibernate off | ubah |
 | S07 / S07b | W32Time Automatic (bukan Delayed), Type NTP, `time.windows.com,0x9 pool.ntp.org,0x9`, poll 900 dtk | ubah |
