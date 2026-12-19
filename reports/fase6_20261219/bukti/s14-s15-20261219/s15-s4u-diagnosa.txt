@@ -1,0 +1,11 @@
+utc=2026-12-19T09:3xZ (sesudah apply S15 gagal 09:31:11Z)
+Sesi agen elevated: IsInRole(Administrator)=True, Mandatory Label High.
+Uji pendaftaran tugas dummy nonaktif (cmd /c exit 0) di folder \QuantLabUji\, dihapus lagi sesudahnya:
+  A Administrator, LogonType Interactive: OK (lalu dihapus)
+  B quantlab, LogonType S4U: Access is denied (HRESULT 0x80131500)
+Folder \QuantLabUji\ dihapus. Folder \QuantLab\ tidak ada (tidak ada tugas terdaftar).
+secedit /export /areas USER_RIGHTS:
+  SeBatchLogonRight = *S-1-5-32-544,*S-1-5-32-551,*S-1-5-32-559  (Administrators, Backup Operators, Performance Log Users)
+  quantlab (S-1-5-21-...-1000) tidak punya SeBatchLogonRight; tidak ada SeDenyBatchLogonRight.
+K2 44b41c8: tidak ada kode yang memberi SeBatchLogonRight (grep SeBatchLogon/S4U di deployment/ dan docs/).
+deploy-history.jsonl: tidak ada entri baru sesudah 08:06:11Z (S15 gagal sebelum perubahan apa pun).

@@ -1,0 +1,7 @@
+utc=2026-12-19T07:31:24.2692427Z
+C_free_bytes=51086200832 GiB=47.578
+C:\Users\Administrator\.vscode\extensions\openai.chatgpt-26.1215.40051-win32-x64 bytes=1309500687 GiB=1.220
+C:\Users\Administrator\.vscode\extensions\openai.chatgpt-26.1215.41732-win32-x64 bytes=1309542928 GiB=1.220
+C:\Users\Administrator\AppData\Roaming\Code\CachedExtensionVSIXs bytes=476774739 GiB=0.444
+C:\QuantLab\diag\venv-29c9f44cb7e5 bytes=343068663 GiB=0.320
+.obsolete={"openai.codex-audio-26.1215.40051":true,"openai.chatgpt-26.1215.40051-win32-x64":true}
