@@ -1,0 +1,10 @@
+[INFO]    mode=DRY-RUN config=C:\QuantLab\config\vps.config.psd1 utc=2026-12-19T12:34:30.5233134Z
+[SESUAI]  S04 user lokal 'quantlab' ada (sekarang True)
+[SESUAI]  S04b user 'quantlab' BUKAN anggota Administrators
+[RENCANA] S04c user 'quantlab' punya hak SeBatchLogonRight (Log on as a batch job) untuk tugas S4U (sekarang False)
+[RENCANA] S15 tugas \QuantLab\Health (Repeat, logon S4U) = enabled (sekarang missing)
+[RENCANA] S15 tugas \QuantLab\LogRotate (Daily, logon S4U) = enabled (sekarang missing)
+[RENCANA] S15 tugas \QuantLab\Collector (AtLogon, logon Interactive) = disabled (sekarang missing)
+[RENCANA] S15 tugas \QuantLab\MT5Terminal (AtLogon, logon Interactive) = disabled (sekarang missing)
+
+Deploy: sesuai=2 rencana=5 diubah=0 gagal=0

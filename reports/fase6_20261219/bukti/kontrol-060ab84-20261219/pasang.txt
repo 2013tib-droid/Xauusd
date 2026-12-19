@@ -1,0 +1,7 @@
+2026-12-19T12:12:38.6531574Z C_free_before=50270011392
+2026-12-19T12:12:38.6872518Z lock=C:\QuantLab\wt\44b41c81c217\deployment\vps\pins\requirements-vps-win-py312.lock.txt sha256=9665A862A7FB83BB6C7614E575745D11D6F333B4BB4342507C99DF14E9E5556B
+2026-12-19T12:12:42.3537216Z worktree C:\QuantLab\wt\kontrol-060ab8428049 HEAD=060ab84280490f020d7751f6d1f950d6d7136c4f porcelain=''
+2026-12-19T12:15:42.3418612Z pip_check_rc=0 No broken requirements found.
+2026-12-19T12:15:45.4268854Z pip_freeze_identik_dengan_K2=True (45 baris)
+2026-12-19T12:15:45.5377234Z python=3.12.10 C:\QuantLab\venv\kontrol-060ab8428049\Scripts\python.exe
+2026-12-19T12:15:45.5658655Z C_free_after=49880465408 GiB=46.455
