@@ -133,7 +133,31 @@ def build(rows, census):
     }, records
 
 
+def pending(matrix, census):
+    """Group existing UNKNOWN cells by missing evidence without altering coverage."""
+    surveyed = {(r["keluarga"], r["bulan"]) for r in census}
+    groups = {}
+    for row in csv.DictReader(io.StringIO(matrix)):
+        if row["status"] != "UNKNOWN":
+            continue
+        family, month = row["keluarga"], row["bulan"]
+        n, pairs = int(row["referensi"]), int(row["pasangan"])
+        missing = []
+        if (family, month) not in surveyed:
+            missing.append("sensus")
+        if not n:
+            missing.append("referensi")
+        elif pairs != n:
+            missing.append("jadwal")
+        key = (family, "+".join(missing) or "review")
+        groups.setdefault(key, []).append(month)
+    return groups
+
+
 if __name__ == "__main__":
-    files, _ = build(read("releases.csv"), read("census.csv"))
+    census = read("census.csv")
+    files, _ = build(read("releases.csv"), census)
+    for (family, reason), months in sorted(pending(files["matrix.csv"], census).items()):
+        print(f"UNKNOWN {family} {reason} ({len(months)}): {', '.join(months)}")
     for filename, content in files.items():
         (ROOT / filename).write_text(content, encoding="utf8", newline="")

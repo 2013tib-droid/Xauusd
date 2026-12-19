@@ -14,6 +14,19 @@ Basis main c8b21da (#153), indeks #154 f761b6b. Cakupan berdasarkan **bulan publ
 | Jobless Claims |0|0|0|36|
 | Total |245|167|105|183|
 
+## Bukti yang masih kurang per bulan publikasi
+
+Replay metadata main `44b41c8` mempertahankan **183/288 UNKNOWN**. Perintah di bawah mencetak keluarga dan bulan untuk setiap kelompok. Label menunjukkan kekurangan yang terlihat dalam manifest Dev. Pemeriksaan revisi, klasifikasi event dan IQA tetap diperlukan.
+
+| Label | Sel | Temuan |
+|---|---:|---|
+| sensus | 59 | 28 Retail Sales dan 31 PCE sudah memiliki pasangan untuk setiap referensi. PCE Oktober 2020, Oktober 2021 dan Desember 2022 masing-masing memuat dua pasangan. Perlu sensus otoritas independen per bulan. |
+| jadwal | 3 | CPI, NFP dan PPI Januari 2020 memiliki sensus, tanpa bukti jadwal yang diketahui sebelum jendela. |
+| sensus+jadwal | 58 | Referensi belum seluruhnya berpasangan, termasuk konflik PCE November 2021. Jadwal untuk aksi mendadak tidak boleh direkonstruksi dari waktu rilis. |
+| sensus+referensi | 63 | Tidak ada referensi di bulan itu. Jumlah nol membutuhkan bukti otoritas eksplisit. |
+
+Indeks [#154](../DATA_QUALIFICATION_DEV_EVIDENCE_20261218.md) dan URL sumber tidak menjamin sensus nol. Tidak ada perubahan status atau berkas CSV.
+
 ## Cara verifikasi
 
 Dari root dengan Python 3.12 dan tzdata, jalankan `python -m tools.b3_dev`, lalu `git diff --exit-code -- reports/b3_dev` dan `python -m pytest -q tests/test_b3_dev.py tests/test_kualifikasi_kalender.py`. Tidak perlu jaringan untuk replay. Fungsi build juga mengembalikan 334 record versi 1 dan 2 dalam skema normalisasi yang ada. Hanya pasangan cocok masuk ke validator. Artefak ini tidak boleh digunakan untuk menilai CLEAR.
