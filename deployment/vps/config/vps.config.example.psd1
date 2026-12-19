@@ -1,4 +1,6 @@
-# Windows Server x64, 4 vCPU non-burstable, RAM 8 GB. C: bebas >= 40 GiB, D: NTFS bebas >= 100 GiB.
+# Windows Server x64, RAM 8 GB, minimal 2 CPU logis (kelayakan CPU diputuskan L8 di host itu).
+# C: bebas >= 40 GiB, D: NTFS bebas >= 100 GiB. Host dengan satu disk tanpa D: memakai
+# vps.config.volume-tunggal.example.psd1 (keputusan owner 19 Des 2026, log v2.02).
 #
 # Salin ke C:\QuantLab\config\vps.config.psd1 lalu isi bagian yang bertanda WAJIB.
 # Berkas ini TIDAK BOLEH memuat kredensial: tidak ada password Windows, login MT5, token OAuth,
@@ -39,7 +41,10 @@
 
     Requirements = @{
         # Minimum (v1.74 §8.4, dipertahankan v1.75 §7). Deploy menolak lanjut di bawah ini.
-        MinLogicalCpu   = 4
+        # CPU: keputusan owner 19 Des 2026 (log v2.02) mengganti syarat 4 CPU logis. Lantai 2 dipaksa skrip
+        # (profil burner L8 L1/L2); kelayakan CPU diputuskan L8/DC-IQA-01 di host ini (V3, 150 ms, 0/30).
+        # 4 vCPU non-burstable tetap disarankan: vCPU shared terbukti memberi jeda 218-331 ms (VPS-L8-01).
+        MinLogicalCpu   = 2
         MinRamGiB       = 7.5     # 8 GB nominal; Windows melaporkan sedikit di bawahnya
         MinSystemFreeGiB = 40     # sama dengan gate C: di preflight_native.ps1
         MinDataFreeGiB  = 100     # 30 hari staging (93,7 GiB, model Paket 3/7) + cadangan

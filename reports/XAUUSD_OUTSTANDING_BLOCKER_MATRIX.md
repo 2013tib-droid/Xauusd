@@ -1,4 +1,13 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.00, 18 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.02, 19 December 2026)
+
+**19 Desember · v2.02 · Keputusan owner S02/S03 · NO-GO.** Owner tidak upgrade VPS dulu; gate deploy dilonggarkan atas keputusannya. Fase 6 14/17, Progres 7 15/22, Progres 8 NO-GO, Progres 9 0/16 VERIFIED, Progres 10 0/11 READY.
+
+| Butir | Status kini | Tindakan |
+|---|---|---|
+| VPS-K1-01 | Gate diubah owner: S02 lantai 2 CPU + L8 memutuskan; S03 profil volume tunggal C: ≥ 46 GiB + S03b. Helipod lolos dalam simulasi saja | Merge PR, sesuaikan config produksi, dry-run native resmi |
+| VPS-L8-01 | Terbuka: jeda 218–331 ms pada vCPU shared (diagnostik) | Ukur CPU bersih lalu L8/V3 dengan izin; kriteria 150 ms dan 0/30 tetap |
+| Kapasitas volume tunggal | Baru: ±10 hari pengumpulan pada 1,1 GiB/hari, eviction mati | Owner memutuskan perluasan atau berhenti sebelum collector berhenti sendiri di 20 GiB |
+| P8 / B22 / L8 / B8-B13 / B7 | Tidak berubah: NO-GO; NOT RUN / NOT RUN / PIA / NOT ESTABLISHED | Sesudah dry-run native dan izin |
 
 **18 Desember · v2.00 · Gate Unlock A–E · NO-GO.** [Laporan/prompt](DELIVERY_GATE_UNLOCK_AE_20261218.md). #148/#149 merged; #150/#151 konsolidasi kandidat, review/CI kandidat pending. Fase 6 14/17, Progres 7 15/22, Progres 8 NO-GO, Progres 9 0/16 VERIFIED, Progres 10 0/11 READY.
 

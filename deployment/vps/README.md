@@ -11,7 +11,8 @@ Algo Trading, menjalankan pilot atau backtest, atau mengunggah data nyata.
 
 | Berkas | Fungsi |
 |---|---|
-| `config/vps.config.example.psd1` | Satu-satunya config. Tanpa kredensial; config berpola rahasia ditolak |
+| `config/vps.config.example.psd1` | Template config (acuan kunci `CONFIG_MISSING_KEYS`). Tanpa kredensial; config berpola rahasia ditolak |
+| `config/vps.config.volume-tunggal.example.psd1` | Profil host satu disk tanpa D: (keputusan owner 19 Des 2026): sama dengan template kecuali folder data di C: dan dua ambang ruang |
 | `pins/requirements-vps-win-py312.lock.txt` | Lock 44 paket Python (win_amd64, cp312) dengan hash SHA-256 |
 | `scripts/QuantLabVps.psm1` | Fungsi bersama: dry-run/apply, fakta sistem, ACL, JSON atomik, riwayat |
 | `scripts/Deploy-QuantLabVps.ps1` | Provisioning idempotent S01–S15 (dry-run default) |
@@ -49,7 +50,7 @@ Algo Trading, menjalankan pilot atau backtest, atau mengunggah data nyata.
 ## Mulai dari VPS kosong
 
 Ikuti [runbook owner §1–7](docs/INSTALL_RUNBOOK.md) dengan
-[profil 4 vCPU / RAM 8 GB](config/vps.config.example.psd1) dan satu entrypoint
+[profil standar](config/vps.config.example.psd1) (RAM 8 GB, D: terpisah) atau [profil volume tunggal](config/vps.config.volume-tunggal.example.psd1) dan satu entrypoint
 [Deploy-QuantLabVps.ps1](scripts/Deploy-QuantLabVps.ps1). Pertahankan collector dan autostart MT5
 nonaktif. Simulasi tidak memenuhi [acceptance native V0–V8](docs/ACCEPTANCE_CHECKLIST.md).
 
