@@ -10,6 +10,9 @@ RDP pagi ini sekitar 880 percobaan per 10 menit (§2 laporan).
 
 ## A. Batasi RDP ke IP owner (VPS-SEC-01 langkah 6, §12.4)
 
+> **Status 19 Des: DITUNDA atas keputusan owner, risiko diterima** (laporan §10). Blocker tetap terbuka. Langkah di bawah
+> tetap berlaku saat owner memutuskan menjalankannya.
+
 Skrip sudah ada di `C:\QuantLab\tools\` dan hash-nya cocok dengan salinan di repo (`reports/gate_unlock_rdp/`,
 #155): Batasi-Rdp `c05af1e3…`, Pulihkan-Rdp `17798dbf…`, Verifikasi-Rdp `976341c5…`.
 Firewall saat ini: ketiga profil True/Block. Ketiga aturan RDP masih **Any**.

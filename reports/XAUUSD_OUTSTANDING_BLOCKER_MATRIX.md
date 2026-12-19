@@ -6,10 +6,12 @@
 |---|---|---|
 | VPS-K1-01 S03 | Dry-run native: di ambang (45,9 GiB GAGAL, 46,009 GiB SESUAI); pasca-Apply diperkirakan ±40 GiB | Owner memutuskan ruang (bebaskan + perluas, atau revisi ambang lewat PR) |
 | S14 MT5 | GAGAL (belum dipasang) | Owner sesudah `-Apply` |
-| VPS-SEC-01 RDP | Firewall ON, RDP Any, brute-force ±880/10 menit | Runbook owner §A, lalu rotasi sandi/lockout |
+| VPS-SEC-01 RDP | **Terbuka; pembatasan ditunda atas keputusan owner, risiko diterima** (19 Des). Firewall ON, RDP Any, brute-force ±880/10 menit | Runbook owner §A saat owner memutuskan; rotasi sandi/lockout terpisah |
 | VPS-L8-01 | Terbuka; ukur bersih disiapkan | Runbook owner §B |
 | B22 | Seri berjalan sejak 03:23:58 UTC, belum ada reboot | Runbook owner §C, analisis sesudah ≥ 24 jam |
-| L8 / B8-B13 | NOT RUN / PIA; K4 belum ditandatangani | K4, K5, `-Apply`, preflight ≥ 40 GiB |
+| K2 / K4 | Usulan K2 `44b41c8` (uji sukses, tree = head #158); teks OWN-20261219-K4 siap, belum ditandatangani | Owner menetapkan K2 dan menyatakan K4 |
+| L8 / B8-B13 | NOT RUN / PIA | K4, K5, `-Apply`, preflight ≥ 40 GiB |
+| Ruang C: | Daftar per item: rendah ≈ 3,24 GiB; semua item tetap < 46 GiB pasca-Apply | Owner menyetujui per ID; perluasan disk atau keputusan gate |
 
 **19 Desember · v2.02 · Keputusan owner S02/S03 · NO-GO.** Owner tidak upgrade VPS dulu; gate deploy dilonggarkan atas keputusannya. Fase 6 14/17, Progres 7 15/22, Progres 8 NO-GO, Progres 9 0/16 VERIFIED, Progres 10 0/11 READY.
 

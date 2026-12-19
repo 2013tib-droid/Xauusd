@@ -171,6 +171,39 @@ Historical backtest, pilot, holdout, order dan trading tetap **NO-GO**.
 
 | Berkas | Isi |
 |---|---|
-| [OWNER_RUNBOOK_20261219.md](OWNER_RUNBOOK_20261219.md) | Langkah owner: A RDP, B CPU, C reboot B22 |
+| [OWNER_RUNBOOK_20261219.md](OWNER_RUNBOOK_20261219.md) | Langkah owner: A RDP, B CPU, C reboot B22 || [K4_PERNYATAAN_OWNER_44b41c8.txt](K4_PERNYATAAN_OWNER_44b41c8.txt) | Usulan K2 `44b41c8` dan teks K4 baru (draf) |
+| [DAFTAR_DISK_20261219.md](DAFTAR_DISK_20261219.md) | Daftar ruang yang bisa dibebaskan, per item |
+
 | `Ukur-CpuBersih.ps1`, `Mulai-SeriJam.ps1`, `Cek-SilangJam.ps1` | Salinan skrip aktif di `C:\QuantLab\tools` |
 | `bukti/` | Log dry-run, plan JSON, verifikasi RDP tersanitasi, sampel ruang C:, config uji, CSV awal B22 |
+## 10. Addendum: keputusan owner 19 Des 2026 (chat, sesudah PR dibuka)
+
+1. **Logon 11:18 dan 11:25 waktu host** dikonfirmasi owner sebagai sesi owner sendiri. Tidak ada indikasi intrusi
+   dari peristiwa itu. Hal ini tetap bukan bukti bahwa host bersih (retensi log Security < 40 menit).
+2. **VPS-SEC-01 pembatasan RDP: DITUNDA atas keputusan owner, risiko diterima.** Owner menunda pembatasan sampai
+   saldo akun trading besar. **Blocker tetap TERBUKA.** Risiko yang diterima: RDP terbuka untuk semua alamat,
+   tebakan sandi akun Administrator bawaan sekitar 2.000 per jam tanpa lockout, dan retensi log Security di bawah 1 jam.
+   Runbook owner §A tetap tersedia. Catatan agen: rotasi sandi dan lockout tidak termasuk penundaan ini dan dapat
+   diputuskan terpisah. Usulan ini bukan syarat apa pun.
+3. **K2: ba16a0a ditolak owner** karena belum memuat #158. **Usulan K2 baru = `44b41c81c2172cb1db05a3d9117e4f86cee7ca30`**:
+   - check wajib ruleset "Protect main" (`uji`) SUKSES pada push main (selesai 2026-12-19T03:52:32Z); build dan deploy
+     situs juga sukses;
+   - tree identik dengan head #158 `a8b5c6d` (0 berkas berbeda); di sana 7 check sukses dan 3 dilewati by design
+     (uji, delta, boot-probe, emergency-stop, lock-and-import, INT-CAL provenance, Main INT-CAL provenance);
+   - berkas yang dicakup K4 (lock Python, `requirements-drive-oauth.txt`, `sdk_worker.py`, tes L8 lifecycle, skrip
+     L8/preflight owner) tidak berubah dibanding ba16a0a (59 commit);
+   - dry-run dengan Sha ini sudah dijalankan (§3, run 1): S02 SESUAI; S03 ditentukan ruang disk, bukan SHA.
+   PR ini (#162) hanya mengubah laporan, log, progres dan daftar izin penjaga dataset. Bila #162 di-merge, main bergerak
+   tetapi K2 tetap terpatok ke `44b41c8`.
+   Teks K4 baru: [K4_PERNYATAAN_OWNER_44b41c8.txt](K4_PERNYATAAN_OWNER_44b41c8.txt) (OWN-20261219-K4, menggantikan draf
+   OWN-20261218-K4 yang tidak pernah ditandatangani). Belum berlaku sampai owner menyatakannya.
+4. **Disk:** daftar per item dengan path, byte dan dampak ada di [DAFTAR_DISK_20261219.md](DAFTAR_DISK_20261219.md).
+   Dampak rendah ≈ 3,24 GiB (D01–D11); ditahan atau berdampak sedang D12 0,32 (sesudah §B), D14 1,22 (ekstensi
+   Codex aktif); D15 DISM hasilnya tidak pasti. Bahkan dengan semua item, S03 sesudah `-Apply` diperkirakan ±44,9–45,7
+   GiB, masih < 46. **Tidak ada yang dihapus**; owner menyetujui per item.
+5. **§B ukur CPU bersih** akan dijalankan owner. Analisis menyusul sesudah "probe bersih selesai".
+
+**Pemantauan B22 (sampai 03:52:55 UTC):** 7 sampel tiap 5 menit, semuanya synced, sumber berganti di antara
+time1/2/5.tencentyun.com. Offset −0,000343 sampai +0,000542 s (maks |offset| 0,54 ms, target < 100 ms). Cek silang
+independen: time.windows.com −0,32 sampai +2,02 ms; pool.ntp.org −1,64 sampai −0,42 ms, dengan 2 dari 7 sampel
+timeout. Proses seri (PID 5284) dan cek silang (PID 8636) berjalan. Belum ada reboot.
