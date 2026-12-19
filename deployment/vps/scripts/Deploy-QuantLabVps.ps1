@@ -65,6 +65,8 @@ function F-Cpu { [int](Get-QlFact 'LogicalCpu' { (Get-CimInstance Win32_Computer
 function F-RamGiB { [double](Get-QlFact 'RamGiB' { (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB }) }
 function F-SysFree { [double](Get-QlFact 'SystemFreeGiB' { (Get-PSDrive ($env:SystemDrive.TrimEnd(':'))).Free / 1GB }) }
 function F-DataFree { $l = $P.Data.Substring(0, 1); [double](Get-QlFact 'DataFreeGiB' { $d = Get-PSDrive $l -ErrorAction SilentlyContinue; if ($d) { $d.Free / 1GB } else { -1 } }) }
+# Volume data = volume sistem (profil volume tunggal, keputusan owner 19 Des 2026). Dalam simulasi dibaca dari fakta.
+function F-DataShared { [bool](Get-QlFact 'DataOnSystemVolume' { $s = "$env:SystemDrive"; ($s.Length -ge 1) -and ($P.Data.Substring(0, 1) -ieq $s.Substring(0, 1)) }) }
 function F-DataFs { $l = $P.Data.Substring(0, 1); "$(Get-QlFact 'DataFileSystem' { (Get-Volume -DriveLetter $l -ErrorAction SilentlyContinue).FileSystemType })" }
 function F-UserExists { [bool](Get-QlFact 'ServiceUserExists' { [bool](Get-LocalUser -Name $user -ErrorAction SilentlyContinue) }) }
 function F-UserIsAdmin { [bool](Get-QlFact 'ServiceUserIsAdmin' { [bool](Get-LocalGroupMember -Group 'Administrators' -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*\$user" }) }) }
@@ -147,14 +149,36 @@ if (Want 'S01') {
     } | Out-Null
 }
 if (Want 'S02') {
-    Invoke-QlStep -Gate -Id 'S02' -Name ("sumber daya: {0} CPU logis (min {1}), RAM {2:N1} GiB (min {3})" -f (F-Cpu), $cfg.Requirements.MinLogicalCpu, (F-RamGiB), $cfg.Requirements.MinRamGiB) -Test {
-        ((F-Cpu) -ge $cfg.Requirements.MinLogicalCpu) -and ((F-RamGiB) -ge $cfg.Requirements.MinRamGiB)
+    # Keputusan owner 19 Des 2026 (log v2.02): jumlah core bukan lagi syarat kelayakan. Kelayakan CPU diputuskan
+    # L8/DC-IQA-01 di host ini (V3, deadline 150 ms dan idle 0/30 tidak berubah). Lantai 2 CPU logis tetap, karena
+    # profil beban L8 memakai burner CPU/2 (L1) dan CPU-1 (L2); di 1 CPU profil L2 tidak punya burner.
+    $cpuFloor = [math]::Max(2, [int]$cfg.Requirements.MinLogicalCpu)
+    Invoke-QlStep -Gate -Id 'S02' -Name ("sumber daya: {0} CPU logis (lantai {1}; kelayakan CPU diputuskan L8 di host ini), RAM {2:N1} GiB (min {3})" -f (F-Cpu), $cpuFloor, (F-RamGiB), $cfg.Requirements.MinRamGiB) -Test {
+        ((F-Cpu) -ge $cpuFloor) -and ((F-RamGiB) -ge $cfg.Requirements.MinRamGiB)
     } | Out-Null
+    Write-QlLine '[INFO]    S02 jumlah CPU bukan bukti kelayakan: L8/DC-IQA-01 (V3: deadline 150 ms, idle 0/30) wajib lulus di host ini sebelum collector atau pilot.'
 }
 if (Want 'S03') {
-    Invoke-QlStep -Gate -Id 'S03' -Name ("ruang: sistem {0:N1} GiB (min {1}); volume data {2}: {3:N1} GiB (min {4}), FS {5} (wajib NTFS lokal)" -f (F-SysFree), $cfg.Requirements.MinSystemFreeGiB, $P.Data.Substring(0, 1), (F-DataFree), $cfg.Requirements.MinDataFreeGiB, (F-DataFs)) -Test {
-        ((F-SysFree) -ge $cfg.Requirements.MinSystemFreeGiB) -and ((F-DataFree) -ge $cfg.Requirements.MinDataFreeGiB) -and ((F-DataFs) -eq 'NTFS')
-    } | Out-Null
+    if (F-DataShared) {
+        # Profil volume tunggal: data berupa folder di volume sistem. Ambang sistem dan data TIDAK dijumlahkan:
+        # MinDataFreeGiB adalah ruang bebas total yang dibutuhkan volume itu, termasuk cadangan model 20 GiB yang
+        # di volume tunggal sama dengan titik henti collector (Collector.MinFreeMiB) dan CRIT sistem.
+        $H = $cfg.Health
+        $stopGiB = [double]$cfg.Collector.MinFreeMiB / 1024
+        Invoke-QlStep -Gate -Id 'S03' -Name ("ruang volume tunggal: folder data {0} di volume sistem, bebas {1:N1} GiB (min sistem {2}, min data {3}; tidak dijumlahkan), FS {4} (wajib NTFS lokal)" -f $P.Data, (F-SysFree), $cfg.Requirements.MinSystemFreeGiB, $cfg.Requirements.MinDataFreeGiB, (F-DataFs)) -Test {
+            ((F-SysFree) -ge $cfg.Requirements.MinSystemFreeGiB) -and ((F-SysFree) -ge $cfg.Requirements.MinDataFreeGiB) -and ((F-DataFs) -eq 'NTFS')
+        } | Out-Null
+        Invoke-QlStep -Gate -Id 'S03b' -Name ("alarm volume tunggal: WARN data {0} < min data {1}; CRIT data {2} < WARN; CRIT data > henti collector {3:N0} GiB >= CRIT sistem {4}" -f $H.WarnDataFreeGiB, $cfg.Requirements.MinDataFreeGiB, $H.CritDataFreeGiB, $stopGiB, $H.CritSystemFreeGiB) -Test {
+            ([double]$H.WarnDataFreeGiB -lt [double]$cfg.Requirements.MinDataFreeGiB) -and
+            ([double]$H.CritDataFreeGiB -lt [double]$H.WarnDataFreeGiB) -and
+            ([double]$H.CritDataFreeGiB -gt $stopGiB) -and
+            ($stopGiB -ge [double]$H.CritSystemFreeGiB)
+        } | Out-Null
+    } else {
+        Invoke-QlStep -Gate -Id 'S03' -Name ("ruang: sistem {0:N1} GiB (min {1}); volume data {2}: {3:N1} GiB (min {4}), FS {5} (wajib NTFS lokal)" -f (F-SysFree), $cfg.Requirements.MinSystemFreeGiB, $P.Data.Substring(0, 1), (F-DataFree), $cfg.Requirements.MinDataFreeGiB, (F-DataFs)) -Test {
+            ((F-SysFree) -ge $cfg.Requirements.MinSystemFreeGiB) -and ((F-DataFree) -ge $cfg.Requirements.MinDataFreeGiB) -and ((F-DataFs) -eq 'NTFS')
+        } | Out-Null
+    }
 }
 
 # ------------------------------------------------------------------ S04 user layanan non-admin

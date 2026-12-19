@@ -35,12 +35,12 @@ from scripts.low_storage.scan_drive_secrets import SECRET_NAME  # noqa: E402
 
 # ----------------------------------------------------------------------------- helper
 
-def write_config(tmp, **over):
+def write_config(tmp, template="vps.config.example.psd1", **over):
     paths = {k: str(tmp / k.lower()) for k in
              ("Root", "Repo", "Worktrees", "Venvs", "Python", "Downloads", "State", "Logs", "Evidence", "Data")}
     for p in paths.values():
         Path(p).mkdir(parents=True, exist_ok=True)
-    text = (VPS / "config" / "vps.config.example.psd1").read_text(encoding="utf-8")
+    text = (VPS / "config" / template).read_text(encoding="utf-8")
     for key, value in paths.items():
         text = re.sub(rf"(\n\s+{key}\s+= )'[^']*'", lambda m: f"{m.group(1)}'{value}'", text, count=1)
     text = text.replace("Sha    = ''", f"Sha    = '{over.pop('sha', SHA)}'")
@@ -56,6 +56,7 @@ def compliant_facts():
     f = {
         "UtcNow": "2026-12-16T03:00:00Z", "OsBuild": 20348, "OsArch": "AMD64", "OsProductType": 3,
         "LogicalCpu": 4, "RamGiB": 7.8, "SystemFreeGiB": 90, "DataFreeGiB": 180, "DataFileSystem": "NTFS",
+        "DataOnSystemVolume": False,
         "ServiceUserExists": True, "ServiceUserIsAdmin": False,
         "StandbyTimeoutAcMin": 0, "HibernateEnabled": False, "W32TimeStartType": "Automatic",
         "W32TimeDelayedStart": False, "W32TimeNtpServer": "time.windows.com,0x9 pool.ntp.org,0x9",
@@ -262,7 +263,7 @@ def test_deploy_dry_run_dengan_rencana_exit_10(tmp_path):
 
 @needs_pwsh
 @pytest.mark.parametrize("change,step", [
-    ({"RamGiB": 5.8}, "S02"), ({"LogicalCpu": 2}, "S02"), ({"DataFileSystem": "FAT32"}, "S03"),
+    ({"RamGiB": 5.8}, "S02"), ({"LogicalCpu": 1}, "S02"), ({"DataFileSystem": "FAT32"}, "S03"),
     ({"OsProductType": 1}, "S01"), ({"OsBuild": 19045}, "S01"), ({"ServiceUserIsAdmin": True}, "S04b"),
     ({"InboundDashboardRules": ["dashboard 3000"]}, "S09b"), ({"GitVersion": ""}, "S11"),
     ({"Mt5Signature": "NotSigned|"}, "S14"), ({"Mt5Signature": "Valid|CN=Other Corp"}, "S14"),
@@ -335,6 +336,149 @@ def test_config_kunci_bersarang_hilang_ditolak_kunci_tambahan_dibiarkan(tmp_path
     cfg2, _ = write_config(tmp_path / "b", replace=[("FetchRef = 'main'", "FetchRef = 'main'\n        Catatan = 'lokal'")])
     code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg2, facts=compliant_facts())
     assert code == 0 and "CONFIG_MISSING_KEYS" not in out
+
+
+# ----------------------------------------------------------------------------- S02/S03 dilonggarkan owner (19 Des 2026)
+
+VOLUME_TUNGGAL = "vps.config.volume-tunggal.example.psd1"
+
+
+def helipod_facts():
+    """Fakta Helipod dari laporan VPS 18 Des: 2 vCPU, RAM 8 GB, satu disk 80 GB, C: bebas 49,9 GiB, tanpa D:."""
+    f = compliant_facts()
+    f.update({"LogicalCpu": 2, "RamGiB": 7.99, "SystemFreeGiB": 49.9, "DataOnSystemVolume": True,
+              "DataFreeGiB": 49.9, "DataFileSystem": "NTFS"})
+    return f
+
+
+def _psd1_values(text):
+    """Pasangan (blok, kunci, nilai) tanpa komentar, untuk membandingkan dua config."""
+    out, stack = [], []
+    for raw in text.splitlines():
+        line = raw
+        for i, ch in enumerate(raw):  # potong komentar '#' yang tidak berada di dalam string '...'
+            if ch == "#" and raw[:i].count("'") % 2 == 0:
+                line = raw[:i]
+                break
+        s = line.strip()
+        if not s:
+            continue
+        m = re.match(r"^(\w+)\s*=\s*@\{$", s)
+        if m:
+            stack.append(m.group(1))
+            continue
+        if s == "}":
+            if stack:
+                stack.pop()
+            continue
+        m = re.match(r"^(\w+)\s*=\s*(.+)$", s)
+        if m:
+            out.append((".".join(stack), m.group(1), m.group(2).strip()))
+    return out
+
+
+def test_volume_tunggal_config_hanya_beda_ambang_yang_diputuskan():
+    base = _psd1_values((VPS / "config" / "vps.config.example.psd1").read_text(encoding="utf-8"))
+    tunggal = _psd1_values((VPS / "config" / VOLUME_TUNGGAL).read_text(encoding="utf-8"))
+    assert [(b, k) for b, k, _ in base] == [(b, k) for b, k, _ in tunggal], "kunci/urutan config menyimpang"
+    beda = {(b, k): (vb, vt) for (b, k, vb), (_, _, vt) in zip(base, tunggal) if vb != vt}
+    assert beda == {
+        ("Paths", "Data"): ("'D:\\QuantLabData'", "'C:\\QuantLab\\data'"),
+        ("Requirements", "MinDataFreeGiB"): ("100", "46"),
+        ("Health", "WarnDataFreeGiB"): ("60", "35"),
+    }
+    values = {(b, k): v for b, k, v in base}
+    assert values[("Requirements", "MinLogicalCpu")] == "2"
+    assert values[("Requirements", "MinSystemFreeGiB")] == "40"   # preflight L8 C: >= 40 GiB tidak diubah
+    assert values[("Collector", "MinFreeMiB")] == "20480" and values[("Health", "CritDataFreeGiB")] == "25"
+    assert values[("Health", "CritSystemFreeGiB")] == "20"
+
+
+def test_volume_tunggal_angka_sesuai_model_kapasitas():
+    # reports/RESOURCE_OPTIMIZATION.md: M = 21,1 + 2,42n; baris lokal 3 + gangguan Drive 7 = 45,30 GiB.
+    report = (ROOT / "reports" / "RESOURCE_OPTIMIZATION.md").read_text(encoding="utf-8")
+    assert "M = 21,1 + 2,42n" in report and "| 3 | 28,36 / 100 | 35,62 / 100 | 45,30 / 100 |" in report
+    n = 3 + 7
+    model = 21.1 + 2.42 * n
+    assert abs(model - 45.30) < 1e-9
+    min_data, warn, crit, stop = 46, 35, 25, 20480 / 1024
+    assert model <= min_data < model + 1
+    assert stop >= 20 and crit > stop and warn > crit and warn < min_data
+    harian = 2.42   # GiB/hari pada laju perencanaan 1,1 (mentah + staging + temp 10 %)
+    assert round((warn - crit) / harian, 1) == 4.1 and round((warn - stop) / harian, 1) == 6.2
+
+
+@needs_pwsh
+def test_s02_dua_cpu_lulus_dan_menyerahkan_kelayakan_ke_l8(tmp_path):
+    cfg, _ = write_config(tmp_path)
+    facts = compliant_facts()
+    facts["LogicalCpu"] = 2
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 0, out
+    assert any(" S02 " in l and "2 CPU logis (lantai 2; kelayakan CPU diputuskan L8" in l for l in tags(out, "SESUAI")), out
+    assert "[INFO]    S02 jumlah CPU bukan bukti kelayakan: L8/DC-IQA-01 (V3: deadline 150 ms, idle 0/30)" in out
+
+
+@needs_pwsh
+def test_s02_lantai_dua_tidak_bisa_diturunkan_lewat_config(tmp_path):
+    cfg, _ = write_config(tmp_path, replace=[("MinLogicalCpu   = 2", "MinLogicalCpu   = 1")])
+    facts = compliant_facts()
+    facts["LogicalCpu"] = 1
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 1, out
+    assert any(" S02 " in l and "(lantai 2;" in l for l in tags(out, "GAGAL")), out
+
+
+@needs_pwsh
+def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path):
+    cfg, _ = write_config(tmp_path, template=VOLUME_TUNGGAL)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=helipod_facts())
+    assert code == 0, out
+    sesuai = tags(out, "SESUAI")
+    assert any(" S03 " in l and "ruang volume tunggal" in l and "tidak dijumlahkan" in l for l in sesuai), out
+    assert any(" S03b " in l for l in sesuai), out
+    assert "sesuai=33 rencana=0 diubah=0 gagal=0" in out  # 32 + S03b
+
+
+@needs_pwsh
+@pytest.mark.parametrize("change,replace,step", [
+    ({"SystemFreeGiB": 45.9}, [], "S03"),                                   # di bawah model n = 10 hari
+    ({"SystemFreeGiB": 39.5}, [("MinDataFreeGiB  = 46", "MinDataFreeGiB  = 30")], "S03"),  # preflight L8 40 tetap
+    ({"DataFileSystem": "FAT32"}, [], "S03"),
+    ({}, [("WarnDataFreeGiB   = 35", "WarnDataFreeGiB   = 46")], "S03b"),   # WARN menyala sejak awal
+    ({}, [("CritDataFreeGiB   = 25", "CritDataFreeGiB   = 20")], "S03b"),   # CRIT tidak mendahului henti collector
+    ({}, [("CritDataFreeGiB   = 25", "CritDataFreeGiB   = 35")], "S03b"),   # CRIT tidak di bawah WARN
+    ({}, [("MinFreeMiB       = 20480", "MinFreeMiB       = 10240")], "S03b"),  # collector berhenti di bawah CRIT sistem
+])
+def test_volume_tunggal_menolak(tmp_path, change, replace, step):
+    cfg, _ = write_config(tmp_path, template=VOLUME_TUNGGAL, replace=replace)
+    facts = helipod_facts()
+    facts.update(change)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 1, out
+    assert any(f" {step} " in line for line in tags(out, "GAGAL")), out
+
+
+@needs_pwsh
+def test_volume_tunggal_dengan_ambang_d_tidak_lolos_diam_diam(tmp_path):
+    # Config standar (data 100 GiB) di volume sistem tetap ditolak: ambang tidak dijumlahkan, tetapi tidak dibuang.
+    cfg, _ = write_config(tmp_path)
+    facts = helipod_facts()
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == 1, out
+    assert any(" S03 " in l and "min data 100" in l for l in tags(out, "GAGAL")), out
+
+
+@needs_pwsh
+@pytest.mark.parametrize("free,level,exit_code", [(46, "OK", 0), (34.9, "WARN", 1), (24.9, "CRIT", 2)])
+def test_volume_tunggal_health_warn_crit_bekerja(tmp_path, free, level, exit_code):
+    cfg, paths = write_config(tmp_path, template=VOLUME_TUNGGAL)
+    facts = helipod_facts()
+    facts.update({"SystemFreeGiB": free, "DataFreeGiB": free})
+    code, out = run_ps(tmp_path, "Watch-QuantLabHealth.ps1", "-ConfigPath", cfg, facts=facts)
+    assert code == exit_code, out
+    latest = json.loads((paths["State"] / "health-latest.json").read_text())
+    assert {c["check"]: c["level"] for c in latest["checks"]}["disk_data"] == level
 
 
 # ----------------------------------------------------------------------------- pwsh: collector wrapper
