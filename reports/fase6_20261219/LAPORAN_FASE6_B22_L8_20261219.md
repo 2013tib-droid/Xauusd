@@ -207,3 +207,56 @@ Historical backtest, pilot, holdout, order dan trading tetap **NO-GO**.
 time1/2/5.tencentyun.com. Offset −0,000343 sampai +0,000542 s (maks |offset| 0,54 ms, target < 100 ms). Cek silang
 independen: time.windows.com −0,32 sampai +2,02 ms; pool.ntp.org −1,64 sampai −0,42 ms, dengan 2 dari 7 sampel
 timeout. Proses seri (PID 5284) dan cek silang (PID 8636) berjalan. Belum ada reboot.
+## 11. Ukur CPU bersih (VPS-L8-01): hasil dan analisis
+
+Dijalankan owner pukul 12:13:06 waktu host, dengan IDE dan agen tertutup. Probe berjalan 04:13:38–04:18:38 UTC (300 s).
+Bukti di [bukti/probe-bersih-20261219-121306/](bukti/probe-bersih-20261219-121306/); SHA256SUMS bawaan skrip diverifikasi
+ulang oleh agen dan keempat berkas cocok.
+
+**Hasil mentah** (`probe.json`): 29 celah > 20 ms, 9 > 50 ms, 4 > 100 ms, **2 > 150 ms** (157,2 dan 259,3 ms),
+0,4 per menit, maks 259,3 ms. CPU guest rata-rata 54,0% (busy loop satu thread ≈ 50% dari 2 vCPU), DPC maks 0,78%,
+interrupt maks 0,39%.
+
+**Temuan 1: probe berjalan di prioritas Normal, bukan High.** `prioritas_tinggi: false`. Penyebabnya bug di
+`probe_jeda_cpu.py`: `SetPriorityClass` dipanggil lewat ctypes tanpa tipe, sehingga pseudo-handle `GetCurrentProcess`
+(−1) terpotong ke int 32-bit di Python 64-bit dan panggilan gagal diam-diam. Reproduksi di host: tanpa tipe return 0;
+dengan `HANDLE/DWORD/BOOL` return 1 dan kelas menjadi 0x80. Bug diperbaiki di PR ini, dengan tes regresi Windows dan tes
+non-Windows. Suite `tools/owner/tests/test_probe_jeda_cpu.py` 9 lulus di host. Mutan (kode lama) menggagalkan tepat tes
+regresi itu. Salinan aktif `C:\QuantLab\tools\probe_jeda_cpu.py` diganti dengan versi perbaikan (sha256 `2969c2aa…`,
+sebelumnya `6b402afa…`). Untuk L8 hal ini justru relevan: proses L8 juga berjalan di prioritas Normal.
+
+**Temuan 2: kedua jeda > 150 ms jatuh dalam satu ledakan 16 detik saat sesi RDP disconnect/reconnect.**
+
+| Waktu host | Peristiwa |
+|---|---|
+| 12:14:06.9 / 12:14:08.1 | LSM 40 (reason 0) / 24: sesi 2 disconnect |
+| 12:14:11.99 / 12:14:12.57 | LSM 40 (reason 5, koneksi digantikan koneksi lain) / 25: sesi 2 reconnect |
+| 12:14:15.6 | System 7036: layanan Device Setup Manager start |
+| 12:14:16.6 | Defender 5007: konfigurasi berubah |
+| Counter 12:14:08–12:14:18 | CPU guest 81–100%, antrean prosesor 10–40, DPC/interrupt ≤ 0,39% |
+| Probe t = 34,3–38,7 s (12:14:12–12:14:16) | 105,7 · 57,2 · 53,9 · **157,2** · **259,3** · 116,0 · 54,6 ms |
+
+| Jendela | Durasi | > 50 ms | > 100 ms | > 150 ms | Maks |
+|---|---:|---:|---:|---:|---:|
+| Reconnect RDP (12:14:06–12:14:22) | 16 s | 7 | 4 | **2** | 259,3 ms |
+| Di luar jendela | 284 s | 2 | **0** | **0** | 66,8 ms |
+| Pembanding 18 Des, IDE/agen terbuka (`gap-probe-180s-high.json`) | 180 s | 18 | 10 | 10 | 331,3 ms |
+
+**Interpretasi (karakterisasi, bukan L8):**
+- Jeda besar hari ini muncul saat CPU guest penuh dan antrean proses panjang, tanpa lonjakan DPC/interrupt. Itu pola
+  **kontensi di dalam guest** yang dipicu reconnect sesi, bukan CPU yang diambil hypervisor dari guest yang sepi.
+- Saat host sepi (284 s), tidak ada jeda > 100 ms. Ini konsisten dengan dugaan bahwa jeda 218–331 ms pada 18 Des
+  terutama berasal dari beban guest (IDE/agen), bukan steal hypervisor. **Belum terbukti**, karena sampel hanya satu
+  jendela 5 menit pada vCPU shared yang bebannya bergantung pada tetangga, dan probe tidak berjalan di prioritas High.
+- **Implikasi untuk L8/V3:** reconnect RDP, dan kemungkinan juga aktivitas Defender, sanggup memberi jeda > 150 ms pada
+  proses prioritas Normal di host 2 vCPU ini. Saat V3 berjalan, jangan connect atau reconnect RDP, dan tutup IDE,
+  agen dan peramban seperti di PF-02. Kriteria L8 (150 ms, 0/30) tidak berubah.
+- VPS-L8-01 **tetap terbuka**. Ukuran ini tidak meluluskan atau menggagalkan host. Hanya L8/V3 yang memutuskan.
+
+**Opsional (keputusan owner):** ulangi probe 10 menit dengan skrip yang sudah diperbaiki (prioritas High) tanpa menyentuh
+RDP sampai muncul `SELESAI`. Hasil itu memisahkan steal hypervisor dari kontensi guest. Probe Normal hari ini sudah
+mewakili kondisi L8.
+
+**Pemantauan B22 (sampai 04:27:58 UTC):** 14 sampel, 0 tidak sinkron, offset −0,343 sampai +0,542 ms. Cek silang:
+time.windows.com 14/14 terukur, maks |offset| 2,01 ms; pool.ntp.org 12/14 terukur, maks 6,07 ms. Kedua proses berjalan
+(PID 5284, 8636), termasuk selama probe. Belum ada reboot.
