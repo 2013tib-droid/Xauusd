@@ -1,0 +1,5 @@
+utc,boot_utc,server,offset_s,raw
+2026-12-19T03:24:00.9094282Z,2026-12-18T03:06:53.3563170Z,time.windows.com,-00.0000491,"Tracking time.windows.com [52.148.114.188:123]. Collecting 1 samples. The current time is 12/19/2026 11:24:00 AM. 11:24:00, -00.0000491s"
+2026-12-19T03:24:02.0216255Z,2026-12-18T03:06:53.3563170Z,pool.ntp.org,,"Tracking pool.ntp.org [168.144.248.96:123]. Collecting 1 samples. The current time is 12/19/2026 11:24:01 AM. 11:24:01, error: 0x800705B4"
+2026-12-19T03:27:52.7591485Z,2026-12-18T03:06:53.3563170Z,time.windows.com,-00.0000517,"Tracking time.windows.com [52.148.114.188:123]. Collecting 1 samples. The current time is 12/19/2026 11:27:52 AM. 11:27:52, -00.0000517s"
+2026-12-19T03:27:52.9578760Z,2026-12-18T03:06:53.3563170Z,pool.ntp.org,-00.0004244,"Tracking pool.ntp.org [51.79.177.199:123]. Collecting 1 samples. The current time is 12/19/2026 11:27:52 AM. 11:27:52, -00.0004244s"

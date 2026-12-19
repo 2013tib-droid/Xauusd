@@ -1,0 +1,30 @@
+Waktu host: 2026-12-19T11:25:21.6264096+08:00  jendela: 60 menit
+## Profil
+  Domain: Enabled=True Inbound=Block LogBlocked=True
+  Private: Enabled=True Inbound=Block LogBlocked=True
+  Public: Enabled=True Inbound=Block LogBlocked=True
+## Aturan RDP
+  RemoteDesktop-UserMode-In-TCP: Enabled=True Remote=ANY
+  RemoteDesktop-UserMode-In-UDP: Enabled=True Remote=ANY
+  RemoteDesktop-Shadow-In-TCP: Enabled=True Remote=ANY
+## Aturan allow inbound lain yang efektif di Public dan bisa mencakup TCP 3389 dari Any
+  jumlah: 0
+## 4625 (logon gagal) per 10 menit
+  10:40  279
+  10:50  853
+  11:00  880
+  11:10  895
+  11:20  512
+  total=3419 sumber_berbeda=4 dari_sumber_izin=0
+  LT3/NTLM/0xc0000064: 1205
+  LT3/NTLM/0xc000006a: 2214
+## 4624 jarak jauh (tipe 3/10) dan RCM 1149 dalam jendela
+  4624 remote=1 dari_sumber_izin=0 LAINNYA=1
+  1149=1 dari_sumber_izin=0 LAINNYA=1
+  PERINGATAN: ada logon sukses dari sumber di luar daftar izin -> BERHENTI, eskalasi ke owner.
+## pfirewall.log: DROP ke port 3389 dalam jendela
+  total=0
+## Retensi log
+  Security: max=20 MB mode=Circular tertua=10:47
+  RCM/Operational: max=1 MB mode=Circular tertua=11:04
+Catatan: tidak adanya event bukan bukti tidak ada intrusi.

@@ -1,0 +1,6 @@
+11:29:20 bebas=49,401,786,368 B = 46.009 GiB  selisih_ambang=9 MiB
+11:29:30 bebas=49,401,765,888 B = 46.009 GiB  selisih_ambang=9 MiB
+11:29:40 bebas=49,401,765,888 B = 46.009 GiB  selisih_ambang=9 MiB
+11:29:50 bebas=49,401,765,888 B = 46.009 GiB  selisih_ambang=9 MiB
+11:30:00 bebas=49,401,700,352 B = 46.009 GiB  selisih_ambang=9 MiB
+11:30:10 bebas=49,401,700,352 B = 46.009 GiB  selisih_ambang=9 MiB

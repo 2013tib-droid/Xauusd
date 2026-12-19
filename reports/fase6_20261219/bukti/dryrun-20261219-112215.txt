@@ -1,0 +1,39 @@
+[INFO]    mode=DRY-RUN config=C:\QuantLab\config\vps.config.volume-tunggal.psd1 utc=2026-12-19T03:22:17.1013213Z
+[SESUAI]  S01 OS Windows Server x64: build 20348 (diizinkan 20348/26100), arch AMD64, ProductType 3 (3 = server)
+[SESUAI]  S02 sumber daya: 2 CPU logis (lantai 2; kelayakan CPU diputuskan L8 di host ini), RAM 8.0 GiB (min 7.5)
+[INFO]    S02 jumlah CPU bukan bukti kelayakan: L8/DC-IQA-01 (V3: deadline 150 ms, idle 0/30) wajib lulus di host ini sebelum collector atau pilot.
+[GAGAL]   S03 ruang volume tunggal: folder data C:\QuantLab\data di volume sistem, bebas 45.9 GiB (min sistem 40, min data 46; tidak dijumlahkan), FS NTFS (wajib NTFS lokal)
+[SESUAI]  S03b alarm volume tunggal: WARN data 35 < min data 46; CRIT data 25 < WARN; CRIT data > henti collector 20 GiB >= CRIT sistem 20
+[RENCANA] S04 user lokal 'quantlab' ada (sekarang False)
+[SESUAI]  S04b user 'quantlab' BUKAN anggota Administrators
+[RENCANA] S05 folder Root = C:\QuantLab dengan ACL privat (sekarang open)
+[RENCANA] S05 folder Repo = C:\QuantLab\repo dengan ACL privat (sekarang missing)
+[RENCANA] S05 folder Worktrees = C:\QuantLab\wt dengan ACL privat (sekarang missing)
+[RENCANA] S05 folder Venvs = C:\QuantLab\venv dengan ACL privat (sekarang missing)
+[RENCANA] S05 folder Python = C:\QuantLab\python\3.12.10 dengan ACL privat (sekarang missing)
+[RENCANA] S05 folder Downloads = C:\QuantLab\downloads dengan ACL privat (sekarang missing)
+[RENCANA] S05 folder State = C:\QuantLab\state dengan ACL privat (sekarang open)
+[RENCANA] S05 folder Logs = C:\QuantLab\logs dengan ACL privat (sekarang missing)
+[RENCANA] S05 folder Evidence = C:\QuantLab\evidence dengan ACL privat (sekarang open)
+[RENCANA] S05 folder Data = C:\QuantLab\data dengan ACL privat (sekarang missing)
+[SESUAI]  S06 daya: standby AC 0 menit (target 0), hibernate False (target False)
+[SESUAI]  S07 W32Time StartType Automatic, delayed=False (target Automatic, tidak delayed)
+[SESUAI]  S07b W32Time Type=NTP NtpServer='time1.tencentyun.com,0x1 time2.tencentyun.com,0x1 time3.tencentyun.com,0x1 time4.tencentyun.com,0x1 time5.tencentyun.com,0x1' SpecialPollInterval=300 (target NTP / 'time1.tencentyun.com,0x1 time2.tencentyun.com,0x1 time3.tencentyun.com,0x1 time4.tencentyun.com,0x1 time5.tencentyun.com,0x1' / 300)
+[INFO]    S07 VMICTimeProvider (jam hypervisor) aktif. Tidak diubah otomatis; hasil V1 menentukan perlu tidaknya keputusan owner.
+[RENCANA] S08 Windows Update AUOptions='' NoAutoRebootWithLoggedOnUsers='' (target 3/1; pasang manual di jendela Sabtu)
+[SESUAI]  S09 RDP Network Level Authentication aktif (sekarang '1')
+[SESUAI]  S09b tidak ada aturan firewall inbound untuk dashboard 3000/8000 (ditemukan: ''); dashboard hanya loopback
+[RENCANA] S10 Python '3.12.10 AMD64' di C:\QuantLab\python\3.12.10 (sekarang ''); paket NuGet SHA-256 0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8
+[RENCANA] S10b Node.js 'v22.24.0' di C:\QuantLab\node\22.24.0 (sekarang ''); zip resmi SHA-256 4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366; untuk build dist suite penuh V3
+[SESUAI]  S11 Git >= 2.45.0 terpasang (sekarang '2.56.1'); bila belum, pasang manual dengan verifikasi SHA-256
+[RENCANA] S12 worktree terlepas C:\QuantLab\wt\44b41c81c217 pada 44b41c81c217, bersih (HEAD sekarang '', kotor=False)
+[RENCANA] S13 venv C:\QuantLab\venv\44b41c81c217 dari lock ber-hash, pip check bersih (sekarang missing)
+[RENCANA] S13b penunjuk State\current.json = 44b41c81c217 (sekarang ''); SHA berubah = mandat collector lama tidak berlaku
+[GAGAL]   S14 MT5 terminal64.exe di C:\QuantLab\mt5, tanda tangan valid oleh MetaQuotes (sekarang 'missing', versi ''). Instal + login demo oleh owner
+[RENCANA] S15 tugas \QuantLab\Health (Repeat, logon S4U) = enabled (sekarang missing)
+[RENCANA] S15 tugas \QuantLab\LogRotate (Daily, logon S4U) = enabled (sekarang missing)
+[RENCANA] S15 tugas \QuantLab\Collector (AtLogon, logon Interactive) = disabled (sekarang missing)
+[RENCANA] S15 tugas \QuantLab\MT5Terminal (AtLogon, logon Interactive) = disabled (sekarang missing)
+
+Deploy: sesuai=10 rencana=21 diubah=0 gagal=2
+EXIT=1

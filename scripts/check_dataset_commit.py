@@ -35,6 +35,9 @@ for item in filter(None, tracked):
             "reports/vps_deploy_20261218/dpc-counters.csv",
             "reports/vps_deploy_20261218/ronde3/clk01a-seri-6menit.csv",
             "reports/vps_deploy_20261218/sched-probe-counters.csv",
+            # Fase 6 Helipod 20261219: seri offset jam B22 dan cek silang NTP (bukan data pasar).
+            "reports/fase6_20261219/bukti/b22-clock-series-awal.csv",
+            "reports/fase6_20261219/bukti/b22-clock-crosscheck-awal.csv",
             # B3 Dev 20261218: manifest provenans jadwal rilis makro (URL, SHA-256,
             # kutipan header), bukan data harga pasar.
             "reports/b3_dev/census.csv",
