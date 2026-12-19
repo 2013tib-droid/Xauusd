@@ -73,3 +73,7 @@ tetap perlu perluasan disk atau keputusan gate terpisah. Estimasi instalasi akan
 | D12 | `diag\venv-29c9f44cb7e5` (probe sudah selesai, kini boleh) | 343.068.663 | 0,320 |
 | D14 | Ekstensi Codex aktif | 1.314.356.058 | 1,224 |
 | D15 | DISM StartComponentCleanup | tidak pasti | — |
+
+## F. Penghapusan disetujui owner (D04–D11)
+
+Owner: "Setuju D04–D11. D12, D14 dan D15 jangan dulu." Dihapus agen 05:02:29–05:02:41 UTC ([log](bukti/hapus-disk-D04-D11.txt)): semua item OK. D06 dihapus setelah hash dicek sama dengan salinan di `_installers`. D09 dihapus lewat `git worktree remove` sesudah status bersih dicek. D11 hanya berkas Temp yang lebih tua dari 60 menit, di luar folder sesi agen (25 berkas, 14.259.769 B). C: bebas **47,818 → 49,341 GiB** (+1,523 GiB). D12, D14 dan D15 tidak disentuh.
