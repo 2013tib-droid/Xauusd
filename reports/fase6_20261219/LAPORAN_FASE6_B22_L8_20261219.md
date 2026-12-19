@@ -173,6 +173,7 @@ Historical backtest, pilot, holdout, order dan trading tetap **NO-GO**.
 |---|---|
 | [OWNER_RUNBOOK_20261219.md](OWNER_RUNBOOK_20261219.md) | Langkah owner: A RDP, B CPU, C reboot B22 || [K4_PERNYATAAN_OWNER_44b41c8.txt](K4_PERNYATAAN_OWNER_44b41c8.txt) | Usulan K2 `44b41c8` dan teks K4 baru (draf) |
 | [DAFTAR_DISK_20261219.md](DAFTAR_DISK_20261219.md) | Daftar ruang yang bisa dibebaskan, per item |
+| [K2_K4_PERNYATAAN_OWNER_20261219.txt](K2_K4_PERNYATAAN_OWNER_20261219.txt) | Kutipan pernyataan owner K2/K4 dan statusnya |
 
 | `Ukur-CpuBersih.ps1`, `Mulai-SeriJam.ps1`, `Cek-SilangJam.ps1` | Salinan skrip aktif di `C:\QuantLab\tools` |
 | `bukti/` | Log dry-run, plan JSON, verifikasi RDP tersanitasi, sampel ruang C:, config uji, CSV awal B22 |
@@ -207,3 +208,110 @@ Historical backtest, pilot, holdout, order dan trading tetap **NO-GO**.
 time1/2/5.tencentyun.com. Offset −0,000343 sampai +0,000542 s (maks |offset| 0,54 ms, target < 100 ms). Cek silang
 independen: time.windows.com −0,32 sampai +2,02 ms; pool.ntp.org −1,64 sampai −0,42 ms, dengan 2 dari 7 sampel
 timeout. Proses seri (PID 5284) dan cek silang (PID 8636) berjalan. Belum ada reboot.
+## 11. Ukur CPU bersih (VPS-L8-01): hasil dan analisis
+
+Dijalankan owner pukul 12:13:06 waktu host, dengan IDE dan agen tertutup. Probe berjalan 04:13:38–04:18:38 UTC (300 s).
+Bukti di [bukti/probe-bersih-20261219-121306/](bukti/probe-bersih-20261219-121306/); SHA256SUMS bawaan skrip diverifikasi
+ulang oleh agen dan keempat berkas cocok.
+
+**Hasil mentah** (`probe.json`): 29 celah > 20 ms, 9 > 50 ms, 4 > 100 ms, **2 > 150 ms** (157,2 dan 259,3 ms),
+0,4 per menit, maks 259,3 ms. CPU guest rata-rata 54,0% (busy loop satu thread ≈ 50% dari 2 vCPU), DPC maks 0,78%,
+interrupt maks 0,39%.
+
+**Temuan 1: probe berjalan di prioritas Normal, bukan High.** `prioritas_tinggi: false`. Penyebabnya bug di
+`probe_jeda_cpu.py`: `SetPriorityClass` dipanggil lewat ctypes tanpa tipe, sehingga pseudo-handle `GetCurrentProcess`
+(−1) terpotong ke int 32-bit di Python 64-bit dan panggilan gagal diam-diam. Reproduksi di host: tanpa tipe return 0;
+dengan `HANDLE/DWORD/BOOL` return 1 dan kelas menjadi 0x80. Bug diperbaiki di PR ini, dengan tes regresi Windows dan tes
+non-Windows. Suite `tools/owner/tests/test_probe_jeda_cpu.py` 9 lulus di host. Mutan (kode lama) menggagalkan tepat tes
+regresi itu. Salinan aktif `C:\QuantLab\tools\probe_jeda_cpu.py` diganti dengan versi perbaikan (sha256 `2969c2aa…`,
+sebelumnya `6b402afa…`). Untuk L8 hal ini justru relevan: proses L8 juga berjalan di prioritas Normal.
+
+**Temuan 2: kedua jeda > 150 ms jatuh dalam satu ledakan 16 detik saat sesi RDP disconnect/reconnect.**
+
+| Waktu host | Peristiwa |
+|---|---|
+| 12:14:06.9 / 12:14:08.1 | LSM 40 (reason 0) / 24: sesi 2 disconnect |
+| 12:14:11.99 / 12:14:12.57 | LSM 40 (reason 5, koneksi digantikan koneksi lain) / 25: sesi 2 reconnect |
+| 12:14:15.6 | System 7036: layanan Device Setup Manager start |
+| 12:14:16.6 | Defender 5007: konfigurasi berubah |
+| Counter 12:14:08–12:14:18 | CPU guest 81–100%, antrean prosesor 10–40, DPC/interrupt ≤ 0,39% |
+| Probe t = 34,3–38,7 s (12:14:12–12:14:16) | 105,7 · 57,2 · 53,9 · **157,2** · **259,3** · 116,0 · 54,6 ms |
+
+| Jendela | Durasi | > 50 ms | > 100 ms | > 150 ms | Maks |
+|---|---:|---:|---:|---:|---:|
+| Reconnect RDP (12:14:06–12:14:22) | 16 s | 7 | 4 | **2** | 259,3 ms |
+| Di luar jendela | 284 s | 2 | **0** | **0** | 66,8 ms |
+| Pembanding 18 Des, IDE/agen terbuka (`gap-probe-180s-high.json`) | 180 s | 18 | 10 | 10 | 331,3 ms |
+
+**Interpretasi (karakterisasi, bukan L8):**
+- Jeda besar hari ini muncul saat CPU guest penuh dan antrean proses panjang, tanpa lonjakan DPC/interrupt. Itu pola
+  **kontensi di dalam guest** yang dipicu reconnect sesi, bukan CPU yang diambil hypervisor dari guest yang sepi.
+- Saat host sepi (284 s), tidak ada jeda > 100 ms. Ini konsisten dengan dugaan bahwa jeda 218–331 ms pada 18 Des
+  terutama berasal dari beban guest (IDE/agen), bukan steal hypervisor. **Belum terbukti**, karena sampel hanya satu
+  jendela 5 menit pada vCPU shared yang bebannya bergantung pada tetangga, dan probe tidak berjalan di prioritas High.
+- **Implikasi untuk L8/V3:** reconnect RDP, dan kemungkinan juga aktivitas Defender, sanggup memberi jeda > 150 ms pada
+  proses prioritas Normal di host 2 vCPU ini. Saat V3 berjalan, jangan connect atau reconnect RDP, dan tutup IDE,
+  agen dan peramban seperti di PF-02. Kriteria L8 (150 ms, 0/30) tidak berubah.
+- VPS-L8-01 **tetap terbuka**. Ukuran ini tidak meluluskan atau menggagalkan host. Hanya L8/V3 yang memutuskan.
+
+**Opsional (keputusan owner):** ulangi probe 10 menit dengan skrip yang sudah diperbaiki (prioritas High) tanpa menyentuh
+RDP sampai muncul `SELESAI`. Hasil itu memisahkan steal hypervisor dari kontensi guest. Probe Normal hari ini sudah
+mewakili kondisi L8.
+
+**Pemantauan B22 (sampai 04:27:58 UTC):** 14 sampel, 0 tidak sinkron, offset −0,343 sampai +0,542 ms. Cek silang:
+time.windows.com 14/14 terukur, maks |offset| 2,01 ms; pool.ntp.org 12/14 terukur, maks 6,07 ms. Kedua proses berjalan
+(PID 5284, 8636), termasuk selama probe. Belum ada reboot.
+
+## 12. Probe kedua (prioritas High) dan pernyataan K2/K4
+
+### 12.1 Ukur CPU bersih run 2
+
+Dijalankan owner dengan skrip yang sudah diperbaiki (sha256 `2969c2aa…`). Probe berjalan 04:37:37–04:42:37 UTC
+(12:37:37–12:42:37 waktu host). Bukti di [bukti/probe-bersih-20261219-123706/](bukti/probe-bersih-20261219-123706/);
+SHA256SUMS bawaan diverifikasi ulang dan keempat berkas cocok.
+
+| Ukuran | Run 1 (Normal, §11) | **Run 2 (High)** |
+|---|---:|---:|
+| `prioritas_tinggi` | false (bug) | **true** |
+| Celah > 20 / > 50 / > 100 / > 150 ms | 29 / 9 / 4 / 2 | **0 / 0 / 0 / 0** |
+| Maks | 259,3 ms | **< 20 ms** (ambang catat) |
+| CPU guest rata / maks | 54,0 / 100% | 53,4 / 86,0% |
+| Antrean prosesor maks | 40 | 22 |
+| DPC / interrupt maks | 0,78 / 0,39% | 1,55 / 0,78% |
+| Event RDP (LSM), Defender, System dalam jendela | reconnect 12:14 | **tidak ada** |
+
+Puncak CPU 86% (12:37:59) dan antrean 21–22 (12:40:20) terjadi tanpa celah. Puncak 12:37:59 bertepatan dengan sampel seri
+jam B22 (04:37:59 UTC).
+
+**Interpretasi (karakterisasi, bukan L8):**
+- Pada prioritas High tidak ada satu pun celah ≥ 20 ms dalam 300 s, walaupun guest sedang sibuk. Dalam jendela ini
+  **tidak terlihat CPU diambil hypervisor (steal) ≥ 20 ms**. Gabungan run 1 dan 2 menunjukkan bahwa jeda > 100 ms yang
+  pernah terukur berasal dari kontensi di dalam guest (IDE/agen pada 18 Des, reconnect RDP pada run 1), yang menimpa
+  proses berprioritas Normal.
+- Proses L8 berjalan di prioritas Normal, jadi risiko kontensi guest tetap ada. Syarat V3: tutup IDE, agen dan peramban,
+  jangan connect atau reconnect RDP selama run, dan pertimbangkan jendela tanpa pemindaian Defender terjadwal.
+- Batas: dua jendela 5 menit pada vCPU shared. Beban tetangga bisa berubah sesuai jam dan hari. **VPS-L8-01 tetap
+  terbuka**; hanya L8/V3 (150 ms, 0/30) yang memutuskan.
+
+### 12.2 Pernyataan owner K2/K4
+
+Kutipan dan status dicatat di [K2_K4_PERNYATAAN_OWNER_20261219.txt](K2_K4_PERNYATAAN_OWNER_20261219.txt).
+- **K2 DITETAPKAN = `44b41c81c2172cb1db05a3d9117e4f86cee7ca30`.**
+- **K4: disetujui untuk SHA itu, menunggu konfirmasi nomor.** Owner menyebut OWN-20261218-K4, padahal draf bernomor itu
+  di butir 5 berlaku untuk `ba16a0a`; teks untuk `44b41c8` adalah OWN-20261219-K4. Isi butir 1–4 sama. Konfirmasi satu
+  kalimat dari owner akan mengubah status menjadi DITERIMA.
+- Masih dibutuhkan sebelum L8: K5 (izin L8 resmi), keputusan ruang disk, persetujuan `-Apply` dan S03 yang stabil,
+  serta MT5 (S14) sesudah Apply.
+
+**B22 sampai 04:42:59 UTC:** 17 sampel, semuanya synced; offset tiga sampel terakhir −0,051 / +0,289 / +0,325 ms. Kedua
+proses masih berjalan. Belum ada reboot.
+
+### 12.3 Konfirmasi K4, K5, dan ukur ulang disk (sekitar 04:58 UTC)
+
+- **K4 = OWN-20261219-K4 DITERIMA** owner untuk SHA `44b41c8`. Catatan nomor di §12.2 selesai.
+- **K5 (izin L8 resmi) DIBERIKAN** owner untuk SHA `44b41c8`, dengan kriteria 150 ms dan 0/30 tidak berubah. K5 bukan izin
+  `-Apply`. L8/V3 masih menunggu persetujuan `-Apply`, dry-run ulang pasca-Apply, preflight V2 (C: ≥ 40 GiB) dan syarat
+  run (IDE/agen/peramban/MT5 tertutup, tanpa reconnect RDP).
+- **Disk:** C: bebas 47,8 GiB. Item D01–D03 (±1,67 GiB, versi lama ekstensi Codex/ChatGPT dan cache VSIX-nya) sudah
+  **dihapus otomatis oleh VS Code** saat dibuka ulang sesudah probe, bukan oleh agen. D11 Temp turun ke 0,018 GiB. Daftar
+  per ID diperbarui di [DAFTAR_DISK_20261219.md](DAFTAR_DISK_20261219.md) §E. Tidak ada yang dihapus agen.
