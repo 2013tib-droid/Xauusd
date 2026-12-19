@@ -384,7 +384,7 @@ def test_volume_tunggal_config_hanya_beda_ambang_yang_diputuskan():
     beda = {(b, k): (vb, vt) for (b, k, vb), (_, _, vt) in zip(base, tunggal) if vb != vt}
     assert beda == {
         ("Paths", "Data"): ("'D:\\QuantLabData'", "'C:\\QuantLab\\data'"),
-        ("Requirements", "MinDataFreeGiB"): ("100", "46"),
+        ("Requirements", "MinDataFreeGiB"): ("100", "42"),
         ("Health", "WarnDataFreeGiB"): ("60", "35"),
     }
     values = {(b, k): v for b, k, v in base}
@@ -395,17 +395,23 @@ def test_volume_tunggal_config_hanya_beda_ambang_yang_diputuskan():
 
 
 def test_volume_tunggal_angka_sesuai_model_kapasitas():
-    # reports/RESOURCE_OPTIMIZATION.md: M = 21,1 + 2,42n; baris lokal 3 + gangguan Drive 7 = 45,30 GiB.
+    # reports/RESOURCE_OPTIMIZATION.md: M = 21,1 + 2,42n. Keputusan owner 19 Des 2026 (log v2.05): ambang data
+    # 46 -> 42 GiB, sehingga n yang dijamin turun dari 10 (lokal 3 + Drive 7 = 45,30) ke 8 hari kumulatif.
     report = (ROOT / "reports" / "RESOURCE_OPTIMIZATION.md").read_text(encoding="utf-8")
     assert "M = 21,1 + 2,42n" in report and "| 3 | 28,36 / 100 | 35,62 / 100 | 45,30 / 100 |" in report
-    n = 3 + 7
-    model = 21.1 + 2.42 * n
-    assert abs(model - 45.30) < 1e-9
-    min_data, warn, crit, stop = 46, 35, 25, 20480 / 1024
-    assert model <= min_data < model + 1
+
+    def model(n):
+        return 21.1 + 2.42 * n
+
+    assert abs(model(3 + 7) - 45.30) < 1e-9
+    min_data, warn, crit, stop = 42, 35, 25, 20480 / 1024
+    n = int((min_data - 21.1) // 2.42)
+    assert n == 8 and abs(model(8) - 40.46) < 1e-9
+    assert model(n) <= min_data < model(n + 1)   # 42 menjamin tepat 8 hari penuh, tidak 9
     assert stop >= 20 and crit > stop and warn > crit and warn < min_data
     harian = 2.42   # GiB/hari pada laju perencanaan 1,1 (mentah + staging + temp 10 %)
     assert round((warn - crit) / harian, 1) == 4.1 and round((warn - stop) / harian, 1) == 6.2
+    assert round((min_data - warn) / harian, 1) == 2.9   # WARN menyala sekitar 2,9 hari sesudah start di ambang
 
 
 @needs_pwsh
@@ -430,7 +436,7 @@ def test_s02_lantai_dua_tidak_bisa_diturunkan_lewat_config(tmp_path):
 
 
 @needs_pwsh
-@pytest.mark.parametrize("free", [49.9, 46 + 9 / 1024, 46.0])
+@pytest.mark.parametrize("free", [49.9, 42 + 9 / 1024, 42.0])
 def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path, free):
     cfg, _ = write_config(tmp_path, template=VOLUME_TUNGGAL)
     facts = helipod_facts()
@@ -445,11 +451,13 @@ def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path, free):
 
 @needs_pwsh
 @pytest.mark.parametrize("change,replace,step", [
-    ({"SystemFreeGiB": 46 - 1 / 1024, "DataFreeGiB": 46 - 1 / 1024}, [], "S03"),
-    ({"SystemFreeGiB": 45.9}, [], "S03"),                                   # di bawah model n = 10 hari
-    ({"SystemFreeGiB": 39.5}, [("MinDataFreeGiB  = 46", "MinDataFreeGiB  = 30")], "S03"),  # preflight L8 40 tetap
+    ({"SystemFreeGiB": 42 - 1 / 1024, "DataFreeGiB": 42 - 1 / 1024}, [], "S03"),
+    ({"SystemFreeGiB": 41.9}, [], "S03"),                                   # di bawah ambang n = 8 hari
+    ({"SystemFreeGiB": 45.9, "DataFreeGiB": 45.9},
+     [("MinDataFreeGiB  = 42", "MinDataFreeGiB  = 46")], "S03"),           # profil lama 46 tetap bisa ditegakkan
+    ({"SystemFreeGiB": 39.5}, [("MinDataFreeGiB  = 42", "MinDataFreeGiB  = 30")], "S03"),  # preflight L8 40 tetap
     ({"DataFileSystem": "FAT32"}, [], "S03"),
-    ({}, [("WarnDataFreeGiB   = 35", "WarnDataFreeGiB   = 46")], "S03b"),   # WARN menyala sejak awal
+    ({}, [("WarnDataFreeGiB   = 35", "WarnDataFreeGiB   = 42")], "S03b"),   # WARN = ambang: menyala sejak awal
     ({}, [("CritDataFreeGiB   = 25", "CritDataFreeGiB   = 20")], "S03b"),   # CRIT tidak mendahului henti collector
     ({}, [("CritDataFreeGiB   = 25", "CritDataFreeGiB   = 35")], "S03b"),   # CRIT tidak di bawah WARN
     ({}, [("MinFreeMiB       = 20480", "MinFreeMiB       = 10240")], "S03b"),  # collector berhenti di bawah CRIT sistem
@@ -474,7 +482,7 @@ def test_volume_tunggal_dengan_ambang_d_tidak_lolos_diam_diam(tmp_path):
 
 
 @needs_pwsh
-@pytest.mark.parametrize("free,level,exit_code", [(46, "OK", 0), (34.9, "WARN", 1), (24.9, "CRIT", 2)])
+@pytest.mark.parametrize("free,level,exit_code", [(42, "OK", 0), (34.9, "WARN", 1), (24.9, "CRIT", 2)])
 def test_volume_tunggal_health_warn_crit_bekerja(tmp_path, free, level, exit_code):
     cfg, paths = write_config(tmp_path, template=VOLUME_TUNGGAL)
     facts = helipod_facts()

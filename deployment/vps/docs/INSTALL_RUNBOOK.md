@@ -28,7 +28,7 @@ upload nyata. Collector baru boleh jalan sesudah §9 dan mandat tertulis tersend
 3. Disk: sistem **C: 80–100 GB** SSD; volume data **D: ≥ 100 GiB bebas** SSD (contoh 128 GiB) (Ideal 250–300 GB NVMe), NTFS.
    Host dengan satu disk tanpa D: (mis. Helipod) boleh memakai **profil volume tunggal**
    (`vps.config.volume-tunggal.example.psd1`, keputusan owner 19 Des 2026, log v2.02): data berupa folder di C:,
-   C: bebas ≥ 46 GiB. Kapasitasnya hanya sekitar 10 hari pengumpulan pada laju perencanaan 1,1 GiB/hari
+   C: bebas ≥ 42 GiB (turun dari 46 atas keputusan owner, log v2.05). Ambang itu hanya menjamin sekitar 8 hari pengumpulan pada laju perencanaan 1,1 GiB/hari
    (eviction mati), lalu collector berhenti sendiri di 20 GiB bebas.
 4. Jaringan: IP publik statis bila tersedia. Firewall penyedia: **RDP 3389 hanya dari IP owner**; tidak
    ada port lain yang dibuka masuk. Keluar: HTTPS 443, NTP UDP 123, port server MT5.
@@ -78,8 +78,8 @@ notepad C:\QuantLab\config\vps.config.psd1   # isi Candidate.Sha sama dengan $sh
 
 Host tanpa volume data terpisah: salin `vps.config.volume-tunggal.example.psd1` sebagai gantinya, atau pada config
 yang sudah ada ubah tepat empat nilai: `Paths.Data = 'C:\QuantLab\data'`, `Requirements.MinLogicalCpu = 2`,
-`Requirements.MinDataFreeGiB = 46`, `Health.WarnDataFreeGiB = 35`. Bila folder data berada di volume sistem, S03
-memeriksa ambang sistem (40) dan data (46) pada volume yang sama tanpa menjumlahkannya, dan S03b menolak ambang
+`Requirements.MinDataFreeGiB = 42`, `Health.WarnDataFreeGiB = 35`. Bila folder data berada di volume sistem, S03
+memeriksa ambang sistem (40) dan data (42; dulu 46, log v2.05) pada volume yang sama tanpa menjumlahkannya, dan S03b menolak ambang
 alarm yang tidak masuk akal (WARN harus di bawah ambang data, CRIT di antara WARN dan titik henti collector).
 Preflight L8 tetap menuntut C: ≥ 40 GiB, jadi jalankan V2/V3 sebelum collector mengisi C:.
 
@@ -110,7 +110,7 @@ if ($LASTEXITCODE) { throw 'Periksa kegagalan provisioning sebelum lanjut' }
 
 | Langkah | Isi | Jenis |
 |---|---|---|
-| S01–S03 | OS Server x64 build terdaftar; ≥ 2 CPU logis (kelayakan CPU diputuskan L8/V3 di host itu, keputusan owner 19 Des 2026), ≥ 7,5 GiB; C: ≥ 40 GiB bebas, data ≥ 100 GiB NTFS (profil volume tunggal: folder data di C:, C: ≥ 46 GiB, ambang tidak dijumlahkan) | gate |
+| S01–S03 | OS Server x64 build terdaftar; ≥ 2 CPU logis (kelayakan CPU diputuskan L8/V3 di host itu, keputusan owner 19 Des 2026), ≥ 7,5 GiB; C: ≥ 40 GiB bebas, data ≥ 100 GiB NTFS (profil volume tunggal: folder data di C:, C: ≥ 42 GiB, ambang tidak dijumlahkan) | gate |
 | S03b | hanya profil volume tunggal: WARN data < ambang data, CRIT data di antara WARN dan titik henti collector, titik henti ≥ CRIT sistem | gate |
 | S04 / S04b | user lokal `quantlab` (password diketik owner) di Remote Desktop Users; **bukan** Administrators | ubah / gate |
 | S05 | folder `C:\QuantLab\*` dan `D:\QuantLabData` dengan ACL privat (tanpa pewarisan; quantlab, Administrators, SYSTEM) | ubah |

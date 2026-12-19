@@ -3,10 +3,12 @@
 # Data collector berupa folder di C:. Berkas ini sama dengan vps.config.example.psd1 kecuali Paths.Data,
 # Requirements.MinDataFreeGiB dan Health.WarnDataFreeGiB (dikunci tes). Dasar angka: model kapasitas
 # reports/RESOURCE_OPTIMIZATION.md, M = 21,1 + 2,42n GiB pada laju perencanaan 1,1 GiB/hari, eviction mati.
-#   - n = 10 hari kumulatif (baris "lokal 3 hari + gangguan Drive 7 hari"): M = 45,30 -> MinDataFreeGiB 46.
+#   - Keputusan owner 19 Des 2026 (log v2.05): MinDataFreeGiB 46 -> 42. 42 GiB menjamin n = 8 hari kumulatif
+#     (M(8) = 40,46 <= 42 < M(9) = 42,88), mis. lokal 3 + gangguan Drive 5; sebelumnya n = 10 (lokal 3 + Drive 7,
+#     M = 45,30 -> 46). Alasan: di Helipod (satu disk 80 GB) 46 tidak tercapai lagi sesudah -Apply + MT5.
 #     Cadangan 20 GiB di model = titik henti collector (Collector.MinFreeMiB 20480) = CRIT sistem 20.
-#   - Eviction mati, jadi n dihitung sejak collector pertama jalan, juga saat Drive sehat: sekitar 10 hari
-#     pengumpulan pada laju perencanaan (sekitar 19-28 hari pada kepadatan tick terukur 0,41-0,60 GiB/hari),
+#   - Eviction mati, jadi n dihitung sejak collector pertama jalan, juga saat Drive sehat: ambang menjamin sekitar
+#     8 hari pengumpulan pada laju perencanaan (sekitar 15-21 hari pada kepadatan tick terukur 0,41-0,60 GiB/hari),
 #     lalu collector berhenti sendiri di 20 GiB bebas. Perluasan ruang perlu keputusan owner sebelum itu.
 #   - WARN data 35 (sekitar 4 hari sebelum CRIT 25, 6 hari sebelum collector berhenti); CRIT 25 tetap.
 #   - Preflight L8 (V2/V3) tetap menuntut C: >= 40 GiB. Jalankan L8 sebelum collector mengisi C:.
@@ -56,7 +58,7 @@
         MinLogicalCpu   = 2
         MinRamGiB       = 7.5     # 8 GB nominal; Windows melaporkan sedikit di bawahnya
         MinSystemFreeGiB = 40     # sama dengan gate C: di preflight_native.ps1
-        MinDataFreeGiB  = 46      # volume tunggal: bebas total C:, model n = 10 hari (45,30 GiB); tidak ditambah ke 40
+        MinDataFreeGiB  = 42      # volume tunggal: bebas total C:, model n = 8 hari (40,46 GiB, owner v2.05); tidak ditambah ke 40
         AllowedOsBuilds = @(20348, 26100)   # Windows Server 2022 (20348) dan 2025 (26100)
     }
 
