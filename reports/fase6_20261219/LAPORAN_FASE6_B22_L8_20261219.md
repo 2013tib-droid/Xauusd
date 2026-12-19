@@ -305,3 +305,13 @@ Kutipan dan status dicatat di [K2_K4_PERNYATAAN_OWNER_20261219.txt](K2_K4_PERNYA
 
 **B22 sampai 04:42:59 UTC:** 17 sampel, semuanya synced; offset tiga sampel terakhir −0,051 / +0,289 / +0,325 ms. Kedua
 proses masih berjalan. Belum ada reboot.
+
+### 12.3 Konfirmasi K4, K5, dan ukur ulang disk (sekitar 04:58 UTC)
+
+- **K4 = OWN-20261219-K4 DITERIMA** owner untuk SHA `44b41c8`. Catatan nomor di §12.2 selesai.
+- **K5 (izin L8 resmi) DIBERIKAN** owner untuk SHA `44b41c8`, dengan kriteria 150 ms dan 0/30 tidak berubah. K5 bukan izin
+  `-Apply`. L8/V3 masih menunggu persetujuan `-Apply`, dry-run ulang pasca-Apply, preflight V2 (C: ≥ 40 GiB) dan syarat
+  run (IDE/agen/peramban/MT5 tertutup, tanpa reconnect RDP).
+- **Disk:** C: bebas 47,8 GiB. Item D01–D03 (±1,67 GiB, versi lama ekstensi Codex/ChatGPT dan cache VSIX-nya) sudah
+  **dihapus otomatis oleh VS Code** saat dibuka ulang sesudah probe, bukan oleh agen. D11 Temp turun ke 0,018 GiB. Daftar
+  per ID diperbarui di [DAFTAR_DISK_20261219.md](DAFTAR_DISK_20261219.md) §E. Tidak ada yang dihapus agen.

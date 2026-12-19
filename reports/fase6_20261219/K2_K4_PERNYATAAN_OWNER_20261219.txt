@@ -24,3 +24,16 @@ Kutipan persis pesan owner:
    historical backtest, holdout, eviction atau pembelian.
 
 Dicatat oleh: sesi Claude native VPS (agen), bukan penerimaan manusia pihak ketiga.
+
+PEMBARUAN · konfirmasi owner, diterima sesi sekitar 2026-12-19T04:58Z
+Kutipan persis:
+  "Konfirmasi: yang saya setujui adalah OWN-20261219-K4 untuk SHA 44b41c8. Saya juga memberi K5 (izin L8 resmi) untuk
+   SHA yang sama, dengan kriteria 150 ms dan 0/30 tidak berubah."
+
+4. K4 = OWN-20261219-K4 DITERIMA owner untuk SHA 44b41c81c2172cb1db05a3d9117e4f86cee7ca30 (catatan nomor di butir 2 selesai).
+5. K5 (izin L8 resmi) DIBERIKAN owner untuk SHA 44b41c81c2172cb1db05a3d9117e4f86cee7ca30. Kriteria tidak berubah:
+   deadline 150 ms, idle 1c 0/30.
+   K5 bukan izin -Apply. L8/V3 tetap baru dapat dijalankan sesudah: persetujuan -Apply (S10-S13 membuat Python, venv
+   dan worktree kandidat), dry-run ulang pasca-Apply, preflight V2 (C: >= 40 GiB) dan syarat runbook (IDE/agen/peramban
+   dan MT5 tertutup, tanpa reconnect RDP selama run, jam tersinkron). K5 juga bukan izin collector, pilot, trading,
+   historical backtest, holdout atau eviction.

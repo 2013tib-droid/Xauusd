@@ -56,3 +56,20 @@ Kesimpulan: dengan semua item A dan B, preflight L8 (≥ 40 GiB) punya margin se
 ulang sesudah `-Apply` tetap gagal** kecuali D15 membebaskan ≥ 0,3–1,1 GiB. Itu tidak bisa dijamin. Untuk lulus stabil
 tetap perlu perluasan disk atau keputusan gate terpisah. Estimasi instalasi akan diganti dengan angka terukur sesudah
 `-Apply`.
+
+## E. Ukur ulang 19 Des sekitar 04:58 UTC (C: bebas 47,8 GiB)
+
+| ID | Status | Byte | GiB |
+|---|---|---:|---:|
+| D01–D03 | **Sudah hilang**: dihapus otomatis oleh VS Code (versi usang) saat dibuka ulang, bukan oleh agen | 0 | 0 |
+| D04 | Cache VSIX versi aktif (`.trash` sudah hilang) | 676.942.147 | 0,630 |
+| D05 | Installer VS Code di Downloads | 261.864.608 | 0,244 |
+| D06 | Installer Git duplikat di Downloads | 75.244.576 | 0,070 |
+| D07 | `diag\bt-pr142` | 230.922.474 | 0,215 |
+| D08 | `diag\bt-smoke` | 211.155.174 | 0,197 |
+| D09 | Tiga worktree lama | 63.278.364 | 0,059 |
+| D10 | Cache pip | 88.452.017 | 0,082 |
+| D11 | Temp | 19.104.664 | 0,018 |
+| D12 | `diag\venv-29c9f44cb7e5` (probe sudah selesai, kini boleh) | 343.068.663 | 0,320 |
+| D14 | Ekstensi Codex aktif | 1.314.356.058 | 1,224 |
+| D15 | DISM StartComponentCleanup | tidak pasti | — |
