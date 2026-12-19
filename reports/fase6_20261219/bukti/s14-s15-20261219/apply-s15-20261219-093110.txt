@@ -1,0 +1,10 @@
+[INFO]    mode=APPLY config=C:\QuantLab\config\vps.config.psd1 utc=2026-12-19T09:31:11.4463618Z
+[GAGAL]   S15 tugas \QuantLab\Health (Repeat, logon S4U) = enabled (sekarang missing) (perubahan galat: Access is denied.
+)
+DEPLOY_STOPPED_BEFORE_S15
+At C:\QuantLab\wt-s03\deployment\vps\scripts\QuantLabVps.psm1:160 char:9
++         throw "DEPLOY_STOPPED_BEFORE_$Id"
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (DEPLOY_STOPPED_BEFORE_S15:String) [], RuntimeException
+    + FullyQualifiedErrorId : DEPLOY_STOPPED_BEFORE_S15
+ 

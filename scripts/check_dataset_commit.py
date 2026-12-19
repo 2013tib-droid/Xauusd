@@ -38,6 +38,8 @@ for item in filter(None, tracked):
             # Fase 6 Helipod 20261219: seri offset jam B22 dan cek silang NTP (bukan data pasar).
             "reports/fase6_20261219/bukti/b22-clock-series-awal.csv",
             "reports/fase6_20261219/bukti/b22-clock-series-0728.csv",
+            "reports/fase6_20261219/bukti/b22-clock-series-0935.csv",
+            "reports/fase6_20261219/bukti/b22-clock-crosscheck-0935.csv",
             "reports/fase6_20261219/bukti/b22-clock-crosscheck-awal.csv",
             "reports/fase6_20261219/bukti/probe-bersih-20261219-121306/counter.csv",
             "reports/fase6_20261219/bukti/probe-bersih-20261219-123706/counter.csv",

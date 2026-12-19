@@ -1,0 +1,36 @@
+{"utc":"2026-12-19T07:56:58.6123507Z","event":"user-created","host":"10_3_12_104","user":"quantlab"}
+{"utc":"2026-12-19T07:56:58.8466997Z","event":"step-applied","host":"10_3_12_104","id":"S04","name":"user lokal \u0027quantlab\u0027 ada (sekarang False)"}
+{"utc":"2026-12-19T07:56:58.9384981Z","event":"deploy-finished","host":"10_3_12_104","changed":1,"failed":0,"exit":0}
+{"utc":"2026-12-19T07:58:15.0791123Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab"}
+{"utc":"2026-12-19T07:58:15.1816340Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Root = C:\\QuantLab dengan ACL privat (sekarang open)"}
+{"utc":"2026-12-19T07:58:15.2041479Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\repo"}
+{"utc":"2026-12-19T07:58:15.2363751Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Repo = C:\\QuantLab\\repo dengan ACL privat (sekarang missing)"}
+{"utc":"2026-12-19T07:58:15.2531148Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\wt"}
+{"utc":"2026-12-19T07:58:15.2846341Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Worktrees = C:\\QuantLab\\wt dengan ACL privat (sekarang missing)"}
+{"utc":"2026-12-19T07:58:15.3163909Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\venv"}
+{"utc":"2026-12-19T07:58:15.3442565Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Venvs = C:\\QuantLab\\venv dengan ACL privat (sekarang missing)"}
+{"utc":"2026-12-19T07:58:15.4125635Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\python\\3.12.10"}
+{"utc":"2026-12-19T07:58:15.4443523Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Python = C:\\QuantLab\\python\\3.12.10 dengan ACL privat (sekarang missing)"}
+{"utc":"2026-12-19T07:58:15.4692571Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\downloads"}
+{"utc":"2026-12-19T07:58:15.4916984Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Downloads = C:\\QuantLab\\downloads dengan ACL privat (sekarang missing)"}
+{"utc":"2026-12-19T07:58:15.5233974Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\state"}
+{"utc":"2026-12-19T07:58:15.5453881Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder State = C:\\QuantLab\\state dengan ACL privat (sekarang open)"}
+{"utc":"2026-12-19T07:58:15.5878822Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\logs"}
+{"utc":"2026-12-19T07:58:15.6191846Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Logs = C:\\QuantLab\\logs dengan ACL privat (sekarang missing)"}
+{"utc":"2026-12-19T07:58:15.6718740Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\evidence"}
+{"utc":"2026-12-19T07:58:15.6938382Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Evidence = C:\\QuantLab\\evidence dengan ACL privat (sekarang open)"}
+{"utc":"2026-12-19T07:58:15.7183095Z","event":"dir-private","host":"10_3_12_104","path":"C:\\QuantLab\\data"}
+{"utc":"2026-12-19T07:58:15.7281161Z","event":"step-applied","host":"10_3_12_104","id":"S05","name":"folder Data = C:\\QuantLab\\data dengan ACL privat (sekarang missing)"}
+{"utc":"2026-12-19T07:58:16.1606025Z","event":"previous-value","host":"10_3_12_104","no_auto_reboot":"","au_options":"","id":"S08"}
+{"utc":"2026-12-19T07:58:16.2816987Z","event":"step-applied","host":"10_3_12_104","id":"S08","name":"Windows Update AUOptions=\u0027\u0027 NoAutoRebootWithLoggedOnUsers=\u0027\u0027 (target 3/1; pasang manual di jendela Sabtu)"}
+{"utc":"2026-12-19T07:59:09.1592008Z","event":"python-installed","host":"10_3_12_104","version":"3.12.10","sha256":"0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8"}
+{"utc":"2026-12-19T07:59:11.6792288Z","event":"step-applied","host":"10_3_12_104","id":"S10","name":"Python \u00273.12.10 AMD64\u0027 di C:\\QuantLab\\python\\3.12.10 (sekarang \u0027\u0027); paket NuGet SHA-256 0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8"}
+{"utc":"2026-12-19T08:00:37.5703319Z","event":"node-installed","host":"10_3_12_104","version":"22.24.0","sha256":"4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366"}
+{"utc":"2026-12-19T08:00:42.4663011Z","event":"step-applied","host":"10_3_12_104","id":"S10b","name":"Node.js \u0027v22.24.0\u0027 di C:\\QuantLab\\node\\22.24.0 (sekarang \u0027\u0027); zip resmi SHA-256 4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366; untuk build dist suite penuh V3"}
+{"utc":"2026-12-19T08:00:50.3213249Z","event":"worktree-added","host":"10_3_12_104","sha":"44b41c81c2172cb1db05a3d9117e4f86cee7ca30","worktree":"C:\\QuantLab\\wt\\44b41c81c217"}
+{"utc":"2026-12-19T08:00:51.1030952Z","event":"step-applied","host":"10_3_12_104","id":"S12","name":"worktree terlepas C:\\QuantLab\\wt\\44b41c81c217 pada 44b41c81c217, bersih (HEAD sekarang \u0027\u0027, kotor=False)"}
+{"utc":"2026-12-19T08:06:09.5371069Z","event":"venv-installed","host":"10_3_12_104","lock_sha256":"9665a862a7fb83bb6c7614e575745d11d6f333b4bb4342507c99df14e9e5556b","venv":"C:\\QuantLab\\venv\\44b41c81c217","sha":"44b41c81c2172cb1db05a3d9117e4f86cee7ca30"}
+{"utc":"2026-12-19T08:06:11.6376404Z","event":"step-applied","host":"10_3_12_104","id":"S13","name":"venv C:\\QuantLab\\venv\\44b41c81c217 dari lock ber-hash, pip check bersih (sekarang missing)"}
+{"utc":"2026-12-19T08:06:11.6982469Z","event":"current-switched","host":"10_3_12_104","next":"44b41c81c2172cb1db05a3d9117e4f86cee7ca30","previous":""}
+{"utc":"2026-12-19T08:06:11.8232416Z","event":"step-applied","host":"10_3_12_104","id":"S13b","name":"penunjuk State\\current.json = 44b41c81c217 (sekarang \u0027\u0027); SHA berubah = mandat collector lama tidak berlaku"}
+{"utc":"2026-12-19T08:06:11.8485762Z","event":"deploy-finished","host":"10_3_12_104","changed":16,"failed":0,"exit":0}
