@@ -430,9 +430,12 @@ def test_s02_lantai_dua_tidak_bisa_diturunkan_lewat_config(tmp_path):
 
 
 @needs_pwsh
-def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path):
+@pytest.mark.parametrize("free", [49.9, 46 + 9 / 1024, 46.0])
+def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path, free):
     cfg, _ = write_config(tmp_path, template=VOLUME_TUNGGAL)
-    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=helipod_facts())
+    facts = helipod_facts()
+    facts.update(SystemFreeGiB=free, DataFreeGiB=free)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
     assert code == 0, out
     sesuai = tags(out, "SESUAI")
     assert any(" S03 " in l and "ruang volume tunggal" in l and "tidak dijumlahkan" in l for l in sesuai), out
@@ -442,6 +445,7 @@ def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path):
 
 @needs_pwsh
 @pytest.mark.parametrize("change,replace,step", [
+    ({"SystemFreeGiB": 46 - 1 / 1024, "DataFreeGiB": 46 - 1 / 1024}, [], "S03"),
     ({"SystemFreeGiB": 45.9}, [], "S03"),                                   # di bawah model n = 10 hari
     ({"SystemFreeGiB": 39.5}, [("MinDataFreeGiB  = 46", "MinDataFreeGiB  = 30")], "S03"),  # preflight L8 40 tetap
     ({"DataFileSystem": "FAT32"}, [], "S03"),
@@ -780,8 +784,18 @@ def test_revert_system_membaca_nilai_lama(tmp_path):
                                    # longgar, gap >600 s di tengah seri, boot di depan sampel pertama.
                                    "loose_target", "gap_900", "gap_600", "boot_ahead"])
 def test_acceptance_otomatis(tmp_path, fault):
+    check_acceptance(tmp_path, fault, "vps.config.example.psd1", compliant_facts())
+
+
+@needs_pwsh
+@pytest.mark.parametrize("fault", ["", "edge", "gap_900", "no_reboot"])
+def test_acceptance_volume_tunggal(tmp_path, fault):
+    check_acceptance(tmp_path, fault, VOLUME_TUNGGAL, helipod_facts())
+
+
+def check_acceptance(tmp_path, fault, template, facts):
     loose = [("TargetOffsetS     = 0.1", "TargetOffsetS     = 0.5")] if fault == "loose_target" else []
-    cfg, paths = write_config(tmp_path, replace=loose)
+    cfg, paths = write_config(tmp_path, template=template, replace=loose)
     (paths["State"] / "current.json").write_text(json.dumps(
         {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
     csv = paths["Evidence"] / "series.csv"
@@ -829,7 +843,7 @@ def test_acceptance_otomatis(tmp_path, fault):
         rows[1:145] = [r.replace(",2026-12-15T00:00:00+00:00,", ",2026-12-15T00:30:00+00:00,") for r in rows[1:145]]
         assert all(",2026-12-15T00:30:00+00:00," in r for r in rows[1:145])
     csv.write_text("\n".join(rows) + "\n")
-    code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", csv, facts=compliant_facts())
+    code, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", csv, facts=facts)
     if fault not in ("", "gap_600"):
         assert code == 1 and re.search(r"^V1b\s+AUTO-FAIL", out, re.M), out
         return

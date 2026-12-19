@@ -208,19 +208,51 @@ def render(result):
     return "\n".join(out)
 
 
+def check_vps(folder, wrapper, sha):
+    """Cocokkan snapshot AUTO dengan SHA run. Review native tetap manual."""
+    manifest = folder.with_name(folder.name + ".SHA256SUMS")
+    lines = read_text(manifest).splitlines()
+    for name in ("ringkasan.txt", "deploy-plan.txt", "clock-series.csv", "preflight.txt"):
+        path = folder / name
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if not path.stat().st_size or lines.count(f"{digest}  {name}") != 1:
+            raise ValueError(f"snapshot VPS tidak sah: {name}")
+    summary = read_text(folder / "ringkasan.txt").splitlines()
+    for item in ("V0a", "V0b", "V1a", "V1b", "V2"):
+        rows = [line.split() for line in summary if line.split()[:1] == [item]]
+        if len(rows) != 1 or rows[0][1:2] != ["AUTO-PASS"]:
+            raise ValueError(f"{item} belum AUTO-PASS")
+        if item == "V0b" and rows[0][-1] != sha:
+            raise ValueError("SHA V0b berbeda")
+    meta = read_text(wrapper / "pembungkus.txt")
+    if re.findall(r"\bhead=(\S+) sha_diminta=(\S+) bersih=(\S+)", meta) != [(sha, sha, "True")]:
+        raise ValueError("HEAD/SHA/kebersihan pembungkus tidak cocok")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path)
     parser.add_argument("--pembungkus", type=Path)
     parser.add_argument("--ulang", type=int, default=GATE_ULANG)
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--vps", type=Path, help="folder vps-acceptance-*")
+    parser.add_argument("--sha", help="SHA kandidat VPS yang disetujui")
     args = parser.parse_args(argv)
+    if args.vps or args.sha is not None:
+        if not (args.vps and args.pembungkus and re.fullmatch("[0-9a-f]{40}", args.sha or "")):
+            parser.error("mode VPS memerlukan --vps, --pembungkus dan --sha lengkap")
+        try:
+            check_vps(args.vps, args.pembungkus, args.sha)
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
     if not args.folder.is_dir():
         parser.error(f"folder tidak ada: {args.folder}")
     try:
         result = assess(args.folder, args.ulang, args.pembungkus)
     except ValueError as error:
         parser.error(str(error))
+    if args.vps:
+        result["vps"] = {"snapshot": str(args.vps), "sha": args.sha}
     print(render(result))
     if args.json:
         args.json.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

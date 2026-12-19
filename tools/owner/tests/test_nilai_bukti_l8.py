@@ -154,3 +154,30 @@ def test_parses_real_15_dec_summary_format(tmp_path):
     assert sorted(t for t, r in runs.items() if t.startswith("idle-dciqa") and r["exit"] != 0) == \
         ["idle-dciqa-21", "idle-dciqa-23", "idle-dciqa-24"]
     assert all(v == 0 for v in summary["orphans"].values())
+
+
+@pytest.mark.parametrize("fault", ["", "offset", "sha", "csv", "wrapper"])
+def test_vps_snapshot(tmp_path, fault):
+    sha = "a" * 40
+    other = "b" * 40
+    folder = tmp_path / "vps-acceptance-test"
+    folder.mkdir()
+    lines = []
+    for item in ("V0a", "V0b", "V1a", "V1b", "V2"):
+        status = "AUTO-FAIL" if fault == "offset" and item == "V1b" else "AUTO-PASS"
+        lines.append(f"{item:<6} {status} {other if fault == 'sha' else sha}")
+    manifest = []
+    for name in ("ringkasan.txt", "deploy-plan.txt", "clock-series.csv", "preflight.txt"):
+        data = ("\n".join(lines) if name == "ringkasan.txt" else name).encode("utf-8-sig")
+        (folder / name).write_bytes(data)
+        manifest.append(f"{hashlib.sha256(data).hexdigest()}  {name}")
+    (tmp_path / (folder.name + ".SHA256SUMS")).write_text("\n".join(manifest))
+    if fault == "csv":
+        (folder / "clock-series.csv").write_bytes(b"changed")
+    (tmp_path / "pembungkus.txt").write_text(
+        f"t | head={other if fault == 'wrapper' else sha} sha_diminta={sha} bersih=True")
+    if fault:
+        with pytest.raises(ValueError):
+            nilai.check_vps(folder, tmp_path, sha)
+    else:
+        nilai.check_vps(folder, tmp_path, sha)
