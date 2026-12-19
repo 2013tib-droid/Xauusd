@@ -57,7 +57,7 @@ def compliant_facts():
         "UtcNow": "2026-12-16T03:00:00Z", "OsBuild": 20348, "OsArch": "AMD64", "OsProductType": 3,
         "LogicalCpu": 4, "RamGiB": 7.8, "SystemFreeGiB": 90, "DataFreeGiB": 180, "DataFileSystem": "NTFS",
         "DataOnSystemVolume": False,
-        "ServiceUserExists": True, "ServiceUserIsAdmin": False,
+        "ServiceUserExists": True, "ServiceUserIsAdmin": False, "ServiceUserHasBatchLogonRight": True,
         "StandbyTimeoutAcMin": 0, "HibernateEnabled": False, "W32TimeStartType": "Automatic",
         "W32TimeDelayedStart": False, "W32TimeNtpServer": "time.windows.com,0x9 pool.ntp.org,0x9",
         "W32TimeType": "NTP", "W32TimeSpecialPollInterval": 900, "VmIcTimeProviderEnabled": False,
@@ -79,7 +79,7 @@ def compliant_facts():
 
 def fresh_facts():
     f = compliant_facts()
-    f.update({"ServiceUserExists": False, "StandbyTimeoutAcMin": 30, "HibernateEnabled": True,
+    f.update({"ServiceUserExists": False, "ServiceUserHasBatchLogonRight": False, "StandbyTimeoutAcMin": 30, "HibernateEnabled": True,
               "W32TimeStartType": "Manual", "W32TimeType": "NT5DS", "W32TimeNtpServer": "time.windows.com,0x9",
               "W32TimeSpecialPollInterval": 604800, "WuAUOptions": None, "WuNoAutoReboot": None,
               "PythonVersion": "", "NodeVersion": "", "WorktreeHead": "", "VenvState": "missing", "CurrentPointerSha": "",
@@ -923,3 +923,94 @@ def test_deploy_s10b_merencanakan_node_bila_versi_beda(tmp_path):
     code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
     assert code == 10, out
     assert [l for l in tags(out, "RENCANA")] and all(" S10b " in l for l in tags(out, "RENCANA")), out
+
+
+# DEPLOY-S15-01 (PR #169). S04c mengikuti pemilih S04 seperti S04b.
+DEPLOY_BATCH = "Deploy-QuantLabVps.ps1"
+SID_BATCH = "*S-1-5-21-1-2-3-1001"
+HAK_BATCH = "SeBatchLogonRight"
+LINUX_BATCH = pytest.mark.skipif(sys.platform != "linux", reason="Mock Apply hanya aman di Linux")
+
+
+def cek_s04c(out):
+    if "S04c" not in (SCRIPTS / DEPLOY_BATCH).read_text(encoding="utf-8") and " S04c " not in out:
+        pytest.xfail("DEPLOY-S15-01 menunggu implementasi S04c setelah L8")
+
+
+@needs_pwsh
+@pytest.mark.parametrize("ada,tag,rc", [(False, "RENCANA", 10), (True, "SESUAI", 0)])
+def test_s04c_dry_run(tmp_path, ada, tag, rc):
+    cfg, _ = write_config(tmp_path)
+    facts = dict(compliant_facts(), ServiceUserHasBatchLogonRight=ada)
+    code, out = run_ps(tmp_path, DEPLOY_BATCH, "-ConfigPath", cfg, "-Only", "S04", facts=facts)
+    assert code in (0, 10) and any(" S04b " in s for s in tags(out, "SESUAI")), out
+    cek_s04c(out)
+    lines = [s for s in out.splitlines() if " S04c " in s]
+    assert code == rc and len(lines) == 1 and lines[0].startswith(f"[{tag}]"), out
+    assert "pemeriksaan galat" not in out and not tags(out, "UBAH"), out
+
+
+@pytest.fixture
+def host_batch(tmp_path):
+    if sys.platform != "linux":
+        pytest.skip("Tidak menjalankan Apply sintetis di Windows")
+    cfg, paths = write_config(tmp_path)
+    # Salin deploy apa adanya. Hanya modul sementara yang menerima fakta saat Apply.
+    # Penolakan modul asli tetap diuji oleh test_simulasi_menolak_apply.
+    scripts = tmp_path / "deployment/vps/scripts"
+    scripts.mkdir(parents=True)
+    shutil.copytree(VPS / "config", scripts.parent / "config")
+    shutil.copy(SCRIPTS / DEPLOY_BATCH, scripts)
+    module = "QuantLabVps.psm1"
+    source = (SCRIPTS / module).read_text(encoding="utf-8")
+    guard = "if ($Apply) { throw 'SIMULATION_REFUSES_APPLY"
+    assert source.count(guard) == 1
+    (scripts / module).write_text(source.replace(guard, "if (-not $IsLinux) { throw 'SIMULATION_REFUSES_APPLY"),
+                                  encoding="utf-8")
+    policy = tmp_path / "policy.inf"
+    policy.write_text("[Privilege Rights]\nSeServiceLogonRight = *S-1-5-19\n"
+                      "SeBatchLogonRight = *S-1-5-32-544,*S-1-5-20\n", encoding="utf-16")
+    log = tmp_path / "mutasi.log"
+    log.touch()
+
+    def apply(step):
+        entries = {}
+        for line in policy.read_text(encoding="utf-16").splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                entries[key.strip()] = sorted(s.strip() for s in value.split(","))
+        facts = dict(compliant_facts(), ServiceUserHasBatchLogonRight=SID_BATCH in entries[HAK_BATCH],
+                     Task_Health="missing", Task_LogRotate="missing")
+        stub = Path(__file__).with_name("mock_batch_host.ps1")
+        code, out = run_ps(tmp_path, stub, scripts / DEPLOY_BATCH, cfg, step, facts=facts)
+        return code, out, log.read_text().splitlines(), entries
+
+    return apply, paths["State"]
+
+
+@needs_pwsh
+@LINUX_BATCH
+def test_s04c_apply_idempoten_dan_terbatas(host_batch):
+    apply, _ = host_batch
+    code, out, writes, _ = apply("S04")
+    assert code == 0, out
+    cek_s04c(out)
+    assert any(" S04c " in s for s in tags(out, "UBAH")), out
+    assert len(writes) == 1 and writes[0].split("=")[0].strip() == HAK_BATCH, writes
+    code, out, again, entries = apply("S04")
+    assert entries == {HAK_BATCH: sorted(["*S-1-5-32-544", "*S-1-5-20", SID_BATCH]),
+                       "SeServiceLogonRight": ["*S-1-5-19"]}
+    assert code == 0 and any(" S04c " in s for s in tags(out, "SESUAI")), out
+    assert again == writes and not tags(out, "UBAH"), out
+
+
+@needs_pwsh
+@LINUX_BATCH
+def test_s15_tanpa_hak_batch_berhenti(host_batch):
+    apply, state = host_batch
+    code, out, writes, _ = apply("S15")
+    assert code == 1 and HAK_BATCH in out, out
+    assert writes in ([], ["Health S4U"]), writes  # gate awal atau penolakan scheduler
+    assert not tags(out, "UBAH") and not any(" S15 " in s for s in tags(out, "SESUAI")), out
+    for history in state.glob("deploy-history.jsonl"):
+        assert "task-registered" not in history.read_text()
