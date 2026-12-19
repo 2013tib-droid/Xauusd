@@ -1,0 +1,53 @@
+PERNYATAAN PENERIMAAN OWNER K4 (DRAF, BELUM BERLAKU)
+Repositori: 2013tib-droid/Xauusd
+Nomor: OWN-20261219-K4
+Menggantikan: draf OWN-20261218-K4 untuk SHA ba16a0ac5a84a590305cd4f7fc723da99b1a867f, yang tidak pernah
+ditandatangani dan ditarik atas keputusan owner 19 Des 2026 (SHA itu belum memuat #158).
+Dasar bukti: reports/DELIVERY_PRE_VPS_ACCEPTANCE_DELTA_20261218.md §2 dan §3;
+             reports/fase6_20261219/LAPORAN_FASE6_B22_L8_20261219.md §10
+
+USULAN K2 = 44b41c81c2172cb1db05a3d9117e4f86cee7ca30
+  - main sesudah merge #158 (gate S02/S03 volume tunggal, keputusan owner v2.02);
+  - check wajib ruleset "Protect main" (uji) SUKSES pada SHA ini (push main, selesai 2026-12-19T03:52:32Z),
+    build dan deploy situs juga sukses;
+  - tree SHA ini identik dengan head PR #158 a8b5c6d (0 berkas berbeda). Di sana 7 check sukses dan 3 dilewati
+    by design: uji, delta, boot-probe, emergency-stop (Regresi Windows delta), lock-and-import (VPS Python lock),
+    INT-CAL provenance, Main INT-CAL provenance;
+  - berkas yang dicakup butir 1 dan 2 di bawah (lock Python, requirements-drive-oauth.txt, sdk_worker.py,
+    test_phase_05c_l8_lifecycle.py, skrip L8/preflight owner) TIDAK berubah dibanding ba16a0a.
+
+Saya, owner repositori di atas, menyatakan:
+
+1. MIG-E-01 DITERIMA sebagai engineering change untuk langkah S13 deploy VPS.
+   Lingkup: lock Python 44 paket (cp312 win_amd64 / abi3 / py3-none-any), Python 3.12.10 NuGet
+   dengan hash 0eb85c2d..., dan pin google-auth==2.63.6 di requirements-drive-oauth.txt.
+   Bukti: 44/44 hash lock cocok dengan berkas PyPI, tidak ada yang yanked; pip download
+   --require-hashes win_amd64 cp312 44/44; hash NuGet dicek ulang; CI "VPS Python lock (Windows)" sukses
+   (juga pada head #158 yang tree-nya identik dengan K2 usulan).
+   Penerimaan ini menyangkut keutuhan lock dan provenance, BUKAN perilaku runtime di VPS (itu V2/V3).
+
+2. #120 / DC-IQA-01 DITERIMA sebagai engineering change.
+   Lingkup: sdk_worker.py menulis request dari thread pemanggil sebelum thread pembaca dimulai, ditambah
+   field log generation/request; batas MAX_REQUEST + 4 <= BUFSIZE dikunci tes.
+   Bukti: 43 PASS Linux test_phase_05c_l8_lifecycle.py; mutan (kirim dari thread pembaca) gagal tepat di
+   test_request_reaches_child_before_reply_reader_thread_starts; CI #120 head 5bf5241 hijau termasuk Windows.
+   Efektivitasnya di Windows BELUM terbukti. Hanya V3 yang memutuskan: 30 run idle 1c, 0/30 gagal,
+   deadline 150 ms, di host yang lolos gate deploy.
+
+3. Saya memahami bahwa peninjauan §2-§3 dilakukan oleh sesi Claude lain, bukan oleh manusia, dan bahwa
+   merge PR #142 dan #158 bukan penerimaan formal. Pernyataan inilah penerimaan formalnya.
+
+4. Pernyataan ini TIDAK mengubah gate atau ambang apa pun (deadline 150 ms, L8 1c 0/30, B22/V1b,
+   S01-S03/S03b, preflight C: >= 40 GiB). Pernyataan ini juga TIDAK memberi izin -Apply, L8 resmi (K5),
+   V5 (K6), collector, pilot, trading, historical backtest, holdout, eviction, atau pembelian layanan.
+
+5. Berlaku untuk SHA K2:
+   44b41c81c2172cb1db05a3d9117e4f86cee7ca30
+   (main sesudah merge #158; check wajib uji sukses)
+
+Tanggal dan waktu (UTC): ______________________
+Owner: ______________________
+
+Cara menyatakan: balas di sesi atau tulis di PR "Saya menetapkan K2 = 44b41c81c2172cb1db05a3d9117e4f86cee7ca30
+dan menyetujui OWN-20261219-K4 untuk SHA tersebut".
+Sampai itu terjadi, K4 tetap TERBUKA dan S13/V3 tidak boleh dimulai.
