@@ -1,0 +1,1 @@
+utc=2026-12-19T12:17:01.7562510Z C_free=50415796224 GiB=46.953; gate preflight_native.ps1 baris 68-69 ((Get-PSDrive C).Free/1GB >= 40): True margin=6.953; S03 data >= 42 margin=4.953

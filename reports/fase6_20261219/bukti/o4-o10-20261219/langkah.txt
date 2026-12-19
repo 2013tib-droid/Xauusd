@@ -1,0 +1,14 @@
+2026-12-19T12:16:20.0875467Z D12 proses pemakai: 0
+2026-12-19T12:16:21.8731747Z D12 C:\QuantLab\diag\venv-29c9f44cb7e5 bytes=343068663 C_free_before=50050023424
+2026-12-19T12:16:29.1427510Z D12 dihapus ada_sesudah=False C_free_after=50416037888
+2026-12-19T12:16:29.1451283Z settings VS Code: C:\Users\Administrator\AppData\Roaming\Code\User\settings.json ada=True
+2026-12-19T12:16:40.7840644Z O-4 VS Code: extensions.autoUpdate='off', extensions.autoCheckUpdates=false sudah ada (settings.json LastWriteTimeUtc=2026-12-19T07:50:30.1623152Z); tidak diubah
+2026-12-19T12:16:41.0028307Z quser sebelum:
+ USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME
+>administrator         rdp-tcp#0           2  Active          .  12/19/2026 4:10 PM
+ quantlab                                  3  Disc         2:52  12/19/2026 4:21 PM
+2026-12-19T12:16:41.2837540Z sesi quantlab id=3 proses: conhost, csrss, ctfmon, DefenderSessionHelper, dwm, explorer, fontdrvhost, LogonUI, powershell, rdpclip, rdpinput, RuntimeBroker, SearchApp, sihost, StartMenuExperienceHost, svchost, TabTip, TabTip32, taskhostw, TextInputHost, winlogon
+2026-12-19T12:16:51.2856712Z logoff 3 rc=0; quser sesudah:
+ USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME
+>administrator         rdp-tcp#0           2  Active          .  12/19/2026 4:10 PM
+2026-12-19T12:16:51.3095810Z seri jam masih hidup: 7116=True 2156=True
