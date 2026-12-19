@@ -60,10 +60,21 @@ def set_prioritas_tinggi() -> bool:
     if os.name != "nt":
         return False
     import ctypes
+    from ctypes import wintypes
 
     HIGH_PRIORITY_CLASS = 0x00000080
-    k32 = ctypes.windll.kernel32
-    return bool(k32.SetPriorityClass(k32.GetCurrentProcess(), HIGH_PRIORITY_CLASS))
+    # Tipe eksplisit wajib: tanpa restype HANDLE, pseudo-handle -1 dari GetCurrentProcess terpotong ke int
+    # 32-bit di Python 64-bit dan SetPriorityClass gagal diam-diam (terjadi pada probe 19 Des 2026).
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k32.SetPriorityClass.restype = wintypes.BOOL
+    k32.GetPriorityClass.argtypes = [wintypes.HANDLE]
+    k32.GetPriorityClass.restype = wintypes.DWORD
+    proses = k32.GetCurrentProcess()
+    if not k32.SetPriorityClass(proses, HIGH_PRIORITY_CLASS):
+        return False
+    return k32.GetPriorityClass(proses) == HIGH_PRIORITY_CLASS
 
 
 def main(argv: list[str] | None = None) -> int:

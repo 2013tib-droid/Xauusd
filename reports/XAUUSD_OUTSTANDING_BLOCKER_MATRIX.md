@@ -1,4 +1,12 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.03, 19 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.04, 19 December 2026)
+
+**19 Desember · v2.04 · Ukur CPU bersih dan K2/K4 · NO-GO.** Tidak ada blocker tertutup.
+
+| Butir | Status kini | Tindakan |
+|---|---|---|
+| VPS-L8-01 | Terbuka. Run 1 (Normal): 2 jeda > 150 ms hanya dalam 16 s reconnect RDP; run 2 (High): 0 celah ≥ 20 ms dalam 300 s; tidak terlihat steal | L8/V3 memutuskan; saat V3 IDE/agen tertutup, tanpa reconnect RDP |
+| K2 / K4 / K5 | **K2 = `44b41c8` ditetapkan; K4 OWN-20261219-K4 diterima; K5 diberikan** (150 ms, 0/30 tetap) | L8 sesudah `-Apply`, dry-run ulang dan preflight |
+| Probe `probe_jeda_cpu.py` | Bug prioritas High diperbaiki + tes regresi | — |
 
 **19 Desember · v2.03 · Fase 6 native Helipod · NO-GO.** [Laporan](fase6_20261219/LAPORAN_FASE6_B22_L8_20261219.md). Tidak ada blocker tertutup.
 
