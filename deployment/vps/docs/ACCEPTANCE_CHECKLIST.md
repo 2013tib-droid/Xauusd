@@ -65,3 +65,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\l8_tanpa_agen.ps
 - Resolusi jam dan penjadwalan vCPU berbeda dari laptop; hasil laptop tidak berlaku di VPS dan sebaliknya.
 - vCPU cloud adalah hyperthread. "4 vCPU non-burstable" ≈ 2 core fisik; bila V3 gagal karena kontensi,
   kelas Ideal (6–8 vCPU) adalah variabel berikutnya, bukan pelonggaran kontrak.
+
+## Satu rangkaian Helipod C: untuk B22, L8 dan B8/B13
+
+- [ ] Ikuti [H1–H3](HARI_PERTAMA_VPS.md) dengan SHA 40 digit yang direview dan izin owner per langkah. Pakai profil volume tunggal, dry-run S01–S03b SESUAI sebelum Apply. C: ≥ 46 GiB untuk data dan ≥ 40 GiB untuk sistem pada volume yang sama. Simpan plan dan ukur CPU bersih. Collector tetap mati.
+- [ ] H1.10–H2.3 pada host yang sama. Catat host, UTC, reboot dan bukti tanpa resync manual. Simpan CSV asli, snapshot dan hash manifest terpisah. Stop bila V0–V2 tidak lengkap atau gagal. Jangan menambal atau memilih ulang seri.
+- [ ] Sebelum V3 siapkan kontrol terpisah dan urutan berselang-seling sesuai [runbook L8](../../../docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md). Pastikan K4/K5, PF-02 dan V0c. Jalankan perintah V3 di atas sekali dengan referensi review dan izin sebenarnya. Deadline 150 ms, idle 0/30. Arsipkan semua hasil termasuk kegagalan, kontrol, suite penuh, log beban dan worker yatim untuk V4.
+- [ ] Dari worktree kandidat, isi tiga path absolut dari run tersebut. Simpan keluaran di luar folder bukti.
+
+```powershell
+$auto = Read-Host 'Folder vps-acceptance-* dengan manifest di sebelahnya'
+$wrap = Read-Host 'Folder l8run_*'
+$run = Read-Host 'Folder l8_*'
+$python = Join-Path (Join-Path $c.Paths.Venvs $short) 'Scripts\python.exe'
+& $python tools\owner\nilai_bukti_l8.py $run --pembungkus $wrap --vps $auto --sha $c.Candidate.Sha
+$LASTEXITCODE
+```
+
+- [ ] Exit 1 gagal, 2 bukti tidak dapat dinilai, 0 hanya kandidat untuk IQA. Mode VPS mencocokkan empat berkas snapshot dengan manifest lokal, status AUTO dan SHA pembungkus. IQA tetap memverifikasi hash dari kanal terpisah, asal host, waktu, seri mentah, kontrol (≥1 gagal dari 10), suite, beban dan recovery V4. Serahkan semua anomali ke owner tanpa rerun. Historical backtest, pilot dan trading tetap NO-GO.
