@@ -1,4 +1,11 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.04, 19 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.05, 19 December 2026)
+
+**19 Desember · v2.05 · Ambang S03 volume tunggal 42 GiB · NO-GO.** Keputusan owner; tidak ada blocker tertutup.
+
+| Butir | Status kini | Tindakan |
+|---|---|---|
+| VPS-K1-01 S03 | Gate diubah owner: data ≥ 42 GiB (n = 8 hari); C: Helipod 49,34 GiB, pasca-Apply diperkirakan 43,4–44,2 | Merge, dry-run ulang, lalu keputusan `-Apply` |
+| Kapasitas volume tunggal | Toleransi turun ke 8 hari kumulatif (±15–21 hari pada kepadatan terukur) | Owner memutuskan perluasan sebelum ±hari ke-8 |
 
 **19 Desember · v2.04 · Ukur CPU bersih dan K2/K4 · NO-GO.** Tidak ada blocker tertutup.
 
