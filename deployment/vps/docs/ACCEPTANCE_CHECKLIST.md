@@ -68,17 +68,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\l8_tanpa_agen.ps
 
 ## Satu rangkaian Helipod C: untuk B22, L8 dan B8/B13
 
-- [ ] Ikuti [H1–H3](HARI_PERTAMA_VPS.md) dengan SHA 40 digit yang direview dan izin owner per langkah. Pakai profil volume tunggal, dry-run S01–S03b SESUAI sebelum Apply. C: ≥ 46 GiB untuk data dan ≥ 40 GiB untuk sistem pada volume yang sama. Simpan plan dan ukur CPU bersih. Collector tetap mati.
-- [ ] H1.10–H2.3 pada host yang sama. Catat host, UTC, reboot dan bukti tanpa resync manual. Simpan CSV asli, snapshot dan hash manifest terpisah. Stop bila V0–V2 tidak lengkap atau gagal. Jangan menambal atau memilih ulang seri.
+- [ ] Ikuti [H1–H3](HARI_PERTAMA_VPS.md) dengan SHA 40 digit yang direview dan izin owner per langkah. Pakai profil volume tunggal, dry-run S01–S03b SESUAI sebelum Apply. C: ≥ 46 GiB untuk data dan ≥ 40 GiB untuk sistem pada volume yang sama. Perhitungkan instalasi MT5 dan venv agar S03 tetap terpenuhi setelah Apply. Simpan plan, selesaikan S14 dan ukur CPU bersih. Collector tetap mati.
+- [ ] H1.10–H2.3 pada host yang sama. Catat host, UTC, reboot dan bukti tanpa resync manual. Untuk seri yang sudah berjalan di folder khusus, teruskan path CSV seri utama lewat `-ClockCsv` ke `Test-QuantLabVpsAcceptance.ps1` dari checkout deploy yang direview. Jangan mulai seri kedua atau gunakan CSV cek silang. Simpan CSV asli, snapshot dan hash manifest terpisah. Stop bila V0–V2 tidak lengkap atau gagal. Jangan menambal atau memilih ulang seri.
 - [ ] Sebelum V3 siapkan kontrol terpisah dan urutan berselang-seling sesuai [runbook L8](../../../docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md). Pastikan K4/K5, PF-02 dan V0c. Jalankan perintah V3 di atas sekali dengan referensi review dan izin sebenarnya. Deadline 150 ms, idle 0/30. Arsipkan semua hasil termasuk kegagalan, kontrol, suite penuh, log beban dan worker yatim untuk V4.
-- [ ] Dari worktree kandidat, isi tiga path absolut dari run tersebut. Simpan keluaran di luar folder bukti.
+- [ ] Gunakan checkout alat terpisah yang direview dan memuat opsi `--vps`, termasuk bila kandidat K2 lebih lama. Jangan salin alat ke worktree kandidat. Isi path absolut dari run tersebut. Simpan keluaran di luar folder bukti.
 
 ```powershell
+$c = Import-PowerShellDataFile C:\QuantLab\config\vps.config.psd1
+$short = $c.Candidate.Sha.Substring(0,12)
+$toolsRoot = Read-Host 'Root checkout alat yang direview'
 $auto = Read-Host 'Folder vps-acceptance-* dengan manifest di sebelahnya'
 $wrap = Read-Host 'Folder l8run_*'
 $run = Read-Host 'Folder l8_*'
 $python = Join-Path (Join-Path $c.Paths.Venvs $short) 'Scripts\python.exe'
-& $python tools\owner\nilai_bukti_l8.py $run --pembungkus $wrap --vps $auto --sha $c.Candidate.Sha
+& $python (Join-Path $toolsRoot 'tools\owner\nilai_bukti_l8.py') $run --pembungkus $wrap --vps $auto --sha $c.Candidate.Sha
 $LASTEXITCODE
 ```
 

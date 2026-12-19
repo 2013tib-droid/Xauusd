@@ -430,9 +430,12 @@ def test_s02_lantai_dua_tidak_bisa_diturunkan_lewat_config(tmp_path):
 
 
 @needs_pwsh
-def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path):
+@pytest.mark.parametrize("free", [49.9, 46 + 9 / 1024, 46.0])
+def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path, free):
     cfg, _ = write_config(tmp_path, template=VOLUME_TUNGGAL)
-    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=helipod_facts())
+    facts = helipod_facts()
+    facts.update(SystemFreeGiB=free, DataFreeGiB=free)
+    code, out = run_ps(tmp_path, "Deploy-QuantLabVps.ps1", "-ConfigPath", cfg, facts=facts)
     assert code == 0, out
     sesuai = tags(out, "SESUAI")
     assert any(" S03 " in l and "ruang volume tunggal" in l and "tidak dijumlahkan" in l for l in sesuai), out
@@ -442,6 +445,7 @@ def test_volume_tunggal_helipod_lulus_s02_s03(tmp_path):
 
 @needs_pwsh
 @pytest.mark.parametrize("change,replace,step", [
+    ({"SystemFreeGiB": 46 - 1 / 1024, "DataFreeGiB": 46 - 1 / 1024}, [], "S03"),
     ({"SystemFreeGiB": 45.9}, [], "S03"),                                   # di bawah model n = 10 hari
     ({"SystemFreeGiB": 39.5}, [("MinDataFreeGiB  = 46", "MinDataFreeGiB  = 30")], "S03"),  # preflight L8 40 tetap
     ({"DataFileSystem": "FAT32"}, [], "S03"),
