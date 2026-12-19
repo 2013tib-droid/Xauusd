@@ -1,0 +1,17 @@
+{
+ "detik": 300.0,
+ "celah_gt20ms": 0,
+ "celah_gt50ms": 0,
+ "celah_gt100ms": 0,
+ "celah_gt_deadline": 0,
+ "deadline_ms": 150.0,
+ "per_menit_gt_deadline": 0.0,
+ "maks_ms": 0.0,
+ "total_jeda_ms": 0,
+ "putusan": "KARAKTERISASI_SAJA_BUKAN_L8",
+ "mulai_utc": "2026-12-19T04:37:37.284008+00:00",
+ "prioritas_tinggi": true,
+ "cpu_logis": 2,
+ "python": "3.12.10",
+ "kejadian": []
+}
