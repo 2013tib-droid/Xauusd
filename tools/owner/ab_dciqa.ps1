@@ -81,7 +81,7 @@ foreach ($i in 1..$Pasangan) {
     Start-Sleep -Milliseconds 500
     $yatim = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
                Where-Object { $_.CommandLine -match 'multiprocessing' }).Count
-    $lain = @(Get-L8ProsesTerlarang -Proses @(Get-Process) -AbaikanKategori 'python')
+    $lain = Get-L8ProsesTerlarang -Proses @(Get-Process) -AbaikanKategori 'python'
     if ($lain.Count) { $kontaminasi = $true }
     if ($code -ne 0) { $hasil[$k]++ }
     Note ("{0} exit={1} {2:N1}s cpu={3}% yatim={4} terlarang=[{5}]" -f $tag, $code, ((Get-Date) - $t0).TotalSeconds, $cpu, $yatim,

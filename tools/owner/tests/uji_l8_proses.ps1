@@ -64,8 +64,24 @@ $wrap = Get-Content -Raw (Join-Path $owner 'l8_tanpa_agen.ps1')
 Cek 'pembungkus dot-source l8_proses.ps1' ($wrap -match "l8_proses\.ps1")
 Cek 'pembungkus cek ulang sesudah jeda tenang' ($wrap -match 'Periksa-Larangan\s+''sesudah_jeda''')
 Cek 'pembungkus memantau selama run' ($wrap -match 'Periksa-Larangan\s+''selama_run''')
-Cek 'pembungkus mengabaikan python hanya selama run' (([regex]::Matches($wrap, "AbaikanKategori 'python'")).Count -eq 1)
+Cek 'pembungkus memakai pemantauan yang diuji' ($wrap -match 'if \(Update-L8Kontaminasi ')
+Cek 'pemeriksaan awal tidak mengecualikan python' ($wrap -notmatch "AbaikanKategori 'python'")
 Cek 'pembungkus tidak membunuh proses' ($wrap -notmatch 'Stop-Process|taskkill')
+
+# 10. Satu putaran pemantauan dengan proses sintetis di bawah StrictMode.
+$catatan = @{}
+$ubah = Update-L8Kontaminasi -Proses ($bersih + (P 'python' 13)) -Kontaminasi $catatan
+Cek 'run bersih termasuk python paket' (-not $ubah -and $catatan.Count -eq 0)
+
+$ubah = Update-L8Kontaminasi -Proses $lima15 -Kontaminasi $catatan
+Cek 'run satu kategori' ($ubah -and $catatan.Count -eq 1 -and $catatan.peramban -eq 'chrome=16,msedge=5')
+
+$catatan = @{}
+$dua = @((P 'Code' 10), (P 'Firefox' 12))
+$ubah = Update-L8Kontaminasi -Proses $dua -Kontaminasi $catatan
+Cek 'run dua kategori terpisah' ($ubah -and $catatan.Count -eq 2 -and
+  $catatan.agen -eq 'code=1' -and $catatan.peramban -eq 'firefox=1')
+Cek 'putaran berikutnya tidak mencatat ulang' (-not (Update-L8Kontaminasi -Proses $dua -Kontaminasi $catatan))
 
 if ($gagal -gt 0) { Write-Host "$gagal tes GAGAL"; exit 1 }
 Write-Host 'Semua tes lulus'
