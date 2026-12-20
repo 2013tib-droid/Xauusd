@@ -78,6 +78,25 @@ def test_all_green_is_only_a_candidate(tmp_path):
     assert nilai.main([str(l8)]) == 0
 
 
+@pytest.mark.parametrize("source", ["pembungkus.txt", "ringkasan.txt"])
+def test_monitor_error_blocks_clean_run(tmp_path, source):
+    marker = "2026-12-20T01:02:03.0000000Z | galat_pemantau tahap=selama_run pesan=akses ditolak"
+    if source == "ringkasan.txt":
+        l8 = build(tmp_path, ringkasan_override=lambda rows: "\n".join([marker, *rows]))
+        w = None
+        args = [str(l8)]
+    else:
+        l8 = build(tmp_path)
+        w = wrapper(tmp_path, l8, extra=marker + "\n")
+        args = [str(l8), "--pembungkus", str(w)]
+    result = nilai.assess(l8, wrapper=w)
+    assert result["v3"]["1c_gagal"] == 0
+    assert result["verdict"] == "TIDAK_DAPAT_DINILAI"
+    assert len(result["masalah"]) == 1
+    assert source in result["masalah"][0] and "galat_pemantau" in result["masalah"][0]
+    assert nilai.main(args) == 2
+
+
 def test_one_fail_closed_timeout_still_fails_gate(tmp_path):
     l8 = build(tmp_path, fail=("idle-dciqa-21",))
     result = nilai.assess(l8)
