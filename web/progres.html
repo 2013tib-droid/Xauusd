@@ -90,6 +90,7 @@
 
 <header>
   <h1>XAUUSD QuantLab — Progres Proyek</h1>
+  <p class="hint"><strong>20 Des · v2.16 · Setelah #189, L8 HOLD.</strong> K2 <code>44b41c8</code> tetap untuk L8. Setelah B22c dan V3/V4 diterima, IQA menilai keberlakuan bukti dan owner memutuskan kandidat <code>e120a91</code> serta izin <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/LAUNCH_ACCELERATION_AF_20261220.md">deployment S04c/S15 dan rollback</a>. Smoke sintetis Linux/Chromium lulus. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/web/quantlab/private/README.md">UAT Windows/Edge</a> menunggu owner.</p>
   <p class="hint"><strong>20 Des · v2.15 · Integrasi #183 · L8 HOLD.</strong> Bila penilai menemukan <code>galat_pemantau</code> di ringkasan atau berkas pembungkus yang disertakan, bukti L8 tidak dapat dinilai, sekalipun semua run lulus. B22b tidak berubah. Pilot, backtest historis dan trading tetap NO-GO.</p>
   <p class="hint"><strong>20 Des · v2.14 · B22c dalam persiapan · L8 HOLD.</strong> Owner menyetujui seri pengganti. Seusai reboot B22b, satu sampel belum sinkron dan waktu boot yang tercatat bergeser. Penilaian formal tetap menunggu 24 jam data lengkap pada 21 Des, paling cepat 16.37 WIB. Enam skenario simulasi dan review independen software lulus. Pemasangan B22c menunggu penutupan formal B22b dan regresi lulus. L8 menunggu B22c lulus dan seluruh syarat lain terpenuhi. Pilot, historical backtest dan trading tetap NO-GO.</p>
   <p class="hint"><strong>20 Des · v2.13 · OWNER DIRECTIVE — FEATURE FREEZE AKTIF.</strong> Berlaku sejak 20 Desember 2026 sampai pilot DEMO diterima. Prioritas: blocker konkret, integrasi, deployment, pengujian penerimaan dan launching. Perbaikan bug yang menghambat launching dan pekerjaan roadmap yang sudah tercatat tetap boleh. Fitur baru, perluasan scope, arsitektur baru dan paket audit baru dilarang tanpa persetujuan owner; usulan fitur baru masuk backlog pasca-launching. Semua safety gate dan status tetap. Penerimaan MVP sintetis bukan penerimaan pilot. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md">Kebijakan owner dan backlog di Master Log (§6 dan §10)</a>.</p>
@@ -435,6 +436,7 @@
     <li class="next">
       <span class="dot">8</span>
       <div class="step-head"><h3>8 · Pilot realtime terbatas 2 jam</h3><span class="tag lock">NO-GO · 4 gate inti belum terpenuhi</span></div>
+      <p><strong>v2.16 · Pilot DEMO tetap NO-GO.</strong> <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/PROGRES8_PILOT_DEMO_HELIPOD_C_RUNBOOK_20261219.md">Runbook Helipod</a> memetakan sembilan prasyarat ke pelaksana dan bukti. Operator memeriksa deployment, host serta V7 dengan izin tersendiri. Mandat tertulis B9/L7 tetap wajib. IQA menilai hasil dan owner memutuskan penerimaan.</p>
       <p><strong>v1.90 · 17 Des:</strong> checklist diperbarui (storage 162,6 GiB, flag collector, emergency stop). Empat gate inti belum terpenuhi: izin tertulis, L8, B8/B13, B22 0,13 detik; preflight host juga gagal saat agen aktif dan koneksi broker perlu validasi ulang di VPS. Izin pilot belum diajukan. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/DELIVERY_PROGRES7_FINAL_P8_20261217.md#5-checklist-progres-8-pilot-diagnostik-2-jam">Checklist 17 Des</a>.</p>
       <p><strong>v1.79:</strong> belum terpenuhi: izin tertulis, L8, penerimaan B8/B13, B22. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/reports/native_delivery_20261215/KESIAPAN_PROGRES_8_PILOT.md">Checklist</a>.</p>
       <p>v2.00: pilot tetap NO-GO; Helipod gagal K1, B22 formal dan L8 NOT RUN. #151 menyediakan artefak receipt mock sintetis; tes tulis eksklusif/readback kandidat pending, tanpa collector nyata. Pilot diagnostik demo hanya sesudah seluruh gate dan izin tertulis terpenuhi.</p>
@@ -878,7 +880,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v2.15; paragraf bertanggal lama adalah riwayat, bukan status saat ini. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v2.16; paragraf bertanggal lama adalah riwayat, bukan status saat ini. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.

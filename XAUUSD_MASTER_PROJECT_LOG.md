@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.15 | Updated: 20 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.16 | Updated: 20 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**20 Desember 2026 · v2.16 · Handoff setelah #189 · L8 HOLD · pilot NO-GO.** [O-8 dan rollback](reports/LAUNCH_ACCELERATION_AF_20261220.md) mengusulkan main `e120a91f73011d4dcba9078798b8dc88ac9197a1` untuk deployment setelah B22c dan V3/V4 diterima. K2 lama `44b41c8` tetap untuk L8. IQA menentukan keberlakuan bukti dan owner memutuskan SHA serta Apply sebelum perubahan host. [Pilot Progres 8](reports/PROGRES8_PILOT_DEMO_HELIPOD_C_RUNBOOK_20261219.md) menyelaraskan SHA usulan, sembilan prasyarat, bukti dan verdict. V7 dan mandat tertulis B9/L7 tetap terpisah. [UAT MVP](web/quantlab/private/README.md) menunggu owner Windows/Edge. Smoke lokal Linux/Chromium pada #189 lulus termasuk stop UI, restart dan pembatasan akses. Pemeriksaan tambahan cocok untuk level serta dua baris UTC, stop CLI terverifikasi. Tidak ada operasi VPS, perubahan runtime, penerimaan native, penutupan blocker atau perubahan hitungan. Feature freeze tetap berlaku.
+
 **20 Desember 2026 · v2.15 · Integrasi #183 · L8 HOLD · NO-GO.** Pada basis `408757e` (#188), [penilai L8](tools/owner/nilai_bukti_l8.py) kini menetapkan `TIDAK_DAPAT_DINILAI` (exit 2) bila `ringkasan.txt` atau `pembungkus.txt` yang disertakan memuat `galat_pemantau`. Pemantauan yang terputus tidak dapat memastikan ketiadaan proses terlarang. Dua regresi sintetis mereproduksi status kandidat yang keliru meski checksum valid dan idle 0/30. Setelah perbaikan, 21 tes penilai lulus. Bukti bersih tetap paling tinggi kandidat menunggu IQA dan keputusan owner. K2 `44b41c8`, ambang 150 ms, idle 0/30, jumlah dan urutan run serta seluruh gate tetap. Pekerjaan hanya di repositori. B22b tidak disentuh dan L8 tetap menunggu PASS formal B22c serta seluruh prasyarat lain.
 
 **20 Desember 2026 · v2.14 · B22c dalam persiapan · L8 HOLD · NO-GO.** Owner menyetujui disposisi awal IQA. B22b tidak diterima sebagai bukti kelulusan. Menurut laporan owner, setelah reboot baris 20 mencatat `synced=False` dan baris 21 menunjukkan pergeseran `boot_utc` sekitar 1,266 detik setelah koreksi otomatis W32Time. Owner menyatakan tidak ada resync manual. Hasil akhir masih menunggu penilaian formal #173 pada salinan lengkap setelah baris mencapai 21 Des 09:37:25.6140964Z. Bukti asli tetap utuh.

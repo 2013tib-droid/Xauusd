@@ -1,5 +1,7 @@
 # Launch Acceleration A–F · 20 Desember 2026
 
+**Pembaruan setelah #189.** Status PR dan seri di A/B serta daftar keputusan lama adalah riwayat. #182, #183, #184, #185, #187–189 sudah merged. Jangan mengulang B22b atau gladi. Ikuti [B22c](fase6_20261219/RUNBOOK_B22C.md), lalu [L8](../docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md) dengan alat yang disetujui termasuk koreksi #189. L8 HOLD, deployment dan pilot NO-GO. Untuk O-8 gunakan C di bawah.
+
 Basis main `83a6aceda487620cdce389e6e2c5d51588e38df5` (#181). Owner menyampaikan prompt VPS Paket A sudah dikirim. Selama sprint berjalan, #184 (OPEN) melaporkan hasil native terbaru dan mengubah Master Log/progres.html v2.12; PR handoff ini hanya menyentuh laporan agar tidak konflik, tidak menimpa bukti #184. Tidak ada akses host dari sesi ini, tidak ada gate ditutup, tidak ada deployment, backup transfer, akuisisi, pilot, backtest, holdout, order atau trading. Target 22 Des adalah sasaran, bukan komitmen kelulusan.
 
 ## Dua delivery berbeda
@@ -16,13 +18,119 @@ Owner sudah mengirim prompt ke pelaksana VPS. [#184](https://github.com/2013tib-
 - [#182](https://github.com/2013tib-droid/Xauusd/pull/182) head `f7f04d3`: delta satu workflow, lima nama kasus wajib DEPLOY-S15-01, tolak skip/xfail. Job Linux khusus success, Situs & Uji masih berjalan pada snapshot. Tidak ada perubahan host; tunggu semua required CI dan keputusan merge owner.
 - [#183](https://github.com/2013tib-droid/Xauusd/pull/183) head `d268ef6`: marker galat pemantau dicatat UTC, cleanup basetemp terbatas. Delta penilai `assess_wrapper` belum menangani `galat_pemantau`. Bila enumerasi proses gagal, absence of evidence bukan clean. [Komentar integrasi](https://github.com/2013tib-droid/Xauusd/pull/183#issuecomment-7884722582) meminta disposisi bukti/tes satu regresi sebelum pemakaian formal; jangan ubah ambang, jumlah run atau K2. CI masih berjalan. Tidak ada merge dilakukan sesi ini.
 
-## C — S04c/S15 pasca-L8 (HANDOFF READY)
+## C — S04c/S15 pasca-L8 · O-8 menunggu owner
 
-[#174](https://github.com/2013tib-droid/Xauusd/pull/174) dan [#177](https://github.com/2013tib-droid/Xauusd/pull/177) merged; #182 masih pending. O-8 menunda apply hingga sesudah L8. Rujukan: [INSTALL_RUNBOOK](../deployment/vps/docs/INSTALL_RUNBOOK.md), [DEPLOY-S15-01](../deployment/vps/tests/DEPLOY-S15-01.md), [rollback](../deployment/vps/docs/ROLLBACK_DECOMMISSION.md).
-- Sesudah B22 dan V3/V4 diterima, minta approval SHA40 kandidat baru yang memuat perbaikan S04c; IQA harus menentukan transfer bukti lama, bukan otomatis. Simpan K2, worktree, venv, config, manifest, dan bukti lama.
-- Sebelum Apply (persetujuan baru), gunakan checkout kandidat bersih/detached, backup config/current/tasks privat, ekspor kebijakan hak pengguna dengan `secedit /export /cfg <evidence> /areas USER_RIGHTS`. R3 tidak mencatat nilai hak batch sebelumnya sehingga perlu bukti ini untuk rollback terarah oleh owner. Jangan menerapkan policy penuh secara membabi buta. Collector.Enabled/Mt5.AutoStart tetap false, tanpa mandat; pastikan margin disk pasca-worktree/venv tetap >=42 GiB, batas preflight L8 40 tetap.
-- Hanya sesudah otorisasi konfigurasi SHA kandidat baru, dry-run `Deploy-QuantLabVps.ps1 -ConfigPath $cfg -PlanOut <private plan>`. Periksa seluruh perubahan yang direncanakan. Jangan lanjut jika di luar cakupan. Kemudian dengan izin Apply: `-Apply -Only S04` (memuat S04c), `-Apply -Only S12,S13` (checkout/venv/current kandidat), ulang dry-run dan cek hak/disk, `-Apply -Only S15`. Tiap nonzero stop, simpan bukti; jangan rerun demi hijau.
-- Penerimaan: dry-run penuh exit 0; semua SID hak batch sebelumnya tetap, hanya quantlab ditambahkan, privilege lain tidak berubah; task principal quantlab Limited dan action sesuai SHA/args, Health/LogRotate S4U enabled dengan output segar dua interval; Collector/MT5Terminal Interactive disabled, tidak meluncurkan proses. V0a/b bukan penerimaan final. V1–V8 dan review/mandat tetap berlaku. Rollback R1/R2 kanonik dengan owner, pertahankan bukti; jangan hapus raw atau memulihkan hak tanpa persetujuan.
+[Hasil sebelumnya](fase6_20261219/LAPORAN_O3_O10_20261219.md) menunjukkan hak batch belum ada. S04 user dan S14 sudah dikerjakan. #174/#177/#182 menyediakan implementasi dan uji [DEPLOY-S15-01](../deployment/vps/tests/DEPLOY-S15-01.md). Jangan ulang instalasi awal.
+
+**Keputusan privat sebelum perubahan.** Owner catat nama, UTC, host, jendela, pelaksana dan referensi PASS formal B22c serta V3/V4 pada K2 lama. IQA nyatakan per gate apakah bukti berlaku pada kandidat atau perlu validasi ulang, lalu owner terima disposisinya. Antara dua SHA di bawah tidak ada delta di xauusd, requirements* dan deployment/vps/pins. Skrip deployment dan pengukuran jam berubah. Kesamaan runtime tidak memindahkan PASS. Jika perlu uji ulang, tahan tahap yang bergantung padanya sampai diterima. Owner tetapkan SHA40 baru, izin checkout/config, cakupan Apply per tahap dan rollback yang diizinkan. Jika ditolak, ditunda atau SHA lain dipilih, STOP dan rekonsiliasi ulang. B9/L7 dan V7 terpisah.
+
+**Operator Administrator**, PowerShell dari checkout alat terpisah, bersih dan detached di merge #189. Jangan gunakan bootstrap lama. Jalankan satu tahap per persetujuan dalam sesi yang sama, simpan transkrip privat, exit dan UTC tiap langkah. Jangan jalankan tahap berikut saat syarat belum terpenuhi.
+
+~~~powershell
+$ErrorActionPreference = 'Stop'
+$old = '44b41c81c2172cb1db05a3d9117e4f86cee7ca30'
+$sha = 'e120a91f73011d4dcba9078798b8dc88ac9197a1'
+$head = git rev-parse HEAD
+if ($LASTEXITCODE -ne 0 -or $head -ne $sha) { throw 'SHA alat' }
+$dirty = git status --porcelain
+if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Checkout alat' }
+git symbolic-ref -q HEAD
+if ($LASTEXITCODE -ne 1) { throw 'Harus detached' }
+$scripts = (Resolve-Path .\deployment\vps\scripts).Path
+$d = Join-Path $scripts 'Deploy-QuantLabVps.ps1'
+$cfg = 'C:\QuantLab\config\vps.config.psd1'
+$c = Import-PowerShellDataFile $cfg
+$current = Join-Path $c.Paths.State 'current.json'
+if ($c.Candidate.Sha -ne $old -or (Get-Content $current -Raw | ConvertFrom-Json).sha -ne $old -or $c.Collector.Enabled -or $c.Mt5.AutoStart) { throw 'Baseline berbeda' }
+$ev = Read-Host 'Path absolut folder bukti privat baru di luar repo'
+New-Item -ItemType Directory -Path $ev | Out-Null
+Copy-Item $cfg,$current -Destination $ev
+Get-ScheduledTask | Where-Object TaskPath -eq '\QuantLab\' | ForEach-Object {
+    Export-ScheduledTask -TaskPath $_.TaskPath -TaskName $_.TaskName | Out-File (Join-Path $ev ($_.TaskName+'.xml'))
+}
+secedit /export /cfg "$ev\before.inf" /areas USER_RIGHTS
+if ($LASTEXITCODE -ne 0) { throw 'Ekspor hak gagal' }
+~~~
+
+Konfirmasi inventaris tugas termasuk yang belum ada, cadangan, manifest, K2 dan venv lama utuh, tanpa mandat/proses aktif. Pastikan margin C: ≥42 GiB juga sesudah alokasi checkout dan venv. Dengan izin config ubah **hanya** Candidate.Sha di file produksi menjadi nilai literal $sha. Verifikasi diff, profil C: dan NTP tetap. Exit dry-run 10 hanya untuk rencana yang disetujui, 0 berarti sesuai (lewati perubahan yang sudah sesuai). Exit lain, GAGAL, drift atau Apply nonzero berarti STOP dan simpan bukti, tanpa rerun demi hijau.
+
+~~~powershell
+$c = Import-PowerShellDataFile $cfg
+if ($c.Candidate.Sha -ne $sha -or $c.Collector.Enabled -or $c.Mt5.AutoStart -or (Get-PSDrive C).Free -lt 42GB) { throw 'Config/disk' }
+& $d -ConfigPath $cfg -PlanOut "$ev\awal.txt"
+$LASTEXITCODE
+~~~
+
+Hanya S04c, S12, S13/S13b dan S15 boleh direncanakan. S04 dan S04b wajib sudah sesuai karena filter S04 mencakup ketiganya. Setelah persetujuan Apply masing-masing tahap berikut, periksa hasil sebelum lanjut.
+
+~~~powershell
+& $d -ConfigPath $cfg -Apply -Only S04
+if ($LASTEXITCODE -ne 0) { throw 'S04' }
+secedit /export /cfg "$ev\after.inf" /areas USER_RIGHTS
+if ($LASTEXITCODE -ne 0) { throw 'Ekspor hak gagal' }
+(Get-LocalUser quantlab).SID.Value
+Compare-Object (Get-Content "$ev\before.inf") (Get-Content "$ev\after.inf")
+~~~
+
+Semua SID lama tetap, hanya SID quantlab ditambahkan ke SeBatchLogonRight. Hak lain dan grup tetap. Jika ada deny efektif atau GPO membatalkan hak, STOP.
+
+~~~powershell
+& $d -ConfigPath $cfg -Apply -Only S12,S13
+if ($LASTEXITCODE -ne 0) { throw 'S12/S13' }
+& $d -ConfigPath $cfg -PlanOut "$ev\pra-s15.txt"
+$LASTEXITCODE
+~~~
+
+S01–S14 sesuai, termasuk S03 ≥42 GiB, hak batch, HEAD bersih, pip check dan current.json kandidat. Hanya S15 boleh tersisa. Gunakan skrip worktree kandidat seperti [instalasi §6](../deployment/vps/docs/INSTALL_RUNBOOK.md), batasi Apply ke S15 dengan izin khusus. Tetapkan $d dahulu. Jika sudah sesuai, lewati blok Apply.
+
+~~~powershell
+$target = Join-Path $c.Paths.Worktrees $sha.Substring(0,12)
+$d = Join-Path $target 'deployment\vps\scripts\Deploy-QuantLabVps.ps1'
+~~~
+
+~~~powershell
+& $d -ConfigPath $cfg -Apply -Only S15
+if ($LASTEXITCODE -ne 0) { throw 'S15' }
+~~~
+
+~~~powershell
+& $d -ConfigPath $cfg -PlanOut "$ev\akhir.txt"
+if ($LASTEXITCODE -ne 0) { throw 'V0a' }
+Get-ScheduledTask -TaskPath '\QuantLab\' | Format-List TaskName,State,Principal,Actions,Triggers
+Get-ScheduledTask -TaskPath '\QuantLab\' | Get-ScheduledTaskInfo
+$csv = Read-Host 'Salinan CSV B22c diterima dan terverifikasi'
+& "$scripts\Test-QuantLabVpsAcceptance.ps1" -ConfigPath $cfg -ClockCsv $csv
+$LASTEXITCODE
+~~~
+
+Operator ekspor XML sesudahnya ke folder terpisah, cocokkan principal quantlab Limited, executable, working directory, argumen SHA/path config dan trigger dengan S15. Health dan LogRotate S4U aktif. Simpan dua interval sukses masing-masing (health-latest.json dan health JSONL sesuai Health.IntervalMinutes, LogRotate harian 00.15 waktu host dengan riwayat scheduler, LastTaskResult 0 dan hasil rotasi). Mulai observasi saat registrasi. Collector dan MT5Terminal Interactive disabled, tanpa proses. IQA periksa [V0–V8](../deployment/vps/docs/ACCEPTANCE_CHECKLIST.md), ringkasan, preflight dan SHA256SUMS. Owner catat keputusan sebelum [pilot](PROGRES8_PILOT_DEMO_HELIPOD_C_RUNBOOK_20261219.md). V0a/b saja belum cukup.
+
+**Rollback dengan persetujuan owner** sesuai [R1/R2](../deployment/vps/docs/ROLLBACK_DECOMMISSION.md). Gunakan skrip dari checkout alat terpisah yang masih sehat, bukan worktree gagal. Simpan kondisi gagal. R1 hentikan dan nonaktifkan tugas terdampak. Untuk R2 hentikan semua tugas, pastikan nol proses, arsipkan mandat di luar State dan pulihkan config lama terverifikasi dengan kedua flag false. Jalankan tiap dry-run dahulu, periksa rencana, lalu hanya Apply yang diizinkan.
+
+~~~powershell
+& "$scripts\Stop-QuantLabServices.ps1" -ConfigPath $cfg -All -IncludeTerminal -Latch -Reason 'O-8 rollback'
+if ($LASTEXITCODE -notin 0,10) { throw 'Rencana stop gagal' }
+~~~
+
+~~~powershell
+# Setelah review dan izin stop
+& "$scripts\Stop-QuantLabServices.ps1" -ConfigPath $cfg -All -IncludeTerminal -Latch -Reason 'O-8 rollback' -Apply
+if ($LASTEXITCODE -ne 0) { throw 'Stop' }
+~~~
+
+~~~powershell
+# Setelah verifikasi stop dan pemulihan config K2 lama
+& "$scripts\Remove-QuantLabVps.ps1" -ConfigPath $cfg -Mode Rollback -ToSha $old
+if ($LASTEXITCODE -notin 0,10) { throw 'Rencana R2 gagal' }
+~~~
+
+~~~powershell
+# Hanya bila B01–B03 sesuai dan R2 disetujui
+& "$scripts\Remove-QuantLabVps.ps1" -ConfigPath $cfg -Mode Rollback -ToSha $old -Apply
+if ($LASTEXITCODE -ne 0) { throw 'R2' }
+~~~
+
+R2 mengubah current.json saja. Verifikasi config/current/HEAD/venv lama dan tugas terhadap inventaris awal. Bila S15 sebelumnya belum terpasang, biarkan tugas baru nonaktif dan laporkan selisih. Registrasi ulang hanya jika baseline memerlukannya, hak batch sah dan owner mengizinkan `& $d -ConfigPath $cfg -Apply -Only S15` dengan target lama dan $d dari checkout alat sehat. Dry-run penuh dan catat sisa rencana. Pertahankan HALT. R3 tidak merekam hak batch lama. Pemulihan terarah oleh admin hanya dengan izin owner dan pembandingan ekspor terbaru terhadap before/after, tanpa impor policy penuh, tanpa menimpa perubahan pihak lain. Jangan hapus bukti atau raw.
 
 ## D — B7 backup independen (HANDOFF READY; BLOCKED eksekusi)
 
@@ -44,7 +152,7 @@ Tidak perlu kode baru. [Permintaan siap teruskan §1](GATE_UNLOCK_PVA_B19.md) me
 - Prioritas waktu: A terus berjalan; B selesai CI/disposisi; C baru sesudah L8; D/E menunggu keputusan terpisah; F bisa UAT di Windows lain berizin atau slot Helipod yang tidak mengganggu A. Jangan mengganti target pilot menjadi demo trading tanpa otorisasi.
 - Hitungan tetap Fase 6 14/17; Progres 7 15/22; 8 NO-GO; 9 0/16 VERIFIED; 10 0/11 READY. Tidak ada penutupan blocker; deployment/pilot/trading tidak diotorisasi.
 
-## Keputusan owner minimum
+## Keputusan owner minimum (snapshot sebelum #189, lihat pembaruan di atas)
 
 1. Ikuti enam keputusan #184: pilihan alat L8 (tetap 83a6ace atau sesudah #183 diterima), hentikan seri hanya setelah salinan Blok G dan sebelum L8, izin Blok 2 dan pernyataan tanpa resync manual setelah rentang selesai, jendela firewall O-5 dan L8 bersih, persetujuan kandidat/deploy baru setelah L8, dan izin pilot terpisah. Jangan mendeklarasikan pernyataan untuk rentang yang belum selesai.
 2. Merge #182 setelah CI/aturan repo, #183 setelah disposisi integrasi dan CI; review bukan izin host.
