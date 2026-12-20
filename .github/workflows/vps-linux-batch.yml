@@ -31,6 +31,15 @@ jobs:
           import xml.etree.ElementTree as ET
 
           cases = ET.parse("batch.xml").findall(".//testcase")
-          if len(cases) < 5 or any(case.find("skipped") is not None for case in cases):
-              raise SystemExit("Kelima kasus DEPLOY-S15-01 wajib berjalan tanpa skip atau xfail")
+          wajib = {
+              "test_simulasi_menolak_apply",
+              "test_s04c_dry_run[False-RENCANA-10]",
+              "test_s04c_dry_run[True-SESUAI-0]",
+              "test_s04c_apply_idempoten_dan_terbatas",
+              "test_s15_tanpa_hak_batch_berhenti",
+          }
+          hilang = wajib - {case.attrib["name"] for case in cases}
+          dilewati = {case.attrib["name"] for case in cases if case.find("skipped") is not None}
+          if hilang or dilewati:
+              raise SystemExit(f"DEPLOY-S15-01 gagal. Hilang: {sorted(hilang)}. Skip/xfail: {sorted(dilewati)}")
           PY
