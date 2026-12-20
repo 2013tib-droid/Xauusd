@@ -21,7 +21,7 @@
 
   Semua artefak (log DEBUG, JUnit, kondisi CPU/RAM per run, ringkasan, SHA256SUMS) di
   %USERPROFILE%\xauusd_evidence\l8_<stamp>\. Basetemp di %LOCALAPPDATA%\QuantLab\l8-tmp-<stamp>
-  dan TIDAK dihapus otomatis.
+  dibersihkan sesudah pencatatan.
 
   PowerShell 5.1 atau 7, dari worktree kandidat yang venv-nya sudah dibuat:
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\uji_l8_native.ps1 `
@@ -41,6 +41,7 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'l8_bukti.ps1')
 function Say($m) { Write-Host "[L8] $m" }
 
 $repo = (git rev-parse --show-toplevel).Trim()
@@ -49,7 +50,9 @@ $stamp = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([Guid]::NewGuid().ToString('N'
 $evidence = Join-Path $env:USERPROFILE "xauusd_evidence\l8_$stamp"
 $tempRoot = Join-Path $env:LOCALAPPDATA "QuantLab\l8-tmp-$stamp"
 New-Item -ItemType Directory -Force $evidence | Out-Null
-New-Item -ItemType Directory -Force $tempRoot | Out-Null
+New-Item -ItemType Directory $tempRoot -ErrorAction Stop | Out-Null
+$kontrolTemp = New-Object System.Collections.Generic.List[string]
+try {
 $py = Join-Path $Venv 'Scripts\python.exe'
 $summary = New-Object System.Collections.Generic.List[string]
 
@@ -181,7 +184,11 @@ $summary | Out-File -Encoding utf8 (Join-Path $evidence 'ringkasan.txt')
 Get-ChildItem $evidence -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object {
   "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
 } | Out-File -Encoding ascii (Join-Path $evidence 'SHA256SUMS.txt')
-Say "Artefak: $evidence (basetemp tidak dihapus: $tempRoot)"
+} finally {
+  foreach ($jalur in $kontrolTemp) { Remove-L8Temp $jalur }
+  Remove-L8Temp $tempRoot
+}
+Say "Artefak: $evidence"
 Say "Kirim seluruh folder bukti. L8 PASS hanya ditetapkan lewat review independen + keputusan owner."
 if ($KontrolHelipod -and $kontrolFails -eq 0) { Say 'Kontrol tidak diskriminatif'; exit 1 }
 if (-not $step1 -or -not $safety) { exit 1 }

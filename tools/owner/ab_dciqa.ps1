@@ -15,7 +15,7 @@
       yang muncul (run diberi tanda terkontaminasi, exit 4), tanpa membunuh proses.
     - Sesudah tiap run: hitung worker yatim (python.exe venv ini dengan 'multiprocessing').
   Keluaran: %USERPROFILE%\xauusd_evidence\ab_<stamp>\ (log, JUnit, ringkasan.txt, analisis per
-  lengan, SHA256SUMS). Basetemp di %LOCALAPPDATA%\QuantLab\ab-tmp-<stamp>, tidak dihapus.
+  lengan, SHA256SUMS). Basetemp di %LOCALAPPDATA%\QuantLab\ab-tmp-<stamp>, dibersihkan sesudah pencatatan.
 
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\ab_dciqa.ps1 `
     -BasisWorktree <path> -BasisSha <sha40> -KandidatWorktree <path> -KandidatSha <sha40> -Venv <venv 3.12.10>
@@ -30,11 +30,12 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'l8_bukti.ps1')
 . (Join-Path $PSScriptRoot 'l8_proses.ps1')
 $stamp = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([Guid]::NewGuid().ToString('N').Substring(0,6))"
 $out = Join-Path $env:USERPROFILE "xauusd_evidence\ab_$stamp"
 $tmp = Join-Path $env:LOCALAPPDATA "QuantLab\ab-tmp-$stamp"
-New-Item -ItemType Directory -Force $out, $tmp | Out-Null
+New-Item -ItemType Directory $out, $tmp -ErrorAction Stop | Out-Null
 $py = Join-Path $Venv 'Scripts\python.exe'
 $test = 'tests/realtime/test_phase_05c_r3_iqa_delta.py::test_in_deadline_recovery_latency_must_not_exhaust_worker_restarts'
 function Note($m) { $l = "{0} | {1}" -f (Get-Date).ToUniversalTime().ToString('o'), $m; Write-Host $l; Add-Content -Encoding utf8 (Join-Path $out 'ringkasan.txt') $l }
@@ -43,6 +44,7 @@ function Finish([int]$code) {
   Get-ChildItem $out -File -Recurse | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object {
     "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.FullName.Substring($out.Length + 1))" } |
     Out-File -Encoding ascii (Join-Path $out 'SHA256SUMS.txt')
+  Remove-L8Temp $tmp
   Write-Host "Bukti A/B: $out"
   exit $code
 }
@@ -71,7 +73,9 @@ foreach ($i in 1..$Pasangan) {
     $tag = "$k-dciqa-$i"
     New-Item -ItemType Directory -Force (Join-Path $out $k) | Out-Null
     $log = Join-Path $out "$k\$tag.log"
-    $cpu = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
+    $cpu = Invoke-L8Pantau "$tag/cpu" {
+      (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
+    }
     $t0 = Get-Date
     Push-Location $arms[$k].Wt
     & $py -m pytest $test -q -p no:cacheprovider "--basetemp=$(Join-Path $tmp $tag)" "--junitxml=$(Join-Path $out "$k\$tag.xml")" `
@@ -79,9 +83,14 @@ foreach ($i in 1..$Pasangan) {
     $code = $LASTEXITCODE
     Pop-Location
     Start-Sleep -Milliseconds 500
-    $yatim = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
-               Where-Object { $_.CommandLine -match 'multiprocessing' }).Count
-    $lain = Get-L8ProsesTerlarang -Proses @(Get-Process) -AbaikanKategori 'python'
+    $yatim = Invoke-L8Pantau "$tag/yatim" {
+      @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
+        Where-Object { $_.CommandLine -match 'multiprocessing' }).Count
+    }
+    $lain = Invoke-L8Pantau "$tag/larangan" {
+      Get-L8ProsesTerlarang -Proses @(Get-Process) -AbaikanKategori 'python'
+    }
+    if ($null -eq $lain) { $lain = @() }
     if ($lain.Count) { $kontaminasi = $true }
     if ($code -ne 0) { $hasil[$k]++ }
     Note ("{0} exit={1} {2:N1}s cpu={3}% yatim={4} terlarang=[{5}]" -f $tag, $code, ((Get-Date) - $t0).TotalSeconds, $cpu, $yatim,

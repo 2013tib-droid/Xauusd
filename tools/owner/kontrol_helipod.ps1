@@ -25,7 +25,9 @@ function Invoke-Kontrol([int]$i) {
     $cpu = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
     $free = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB
     $start = [datetime]::UtcNow
-    & $kontrolPy -m pytest -q -p no:cacheprovider "--basetemp=$kontrolOut\tmp-$tag" "--junitxml=$kontrolOut\$tag.xml" $dciqa *> "$kontrolOut\$tag.log"
+    $basetemp = Join-Path $kontrolOut "tmp-$tag"
+    $kontrolTemp.Add($basetemp)
+    & $kontrolPy -m pytest -q -p no:cacheprovider "--basetemp=$basetemp" "--junitxml=$kontrolOut\$tag.xml" $dciqa *> "$kontrolOut\$tag.log"
     $rc = $LASTEXITCODE
     $end = [datetime]::UtcNow
     [pscustomobject]@{run=$tag; start=$start.ToString('o'); end=$end.ToString('o'); exit=$rc; cpu=$cpu; free_gib=$free} |
