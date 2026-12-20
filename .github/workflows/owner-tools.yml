@@ -55,6 +55,11 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install pytest
       - run: python -m pytest -q tests/test_analisis_l8_log.py
+      # Jeda awal pembungkus L8 dan varian kontrol Helipod, termasuk tes ujung-ke-ujung yang
+      # hanya bisa jalan di luar Windows (powershell.exe tiruan). pwsh terpasang di ubuntu-latest.
+      - run: python -m pytest -q -rs -p no:cacheprovider tools/owner/tests/test_helipod_jeda.py tools/owner/tests/test_helipod_ab.py
+        env:
+          XAUUSD_REQUIRE_PS: pwsh
 
   # A9-WIN-01 dan L8-ANL-01 di Python Windows: cabang st_birthtime_ns hanya aktif di nt.
   # 3.12.10 = interpreter bukti owner; 3.13 = perilaku stat yang berbeda.

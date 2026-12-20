@@ -84,16 +84,22 @@ Harapkan 5 tes `test_windows_*` lulus dan 8 tes pemilihan host lulus.
 - L8 tetap **FAILED / PENDING NATIVE VERIFICATION** sampai review independen atas bukti ini dan keputusan owner.
   DC-IQA-01 ditutup hanya lewat review independen + keputusan owner atas EDR-L8-05, bukan oleh sesi laptop.
 
-## 5. Helipod, 20 Des 2026 sesudah 03:24 UTC
+## 5. Helipod: urutan perintah L8 (V3), siap salin
 
-Tunggu seri B22 selesai. Hanya setelah prasyarat §0, V0–V2, izin owner K5 dan
+**Syarat, berhenti bila satu belum:** seri B22 selesai dan V0–V2 hijau, prasyarat §0, izin owner K5, dan
 [firewall O-5](../reports/fase6_20261219/LAPORAN_O3_O10_20261219.md#6-o-5-pembatasan-rdp-lewat-firewall-cloud-selama-l8)
-terpenuhi. Jika belum, berhenti. Dari root checkout alat yang sudah direview dan bersih
-(terpisah dari K2), gunakan PowerShell 5.1 biasa dengan IDE, agen, browser, MT5 dan Python tutup.
+terpasang sekitar 15 menit sebelumnya dengan satu reconnect yang sudah dicoba. Jendela paling cepat
+20 Des 2026 sesudah 03:24 UTC. Jalankan dari root checkout alat (main yang sudah direview, bersih,
+terpisah dari K2). Pembungkus di worktree K2 `44b41c8` belum punya `-DelaySeconds` maupun kontrol Helipod,
+jadi jangan memakai perintah V3 di checklist VPS untuk run ini. Gunakan PowerShell 5.1 biasa dengan IDE,
+agen, browser, MT5 dan Python tertutup.
 
 ~~~powershell
 & {
 $ErrorActionPreference = 'Stop'
+# 1. Checkout alat: bersih, catat HEAD untuk laporan.
+if (git status --porcelain) { throw 'Checkout alat tidak bersih' }
+"alat=$(git rev-parse HEAD)"
 $ab = (Resolve-Path .\reports\fase6_20261219\run_ab_helipod.ps1).Path
 $c = Import-PowerShellDataFile C:\QuantLab\config\vps.config.psd1
 $sha = '44b41c81c2172cb1db05a3d9117e4f86cee7ca30'
@@ -101,17 +107,44 @@ if ($c.Candidate.Sha -ne $sha) { throw 'K2 berbeda' }
 $review = Read-Host 'Referensi review P1-01/02 dan DC-IQA-01'
 $edr = Read-Host 'Referensi EDR-L8-01, K4 dan K5'
 if (!$review -or !$edr) { throw 'Referensi belum lengkap' }
+# 2. Cek kontrol 060ab84 (read-only). Paket memeriksanya lagi sesudah jeda.
+$kwt = 'C:\QuantLab\wt\kontrol-060ab8428049'
+$kpy = 'C:\QuantLab\venv\kontrol-060ab8428049\Scripts\python.exe'
+if ((git -C $kwt rev-parse HEAD) -ne '060ab84280490f020d7751f6d1f950d6d7136c4f') { throw 'SHA kontrol salah' }
+if (git -C $kwt status --porcelain) { throw 'Kontrol tidak bersih' }
+& $kpy -c "import sys,platform; sys.exit(sys.version_info[:3] != (3,12,10) or platform.machine() != 'AMD64')"
+if ($LASTEXITCODE -ne 0) { throw 'Python kontrol salah' }
+& $kpy -m pip check
+if ($LASTEXITCODE -ne 0) { throw 'pip check kontrol gagal' }
+# 3. Preflight kandidat K2 (read-only).
 Set-Location C:\QuantLab\wt\44b41c81c217
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\owner\preflight_native.ps1 -Sha $sha -Venv C:\QuantLab\venv\44b41c81c217
 if ($LASTEXITCODE -ne 0) { throw 'Preflight gagal' }
+# 4. Kontrol dan kandidat berselang-seling. Putus RDP begitu mulai_jeda tercetak.
+'Saat baris mulai_jeda muncul: putus RDP dalam 90 detik.'
 powershell -NoProfile -ExecutionPolicy Bypass -File $ab -Node $c.Node.InstallDir -ReviewRef $review -EdrL8Ref $edr -DelaySeconds 90
-$LASTEXITCODE
+"exit=$LASTEXITCODE"
 }
 ~~~
 
-Saat muncul `mulai_jeda`, **putus RDP dalam 90 detik**, jangan sign out atau reconnect sampai selesai.
-Jeda opsional (default 0) mendahului jeda tenang 120 detik. `pembungkus.txt` mencatat kedua waktu UTC.
-Paket mengulang preflight wajib lalu 1a–1b, 1c (kontrol 1, kandidat 1, …, kontrol 10, kandidat 10,
-lalu kandidat 11–30), beban dan suite sesuai §3. Jalankan sekali saja. Simpan bukti kontrol
-di `C:\QuantLab\evidence\dciqa-ab-*` bersama bukti kandidat §4. Kontrol 0/10 gagal berarti
-tidak diskriminatif. Deadline 150 ms dan idle 0/30 tetap. Pilot, historical backtest dan trading tetap NO-GO.
+**Kapan memutus RDP.** Langkah 1–3 dijalankan saat RDP masih tersambung. Bila salah satunya gagal,
+blok berhenti sebelum apa pun diukur. Begitu baris `mulai_jeda delay_seconds=90` muncul, tutup jendela
+RDP (Disconnect atau tombol X) dalam 90 detik. Jangan sign out dan jangan reconnect selama run.
+Sesudah jeda 90 detik, pembungkus menunggu jeda tenang 120 detik, memeriksa ulang proses terlarang, lalu
+mencatat `mulai_pengukuran`. Waktu UTC kedua baris tersimpan di `pembungkus.txt`.
+
+**Isi run.** Paket mengulang preflight wajib, lalu menjalankan 1a dan 1b, kemudian 1c dengan urutan
+kontrol 1, kandidat 1, …, kontrol 10, kandidat 10, lalu kandidat 11–30. Sesudah itu beban L1/L2 dan suite
+penuh sesuai §3. Estimasi dari [HARI_PERTAMA H3.1](../deployment/vps/docs/HARI_PERTAMA_VPS.md) ditambah
+10 kontrol adalah 1,5–2 jam. Itu perkiraan, bukan jaminan. Sambung lagi paling cepat 2 jam 30 menit
+sesudah `mulai_jeda`. Bila run belum selesai (baris `Bukti pembungkus:` belum ada), segera putus lagi dan
+catat waktu reconnect di laporan, karena pembungkus tidak mendeteksi reconnect. Run tetap tidak diulang.
+
+**Sesudahnya.** `exit=0` berarti langkah 1 dan keselamatan lulus serta kontrol gagal setidaknya sekali.
+Itu belum PASS: hasil suite penuh hanya tercatat di baris `LANGKAH3` pada `ringkasan.txt`, tidak ikut
+exit code. `exit=1` berarti ada yang gagal atau kontrol 0/10 (tidak diskriminatif). `exit=2` berarti
+preflight paket gagal, `exit=3` berarti pembungkus menolak mulai, dan `exit=4` berarti run terkontaminasi.
+Jalankan sekali saja. Kirim `%USERPROFILE%\xauusd_evidence\l8run_*`, `l8_*`, `wnat_*` dan
+`C:\QuantLab\evidence\dciqa-ab-*` dari run ini, lalu cabut aturan firewall O-5. Deadline 150 ms dan idle
+0/30 tetap. L8 PASS hanya lewat review independen dan keputusan owner. Pilot, historical backtest dan
+trading tetap NO-GO.

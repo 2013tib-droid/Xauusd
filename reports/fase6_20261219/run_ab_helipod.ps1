@@ -1,4 +1,9 @@
-# Jalankan dari K2 bersih. Skrip operator berada di checkout terpisah.
+# Varian Helipod dari reports\owner_evidence_20261212\dciqa_ab\run_ab.ps1 (bukti 12 Des, tidak diubah).
+# Kontrol: 10x DC-IQA-01 pada 060ab84 dari C:\QuantLab\wt\kontrol-060ab8428049 dengan
+# C:\QuantLab\venv\kontrol-060ab8428049 (3.12.10), bukti di C:\QuantLab\evidence\dciqa-ab-<stamp>,
+# berselang-seling dengan run kandidat K2 (tools\owner\kontrol_helipod.ps1).
+# -DelaySeconds: jeda awal untuk memutus RDP sebelum pengukuran. Urutan: runbook L8 bagian 5.
+# Jalankan dari checkout alat terpisah yang bersih; skrip ini pindah sendiri ke worktree K2.
 param(
   [Parameter(Mandatory)][string]$ReviewRef,
   [Parameter(Mandatory)][string]$EdrL8Ref,
