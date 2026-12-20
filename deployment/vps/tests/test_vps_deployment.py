@@ -1051,3 +1051,85 @@ function w32tm {{
     assert (row["synced"], row["offset_s"]) == ("True", expected)
     log = Path(str(path) + ".errors.log")
     assert (log.read_text().count("OFFSET_UNMEASURED") if log.exists() else 0) == failures
+
+
+@needs_pwsh
+@pytest.mark.parametrize("case", [
+    "li3_wait", "ready", "clock_step", "process_restart", "real_reboot", "timeout",
+    "retry_budget", "retry_lost", "query_failed", "lost", "missing_li", "wrong_peer", "missing_event", "late_probe",
+])
+def test_b22c_resume(tmp_path, monkeypatch, case):
+    """Dua proses terpisah. Tirukan event Windows, status W32Time dan jam, tanpa resync."""
+    import csv
+
+    monkeypatch.setenv("COMPUTERNAME", "B22C")
+    cfg, paths = write_config(tmp_path)
+    series = paths["Evidence"] / "clock-series-B22C.csv"
+    script = tmp_path / "Measure-QuantLabClock.ps1"
+    shutil.copy(SCRIPTS / script.name, script)
+    module = tmp_path / "QuantLabVps.psm1"
+    src = (SCRIPTS / module.name).read_text(encoding="utf-8")
+    # Exercise the production Event 12 query and W32Time parsing even in simulation.
+    module.write_text(src.replace("Get-QlFact 'LastBootUtc' {", "& {")
+                      .replace("Get-QlFact 'W32TimeStatus' {", "& {") + r"""
+function Get-WinEvent($FilterHashtable, $MaxEvents) {
+    if ($FilterHashtable.LogName -ne 'System' -or $FilterHashtable.Id -ne 12 -or
+        $FilterHashtable.ProviderName -ne 'Microsoft-Windows-Kernel-General' -or
+        $MaxEvents -ne 1) { throw 'wrong event' }
+    if ($script:Ctx.Facts.Case -eq 'missing_event') { return $null }
+    [pscustomobject]@{TimeCreated = ([datetime]$script:Ctx.Facts.EventUtc).ToUniversalTime()}
+}
+$script:queries = 0
+function w32tm {
+    $script:queries++
+    $scenario = $script:Ctx.Facts.Case
+    $global:LASTEXITCODE = 0
+    if ($scenario -eq 'query_failed') { $global:LASTEXITCODE = 1 }
+    $li = 0
+    if ($scenario -eq 'retry_lost' -and $script:queries -eq 3) { $li = 3 }
+    if (($scenario -eq 'li3_wait' -and $script:queries -eq 1) -or
+        ($scenario -eq 'lost' -and $script:queries -eq 2)) { $li = 3 }
+    if ($scenario -eq 'late_probe' -and $script:queries -eq 2) {
+        $script:Ctx.Facts.UtcNow = '2026-12-16T03:10:01Z'
+    }
+    if ($scenario -ne 'missing_li') { "Leap Indicator: $li(warning)" }
+    if ($scenario -eq 'wrong_peer') { 'Source: other.example' }
+    else { 'Source: time.windows.com,0x9' }
+}
+""", encoding="utf-8")
+    facts = dict(compliant_facts(), Case="first", EventUtc="2026-12-16T02:00:00Z")
+    rc, out = run_ps(tmp_path, script, "-ConfigPath", cfg, facts=facts)
+    assert rc == 0, out
+    original = series.read_bytes()
+    facts.update(Case=case, UtcNow="2026-12-16T03:05:00Z")
+    if case == "clock_step":
+        facts.update(UtcNow="2026-12-16T03:05:01.265Z", LastBootUtc="2026-12-16T02:00:01.265Z")
+    if case == "real_reboot":
+        facts.update(EventUtc="2026-12-16T03:01:00Z")
+    if case.startswith("retry_"):
+        facts.update(ClockOffsetS=None)
+    if case == "retry_budget":
+        facts.update(UtcNow="2026-12-16T03:09:01Z")
+    if case in ("missing_li", "wrong_peer", "query_failed"):
+        facts.update(UtcNow="2026-12-16T03:09:59.500Z")
+    if case == "timeout":
+        facts.update(UtcNow="2026-12-16T03:10:00.001Z")
+    # Keep fractional seconds when ConvertFrom-Json auto-converts ISO dates.
+    facts["UtcNow"] = facts["UtcNow"].replace("T", " ")
+    rc, out = run_ps(tmp_path, script, "-ConfigPath", cfg, "-Lanjut", facts=facts)
+    log = Path(str(series) + ".lanjut.log").read_text()
+    errors = {"retry_budget": "TIMEOUT_600S", "retry_lost": "RESUME_SYNC_LOST",
+              "query_failed": "TIMEOUT_600S", "lost": "RESUME_SYNC_LOST", "missing_event": "BOOT_EVENT_12_UNAVAILABLE",
+              "missing_li": "TIMEOUT_600S", "wrong_peer": "TIMEOUT_600S",
+              "timeout": "TIMEOUT_600S", "late_probe": "TIMEOUT_600S"}
+    if case in errors:
+        assert rc != 0 and "FAIL " + errors[case] in log, (log, out)
+        assert series.read_bytes() == original
+        return
+    assert rc == 0 and "RECHECK " in log and "APPEND " in log, (log, out)
+    if case == "li3_wait":
+        assert log.index("LI=3 synced=False") < log.index("LI=0 synced=True")
+    first, second = csv.DictReader(series.read_text().splitlines())
+    assert second["synced"] == "True"
+    assert (second["boot_utc"] != first["boot_utc"]) == (case == "real_reboot")
+    assert datetime.fromisoformat(second["boot_utc"]) == datetime.fromisoformat(facts["EventUtc"])
