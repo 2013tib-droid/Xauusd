@@ -1,15 +1,15 @@
 # Launch Acceleration A–F · 20 Desember 2026
 
-Basis main `83a6aceda487620cdce389e6e2c5d51588e38df5` (#181). Owner menyampaikan prompt VPS Paket A sudah dikirim. Tidak ada akses host dari sesi ini, tidak ada gate ditutup, tidak ada deployment, backup transfer, akuisisi, pilot, backtest, holdout, order atau trading. Target 22 Des adalah sasaran, bukan komitmen kelulusan.
+Basis main `83a6aceda487620cdce389e6e2c5d51588e38df5` (#181). Owner menyampaikan prompt VPS Paket A sudah dikirim. Selama sprint berjalan, #184 (OPEN) melaporkan hasil native terbaru dan mengubah Master Log/progres.html v2.12; PR handoff ini hanya menyentuh laporan agar tidak konflik, tidak menimpa bukti #184. Tidak ada akses host dari sesi ini, tidak ada gate ditutup, tidak ada deployment, backup transfer, akuisisi, pilot, backtest, holdout, order atau trading. Target 22 Des adalah sasaran, bukan komitmen kelulusan.
 
 ## Dua delivery berbeda
 
 1. **Demo MVP sintetis privat**: sudah diimplementasi di [web/quantlab/private](../web/quantlab/private/README.md). UAT Windows owner masih PENDING; tidak butuh MT5, data broker atau kelulusan B22. Boleh disiapkan offline; jangan menjalankan di Helipod saat seri B22/L8 sensitif tanpa persetujuan operator. Jangan membuka port atau melakukan tunnel.
 2. **Pilot Progres 8**: [runbook diagnostik dua jam](PROGRES8_PILOT_DEMO_HELIPOD_C_RUNBOOK_20261219.md), NO-GO sampai seluruh gate dan mandat tertulis. Read-only DEMO, bukan EA atau signal produksi. Fase riset terpisah.
 
-## A — VPS native (DELEGATED)
+## A — VPS native (RUNNING menurut PR #184; host tidak diakses sesi ini)
 
-Owner sudah mengirim prompt ke pelaksana VPS. Status mulai seri baru belum dikonfirmasi. #178: seri 24,13 jam 290 sampel AUTO-FAIL karena satu offset kosong; 289 terukur, maks 28,848 ms; tidak mengubah hasil lama. #179 sudah merged. Ikuti [rencana seri B22 baru](fase6_20261219/RENCANA_SERI_B22_BARU_20261220.md) dengan mandat owner: worktree alat terpisah, arsip bukti lama, CSV baru, reboot 1–3 jam sesudah mulai (target gap 480 s, batas 600 s), >=24 jam dan pernyataan tanpa resync manual. K2 `44b41c8` dan K4/K5 tetap. L8 HOLD sampai B22 diterima IQA dan owner. V3/V4 menurut runbook; 150 ms, idle 0/30, kontrol >=1/10 gagal, 0 worker yatim. Jangan rerun sampai hijau.
+Owner sudah mengirim prompt ke pelaksana VPS. [#184](https://github.com/2013tib-droid/Xauusd/pull/184) melaporkan seri baru di wt-b22b merge #179 05e4685, baris pertama 20 Des 09:37:25Z (16:37 WIB), 6/6 sinkron hingga 10:02Z, |offset| ≤ 4,5 ms, tanpa errors.log. Reboot dijadwalkan 11:00Z (18:00 WIB), paling awal penilaian 21 Des 09:37:25Z (16:37 WIB) jika bukti tetap valid. C: 45,9 GiB, alat 83a6ace bersih, kontrol 060ab84 bersih dan pip check OK. #184 masih OPEN, bukti host dilaporkan pelaksana, bukan diukur sesi ini. #178: seri 24,13 jam 290 sampel AUTO-FAIL karena satu offset kosong; 289 terukur, maks 28,848 ms; tidak mengubah hasil lama. #179 sudah merged. Ikuti [rencana seri B22 baru](fase6_20261219/RENCANA_SERI_B22_BARU_20261220.md) dengan mandat owner: worktree alat terpisah, arsip bukti lama, CSV baru, reboot 1–3 jam sesudah mulai (target gap 480 s, batas 600 s), >=24 jam dan pernyataan tanpa resync manual. K2 `44b41c8` dan K4/K5 tetap. L8 HOLD sampai B22 diterima IQA dan owner. V3/V4 menurut runbook; 150 ms, idle 0/30, kontrol >=1/10 gagal, 0 worker yatim. Jangan rerun sampai hijau.
 
 ## B — Finalisasi PR repo
 
@@ -46,11 +46,11 @@ Tidak perlu kode baru. [Permintaan siap teruskan §1](GATE_UNLOCK_PVA_B19.md) me
 
 ## Keputusan owner minimum
 
-1. Konfirmasi status/persetujuan seri baru dari pelaksana A, dan jendela reboot.
+1. Ikuti enam keputusan #184: pilihan alat L8 (tetap 83a6ace atau sesudah #183 diterima), hentikan seri hanya setelah salinan Blok G dan sebelum L8, izin Blok 2 dan pernyataan tanpa resync manual setelah rentang selesai, jendela firewall O-5 dan L8 bersih, persetujuan kandidat/deploy baru setelah L8, dan izin pilot terpisah. Jangan mendeklarasikan pernyataan untuk rentang yang belum selesai.
 2. Merge #182 setelah CI/aturan repo, #183 setelah disposisi integrasi dan CI; review bukan izin host.
 3. Pilih slot UAT Demo MVP tanpa mengganggu B22/L8 (atau Windows terpisah).
 4. Setelah V3/V4 diterima, kandidat baru dan cakupan Apply S04/S12/S13/S15.
 5. D: keputusan independensi/cap biaya/retensi dan scope terpisah; tidak ada pembelian/upload otomatis.
 6. E: provider, kustodian, mandat metadata-only dan protokol B19; belum perlu harga.
 
-Tidak ada pengujian native atau pengujian software baru di sesi integrasi dokumentasi ini. Hasil CI di atas snapshot GitHub, bukan hasil uji yang dijalankan sendiri.
+Master Log/progres.html diperbarui oleh jalur VPS pada #184; setelah merge #184, integrator dapat mencatat tautan laporan ini pada perubahan berikutnya. Tidak ada pengujian native atau pengujian software baru di sesi integrasi dokumentasi ini. Hasil CI di atas snapshot GitHub, bukan hasil uji yang dijalankan sendiri.
