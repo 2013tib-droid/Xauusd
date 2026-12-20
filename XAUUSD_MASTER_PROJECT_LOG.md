@@ -1,11 +1,13 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.12 | Updated: 20 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.13 | Updated: 20 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**20 Desember 2026 · v2.13 · OWNER DIRECTIVE: feature freeze sampai pilot DEMO diterima · NO-GO.** Basis main `e48f7ab` (#184 v2.12 dan #185 merged). Dicatat atas perintah owner (chat 20 Des 2026); teks lengkap dan aturan penerapannya ada di [§10](#10-owner-directive--feature-freeze-sampai-pilot-demo-diterima-2026-12-20). **Berlaku mulai 20 Desember 2026 hingga pilot DEMO diterima.** Prioritas: penyelesaian blocker konkret, integrasi, deployment, pengujian penerimaan dan launching. **Dilarang tanpa persetujuan owner:** menambah fitur, memperluas scope, membuat arsitektur baru atau membuka paket audit baru. **Tetap boleh:** perbaikan bug yang menghambat launching dan pekerjaan yang sudah tercantum dalam roadmap. Seluruh safety gate dipertahankan. Setiap usulan fitur baru masuk backlog pasca-launching (§10). PR ini hanya mencatat kebijakan: tidak ada perubahan kode, gate, ambang, K2 `44b41c8`, K4, K5 atau kriteria L8 (150 ms, idle 0/30), dan tidak ada blocker ditutup. Status v2.12 (seri B22 baru, L8 HOLD, keputusan owner (1)–(6)) tetap berlaku. Pilot, historical backtest dan trading tetap NO-GO; izin tertulis pilot DEMO (B9/L7) tetap diperlukan.
+
 **20 Desember 2026 · v2.12 · Percepatan peluncuran: seri B22 baru berjalan, L8 siap menunggu B22 · L8 HOLD · NO-GO.** Basis main `83a6ace` (#178–#181 merged). Pelaksana sesi Claude native Helipod. K2 `44b41c8`, K4 OWN-20261219-K4, K5 dan kandidat L8 tidak berubah. Tidak ada blocker ditutup, dan tidak ada paket audit baru. **Gladi L8 (tidak diklaim, bukan bukti L8, tidak dinilai):** pembungkus `l8run_20261220-134107-fad4a8` exit 0. LANGKAH1 `dciqa_gagal=0/30`, LANGKAH2 keselamatan True, LANGKAH3 suite 393 lulus dan 2 dilewati. Kontrol `060ab84` gagal 3/10 (diskriminatif). Jeda kandidat terbesar di run alami adalah 137,45 ms (idle-dciqa-5, ±2 menit sebelum RDP owner masuk). Gladi menemukan dua masalah: pemantau proses tidak andal (sudah diperbaiki #181), dan galat pemantau serta basetemp yang tertinggal tidak tercatat (#183, terbuka). **B22 baru (Blok A–E [rencana](reports/fase6_20261219/RENCANA_SERI_B22_BARU_20261220.md), disetujui owner):** seri lama dihentikan 05:15:33Z dan diarsipkan ke `arsip-final-20261220T051536Z`. `wt-b22b` di-detach di `05e4685` (merge #179); blob #179 cocok dan hash 11 berkas K2 tetap. Seri mulai 09:37:22Z (`-Hours 30`, PID 9200, cek silang 6952). Baris pertama `2026-12-20T09:37:25.6140964Z`, synced True, offset −0,002882 s. Pukul 10:02Z ada 6/6 baris, semuanya sinkron ke time2–4.tencentyun.com, |offset| ≤ 4,5 ms, tanpa `errors.log`. Satu sampel cek silang `pool.ntp.org` galat 0x800705B4; cek silang tidak dinilai. Tugas `QuantLab-B22b-Lanjut` (startup, S4U, uji `SUDAH_JALAN`) dan `QuantLab-B22b-Reboot` (sekali, 11:00Z) sudah terpasang. Verifikasi reboot belum masuk versi ini, karena reboot memutus sesi. **Kesiapan L8 (read-only, ±10:15Z):** alat `wt-alat-l8` di `83a6ace` bersih, kontrol `060ab84` bersih (Python 3.12.10 AMD64, `pip check` OK), `vps.config.psd1` menunjuk K2, hash instalasi K2 tetap, C: 45,9 GiB. Preflight dan run tidak dijalankan. **Jadwal tercepat:** rentang 24 jam B22 selesai 21 Des 09:37:25Z (16:37 WIB), lalu Blok G dan IQA. L8 (V3) satu kali, 1,5–2 jam, reconnect paling cepat 2 jam 30 menit sesudah `mulai_jeda`. Sesudah itu `nilai_bukti_l8.py --vps`, bukti V4, IQA dan owner. S04c/S15 baru sesudahnya. Delta `44b41c8..83a6ace` hanya menyentuh `deployment/vps`, `tools/owner`, `tools/b3_dev.py`, tes dan CI, tanpa kode runtime aplikasi. **Keputusan owner yang terbuka:** (1) alat L8 memakai `83a6ace` atau main sesudah #183 merge; (2) menghentikan seri B22 sesudah salinan Blok G dan sebelum L8; (3) izin cakupan Blok 2 dan pernyataan "tanpa resync manual" untuk rentang baru; (4) jendela L8: firewall O-5, IDE/agen ditutup, referensi review dan EDR; (5) K2 baru = main dengan S04c/S15, K4 baru, dan disposisi IQA apakah bukti L8 di `44b41c8` berlaku untuk K2 baru; (6) izin tertulis pilot DEMO (B9/L7). Target kesiapan DEMO 22 Des hanya tercapai bila IQA menilai B22 dan L8 pada hari yang sama, L8 lulus tanpa rerun, dan butir (5) diputuskan tanpa L8 ulang. Pilot, historical backtest dan trading tetap NO-GO.
 
 **20 Desember 2026 · v2.11 · Disposisi IQA B22 dan rencana seri baru · L8 HOLD · NO-GO.** IQA Codex menyetujui AUTO-FAIL B22 dan mewajibkan seri baru 24 jam. Pernyataan owner "tanpa resync manual" diterima. Bukti penilaian 03:33 kini ada di repo tanpa diubah: [b22-penilaian-20261220T033326Z](reports/fase6_20261219/bukti/b22-penilaian-20261220T033326Z/), berisi seri, cek silang, `hash.csv` asli, penilaian Claude dan `SHA256SUMS`. Folder itu ditandai `-text` agar byte tetap persis, dan tiga CSV-nya diizinkan di `check_dataset_commit`. Perbaikan kolektor ada di draft #179 (`4945b83`). [Rencana seri baru](reports/fase6_20261219/RENCANA_SERI_B22_BARU_20261220.md) memasang #179 sebagai worktree alat `wt-b22b` di commit merge-nya. K2 `44b41c8`, K4 OWN-20261219-K4 dan kandidat L8 tetap; S04c tidak dijalankan. Seri lama dibiarkan selesai (±10:15 UTC), lalu diarsipkan dengan SHA256SUMS dan dibuktikan sebagai awalan byte-persis salinan 03:33. Seri baru memakai konfigurasi dan folder `b22-20261220`, CSV baru, reboot terjadwal 1–3 jam sesudah mulai, dan target jeda reboot ≤ 480 s. Belum ada perubahan di host. Pemasangan dan seri baru menunggu merge #179 dan persetujuan owner. Pilot, historical backtest dan trading tetap NO-GO.
@@ -448,6 +450,8 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 20 Dec 2026 — Owner directive: feature freeze (v2.13)
+- Owner memberlakukan feature freeze mulai 20 Des 2026 sampai pilot DEMO diterima. Fitur baru, perluasan scope, arsitektur baru dan paket audit baru butuh persetujuan owner; perbaikan bug penghambat launching dan pekerjaan roadmap tetap boleh; safety gate dipertahankan; usulan fitur baru ke backlog pasca-launching. Hanya catatan; tidak ada perubahan kode atau gate. Lihat §10.
 ### 20 Dec 2026 — Seri B22 baru berjalan, kesiapan L8 (v2.12)
 - Gladi L8 tidak diklaim. Seri lama diarsipkan. Blok A–E rencana B22 baru berjalan dengan #179 (`05e4685`), dan K2 tidak berubah. Seri mulai 09:37:22Z, baris pertama 09:37:25.6140964Z. Reboot terjadwal 11:00Z dengan tugas lanjut startup. Kesiapan L8 diperiksa read-only. Penilaian paling cepat 21 Des 09:37Z. L8 HOLD.
 ### 20 Dec 2026 — Penilaian B22 Helipod 24 jam (v2.10)
@@ -1058,6 +1062,8 @@ Branch `claude/paket16-independent-acceptance`, QA `934476e4962e00ecf4a98139886a
 
 ## 5. Next actions — ordered gates
 
+**v2.13 — feature freeze berlaku (owner, 20 Des 2026):** semua lane (Claude/VPS Helipod, GPT, Codex) hanya mengerjakan blocker konkret, integrasi, deployment, pengujian penerimaan dan launching menuju pilot DEMO, termasuk butir yang sudah tercantum di bagian ini dan di §2a. Sebelum membuka pekerjaan yang menambah fitur, memperluas scope, membuat arsitektur baru atau membuka paket audit baru, minta persetujuan owner; tanpa itu, catat usulannya di backlog pasca-launching §10. Safety gate, ambang dan kriteria tidak dilonggarkan.
+
 **v2.05 — ambang S03 42 GiB:** sesudah merge, salin nilai 42 ke config Helipod, jalankan dry-run ulang (Sha K2 `44b41c8`) dan laporkan kesiapan `-Apply`. `-Apply` tetap butuh persetujuan owner. Sesudah Apply, ukur ruang nyata dan dry-run ulang; L8/V3 dengan K5 sebelum collector mengisi C:. Putuskan perluasan disk sebelum ±hari ke-8 pengumpulan.
 
 **v2.04 — sesudah ukur CPU, K2, K4 dan K5:** owner (1) K4 dan K5 sudah diberikan; (2) setujui item disk per ID dan putuskan perluasan disk atau gate S03; (3) reboot terjadwal B22 lalu `Mulai-SeriJam.ps1`; (4) persetujuan `-Apply` sesudah S03 stabil, lalu MT5 (S14); (5) L8/V3 (K5 ada) sesudah Apply dan preflight, dengan IDE/agen/peramban tertutup dan tanpa reconnect RDP. VPS-SEC-01 tetap terbuka (ditunda owner).
@@ -1204,6 +1210,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 | 1.17 (parallel release-readiness) | 2026-12-07 | PR #15 records stop coverage, related CI, RQ-01 preregistration and calendar candidates. |
 | 1.18 | 2026-12-07 | Consolidate both v1.17 records, re-pin low-storage CI, refresh N6.1/C11, record proposed S3 deferral and preserve all release gates. |
 | 1.19 | 2026-12-07 | Publish the reconciled documentation for owner review, preserve the later PR #15 evidence, and record outstanding merge gates. |
+| 2.13 | 2026-12-20 | OWNER DIRECTIVE feature freeze sejak 20 Des 2026 sampai pilot DEMO diterima: tanpa fitur baru, perluasan scope, arsitektur baru atau paket audit baru tanpa persetujuan owner; bug penghambat launching dan pekerjaan roadmap tetap boleh; safety gate dipertahankan; backlog pasca-launching §10. Hanya catatan, gate/K2/L8 tetap. NO-GO. |
 | 2.05 | 2026-12-19 | Keputusan owner: S03 profil volume tunggal 46 → 42 GiB (n = 8 hari kumulatif, M = 40,46); preflight L8 40 dan kriteria L8 tetap; 117 tes deploy lulus native, mutan 46 gagal. NO-GO. |
 | 2.04 | 2026-12-19 | Ukur CPU bersih: jeda > 150 ms hanya saat reconnect RDP (prioritas Normal), run High 0 celah ≥ 20 ms; bug prioritas probe diperbaiki + tes; K2 = 44b41c8 ditetapkan owner, K4 OWN-20261219-K4 diterima, K5 diberikan (150 ms/0/30 tetap). NO-GO. |
 | 2.03 | 2026-12-19 | Fase 6 native Helipod: dry-run volume tunggal (S03 di ambang 45,9/46,0 GiB, S14 MT5 gagal, tanpa Apply), seri B22 berjalan tanpa reboot, L8 NOT RUN (K4), RDP Any dengan brute-force naik; runbook owner RDP/CPU/reboot. Addendum: pembatasan RDP ditunda owner (risiko diterima, blocker terbuka), usulan K2 44b41c8 + teks K4 baru, daftar disk per item. NO-GO. |
@@ -1353,3 +1360,34 @@ Use this file as the canonical project log. Since v1.29: important information (
 Status: OWNER REQUIREMENT RECORDED — RESEARCH EXECUTION BLOCKED. Target initial equity USD 100. Evaluate per-trade risk of 0.5%, 1%, 2%, 3%, 5%, and 7%; compare fixed fractional risk with equity-based adaptive risk. Model compounding, minimum lot, spread, commission, slippage, margin and stop-out. Evaluate maximum drawdown, risk of ruin, losing streak, probability of losing 50% of capital, and probability of capital growth. Use Monte Carlo and stress testing only after data and strategy validation requirements are met and applicable execution authorization is granted. Retain target win rate >60% and positive expectancy, without relaxing existing acceptance thresholds. Report growth versus capital-loss trade-offs; do not select solely by highest profit. Risk of 5–7% is a research scenario only, not live approval.
 
 All existing authorization gates and fail-closed policy remain unchanged. No trading engine changes, historical execution, pilot or live trading without separate approval. No research results or profitability are claimed.
+
+## 10. Owner directive — Feature freeze sampai pilot DEMO diterima (2026-12-20)
+
+Status: OWNER DIRECTIVE BERLAKU sejak 20 Desember 2026, dicatat di v2.13. Sumber: perintah owner (Askar) di chat 20 Desember 2026. Teks asli owner:
+
+> OWNER DIRECTIVE — FEATURE FREEZE XAUUSD QuantLab
+>
+> Mulai 20 Desember 2026, berlakukan feature freeze hingga pilot DEMO diterima.
+>
+> Prioritaskan penyelesaian blocker konkret, integrasi, deployment, pengujian penerimaan dan launching.
+>
+> Dilarang menambah fitur, memperluas scope, membuat arsitektur baru atau membuka paket audit baru tanpa persetujuan owner.
+>
+> Perbaikan bug yang menghambat launching dan pekerjaan yang sudah tercantum dalam roadmap tetap diperbolehkan.
+>
+> Pertahankan seluruh safety gate. Setiap usulan fitur baru masuk backlog pasca-launching.
+
+**Penerapan untuk semua lane (Claude, VPS Helipod, GPT, Codex):**
+- **Masa berlaku:** mulai 20 Desember 2026 sampai pilot DEMO diterima. Freeze tidak menentukan kapan pilot DEMO dianggap diterima dan tidak mengubah syarat penerimaannya; pencabutan freeze dicatat di log ini atas keputusan owner.
+- **Prioritas:** penyelesaian blocker konkret, integrasi, deployment, pengujian penerimaan dan launching.
+- **Dilarang tanpa persetujuan owner:** menambah fitur, memperluas scope, membuat arsitektur baru, membuka paket audit baru.
+- **Tetap boleh:** perbaikan bug yang menghambat launching, dan pekerjaan yang sudah tercantum dalam roadmap (§2a, §5).
+- **Safety gate:** seluruh safety gate dipertahankan. Freeze tidak menurunkan, melonggarkan atau melewati gate, ambang, K2/K4/K5, kriteria L8 (150 ms, idle 0/30), syarat B22, maupun izin tertulis pilot DEMO (B9/L7).
+- **Usulan fitur baru:** dicatat di backlog di bawah, bukan dikerjakan. Pekerjaan yang ragu termasuk fitur atau bukan diajukan dulu ke owner.
+- **PR selama freeze:** sebutkan di deskripsi PR blocker, bug penghambat launching atau butir roadmap yang dikerjakan.
+
+**Backlog pasca-launching** (usulan fitur baru selama freeze; bukan rencana kerja dan bukan persetujuan):
+
+| Tanggal | Usulan | Pengusul | Catatan |
+|---|---|---|---|
+| — | Belum ada entri | — | — |
