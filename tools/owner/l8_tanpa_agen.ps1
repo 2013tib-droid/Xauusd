@@ -34,6 +34,15 @@
   -UjiKering menjalankan semua pemeriksaan dan pencatatan tanpa memanggil paket L8
   (untuk memastikan prosedur berjalan; hasilnya bukan bukti L8).
 
+  -DelaySeconds N (default 0, maks 2147483) menambah jeda awal SEBELUM jeda tenang, supaya owner bisa
+  memutus RDP sesudah perintah dijalankan. Baris `mulai_jeda` dan `mulai_pengukuran` di pembungkus.txt
+  mencatat waktu UTC keduanya. Jeda ini tidak diteruskan ke paket dan tidak mengubah preflight,
+  deadline 150 ms maupun gate idle 0/30.
+
+  -KontrolHelipod diteruskan ke paket: 10 run DC-IQA-01 pada basis 060ab84 (tools\owner\kontrol_helipod.ps1)
+  berselang-seling dengan 10 run kandidat pertama. Hanya untuk K2 Helipod lewat
+  reports\fase6_20261219\run_ab_helipod.ps1; urutan lengkap di runbook L8 bagian 5.
+
   Contoh (dari worktree kandidat terpatok, PowerShell biasa, bukan terminal VS Code):
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\l8_tanpa_agen.ps1 `
       -Sha <sha40> -Venv <path venv 3.12.10> -ReviewRef "<PR/laporan review>" -EdrL8Ref "<keputusan owner>"

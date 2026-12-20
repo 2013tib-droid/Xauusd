@@ -57,6 +57,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\owner\l8_tanpa_agen.ps
   -ReviewRef "<review #120/DC-IQA-01>" -EdrL8Ref "<izin run L8 owner>"
 ```
 
+Helipod dengan K2 `44b41c8`: jangan pakai blok di atas. Pembungkus di worktree K2 belum punya kontrol
+`060ab84` yang berselang-seling maupun `-DelaySeconds` untuk memutus RDP. Ikuti
+[runbook L8 §5](../../../docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md#5-helipod-urutan-perintah-l8-v3-siap-salin),
+yang dijalankan dari checkout alat terpisah.
+
 ## Catatan host VPS yang berbeda dari laptop
 
 - Gate charger di `preflight_native.ps1` membaca `PowerLineStatus`. Di VM tanpa baterai nilainya biasanya
