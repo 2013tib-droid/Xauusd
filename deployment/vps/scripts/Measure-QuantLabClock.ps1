@@ -28,7 +28,18 @@ $elapsed = [Diagnostics.Stopwatch]::StartNew()
 do {
     $clk = Get-QlClockStatus
     $boot = "$(Get-QlFact 'LastBootUtc' { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().ToString('o') })"
-    $off = ''
+    # Pertahankan status asli. Hanya ulangi offset yang tidak terukur ke peer pertama.
+    $peer = (($cfg.Time.NtpServers -split '\s+')[0] -split ',')[0]
+    $off = 'OFFSET_UNMEASURED'
+    for ($attempt = 1; $attempt -le 2 -and $null -eq $clk.OffsetS; $attempt++) {
+        $msg = '{0} OFFSET_UNMEASURED peer={1} attempt={2}' -f (Get-QlUtcNow).ToString('o'), $peer, $attempt
+        [IO.File]::AppendAllText("$csv.errors.log", $msg + "`n")
+        Write-QlLine $msg
+        if ($attempt -eq 1) {
+            if (-not $ctx.Simulated) { Start-Sleep -Seconds 60 }
+            $clk.OffsetS = Get-QlClockOffset -Peer $peer
+        }
+    }
     if ($null -ne $clk.OffsetS) { $off = ([double]$clk.OffsetS).ToString('0.000000', [Globalization.CultureInfo]::InvariantCulture) }
     $src = ($clk.Source -replace '"', '""')
     $line = '{0},{1},"{2}",{3},{4}' -f (Get-QlUtcNow).ToString('o'), $boot, $src, $clk.Synced, $off
