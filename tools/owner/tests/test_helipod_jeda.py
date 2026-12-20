@@ -207,7 +207,12 @@ def test_delay_tidak_sah_ditolak_sebelum_apa_pun(tmp_path, name, bad):
                            cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120)
         assert r.returncode != 0
         assert "DelaySeconds" in r.stdout + r.stderr
-    assert list(tmp_path.iterdir()) == []
+    # PowerShell di Windows dapat membuat AppData di USERPROFILE meski memakai -NoProfile.
+    unexpected = [
+        entry for entry in tmp_path.iterdir()
+        if not (os.name == "nt" and entry.name == "AppData" and entry.is_dir())
+    ]
+    assert unexpected == []
 
 
 @pytest.mark.parametrize("name", ["powershell", "pwsh"])
