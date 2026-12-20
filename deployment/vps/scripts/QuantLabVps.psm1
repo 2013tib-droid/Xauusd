@@ -295,18 +295,39 @@ function Get-QlClockOffset {
     }
 }
 
+function Get-QlSeriesBootUtc {
+    # Event 12 disimpan Windows sekali per boot, tetap sama sesudah koreksi jam.
+    $boot = Get-QlFact 'LastBootUtc' {
+        $event12 = Get-WinEvent -FilterHashtable @{
+            LogName = 'System'
+            ProviderName = 'Microsoft-Windows-Kernel-General'
+            Id = 12
+        } -MaxEvents 1 -ErrorAction Stop
+        if (-not $event12) { return $null }
+        $event12.TimeCreated.ToUniversalTime().ToString('o')
+    }
+    if (-not $boot) { throw 'BOOT_EVENT_12_UNAVAILABLE' }
+    return $boot
+}
+
 function Get-QlClockStatus {
+    param([switch]$StatusOnly)
     <#
       Status jam dari W32Time. Mengembalikan objek {Source, Synced, OffsetS}. OffsetS diambil dari satu
       sampel stripchart ke server NTP pertama; $null bila tidak terukur.
     #>
-    $status = Get-QlFact 'W32TimeStatus' { (w32tm /query /status 2>$null) -join "`n" }
+    $status = Get-QlFact 'W32TimeStatus' {
+        $lines = w32tm /query /status 2>$null
+        if ($LASTEXITCODE -eq 0) { $lines -join "`n" }
+    }
     $source = ''
-    if ($status -match 'Source:\s*(.+)') { $source = $Matches[1].Trim() }
+    if ($status -match '(?m)^[ \t]*Source:[ \t]*([^\r\n]+)') { $source = $Matches[1].Trim() }
     $peers = @($script:Ctx.Config.Time.NtpServers -split '\s+' | ForEach-Object { ($_ -split ',')[0] })
-    $synced = ($peers -contains ($source -split ',')[0]) -and ($status -notmatch 'Leap Indicator:\s*3')
-    $offset = Get-QlClockOffset -Peer $peers[0]
-    return [pscustomobject]@{ Source = $source; Synced = $synced; OffsetS = $offset }
+    $leap = 'unknown'
+    if ($status -match '(?m)^[ \t]*Leap Indicator:[ \t]*([0-3])(?=[(\s]|$)') { $leap = $Matches[1] }
+    $synced = ($peers -contains ($source -split ',')[0]) -and ($leap -in '0','1','2')
+    $offset = if (-not $StatusOnly) { Get-QlClockOffset -Peer $peers[0] }
+    return [pscustomobject]@{ Source = $source; Leap = $leap; Synced = $synced; OffsetS = $offset }
 }
 
 function Complete-QlRun {
