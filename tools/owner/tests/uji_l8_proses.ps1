@@ -83,6 +83,51 @@ Cek 'run dua kategori terpisah' ($ubah -and $catatan.Count -eq 2 -and
   $catatan.agen -eq 'code=1' -and $catatan.peramban -eq 'firefox=1')
 Cek 'putaran berikutnya tidak mencatat ulang' (-not (Update-L8Kontaminasi -Proses $dua -Kontaminasi $catatan))
 
+# 11. Uji pencatatan dengan fungsi Note asli tanpa menjalankan pembungkus.
+. (Join-Path $owner 'l8_bukti.ps1')
+$out = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory $out | Out-Null
+try {
+  $meta = Join-Path $out 'pembungkus.txt'
+  foreach ($skrip in 'l8_tanpa_agen.ps1', 'ab_dciqa.ps1') {
+    $sumber = Get-Content -LiteralPath (Join-Path $owner $skrip)
+    . ([scriptblock]::Create(($sumber -match '^function Note\(') -join "`n"))
+    $log = if ($skrip -eq 'ab_dciqa.ps1') { Join-Path $out 'ringkasan.txt' } else { $meta }
+    $nilai = Invoke-L8Pantau 'uji' {
+      Write-Error 'pertama' -ErrorAction Continue
+      throw 'kedua'
+    }
+    $baris = @(Get-Content -LiteralPath $log)
+    Cek "$skrip dua galat UTC tanpa keluaran ke pemanggil" ($null -eq $nilai -and $baris.Count -eq 2 -and
+      $baris[0] -match 'T[0-9:.]+Z .*galat_pemantau.*pertama' -and $baris[1] -match 'Z .*galat_pemantau.*kedua')
+    foreach ($contoh in @($bersih, $lima15, $dua)) {
+      $lanjut = Invoke-L8Pantau 'lanjut' { Get-L8ProsesTerlarang -Proses $contoh }
+      Cek "$skrip lanjut dengan bentuk array asli" ($lanjut -is [array] -and
+        $lanjut.Count -eq (Get-L8ProsesTerlarang -Proses $contoh).Count)
+    }
+  }
+
+  # 12. Hapus hanya basetemp run ini, termasuk isi bersarang.
+  $bukti = Join-Path $out 'dciqa-ab-uji'
+  New-Item -ItemType Directory $bukti | Out-Null
+  foreach ($nama in 'kontrol-1.log','kontrol-1.xml','ringkasan.csv','SHA256SUMS.txt') {
+    Set-Content -LiteralPath (Join-Path $bukti $nama) -Value 'tetap'
+  }
+  $lain = Join-Path $bukti 'tmp-kontrol-10'
+  New-Item -ItemType Directory $lain | Out-Null
+  foreach ($nama in 'l8-tmp-20261220-120000-abcdef','ab-tmp-20261220-120000-abcdef','tmp-kontrol-1') {
+    $jalur = Join-Path $bukti $nama
+    New-Item -ItemType Directory (Join-Path $jalur 'anak') -Force | Out-Null
+    Set-Content -LiteralPath (Join-Path $jalur 'anak/data') -Value 'sementara'
+    Remove-L8Temp $jalur
+    Cek "bersih $nama" (-not (Test-Path -LiteralPath $jalur))
+  }
+  Cek 'folder lain tetap ada' (Test-Path -LiteralPath $lain)
+  Cek 'semua bukti utuh' (@(Get-ChildItem $bukti -File | Where-Object {
+    (Get-Content -LiteralPath $_.FullName) -eq 'tetap'
+  }).Count -eq 4)
+} finally { Remove-Item -LiteralPath $out -Recurse -Force }
+
 if ($gagal -gt 0) { Write-Host "$gagal tes GAGAL"; exit 1 }
 Write-Host 'Semua tes lulus'
 exit 0

@@ -62,6 +62,7 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'l8_bukti.ps1')
 
 $repo = (git rev-parse --show-toplevel).Trim()
 Set-Location $repo
@@ -91,13 +92,14 @@ Note "package=$package sha256=$(Hash $package)"
 if ($KontrolHelipod) {
   Note "kontrol_sha256=$(Hash (Join-Path $PSScriptRoot 'kontrol_helipod.ps1'))"
 }
-foreach ($f in 'tools\owner\uji_l8_native.ps1', 'tools\owner\preflight_native.ps1', 'tools\owner\l8_tanpa_agen.ps1', 'tools\owner\l8_proses.ps1') {
+foreach ($f in 'tools\owner\uji_l8_native.ps1', 'tools\owner\preflight_native.ps1', 'tools\owner\l8_tanpa_agen.ps1', 'tools\owner\l8_proses.ps1', 'tools\owner\l8_bukti.ps1') {
   Note "worktree sha256 $f=$(Hash (Join-Path $repo $f))"
 }
 Note "review_ref=[$ReviewRef] edr_l8_01_ref=[$EdrL8Ref]"
 function Periksa-Larangan([string]$tahap, [string[]]$abaikan = @()) {
   # L8-WRAP-01: klasifikasi saja; tidak ada proses yang ditutup oleh pembungkus.
-  $proses = @(Get-Process -ErrorAction SilentlyContinue)
+  $aksi = if ($tahap -eq 'selama_run') { 'Continue' } else { 'SilentlyContinue' }
+  $proses = @(Get-Process -ErrorAction $aksi)
   $temuan = Get-L8ProsesTerlarang -Proses $proses -AbaikanKategori $abaikan
   $kecuali = Get-L8ProsesDikecualikan -Proses $proses
   Note ("proses_terlarang_{0}=[{1}] dikecualikan=[{2}]" -f $tahap,
@@ -153,8 +155,10 @@ while (-not $p.HasExited) {
   Start-Sleep -Seconds 5
   if ($p.HasExited) { break }
   # Kategori python diabaikan selama run: paket L8 sendiri menjalankan pytest, worker dan burner.
-  if (Update-L8Kontaminasi -Proses @(Get-Process -ErrorAction SilentlyContinue) -Kontaminasi $kontaminasi) {
-    $null = Periksa-Larangan 'selama_run' @('python')
+  Invoke-L8Pantau 'selama_run' {
+    if (Update-L8Kontaminasi -Proses @(Get-Process) -Kontaminasi $kontaminasi) {
+      $null = Periksa-Larangan 'selama_run' @('python')
+    }
   }
 }
 $p.WaitForExit()
