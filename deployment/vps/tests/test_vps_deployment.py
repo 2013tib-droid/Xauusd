@@ -786,7 +786,7 @@ def test_revert_system_membaca_nilai_lama(tmp_path):
 
 @needs_pwsh
 @pytest.mark.parametrize("fault", ["", "unsynced", "missing", "sparse", "duplicate", "reversed",
-                                   "bad_boot", "future_boot", "bad_source", "nan", "edge", "malformed",
+                                   "bad_boot", "future_boot", "bad_source", "nan", "edge", "malformed", "unmeasured",
                                    "no_reboot", "short", "future_sample",
                                    # Kontrol mutasi penerimaan 17 Des: batas keras 0,1 s walau config
                                    # longgar, gap >600 s di tengah seri, boot di depan sampel pertama.
@@ -833,6 +833,8 @@ def check_acceptance(tmp_path, fault, template, facts):
         rows[2] = rows[2].replace("0.01", "NaN")
     elif fault == "edge":
         rows[2] = rows[2].replace("0.01", "0.1")
+    elif fault == "unmeasured":
+        rows[2] = rows[2].replace("0.01", "OFFSET_UNMEASURED")
     elif fault == "malformed":
         rows[2] = rows[2].replace("0.01", "invalid")
     elif fault == "no_reboot":
@@ -1007,3 +1009,45 @@ def test_s15_tanpa_hak_batch_berhenti(host_batch):
     assert not tags(out, "UBAH") and not any(" S15 " in s for s in tags(out, "SESUAI")), out
     for history in state.glob("deploy-history.jsonl"):
         assert "task-registered" not in history.read_text()
+
+
+@needs_pwsh
+@pytest.mark.parametrize("first,code,second,expected,failures", [
+    ("error 0x800705B4", 0, "-0,0040000s", "-0.004000", 1),
+    ("+0.0100000s", 1, "+0.0000000s", "0.000000", 1),
+    ("timeout", 1, "format asing", "OFFSET_UNMEASURED", 2),
+    ("-0.1200000s", 0, "+0.0010000s", "-0.120000", 0),
+])
+def test_b22_stripchart(tmp_path, first, code, second, expected, failures):
+    import csv
+
+    cfg, paths = write_config(tmp_path)
+    # Jalankan probe asli dengan w32tm tiruan. Fakta lain tetap disimulasikan.
+    scripts = tmp_path / "vps" / "scripts"
+    scripts.mkdir(parents=True)
+    shutil.copytree(VPS / "config", scripts.parent / "config")
+    script = scripts / "Measure-QuantLabClock.ps1"
+    shutil.copy(SCRIPTS / script.name, script)
+    module = scripts / "QuantLabVps.psm1"
+    src = (SCRIPTS / module.name).read_text(encoding="utf-8")
+    module.write_text(src.replace("Get-QlFact 'ClockOffsetS' {", "& {") + f"""
+$script:calls = 0
+function w32tm {{
+    if ($args[1] -ne '/computer:time.windows.com') {{ throw 'peer salah' }}
+    $script:calls++
+    Write-Host "PROBE #$script:calls"
+    if ($script:calls -eq 1) {{ $global:LASTEXITCODE = {code}; return '12:34:56, {first}' }}
+    $global:LASTEXITCODE = 0
+    return '12:35:56, {second}'
+}}
+""", encoding="utf-8")
+    facts = compliant_facts()
+    facts["W32TimeStatus"] = "Leap Indicator: 0\nSource: pool.ntp.org,0x9"
+    rc, out = run_ps(tmp_path, script, "-ConfigPath", cfg, facts=facts)
+    assert rc == 0, out
+    assert out.count("PROBE #") == 1 + bool(failures), out
+    path, = paths["Evidence"].glob("clock-series-*.csv")
+    row, = csv.DictReader(path.read_text().splitlines())
+    assert (row["synced"], row["offset_s"]) == ("True", expected)
+    log = Path(str(path) + ".errors.log")
+    assert (log.read_text().count("OFFSET_UNMEASURED") if log.exists() else 0) == failures

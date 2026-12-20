@@ -282,6 +282,19 @@ function Get-QlCurrent {
     return (Read-QlJson (Join-QlPath $ctx.Config.Paths.State 'current.json'))
 }
 
+function Get-QlClockOffset {
+    param([string]$Peer)
+    Get-QlFact 'ClockOffsetS' {
+        $strip = (w32tm /stripchart "/computer:$Peer" /dataonly /samples:1 2>&1) -join "`n"
+        if ($LASTEXITCODE -ne 0) { return $null }
+        if ($strip -match ',[ \t]*([+-][0-9]+[.,][0-9]+)s\s*\z') {
+            $value = [double]::Parse($Matches[1].Replace(',', '.'), [Globalization.CultureInfo]::InvariantCulture)
+            if (-not [double]::IsInfinity($value)) { return $value }
+        }
+        return $null
+    }
+}
+
 function Get-QlClockStatus {
     <#
       Status jam dari W32Time. Mengembalikan objek {Source, Synced, OffsetS}. OffsetS diambil dari satu
@@ -292,10 +305,7 @@ function Get-QlClockStatus {
     if ($status -match 'Source:\s*(.+)') { $source = $Matches[1].Trim() }
     $peers = @($script:Ctx.Config.Time.NtpServers -split '\s+' | ForEach-Object { ($_ -split ',')[0] })
     $synced = ($peers -contains ($source -split ',')[0]) -and ($status -notmatch 'Leap Indicator:\s*3')
-    $offset = Get-QlFact 'ClockOffsetS' {
-        $strip = (w32tm /stripchart "/computer:$($peers[0])" /dataonly /samples:1 2>&1) -join ' '
-        if ($strip -match ',\s*([+-]\d+\.\d+)s') { [double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture) } else { $null }
-    }
+    $offset = Get-QlClockOffset -Peer $peers[0]
     return [pscustomobject]@{ Source = $source; Synced = $synced; OffsetS = $offset }
 }
 
