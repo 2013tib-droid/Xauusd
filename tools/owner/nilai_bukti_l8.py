@@ -11,6 +11,7 @@ tanpa mempercayai ``ringkasan.txt``:
 * V4: setiap run DC-IQA-01 yang gagal wajib memuat ``SDK_TIMEOUT`` dan
   ``collector_stopped reason=RECOVERY_SESSION_LOST`` di log, dan 0 worker yatim;
 * konsistensi: angka yang dihitung ulang dibandingkan dengan baris ``ringkasan.txt``;
+* pemantauan: marker galat_pemantau membuat bukti tidak dapat dinilai meski semua run lulus;
 * pembungkus (opsional): tidak ada kontaminasi proses terlarang selama run (L8-WRAP-01).
 
 Keluaran tertinggi adalah ``KANDIDAT_LULUS_MENUNGGU_IQA``. Skrip ini tidak pernah menyatakan L8, B8
@@ -29,6 +30,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 GATE_ULANG = 30
+MONITOR_ERROR = re.compile(r"\bgalat_pemantau\b")
 L8_LOG = re.compile(r"^\d+ xauusd\.")
 
 
@@ -117,6 +119,8 @@ def assess_wrapper(folder, l8_folder):
         return {"masalah": ["pembungkus.txt tidak ada"]}
     text = read_text(meta)
     problems = [f"integritas pembungkus: {p}" for p in check_sums(folder)]
+    if MONITOR_ERROR.search(text):
+        problems.append("pembungkus.txt memuat galat_pemantau, pemantauan proses tidak lengkap")
     for match in re.finditer(r"proses_terlarang_(\w+)=\[([^\]]*)\]", text):
         if match.group(2).strip():
             problems.append(f"proses terlarang tahap {match.group(1)}: {match.group(2)}")
@@ -142,6 +146,9 @@ def assess(folder, ulang=GATE_ULANG, wrapper=None):
     if summary is None:
         problems.append("ringkasan.txt tidak ada")
         summary = {"runs": {}, "orphans": {}, "lines": []}
+
+    if any(MONITOR_ERROR.search(line) for line in summary["lines"]):
+        problems.append("ringkasan.txt memuat galat_pemantau, pemantauan proses tidak lengkap")
 
     tags = {"1a": ["idle-lifecycle"], "1b": [f"idle-spawn-{i}" for i in range(1, 4)],
             "1c": [f"idle-dciqa-{i}" for i in range(1, ulang + 1)]}
