@@ -43,6 +43,10 @@ for item in filter(None, tracked):
             "reports/fase6_20261219/bukti/b22-clock-crosscheck-awal.csv",
             "reports/fase6_20261219/bukti/probe-bersih-20261219-121306/counter.csv",
             "reports/fase6_20261219/bukti/probe-bersih-20261219-123706/counter.csv",
+            # Penilaian B22 20 Des 2026 (AUTO-FAIL, #178): salinan bukti tanpa koreksi untuk IQA.
+            "reports/fase6_20261219/bukti/b22-penilaian-20261220T033326Z/b22-clock-series.csv",
+            "reports/fase6_20261219/bukti/b22-penilaian-20261220T033326Z/b22-clock-crosscheck.csv",
+            "reports/fase6_20261219/bukti/b22-penilaian-20261220T033326Z/hash.csv",
             # B3 Dev 20261218: manifest provenans jadwal rilis makro (URL, SHA-256,
             # kutipan header), bukan data harga pasar.
             "reports/b3_dev/census.csv",
