@@ -90,6 +90,7 @@
 
 <header>
   <h1>XAUUSD QuantLab — Progres Proyek</h1>
+  <p class="hint"><strong>20 Des · v2.13 · OWNER DIRECTIVE — FEATURE FREEZE AKTIF.</strong> Berlaku sejak 20 Desember 2026 sampai pilot DEMO diterima. Prioritas: blocker konkret, integrasi, deployment, pengujian penerimaan dan launching. Perbaikan bug yang menghambat launching dan pekerjaan roadmap yang sudah tercatat tetap boleh. Fitur baru, perluasan scope, arsitektur baru dan paket audit baru dilarang tanpa persetujuan owner; usulan fitur baru masuk backlog pasca-launching. Semua safety gate dan status tetap. Penerimaan MVP sintetis bukan penerimaan pilot. <a href="https://github.com/2013tib-droid/Xauusd/blob/main/XAUUSD_MASTER_PROJECT_LOG.md">Kebijakan owner di Master Log (§6)</a>.</p>
   <p class="hint"><strong>20 Des · v2.12 · Uji jam 24 jam diulang; uji L8 siap menunggu.</strong> Uji jam sebelumnya gagal karena satu nilai kosong. Perbaikannya (#179) dipasang terpisah, sehingga kandidat yang diuji tetap <code>44b41c8</code>. Seri baru mulai 20 Des 09:37 UTC (16:37 WIB). Enam sampel pertama semuanya sinkron dengan selisih jam di bawah 5 ms, dan reboot di tengah seri dijadwalkan 11:00 UTC. Gladi L8 tanpa klaim selesai: kandidat 0 gagal dari 30, pembanding 3 gagal dari 10, jeda terbesar 137 ms dari batas 150 ms. Pemeriksaan read-only alat, pembanding dan disk (45,9 GiB) lolos. Jadwal tercepat: penilaian jam 21 Des 16:37 WIB, lalu uji L8 sekali, lalu perbaikan tugas terjadwal (S04c/S15) dengan K2 baru. Kesiapan DEMO 22 Des bergantung pada keputusan owner dan IQA. Pilot NO-GO.</p>
   <p class="hint"><strong>19 Des · v2.09 · Helipod siap untuk malam L8, kecuali tugas terjadwal.</strong> Pembanding L8 (kode <code>060ab84</code>) sudah terpasang dengan paket persis sama; sisa disk 47,0 GiB, di atas batas 40 dan 42. Sisa MT5 di Program Files dan venv diagnostik lama dihapus, sesi <code>quantlab</code> ditutup. Perbaikan hak tugas terjadwal (S04c) disiapkan sebagai PR draf #174 dan baru diterapkan sesudah L8. Owner membatasi RDP lewat firewall cloud selama L8. Pilot NO-GO.</p>
   <p class="hint"><strong>19 Des · v2.08 · IQA #169 · NO-GO.</strong> S04 berjalan terpisah sebelum 16 perubahan berikutnya. Angka instalasi 2,2 GiB dan kebutuhan kontrol 0,34–0,52 GiB masih perkiraan. B22 mencatat 74/74 sampel sinkron dan celah 415,8 detik, baru 6 jam 7 menit. S14 sesuai. Windows menolak tugas Health sehingga V0a terhambat. Hak logon batch masih dugaan penyebab. L8 belum dijalankan, tetap 150 ms dan 0/30.</p>
@@ -871,7 +872,7 @@
 </div>
 
 <div class="note info">
-  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v2.12; paragraf bertanggal lama adalah riwayat, bukan status saat ini. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
+  <strong>Batas halaman ini.</strong> Isinya ringkasan dari <code>XAUUSD_MASTER_PROJECT_LOG.md</code> v2.13; paragraf bertanggal lama adalah riwayat, bukan status saat ini. Yang penting (status, keputusan, blocker, bukti) ada di log; halaman ini menambah detail pelengkap.
   Sebagian angka adalah <em>laporan</em> yang belum dicek ulang secara independen. Lulus uji
   engineering tidak sama dengan merge, persetujuan owner, izin pilot, data berkualifikasi,
   atau strategi yang profit.
