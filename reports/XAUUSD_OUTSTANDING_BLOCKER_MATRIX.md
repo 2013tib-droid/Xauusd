@@ -1,4 +1,13 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.08, 19 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.12, 20 December 2026)
+
+**20 Desember · v2.12 · Seri B22 baru berjalan, L8 siap · NO-GO.** Tidak ada blocker ditutup.
+
+| Area | Status | Tindak lanjut |
+|---|---|---|
+| B22 | Seri baru dengan #179 mulai 09:37:22Z, 6/6 sinkron pada 10:02Z, reboot terjadwal 11:00Z | Blok G paling cepat 21 Des 09:37Z, lalu IQA dan pernyataan owner tanpa resync |
+| VPS-L8-01 / L8 | Gladi tidak diklaim. Alat `83a6ace` dan kontrol `060ab84` lolos cek read-only | Sekali sesudah B22 diterima. #183 menunggu keputusan apakah dipakai |
+| DEPLOY-S15-01 / S04c | #174 merged, belum diterapkan (O-8) | Sesudah L8: K2 baru, K4 baru, disposisi IQA atas keberlakuan L8 |
+| Pilot DEMO | NO-GO | Izin tertulis B9/L7. Target 22 Des |
 
 **19 Desember · v2.08 · [IQA #169](fase6_20261219/IQA_PR169.md) · NO-GO.** Tidak ada blocker ditutup. Entri v2.05 dan sebelumnya adalah riwayat.
 
