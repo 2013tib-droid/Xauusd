@@ -153,10 +153,7 @@ while (-not $p.HasExited) {
   Start-Sleep -Seconds 5
   if ($p.HasExited) { break }
   # Kategori python diabaikan selama run: paket L8 sendiri menjalankan pytest, worker dan burner.
-  $temuanRun = @(Get-L8ProsesTerlarang -Proses @(Get-Process -ErrorAction SilentlyContinue) -AbaikanKategori 'python')
-  $baru = @($temuanRun | Where-Object { -not $kontaminasi.ContainsKey($_.Kategori) })
-  if ($baru.Count -gt 0) {
-    foreach ($t in $baru) { $kontaminasi[$t.Kategori] = $t.Nama }
+  if (Update-L8Kontaminasi -Proses @(Get-Process -ErrorAction SilentlyContinue) -Kontaminasi $kontaminasi) {
     $null = Periksa-Larangan 'selama_run' @('python')
   }
 }

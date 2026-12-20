@@ -74,3 +74,12 @@ function Format-L8Temuan {
   param([object[]]$Temuan = @())
   foreach ($t in $Temuan) { "{0}: {1} (pid {2}). {3}" -f $t.Kategori, $t.Nama, $t.Pid, $t.Saran }
 }
+
+function Update-L8Kontaminasi {
+  param([object[]]$Proses, [hashtable]$Kontaminasi)
+  # Get-L8ProsesTerlarang sudah mengembalikan array, termasuk saat kosong.
+  $temuanRun = Get-L8ProsesTerlarang -Proses $Proses -AbaikanKategori 'python'
+  $baru = @($temuanRun | Where-Object { -not $Kontaminasi.ContainsKey($_.Kategori) })
+  foreach ($t in $baru) { $Kontaminasi[$t.Kategori] = $t.Nama }
+  return ($baru.Count -gt 0)
+}
