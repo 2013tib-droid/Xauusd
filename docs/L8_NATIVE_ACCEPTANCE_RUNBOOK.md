@@ -83,3 +83,35 @@ Harapkan 5 tes `test_windows_*` lulus dan 8 tes pemilihan host lulus.
   beserta `phase=`, distribusi `sdk_startup elapsed_ns`, CPU/RAM per run, dan seluruh folder bukti.
 - L8 tetap **FAILED / PENDING NATIVE VERIFICATION** sampai review independen atas bukti ini dan keputusan owner.
   DC-IQA-01 ditutup hanya lewat review independen + keputusan owner atas EDR-L8-05, bukan oleh sesi laptop.
+
+## 5. Helipod, 20 Des 2026 sesudah 03:24 UTC
+
+Tunggu seri B22 selesai. Hanya setelah prasyarat §0, V0–V2, izin owner K5 dan
+[firewall O-5](../reports/fase6_20261219/LAPORAN_O3_O10_20261219.md#6-o-5-pembatasan-rdp-lewat-firewall-cloud-selama-l8)
+terpenuhi. Jika belum, berhenti. Dari root checkout alat yang sudah direview dan bersih
+(terpisah dari K2), gunakan PowerShell 5.1 biasa dengan IDE, agen, browser, MT5 dan Python tutup.
+
+~~~powershell
+& {
+$ErrorActionPreference = 'Stop'
+$ab = (Resolve-Path .\reports\fase6_20261219\run_ab_helipod.ps1).Path
+$c = Import-PowerShellDataFile C:\QuantLab\config\vps.config.psd1
+$sha = '44b41c81c2172cb1db05a3d9117e4f86cee7ca30'
+if ($c.Candidate.Sha -ne $sha) { throw 'K2 berbeda' }
+$review = Read-Host 'Referensi review P1-01/02 dan DC-IQA-01'
+$edr = Read-Host 'Referensi EDR-L8-01, K4 dan K5'
+if (!$review -or !$edr) { throw 'Referensi belum lengkap' }
+Set-Location C:\QuantLab\wt\44b41c81c217
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\owner\preflight_native.ps1 -Sha $sha -Venv C:\QuantLab\venv\44b41c81c217
+if ($LASTEXITCODE -ne 0) { throw 'Preflight gagal' }
+powershell -NoProfile -ExecutionPolicy Bypass -File $ab -Node $c.Node.InstallDir -ReviewRef $review -EdrL8Ref $edr -DelaySeconds 90
+$LASTEXITCODE
+}
+~~~
+
+Saat muncul `mulai_jeda`, **putus RDP dalam 90 detik**, jangan sign out atau reconnect sampai selesai.
+Jeda opsional (default 0) mendahului jeda tenang 120 detik. `pembungkus.txt` mencatat kedua waktu UTC.
+Paket mengulang preflight wajib lalu 1a–1b, 1c (kontrol 1, kandidat 1, …, kontrol 10, kandidat 10,
+lalu kandidat 11–30), beban dan suite sesuai §3. Jalankan sekali saja. Simpan bukti kontrol
+di `C:\QuantLab\evidence\dciqa-ab-*` bersama bukti kandidat §4. Kontrol 0/10 gagal berarti
+tidak diskriminatif. Deadline 150 ms dan idle 0/30 tetap. Pilot, historical backtest dan trading tetap NO-GO.

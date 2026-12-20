@@ -47,7 +47,9 @@ param(
   [int]$TungguTenang = 120,
   [switch]$UjiKering,
   # VPS: folder Node S10b, diteruskan ke uji_l8_native.ps1 untuk build dist di langkah 3.
-  [string]$Node = ''
+  [string]$Node = '',
+  [switch]$KontrolHelipod,
+  [ValidateRange(0,2147483)][int]$DelaySeconds = 0
 )
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version Latest
@@ -74,8 +76,14 @@ Note "host=PowerShell $($PSVersionTable.PSVersion) pid=$PID"
 $head = (git -C $repo rev-parse HEAD).Trim()
 $dirty = @(git -C $repo status --porcelain)
 Note "head=$head sha_diminta=$Sha bersih=$($dirty.Count -eq 0)"
+$package = Join-Path $PSScriptRoot 'uji_l8_native.ps1'
+Note "wrapper=$PSCommandPath sha256=$(Hash $PSCommandPath)"
+Note "package=$package sha256=$(Hash $package)"
+if ($KontrolHelipod) {
+  Note "kontrol_sha256=$(Hash (Join-Path $PSScriptRoot 'kontrol_helipod.ps1'))"
+}
 foreach ($f in 'tools\owner\uji_l8_native.ps1', 'tools\owner\preflight_native.ps1', 'tools\owner\l8_tanpa_agen.ps1', 'tools\owner\l8_proses.ps1') {
-  Note "sha256 $f=$(Hash (Join-Path $repo $f))"
+  Note "worktree sha256 $f=$(Hash (Join-Path $repo $f))"
 }
 Note "review_ref=[$ReviewRef] edr_l8_01_ref=[$EdrL8Ref]"
 function Periksa-Larangan([string]$tahap, [string[]]$abaikan = @()) {
@@ -103,6 +111,8 @@ if ($tolak.Count -gt 0) {
   Note 'uji kering: penolakan dicatat, paket L8 tetap tidak dijalankan'
 }
 
+Note "mulai_jeda delay_seconds=$DelaySeconds"
+if ($DelaySeconds -gt 0) { Start-Sleep -Seconds $DelaySeconds -ErrorAction Stop }
 Note "jeda tenang $TungguTenang dtk sebelum paket"
 Start-Sleep -Seconds ([Math]::Max(0, $TungguTenang))
 # Cek ulang tepat sebelum paket: proses latar peramban bisa hidup lagi selama jeda.
@@ -120,8 +130,10 @@ $prev = [L8.Daya]::SetThreadExecutionState([uint32]2147483649)  # ES_CONTINUOUS 
 Note "cegah_sleep_selama_run=$($prev -ne 0)"
 $t0 = Get-Date
 # Start-Process di PowerShell 5.1 tidak mengutip argumen; path berspasi dikutip manual.
-$argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $repo 'tools\owner\uji_l8_native.ps1'),
+$argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $package,
           '-Sha', $Sha, '-Venv', $Venv, '-Ulang', "$Ulang") + $(if ($Node) { @('-Node', $Node) } else { @() }) | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
+if ($KontrolHelipod) { $argv += '-KontrolHelipod' }
+Note "mulai_pengukuran paket L8 termasuk preflight"
 Note "perintah=powershell.exe $($argv -join ' ')"
 $p = Start-Process -FilePath 'powershell.exe' -ArgumentList ($argv -join ' ') -NoNewWindow -PassThru `
        -RedirectStandardOutput (Join-Path $out 'stdout.txt') -RedirectStandardError (Join-Path $out 'stderr.txt')
