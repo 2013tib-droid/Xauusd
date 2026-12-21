@@ -90,14 +90,14 @@ def fresh_facts():
     return f
 
 
-def run_ps(tmp, script, *args, facts=None):
+def run_ps(tmp, script, *args, facts=None, engine=PWSH):
     env = dict(os.environ)
     env.pop("QUANTLAB_VPS_FACTS", None)
     if facts is not None:
         fp = tmp / f"facts-{time.monotonic_ns()}.json"
         fp.write_text(json.dumps(facts), encoding="utf-8")
         env["QUANTLAB_VPS_FACTS"] = str(fp)
-    proc = subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-File", str(SCRIPTS / script), *map(str, args)],
+    proc = subprocess.run([engine, "-NoProfile", "-NonInteractive", "-File", str(SCRIPTS / script), *map(str, args)],
                           capture_output=True, text=True, env=env, cwd=tmp, timeout=180)
     return proc.returncode, proc.stdout + proc.stderr
 
@@ -1151,7 +1151,52 @@ function w32tm {
 PHASE6 = ROOT / "reports" / "fase6_20261219"
 
 
-@needs_pwsh
+@pytest.fixture(scope="module")
+def b22_shell():
+    # vps-python-lock.yml selects acceptance_ on windows-2022.
+    if os.name != "nt":
+        if not PWSH:
+            pytest.skip("pwsh tidak terpasang")
+        return PWSH
+    exe = shutil.which("powershell.exe")
+    assert exe
+    version = subprocess.check_output([exe, "-NoProfile", "-NonInteractive", "-Command",
+                                       "$PSVersionTable.PSVersion.ToString()"], text=True)
+    assert version.startswith("5.1."), version
+    return exe
+
+
+def append_log(stamp, boot):
+    return ("2020-01-01T00:01:40Z START last=2020-01-01T00:00:00Z "
+            "deadline=2020-01-01T00:10:00Z budget_ticks=5000000000\n"
+            f"{stamp} APPEND utc={stamp} boot={boot} elapsed_ticks=5000000000\n")
+
+
+def verify_b22(tmp, engine, cfg, series, boot, log):
+    resume = tmp / "snapshot.lanjut.log"
+    if log is not None:
+        resume.write_bytes(log.encode())
+    # Exercise exception propagation before the host success message, using fixtures only.
+    wrapper = tmp / "verify.ps1"
+    wrapper.write_text("""
+param($Guard, $ConfigPath, $ClockCsv, $Event12Utc, $ResumeLog)
+$ErrorActionPreference = 'Stop'
+try {
+    & $Guard -ClockCsv $ClockCsv -ConfigPath $ConfigPath -Event12Utc $Event12Utc -ResumeLog $ResumeLog
+} catch {
+    [Console]::Error.WriteLine($_.Exception.Message)
+    exit 1
+}
+Write-Output 'VERIFIED_FIXTURE'
+""")
+    rc, out = run_ps(tmp, wrapper, PHASE6 / "Assert-B22RebootSeries.ps1", cfg, series,
+                     boot, resume, engine=engine)
+    assert ("VERIFIED_FIXTURE" in out) == (rc == 0), out
+    if log is not None:
+        assert resume.read_bytes() == log.encode()
+    return rc, out
+
+
 @pytest.mark.parametrize("first,following,gap,target,error", [
     ("0.978997", "-0.0637", 138, 0.1, "OFFSET_INVALID"),  # slow recovery
     ("0.978997", "0.91", 300, 0.1, "OFFSET_INVALID"),
@@ -1163,7 +1208,7 @@ PHASE6 = ROOT / "reports" / "fase6_20261219"
     *[(x, "0", 138, 0.2, "OFFSET_INVALID") for x in
       ("", "NaN", "Infinity", "-Infinity", "OFFSET_UNMEASURED", "0.1", "-0.1")],
 ])
-def test_b22d_verify(tmp_path, first, following, gap, target, error):
+def test_acceptance_b22d_verify(tmp_path, first, following, gap, target, error, b22_shell):
     cfg, paths = write_config(tmp_path, replace=[("TargetOffsetS     = 0.1", f"TargetOffsetS     = {target}")])
     series = paths["Evidence"] / "clock-series-test.csv"
     start = datetime(2020, 1, 1, tzinfo=timezone.utc)
@@ -1175,8 +1220,9 @@ def test_b22d_verify(tmp_path, first, following, gap, target, error):
            f"{(start + timedelta(seconds=gap)).isoformat()},{boot},{peer},True,{first}\n"
            f"{(start + timedelta(seconds=gap+300)).isoformat()},{later},time.windows.com,True,{following}\n")
     series.write_bytes(raw.encode())
-    rc, out = run_ps(tmp_path, PHASE6 / "Assert-B22RebootSeries.ps1", "-ClockCsv", series,
-                     "-ConfigPath", cfg, "-Event12Utc", boot)
+    stamp = (start + timedelta(seconds=gap)).isoformat()
+    log = append_log(stamp, boot)
+    rc, out = verify_b22(tmp_path, b22_shell, cfg, series, boot, log)
     assert series.read_bytes() == raw.encode() and "VERIFIKASI_REBOOT_OK" not in out
     assert (rc == 0 if error is None else rc != 0 and error in out), out
     if first == "0.978997":
@@ -1201,3 +1247,115 @@ $ErrorActionPreference""", 1))
     rc, out = run_ps(tmp_path, wrapper, "-Mode", "Lanjut")
     log = (paths["Evidence"] / "jalan.log").read_text()
     assert rc != 0 and "FAIL SUDAH_JALAN" in log and "PID=" not in log, out
+
+
+@pytest.mark.parametrize("case,error", [
+    ("quoted", None), ("extra", "CSV_FIELDS_INVALID row=2"),
+    ("missing", "CSV_FIELDS_INVALID row=2"), ("quote", "CSV_FIELDS_INVALID row=2"),
+    ("truncated", "CSV_TRUNCATED row=3"), ("duplicate", "CSV_HEADER_INVALID"),
+    ("reordered", "CSV_HEADER_INVALID"), ("short_header", "CSV_FIELDS_INVALID"),
+    ("nul", "CSV_FIELDS_INVALID row=2"), ("blank", "CSV_FIELDS_INVALID row=2"),
+    ("mixed", "OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=2"),
+    ("no_log", "APPEND_LOG_MISSING"), ("no_append", "APPEND_COUNT"),
+    ("duplicate_append", "APPEND_COUNT"), ("late", "TIMEOUT_600S_UTC"),
+    ("elapsed", "TIMEOUT_600S_MONOTONIC"), ("rollback", "RESUME_CLOCK_ROLLBACK"),
+    ("budget", "APPEND_BUDGET_INVALID"), ("wrong_stamp", "APPEND_MISMATCH"),
+    ("wrong_boot", "APPEND_MISMATCH"), ("fail", "FAIL write"),
+    ("partial_log", "APPEND_LOG_TRUNCATED"), ("legacy", "APPEND_INVALID"),
+    ("early", "APPEND_BUDGET_INVALID"), ("space_fail", "FAIL write"),
+    ("space_append", "APPEND_LOG_INVALID"), ("no_start", "APPEND_INVALID"), ("single_post", "BOOT_STABILITY_UNCONFIRMED"),
+])
+def test_acceptance_b22d_evidence(tmp_path, b22_shell, case, error):
+    cfg, paths = write_config(tmp_path)
+    series = paths["Evidence"] / "snapshot.csv"
+    boot = "2020-01-01T00:01:00Z"
+    stamp = "2020-01-01T00:09:59Z"
+    raw = ("utc,boot_utc,source,synced,offset_s\r\n"
+           "2020-01-01T00:00:00Z,2019-12-30T00:00:00Z,time.windows.com,True,0\r\n"
+           f'{stamp},{boot},"time.windows.com,0x9",True,0.01\r\n'
+           f"2020-01-01T00:14:59Z,{boot},time.windows.com,True,0.02\r\n")
+    raw = {
+        "extra": raw.replace("0.01", "0,978997"),
+        "missing": raw.replace(",0.01", ""),
+        "quote": raw.replace('0x9"', '0x9'),
+        "truncated": raw.rstrip(),
+        "duplicate": raw.replace("offset_s", "synced"),
+        "reordered": raw.replace("source,synced", "synced,source"),
+        "short_header": raw.replace(",offset_s", ""),
+        "nul": raw.replace("0.01", "0.01\x00"),
+        "blank": raw.replace(stamp, "\r\n" + stamp),
+        "mixed": raw.replace("0.01", "0.978997").replace("True,0.02", "False,-0.0637"),
+        "single_post": raw[:raw.index("2020-01-01T00:14")],
+    }.get(case, raw)
+    log = append_log(stamp, boot)
+    start, append = log.splitlines(keepends=True)
+    log = {
+        "no_log": None, "no_append": start, "no_start": append,
+        "duplicate_append": log + append,
+        "late": log.replace(stamp, "2020-01-01T00:10:00.0000001Z", 1),
+        "elapsed": log.replace("elapsed_ticks=5000000000", "elapsed_ticks=5000000001"),
+        "rollback": log.replace(stamp, "2020-01-01T00:09:58Z", 1),
+        "budget": log.replace("budget_ticks=5000000000", "budget_ticks=6000000000"),
+        "wrong_stamp": log.replace("utc=" + stamp, "utc=2020-01-01T00:09:58Z"),
+        "wrong_boot": log.replace(boot, "2020-01-01T00:00:51Z"),
+        "early": log.replace("00:01:40Z", "00:00:40Z").replace("budget_ticks=500", "budget_ticks=560"),
+        "space_fail": log + f"{stamp}  FAIL write\n",
+        "space_append": log + f"{stamp}  APPEND bad\n",
+        "fail": log + f"{stamp} FAIL write\n",
+        "partial_log": log.rstrip(), "legacy": start + f"{stamp} APPEND utc={stamp}\n",
+    }.get(case, log)
+    series.write_bytes(raw.encode())
+    rc, out = verify_b22(tmp_path, b22_shell, cfg, series, boot, log)
+    assert series.read_bytes() == raw.encode()
+    assert (rc == 0 if not error else rc != 0 and error in out), out
+    if case == "mixed":
+        assert out.index(error) < out.index("SUMBER_NTP_ATAU_SYNC_INVALID row=3"), out
+
+
+@pytest.mark.parametrize("completion,ticks,errors", [
+    ("00:10:00Z", 10000000, []),
+    ("00:10:00.0000001Z", 10000000, ["TIMEOUT_600S_UTC"]),
+    ("00:09:59.900Z", 10000001, ["TIMEOUT_600S_MONOTONIC"]),
+    ("00:09:58Z", 10000001, ["TIMEOUT_600S_MONOTONIC", "RESUME_CLOCK_ROLLBACK"]),
+])
+def test_acceptance_b22d_complete(tmp_path, monkeypatch, b22_shell, completion, ticks, errors):
+    """Inject only the two clock readings after real AppendAllText, in a temporary copy."""
+    monkeypatch.setenv("COMPUTERNAME", "B22D")
+    cfg, paths = write_config(tmp_path)
+    series = paths["Evidence"] / "clock-series-B22D.csv"
+    prefix = (b"utc,boot_utc,source,synced,offset_s\n"
+              b"2020-01-01T00:00:00Z,2019-12-30T00:00:00Z,time.windows.com,True,0\n")
+    series.write_bytes(prefix)
+    script = tmp_path / "Measure-QuantLabClock.ps1"
+    src = (SCRIPTS / script.name).read_text()
+    assert src.index("AppendAllText($csv,") < src.index("$completed = Get-QlUtcNow") < src.index(
+        "$elapsedTicks = $elapsed.Elapsed.Ticks")
+    script.write_text(src.replace("$completed = Get-QlUtcNow",
+                                  f"$completed = [datetimeoffset]::Parse('2020-01-01T{completion}').UtcDateTime")
+                      .replace("$elapsedTicks = $elapsed.Elapsed.Ticks", f"$elapsedTicks = [long]{ticks}"))
+    # ConvertFrom-Json may coerce ISO timestamps to DateTime. Reproduce native Event 12 formatting.
+    module = tmp_path / "QuantLabVps.psm1"
+    module.write_text((SCRIPTS / module.name).read_text(encoding="utf-8").replace(
+        "Get-QlFact 'LastBootUtc' {", "& {") + """
+function Get-WinEvent {
+    [pscustomobject]@{TimeCreated = [datetimeoffset]::Parse('2020-01-01T00:01:00Z').UtcDateTime}
+}
+""", encoding="utf-8")
+    boot = "2020-01-01T00:01:00Z"
+    facts = dict(compliant_facts(), UtcNow="2020-01-01 00:09:59Z")
+    rc, out = run_ps(tmp_path, script, "-ConfigPath", cfg, "-Lanjut", facts=facts, engine=b22_shell)
+    log = Path(str(series) + ".lanjut.log").read_text()
+    assert (rc != 0) == bool(errors), (log, out)
+    assert "budget_ticks=10000000" in log and f"elapsed_ticks={ticks}" in log, log
+    assert log.count(" APPEND ") == 1 and (" FAIL " in log) == bool(errors)
+    assert series.read_bytes().startswith(prefix) and len(series.read_bytes().splitlines()) == 3
+    for error in errors:
+        assert error in log
+    # Snapshot with one more stable sample. Check both clocks even without the FAIL entry.
+    snapshot = tmp_path / "snapshot.csv"
+    snapshot.write_bytes(series.read_bytes() + f"2020-01-01T00:14:59Z,{boot},time.windows.com,True,0\n".encode())
+    rc, out = verify_b22(tmp_path, b22_shell, cfg, snapshot, boot,
+                         "".join(line for line in log.splitlines(keepends=True) if " FAIL " not in line))
+    assert (rc != 0) == bool(errors), (out, log)
+    for error in errors:
+        assert error in out, (out, log)

@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][string]$ClockCsv,
-    [Parameter(Mandatory = $true)][string]$Event12Utc
+    [Parameter(Mandatory = $true)][string]$Event12Utc,
+    [string]$ResumeLog = "$ClockCsv.lanjut.log"
 )
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
@@ -19,47 +20,127 @@ function Read-Utc([string]$Value) {
     [datetimeoffset]::Parse($Value, $culture)
 }
 
+# Format Measure: satu record per baris, selalu berakhir LF atau CRLF.
+# Capture berulang menghitung field tanpa memecah koma atau "" di dalam kutipan.
+$field = '(?<field>"(?:[^"\r\n]|"")*"|[^",\r\n]*)'
+$record = [regex]::new('\A' + $field + '(?:,' + $field + '){4}\z')
+function Read-Record([string]$Line) {
+    $match = $record.Match($Line)
+    if ($Line.Contains([char]0) -or -not $match.Success) { throw 'CSV_FIELDS_INVALID' }
+    foreach ($part in $match.Groups['field'].Captures) {
+        $value = $part.Value
+        if ($value.StartsWith('"')) { $value = $value.Substring(1, $value.Length - 2).Replace('""', '"') }
+        $value
+    }
+}
+
+function Test-AppendEvidence {
+    if (-not (Test-Path -LiteralPath $ResumeLog -PathType Leaf)) { throw 'APPEND_LOG_MISSING' }
+    $log = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ResumeLog).Path)
+    if (-not $log.EndsWith("`n")) { $failures.Add('APPEND_LOG_TRUNCATED') }
+    $starts = 0
+    $appends = 0
+    $lineNo = 0
+    foreach ($entry in ($log -split '\r?\n')) {
+        $lineNo++
+        if (-not $entry) { continue }
+        if ($entry -match '^\s*\S+\s+FAIL(?:\s|$)') { $failures.Add($entry); continue }
+        if ($entry -notmatch '^\S+ (START|APPEND|CHECK|RECHECK|RETRY_OFFSET|RETRY|BOOT_CONFIRM) ') {
+            $failures.Add("APPEND_LOG_INVALID line=$lineNo")
+            continue
+        }
+        if ($appends -gt 0 -or ($starts -eq 0 -and $Matches[1] -ne 'START')) {
+            $failures.Add("APPEND_LOG_ORDER line=$lineNo")
+        }
+        if ($entry -match '^\S+ START ') {
+            $starts++
+            if ($entry -cnotmatch '^(\S+) START last=(\S+) deadline=(\S+) budget_ticks=([0-9]+)$') {
+                throw 'APPEND_START_INVALID'
+            }
+            $started = Read-Utc $Matches[1]
+            $last = Read-Utc $Matches[2]
+            $due = Read-Utc $Matches[3]
+            $budgetTicks = [long]$Matches[4]
+            if ($last -ne $preBoot -or $due -ne $deadline -or $started -lt $eventBoot -or $started -lt $last -or
+                $budgetTicks -ne ($deadline - $started).Ticks) { $failures.Add('APPEND_BUDGET_INVALID') }
+        }
+        if ($entry -match '^\S+ APPEND ') {
+            $appends++
+            if ($starts -ne 1 -or $entry -cnotmatch '^(\S+) APPEND utc=(\S+) boot=(\S+) elapsed_ticks=([0-9]+)$') {
+                throw 'APPEND_INVALID'
+            }
+            $completed = Read-Utc $Matches[1]
+            $stamp = Read-Utc $Matches[2]
+            $loggedBoot = Read-Utc $Matches[3]
+            $elapsedTicks = [long]$Matches[4]
+            if ($stamp -ne $firstPost -or $loggedBoot -ne $eventBoot) { $failures.Add('APPEND_MISMATCH') }
+            if ($stamp -lt $started -or $completed -lt $stamp) { $failures.Add('RESUME_CLOCK_ROLLBACK') }
+            if ($completed -gt $deadline) { $failures.Add('TIMEOUT_600S_UTC') }
+            if ($elapsedTicks -gt $budgetTicks) { $failures.Add('TIMEOUT_600S_MONOTONIC') }
+        }
+    }
+    if ($starts -ne 1 -or $appends -ne 1) { $failures.Add("APPEND_COUNT start=$starts append=$appends") }
+}
+
 $eventBoot = Read-Utc $Event12Utc
+$failures = [Collections.Generic.List[string]]::new()
 $previous = $null
+$preBoot = $null
+$deadline = $null
 $post = 0
-$firstFailure = $null
 $recovery = 'UNCONFIRMED'
-$i = 0
-foreach ($row in (Import-Csv -LiteralPath $ClockCsv)) {
-    $i++
-    $utc = Read-Utc $row.utc
-    $boot = Read-Utc $row.boot_utc
-    if ($boot -gt $utc -or $utc -gt [datetimeoffset]::UtcNow) { throw "TIME_INVALID row=$i" }
-    if ($row.synced -ne 'True' -or -not $row.source -or $peers -notcontains (($row.source -split '[,\s]+')[0])) {
-        throw "SUMBER_NTP_ATAU_SYNC_INVALID row=$i"
+$content = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ClockCsv).Path)
+$lines = $content -split '\r?\n'
+$header = @(Read-Record $lines[0])
+if (-not [string]::Equals(($header -join ','), 'utc,boot_utc,source,synced,offset_s', [StringComparison]::Ordinal)) { throw 'CSV_HEADER_INVALID' }
+
+for ($i = 1; $i -lt $lines.Count; $i++) {
+    if ($i -eq $lines.Count - 1) {
+        if ($lines[$i].Length) { $failures.Add("CSV_TRUNCATED row=$i") }
+        break
+    }
+    try {
+        $stampText, $bootText, $source, $synced, $offsetText = Read-Record $lines[$i]
+        $utc = Read-Utc $stampText
+        $boot = Read-Utc $bootText
+    } catch {
+        $failures.Add("$($_.Exception.Message) row=$i")
+        continue
+    }
+    $before = $failures.Count
+    if ($boot -gt $utc -or $utc -gt [datetimeoffset]::UtcNow) { $failures.Add("TIME_INVALID row=$i") }
+    if ($synced -ne 'True' -or -not $source -or $peers -notcontains (($source -split '[,\s]+')[0])) {
+        $failures.Add("SUMBER_NTP_ATAU_SYNC_INVALID row=$i")
     }
     if ($null -ne $previous) {
         $gap = ($utc - $previous).TotalSeconds
-        if ($gap -le 0 -or $gap -gt 600) { throw "CADENCE_INVALID_ATAU_GAP_PERLU_IQA row=$i" }
+        if ($gap -le 0 -or $gap -gt 600) { $failures.Add("CADENCE_INVALID_ATAU_GAP_PERLU_IQA row=$i") }
         if ($boot -ne $previousBoot -and ($boot -ne $eventBoot -or $boot -le $previous)) {
-            throw "BOOT_INVALID row=$i"
+            $failures.Add("BOOT_INVALID row=$i")
         }
-    } elseif ($boot -eq $eventBoot) { throw 'PRE_BOOT_MISSING' }
+    } elseif ($boot -eq $eventBoot) { $failures.Add("PRE_BOOT_MISSING row=$i") }
     $isPost = $boot -eq $eventBoot
     if ($isPost) {
-        if ($post -eq 0) { $deadline = $previous.AddSeconds(600) }
+        if ($post -eq 0) {
+            $firstPost = $utc
+            $preBoot = $previous
+            if ($null -ne $preBoot) { $deadline = $preBoot.AddSeconds(600) }
+        }
         $post++
     }
     $offset = 0.0
-    if (-not [double]::TryParse($row.offset_s, [Globalization.NumberStyles]::Float, $culture, [ref]$offset) -or
+    if (-not [double]::TryParse($offsetText, [Globalization.NumberStyles]::Float, $culture, [ref]$offset) -or
         [double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or [math]::Abs($offset) -ge $limit) {
-        if (-not $firstFailure) {
-            $firstFailure = "OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=$i utc=$($row.utc) offset_s=$($row.offset_s)"
-        }
-    } elseif ($isPost -and $utc -le $deadline -and $recovery -eq 'UNCONFIRMED') {
-        # Diagnostik saja. Offset gagal tetap menggagalkan seluruh seri.
-        $recovery = $row.utc
+        $failures.Add("OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=$i utc=$stampText offset_s=$offsetText")
+    } elseif ($isPost -and $before -eq $failures.Count -and $utc -le $deadline -and $recovery -eq 'UNCONFIRMED') {
+        $recovery = $stampText
     }
-    if ($isPost -and $utc -ge $deadline -and $recovery -eq 'UNCONFIRMED') {
-        $recovery = 'TIMEOUT_600S'
-    }
+    if ($isPost -and $utc -ge $deadline -and $recovery -eq 'UNCONFIRMED') { $recovery = 'TIMEOUT_600S' }
     $previous = $utc
     $previousBoot = $boot
 }
-if ($firstFailure) { throw "$firstFailure first_in_limit=$recovery" }
-if ($post -lt 2) { throw 'BOOT_STABILITY_UNCONFIRMED' }
+if ($post -lt 2) { $failures.Add('BOOT_STABILITY_UNCONFIRMED') }
+if ($null -ne $preBoot) {
+    try { Test-AppendEvidence } catch { $failures.Add("APPEND_EVIDENCE_INVALID $($_.Exception.Message)") }
+}
+if ($failures.Count) { throw (($failures -join [Environment]::NewLine) + "`nfirst_in_limit=$recovery") }

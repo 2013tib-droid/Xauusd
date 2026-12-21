@@ -62,18 +62,20 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
 5. **Verifikasi wajib** pada salinan penuh terkini setelah sampel kedua
    pascaboot. Di dalam blok Verifikasi sebelum status sukses, gunakan Event 12
    terbaru dari System/Kernel-General yang sudah dicocokkan dengan reboot.
+   Salin log lengkap `clock-series-<host>.csv.lanjut.log` dari seri yang sama
+   sebagai `$resumeSnapshot`. Cocokkan identitas, prefiks dan hash kedua salinan.
    Jalankan dalam proses PowerShell yang sama dengan error terminating.
 
 ~~~powershell
 $ErrorActionPreference = 'Stop'
-& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
+& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
 ~~~
 
    Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
    Skrip host eksternal belum terintegrasi. Abaikan OK lama dan tahan operasi
    sampai integrasi diperiksa. Guard tidak menerbitkan OK, memeriksa satu
    reboot terjadwal dan memerlukan dua sampel pada boot baru. Nilai
-   UNCONFIRMED berarti bukti belum cukup. TIMEOUT_600S berarti tidak ada
+   UNCONFIRMED berarti bukti belum cukup. Nilai first_in_limit=TIMEOUT_600S berarti tidak ada
    offset lolos yang teramati sampai batas saat seri sudah mencapai batas.
 6. Sesudah baris terakhir ≥ UTC pertama + 24 jam dengan presisi penuh, ikuti
    [#173](PERSIAPAN_PENILAIAN_B22.md) pada salinan baru. Arsipkan kedua CSV,
@@ -94,3 +96,38 @@ Pada setiap kegagalan, hentikan prosedur penerimaan. Jangan hentikan seri,
 resync, mengedit atau menggabungkan CSV, mengulang task/Pasang, atau
 menjalankan seri pengganti. Uji sintetis Linux tidak membuktikan perilaku
 WMI, S4U, W32Time, latensi I/O, ataupun balapan peluncuran simultan di Windows.
+
+## Kontrak guard dan regresi sebelum integrasi
+
+- Gunakan header `utc,boot_utc,source,synced,offset_s` persis dalam urutan
+  ini. Setiap record Measure terdiri dari lima field pada satu baris dengan
+  terminator LF atau CRLF. Koma dalam kutipan dan kutip ganda ter-escape
+  diperbolehkan. Baris kosong, multibaris atau terpotong menggagalkan verifikasi.
+- Wajib satu START dan satu APPEND dari satu reboot, tanpa FAIL. Bila
+  `-ResumeLog` dihilangkan, jalur default adalah `<ClockCsv>.lanjut.log`.
+  Timestamp awal baris START menetapkan sisa anggaran hingga UTC terakhir
+  pra-reboot + 600 detik. Timestamp awal baris APPEND adalah waktu selesai
+  AppendAllText, sedangkan `utc=` adalah waktu sampel pertama pascaboot.
+  Cocokkan juga `boot=` dengan Event 12. `elapsed_ticks` dan `budget_ticks`
+  memakai satuan TimeSpan 100 ns. Batas inklusif pada kedua jam. Bila
+  terlewat atau terjadi rollback terdeteksi, pertahankan baris, APPEND
+  dan FAIL. Jangan melengkapi log lama B22c dengan nilai buatan.
+- Dua baris pascaboot memakai nilai boot yang disimpan Measure. Pemeriksaan
+  BOOT_CONFIRM dan pembacaan independen Event 12 di wrapper tetap wajib.
+  Guard memeriksa bukti waktu START/APPEND dan menerima Event 12 dari pemanggil.
+  Guard tidak membaca event Windows sendiri.
+- Jalur CI `vps-python-lock.yml` di windows-2022 memilih `acceptance_`.
+  Tes `test_acceptance_b22d_*` memastikan powershell.exe 5.1, lalu
+  menjalankan salinan sementara Measure dan wrapper sintetis guard.
+  Untuk reproduksi terisolasi gunakan
+  `python -m pytest deployment/vps/tests/test_vps_deployment.py -v -k acceptance_b22d`.
+  Pastikan tidak ada skip. CI ini tidak menjalankan skrip transisi VPS.
+- Sebelum operasi, ulangi matriks pada salinan wrapper host di Windows
+  PowerShell 5.1 dengan dependensi host disimulasikan. Kontrol valid harus
+  menghasilkan satu OK interim dan exit 0. Kasus offset tinggi lalu pulih,
+  offset invalid atau tepat ambang, peer/LI gagal, CSV rusak, Event 12 berubah,
+  APPEND hilang/terlambat, rollback, guard hilang dan PID parsial/ganda harus
+  exit nonzero tanpa OK. Simpan semua alasan termasuk nomor baris pertama,
+  stdout/stderr, hash dan exit code. Bila memakai proses anak, periksa exit
+  secara eksplisit. Uji peluncuran serentak secara terpisah pada replika
+  terotorisasi. Hanya satu pasangan proses boleh tercipta.

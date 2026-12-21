@@ -21,8 +21,8 @@ $ctx = Initialize-QlContext -ConfigPath $ConfigPath
 $cfg = $ctx.Config
 if ($IntervalSeconds -lt 60) { throw 'INTERVAL_TOO_SHORT (min 60 dtk agar tidak membebani NTP publik)' }
 $csv = Join-QlPath $cfg.Paths.Evidence ("clock-series-{0}.csv" -f $env:COMPUTERNAME)
-function Write-ResumeLog([string]$Message) {
-    [IO.File]::AppendAllText("$csv.lanjut.log", (Get-QlUtcNow).ToString('o') + " $Message" + [Environment]::NewLine)
+function Write-ResumeLog([string]$Message, [datetime]$At = (Get-QlUtcNow)) {
+    [IO.File]::AppendAllText("$csv.lanjut.log", $At.ToString('o') + " $Message" + [Environment]::NewLine)
 }
 
 function Format-ResumeOffset($Value) {
@@ -63,8 +63,11 @@ try {
         if ($last.utc -notmatch '(Z|[+]00:00)$') { throw 'RESUME_LAST_UTC_INVALID' }
         $previous = [DateTimeOffset]::Parse($last.utc).UtcDateTime
         $deadline = $previous.AddSeconds(600)
-        $budget = [Math]::Min(600.0, ($deadline - (Get-QlUtcNow)).TotalSeconds)
-        Write-ResumeLog "START last=$($last.utc) deadline=$($deadline.ToString('o'))"
+        $started = Get-QlUtcNow
+        $budgetTicks = [Math]::Min([TimeSpan]::FromSeconds(600).Ticks, ($deadline - $started).Ticks)
+        $budget = [TimeSpan]::FromTicks($budgetTicks).TotalSeconds
+        Write-ResumeLog "START last=$($last.utc) deadline=$($deadline.ToString('o')) budget_ticks=$budgetTicks" $started
+        if ($started -lt $previous) { throw 'RESUME_CLOCK_ROLLBACK' }
         Wait-ResumeClock
     }
     $boot = Get-QlSeriesBootUtc
@@ -113,7 +116,15 @@ try {
         $line = '{0},{1},"{2}",{3},{4}' -f $stamp.ToString('o'), $boot, $src, $clk.Synced, $off
         [IO.File]::AppendAllText($csv, $line + "`n", (New-Object System.Text.UTF8Encoding($false)))
         if ($Lanjut) {
-            Write-ResumeLog "APPEND utc=$($stamp.ToString('o'))"
+            # Catat juga penulisan terlambat. Jangan menghapus baris atau memulai ulang stopwatch.
+            $completed = Get-QlUtcNow
+            $elapsedTicks = $elapsed.Elapsed.Ticks
+            Write-ResumeLog "APPEND utc=$($stamp.ToString('o')) boot=$boot elapsed_ticks=$elapsedTicks" $completed
+            $violations = @()
+            if ($completed -gt $deadline) { $violations += 'TIMEOUT_600S_UTC' }
+            if ($elapsedTicks -gt $budgetTicks) { $violations += 'TIMEOUT_600S_MONOTONIC' }
+            if ($stamp -lt $started -or $completed -lt $stamp) { $violations += 'RESUME_CLOCK_ROLLBACK' }
+            if ($violations.Count) { throw ($violations -join ' ') }
             $Lanjut = $false
         }
         Write-QlLine $line
