@@ -422,11 +422,39 @@ if (Want 'S14') {
 
 # ------------------------------------------------------------------ S15 tugas terjadwal
 $batchReady = $true
+# DEPLOY-S15-02: Administrator mendaftarkan S4U untuk akun lain.
+# https://learn.microsoft.com/windows/win32/taskschd/security-contexts-for-running-tasks
+function Register-QlS4uTask($TaskName, $Definition, $Account) {
+    if ($TaskName -notin @('Health', 'LogRotate')) { throw 'S15_UNEXPECTED_TASK' }
+    $xmlText = Export-ScheduledTask -InputObject $Definition -ErrorAction Stop
+    $identity = ([xml]$xmlText).Task.Principals.Principal
+    if ($identity.LogonType -ne 'S4U' -or $identity.RunLevel -ne 'LeastPrivilege') {
+        throw 'S15_EXPECTED_S4U_LIMITED'
+    }
+    $scheduler = New-Object -ComObject 'Schedule.Service'
+    $scheduler.Connect()
+    $root = $scheduler.GetFolder('\')
+    $secret = Read-Host -AsSecureString "S15 $TaskName - password lokal $Account (owner, hanya untuk registrasi S4U)"
+    try {
+        if (-not $secret -or $secret.Length -eq 0) { throw 'S15_PASSWORD_REQUIRED' }
+        try {
+            # TASK_CREATE_OR_UPDATE = 6 (setara -Force), TASK_LOGON_S4U = 2.
+            # COM memerlukan BSTR. Jangan simpan plaintext atau teruskan pesan galat mentah.
+            $root.RegisterTask("\QuantLab\$TaskName", $xmlText, 6, $Account,
+                ([pscredential]::new($Account, $secret)).GetNetworkCredential().Password, 2, $null) | Out-Null
+        } catch {
+            throw ('S15_S4U_REGISTRATION_FAILED 0x{0:X8}' -f $_.Exception.GetBaseException().HResult)
+        }
+    } finally {
+        if ($null -ne $secret) { $secret.Dispose() }
+    }
+}
+
 if ((Want 'S15') -and $validSha) {
     if ($Apply -and ((F-Current) -ne $sha -or (F-Head) -ne $sha -or (F-Dirty) -or (F-Venv) -ne 'ok')) {
         throw 'TASK_TARGET_NOT_READY'
     }
-    # DEPLOY-S15-01: tanpa hak batch, Task Scheduler menolak S4U dengan "Access is denied".
+    # DEPLOY-S15-01: hak batch diperlukan saat tugas S4U dijalankan.
     # Periksa sebelum registrasi pertama, supaya tidak ada tugas yang terdaftar sebagian.
     if ($Apply) {
         $batchReady = Invoke-QlStep -Gate -Id 'S15' -Name "user '$user' punya SeBatchLogonRight untuk tugas S4U Health/LogRotate (bila belum: -Apply -Only S04 untuk S04c; DEPLOY-S15-01)" -Test { F-UserBatchRight }
@@ -472,7 +500,12 @@ if ((Want 'S15') -and $validSha -and $batchReady) {
                 $settings.RestartInterval = 'PT5M'
             }
             $settings.Enabled = $t.Enabled
-            Register-ScheduledTask -TaskPath '\QuantLab\' -TaskName $t.Name -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
+            if ($logonType -eq 'S4U') {
+                $definition = New-ScheduledTask -Action $action -Trigger $trigger -Principal $principal -Settings $settings
+                Register-QlS4uTask -TaskName $t.Name -Definition $definition -Account "$env:COMPUTERNAME\$user"
+            } else {
+                Register-ScheduledTask -TaskPath '\QuantLab\' -TaskName $t.Name -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
+            }
             Add-QlHistory -Event 'task-registered' -Data @{ task = $t.Name; enabled = $t.Enabled }
         } | Out-Null
     }

@@ -200,6 +200,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg
 
 Lanjut hanya bila S01–S14 sesuai dan hanya S15 direncanakan. Bila sudah exit 0, lewati penerapan.
 
+Untuk setiap Health/LogRotate yang perlu didaftarkan, owner mengetik sandi akun lokal layanan
+di prompt aman pada konsol VPS tepercaya. Administrator mendaftarkan S4U lintas akun
+([Microsoft](https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks)).
+Sandi hanya untuk registrasi, diproses sementara sebagai teks oleh COM. Jangan masukkan ke chat,
+argumen, config atau log. Tanpa owner, tunda Apply. Bila gagal, STOP dan periksa inventaris
+parsial sebelum keputusan berikutnya. Verifikasi XML kedua tugas memakai akun yang benar,
+S4U dan LeastPrivilege. Dry-run tidak meminta sandi.
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File $d -ConfigPath $cfg -Apply
 if ($LASTEXITCODE) { throw 'Deploy gagal' }
