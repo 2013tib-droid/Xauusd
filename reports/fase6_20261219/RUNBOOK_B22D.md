@@ -1,0 +1,96 @@
+# B22d — verifikasi pemulihan jam setelah reboot
+
+**Draft / HOLD.** Tidak ada izin memulai seri, menghentikan B22c, mengubah
+VPS atau menjalankan Nilai. Feature freeze berlaku. S15, V0a, L8, pilot,
+historical backtest dan trading tetap HOLD/NO-GO.
+
+## Keputusan pengukuran
+
+Basis main `a015f6b`, [PR #194](https://github.com/2013tib-droid/Xauusd/pull/194)
+dan [laporan operator](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7911204359).
+Pada 21 Des 2026, sampel terakhir sebelum reboot 11:31:02.8989017Z
+memberi tenggat **11:41:02.8989017Z**. Event 12 terjadi 11:31:15.8348384Z.
+Dua peer diagnostik sekitar +0,978 s mendukung adanya selisih nyata.
+Time-Service 37/35 sekitar 11:33:20.03Z dan LI 0 menunjukkan penerimaan
+waktu. Koreksi jam belum selesai. Baris 23 pada 11:33:20.6854513Z
+(gap 137,7865496 s) masih +0,978997 s. Sekitar 11:38Z nilainya −0,0637 s.
+Penurunan tanpa event step konsisten dengan koreksi bertahap. Data ini
+tidak membuktikan penyebab perangkat keras atau detik tepat konvergensi.
+Stripchart mengukur terhadap peer pertama, yang bisa berbeda dari sumber
+aktif. Latensi asimetris dan resolusi CSV enam desimal membatasi interpretasi.
+
+[Checklist V1b](../../deployment/vps/docs/ACCEPTANCE_CHECKLIST.md) dan
+[runbook instalasi](../../deployment/vps/docs/INSTALL_RUNBOOK.md) berlaku.
+B22c tidak layak PASS meskipun verifikasi lama OK. Ini kesimpulan dari
+bukti dan kode, tanpa menjalankan Nilai. Pertahankan baris 23 dan seluruh seri.
+
+Review IQA independen dalam sesi ini menahan seleksi berdasarkan hasil.
+Menunggu peer terdaftar dan LI 0/1/2 memakai status lokal. Mengukur offset
+lalu membuang nilai yang gagal dari seri akan memilih sampel berdasarkan
+hasil. Karena itu **first_in_limit hanya diagnostik** pada CSV lengkap.
+Cari pengamatan pertama setelah Event 12 dengan peer sah, synced=True,
+offset terukur berhingga dan |offset_s| < min(0.1, TargetOffsetS) dalam
+600 detik dari baris terakhir pra-reboot. Konfirmasi boot pada baris berikutnya.
+Tidak ada polling NTP tambahan, reset tenggat atau penggantian sampel.
+Setiap pelanggaran offset tetap gagal. IQA proyek perlu memutuskan secara
+prospektif apakah ada fase pemulihan terpisah dan bagaimana semua pengamatan
+dinilai. Alternatif untuk ditinjau adalah waktu sampel formal yang ditetapkan
+sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
+
+## Urutan bersyarat untuk operator
+
+1. Tunggu disposisi IQA dan owner atas B22c, penutupan terpisah yang sah,
+   persetujuan metode dan kode, merge, serta izin eksplisit seri dan reboot.
+   Jangan pakai skrip transisi host atau launcher B22c langsung untuk B22d.
+   Keduanya masih khusus seri lama. Tahan bila alat B22d belum ditinjau.
+2. Ikuti prasyarat [B22c](RUNBOOK_B22C.md) dengan worktree bersih pada SHA
+   yang disetujui, konfigurasi salinan yang hanya mengganti Paths.Evidence,
+   direktori lokal baru kosong tanpa tautan dan identitas B22d terisolasi.
+   Cocokkan hash, peer, target, Windows PowerShell 5.1, bahasa w32tm, Event 12,
+   akses S4U, ketiadaan simulasi dan proses lama. K2 tetap. Simpan baris awal.
+3. Interval 300 s, durasi proses 30 jam. Hanya satu startup IgnoreNew tanpa
+   retry dan satu reboot terjadwal 1–3 jam setelah awal. Ikuti batas 360 s
+   menunggu sampel baru dan umur 0–10 s di §2 B22c. Batalkan bila sumber,
+   sinkronisasi atau offset gagal. Jangan ubah jadwal untuk mengejar PASS.
+4. Cocokkan XML dan event eksekusi aktual, tepat satu Measure dan satu cek
+   silang dengan jalur, argumen serta PID yang benar. Periksa dua CSV utuh,
+   jalan.log, reboot.log, lanjut.log (START, semua CHECK, RECHECK termasuk
+   offset, setiap retry, BOOT_CONFIRM, APPEND/FAIL), errors.log bila ada,
+   event jam dan boot. Status lokal CHECK tidak menjalankan stripchart.
+   Seluruh offset terukur tetap ada di log pemulihan atau CSV. Periksa APPEND
+   sebelum atau tepat tenggat, termasuk bila operasi I/O terlambat.
+5. **Verifikasi wajib** pada salinan penuh terkini setelah sampel kedua
+   pascaboot. Di dalam blok Verifikasi sebelum status sukses, gunakan Event 12
+   terbaru dari System/Kernel-General yang sudah dicocokkan dengan reboot.
+   Jalankan dalam proses PowerShell yang sama dengan error terminating.
+
+~~~powershell
+$ErrorActionPreference = 'Stop'
+& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
+~~~
+
+   Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
+   Skrip host eksternal belum terintegrasi. Abaikan OK lama dan tahan operasi
+   sampai integrasi diperiksa. Guard tidak menerbitkan OK, memeriksa satu
+   reboot terjadwal dan memerlukan dua sampel pada boot baru. Nilai
+   UNCONFIRMED berarti bukti belum cukup. TIMEOUT_600S berarti tidak ada
+   offset lolos yang teramati sampai batas saat seri sudah mencapai batas.
+6. Sesudah baris terakhir ≥ UTC pertama + 24 jam dengan presisi penuh, ikuti
+   [#173](PERSIAPAN_PENILAIAN_B22.md) pada salinan baru. Arsipkan kedua CSV,
+   semua log, XML, hash, manifes dan pernyataan owner tanpa resync. Nilai
+   termasuk kemungkinan preflight V2 memerlukan izin terpisah. Tunggu
+   disposisi IQA dan izin owner sebelum Tutup.
+
+## Kontingensi
+
+| Gejala | Tindakan |
+|---|---|
+| B22, baris 227 kosong | Simpan errors.log dan semua percobaan. Hanya retry bawaan satu kali untuk offset tak terukur setelah 60 s bila anggaran cukup. Kosong, penanda atau nonfinite tetap gagal di CSV. |
+| B22b, baris 20 tanpa sync, boot CIM bergeser | Periksa peer, LI dan Event 12. CIM hanya diagnostik. Tahan jika event hilang, berubah atau urutan salah. |
+| B22c, offset tinggi walau synced | Simpan nilai awal, cek silang dan seluruh pemulihan. Laporkan kegagalan meski pulih sebelum 600 s. Tanpa perlakuan khusus baris pertama. |
+| Timeout, gap di luar (0,600], APPEND hilang, PID parsial/ganda | Catat UTC, baris, PID, command line, log dan hash. Tahan, eskalasi ke IQA/owner. Exit 0 task tidak membuktikan keberhasilan. |
+
+Pada setiap kegagalan, hentikan prosedur penerimaan. Jangan hentikan seri,
+resync, mengedit atau menggabungkan CSV, mengulang task/Pasang, atau
+menjalankan seri pengganti. Uji sintetis Linux tidak membuktikan perilaku
+WMI, S4U, W32Time, latensi I/O, ataupun balapan peluncuran simultan di Windows.

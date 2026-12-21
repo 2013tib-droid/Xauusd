@@ -25,6 +25,11 @@ function Write-ResumeLog([string]$Message) {
     [IO.File]::AppendAllText("$csv.lanjut.log", (Get-QlUtcNow).ToString('o') + " $Message" + [Environment]::NewLine)
 }
 
+function Format-ResumeOffset($Value) {
+    if ($null -eq $Value) { return 'OFFSET_UNMEASURED' }
+    return ([double]$Value).ToString('R', [Globalization.CultureInfo]::InvariantCulture)
+}
+
 function Assert-ResumeTime([datetime]$Now) {
     if ($Now -gt $deadline -or $elapsed.Elapsed.TotalSeconds -gt $budget) {
         throw "TIMEOUT_600S deadline=$($deadline.ToString('o'))"
@@ -66,7 +71,7 @@ try {
     do {
         $clk = Get-QlClockStatus
         if ($Lanjut) {
-            Write-ResumeLog "RECHECK source=$($clk.Source) LI=$($clk.Leap) synced=$($clk.Synced) boot=$boot"
+            Write-ResumeLog "RECHECK source=$($clk.Source) LI=$($clk.Leap) synced=$($clk.Synced) boot=$boot offset_s=$(Format-ResumeOffset $clk.OffsetS)"
             Assert-ResumeTime (Get-QlUtcNow)
             if (-not $clk.Synced) { throw 'RESUME_SYNC_LOST' }
         }
@@ -84,6 +89,7 @@ try {
                 if ($Lanjut) { Assert-ResumeTime (Get-QlUtcNow) }
                 $clk.OffsetS = Get-QlClockOffset -Peer $peer
                 if ($Lanjut) {
+                    Write-ResumeLog "RETRY_OFFSET peer=$peer offset_s=$(Format-ResumeOffset $clk.OffsetS)"
                     $retry = Get-QlClockStatus -StatusOnly
                     Write-ResumeLog "RETRY source=$($retry.Source) LI=$($retry.Leap) synced=$($retry.Synced)"
                     Assert-ResumeTime (Get-QlUtcNow)
@@ -94,6 +100,11 @@ try {
         }
         if ($null -ne $clk.OffsetS) { $off = ([double]$clk.OffsetS).ToString('0.000000', [Globalization.CultureInfo]::InvariantCulture) }
         $src = ($clk.Source -replace '"', '""')
+        if ($Lanjut) {
+            $confirmedBoot = Get-QlSeriesBootUtc
+            Write-ResumeLog "BOOT_CONFIRM boot=$confirmedBoot offset_csv=$off"
+            if ($confirmedBoot -ne $boot) { throw 'RESUME_BOOT_CHANGED' }
+        }
         $stamp = Get-QlUtcNow
         if ($Lanjut) {
             Assert-ResumeTime $stamp

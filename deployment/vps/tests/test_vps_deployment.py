@@ -1056,6 +1056,7 @@ function w32tm {{
 @needs_pwsh
 @pytest.mark.parametrize("case", [
     "li3_wait", "ready", "clock_step", "process_restart", "real_reboot", "timeout",
+    "unstable_boot", "high_offset",
     "retry_budget", "retry_lost", "query_failed", "lost", "missing_li", "wrong_peer", "missing_event", "late_probe",
 ])
 def test_b22c_resume(tmp_path, monkeypatch, case):
@@ -1072,11 +1073,16 @@ def test_b22c_resume(tmp_path, monkeypatch, case):
     # Exercise the production Event 12 query and W32Time parsing even in simulation.
     module.write_text(src.replace("Get-QlFact 'LastBootUtc' {", "& {")
                       .replace("Get-QlFact 'W32TimeStatus' {", "& {") + r"""
+$script:bootRead = $false
 function Get-WinEvent($FilterHashtable, $MaxEvents) {
     if ($FilterHashtable.LogName -ne 'System' -or $FilterHashtable.Id -ne 12 -or
         $FilterHashtable.ProviderName -ne 'Microsoft-Windows-Kernel-General' -or
         $MaxEvents -ne 1) { throw 'wrong event' }
     if ($script:Ctx.Facts.Case -eq 'missing_event') { return $null }
+    if ($script:Ctx.Facts.Case -eq "unstable_boot" -and $script:bootRead) {
+        $script:Ctx.Facts.EventUtc = "2026-12-16T03:02:00Z"
+    }
+    $script:bootRead = $true
     [pscustomobject]@{TimeCreated = ([datetime]$script:Ctx.Facts.EventUtc).ToUniversalTime()}
 }
 $script:queries = 0
@@ -1104,6 +1110,8 @@ function w32tm {
     facts.update(Case=case, UtcNow="2026-12-16T03:05:00Z")
     if case == "clock_step":
         facts.update(UtcNow="2026-12-16T03:05:01.265Z", LastBootUtc="2026-12-16T02:00:01.265Z")
+    if case in ("unstable_boot", "high_offset"):
+        facts.update(ClockOffsetS=0.978997, EventUtc="2026-12-16T03:01:00Z")
     if case == "real_reboot":
         facts.update(EventUtc="2026-12-16T03:01:00Z")
     if case.startswith("retry_"):
@@ -1122,6 +1130,9 @@ function w32tm {
               "query_failed": "TIMEOUT_600S", "lost": "RESUME_SYNC_LOST", "missing_event": "BOOT_EVENT_12_UNAVAILABLE",
               "missing_li": "TIMEOUT_600S", "wrong_peer": "TIMEOUT_600S",
               "timeout": "TIMEOUT_600S", "late_probe": "TIMEOUT_600S"}
+    if case in ("unstable_boot", "high_offset"):
+        assert "offset_s=0.978997" in log
+        errors["unstable_boot"] = "RESUME_BOOT_CHANGED"
     if case in errors:
         assert rc != 0 and "FAIL " + errors[case] in log, (log, out)
         assert series.read_bytes() == original
@@ -1131,5 +1142,62 @@ function w32tm {
         assert log.index("LI=3 synced=False") < log.index("LI=0 synced=True")
     first, second = csv.DictReader(series.read_text().splitlines())
     assert second["synced"] == "True"
-    assert (second["boot_utc"] != first["boot_utc"]) == (case == "real_reboot")
+    assert (second["boot_utc"] != first["boot_utc"]) == (case in ("real_reboot", "high_offset"))
     assert datetime.fromisoformat(second["boot_utc"]) == datetime.fromisoformat(facts["EventUtc"])
+    if case == "high_offset":
+        assert second["offset_s"] == "0.978997" and series.read_bytes().startswith(original)
+
+
+PHASE6 = ROOT / "reports" / "fase6_20261219"
+
+
+@needs_pwsh
+@pytest.mark.parametrize("first,following,gap,target,error", [
+    ("0.978997", "-0.0637", 138, 0.1, "OFFSET_INVALID"),  # slow recovery
+    ("0.978997", "0.91", 300, 0.1, "OFFSET_INVALID"),
+    ("0.01", "0.02", 600.000001, 0.1, "CADENCE_INVALID"),
+    ("0.01", "0.02", 600, 0.1, None),
+    ("0.01", "0.02", 138, 0.1, "BOOT_INVALID"),
+    ("0.01", "0.02", 138, 0.1, "SUMBER_NTP"),
+    ("0.01", "-0.05", 138, 0.05, "OFFSET_INVALID"),
+    *[(x, "0", 138, 0.2, "OFFSET_INVALID") for x in
+      ("", "NaN", "Infinity", "-Infinity", "OFFSET_UNMEASURED", "0.1", "-0.1")],
+])
+def test_b22d_verify(tmp_path, first, following, gap, target, error):
+    cfg, paths = write_config(tmp_path, replace=[("TargetOffsetS     = 0.1", f"TargetOffsetS     = {target}")])
+    series = paths["Evidence"] / "clock-series-test.csv"
+    start = datetime(2020, 1, 1, tzinfo=timezone.utc)
+    boot = (start + timedelta(seconds=13)).isoformat()
+    later = (start + timedelta(seconds=14)).isoformat() if error == "BOOT_INVALID" else boot
+    peer = "other" if error == "SUMBER_NTP" else "time.windows.com"
+    raw = ("utc,boot_utc,source,synced,offset_s\n"
+           f"{start.isoformat()},2019-12-30T00:00:00Z,time.windows.com,True,0\n"
+           f"{(start + timedelta(seconds=gap)).isoformat()},{boot},{peer},True,{first}\n"
+           f"{(start + timedelta(seconds=gap+300)).isoformat()},{later},time.windows.com,True,{following}\n")
+    series.write_bytes(raw.encode())
+    rc, out = run_ps(tmp_path, PHASE6 / "Assert-B22RebootSeries.ps1", "-ClockCsv", series,
+                     "-ConfigPath", cfg, "-Event12Utc", boot)
+    assert series.read_bytes() == raw.encode() and "VERIFIKASI_REBOOT_OK" not in out
+    assert (rc == 0 if error is None else rc != 0 and error in out), out
+    if first == "0.978997":
+        assert ("TIMEOUT_600S" if following == "0.91" else "00:07:18") in out, out
+
+
+@needs_pwsh
+@pytest.mark.parametrize("active", ["Measure-QuantLabClock", "Cek-SilangJam"])
+def test_b22_duplicate_process(tmp_path, active):
+    cfg, paths = write_config(tmp_path)
+    launcher = PHASE6 / "Lanjut-SeriJam-B22c.ps1"
+    wrapper = tmp_path / launcher.name
+    # Redirect only paths and Windows dependencies. No process may be created.
+    src = launcher.read_text().replace(r"C:\QuantLab\config\vps.config.b22c.psd1", str(cfg))
+    src = src.replace(r"C:\QuantLab\evidence\b22c", str(paths["Evidence"]))
+    src = src.replace("(Resolve-Path (Join-Path $PSScriptRoot '..\\..')).Path", f"'{ROOT}'")
+    shutil.copy(PHASE6 / "Cek-SilangJam.ps1", tmp_path)
+    wrapper.write_text(src.replace("$ErrorActionPreference", f"""
+function Get-CimInstance {{ [pscustomobject]@{{CommandLine='powershell.exe -File {active}.ps1'}} }}
+function Invoke-CimMethod {{ throw 'UNEXPECTED_CREATE' }}
+$ErrorActionPreference""", 1))
+    rc, out = run_ps(tmp_path, wrapper, "-Mode", "Lanjut")
+    log = (paths["Evidence"] / "jalan.log").read_text()
+    assert rc != 0 and "FAIL SUDAH_JALAN" in log and "PID=" not in log, out
