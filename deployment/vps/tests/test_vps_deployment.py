@@ -92,6 +92,9 @@ def fresh_facts():
 
 def run_ps(tmp, script, *args, facts=None, engine=PWSH):
     env = dict(os.environ)
+    if engine and Path(engine).name.lower() == "powershell.exe":
+        # CI starts Python from pwsh 7. Let Windows PowerShell 5.1 find its own modules.
+        env = {k: v for k, v in env.items() if k.lower() != "psmodulepath"}
     env.pop("QUANTLAB_VPS_FACTS", None)
     if facts is not None:
         fp = tmp / f"facts-{time.monotonic_ns()}.json"
@@ -1344,7 +1347,9 @@ function Get-WinEvent {
     boot = "2020-01-01T00:01:00Z"
     facts = dict(compliant_facts(), UtcNow="2020-01-01 00:09:59Z")
     rc, out = run_ps(tmp_path, script, "-ConfigPath", cfg, "-Lanjut", facts=facts, engine=b22_shell)
-    log = Path(str(series) + ".lanjut.log").read_text()
+    log_path = Path(str(series) + ".lanjut.log")
+    assert log_path.exists(), out
+    log = log_path.read_text()
     assert (rc != 0) == bool(errors), (log, out)
     assert "budget_ticks=10000000" in log and f"elapsed_ticks={ticks}" in log, log
     assert log.count(" APPEND ") == 1 and (" FAIL " in log) == bool(errors)
