@@ -1,4 +1,14 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.12, 20 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.21, 22 December 2026)
+
+**22 Desember · v2.21 · Resolusi blocker B22d · NO-GO.** Tidak ada blocker ditutup. Rincian di [B22D_BLOCKER_20261222.md](fase6_20261219/B22D_BLOCKER_20261222.md).
+
+| Area | Status | Tindak lanjut |
+|---|---|---|
+| B22c | Gagal V1b (baris 23, +0,978997 s). Berjalan tanpa intervensi | Salin/Nilai sekali setelah 22 Des 09:46:00.5685490Z, lalu disposisi IQA dan izin owner untuk Tutup |
+| B22d · integrasi Transisi | BLOCKED: salinan tersanitasi dan SHA terpasang belum ada | Operator mengirim lima butir §3. Patch, review independen, uji PS 5.1, lalu izin owner |
+| B22d · jam pascaboot | Kandidat U gugur. Query event §3 diperbaiki (UTC+8) | Izin baca untuk query baru. Owner memutuskan pengiriman tiket Helipod |
+| S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
+| Pilot DEMO | NO-GO | Tetap |
 
 **20 Desember · v2.12 · Seri B22 baru berjalan, L8 siap · NO-GO.** Tidak ada blocker ditutup.
 

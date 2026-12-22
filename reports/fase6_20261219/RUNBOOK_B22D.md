@@ -71,9 +71,16 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
 ~~~
 
+   Ambil `$event12` dengan jendela UTC sebagai string XPath
+   (`TimeCreated[@SystemTime>='…Z']`), bukan `StartTime` UTC di
+   `-FilterHashtable`. Get-WinEvent membaca nilai itu sebagai waktu lokal dan
+   di host UTC+8 jendelanya bergeser −8 jam. Lihat
+   [§3 pemulihan jam](PEMULIHAN_JAM_B22D.md#3-pemeriksaan-minimum-baca-saja-untuk-operator).
+
    Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
-   Skrip host eksternal belum terintegrasi. Abaikan OK lama dan tahan operasi
-   sampai integrasi diperiksa. Guard tidak menerbitkan OK, memeriksa satu
+   Skrip host eksternal belum terintegrasi. Salinan tersanitasi dan SHA dari
+   operator belum ada di repo (lihat [B22D_BLOCKER_20261222.md](B22D_BLOCKER_20261222.md)).
+   Abaikan OK lama dan tahan operasi sampai integrasi diperiksa. Guard tidak menerbitkan OK, memeriksa satu
    reboot terjadwal dan memerlukan dua sampel pada boot baru. Nilai
    UNCONFIRMED berarti bukti belum cukup. Nilai first_in_limit=TIMEOUT_600S berarti tidak ada
    offset lolos yang teramati sampai batas saat seri sudah mencapai batas.
