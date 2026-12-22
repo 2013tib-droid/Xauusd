@@ -1402,7 +1402,8 @@ def transisi_task(trigger, args, extra=""):
 
 
 @pytest.mark.parametrize("case,error", [
-    ("valid", None), ("retry_unmeasured", None),
+    ("valid", None), ("retry_unmeasured", None), ("age_edge", None),
+    ("age_stale", "UMUR_SAMPEL_PRA_REBOOT"), ("age_negative", "UMUR_SAMPEL_PRA_REBOOT"),
     ("replay_b22c", "OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=2"),
     ("offset_empty", "OFFSET_INVALID"), ("offset_edge", "OFFSET_INVALID"), ("offset_edge_neg", "OFFSET_INVALID"),
     ("recheck_high", "OFFSET_LOG_DI_LUAR_AMBANG"), ("peer", "SUMBER_NTP"), ("li", "SUMBER_NTP"),
@@ -1472,7 +1473,8 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     if case != "append_missing":
         lines.append(f"{done} APPEND utc={stamp} boot={boot} elapsed_ticks=480000000")
     Path(f"{series}.lanjut.log").write_bytes(("\n".join(lines) + "\n").encode())
-    Path(f"{series}.reboot.log").write_text("2020-01-01T00:00:11Z last=2020-01-01T00:00:10.0000000Z\n" * (1 + (case == "reboot_twice")))
+    logged = {"age_edge": "20.0000000", "age_stale": "20.0000001", "age_negative": "09.9999999"}.get(case, "11.0000000")
+    Path(f"{series}.reboot.log").write_text(f"2020-01-01T00:00:{logged}Z last=2020-01-01T00:00:10.0000000Z\n" * (1 + (case == "reboot_twice")))
     (ev / "clock-crosscheck.csv").write_text("utc,boot_utc,server,offset_s,raw\n")
 
     exe = "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File"
@@ -1493,7 +1495,7 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     if case == "proc_args":
         procs[0]["CommandLine"] = procs[0]["CommandLine"].replace("-Hours 30", "-Hours 3")
     # Awalan "=" mencegah ConvertFrom-Json PowerShell 7 mengubah teks menjadi DateTime.
-    events = [{"id": 1074, "at": "=2020-01-01T00:00:12Z"}, {"id": 12, "at": "=" + boot}]
+    events = [{"id": 1074, "at": "=2020-01-01T00:00:21Z"}, {"id": 12, "at": "=" + boot}]
     if case == "no_1074":
         events.pop(0)
     if case == "event_missing":

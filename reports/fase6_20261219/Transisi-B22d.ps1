@@ -154,6 +154,9 @@ try {
             $akhir = $Matches[2]
             $saat = (Baca-Utc $Matches[1]).UtcDateTime
             if ($saat -lt $reboot.UtcDateTime -or $saat -ge $e12) { throw 'WAKTU_REBOOT_TIDAK_COCOK' }
+            # Syarat runbook: sampel terakhir berumur 0-10 s ketika reboot dicatat.
+            $umur = ($saat - (Baca-Utc $akhir).UtcDateTime).Ticks
+            if ($umur -lt 0 -or $umur -gt 100000000) { throw "UMUR_SAMPEL_PRA_REBOOT ticks=$umur" }
             $mulai = @([IO.File]::ReadAllText($resumeSnapshot) -split '\r?\n' | Where-Object { $_ -match '^\S+ START last=' })
             if ($mulai.Count -ne 1 -or $mulai[0] -notmatch ' last=(\S+) ' -or (Baca-Utc $Matches[1]) -ne (Baca-Utc $akhir)) { throw 'SAMPEL_PRA_REBOOT_TIDAK_COCOK' }
         }
