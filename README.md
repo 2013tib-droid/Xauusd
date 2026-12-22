@@ -15,8 +15,8 @@ record the decisions and outstanding evidence. No open-source license has been a
 
 With CPython 3.12, create a fresh environment using `python3 -m venv .venv`
 and activate it in Bash with `source .venv/bin/activate`.
-See [installation](docs/oss/INSTALLATION.md), [expected output](docs/oss/QUICKSTART.md)
-and [reproduction steps](docs/oss/REPRODUCIBLE_RESEARCH.md) in Indonesian.
+See the [English installation, expected output and reproduction guide](docs/oss/QUICKSTART_EN.md)
+([original Indonesian quickstart](docs/oss/QUICKSTART.md)).
 
 From the repository root in an activated Python virtual environment, use generated M15 bars.
 
@@ -60,11 +60,12 @@ authorization is missing.
 
 ## Contributions and distribution rights
 
-Share synthetic examples only. Report security concerns privately. Guides below are in Indonesian.
+Share synthetic examples only within the approved scope. Report security concerns privately.
+Public visibility is not a distribution license. The proposed grant and publication remain blocked pending clearance.
 
-- [Contributing](CONTRIBUTING.md)
-- [Security](SECURITY.md)
-- [Licensing](docs/oss/LEGAL_AND_LICENSING.md)
+- [Contributing (English)](docs/oss/CONTRIBUTING_EN.md) · [Indonesian policy](CONTRIBUTING.md)
+- [Security (English)](docs/oss/SECURITY_EN.md) · [Indonesian policy](SECURITY.md)
+- [Apache-2.0 preparation — not a license grant](docs/oss/APACHE_2_READINESS.md) · [Licensing inventory (ID)](docs/oss/LEGAL_AND_LICENSING.md)
 - [Data distribution](docs/oss/DATA_DISTRIBUTION_POLICY.md)
 - [Public exposure](docs/oss/PUBLIC_EXPOSURE_POLICY.md)
 - [Release policy](docs/oss/RELEASE_POLICY.md)
