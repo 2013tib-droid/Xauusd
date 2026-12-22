@@ -154,6 +154,7 @@ try {
             $akhir = $Matches[2]
             $saat = (Baca-Utc $Matches[1]).UtcDateTime
             if ($saat -lt $reboot.UtcDateTime -or $saat -ge $e12) { throw 'WAKTU_REBOOT_TIDAK_COCOK' }
+            if ($saat -gt $reboot.UtcDateTime.AddSeconds(360)) { throw 'MENUNGGU_LEBIH_360S' }
             # Syarat runbook: sampel terakhir berumur 0-10 s ketika reboot dicatat.
             $umur = ($saat - (Baca-Utc $akhir).UtcDateTime).Ticks
             if ($umur -lt 0 -or $umur -gt 100000000) { throw "UMUR_SAMPEL_PRA_REBOOT ticks=$umur" }
@@ -187,6 +188,10 @@ try {
         }
     }
 
+    Periksa 'JADWAL' {
+        $awal = Baca-Utc (([IO.File]::ReadAllText($snapshot) -split '\r?\n')[1] -split ',')[0]
+        if ($reboot -lt $awal.AddHours(1) -or $reboot -gt $awal.AddHours(3)) { throw "JADWAL_DI_LUAR_1_3_JAM awal=$($awal.ToString('o', $culture))" }
+    }
     Periksa 'TASK_LANJUT' {
         $t = Baca-Tugas 'QuantLab-B22d-Lanjut'
         $b = $t.Triggers.ChildNodes[0]

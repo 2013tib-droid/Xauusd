@@ -1403,6 +1403,8 @@ def transisi_task(trigger, args, extra=""):
 
 @pytest.mark.parametrize("case,error", [
     ("valid", None), ("retry_unmeasured", None), ("age_edge", None),
+    ("start_1h", None), ("start_3h", None), ("wait_edge", None),
+    ("start_early", "JADWAL_DI_LUAR_1_3_JAM"), ("start_late", "JADWAL_DI_LUAR_1_3_JAM"), ("wait_late", "MENUNGGU_LEBIH_360S"),
     ("age_stale", "UMUR_SAMPEL_PRA_REBOOT"), ("age_negative", "UMUR_SAMPEL_PRA_REBOOT"),
     ("replay_b22c", "OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=2"),
     ("offset_empty", "OFFSET_INVALID"), ("offset_edge", "OFFSET_INVALID"), ("offset_edge_neg", "OFFSET_INVALID"),
@@ -1447,8 +1449,20 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     peer = "other" if case == "peer" else "time.windows.com,0x9"
     first = {"replay_b22c": "0.978997", "offset_empty": "", "offset_edge": "0.100000",
              "offset_edge_neg": "-0.100000", "csv_extra": "0,978997"}.get(case, "0.001000")
+    # Baris pra-reboot tiap 300 s dari awal seri, relatif terhadap jadwal 00:00:00Z.
+    start, tick = {"start_1h": ("2019-12-31T23:00:00", 0), "start_early": ("2019-12-31T23:00:00", 1),
+                   "start_3h": ("2019-12-31T21:00:00", 0), "start_late": ("2019-12-31T20:59:59.999999", 9),
+                   }.get(case, ("2019-12-31T22:00:10", 0))
+    t, last = datetime.fromisoformat(start), datetime(2020, 1, 1, 0, 0, 10)
+    pre = []
+    while t < last:
+        pre.append(f"{t:%Y-%m-%dT%H:%M:%S.%f}{tick}Z")
+        t += timedelta(seconds=300)
+    pre.append("2020-01-01T00:00:10.0000000Z")
+    if error:
+        error = error.replace("row=2", f"row={len(pre) + 1}")
     raw = ("utc,boot_utc,source,synced,offset_s\n"
-           '2020-01-01T00:00:10.0000000Z,2019-12-30T00:00:00.0000000Z,"time.windows.com,0x9",True,0.000100\n'
+           + "".join(f'{u},2019-12-30T00:00:00.0000000Z,"time.windows.com,0x9",True,0.000100\n' for u in pre) +
            f'{stamp},{boot},"{peer}",{case != "li"},{first}\n')
     if case != "single_post":
         raw += f'2020-01-01T00:07:18.0000000Z,{boot},"time.windows.com,0x9",True,-0.063700\n'
@@ -1510,6 +1524,9 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     delay = "<Delay>PT30S</Delay>" if case == "task_delay" else ""
     retry = "<RestartOnFailure><Count>3</Count></RestartOnFailure>" if case == "task_retry" else ""
     at = "2020-01-01T00:00:00+08:00" if case == "task_time" else "2020-01-01T08:00:00+08:00"
+    # Log reboot 00:00:11Z tepat 360 s, atau 360 s + 1 tick, sesudah jadwal.
+    plan = {"wait_edge": "2019-12-31T23:54:11Z", "wait_late": "2019-12-31T23:54:10.9999999Z"}.get(case, "2020-01-01T00:00:00Z")
+    at = plan if case.startswith("wait_") else at
     fixture = tmp_path / "fixture.json"
     fixture.write_text(json.dumps({"events": events, "procs": procs, "tasks": {
         "QuantLab-B22d-Lanjut": transisi_task(f"<BootTrigger>{delay}</BootTrigger>", launch, retry),
@@ -1519,7 +1536,7 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     if case == "guard_empty":
         (here / "Assert-B22RebootSeries.ps1").write_text("exit 0\n")
     driver = tmp_path / "driver.ps1"
-    driver.write_text(TRANSISI_MOCK)
+    driver.write_text(TRANSISI_MOCK.replace("'2020-01-01T00:00:00Z'", f"'{plan}'"))
     sha = "0" * 64 if case == "config_hash" else hashlib.sha256(cfg.read_bytes()).hexdigest()
     before = {p.name: p.read_bytes() for p in ev.iterdir()}
     rc, out = run_ps(tmp_path, driver, tool, fixture, cfg, sha, engine=b22_shell)
