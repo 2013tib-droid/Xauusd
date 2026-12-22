@@ -6,11 +6,12 @@
 
 ## 1. Fakta yang membatasi solusi
 
-Basis [main a015f6b][main], [#194 pada 3623923][pr194] dan [#195 pada 9eb03a4][pr195]. [Serah terima #196][handoff] memisahkan pekerjaan jam dari revisi kode. Bila head atau disposisi berubah, cocokkan ulang sebelum meminta izin.
+Basis [main c38987a][main] sudah memuat [#194][pr194] dan [#195][pr195]. [Serah terima #196][handoff] memisahkan pekerjaan jam dari revisi kode. Bila head atau disposisi berubah, cocokkan ulang sebelum meminta izin.
 
 - [IQA awal][early] → [bukti operator][native] → [directive owner][directive] → [IQA final #194][final]. Hotfix rename PASS, reboot terbukti, laporan layak digabung pada head tersebut. V1b B22c gagal permanen. Hasil formal Nilai belum dilaporkan dalam bukti itu. B22b sudah AUTO-FAIL, unsynced pada baris data 19 (baris berkas 20). Pergeseran CIM B22b tidak membuktikan penyebab fisik yang sama.
 - Pertahankan B22c tanpa intervensi. Baris terakhir ≥ `2026-12-22T09:46:00.5685490Z`, Salin utuh dan verifikasi rentang/hash, Nilai satu kali dalam P6, arsip. Tutup menunggu disposisi atas hasil formal dan izin owner. Larangan reboot tambahan, pengujian ulang, resync dan perubahan jam tetap berlaku.
-- [IQA #195 pada 10af6b9][iqa] menahan merge karena parser CSV dan tenggat selesai APPEND. [Revisi dan permintaan review 9eb03a4][revision] melaporkan perbaikan termasuk diagnosis gabungan. CI fixture dan permintaan review tidak mengesahkan operasi. Ikuti disposisi terbaru pada SHA final. Verifikasi yang lebih ketat akan tetap menolak replay B22c.
+- [IQA awal #195][iqa] menemukan masalah parser CSV dan tenggat selesai APPEND. [Revisi 9eb03a4][revision] diterima dalam [review ulang][rereview]. Fixture Windows memeriksa data sintetis. Integrasi wrapper Transisi eksternal dan pemulihan fisik jam tetap HOLD. Replay B22c tetap gagal.
+
 
 ### Rekonstruksi 21 Desember dari laporan native
 
@@ -108,6 +109,7 @@ $op = 'Microsoft-Windows-Time-Service/Operational'
 Get-WinEvent -ListLog $op | Format-List -Property @('LogName','IsEnabled','RecordCount')
 $filters = @(
     @{LogName='System';ProviderName='Microsoft-Windows-Kernel-General';Id=1,12,25}
+    @{LogName='System';ProviderName='User32';Id=1074}
     @{LogName='System';ProviderName='Microsoft-Windows-Time-Service'}
     @{LogName=$op}
 )
@@ -168,9 +170,16 @@ Protokol    SHA | satu delta X | tiket izin | slot UTC A1/X1/X2/A2 | target prob
 
 Total nominal sekitar 21 menit per run di luar persiapan dan rollback. Jalankan observasi terpisah dari jalur APPEND tanpa menghambatnya. Gunakan jadwal absolut UTC, log jam monotonik lokal sejak startup dan pembanding eksternal yang melintasi reboot bila tersedia. Catat waktu target, mulai, selesai dan keterlambatan. Untuk slot diagnostik usulkan toleransi mulai 0–5 s. Slot saat guest belum tersedia dicatat `UNAVAILABLE`. Lewat toleransi catat `MISSED`, tanpa mengejar slot. Catat error, timeout dan nilai kosong apa adanya. Gunakan referensi khusus yang disetujui hanya di jaringan uji. Jangan menambah probe pada target publik. Tanpa pengukuran offset eksternal di +480, laporkan offset slot itu tidak diketahui. Fase internal tidak menggantikannya. Jika jam mundur, jangan ulangi slot. Bila D terlewat, catat timeout walaupun data datang kemudian.
 
-### C. Apa yang dinilai
+### C. Pelaksanaan native bersyarat dan verifikasi
 
-**Setiap run** memakai lembar berikut. Satu entri untuk setiap slot dan upaya, termasuk run batal. Simpan output mentah di samping ringkasan. Pisahkan domain waktu, besaran dan satuan. Jangan mengurangkan dua offset terhadap peer berbeda sebagai estimasi laju.
+**HOLD sampai keputusan 1–4 di §6 lengkap.** Operator dan pemeriksa mencocokkan izin dengan host, satu slot UTC, versi wrapper, hash alat dan konfigurasi, delta X serta batas penghentian. Bekukan A asli host secara terpisah dari A replika. Bila konfigurasi atau ketelitian pengukuran berbeda secara material dari rancangan, kembali ke IQA sebelum mengubah apa pun.
+
+1. Pastikan akses konsol pemulihan dan otoritas membatalkan pemicu masih tersedia. Cocokkan kondisi §5A. Terapkan hanya X yang disetujui melalui pengelola asal, periksa ulang §3 dan catat selisih terhadap A. Bila perlu reboot tambahan untuk mengaktifkan X, tahan rancangan satu reboot.
+2. Gunakan Windows PowerShell 5.1 x64 dan wrapper pendek yang lulus uji integrasi. Jalankan satu jadwal §5B dengan status lokal saja untuk sepuluh slot tambahan. Periksa kedua baris awal sebelum mengizinkan pemicu sekali jalan. Sesudah boot, cocokkan 1074, Event 12 baru, XML dan riwayat tugas, PID dan argumen kedua proses. Jika startup gagal, jangan meluncurkan ulang secara manual.
+3. Sesudah baris kedua pascaboot, ambil salinan konsisten CSV dan log dari run yang sama. Ikuti [Verifikasi langkah 5][run195] dengan config terikat hash dan UTC Event 12 dari System. Wajib ada BOOT_CONFIRM yang cocok sebelum APPEND. Periksa sendiri urutan log, identitas dan jumlah proses karena guard tidak memeriksa semuanya. Exception atau exit nonzero melarang OK. Sukses tanpa keluaran hanya menyelesaikan pemeriksaan guard.
+4. Pada akhir jendela, tutup uji sesuai izin, salin ulang seluruh bukti final, cocokkan prefiks dengan salinan sebelumnya dan ulangi guard pada salinan final. Nilai seluruh baris menurut §5D, termasuk yang muncul setelah Verifikasi awal. Simpan hasil kedua pemeriksaan dan lakukan rollback §6. Jangan menjalankan Nilai formal.
+
+Gunakan lembar berikut untuk setiap run. Satu entri untuk setiap slot dan upaya, termasuk run batal. Simpan output mentah di samping ringkasan. Pisahkan domain waktu, besaran dan satuan. Jangan mengurangkan dua offset terhadap peer berbeda sebagai estimasi laju.
 
 ~~~text
 run_id | kondisi | host_samaran | build_UBR | SHA_alat | hash_config | izin | delta_efektif
@@ -194,16 +203,26 @@ hasil_run | bukti_rollback | penyimpangan | disposisi_IQA | keputusan_owner
 | Kandidat layak diajukan untuk uji native | Kedua X memenuhi seluruh syarat teknis di bawah, kontrol lengkap, efek yang diprediksi teramati, tidak ada regresi/ketidakpastian material dan rollback terverifikasi. Kegagalan offset A adalah data pembanding. |
 | Layak meminta izin formal | Uji pendek native memenuhi syarat yang sama pada konfigurasi final, review IQA menerima bukti, tidak ada perubahan lanjutan yang memutus kesetaraan, semua prasyarat §6 lengkap. Ini belum PASS V1b. |
 
+Kegagalan terukur tetap GAGAL sekalipun bukti lain kurang. Catat juga HOLD untuk keputusan lanjutan. Tanpa pelanggaran terukur, bukti tidak lengkap tetap HOLD. Hanya run lengkap yang memenuhi semua syarat dapat dinyatakan lulus uji pendek. `first_in_limit`, slot +480 dan cek silang tidak mengubah keputusan primer.
+
 **Syarat teknis untuk setiap run kandidat**
 
-- Seluruh CSV asli lengkap, header dan lima field per record sesuai kontrak [#195][run195]. UTC eksplisit naik ketat, tidak di masa depan, setiap gap **(0,600] s**. Tepat satu transisi untuk uji ini, `T0 < Event12 ≤ baris pertama pascaboot`. Boot sah tidak melewati sampel. Baca Event 12 System secara independen dan cocokkan BOOT_CONFIRM. Dua nilai boot yang di-cache tidak cukup.
-- Peer di daftar sah, `synced=True`, offset terukur berhingga dan `abs(offset_s) < min(0.1, Time.TargetOffsetS)` **pada setiap baris**. ±100 ms gagal pada target 100 ms. Jangan membulatkan untuk meluluskan. Bandingkan log presisi penuh dengan CSV enam desimal, eskalasikan selisih keputusan. Satu offset tinggi di RECHECK tidak boleh hilang karena jalur error berikutnya.
-- Satu START dan satu APPEND cocok, tanpa FAIL. Stempel sampel dan waktu **selesai** append ≤ D, urutan `Event12 ≤ START ≤ stamp ≤ selesai`. Awal stopwatch di proses pascaboot, `budget_ticks = (D − START).Ticks` dalam rentang 0 sampai 6.000.000.000, `elapsed_ticks ≤ budget_ticks` dari stopwatch asal (TimeSpan 100 ns). Jangan mulai ulang anggaran saat siap. Tepat 600 s diterima jika semua syarat lain terpenuhi. Lebih satu tick gagal. Jangan menciptakan log B22c yang tidak ada.
+- CSV utama lengkap, header persis `utc,boot_utc,source,synced,offset_s`, terminator LF/CRLF dan lima field per record sesuai kontrak [#195][run195]. UTC eksplisit naik ketat, tidak di masa depan, setiap gap **(0,600] s**. Tepat satu transisi untuk uji ini, `T0 < Event12 ≤ baris pertama pascaboot`. Boot sah tidak melewati sampel. Baca Event 12 System secara independen dan cocokkan BOOT_CONFIRM. Dua nilai boot yang di-cache tidak cukup.
+- Target positif berhingga, peer di daftar sah, `synced=True`, offset terukur berhingga dan `abs(offset_s) < min(0.1, Time.TargetOffsetS)` **pada setiap baris**. ±100 ms gagal pada target 100 ms. Jangan membulatkan untuk meluluskan. Bandingkan log presisi penuh dengan CSV enam desimal, eskalasikan selisih keputusan. Satu offset tinggi di RECHECK tidak boleh hilang karena jalur error berikutnya.
+- Satu START dan satu APPEND cocok, tanpa FAIL. Stempel sampel dan waktu **selesai** append ≤ D, urutan `Event12 ≤ START ≤ stamp ≤ selesai`. Awal stopwatch di proses pascaboot, `budget_ticks = (D − START).Ticks` dalam rentang 0 sampai 6.000.000.000, `0 ≤ elapsed_ticks ≤ budget_ticks` dari stopwatch asal (TimeSpan 100 ns). Jangan mulai ulang anggaran saat siap. Tepat 600 s diterima jika semua syarat lain terpenuhi. Lebih satu tick gagal. Jangan menciptakan log B22c yang tidak ada.
 - Tanpa resync manual, perubahan waktu, konfigurasi di tengah run atau pengulangan task. Tepat satu pasangan proses dengan path, PID dan CommandLine benar. Simpan XML, riwayat, exit, kedua CSV, prefiks pra-boot, jalan.log, reboot.log, lanjut.log lengkap (CHECK/RECHECK, percobaan, BOOT_CONFIRM, APPEND/FAIL), errors.log jika ada, konfigurasi, event dan pernyataan operator. Salin utuh, bandingkan hash sumber/salinan pada batas konsisten dan verifikasi manifes SHA256 terpisah. Pertahankan asli privat.
 
 ## 6. Rollback dan keputusan owner
 
-**Bila gagal**, hentikan penerimaan, simpan bukti dan laporkan ke IQA/owner. Jangan hentikan seri aktif atau memodifikasi data. Pada lab yang aman, selesaikan observasi pasif sesuai jadwal. Jika ada konflik tugas, intervensi, step tak terduga atau akses pemulihan hilang, hentikan tahapan berikut, tandai run tersisa belum dijalankan dan eskalasikan. Tidak ada retry pengganti.
+### Abort dan pengamanan bukti
+
+- **Sebelum reboot** — bila izin, isolasi, akses pemulihan, identitas, baseline atau syarat pra-boot gagal, jangan pasang pemicu. Bila sudah terpasang, batalkan hanya pemicu uji yang cocok sesuai mandat dan verifikasi tidak ada eksekusi tertunda. Bila statusnya tidak pasti, segera eskalasikan ke operator dan penyedia. Jangan kirim reboot kedua.
+- **Sesudah pemicu** — pada konflik proses, intervensi, step tak terduga, jam mundur, hilang akses atau risiko terhadap host, hentikan tindakan lanjutan. Utamakan pemulihan aman melalui jalur berizin. Simpan bukti yang aman diambil, tandai slot tersisa belum dijalankan. Jangan menghentikan seri aktif atau mengubah data.
+- **Pelanggaran pengukuran tanpa bahaya** — kunci hasil gagal dan biarkan observasi terjadwal selesai sampai batas tetap bila aman. Jangan mengejar sampel pengganti. Offset tinggi pada kontrol A sesudah reboot boleh menjadi pembanding sesuai praregistrasi. Kegagalan X menutup jalur ke native atau seri formal. Hentikan run berikut jika keselamatan atau integritas bukti diragukan. Laporkan alasan, UTC, status pemicu dan sisa run kepada IQA serta owner.
+
+### Pemulihan kondisi asal
+
+Rollback berlaku setelah perubahan, termasuk jika batal sebelum reboot atau uji berhasil. Pulihkan A sebelum A2 dan setelah uji native kecuali ada persetujuan tertulis untuk mempertahankan X. Catat siapa yang melakukan dan memeriksa pemulihan, waktu, selisih sebelum/sesudah dan bukti pemeriksaan. Jika pemulihan belum dapat dibuktikan, tetap HOLD dan eskalasikan tanpa mencoba delta lain.
 
 **Rollback hanya untuk eksperimen yang kelak diizinkan.** Sebelum perubahan, simpan kondisi A per kunci (ada/tidak, tipe, nilai, sumber policy/lokal), status layanan, task/XML, config, hash dan prosedur pemulihan penyedia. Setelah bukti diamankan dan penutupan berizin, akhiri hanya proses dan tugas uji yang identitasnya cocok. Kembalikan satu delta lewat pengelola asal. Untuk kandidat U, satu-satunya nilai yang boleh diusulkan ialah `HKLM\SYSTEM\CurrentControlSet\Services\W32Time\Config\UpdateInterval` (REG_DWORD 100 desimal, 0x64). Untuk U lokal, pulihkan DWORD semula atau hapus hanya nilai yang tadinya absen dan dibuat eksperimen. Jangan impor seluruh hive atau menulis di atas GPO. Pengaktifan kembali setting, restart layanan atau reboot pemulihan perlu cakupan izin tersendiri. Tanpa resync. Ulangi pemeriksaan §3, cocokkan A, sumber, layanan, tugas dan sinkronisasi otomatis. Bila tidak cocok, isolasi eksperimen dan HOLD. Jangan memutar balik jam, snapshot atau bukti. Perubahan node/host menuntut keputusan kesetaraan baru.
 
@@ -211,13 +230,13 @@ hasil_run | bukti_rollback | penyimpangan | disposisi_IQA | keputusan_owner
 |---|---|
 | 1. Owner, operator dan penyedia | Izin baca §3, batas waktu log dan kanal privat. Konfirmasi kebijakan provider, RTC/guest agent dan apakah eksperimen didukung. Tanpa izin mengubah VPS. |
 | 2. Owner dan IQA | Terima atau tolak hipotesis dan desain A/X, kesetaraan replika, satu delta persis, probe dan beban, empat jendela lab, biaya, penghentian dan rollback. Belum ada izin native. |
-| 3. IQA teknis | Disposisi ulang dan merge alat pada SHA yang disetujui. Uji wrapper Transisi sebenarnya secara terisolasi pada Windows PowerShell 5.1, guard sebelum satu-satunya OK, exception/exit nonzero dan tanpa OK pada replay B22c, CSV rusak, waktu lewat, Event 12 salah, proses parsial/ganda. Verifikasi start serentak paling banyak satu pasangan. Ikuti matriks [IQA][iqa] seluruhnya. |
+| 3. IQA teknis sebelum memakai wrapper | Pastikan SHA alat yang diterima tersedia termasuk #195. Uji wrapper Transisi sebenarnya secara terisolasi pada Windows PowerShell 5.1, guard sebelum satu-satunya OK, exception/exit nonzero dan tanpa OK pada replay B22c, CSV rusak, waktu lewat, Event 12 salah, proses parsial/ganda. Verifikasi start serentak paling banyak satu pasangan. Ikuti matriks [IQA][iqa] seluruhnya. |
 | 4. Owner dan IQA, sesudah Tutup B22c yang sah | Putuskan kelayakan replika, izin perubahan native jika perlu, satu jendela uji pendek VPS tersendiri, alat dan bukti terisolasi, akses pemulihan, rollback atau retensi kandidat. Tanpa mandat eksplisit, tetap HOLD. |
 | 5. Owner dan IQA, sesudah hasil native | Putuskan metode dan SHA formal, kesetaraan konfigurasi yang dibekukan, izin seri, jendela satu reboot formal, Salin/Nilai beserta cakupan dry-run/V2, serta penutupan terpisah. |
 
 **Seri formal tetap baru dan utuh.** Worktree bersih SHA merge yang diterima, K2 tidak berubah, config seri hanya membedakan Paths.Evidence dari baseline yang disahkan. Ikuti [checklist][accept], [prosedur penilaian][assessment] dan runbook yang telah disetujui. Cadence 300 s, durasi proses rencana 30 jam, satu reboot terjadwal 1–3 jam setelah mulai **di dalam** seri, seluruh syarat teknis, rentang baris terakhir dikurangi pertama ≥24 jam, pernyataan tanpa resync, paket/hash serta disposisi independen. Uji pendek tidak menggantikan reboot ini. Jangan mengambil baris pertama yang lolos, memangkas, menggabungkan, mengulang Nilai atau mengubah populasi V1b. S15, V0a dan L8 HOLD. Pilot, backtest historis dan trading NO-GO.
 
-[main]: https://github.com/2013tib-droid/Xauusd/tree/a015f6ba2eb9bf004b0f4622e0ad4f493d58d5c7
+[main]: https://github.com/2013tib-droid/Xauusd/tree/c38987a924d47a49767680955c6d363450af2df4
 [pr194]: https://github.com/2013tib-droid/Xauusd/pull/194
 [pr195]: https://github.com/2013tib-droid/Xauusd/pull/195
 [handoff]: https://github.com/2013tib-droid/Xauusd/pull/196
@@ -227,6 +246,7 @@ hasil_run | bukti_rollback | penyimpangan | disposisi_IQA | keputusan_owner
 [final]: https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7912401548
 [iqa]: https://github.com/2013tib-droid/Xauusd/pull/195#issuecomment-7912436842
 [revision]: https://github.com/2013tib-droid/Xauusd/pull/195#issuecomment-7912759716
+[rereview]: https://github.com/2013tib-droid/Xauusd/pull/195#issuecomment-6450811696
 [arch]: https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/how-the-windows-time-service-works
 [tools]: https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings
 [accuracy]: https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/configuring-systems-for-high-accuracy
@@ -242,7 +262,7 @@ hasil_run | bukti_rollback | penyimpangan | disposisi_IQA | keputusan_owner
 [policy]: https://github.com/2013tib-droid/Xauusd/blob/a015f6ba2eb9bf004b0f4622e0ad4f493d58d5c7/reports/DELIVERY_VPS_DEPLOY_20261218.md#L183-L193
 [oldpoll]: https://github.com/2013tib-droid/Xauusd/blob/a015f6ba2eb9bf004b0f4622e0ad4f493d58d5c7/reports/vps_deploy_20261218/ronde3/clk01a-cek-silang-independen.txt#L46-L55
 [legacy]: https://github.com/2013tib-droid/Xauusd/blob/a015f6ba2eb9bf004b0f4622e0ad4f493d58d5c7/tools/owner/diagnosa_jam_boot.ps1
-[measure]: https://github.com/2013tib-droid/Xauusd/blob/9eb03a46e2c7ae2a9dacc02cd6e207d9e3b992c9/deployment/vps/scripts/Measure-QuantLabClock.ps1
-[run195]: https://github.com/2013tib-droid/Xauusd/blob/9eb03a46e2c7ae2a9dacc02cd6e207d9e3b992c9/reports/fase6_20261219/RUNBOOK_B22D.md
+[measure]: https://github.com/2013tib-droid/Xauusd/blob/c38987a924d47a49767680955c6d363450af2df4/deployment/vps/scripts/Measure-QuantLabClock.ps1
+[run195]: https://github.com/2013tib-droid/Xauusd/blob/c38987a924d47a49767680955c6d363450af2df4/reports/fase6_20261219/RUNBOOK_B22D.md
 [accept]: https://github.com/2013tib-droid/Xauusd/blob/a015f6ba2eb9bf004b0f4622e0ad4f493d58d5c7/deployment/vps/docs/ACCEPTANCE_CHECKLIST.md
 [assessment]: https://github.com/2013tib-droid/Xauusd/blob/a015f6ba2eb9bf004b0f4622e0ad4f493d58d5c7/reports/fase6_20261219/PERSIAPAN_PENILAIAN_B22.md
