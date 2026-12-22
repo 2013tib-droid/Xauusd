@@ -35,3 +35,14 @@ web/quantlab/package.json menyatakan zod 4.6.7 untuk runtime, esbuild 0.28.2 dan
 Tidak ditemukan jalur vendor/ atau berkas .min.js, .woff, .woff2, .ttf, .otf, .ico dan .svg pada inventaris nama. Ikon inline, cuplikan salinan, aset eksternal dan tangkapan layar masih memerlukan pemeriksaan asal. Jangan menyimpulkan hak dari nama berkas.
 
 Sebelum aktivasi, pemilik perlu menyetujui cakupan, pemegang hak, pengecualian, teks lisensi dan daftar atribusi berdasarkan artefak final. Jangan membuat NOTICE kosong sebagai pengganti bukti. Pisahkan [hak data](DATA_DISTRIBUTION_POLICY.md) dari izin kode.
+
+## Pembaruan 22 Desember 2026
+
+Bagian di atas adalah potret 13 Desember. Untuk versi dan lisensi paket, pakai [inventaris atribusi terbaru](APACHE_2_READINESS.md) (EN), yang dibaca dari artefak unduhan dan juga mengisi baris "metadata lokal tidak tersedia". Status lisensi tetap **BLOCKED**.
+
+- **Rantai hak belum terbukti.** Dari 805 commit di main `cc38eb8`, 220 berasal dari akun GitHub kedua yang terpisah dari akun pemilik. Akun itu terakhir menyentuh sekitar 48% baris `xauusd/` dan 49% baris `web/`. Pemilik perlu memastikan siapa pemegangnya. Bila orang lain, izin tertulisnya wajib ada sebelum lisensi.
+- **Distribusi sumber saja** tidak membawa paket pihak ketiga, jadi belum memerlukan NOTICE atas dasar itu.
+- **Bundle dashboard** menyalin kode Zod tanpa teks lisensi MIT. Bundle ini tidak dilacak Git dan tidak terbit di Pages. Sertakan teksnya sebelum bundle dibagikan.
+- **Usulan pengecualian:** `reports/`, `qa/`, `news/`, data historis dan bukti operasional.
+
+Enam keputusan pemilik tercantum di [bagian 5](APACHE_2_READINESS.md#5-owner-decisions).

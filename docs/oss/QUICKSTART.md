@@ -26,5 +26,6 @@ Uji berikut memeriksa kapan fitur H1 boleh terlihat pada M5 dan M15.
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/test_phase_03b.py::test_h1_as_of_and_contiguous_partition
 ```
 
-Harapkan `2 passed`. Jika berbeda, ikuti [prosedur reproduksi](REPRODUCIBLE_RESEARCH.md)
+Harapkan `2 passed`. Pesan bahwa `web/quantlab/dist` belum dibangun hanya
+menyangkut tes dashboard dan tidak memengaruhi uji ini. Jika hasil berbeda, ikuti [prosedur reproduksi](REPRODUCIBLE_RESEARCH.md)
 sebelum menarik kesimpulan.

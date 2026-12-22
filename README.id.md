@@ -137,11 +137,12 @@ Lisensi sumber terbuka belum disetujui.
 
 ## Kontribusi dan hak distribusi
 
-Gunakan hanya contoh sintetis. Laporkan masalah keamanan secara privat.
+Gunakan hanya contoh sintetis dalam cakupan yang disetujui. Laporkan masalah keamanan secara privat.
+Akses publik bukan lisensi distribusi. Usulan lisensi dan publikasi masih tertahan.
 
 - [Kontribusi](CONTRIBUTING.md)
 - [Keamanan](SECURITY.md)
-- [Lisensi](docs/oss/LEGAL_AND_LICENSING.md)
+- [Lisensi](docs/oss/LEGAL_AND_LICENSING.md) · [Persiapan Apache-2.0, bukan pemberian lisensi (EN)](docs/oss/APACHE_2_READINESS.md)
 - [Distribusi data](docs/oss/DATA_DISTRIBUTION_POLICY.md)
 - [Paparan publik](docs/oss/PUBLIC_EXPOSURE_POLICY.md)
 - [Kebijakan rilis](docs/oss/RELEASE_POLICY.md)
