@@ -78,9 +78,11 @@ $ErrorActionPreference = 'Stop'
    [§3 pemulihan jam](PEMULIHAN_JAM_B22D.md#3-pemeriksaan-minimum-baca-saja-untuk-operator).
 
    Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
-   Skrip host eksternal belum terintegrasi. Salinan tersanitasi dan SHA dari
-   operator belum ada di repo (lihat [B22D_BLOCKER_20261222.md](B22D_BLOCKER_20261222.md)).
-   Abaikan OK lama dan tahan operasi sampai integrasi diperiksa. Guard tidak menerbitkan OK, memeriksa satu
+   [`Transisi-B22d.ps1`](Transisi-B22d.ps1) `-Langkah Verifikasi` menjalankan
+   seluruh langkah ini dengan `-ConfigPath`, `-ConfigSha256` dan `-RebootUtc`
+   (jadwal UTC berakhiran Z). Alat ini belum disetujui untuk operasi. Lihat
+   [batas dan prasyaratnya](B22D_BLOCKER_20261222.md). Skrip Transisi B22c
+   tidak memanggil guard. Abaikan OK-nya untuk B22d. Guard tidak menerbitkan OK, memeriksa satu
    reboot terjadwal dan memerlukan dua sampel pada boot baru. Nilai
    UNCONFIRMED berarti bukti belum cukup. Nilai first_in_limit=TIMEOUT_600S berarti tidak ada
    offset lolos yang teramati sampai batas saat seri sudah mencapai batas.

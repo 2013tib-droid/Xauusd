@@ -17,11 +17,11 @@ Kami memantau akurasi jam VM di atas terhadap beberapa server NTP. Setelah satu 
 | Waktu | Pengamatan |
 |---|---|
 | sebelum 11:30 | Selisih terhadap NTP terkonfigurasi di bawah 1 ms. |
-| 11:30:00.489 | Reboot terjadwal mulai dari dalam guest. |
+| ≈11:31:03 | Restart terjadwal diminta dari dalam guest. |
 | 11:31:15.835 | Windows mencatat boot (Kernel-General 12). |
 | ≈11:31:43–11:33:20 | Layanan waktu Windows memakai jam lokal sambil menunggu sumber NTP. |
 | ≈11:31:45 | Dua acuan publik yang berbeda sama-sama menunjukkan selisih ≈ +0,978 s (beda antarkeduanya ≈0,5 ms). |
-| ≈11:33:20 | Sumber NTP diterima. Sampel pertama sesudahnya masih +0,979 s. Event koreksi Windows menunjukkan koreksi bertahap ≈0,998 s. |
+| ≈11:33:20 | Sumber NTP diterima. Sampel pertama sesudahnya masih +0,979 s, diambil sebelum koreksi pertama. Setelah itu Windows mengoreksi bertahap dengan total ≈1,0 s. |
 | ≈11:38 | Selisih sudah di bawah 0,1 s. |
 
 Kesamaan dua acuan independen membuat kami menduga jam guest memang sudah berselisih saat boot, bukan hanya masalah jalur ke satu server. Ini masih dugaan. Penyebab di sisi RTC virtual, node, agen tamu, jeda VM atau jaringan belum terbukti.
@@ -45,6 +45,6 @@ Terima kasih,
 
 ## Catatan untuk owner sebelum mengirim
 
-- Angka di tabel berasal dari [laporan operator #194](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7911204359) dan laporan VPS 22 Des 09.06 WIB. Nilai ≈0,998 s dari Event 262 belum pasti berasal dari jendela boot. Query yang dipakai mungkin terkena cacat zona waktu ([B22D_BLOCKER §4](B22D_BLOCKER_20261222.md#4-tugas-2--cacat-zona-waktu-pada-3-runbook-197)). Hapus baris itu bila operator belum mengonfirmasi UTC event-nya.
+- Angka di tabel berasal dari [laporan operator #194](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7911204359) dan laporan VPS 22 Des 09.06 WIB. Jendela event sudah dicocokkan dengan paket privat operator.
 - Lampiran, bila diminta penyedia, disiapkan dari salinan privat tersanitasi, bukan dari repositori.
 - Jawaban penyedia tidak mengizinkan perubahan host. Perubahan node/image atau usulan perbaikan mengikuti keputusan 1–4 di [§6 PEMULIHAN_JAM_B22D](PEMULIHAN_JAM_B22D.md#6-rollback-dan-keputusan-owner) dan membutuhkan kualifikasi ulang bila kesetaraan host berubah.

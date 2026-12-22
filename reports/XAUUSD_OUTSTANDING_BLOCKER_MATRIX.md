@@ -5,8 +5,8 @@
 | Area | Status | Tindak lanjut |
 |---|---|---|
 | B22c | Gagal V1b (baris 23, +0,978997 s). Berjalan tanpa intervensi | Salin/Nilai sekali setelah 22 Des 09:46:00.5685490Z, lalu disposisi IQA dan izin owner untuk Tutup |
-| B22d · integrasi Transisi | BLOCKED: salinan tersanitasi dan SHA terpasang belum ada | Operator mengirim lima butir §3. Patch, review independen, uji PS 5.1, lalu izin owner |
-| B22d · jam pascaboot | Kandidat U gugur. Query event §3 diperbaiki (UTC+8) | Izin baca untuk query baru. Owner memutuskan pengiriman tiket Helipod |
+| B22d · integrasi Transisi | Alat Verifikasi terpisah siap direview, operasi HOLD | CI PS 5.1, review IQA, peluncur B22d sesudah metode disetujui, lalu izin owner |
+| B22d · jam pascaboot | Kandidat U gugur. Query event §3 diperbaiki (UTC+8) | Owner memutuskan pengiriman tiket Helipod |
 | S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
 | Pilot DEMO | NO-GO | Tetap |
 
