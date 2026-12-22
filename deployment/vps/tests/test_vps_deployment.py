@@ -1368,7 +1368,7 @@ function Get-WinEvent {
 
 # Alat Transisi B22d yang sebenarnya, dengan event, proses dan task palsu. Tanpa sumber daya host.
 TRANSISI_MOCK = r"""
-param($Tool, $Fixture, $Config, $Sha)
+param($Tool, $Fixture, $Config, $Sha, $RebootSha)
 $fx = Get-Content -LiteralPath $Fixture -Raw | ConvertFrom-Json
 function Get-WinEvent {
     [CmdletBinding()] param($LogName, $FilterXPath, $MaxEvents)
@@ -1387,7 +1387,7 @@ function Get-WinEvent {
 }
 function Get-CimInstance { [CmdletBinding()] param($ClassName, $Filter) $fx.procs }
 function Export-ScheduledTask { [CmdletBinding()] param($TaskName) $fx.tasks.$TaskName }
-& $Tool -Langkah Verifikasi -ConfigPath $Config -ConfigSha256 $Sha -RebootUtc '2020-01-01T00:00:00Z'
+& $Tool -Langkah Verifikasi -ConfigPath $Config -ConfigSha256 $Sha -RebootScriptSha256 $RebootSha -RebootUtc '2020-01-01T00:00:00Z'
 exit $LASTEXITCODE
 """
 
@@ -1402,7 +1402,8 @@ def transisi_task(trigger, args, extra=""):
 
 
 @pytest.mark.parametrize("case,error", [
-    ("valid", None), ("retry_unmeasured", None), ("age_edge", None),
+    ("valid", None), ("retry_unmeasured", None), ("age_edge", None), ("age_zero", None),
+    ("check_pending", None), ("csv_quoted", None), ("cross_unmeasured", None),
     ("start_1h", None), ("start_3h", None), ("wait_edge", None),
     ("start_early", "JADWAL_DI_LUAR_1_3_JAM"), ("start_late", "JADWAL_DI_LUAR_1_3_JAM"), ("wait_late", "MENUNGGU_LEBIH_360S"),
     ("age_stale", "UMUR_SAMPEL_PRA_REBOOT"), ("age_negative", "UMUR_SAMPEL_PRA_REBOOT"),
@@ -1423,6 +1424,17 @@ def transisi_task(trigger, args, extra=""):
     ("task_delay", "PEMICU_BUKAN_STARTUP"), ("task_retry", "RETRY_ATAU_SUSULAN"),
     ("task_time", "JADWAL_TIDAK_COCOK"), ("reboot_twice", "BUKAN_SATU_REBOOT"),
     ("config_hash", "CONFIG_HASH_BERBEDA"), ("b22c", "BUKAN_SERI_B22D"),
+    ("check_missing", "URUTAN_LOG"), ("check_unsynced", "CHECK_SYNC"), ("check_extra", "CHECK_SYNC"),
+    ("recheck_boot", "RECHECK_TIDAK_COCOK"), ("recheck_lost", "RECHECK_TIDAK_COCOK"),
+    ("retry_absent", "RETRY_TIDAK_SESUAI"), ("retry_extra", "RETRY_TIDAK_SESUAI"),
+    ("retry_order", "URUTAN_LOG"), ("retry_lost", "RETRY_TIDAK_SESUAI"),
+    ("confirm_offset", "OFFSET_CSV_TIDAK_COCOK"), ("recheck_differs", "OFFSET_CSV_TIDAK_COCOK"),
+    ("errors_missing", "RETRY_TANPA_ERRORS_LOG"), ("errors_twice", "RETRY_GAGAL"), ("errors_corrupt", "ERRORS_LOG_INVALID"),
+    ("cross_header", "CEK_SILANG_TIDAK_LENGKAP"), ("cross_no_post", "CEK_SILANG_TIDAK_LENGKAP"),
+    ("cross_one_server", "CEK_SILANG_TIDAK_LENGKAP"), ("cross_stale", "CEK_SILANG_BERHENTI"),
+    ("cross_corrupt", "CEK_SILANG_INVALID"), ("cross_truncated", "CEK_SILANG_TERPOTONG"),
+    ("reboot_args", "AKSI_TIDAK_COCOK"), ("reboot_in_tree", "SKRIP_REBOOT_DI_WORKTREE"),
+    ("reboot_hash", "SKRIP_REBOOT_HASH_BERBEDA"),
 ])
 def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error):
     monkeypatch.setenv("COMPUTERNAME", "B22D")
@@ -1466,20 +1478,36 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
            f'{stamp},{boot},"{peer}",{case != "li"},{first}\n')
     if case != "single_post":
         raw += f'2020-01-01T00:07:18.0000000Z,{boot},"time.windows.com,0x9",True,-0.063700\n'
+    if case == "cross_stale":  # Seri utama terus bertambah, cek silang tertinggal 648 s.
+        raw += f'2020-01-01T00:12:18.0000000Z,{boot},"time.windows.com,0x9",True,0.001000\n'
+    if case == "csv_quoted":
+        raw = raw.replace(pre[0], f'"{pre[0]}"', 1)
     if case == "csv_multiline":
         raw = raw.replace(f'{boot},"time', f'{boot},"ti\nme', 1)
     series = ev / "clock-series-B22D.csv"
     if case != "csv_missing":
         series.write_bytes(raw.encode())
-    recheck = {"replay_b22c": "0.978997", "recheck_high": "0.978997", "retry_unmeasured": "OFFSET_UNMEASURED"}.get(case, "0.001")
+    recheck = {"replay_b22c": "0.978997", "recheck_high": "0.978997", "recheck_differs": "0.002"}.get(case, "0.001")
+    retried = case in ("retry_unmeasured", "retry_order", "retry_lost", "errors_missing", "errors_twice")
+    if retried or case == "retry_absent":
+        recheck = "OFFSET_UNMEASURED"
     done = {"append_late": "2020-01-01T00:10:10.5000000Z", "rollback": "2020-01-01T00:02:17.0000000Z"}.get(case, stamp)
-    confirm = f"{stamp} BOOT_CONFIRM boot={boot if case != 'confirm_wrong' else '2020-01-01T00:01:01Z'} offset_csv={first}"
+    confirm = f"{stamp} BOOT_CONFIRM boot={boot if case != 'confirm_wrong' else '2020-01-01T00:01:01Z'} offset_csv={first if case != 'confirm_offset' else '0.002000'}"
     lines = ["2020-01-01T00:01:30.0000000Z START last=2020-01-01T00:00:10.0000000Z "
-             "deadline=2020-01-01T00:10:10.0000000Z budget_ticks=5200000000",
-             "2020-01-01T00:02:17.0000000Z CHECK source=time.windows.com,0x9 LI=0 synced=True",
-             f"2020-01-01T00:02:17.5000000Z RECHECK source=time.windows.com,0x9 LI=0 synced=True boot={boot} offset_s={recheck}"]
-    if case == "retry_unmeasured":
-        lines.append(f"{stamp} RETRY_OFFSET peer=time.windows.com offset_s=0.001")
+             "deadline=2020-01-01T00:10:10.0000000Z budget_ticks=5200000000"]
+    checks = {"check_missing": [], "check_unsynced": ["False"], "check_extra": ["True", "True"],
+              "check_pending": ["False", "False", "True"]}.get(case, ["True"])
+    lines += [f"2020-01-01T00:02:1{5 + i}.0000000Z CHECK source=time.windows.com,0x9 LI=0 synced={c}" for i, c in enumerate(checks)]
+    lines.append(f"2020-01-01T00:02:17.5000000Z RECHECK source=time.windows.com,0x9 LI=0 synced={case != 'recheck_lost'} "
+                 f"boot={boot if case != 'recheck_boot' else '2020-01-01T00:01:01Z'} offset_s={recheck}")
+    if retried or case == "retry_extra":
+        pair = [f"{stamp} RETRY_OFFSET peer=time.windows.com offset_s=0.001",
+                f"{stamp} RETRY source=time.windows.com,0x9 LI=0 synced={case != 'retry_lost'}"]
+        lines += pair[::-1] if case == "retry_order" else pair
+    if retried and case != "errors_missing" or case == "errors_corrupt":
+        unmeasured = "2020-01-01T00:02:17.6000000Z OFFSET_UNMEASURED peer=time.windows.com attempt="
+        Path(f"{series}.errors.log").write_text({"errors_twice": f"{unmeasured}1\n{unmeasured}2\n",
+                                                 "errors_corrupt": "rusak\n"}.get(case, f"{unmeasured}1\n"))
     if case == "confirm_order":
         lines.insert(1, confirm)
     elif case != "confirm_missing":
@@ -1487,9 +1515,18 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     if case != "append_missing":
         lines.append(f"{done} APPEND utc={stamp} boot={boot} elapsed_ticks=480000000")
     Path(f"{series}.lanjut.log").write_bytes(("\n".join(lines) + "\n").encode())
-    logged = {"age_edge": "20.0000000", "age_stale": "20.0000001", "age_negative": "09.9999999"}.get(case, "11.0000000")
+    logged = {"age_edge": "20.0000000", "age_stale": "20.0000001", "age_negative": "09.9999999", "age_zero": "10.0000000"}.get(case, "11.0000000")
     Path(f"{series}.reboot.log").write_text(f"2020-01-01T00:00:{logged}Z last=2020-01-01T00:00:10.0000000Z\n" * (1 + (case == "reboot_twice")))
-    (ev / "clock-crosscheck.csv").write_text("utc,boot_utc,server,offset_s,raw\n")
+    cross = "utc,boot_utc,server,offset_s,raw\n"
+    for u in ("2019-12-31T23:59:00.0000000Z", "2020-01-01T00:01:30.0000000Z"):
+        for server in ("time.windows.com", "pool.ntp.org"):
+            if (case == "cross_header" or case == "cross_no_post" and u.startswith("2020")
+                    or case == "cross_one_server" and server == "pool.ntp.org"):
+                continue
+            cross += f'{u},{u},{server},{"" if case == "cross_unmeasured" else "+0.0010000"},"Tracking, {server}"\n'
+    if case == "cross_corrupt":
+        cross = cross.replace("+0.0010000", "0,001", 1)
+    (ev / "clock-crosscheck.csv").write_bytes(cross.encode()[:-1 if case == "cross_truncated" else None])
 
     exe = "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File"
     cmds = [f'{exe} "{scripts / "Measure-QuantLabClock.ps1"}" -ConfigPath "{cfg}" -Hours 30 -IntervalSeconds 300 -Lanjut',
@@ -1527,10 +1564,15 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     # Log reboot 00:00:11Z tepat 360 s, atau 360 s + 1 tick, sesudah jadwal.
     plan = {"wait_edge": "2019-12-31T23:54:11Z", "wait_late": "2019-12-31T23:54:10.9999999Z"}.get(case, "2020-01-01T00:00:00Z")
     at = plan if case.startswith("wait_") else at
+    tools = here if case == "reboot_in_tree" else tmp_path / "tools"
+    tools.mkdir(exist_ok=True)
+    reboot = tools / "Reboot-B22d.ps1"
+    reboot.write_text("# skrip reboot sintetis\n")
+    reboot_args = f'-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{reboot}"' + (" -Paksa" if case == "reboot_args" else "")
     fixture = tmp_path / "fixture.json"
     fixture.write_text(json.dumps({"events": events, "procs": procs, "tasks": {
         "QuantLab-B22d-Lanjut": transisi_task(f"<BootTrigger>{delay}</BootTrigger>", launch, retry),
-        "QuantLab-B22d-Reboot": transisi_task(f"<TimeTrigger><StartBoundary>{at}</StartBoundary></TimeTrigger>", "x")}}))
+        "QuantLab-B22d-Reboot": transisi_task(f"<TimeTrigger><StartBoundary>{at}</StartBoundary></TimeTrigger>", reboot_args)}}))
     if case == "guard_missing":
         (here / "Assert-B22RebootSeries.ps1").unlink()
     if case == "guard_empty":
@@ -1538,8 +1580,9 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     driver = tmp_path / "driver.ps1"
     driver.write_text(TRANSISI_MOCK.replace("'2020-01-01T00:00:00Z'", f"'{plan}'"))
     sha = "0" * 64 if case == "config_hash" else hashlib.sha256(cfg.read_bytes()).hexdigest()
+    reboot_sha = "0" * 64 if case == "reboot_hash" else hashlib.sha256(reboot.read_bytes()).hexdigest()
     before = {p.name: p.read_bytes() for p in ev.iterdir()}
-    rc, out = run_ps(tmp_path, driver, tool, fixture, cfg, sha, engine=b22_shell)
+    rc, out = run_ps(tmp_path, driver, tool, fixture, cfg, sha, reboot_sha, engine=b22_shell)
 
     assert {p.name: p.read_bytes() for p in ev.iterdir() if p.is_file()} == before  # Sumber tidak berubah.
     if error is None:
@@ -1547,7 +1590,7 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
         folder, = ev.glob("verifikasi-*")
         assert (folder / series.name).read_bytes() == raw.encode()
         hashes = (folder / "hash.txt").read_text()
-        assert hashlib.sha256(raw.encode()).hexdigest() in hashes and "Transisi-B22d.ps1" in hashes
+        assert hashlib.sha256(raw.encode()).hexdigest() in hashes and "Transisi-B22d.ps1" in hashes and "Reboot-B22d.ps1" in hashes
         assert (folder / "verifikasi.log").read_text().count("OK_INTERIM") == 1
         return
     assert rc != 0 and error in out and "_OK" not in out, out

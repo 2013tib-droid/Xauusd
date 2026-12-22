@@ -79,7 +79,7 @@ $ErrorActionPreference = 'Stop'
 
    Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
    [`Transisi-B22d.ps1`](Transisi-B22d.ps1) `-Langkah Verifikasi` menjalankan
-   seluruh langkah ini dengan `-ConfigPath`, `-ConfigSha256` dan `-RebootUtc`
+   langkah ini dan pemeriksaan berkas langkah 3–4 dengan `-ConfigPath`, `-ConfigSha256`, `-RebootScriptSha256` dan `-RebootUtc`
    (jadwal UTC berakhiran Z). Alat ini belum disetujui untuk operasi. Lihat
    [batas dan prasyaratnya](B22D_BLOCKER_20261222.md). Skrip Transisi B22c
    tidak memanggil guard. Abaikan OK-nya untuk B22d. Guard tidak menerbitkan OK, memeriksa satu

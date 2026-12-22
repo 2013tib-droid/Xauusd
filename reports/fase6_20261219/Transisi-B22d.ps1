@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory = $true)][ValidateSet('Verifikasi')][string]$Langkah,
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$ConfigSha256,
+    [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$RebootScriptSha256,
     [Parameter(Mandatory = $true)][string]$RebootUtc
 )
 $ErrorActionPreference = 'Stop'
@@ -22,8 +23,9 @@ function Baca-Utc([string]$Nilai) {
 }
 
 # Kumpulkan semua alasan. Satu alasan saja sudah menutup jalur OK di akhir.
-function Periksa([string]$Nama, [scriptblock]$Blok) {
-    try { & $Blok } catch { $alasan.Add("$Nama $($_.Exception.Message)") }
+# Nama parameter tidak boleh menutupi variabel yang dipakai di dalam blok.
+function Periksa([string]$LabelPeriksa, [scriptblock]$BlokPeriksa) {
+    try { & $BlokPeriksa } catch { $alasan.Add("$LabelPeriksa $($_.Exception.Message)") }
 }
 
 function Hash-Byte([byte[]]$Isi, [int]$Panjang) {
@@ -64,12 +66,24 @@ function Cari-Event([string]$Provider, [int]$Id, [string]$Dari, [string]$Sampai)
     @(Get-WinEvent -LogName 'System' -FilterXPath $x -ErrorAction Stop)
 }
 
+function Baca-Errors {
+    $p = "$snapshot.errors.log"
+    if (-not (Test-Path -LiteralPath $p)) { return }
+    $peer = [regex]::Escape((($cfg.Time.NtpServers -split '\s+')[0] -split ',')[0])
+    foreach ($b in @([IO.File]::ReadAllText($p) -split '\r?\n' | Where-Object { $_ })) {
+        if ($b -cnotmatch "^(\S+) OFFSET_UNMEASURED peer=$peer attempt=([12])$") { throw 'ERRORS_LOG_INVALID' }
+        $ke = [int]$Matches[2]
+        [pscustomobject]@{ Utc = Baca-Utc $Matches[1]; Ke = $ke }
+    }
+}
+
 function Baca-Tugas([string]$Nama) {
     $t = ([xml](Export-ScheduledTask -TaskName $Nama -ErrorAction Stop)).Task
     if (@($t.Actions.ChildNodes).Count -ne 1 -or -not $t.Actions.Exec -or @($t.Triggers.ChildNodes).Count -ne 1) { throw 'AKSI_ATAU_PEMICU_TIDAK_TUNGGAL' }
     if ($t.Settings.MultipleInstancesPolicy -ne 'IgnoreNew') { throw 'BUKAN_IGNORENEW' }
     if ($t.Settings.RestartOnFailure -or $t.Settings.StartWhenAvailable -eq 'true') { throw 'RETRY_ATAU_SUSULAN_AKTIF' }
     if ($t.Principals.Principal.LogonType -ne 'S4U' -or $t.Principals.Principal.RunLevel -ne 'HighestAvailable') { throw 'PRINCIPAL_BUKAN_S4U_HIGHEST' }
+    if ($t.Actions.Exec.Command -notmatch '\\WindowsPowerShell\\v1\.0\\powershell\.exe$') { throw 'AKSI_TIDAK_COCOK' }
     $t
 }
 
@@ -146,6 +160,32 @@ try {
                 $x = [double]::Parse($Matches[1], $culture)
                 if ([double]::IsNaN($x) -or [double]::IsInfinity($x) -or [Math]::Abs($x) -ge $batas) { throw "OFFSET_LOG_DI_LUAR_AMBANG $x" }
             }
+
+            # Urutan tulisan Measure -Lanjut: CHECK sampai sync, RECHECK, satu retry hanya bila offset tak terukur.
+            $urut = @($baris | ForEach-Object { ($_ -split ' ')[1] }) -join ' '
+            if ($urut -cnotmatch '^START( CHECK)+ RECHECK( RETRY_OFFSET RETRY)? BOOT_CONFIRM APPEND$') { throw "URUTAN_LOG_TIDAK_SESUAI $urut" }
+            $ulang = [bool]$Matches[2]
+            $cek = @($baris | Where-Object { $_ -match '^\S+ CHECK ' })
+            for ($n = 0; $n -lt $cek.Count; $n++) {
+                if ($cek[$n] -cnotmatch " synced=$($n -eq $cek.Count - 1)$") { throw 'CHECK_SYNC_TIDAK_SESUAI' }
+            }
+            $recheck = @($ukur | Where-Object { $_ -match '^\S+ RECHECK ' })[0]
+            if ($recheck -cnotmatch ' synced=True boot=(\S+) offset_s=(\S+)$' -or (Baca-Utc $Matches[1]).UtcDateTime -ne $e12) { throw 'RECHECK_TIDAK_COCOK' }
+            $akhir = $Matches[2]
+            if ($ulang -ne ($akhir -ceq 'OFFSET_UNMEASURED')) { throw 'RETRY_TIDAK_SESUAI' }
+            if ($ulang) {
+                if (@($baris | Where-Object { $_ -cmatch '^\S+ RETRY .* synced=True$' }).Count -ne 1) { throw 'RETRY_TIDAK_SESUAI' }
+                $hasil = @($ukur | Where-Object { $_ -match '^\S+ RETRY_OFFSET ' })[0]
+                $akhir = ($hasil -split ' offset_s=')[1]
+                # Measure mencatat percobaan pertama di errors.log di antara RECHECK dan RETRY_OFFSET.
+                $dariUlang = Baca-Utc ($recheck -split ' ')[0]; $sampaiUlang = Baca-Utc ($hasil -split ' ')[0]
+                $gagal = @(Baca-Errors | Where-Object { $_.Ke -eq 1 -and $_.Utc -ge $dariUlang -and $_.Utc -le $sampaiUlang })
+                if ($gagal.Count -ne 1) { throw 'RETRY_TANPA_ERRORS_LOG' }
+            }
+            if ($akhir -cne 'OFFSET_UNMEASURED') { $akhir = [double]::Parse($akhir, $culture).ToString('0.000000', $culture) }
+            $pertama = @(Import-Csv -LiteralPath $snapshot | Where-Object { (Baca-Utc $_.boot_utc).UtcDateTime -eq $e12 })[0]
+            $tertulis = ($konfirmasi[0] -split ' offset_csv=')[1]
+            if ($tertulis -cne $akhir -or $tertulis -cne $pertama.offset_s) { throw "OFFSET_CSV_TIDAK_COCOK log=$tertulis ukur=$akhir csv=$($pertama.offset_s)" }
         }
 
         Periksa 'REBOOT_LOG' {
@@ -160,6 +200,27 @@ try {
             if ($umur -lt 0 -or $umur -gt 100000000) { throw "UMUR_SAMPEL_PRA_REBOOT ticks=$umur" }
             $mulai = @([IO.File]::ReadAllText($resumeSnapshot) -split '\r?\n' | Where-Object { $_ -match '^\S+ START last=' })
             if ($mulai.Count -ne 1 -or $mulai[0] -notmatch ' last=(\S+) ' -or (Baca-Utc $Matches[1]) -ne (Baca-Utc $akhir)) { throw 'SAMPEL_PRA_REBOOT_TIDAK_COCOK' }
+        }
+
+        # Cek silang bukan bagian V1b: offsetnya tidak dinilai, hanya keutuhan dan kelanjutannya.
+        Periksa 'CEK_SILANG' {
+            $teks = [IO.File]::ReadAllText((Join-Path $dst 'clock-crosscheck.csv'))
+            if (-not $teks.EndsWith("`n")) { throw 'CEK_SILANG_TERPOTONG' }
+            $baris = @($teks.Substring(0, $teks.Length - 1) -split '\r?\n')
+            if ($baris[0] -cne 'utc,boot_utc,server,offset_s,raw') { throw 'CEK_SILANG_INVALID header' }
+            $ada = @{}
+            for ($n = 1; $n -lt $baris.Count; $n++) {
+                if ($baris[$n] -cnotmatch '^([^,"]+),([^,"]+),(time\.windows\.com|pool\.ntp\.org),([+-]\d+\.\d+)?,"[^"]*"$') { throw "CEK_SILANG_INVALID row=$n" }
+                $utc = $Matches[1]; $boot = $Matches[2]; $server = $Matches[3]
+                $null = Baca-Utc $boot
+                $ada["$server $((Baca-Utc $utc).UtcDateTime -gt $e12)"] = Baca-Utc $utc
+            }
+            if ($ada.Count -ne 4) { throw 'CEK_SILANG_TIDAK_LENGKAP perlu kedua server sebelum dan sesudah boot' }
+            # CSV utama disalin lebih dulu, jadi cek silang tidak boleh tertinggal lebih dari dua interval.
+            $utama = Baca-Utc (Import-Csv -LiteralPath $snapshot | Select-Object -Last 1).utc
+            foreach ($server in 'time.windows.com', 'pool.ntp.org') {
+                if ($ada["$server True"] -lt $utama.AddSeconds(-600)) { throw "CEK_SILANG_BERHENTI $server" }
+            }
         }
 
         # Satu pasangan proses: perintah persis, PID sama dengan jalan.log sesudah boot ini.
@@ -188,8 +249,11 @@ try {
         }
     }
 
+    # attempt=2 berarti retry gagal dan CSV berisi penanda. Itu bukan sampel sah.
+    Periksa 'ERRORS_LOG' { if (@(Baca-Errors | Where-Object { $_.Ke -eq 2 }).Count) { throw 'RETRY_GAGAL' } }
+
     Periksa 'JADWAL' {
-        $awal = Baca-Utc (([IO.File]::ReadAllText($snapshot) -split '\r?\n')[1] -split ',')[0]
+        $awal = Baca-Utc (Import-Csv -LiteralPath $snapshot | Select-Object -First 1).utc
         if ($reboot -lt $awal.AddHours(1) -or $reboot -gt $awal.AddHours(3)) { throw "JADWAL_DI_LUAR_1_3_JAM awal=$($awal.ToString('o', $culture))" }
     }
     Periksa 'TASK_LANJUT' {
@@ -197,13 +261,19 @@ try {
         $b = $t.Triggers.ChildNodes[0]
         if ($b.LocalName -ne 'BootTrigger' -or $b.Delay -or $b.Repetition) { throw 'PEMICU_BUKAN_STARTUP_TANPA_DELAY' }
         $arg = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -Mode Lanjut' -f (Join-Path $PSScriptRoot 'Lanjut-SeriJam-B22d.ps1')
-        if ($t.Actions.Exec.Command -notmatch '\\WindowsPowerShell\\v1\.0\\powershell\.exe$' -or $t.Actions.Exec.Arguments -ine $arg) { throw 'AKSI_TIDAK_COCOK' }
+        if ($t.Actions.Exec.Arguments -ine $arg) { throw 'AKSI_TIDAK_COCOK' }
     }
     Periksa 'TASK_REBOOT' {
-        $b = (Baca-Tugas 'QuantLab-B22d-Reboot').Triggers.ChildNodes[0]
+        $t = Baca-Tugas 'QuantLab-B22d-Reboot'
+        $b = $t.Triggers.ChildNodes[0]
         if ($b.LocalName -ne 'TimeTrigger' -or $b.Repetition) { throw 'PEMICU_BUKAN_SEKALI' }
         # StartBoundary tanpa offset berarti waktu lokal host.
         if ([DateTimeOffset]::Parse($b.StartBoundary, $culture) -ne $reboot) { throw 'JADWAL_TIDAK_COCOK' }
+        if ($t.Actions.Exec.Arguments -notmatch '^-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "([^"]+[\\/]Reboot-B22d\.ps1)"$') { throw 'AKSI_TIDAK_COCOK' }
+        $skrip = [IO.Path]::GetFullPath($Matches[1])
+        if ($skrip.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'SKRIP_REBOOT_DI_WORKTREE' }
+        Salin-Bukti $skrip
+        if ((Get-FileHash -LiteralPath (Join-Path $dst 'Reboot-B22d.ps1') -Algorithm SHA256).Hash -ne $RebootScriptSha256) { throw 'SKRIP_REBOOT_HASH_BERBEDA' }
     }
 
     # Guard #195 di proses yang sama, sebelum satu-satunya OK. Exception langsung ke catch luar.
