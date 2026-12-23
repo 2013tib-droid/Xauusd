@@ -4,6 +4,43 @@
 VPS atau menjalankan Nilai. Feature freeze berlaku. S15, V0a, L8, pilot,
 historical backtest dan trading tetap HOLD/NO-GO.
 
+## Metode dan alat operasi (23 Desember 2026)
+
+Metode sudah diputuskan: [USULAN_METODE_B22D revisi 2](USULAN_METODE_B22D_20261223.md).
+M-A (V1b asli) jalur utama, M-B (pelonggaran owner) cadangan. Bagian "Keputusan pengukuran"
+di bawah adalah latar sebelum keputusan itu. Pada M-B, plafon 1,0 s menggantikan
+0,1 s hanya untuk sampel jendela sebelum sampel terakhirnya.
+
+[`Seri-B22d.ps1`](Seri-B22d.ps1) menjalankan urutan di bawah dan menggantikan blok perintah manual.
+**Alat ini belum direview IQA dan belum pernah dijalankan di VPS.** Memiliki alat bukan izin memakainya.
+
+**Persiapan sebelum persetujuan, tanpa memulai seri.**
+1. Worktree bersih `C:\QuantLab\wt-b22d` (detached) pada SHA merge yang disetujui.
+2. `C:\QuantLab\config\vps.config.b22d.psd1`: salinan config B22c, hanya `evidence\b22c` diganti `evidence\b22d`.
+3. Isi salinan [contoh pra-registrasi](pra-registrasi-b22d.example.psd1) di luar worktree. Jadwal reboot
+   harus 1–3 jam sesudah Pasang, jadi Pasang dijalankan dalam jendela waktu yang cocok dengan jadwal itu.
+4. IQA dan owner menyetujui SHA-256 berkas itu secara tertulis. Mengubah isinya berarti meminta persetujuan baru.
+
+~~~powershell
+$alat = 'C:\QuantLab\wt-b22d\reports\fase6_20261219\Seri-B22d.ps1'
+$pra = @{ PraRegistrasi = 'C:\QuantLab\config\pra-registrasi-b22d.psd1'; PraRegistrasiSha256 = '<hash yang disetujui>' }
+& $alat -Langkah Pasang @pra -IzinOwner -PersetujuanIqa '<tautan komentar>' -PersetujuanOwner '<tautan komentar>'
+~~~
+
+| Langkah | Kapan | Yang dilakukan |
+|---|---|---|
+| `Pasang` | Sekali, sesudah semua persetujuan | Memeriksa semua prasyarat, membekukan pra-registrasi, memulai seri, memeriksa sampel pertama |
+| `Tugas` | Segera sesudah Pasang | Mendaftarkan task lanjut, mengujinya (`SUDAH_JALAN`), lalu memasang skrip dan task reboot |
+| `Verifikasi` | Sesudah reboot. M-A: sampel kedua pascaboot. **M-B: sampel pertama sesudah T0 + 600 s** | Memanggil `Transisi-B22d.ps1`, baca-saja |
+| `Salin` | Baris terakhir ≥ baris pertama + 24 jam | Satu salinan formal ber-hash |
+| `Nilai` | Sekali | Validator dengan metode dari pra-registrasi. Exit 2 berarti AUTO-FAIL |
+| `Tutup` | Sesudah disposisi IQA dan izin owner | Menonaktifkan task, menghentikan hanya proses B22d, mengarsipkan |
+
+Bila `Pasang` atau `Tugas` gagal di tengah jalan, alat berhenti tanpa membersihkan. Jangan mengulang.
+Laporkan ke IQA dan owner, karena satu keputusan hanya berlaku untuk satu seri. `REBOOT_ABORT`, `NO_FRESH_SAMPLE`
+dan alasan lain di `state\b22d\reboot-gagal.log` berarti reboot tidak terjadi dan jadwal tidak boleh digeser.
+Pemeriksaan manual di [B22D_BLOCKER §3](B22D_BLOCKER_20261222.md) tetap wajib dan hanya bisa menggagalkan.
+
 ## Keputusan pengukuran
 
 Basis main `a015f6b`, [PR #194](https://github.com/2013tib-droid/Xauusd/pull/194)
@@ -41,8 +78,8 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
 
 1. Tunggu disposisi IQA dan owner atas B22c, penutupan terpisah yang sah,
    persetujuan metode dan kode, merge, serta izin eksplisit seri dan reboot.
-   Jangan pakai skrip transisi host atau launcher B22c langsung untuk B22d.
-   Keduanya masih khusus seri lama. Tahan bila alat B22d belum ditinjau.
+   Jangan pakai skrip transisi host atau launcher B22c untuk B22d. Tahan bila
+   alat B22d belum ditinjau IQA.
 2. Ikuti prasyarat [B22c](RUNBOOK_B22C.md) dengan worktree bersih pada SHA
    yang disetujui, konfigurasi salinan yang hanya mengganti Paths.Evidence,
    direktori lokal baru kosong tanpa tautan dan identitas B22d terisolasi.

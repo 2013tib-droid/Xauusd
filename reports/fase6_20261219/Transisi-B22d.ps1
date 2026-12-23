@@ -1,5 +1,5 @@
 # Alat Transisi khusus B22d. Hanya langkah Verifikasi pascareboot (RUNBOOK_B22D langkah 5).
-# Pasang, Tugas, Salin formal, Nilai dan Tutup sengaja tidak ada: metode, SHA dan izinnya belum disetujui.
+# Pasang, Tugas, Salin formal, Nilai dan Tutup ada di Seri-B22d.ps1, yang juga memanggil alat ini.
 # Host hanya dibaca. Satu-satunya tulisan adalah folder salinan baru di Paths.Evidence.
 # OK interim bukan PASS V1b. Setiap kegagalan: exit 1, tanpa OK, alasan di verifikasi.log dan stderr.
 param(
@@ -7,13 +7,15 @@ param(
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$ConfigSha256,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$RebootScriptSha256,
-    [Parameter(Mandatory = $true)][string]$RebootUtc
+    [Parameter(Mandatory = $true)][string]$RebootUtc,
+    # M-A = V1b asli. M-B = pelonggaran yang diputuskan owner (#205, 7974512984).
+    [ValidateSet('M-A', 'M-B')][string]$Metode = 'M-A'
 )
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
 # SHA-256 Assert-B22RebootSeries.ps1 dengan akhir baris LF. Guard sukses tanpa keluaran,
 # jadi berkas kosong atau versi lain harus ditolak sebelum dipanggil.
-$guardSha = 'b6e1d549f3772b30e6051b9188ab5832e4f0ddc33b3f708d66cb3a8f40891017'
+$guardSha = '53f0276d7e0ca7aceaa89e54f137f55e4778d250283ef33082234fc326d59a4f'
 $alasan = New-Object 'Collections.Generic.List[string]'
 $dst = $null
 
@@ -151,7 +153,9 @@ try {
             if ($i + 1 -ge $baris.Count -or $baris[$i + 1] -notmatch '^\S+ APPEND ') { throw 'BOOT_CONFIRM_BUKAN_TEPAT_SEBELUM_APPEND' }
 
             # Offset presisi penuh. CSV enam desimal atau galat berikutnya tidak boleh menyembunyikannya.
-            $batas = [Math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)
+            # Pada M-B kedua nilai ini selalu berada di jendela pemulihan, jadi plafonnya 1,0 s.
+            # Sampel terakhir di jendela tetap diuji guard terhadap ambang asli.
+            $batas = $(if ($Metode -eq 'M-B') { 1.0 } else { [Math]::Min(0.1, [double]$cfg.Time.TargetOffsetS) })
             $ukur = @($baris | Where-Object { $_ -match '^\S+ (RECHECK|RETRY_OFFSET) ' })
             if (-not @($ukur | Where-Object { $_ -match '^\S+ RECHECK ' }).Count) { throw 'RECHECK_HILANG' }
             foreach ($u in $ukur) {
@@ -279,14 +283,14 @@ try {
     # Guard #195 di proses yang sama, sebelum satu-satunya OK. Exception langsung ke catch luar.
     if ($null -eq $e12) { throw 'GUARD_TIDAK_DIJALANKAN Event 12 tidak sah' }
     $global:LASTEXITCODE = 0
-    $keluaran = @(& $guard -ConfigPath $ConfigPath -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc $e12Teks)
+    $keluaran = @(& $guard -ConfigPath $ConfigPath -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc $e12Teks -Metode $Metode)
     if ($LASTEXITCODE -ne 0 -or $keluaran.Count) { throw 'GUARD_TIDAK_BERSIH' }
     if ($alasan.Count) { throw 'PEMERIKSAAN_WRAPPER_GAGAL' }
 
     $hash = @(Get-ChildItem -LiteralPath $dst -File | Sort-Object Name) + @($PSCommandPath, $guard, $cross, $measure | ForEach-Object { Get-Item -LiteralPath $_ }) |
         ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name }
     [IO.File]::WriteAllLines((Join-Path $dst 'hash.txt'), [string[]]$hash)
-    $ok = "VERIFIKASI_B22D_OK_INTERIM event12=$e12Teks (bukan PASS V1b)"
+    $ok = "VERIFIKASI_B22D_OK_INTERIM metode=$Metode event12=$e12Teks (bukan PASS V1b)"
     [IO.File]::WriteAllText((Join-Path $dst 'verifikasi.log'), [DateTime]::UtcNow.ToString('o') + " $ok" + [Environment]::NewLine)
     Write-Output $ok
 } catch {

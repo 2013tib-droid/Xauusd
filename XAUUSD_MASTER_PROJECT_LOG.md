@@ -1,11 +1,19 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.21 | Updated: 22 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.22 | Updated: 23 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**23 Desember 2026 · v2.22 · B22c ditutup, alat B22d dengan metode M-B siap direview · NO-GO.** Basis `main` `cc38eb8`, ditambah isi [#204](https://github.com/2013tib-droid/Xauusd/pull/204) (v2.21) dan [#205](https://github.com/2013tib-droid/Xauusd/pull/205) yang belum merged. Nomor v2.20 dipakai [#200](https://github.com/2013tib-droid/Xauusd/pull/200).
+
+- **B22c selesai.** Hasil formal [V1b AUTO-FAIL](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7954311999) `OFFSET_INVALID_ATAU_DI_LUAR_AMBANG` (baris 23, +0,978997 s), [diterima IQA](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7969942370) sebagai hasil akhir yang tidak boleh diulang. [Tutup selesai](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7973215411) 23 Des 00:20Z: kedua task nonaktif, tidak ada proses, bukti diarsipkan.
+- **Metode B22d diputuskan.** [IQA](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7973697275): 9 terima, 3 tolak, dengan definisi M-B pengganti. Owner [menerima M-B versi perbaikan](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7974512984) sebagai **pelonggaran V1b dan penerimaan risiko**, bukan perbaikan teknis. M-A (V1b asli, perbaikan jam oleh Helipod) tetap jalur utama. [Batas menunggu Helipod](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7974536161): saat review IQA atas alat M-B selesai.
+- **Alat, hanya di repo.** Validator V1b, guard #195 dan `Transisi-B22d.ps1` mendapat `-Metode M-A|M-B` dengan V1b asli sebagai default. Peluncur, skrip reboot dan [`Seri-B22d.ps1`](reports/fase6_20261219/Seri-B22d.ps1) (Pasang, Tugas, Verifikasi, Salin, Nilai, Tutup) dibuat dan terikat satu pra-registrasi ber-hash. Diuji sintetis saja, tidak pernah dijalankan di VPS.
+- **Butir terbuka untuk IQA dan owner.** Hasil M-B ditulis sebagai `V1b-MB`, sedangkan penilai L8 mensyaratkan `V1b`. Apakah PASS M-B cukup untuk membuka L8 belum diputuskan.
+- Tidak ada operasi VPS, perubahan K2, ambang V1b asli atau hitungan blocker. Berikutnya: IQA mencocokkan teks dan mereview alat, merge, lalu persetujuan pra-registrasi dan izin operasi. B22d, S15, V0a dan L8 HOLD. Pilot, backtest historis dan trading NO-GO. Feature freeze berlaku.
+
 **22 Desember 2026 · v2.21 · Resolusi blocker kritis B22d · NO-GO.** Basis `main` `cc38eb8` (v2.19). Nomor v2.20 dipakai [#200](https://github.com/2013tib-droid/Xauusd/pull/200). Sumber [ringkasan B22D_BLOCKER](reports/fase6_20261219/B22D_BLOCKER_20261222.md), laporan operator VPS 22 Des 09.06 WIB (dicocokkan dengan paket privat, mentah tidak di repo): `UpdateInterval` efektif 100 dari Policy, Event 257 tidak ditemukan, Event 262 ≈0,998 s koreksi bertahap. Pekerjaan hanya di repositori, tanpa akses VPS.
 
 - **Alat Transisi B22d terpisah siap direview.** Paket privat operator diterima, SHA ZIP dan manifest cocok, skrip terpasang tetap `89910C37…153C`. [`Transisi-B22d.ps1`](reports/fase6_20261219/Transisi-B22d.ps1) hanya memuat Verifikasi: salinan ber-hash, Event 12 independen dengan jendela UTC, BOOT_CONFIRM, satu pasangan proses, urutan log pemulihan, cek silang, XML task dan hash skrip reboot, lalu guard #195 sebelum satu-satunya OK interim. Regresi sintetis: 10 kontrol valid dan 64 kasus gagal, termasuk replay B22c, tanpa OK. Hasil PS 5.1 menunggu CI Windows. Skrip B22c tidak diubah. Peluncur dan langkah operasi B22d belum dibuat, menunggu metode dan izin.
