@@ -5,7 +5,7 @@
 | Area | Status | Tindak lanjut |
 |---|---|---|
 | B22c | V1b AUTO-FAIL formal, diterima IQA, seri ditutup 23 Des | Selesai. Tidak dinilai ulang |
-| B22d · metode | M-A utama. M-B (pelonggaran owner) cadangan | Teks dinyatakan cocok oleh IQA. Tutup #205 bila #206 dipakai |
+| B22d · metode | M-A utama. M-B (pelonggaran owner) cadangan | Teks dinyatakan cocok oleh IQA. #205 ditutup sesudah review ulang IQA selesai |
 | B22d · alat | Validator, guard, Transisi, peluncur, reboot dan langkah operasi. Review IQA pertama: belum layak, temuannya sudah diperbaiki. Uji sintetis saja | Review ulang IQA, merge, persetujuan pra-registrasi, izin operasi |
 | B22d · jam awal guest | Menunggu jawaban Helipod, paling lambat sampai review alat selesai | Owner |
 | L8 di bawah M-B | Penilai L8 mensyaratkan V1b asli | Keputusan owner. IQA merekomendasikan tidak otomatis cukup |
@@ -18,7 +18,7 @@ Riwayat:
 
 | Area | Status | Tindak lanjut |
 |---|---|---|
-| B22c | Gagal V1b (baris 23, +0,978997 s). Berjalan tanpa intervensi | Salin/Nilai sekali setelah 22 Des 09:46:00.5685490Z, lalu disposisi IQA dan izin owner untuk Tutup |
+| B22c | Selesai: [V1b AUTO-FAIL](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7954311999) final (baris 23, +0,978997 s), [diterima IQA](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7969942370), [ditutup](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7973215411) 23 Des 00:21Z | Tidak ada. Nilai tidak boleh diulang |
 | B22d · integrasi Transisi | Alat Verifikasi terpisah siap direview, operasi HOLD | CI PS 5.1, review IQA, peluncur B22d sesudah metode disetujui, lalu izin owner |
 | B22d · jam pascaboot | Kandidat U gugur. Query event §3 diperbaiki (UTC+8) | Owner memutuskan pengiriman tiket Helipod |
 | S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
