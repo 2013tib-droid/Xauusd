@@ -71,9 +71,18 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
 ~~~
 
+   Ambil `$event12` dengan jendela UTC sebagai string XPath
+   (`TimeCreated[@SystemTime>='…Z']`), bukan `StartTime` UTC di
+   `-FilterHashtable`. Get-WinEvent membaca nilai itu sebagai waktu lokal dan
+   di host UTC+8 jendelanya bergeser −8 jam. Lihat
+   [§3 pemulihan jam](PEMULIHAN_JAM_B22D.md#3-pemeriksaan-minimum-baca-saja-untuk-operator).
+
    Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
-   Skrip host eksternal belum terintegrasi. Abaikan OK lama dan tahan operasi
-   sampai integrasi diperiksa. Guard tidak menerbitkan OK, memeriksa satu
+   [`Transisi-B22d.ps1`](Transisi-B22d.ps1) `-Langkah Verifikasi` menjalankan
+   langkah ini dan pemeriksaan berkas langkah 3–4 dengan `-ConfigPath`, `-ConfigSha256`, `-RebootScriptSha256` dan `-RebootUtc`
+   (jadwal UTC berakhiran Z). Alat ini belum disetujui untuk operasi. Lihat
+   [batas dan prasyaratnya](B22D_BLOCKER_20261222.md). Skrip Transisi B22c
+   tidak memanggil guard. Abaikan OK-nya untuk B22d. Guard tidak menerbitkan OK, memeriksa satu
    reboot terjadwal dan memerlukan dua sampel pada boot baru. Nilai
    UNCONFIRMED berarti bukti belum cukup. Nilai first_in_limit=TIMEOUT_600S berarti tidak ada
    offset lolos yang teramati sampai batas saat seri sudah mencapai batas.
