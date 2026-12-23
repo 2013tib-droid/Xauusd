@@ -1,11 +1,19 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.22 | Updated: 23 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.23 | Updated: 23 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**23 Desember 2026 · v2.23 · Backtest diagnostik GOLD M15 2020–2022 atas izin owner · semua strategi TIDAK LOLOS §8 · NO-GO.** Basis `main` `a7fea90` (v2.22, [#206](https://github.com/2013tib-droid/Xauusd/pull/206) merged). Laporan [LAPORAN_IQA_DIAGNOSTIK_M15_2020_2022](reports/riset_diagnostik_m15_20261223/LAPORAN_IQA_DIAGNOSTIK_M15_2020_2022.md), draft [#208](https://github.com/2013tib-droid/Xauusd/pull/208).
+
+- **Keputusan owner 23 Des.** B22d ditunda. Pengecualian tertulis atas NO-GO backtest historis, terbatas pada dua hal: (a) unduh GOLD M15 2020–2022 dari MT5 demo di VPS, hanya baca; (b) satu backtest diagnostik. Zona Europe/Athens ditetapkan untuk berkas `fbfe01db…bf9f8`. Pergeseran 1 jam di 2020-W23 diterima untuk run ini saja, dan data tidak ditambal. `biaya_stress` ditetapkan sebagai dasar penilaian §8 **sebelum hasil dilihat**, karena median spread data (≈0,33) di atas spread base (0,25).
+- **Data.** 70905 bar, 2020-01-02 09:00 – 2022-12-30 23:45 jam server; jumlah dan rentang sama dengan acuan berkas lama. `cekdata` memberi BOLEH LANJUT. Algo trading MT5 tetap OFF, dan MT5 ditutup sesudah unduh. Berkas data, manifest dan ringkasan tetap di penyimpanan privat VPS, sesuai `.gitignore`.
+- **Hasil.** `xauusd.diagnostik` dijalankan sekali dengan parameter bawaan. Di `biaya_stress`: breakout 1 trade (PF 0,00), trend 33 trade (PF 0,82, E −0,025R), smc 51 trade (PF 0,39, E −0,262R). Di `base`, PF terbaik 1,20 (breakout, 9 trade). PF dan expectancy gagal di semua strategi; drawdown lolos (maks 11,0%). `--verify` memberi COCOK: digest `dd38d75f…edab`, manifest `775e086d…92b3`.
+- **Temuan untuk IQA.** `metrics.passes()` mensyaratkan ≥ 200 trade tanpa alternatif "12 bulan data", dan memeriksa expectancy dengan `< 0,15`, sedangkan teks §8 berbunyi "> 0,15R". Pergeseran 2020-W23 tidak terjelaskan oleh jeda DST. Jumlah trade di stress jauh lebih kecil daripada di base (belum diselidiki). Disposisi IQA diminta di #208.
+- **Status.** Hasil berlabel DIAGNOSTIK: data NOT QUALIFIED, bukan Phase 04, bukan bukti edge, dan tidak dipakai untuk memilih strategi atau parameter. Tidak ada strategi yang memenuhi syarat forward test demo. Phase 04 dan L5 tetap BLOCKED; hitungan fase dan blocker tidak berubah. B22d (ditunda), S15, V0a, L8 dan pilot HOLD. Trading NO-GO. Feature freeze berlaku.
+
 **23 Desember 2026 · v2.22 · B22c ditutup, review IQA alat B22d (metode M-B) selesai · NO-GO.** Basis `main` `5412293` (v2.21, [#204](https://github.com/2013tib-droid/Xauusd/pull/204) merged), ditambah versi awal [#205](https://github.com/2013tib-droid/Xauusd/pull/205) yang belum merged. Alat dilanjutkan di [#206](https://github.com/2013tib-droid/Xauusd/pull/206). PR kembar #207 [ditutup tanpa merge](https://github.com/2013tib-droid/Xauusd/pull/207#issuecomment-7989389301).
 
 - **B22c selesai.** Hasil formal [V1b AUTO-FAIL](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7954311999) `OFFSET_INVALID_ATAU_DI_LUAR_AMBANG` (baris 23, +0,978997 s), [diterima IQA](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7969942370) sebagai hasil akhir yang tidak boleh diulang. [Tutup selesai](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7973215411) 23 Des 00:21Z: kedua task nonaktif (00:20Z), tidak ada proses, bukti diarsipkan.
@@ -494,6 +502,11 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 23 Dec 2026 — Backtest diagnostik GOLD M15 2020–2022, data VPS (v2.23)
+- Izin owner: unduh M15 2020–2022 lewat MT5 demo (hanya baca) dan satu backtest diagnostik; B22d ditunda. Worktree terpisah `C:\QuantLab\riset\wt` detached di `a7fea9020f2fbc3006cd9aa672c1330276ea4216`, venv sendiri (Python 3.12.10, pandas 3.1.2, numpy 2.5.5, MetaTrader5 5.0.6231). MT5 5.0.0.6415 dimulai portable dengan `[Charts] MaxBars=1000000` saja, lalu ditutup; `Experts Enabled=0` sebelum dan sesudah. Deployment, config, venv dan worktree lain tidak disentuh.
+- Unduh 13:51Z: 70905 bar, SHA-256 `fbfe01db9928cd26e9f5b1d7f8ec78f918941dd96a677ca62a7812a2bccbf9f8`. `cekdata` tanpa zona memilih Europe/Athens (1 minggu meleset, NY+7 11 minggu); dengan `--source-tz Europe/Athens` hasilnya sama. Catatan: 2020-W23, 7 lonjakan (terbesar 2021-08-09 01:45, ≈53× median), spread median 33 / p95 38 point. Run berhenti untuk menunggu keputusan zona owner.
+- `diagnostik` 14:00Z, sekali: SELESAI_DIAGNOSTIK, `rows_kept` 70905 tanpa baris dibuang, manifest SHA-256 `775e086d324fd90abdfef496e328f688542f17a51a255deade5cbcaac54c92b3`, digest `dd38d75f785cd33a2abd4d59eaef03922e603897beae2db6c6a8cc8b9bd3edab`. Ketiga strategi tidak lolos §8 di `biaya_stress` (dasar penilaian) maupun `base`. `--verify` atas permintaan owner: COCOK. Blackout berita tidak diterapkan (B3). Tidak ada data 2023 ke atas, order, task, reboot, resync, perubahan parameter atau run ulang selain verify.
+
 ### 22 Dec 2026 — OSS Acceleration Sprint E–J (v2.20)
 - Owner mengotorisasi persiapan Apache-2.0, pratinjau sintetis dan komunitas, bukan aktivasi atau publikasi. Basis `cc38eb8c76f99e76644bf1929c578c51c671c0b6`. OSS-I/J: [paket aplikasi/adopsi](reports/oss/OSS_IJ_ADOPTION_APPLICATION_20261222.md), bukti referensi OSS-D dan PR yang telah merged; tidak ada pengguna eksternal terverifikasi atau klaim penerimaan. E/F #202 `9670c0e`: lima Markdown, readback 5/5 dan 32 target lokal diperiksa oleh pelaksana. G/H #201 `1c34f75`: dua berkas, readback 2/2 dan 10 target lokal diperiksa oleh pelaksana. Tidak ada eksekusi tes software oleh pelaksana kedua jalur. I/J memeriksa readback tiga berkas dan diff terbatas pada tiga file; CI #200 pada 19e869c lulus. Periksa lagi setiap head baru dan tunggu IQA final. Tidak menambah audit/fitur, hitungan atau izin operasi. Pengujian berikut dilakukan terpisah oleh integrator.
 - Review G/H pada `1c34f751c454d0bd5df54456278086489091ef6c` (Debian 13, Python 3.12.14, Node 22.24.0, pip check lulus). Sesuai panduan, seed hash 0 dan 4242 menghasilkan ringkasan identik 321 candle M15, H1 2/2 lulus. Paritas 12 kasus, 566 transaksi sintetis, 30.000 bar. No-lookahead 4.308 pemeriksaan pada 8.000 bar. Regenerasi tanpa diff. Dua build lokal identik (68 berkas _site, dist dan test-dist). CI [uji](https://github.com/2013tib-droid/Xauusd/actions/runs/50951874657) dan kedua provenance lulus. Build Pages, deploy dan regression dilewati sesuai event. Belum ada SHA rilis atau persetujuan G1–G8.
@@ -1225,6 +1238,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 ## 7. Change log
 | Version | Date | Change |
 |---|---|---|
+| 2.23 | 2026-12-23 | Owner-authorized single diagnostic backtest, GOLD M15 2020–2022 from VPS demo (a7fea90): all three strategies fail §8 under biaya_stress and base; verify reproduces; B22d deferred. Gates and blocker counts unchanged. |
 | 2.20 | 2026-12-22 | Owner OSS E–J preparation; I/J adoption/application evidence; license, publication and acceptance pending. Operational status unchanged. |
 | 1.0 | 2026-12-06 | Initial reconstruction; HDR2 R3 QA closure; consolidated readiness checkpoint; operational gates remain open. |
 
