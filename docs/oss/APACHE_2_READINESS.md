@@ -26,12 +26,12 @@ History has one root commit and 805 commits at the baseline. Commit names are se
 
 | Commit identity | Commits | What must be established |
 | --- | ---: | --- |
-| Repository owner account | 318 | Authority to grant; any employer or client claim |
-| A second GitHub account, separate from the owner account | 220 | Holder identified: the owner stated on 23 December 2026 that this account is theirs. Same authority questions as the owner account |
-| Claude, including the VPS session | 246 | Which account holder ran the sessions, the terms in force, and review for reproduced third-party code |
+| Repository owner account | 318 | Owner stated on 23 December 2026 that all of the work is theirs and no employer, client or other party has a claim |
+| A second GitHub account, separate from the owner account | 220 | Holder identified: the owner stated on 23 December 2026 that this account is theirs. The statement above covers it |
+| Claude, including the VPS session | 246 | Owner stated that all sessions ran from their own accounts. Still open: the terms in force and review for reproduced third-party code |
 | Codex | 21 | Same as above |
 
-The owner's statement resolves who holds the second account; Git cannot verify it independently. By `git blame -w` that account last touched about 48% of lines in `xauusd/`, 49% in `web/`, 43% in `scripts/`, 40% in `tests/`, 41% in `docs/`, and all of `examples/` and `schemas/`. The remaining open items are employer or client claims, the AI-assisted sessions and uncredited third-party snippets. Line share measures the last edit, not authorship or legal ownership.
+The owner's statement resolves who holds the second account; Git cannot verify it independently. By `git blame -w` that account last touched about 48% of lines in `xauusd/`, 49% in `web/`, 43% in `scripts/`, 40% in `tests/`, 41% in `docs/`, and all of `examples/` and `schemas/`. These are owner statements, not independently verified evidence. The remaining open items are the AI service terms and uncredited third-party snippets. Line share measures the last edit, not authorship or legal ownership.
 
 ## 3. Attribution inventory
 
@@ -65,9 +65,11 @@ No GitHub release, tag, artifact, external submission, or license activation fol
 
 ## 5. Owner decisions
 
-1. **Answered 23 December 2026:** the second GitHub account belongs to the owner.
-2. Confirm that no employer, client or other party has a claim on your contributions from either account, and which account ran the AI-assisted sessions.
-3. Confirm the scope: which paths are included, and that `reports/`, `qa/` and `news/` stay excluded.
-4. Choose the copyright-holder name to publish.
-5. Choose a private security channel. GitHub private vulnerability reporting was **disabled** when checked on 22 December 2026.
-6. Only after 2–5 and independent review: approve or reject Apache-2.0 for one exact SHA, scope and text.
+Answers given by the owner on 23 December 2026. They set the proposal and grant nothing.
+
+1. **Second GitHub account:** belongs to the owner.
+2. **Other claims:** none from an employer, client or other party. All AI-assisted sessions ran from the owner's accounts.
+3. **Proposed scope:** code, tests and `docs/`. `reports/`, `qa/`, `news/` and historical data stay excluded. Unresolved items in section 1 still have to be cleared or excluded.
+4. **Copyright-holder name:** `2013tib-droid`.
+5. **Security channel:** GitHub private vulnerability reporting. **Not active yet:** it was still disabled when checked on 23 December 2026, and the owner has to enable it.
+6. **Open — final approval:** after the channel is enabled and an independent review is complete, approve or reject Apache-2.0 for one exact SHA, scope and text.
