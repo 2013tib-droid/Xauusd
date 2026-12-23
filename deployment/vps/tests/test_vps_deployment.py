@@ -1364,3 +1364,246 @@ function Get-WinEvent {
     assert (rc != 0) == bool(errors), (out, log)
     for error in errors:
         assert error in out, (out, log)
+
+
+# Alat Transisi B22d yang sebenarnya, dengan event, proses dan task palsu. Tanpa sumber daya host.
+TRANSISI_MOCK = r"""
+param($Tool, $Fixture, $Config, $Sha, $RebootSha)
+$fx = Get-Content -LiteralPath $Fixture -Raw | ConvertFrom-Json
+function Get-WinEvent {
+    [CmdletBinding()] param($LogName, $FilterXPath, $MaxEvents)
+    if ($LogName -ne 'System' -or $FilterXPath -notmatch "EventID=(\d+)") { throw 'QUERY_TAK_DIKENAL' }
+    $id = [int]$Matches[1]
+    $hits = @($fx.events | Where-Object { $_.id -eq $id } | ForEach-Object {
+        # Kind=Local seperti EventRecord asli.
+        [pscustomobject]@{ TimeCreated = [DateTimeOffset]::Parse($_.at.Substring(1)).LocalDateTime }
+    } | Sort-Object TimeCreated -Descending)
+    if ($FilterXPath -match "SystemTime>='([^']+)' and @SystemTime<='([^']+)'") {
+        $a = [DateTimeOffset]::Parse($Matches[1]).UtcDateTime; $b = [DateTimeOffset]::Parse($Matches[2]).UtcDateTime
+        $hits = @($hits | Where-Object { $u = $_.TimeCreated.ToUniversalTime(); $u -ge $a -and $u -le $b })
+    }
+    if (-not $hits.Count) { throw 'NoMatchingEventsFound' }
+    if ($MaxEvents) { $hits | Select-Object -First $MaxEvents } else { $hits }
+}
+function Get-CimInstance { [CmdletBinding()] param($ClassName, $Filter) $fx.procs }
+function Export-ScheduledTask { [CmdletBinding()] param($TaskName) $fx.tasks.$TaskName }
+& $Tool -Langkah Verifikasi -ConfigPath $Config -ConfigSha256 $Sha -RebootScriptSha256 $RebootSha -RebootUtc '2020-01-01T00:00:00Z'
+exit $LASTEXITCODE
+"""
+
+
+def transisi_task(trigger, args, extra=""):
+    return ('<?xml version="1.0" encoding="UTF-16"?><Task xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">'
+            f"<Triggers>{trigger}</Triggers><Principals><Principal><LogonType>S4U</LogonType>"
+            "<RunLevel>HighestAvailable</RunLevel></Principal></Principals>"
+            f"<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>{extra}</Settings><Actions><Exec>"
+            r"<Command>C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Command>"
+            f"<Arguments>{args}</Arguments></Exec></Actions></Task>")
+
+
+@pytest.mark.parametrize("case,error", [
+    ("valid", None), ("retry_unmeasured", None), ("age_edge", None), ("age_zero", None),
+    ("check_pending", None), ("csv_quoted", None), ("cross_unmeasured", None),
+    ("start_1h", None), ("start_3h", None), ("wait_edge", None),
+    ("start_early", "JADWAL_DI_LUAR_1_3_JAM"), ("start_late", "JADWAL_DI_LUAR_1_3_JAM"), ("wait_late", "MENUNGGU_LEBIH_360S"),
+    ("age_stale", "UMUR_SAMPEL_PRA_REBOOT"), ("age_negative", "UMUR_SAMPEL_PRA_REBOOT"),
+    ("replay_b22c", "OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=2"),
+    ("offset_empty", "OFFSET_INVALID"), ("offset_edge", "OFFSET_INVALID"), ("offset_edge_neg", "OFFSET_INVALID"),
+    ("recheck_high", "OFFSET_LOG_DI_LUAR_AMBANG"), ("peer", "SUMBER_NTP"), ("li", "SUMBER_NTP"),
+    ("csv_extra", "CSV_FIELDS_INVALID row=2"), ("csv_multiline", "CSV_FIELDS_INVALID row=2"),
+    ("csv_missing", "BUKTI_HILANG"), ("single_post", "BOOT_STABILITY_UNCONFIRMED"),
+    ("event_changed", "BOOT_INVALID"), ("event_missing", "GUARD_TIDAK_DIJALANKAN"),
+    ("event_two", "JUMLAH_EVENT12=2"), ("event_later", "ADA_BOOT_LEBIH_BARU"),
+    ("event_shifted", "GUARD_TIDAK_DIJALANKAN"), ("no_1074", "EVENT1074"),
+    ("append_missing", "APPEND_COUNT"), ("append_late", "TIMEOUT_600S_UTC"), ("rollback", "RESUME_CLOCK_ROLLBACK"),
+    ("confirm_missing", "BOOT_CONFIRM_COUNT=0"), ("confirm_wrong", "BOOT_CONFIRM_TIDAK_COCOK"),
+    ("confirm_order", "BOOT_CONFIRM_BUKAN_TEPAT"),
+    ("guard_missing", "ALAT_HILANG"), ("guard_empty", "GUARD_HASH_BERBEDA"),
+    ("proc_partial", "BUKAN_SATU_PASANGAN"), ("proc_double", "BUKAN_SATU_PASANGAN"),
+    ("proc_pid", "PERINTAH_ATAU_PID"), ("proc_args", "PERINTAH_ATAU_PID"), ("launch_fail", "PELUNCURAN_GAGAL"),
+    ("task_delay", "PEMICU_BUKAN_STARTUP"), ("task_retry", "RETRY_ATAU_SUSULAN"),
+    ("task_time", "JADWAL_TIDAK_COCOK"), ("reboot_twice", "BUKAN_SATU_REBOOT"),
+    ("config_hash", "CONFIG_HASH_BERBEDA"), ("b22c", "BUKAN_SERI_B22D"),
+    ("check_missing", "URUTAN_LOG"), ("check_unsynced", "CHECK_SYNC"), ("check_extra", "CHECK_SYNC"),
+    ("recheck_boot", "RECHECK_TIDAK_COCOK"), ("recheck_lost", "RECHECK_TIDAK_COCOK"),
+    ("retry_absent", "RETRY_TIDAK_SESUAI"), ("retry_extra", "RETRY_TIDAK_SESUAI"),
+    ("retry_order", "URUTAN_LOG"), ("retry_lost", "RETRY_TIDAK_SESUAI"),
+    ("confirm_offset", "OFFSET_CSV_TIDAK_COCOK"), ("recheck_differs", "OFFSET_CSV_TIDAK_COCOK"),
+    ("errors_missing", "RETRY_TANPA_ERRORS_LOG"), ("errors_twice", "RETRY_GAGAL"), ("errors_corrupt", "ERRORS_LOG_INVALID"),
+    ("cross_header", "CEK_SILANG_TIDAK_LENGKAP"), ("cross_no_post", "CEK_SILANG_TIDAK_LENGKAP"),
+    ("cross_one_server", "CEK_SILANG_TIDAK_LENGKAP"), ("cross_stale", "CEK_SILANG_BERHENTI"),
+    ("cross_corrupt", "CEK_SILANG_INVALID"), ("cross_truncated", "CEK_SILANG_TERPOTONG"),
+    ("reboot_args", "AKSI_TIDAK_COCOK"), ("reboot_in_tree", "SKRIP_REBOOT_DI_WORKTREE"),
+    ("reboot_hash", "SKRIP_REBOOT_HASH_BERBEDA"),
+])
+def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error):
+    monkeypatch.setenv("COMPUTERNAME", "B22D")
+    monkeypatch.setenv("TZ", "Asia/Shanghai")  # Efektif di Linux. XPath palsu memeriksa jendela UTC di semua OS.
+    ev = tmp_path / ("b22c" if case == "b22c" else "b22d")
+    ev.mkdir()
+    cfg = tmp_path / "vps.config.b22d.psd1"
+    cfg.write_text(f"@{{ Paths = @{{ Evidence = '{ev}' }}\n Time = @{{ NtpServers = 'time.windows.com,0x9'; TargetOffsetS = 0.1 }} }}")
+    here = tmp_path / "wt" / "reports" / "fase6_20261219"
+    scripts = tmp_path / "wt" / "deployment" / "vps" / "scripts"
+    here.mkdir(parents=True)
+    scripts.mkdir(parents=True)
+    for name in ("Assert-B22RebootSeries.ps1", "Cek-SilangJam.ps1"):
+        shutil.copy(PHASE6 / name, here)
+    shutil.copy(SCRIPTS / "Measure-QuantLabClock.ps1", scripts)
+    tool = here / "Transisi-B22d.ps1"
+    src = (PHASE6 / tool.name).read_text(encoding="utf-8")
+    if os.name != "nt":  # Hanya syarat edisi yang diganti di salinan Linux.
+        assert src.count("Major -ne 5") == 1
+        src = src.replace("Major -ne 5", "Major -lt 5")
+    tool.write_text(src, encoding="utf-8")
+
+    boot, stamp = "2020-01-01T00:01:00.1234567Z", "2020-01-01T00:02:18.0000000Z"
+    peer = "other" if case == "peer" else "time.windows.com,0x9"
+    first = {"replay_b22c": "0.978997", "offset_empty": "", "offset_edge": "0.100000",
+             "offset_edge_neg": "-0.100000", "csv_extra": "0,978997"}.get(case, "0.001000")
+    # Baris pra-reboot tiap 300 s dari awal seri, relatif terhadap jadwal 00:00:00Z.
+    start, tick = {"start_1h": ("2019-12-31T23:00:00", 0), "start_early": ("2019-12-31T23:00:00", 1),
+                   "start_3h": ("2019-12-31T21:00:00", 0), "start_late": ("2019-12-31T20:59:59.999999", 9),
+                   }.get(case, ("2019-12-31T22:00:10", 0))
+    t, last = datetime.fromisoformat(start), datetime(2020, 1, 1, 0, 0, 10)
+    pre = []
+    while t < last:
+        pre.append(f"{t:%Y-%m-%dT%H:%M:%S.%f}{tick}Z")
+        t += timedelta(seconds=300)
+    pre.append("2020-01-01T00:00:10.0000000Z")
+    if error:
+        error = error.replace("row=2", f"row={len(pre) + 1}")
+    raw = ("utc,boot_utc,source,synced,offset_s\n"
+           + "".join(f'{u},2019-12-30T00:00:00.0000000Z,"time.windows.com,0x9",True,0.000100\n' for u in pre) +
+           f'{stamp},{boot},"{peer}",{case != "li"},{first}\n')
+    if case != "single_post":
+        raw += f'2020-01-01T00:07:18.0000000Z,{boot},"time.windows.com,0x9",True,-0.063700\n'
+    if case == "cross_stale":  # Seri utama terus bertambah, cek silang tertinggal 648 s.
+        raw += f'2020-01-01T00:12:18.0000000Z,{boot},"time.windows.com,0x9",True,0.001000\n'
+    if case == "csv_quoted":
+        raw = raw.replace(pre[0], f'"{pre[0]}"', 1)
+    if case == "csv_multiline":
+        raw = raw.replace(f'{boot},"time', f'{boot},"ti\nme', 1)
+    series = ev / "clock-series-B22D.csv"
+    if case != "csv_missing":
+        series.write_bytes(raw.encode())
+    recheck = {"replay_b22c": "0.978997", "recheck_high": "0.978997", "recheck_differs": "0.002"}.get(case, "0.001")
+    retried = case in ("retry_unmeasured", "retry_order", "retry_lost", "errors_missing", "errors_twice")
+    if retried or case == "retry_absent":
+        recheck = "OFFSET_UNMEASURED"
+    done = {"append_late": "2020-01-01T00:10:10.5000000Z", "rollback": "2020-01-01T00:02:17.0000000Z"}.get(case, stamp)
+    confirm = f"{stamp} BOOT_CONFIRM boot={boot if case != 'confirm_wrong' else '2020-01-01T00:01:01Z'} offset_csv={first if case != 'confirm_offset' else '0.002000'}"
+    lines = ["2020-01-01T00:01:30.0000000Z START last=2020-01-01T00:00:10.0000000Z "
+             "deadline=2020-01-01T00:10:10.0000000Z budget_ticks=5200000000"]
+    checks = {"check_missing": [], "check_unsynced": ["False"], "check_extra": ["True", "True"],
+              "check_pending": ["False", "False", "True"]}.get(case, ["True"])
+    lines += [f"2020-01-01T00:02:1{5 + i}.0000000Z CHECK source=time.windows.com,0x9 LI=0 synced={c}" for i, c in enumerate(checks)]
+    lines.append(f"2020-01-01T00:02:17.5000000Z RECHECK source=time.windows.com,0x9 LI=0 synced={case != 'recheck_lost'} "
+                 f"boot={boot if case != 'recheck_boot' else '2020-01-01T00:01:01Z'} offset_s={recheck}")
+    if retried or case == "retry_extra":
+        pair = [f"{stamp} RETRY_OFFSET peer=time.windows.com offset_s=0.001",
+                f"{stamp} RETRY source=time.windows.com,0x9 LI=0 synced={case != 'retry_lost'}"]
+        lines += pair[::-1] if case == "retry_order" else pair
+    if retried and case != "errors_missing" or case == "errors_corrupt":
+        unmeasured = "2020-01-01T00:02:17.6000000Z OFFSET_UNMEASURED peer=time.windows.com attempt="
+        Path(f"{series}.errors.log").write_text({"errors_twice": f"{unmeasured}1\n{unmeasured}2\n",
+                                                 "errors_corrupt": "rusak\n"}.get(case, f"{unmeasured}1\n"))
+    if case == "confirm_order":
+        lines.insert(1, confirm)
+    elif case != "confirm_missing":
+        lines.append(confirm)
+    if case != "append_missing":
+        lines.append(f"{done} APPEND utc={stamp} boot={boot} elapsed_ticks=480000000")
+    Path(f"{series}.lanjut.log").write_bytes(("\n".join(lines) + "\n").encode())
+    logged = {"age_edge": "20.0000000", "age_stale": "20.0000001", "age_negative": "09.9999999", "age_zero": "10.0000000"}.get(case, "11.0000000")
+    Path(f"{series}.reboot.log").write_text(f"2020-01-01T00:00:{logged}Z last=2020-01-01T00:00:10.0000000Z\n" * (1 + (case == "reboot_twice")))
+    cross = "utc,boot_utc,server,offset_s,raw\n"
+    for u in ("2019-12-31T23:59:00.0000000Z", "2020-01-01T00:01:30.0000000Z"):
+        for server in ("time.windows.com", "pool.ntp.org"):
+            if (case == "cross_header" or case == "cross_no_post" and u.startswith("2020")
+                    or case == "cross_one_server" and server == "pool.ntp.org"):
+                continue
+            cross += f'{u},{u},{server},{"" if case == "cross_unmeasured" else "+0.0010000"},"Tracking, {server}"\n'
+    if case == "cross_corrupt":
+        cross = cross.replace("+0.0010000", "0,001", 1)
+    (ev / "clock-crosscheck.csv").write_bytes(cross.encode()[:-1 if case == "cross_truncated" else None])
+
+    exe = "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File"
+    cmds = [f'{exe} "{scripts / "Measure-QuantLabClock.ps1"}" -ConfigPath "{cfg}" -Hours 30 -IntervalSeconds 300 -Lanjut',
+            f'{exe} "{here / "Cek-SilangJam.ps1"}" -Hours 30 -Csv "{ev / "clock-crosscheck.csv"}"']
+    jalan = ("2019-12-31T23:00:00Z Baru PID=1 lama\n2019-12-31T23:10:00Z Lanjut FAIL SUDAH_JALAN\n"
+             + "".join(f"2020-01-01T00:01:2{i}Z Lanjut PID={10 + i} {c}\n" for i, c in enumerate(cmds)))
+    if case == "launch_fail":
+        jalan += "2020-01-01T00:01:29Z Lanjut FAIL SUDAH_JALAN\n"
+    (ev / "jalan.log").write_text(jalan)
+    procs = [{"ProcessId": 10 + i, "CommandLine": c} for i, c in enumerate(cmds)]
+    if case == "proc_partial":
+        procs.pop()
+    if case == "proc_double":
+        procs.append(dict(procs[0], ProcessId=12))
+    if case == "proc_pid":
+        procs[0]["ProcessId"] = 99
+    if case == "proc_args":
+        procs[0]["CommandLine"] = procs[0]["CommandLine"].replace("-Hours 30", "-Hours 3")
+    # Awalan "=" mencegah ConvertFrom-Json PowerShell 7 mengubah teks menjadi DateTime.
+    events = [{"id": 1074, "at": "=2020-01-01T00:00:21Z"}, {"id": 12, "at": "=" + boot}]
+    if case == "no_1074":
+        events.pop(0)
+    if case == "event_missing":
+        events.pop()
+    if case == "event_changed":
+        events[1]["at"] = "=2020-01-01T00:01:01.3890000Z"
+    if case == "event_shifted":  # Event nyata tepat 8 jam lebih awal tidak boleh diterima.
+        events[1]["at"] = "=2019-12-31T16:01:00.1234567Z"
+    if case in ("event_two", "event_later"):
+        events.append({"id": 12, "at": "=2020-01-01T00:05:00Z" if case == "event_two" else "=2020-01-01T09:00:00Z"})
+    launch = f'-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{here / "Lanjut-SeriJam-B22d.ps1"}" -Mode Lanjut'
+    delay = "<Delay>PT30S</Delay>" if case == "task_delay" else ""
+    retry = "<RestartOnFailure><Count>3</Count></RestartOnFailure>" if case == "task_retry" else ""
+    at = "2020-01-01T00:00:00+08:00" if case == "task_time" else "2020-01-01T08:00:00+08:00"
+    # Log reboot 00:00:11Z tepat 360 s, atau 360 s + 1 tick, sesudah jadwal.
+    plan = {"wait_edge": "2019-12-31T23:54:11Z", "wait_late": "2019-12-31T23:54:10.9999999Z"}.get(case, "2020-01-01T00:00:00Z")
+    at = plan if case.startswith("wait_") else at
+    tools = here if case == "reboot_in_tree" else tmp_path / "tools"
+    tools.mkdir(exist_ok=True)
+    reboot = tools / "Reboot-B22d.ps1"
+    reboot.write_text("# skrip reboot sintetis\n")
+    reboot_args = f'-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{reboot}"' + (" -Paksa" if case == "reboot_args" else "")
+    fixture = tmp_path / "fixture.json"
+    fixture.write_text(json.dumps({"events": events, "procs": procs, "tasks": {
+        "QuantLab-B22d-Lanjut": transisi_task(f"<BootTrigger>{delay}</BootTrigger>", launch, retry),
+        "QuantLab-B22d-Reboot": transisi_task(f"<TimeTrigger><StartBoundary>{at}</StartBoundary></TimeTrigger>", reboot_args)}}))
+    if case == "guard_missing":
+        (here / "Assert-B22RebootSeries.ps1").unlink()
+    if case == "guard_empty":
+        (here / "Assert-B22RebootSeries.ps1").write_text("exit 0\n")
+    driver = tmp_path / "driver.ps1"
+    driver.write_text(TRANSISI_MOCK.replace("'2020-01-01T00:00:00Z'", f"'{plan}'"))
+    sha = "0" * 64 if case == "config_hash" else hashlib.sha256(cfg.read_bytes()).hexdigest()
+    reboot_sha = "0" * 64 if case == "reboot_hash" else hashlib.sha256(reboot.read_bytes()).hexdigest()
+    before = {p.name: p.read_bytes() for p in ev.iterdir()}
+    rc, out = run_ps(tmp_path, driver, tool, fixture, cfg, sha, reboot_sha, engine=b22_shell)
+
+    assert {p.name: p.read_bytes() for p in ev.iterdir() if p.is_file()} == before  # Sumber tidak berubah.
+    if error is None:
+        assert rc == 0 and out.count("VERIFIKASI_B22D_OK_INTERIM") == 1, out
+        folder, = ev.glob("verifikasi-*")
+        assert (folder / series.name).read_bytes() == raw.encode()
+        hashes = (folder / "hash.txt").read_text()
+        assert hashlib.sha256(raw.encode()).hexdigest() in hashes and "Transisi-B22d.ps1" in hashes and "Reboot-B22d.ps1" in hashes
+        assert (folder / "verifikasi.log").read_text().count("OK_INTERIM") == 1
+        return
+    assert rc != 0 and error in out and "_OK" not in out, out
+    for folder in ev.glob("verifikasi-*"):
+        log = (folder / "verifikasi.log").read_text()
+        assert error in log and "_OK" not in log
+
+
+def test_acceptance_b22d_transisi_pin():
+    guard = (PHASE6 / "Assert-B22RebootSeries.ps1").read_bytes().replace(b"\r\n", b"\n")
+    src = (PHASE6 / "Transisi-B22d.ps1").read_text(encoding="utf-8")
+    assert f"$guardSha = '{hashlib.sha256(guard).hexdigest()}'" in src
+    code = "\n".join(line for line in src.splitlines() if not line.lstrip().startswith("#"))
+    assert code.isascii() and code.count("OK_INTERIM") == 1 and "-FilterHashtable" not in code
+    for forbidden in ("w32tm", "shutdown", "Register-ScheduledTask", "Stop-Process", "Set-Item", "Invoke-CimMethod"):
+        assert forbidden not in code
