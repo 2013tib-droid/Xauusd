@@ -40,9 +40,9 @@ Sebelum aktivasi, pemilik perlu menyetujui cakupan, pemegang hak, pengecualian, 
 
 Bagian di atas adalah potret 13 Desember. Untuk versi dan lisensi paket, pakai [inventaris atribusi terbaru](APACHE_2_READINESS.md) (EN), yang dibaca dari artefak unduhan dan juga mengisi baris "metadata lokal tidak tersedia". Status lisensi tetap **BLOCKED**.
 
-- **Rantai hak belum terbukti.** Dari 805 commit di main `cc38eb8`, 220 berasal dari akun GitHub kedua yang terpisah dari akun pemilik. Akun itu terakhir menyentuh sekitar 48% baris `xauusd/` dan 49% baris `web/`. Pemilik perlu memastikan siapa pemegangnya. Bila orang lain, izin tertulisnya wajib ada sebelum lisensi.
+- **Rantai hak belum terbukti.** Dari 805 commit di main `cc38eb8`, 220 berasal dari akun GitHub kedua yang terpisah dari akun pemilik. Akun itu terakhir menyentuh sekitar 48% baris `xauusd/` dan 49% baris `web/`. Pada 23 Desember 2026 pemilik menyatakan akun itu miliknya. Yang masih terbuka: klaim pemberi kerja atau klien, akun yang menjalankan sesi AI, dan cuplikan pihak ketiga tanpa penanda.
 - **Distribusi sumber saja** tidak membawa paket pihak ketiga, jadi belum memerlukan NOTICE atas dasar itu.
 - **Bundle dashboard** menyalin kode Zod tanpa teks lisensi MIT. Bundle ini tidak dilacak Git dan tidak terbit di Pages. Sertakan teksnya sebelum bundle dibagikan.
 - **Usulan pengecualian:** `reports/`, `qa/`, `news/`, data historis dan bukti operasional.
 
-Enam keputusan pemilik tercantum di [bagian 5](APACHE_2_READINESS.md#5-owner-decisions).
+Keputusan pemilik, satu sudah dijawab dan lima masih terbuka, tercantum di [bagian 5](APACHE_2_READINESS.md#5-owner-decisions).

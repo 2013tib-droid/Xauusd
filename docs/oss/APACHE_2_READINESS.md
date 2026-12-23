@@ -27,11 +27,11 @@ History has one root commit and 805 commits at the baseline. Commit names are se
 | Commit identity | Commits | What must be established |
 | --- | ---: | --- |
 | Repository owner account | 318 | Authority to grant; any employer or client claim |
-| A second GitHub account, separate from the owner account | 220 | **Whether this is the owner or another person.** If another person, written permission or assignment covering all their contributions |
+| A second GitHub account, separate from the owner account | 220 | Holder identified: the owner stated on 23 December 2026 that this account is theirs. Same authority questions as the owner account |
 | Claude, including the VPS session | 246 | Which account holder ran the sessions, the terms in force, and review for reproduced third-party code |
 | Codex | 21 | Same as above |
 
-The second account is the largest open item. By `git blame -w` it last touched about 48% of lines in `xauusd/`, 49% in `web/`, 43% in `scripts/`, 40% in `tests/`, 41% in `docs/`, and all of `examples/` and `schemas/`. No grant can cover these paths until its holder is identified and has agreed. Line share measures the last edit, not authorship or legal ownership.
+The owner's statement resolves who holds the second account; Git cannot verify it independently. By `git blame -w` that account last touched about 48% of lines in `xauusd/`, 49% in `web/`, 43% in `scripts/`, 40% in `tests/`, 41% in `docs/`, and all of `examples/` and `schemas/`. The remaining open items are employer or client claims, the AI-assisted sessions and uncredited third-party snippets. Line share measures the last edit, not authorship or legal ownership.
 
 ## 3. Attribution inventory
 
@@ -65,9 +65,9 @@ No GitHub release, tag, artifact, external submission, or license activation fol
 
 ## 5. Owner decisions
 
-1. Identify the holder of the second GitHub account. If it is not you, obtain their written permission before any grant.
-2. Confirm that no employer, client or other party has a claim on your own contributions, and which account ran the AI-assisted sessions.
+1. **Answered 23 December 2026:** the second GitHub account belongs to the owner.
+2. Confirm that no employer, client or other party has a claim on your contributions from either account, and which account ran the AI-assisted sessions.
 3. Confirm the scope: which paths are included, and that `reports/`, `qa/` and `news/` stay excluded.
 4. Choose the copyright-holder name to publish.
 5. Choose a private security channel. GitHub private vulnerability reporting was **disabled** when checked on 22 December 2026.
-6. Only after 1–5 and independent review: approve or reject Apache-2.0 for one exact SHA, scope and text.
+6. Only after 2–5 and independent review: approve or reject Apache-2.0 for one exact SHA, scope and text.
