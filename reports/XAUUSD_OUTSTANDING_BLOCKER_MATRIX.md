@@ -7,7 +7,7 @@
 | B22c | V1b AUTO-FAIL formal, diterima IQA, seri ditutup 23 Des | Selesai. Tidak dinilai ulang |
 | B22d · metode | M-A utama. M-B (pelonggaran owner) cadangan | Teks dinyatakan cocok oleh IQA. #205 ditutup sesudah review ulang IQA selesai |
 | B22d · alat | Validator, guard, Transisi, peluncur, reboot dan langkah operasi. Review IQA pertama: belum layak, temuannya sudah diperbaiki. Uji sintetis saja | Review ulang IQA, merge, persetujuan pra-registrasi, izin operasi |
-| B22d · jam awal guest | Menunggu jawaban Helipod, paling lambat sampai review alat selesai | Owner |
+| B22d · jam awal guest | Tiket sudah dikirim (konfirmasi owner 23 Des), belum dijawab. Menunggu paling lambat sampai review alat selesai | Owner |
 | L8 di bawah M-B | Penilai L8 mensyaratkan V1b asli | Keputusan owner. IQA merekomendasikan tidak otomatis cukup |
 | S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
 | Pilot DEMO | NO-GO | Tetap |
