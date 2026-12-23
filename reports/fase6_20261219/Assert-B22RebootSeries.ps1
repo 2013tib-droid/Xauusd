@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][string]$ClockCsv,
     [Parameter(Mandatory = $true)][string]$Event12Utc,
-    [string]$ResumeLog = "$ClockCsv.lanjut.log"
+    [string]$ResumeLog = "$ClockCsv.lanjut.log",
+    # M-A = V1b asli. M-B = pelonggaran yang diputuskan owner (#205, 7974512984), harus diminta eksplisit.
+    [ValidateSet('M-A', 'M-B')][string]$Metode = 'M-A'
 )
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
@@ -88,6 +90,10 @@ $previous = $null
 $preBoot = $null
 $deadline = $null
 $post = 0
+# M-B: sampel di (T0, T0 + 600 s] memakai plafon 1,0 s. Sampel terakhirnya tetap memakai $limit.
+$ceiling = 1.0
+$windowLast = $null
+$windowClosed = $false
 $recovery = 'UNCONFIRMED'
 $content = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ClockCsv).Path)
 $lines = $content -split '\r?\n'
@@ -128,16 +134,28 @@ for ($i = 1; $i -lt $lines.Count; $i++) {
         }
         $post++
     }
+    $inWindow = $Metode -eq 'M-B' -and $isPost -and $null -ne $deadline -and $utc -le $deadline
+    if ($isPost -and $null -ne $deadline -and $utc -gt $deadline) { $windowClosed = $true }
+    $rowLimit = $(if ($inWindow) { $ceiling } else { $limit })
     $offset = 0.0
     if (-not [double]::TryParse($offsetText, [Globalization.NumberStyles]::Float, $culture, [ref]$offset) -or
-        [double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or [math]::Abs($offset) -ge $limit) {
+        [double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or [math]::Abs($offset) -ge $rowLimit) {
         $failures.Add("OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=$i utc=$stampText offset_s=$offsetText")
-    } elseif ($isPost -and $before -eq $failures.Count -and $utc -le $deadline -and $recovery -eq 'UNCONFIRMED') {
+    } elseif ($isPost -and $before -eq $failures.Count -and [math]::Abs($offset) -lt $limit -and $utc -le $deadline -and $recovery -eq 'UNCONFIRMED') {
         $recovery = $stampText
     }
     if ($isPost -and $utc -ge $deadline -and $recovery -eq 'UNCONFIRMED') { $recovery = 'TIMEOUT_600S' }
+    if ($inWindow) { $windowLast = [pscustomobject]@{ Row = $i; Utc = $stampText; Text = $offsetText; Ok = [math]::Abs($offset) -lt $limit } }
     $previous = $utc
     $previousBoot = $boot
+}
+if ($Metode -eq 'M-B' -and $post) {
+    # Sampel terakhir di jendela baru pasti setelah ada sampel sesudah T0 + 600 s.
+    if (-not $windowClosed) { $failures.Add('JENDELA_BELUM_TERTUTUP') }
+    if ($null -eq $windowLast) { $failures.Add('JENDELA_TANPA_SAMPEL') }
+    elseif (-not $windowLast.Ok) {
+        $failures.Add("SAMPEL_TERAKHIR_JENDELA_DI_LUAR_AMBANG row=$($windowLast.Row) utc=$($windowLast.Utc) offset_s=$($windowLast.Text)")
+    }
 }
 if ($post -lt 2) { $failures.Add('BOOT_STABILITY_UNCONFIRMED') }
 if ($null -ne $preBoot) {

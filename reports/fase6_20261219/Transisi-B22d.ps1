@@ -1,19 +1,22 @@
-# Alat Transisi khusus B22d. Hanya langkah Verifikasi pascareboot (RUNBOOK_B22D langkah 5).
-# Pasang, Tugas, Salin formal, Nilai dan Tutup sengaja tidak ada: metode, SHA dan izinnya belum disetujui.
+# Alat Transisi khusus B22d. Verifikasi pascareboot (RUNBOOK_B22D langkah 5), dan PeriksaTask, yaitu
+# pemeriksaan XML task yang sama sebelum reboot, tanpa menulis apa pun.
+# Pasang, Tugas, Salin formal, Nilai dan Tutup ada di Seri-B22d.ps1, yang juga memanggil alat ini.
 # Host hanya dibaca. Satu-satunya tulisan adalah folder salinan baru di Paths.Evidence.
 # OK interim bukan PASS V1b. Setiap kegagalan: exit 1, tanpa OK, alasan di verifikasi.log dan stderr.
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('Verifikasi')][string]$Langkah,
+    [Parameter(Mandatory = $true)][ValidateSet('Verifikasi', 'PeriksaTask')][string]$Langkah,
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$ConfigSha256,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$RebootScriptSha256,
-    [Parameter(Mandatory = $true)][string]$RebootUtc
+    [Parameter(Mandatory = $true)][string]$RebootUtc,
+    # M-A = V1b asli. M-B = pelonggaran yang diputuskan owner (#205, 7974512984).
+    [ValidateSet('M-A', 'M-B')][string]$Metode = 'M-A'
 )
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
 # SHA-256 Assert-B22RebootSeries.ps1 dengan akhir baris LF. Guard sukses tanpa keluaran,
 # jadi berkas kosong atau versi lain harus ditolak sebelum dipanggil.
-$guardSha = 'b6e1d549f3772b30e6051b9188ab5832e4f0ddc33b3f708d66cb3a8f40891017'
+$guardSha = '53f0276d7e0ca7aceaa89e54f137f55e4778d250283ef33082234fc326d59a4f'
 $alasan = New-Object 'Collections.Generic.List[string]'
 $dst = $null
 
@@ -87,6 +90,27 @@ function Baca-Tugas([string]$Nama) {
     $t
 }
 
+function Cek-TaskLanjut {
+    $t = Baca-Tugas 'QuantLab-B22d-Lanjut'
+    $b = $t.Triggers.ChildNodes[0]
+    if ($b.LocalName -ne 'BootTrigger' -or $b.Delay -or $b.Repetition) { throw 'PEMICU_BUKAN_STARTUP_TANPA_DELAY' }
+    $arg = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -Mode Lanjut' -f (Join-Path $PSScriptRoot 'Lanjut-SeriJam-B22d.ps1')
+    if ($t.Actions.Exec.Arguments -ine $arg) { throw 'AKSI_TIDAK_COCOK' }
+}
+
+# Mengembalikan jalur skrip reboot yang ditunjuk task.
+function Cek-TaskReboot {
+    $t = Baca-Tugas 'QuantLab-B22d-Reboot'
+    $b = $t.Triggers.ChildNodes[0]
+    if ($b.LocalName -ne 'TimeTrigger' -or $b.Repetition) { throw 'PEMICU_BUKAN_SEKALI' }
+    # StartBoundary tanpa offset berarti waktu lokal host.
+    if ([DateTimeOffset]::Parse($b.StartBoundary, $culture) -ne $reboot) { throw 'JADWAL_TIDAK_COCOK' }
+    if ($t.Actions.Exec.Arguments -notmatch '^-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "([^"]+[\\/]Reboot-B22d\.ps1)"$') { throw 'AKSI_TIDAK_COCOK' }
+    $jalur = [IO.Path]::GetFullPath($Matches[1])
+    if ($jalur.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'SKRIP_REBOOT_DI_WORKTREE' }
+    $jalur
+}
+
 try {
     if ($env:QUANTLAB_VPS_FACTS) { throw 'SIMULATION_NOT_ALLOWED' }
     if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'PERLU_WINDOWS_POWERSHELL_5_1' }
@@ -107,6 +131,16 @@ try {
     foreach ($f in $guard, $cross, $measure) { if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { throw "ALAT_HILANG $(Split-Path $f -Leaf)" } }
     $teks = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($guard).Replace("`r`n", "`n"))
     if ((Hash-Byte $teks $teks.Length) -ne $guardSha) { throw 'GUARD_HASH_BERBEDA' }
+
+    if ($Langkah -eq 'PeriksaTask') {
+        Periksa 'TASK_LANJUT' { Cek-TaskLanjut }
+        Periksa 'TASK_REBOOT' {
+            if ((Get-FileHash -LiteralPath (Cek-TaskReboot) -Algorithm SHA256).Hash -ne $RebootScriptSha256) { throw 'SKRIP_REBOOT_HASH_BERBEDA' }
+        }
+        if ($alasan.Count) { throw 'TASK_TIDAK_SESUAI' }
+        Write-Output 'TASK_B22D_SESUAI'
+        exit 0
+    }
 
     $nama = "clock-series-$env:COMPUTERNAME.csv"
     $dst = Join-Path $ev ('verifikasi-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))
@@ -151,7 +185,9 @@ try {
             if ($i + 1 -ge $baris.Count -or $baris[$i + 1] -notmatch '^\S+ APPEND ') { throw 'BOOT_CONFIRM_BUKAN_TEPAT_SEBELUM_APPEND' }
 
             # Offset presisi penuh. CSV enam desimal atau galat berikutnya tidak boleh menyembunyikannya.
-            $batas = [Math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)
+            # Pada M-B kedua nilai ini selalu berada di jendela pemulihan, jadi plafonnya 1,0 s.
+            # Sampel terakhir di jendela tetap diuji guard terhadap ambang asli.
+            $batas = $(if ($Metode -eq 'M-B') { 1.0 } else { [Math]::Min(0.1, [double]$cfg.Time.TargetOffsetS) })
             $ukur = @($baris | Where-Object { $_ -match '^\S+ (RECHECK|RETRY_OFFSET) ' })
             if (-not @($ukur | Where-Object { $_ -match '^\S+ RECHECK ' }).Count) { throw 'RECHECK_HILANG' }
             foreach ($u in $ukur) {
@@ -256,42 +292,28 @@ try {
         $awal = Baca-Utc (Import-Csv -LiteralPath $snapshot | Select-Object -First 1).utc
         if ($reboot -lt $awal.AddHours(1) -or $reboot -gt $awal.AddHours(3)) { throw "JADWAL_DI_LUAR_1_3_JAM awal=$($awal.ToString('o', $culture))" }
     }
-    Periksa 'TASK_LANJUT' {
-        $t = Baca-Tugas 'QuantLab-B22d-Lanjut'
-        $b = $t.Triggers.ChildNodes[0]
-        if ($b.LocalName -ne 'BootTrigger' -or $b.Delay -or $b.Repetition) { throw 'PEMICU_BUKAN_STARTUP_TANPA_DELAY' }
-        $arg = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -Mode Lanjut' -f (Join-Path $PSScriptRoot 'Lanjut-SeriJam-B22d.ps1')
-        if ($t.Actions.Exec.Arguments -ine $arg) { throw 'AKSI_TIDAK_COCOK' }
-    }
+    Periksa 'TASK_LANJUT' { Cek-TaskLanjut }
     Periksa 'TASK_REBOOT' {
-        $t = Baca-Tugas 'QuantLab-B22d-Reboot'
-        $b = $t.Triggers.ChildNodes[0]
-        if ($b.LocalName -ne 'TimeTrigger' -or $b.Repetition) { throw 'PEMICU_BUKAN_SEKALI' }
-        # StartBoundary tanpa offset berarti waktu lokal host.
-        if ([DateTimeOffset]::Parse($b.StartBoundary, $culture) -ne $reboot) { throw 'JADWAL_TIDAK_COCOK' }
-        if ($t.Actions.Exec.Arguments -notmatch '^-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "([^"]+[\\/]Reboot-B22d\.ps1)"$') { throw 'AKSI_TIDAK_COCOK' }
-        $skrip = [IO.Path]::GetFullPath($Matches[1])
-        if ($skrip.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'SKRIP_REBOOT_DI_WORKTREE' }
-        Salin-Bukti $skrip
+        Salin-Bukti (Cek-TaskReboot)
         if ((Get-FileHash -LiteralPath (Join-Path $dst 'Reboot-B22d.ps1') -Algorithm SHA256).Hash -ne $RebootScriptSha256) { throw 'SKRIP_REBOOT_HASH_BERBEDA' }
     }
 
     # Guard #195 di proses yang sama, sebelum satu-satunya OK. Exception langsung ke catch luar.
     if ($null -eq $e12) { throw 'GUARD_TIDAK_DIJALANKAN Event 12 tidak sah' }
     $global:LASTEXITCODE = 0
-    $keluaran = @(& $guard -ConfigPath $ConfigPath -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc $e12Teks)
+    $keluaran = @(& $guard -ConfigPath $ConfigPath -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc $e12Teks -Metode $Metode)
     if ($LASTEXITCODE -ne 0 -or $keluaran.Count) { throw 'GUARD_TIDAK_BERSIH' }
     if ($alasan.Count) { throw 'PEMERIKSAAN_WRAPPER_GAGAL' }
 
     $hash = @(Get-ChildItem -LiteralPath $dst -File | Sort-Object Name) + @($PSCommandPath, $guard, $cross, $measure | ForEach-Object { Get-Item -LiteralPath $_ }) |
         ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name }
     [IO.File]::WriteAllLines((Join-Path $dst 'hash.txt'), [string[]]$hash)
-    $ok = "VERIFIKASI_B22D_OK_INTERIM event12=$e12Teks (bukan PASS V1b)"
+    $ok = "VERIFIKASI_B22D_OK_INTERIM metode=$Metode event12=$e12Teks (bukan PASS V1b)"
     [IO.File]::WriteAllText((Join-Path $dst 'verifikasi.log'), [DateTime]::UtcNow.ToString('o') + " $ok" + [Environment]::NewLine)
     Write-Output $ok
 } catch {
     $alasan.Add($_.Exception.Message)
-    $pesan = 'VERIFIKASI_B22D_GAGAL' + [Environment]::NewLine + ($alasan -join [Environment]::NewLine)
+    $pesan = $(if ($Langkah -eq 'PeriksaTask') { 'PERIKSA_TASK_B22D_GAGAL' } else { 'VERIFIKASI_B22D_GAGAL' }) + [Environment]::NewLine + ($alasan -join [Environment]::NewLine)
     [Console]::Error.WriteLine($pesan)
     if ($dst -and (Test-Path -LiteralPath $dst)) {
         [IO.File]::WriteAllText((Join-Path $dst 'verifikasi.log'), [DateTime]::UtcNow.ToString('o') + " $pesan" + [Environment]::NewLine)

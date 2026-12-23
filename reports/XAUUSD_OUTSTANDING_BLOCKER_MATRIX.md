@@ -1,4 +1,18 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.21, 23 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.22, 23 December 2026)
+
+**23 Desember · v2.22 · B22c ditutup, review IQA alat B22d selesai · NO-GO.** Tidak ada blocker ditutup.
+
+| Area | Status | Tindak lanjut |
+|---|---|---|
+| B22c | V1b AUTO-FAIL formal, diterima IQA, seri ditutup 23 Des | Selesai. Tidak dinilai ulang |
+| B22d · metode | **M-B** (pelonggaran owner), karena batas menunggu Helipod tercapai tanpa perbaikan yang terbukti. Belum terkunci | Teks cocok menurut IQA. Tutup #205 tanpa merge saat #206 di-merge. Kunci lewat pra-registrasi |
+| B22d · alat | Validator, guard, Transisi, peluncur, reboot dan langkah operasi. [Review ulang IQA](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990729934) selesai pada `e2953f4`, [review kedua](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990741228) PASS WITH CONDITIONS. Uji sintetis saja | Keputusan merge owner, perbandingan XML task B22c (arsip privat), persetujuan pra-registrasi, izin operasi |
+| B22d · jam awal guest | Tiket sudah dikirim (konfirmasi owner 23 Des), belum dijawab. Batas menunggu tercapai 23 Des | Jawaban sesudah metode dikunci tidak mengubah metode seri itu |
+| L8 di bawah M-B | Penilai L8 mensyaratkan V1b asli | Keputusan owner. IQA merekomendasikan tidak otomatis cukup |
+| S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
+| Pilot DEMO | NO-GO | Tetap |
+
+Riwayat:
 
 **22 Desember · v2.21 · Resolusi blocker B22d · NO-GO.** Tidak ada blocker ditutup. Rincian di [B22D_BLOCKER_20261222.md](fase6_20261219/B22D_BLOCKER_20261222.md).
 

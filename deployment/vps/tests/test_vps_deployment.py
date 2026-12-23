@@ -1175,17 +1175,17 @@ def append_log(stamp, boot):
             f"{stamp} APPEND utc={stamp} boot={boot} elapsed_ticks=5000000000\n")
 
 
-def verify_b22(tmp, engine, cfg, series, boot, log):
+def verify_b22(tmp, engine, cfg, series, boot, log, metode="M-A"):
     resume = tmp / "snapshot.lanjut.log"
     if log is not None:
         resume.write_bytes(log.encode())
     # Exercise exception propagation before the host success message, using fixtures only.
     wrapper = tmp / "verify.ps1"
     wrapper.write_text("""
-param($Guard, $ConfigPath, $ClockCsv, $Event12Utc, $ResumeLog)
+param($Guard, $ConfigPath, $ClockCsv, $Event12Utc, $ResumeLog, $Metode)
 $ErrorActionPreference = 'Stop'
 try {
-    & $Guard -ClockCsv $ClockCsv -ConfigPath $ConfigPath -Event12Utc $Event12Utc -ResumeLog $ResumeLog
+    & $Guard -ClockCsv $ClockCsv -ConfigPath $ConfigPath -Event12Utc $Event12Utc -ResumeLog $ResumeLog -Metode $Metode
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
@@ -1193,7 +1193,7 @@ try {
 Write-Output 'VERIFIED_FIXTURE'
 """)
     rc, out = run_ps(tmp, wrapper, PHASE6 / "Assert-B22RebootSeries.ps1", cfg, series,
-                     boot, resume, engine=engine)
+                     boot, resume, metode, engine=engine)
     assert ("VERIFIED_FIXTURE" in out) == (rc == 0), out
     if log is not None:
         assert resume.read_bytes() == log.encode()
@@ -1387,7 +1387,7 @@ function Get-WinEvent {
 }
 function Get-CimInstance { [CmdletBinding()] param($ClassName, $Filter) $fx.procs }
 function Export-ScheduledTask { [CmdletBinding()] param($TaskName) $fx.tasks.$TaskName }
-& $Tool -Langkah Verifikasi -ConfigPath $Config -ConfigSha256 $Sha -RebootScriptSha256 $RebootSha -RebootUtc '2020-01-01T00:00:00Z'
+& $Tool -Langkah Verifikasi -ConfigPath $Config -ConfigSha256 $Sha -RebootScriptSha256 $RebootSha -RebootUtc '2020-01-01T00:00:00Z' -Metode 'M-A'
 exit $LASTEXITCODE
 """
 
@@ -1435,6 +1435,10 @@ def transisi_task(trigger, args, extra=""):
     ("cross_corrupt", "CEK_SILANG_INVALID"), ("cross_truncated", "CEK_SILANG_TERPOTONG"),
     ("reboot_args", "AKSI_TIDAK_COCOK"), ("reboot_in_tree", "SKRIP_REBOOT_DI_WORKTREE"),
     ("reboot_hash", "SKRIP_REBOOT_HASH_BERBEDA"),
+    # Metode M-B: plafon 1,0 s di jendela, sampel terakhir jendela dan sesudahnya tetap 0,1 s.
+    ("mb_replay", None), ("mb_low", None), ("mb_open", "JENDELA_BELUM_TERTUTUP"),
+    ("mb_ceiling", "OFFSET_LOG_DI_LUAR_AMBANG"), ("mb_retry_high", "OFFSET_LOG_DI_LUAR_AMBANG"),
+    ("mb_after", "OFFSET_INVALID_ATAU_DI_LUAR_AMBANG"),
 ])
 def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error):
     monkeypatch.setenv("COMPUTERNAME", "B22D")
@@ -1460,7 +1464,8 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     boot, stamp = "2020-01-01T00:01:00.1234567Z", "2020-01-01T00:02:18.0000000Z"
     peer = "other" if case == "peer" else "time.windows.com,0x9"
     first = {"replay_b22c": "0.978997", "offset_empty": "", "offset_edge": "0.100000",
-             "offset_edge_neg": "-0.100000", "csv_extra": "0,978997"}.get(case, "0.001000")
+             "offset_edge_neg": "-0.100000", "csv_extra": "0,978997", "mb_replay": "0.978997", "mb_open": "0.978997", "mb_after": "0.978997",
+             "mb_ceiling": "1.000000", "mb_retry_high": "1.200000"}.get(case, "0.001000")
     # Baris pra-reboot tiap 300 s dari awal seri, relatif terhadap jadwal 00:00:00Z.
     start, tick = {"start_1h": ("2019-12-31T23:00:00", 0), "start_early": ("2019-12-31T23:00:00", 1),
                    "start_3h": ("2019-12-31T21:00:00", 0), "start_late": ("2019-12-31T20:59:59.999999", 9),
@@ -1478,6 +1483,8 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
            f'{stamp},{boot},"{peer}",{case != "li"},{first}\n')
     if case != "single_post":
         raw += f'2020-01-01T00:07:18.0000000Z,{boot},"time.windows.com,0x9",True,-0.063700\n'
+    if case.startswith("mb_") and case != "mb_open":
+        raw += f'2020-01-01T00:12:18.0000000Z,{boot},"time.windows.com,0x9",True,{"0.100000" if case == "mb_after" else "0.001000"}\n'
     if case == "cross_stale":  # Seri utama terus bertambah, cek silang tertinggal 648 s.
         raw += f'2020-01-01T00:12:18.0000000Z,{boot},"time.windows.com,0x9",True,0.001000\n'
     if case == "csv_quoted":
@@ -1487,8 +1494,9 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     series = ev / "clock-series-B22D.csv"
     if case != "csv_missing":
         series.write_bytes(raw.encode())
-    recheck = {"replay_b22c": "0.978997", "recheck_high": "0.978997", "recheck_differs": "0.002"}.get(case, "0.001")
-    retried = case in ("retry_unmeasured", "retry_order", "retry_lost", "errors_missing", "errors_twice")
+    recheck = {"replay_b22c": "0.978997", "recheck_high": "0.978997", "recheck_differs": "0.002",
+               "mb_replay": "0.978997", "mb_open": "0.978997", "mb_after": "0.978997", "mb_ceiling": "1"}.get(case, "0.001")
+    retried = case in ("retry_unmeasured", "retry_order", "retry_lost", "errors_missing", "errors_twice", "mb_retry_high")
     if retried or case == "retry_absent":
         recheck = "OFFSET_UNMEASURED"
     done = {"append_late": "2020-01-01T00:10:10.5000000Z", "rollback": "2020-01-01T00:02:17.0000000Z"}.get(case, stamp)
@@ -1501,7 +1509,7 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     lines.append(f"2020-01-01T00:02:17.5000000Z RECHECK source=time.windows.com,0x9 LI=0 synced={case != 'recheck_lost'} "
                  f"boot={boot if case != 'recheck_boot' else '2020-01-01T00:01:01Z'} offset_s={recheck}")
     if retried or case == "retry_extra":
-        pair = [f"{stamp} RETRY_OFFSET peer=time.windows.com offset_s=0.001",
+        pair = [f"{stamp} RETRY_OFFSET peer=time.windows.com offset_s={"1.2" if case == "mb_retry_high" else "0.001"}",
                 f"{stamp} RETRY source=time.windows.com,0x9 LI=0 synced={case != 'retry_lost'}"]
         lines += pair[::-1] if case == "retry_order" else pair
     if retried and case != "errors_missing" or case == "errors_corrupt":
@@ -1518,7 +1526,7 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     logged = {"age_edge": "20.0000000", "age_stale": "20.0000001", "age_negative": "09.9999999", "age_zero": "10.0000000"}.get(case, "11.0000000")
     Path(f"{series}.reboot.log").write_text(f"2020-01-01T00:00:{logged}Z last=2020-01-01T00:00:10.0000000Z\n" * (1 + (case == "reboot_twice")))
     cross = "utc,boot_utc,server,offset_s,raw\n"
-    for u in ("2019-12-31T23:59:00.0000000Z", "2020-01-01T00:01:30.0000000Z"):
+    for u in ("2019-12-31T23:59:00.0000000Z", "2020-01-01T00:01:30.0000000Z", *["2020-01-01T00:06:30.0000000Z"] * case.startswith("mb_")):
         for server in ("time.windows.com", "pool.ntp.org"):
             if (case == "cross_header" or case == "cross_no_post" and u.startswith("2020")
                     or case == "cross_one_server" and server == "pool.ntp.org"):
@@ -1578,7 +1586,8 @@ def test_acceptance_b22d_transisi(tmp_path, monkeypatch, b22_shell, case, error)
     if case == "guard_empty":
         (here / "Assert-B22RebootSeries.ps1").write_text("exit 0\n")
     driver = tmp_path / "driver.ps1"
-    driver.write_text(TRANSISI_MOCK.replace("'2020-01-01T00:00:00Z'", f"'{plan}'"))
+    driver.write_text(TRANSISI_MOCK.replace("'2020-01-01T00:00:00Z'", f"'{plan}'")
+                      .replace("'M-A'", "'M-B'" if case.startswith("mb_") else "'M-A'"))
     sha = "0" * 64 if case == "config_hash" else hashlib.sha256(cfg.read_bytes()).hexdigest()
     reboot_sha = "0" * 64 if case == "reboot_hash" else hashlib.sha256(reboot.read_bytes()).hexdigest()
     before = {p.name: p.read_bytes() for p in ev.iterdir()}
@@ -1607,3 +1616,591 @@ def test_acceptance_b22d_transisi_pin():
     assert code.isascii() and code.count("OK_INTERIM") == 1 and "-FilterHashtable" not in code
     for forbidden in ("w32tm", "shutdown", "Register-ScheduledTask", "Stop-Process", "Set-Item", "Invoke-CimMethod"):
         assert forbidden not in code
+
+
+# ----------------------------------------------------------------------------- metode M-B dan operasi seri B22d
+# Definisi: disposisi IQA #205 (7973697275), diputuskan owner sebagai pelonggaran V1b (7974512984).
+# Tiap kasus: (detik sesudah T0, offset) untuk sampel pascaboot. T0 = sampel terakhir sebelum reboot.
+MB_CASES = {
+    "replay_b22c": ([(138, "0.978997"), (438, "-0.0637"), (738, "-0.0219")], None),
+    "window_edge": ([(300, "0.978997"), (600, "0.01"), (900, "0.01")], None),
+    "one_tick_after": ([(300, "0.01"), (600.0000001, "0.5"), (900, "0.01")], "OFFSET_INVALID"),
+    "last_at_600_high": ([(300, "0.01"), (600, "0.5"), (900, "0.01")], "SAMPEL_TERAKHIR_JENDELA"),
+    "just_below_ceiling": ([(138, "0.999999"), (438, "0.099999"), (738, "0")], None),
+    "ceiling": ([(138, "1.000000"), (438, "0"), (738, "0")], "OFFSET_INVALID"),
+    "ceiling_neg": ([(138, "-1.000000"), (438, "0"), (738, "0")], "OFFSET_INVALID"),
+    "last_edge": ([(138, "0.5"), (438, "0.100000"), (738, "0")], "SAMPEL_TERAKHIR_JENDELA"),
+    "last_edge_neg": ([(138, "0.5"), (438, "-0.100000"), (738, "0")], "SAMPEL_TERAKHIR_JENDELA"),
+    "single_ok": ([(400, "0.09"), (700, "0.01"), (1000, "0")], None),
+    "single_high": ([(400, "0.5"), (700, "0.01"), (1000, "0")], "SAMPEL_TERAKHIR_JENDELA"),
+    "after_edge": ([(138, "0.5"), (438, "0"), (738, "0.100000")], "OFFSET_INVALID"),
+    "nan": ([(138, "NaN"), (438, "0"), (738, "0")], "OFFSET_INVALID"),
+    "unmeasured": ([(138, "OFFSET_UNMEASURED"), (438, "0"), (738, "0")], None),  # Pesan berbeda per alat.
+    "unsynced": ([(138, "0.5"), (438, "0"), (738, "0")], "SUMBER_NTP_ATAU_SYNC_INVALID"),
+    "gap": ([(600.0000001, "0"), (900, "0")], "CADENCE_INVALID"),
+    "pre_boot_high": ([(138, "0.5"), (438, "0"), (738, "0")], "OFFSET_INVALID"),
+    "tight_target": ([(138, "0.5"), (438, "0.06"), (738, "0")], "SAMPEL_TERAKHIR_JENDELA"),
+    "second_reboot": ([(138, "0.5"), (438, "0"), (738, "0"), (1038, "0")], "REBOOT"),
+    "second_in_window": ([(138, "0.5"), (438, "0"), (738, "0")], "REBOOT"),
+}
+MB_GAGAL = {"unmeasured"} | {k for k, v in MB_CASES.items() if v[1]}
+
+
+def iso7(base, seconds):
+    ticks = round(seconds * 10**7)
+    return f"{base + timedelta(seconds=ticks // 10**7):%Y-%m-%dT%H:%M:%S}.{ticks % 10**7:07d}Z"
+
+
+def mb_series(case, base, before, after=0):
+    """Seri 300 s: `before` sampel sebelum dan termasuk T0, kasus, lalu `after` sampel bersih."""
+    rows = [(iso7(base, -300 * i), iso7(base, -300 * before - 60), "True", "0.0001") for i in reversed(range(before))]
+    boot, post = iso7(base, 13), list(MB_CASES[case][0])
+    post += [(post[-1][0] + 300 * (i + 1), "0.0001") for i in range(after)]
+    for i, (sec, offset) in enumerate(post):
+        again = case == "second_reboot" and sec > 738 or case == "second_in_window" and sec > 138
+        reboot2 = iso7(base, 750 if case == "second_reboot" else 200)
+        rows.append((iso7(base, sec), reboot2 if again else boot, str(case != "unsynced" or i > 0), offset))
+    if case == "pre_boot_high":
+        rows[before - 1] = rows[before - 1][:3] + ("0.5",)
+    text = "utc,boot_utc,source,synced,offset_s\n" + "".join(f'{u},{b},"time.windows.com,0x9",{s},{o}\n' for u, b, s, o in rows)
+    return text, boot, iso7(base, post[0][0])
+
+
+@pytest.mark.parametrize("case", MB_CASES)
+def test_acceptance_b22d_mb_guard(tmp_path, b22_shell, case):
+    target = 0.05 if case == "tight_target" else 0.1
+    cfg, paths = write_config(tmp_path, replace=[("TargetOffsetS     = 0.1", f"TargetOffsetS     = {target}")])
+    series = paths["Evidence"] / "snapshot.csv"
+    raw, boot, stamp = mb_series(case, datetime(2020, 1, 1), 3)
+    series.write_bytes(raw.encode())
+    error = {"second_reboot": "BOOT_INVALID", "second_in_window": "BOOT_INVALID"}.get(case, MB_CASES[case][1])
+    rc, out = verify_b22(tmp_path, b22_shell, cfg, series, boot, append_log(stamp, boot), "M-B")
+    assert (rc != 0) == (case in MB_GAGAL), out
+    assert not error or error in out, out
+
+
+@needs_pwsh
+def test_b22d_mb_guard_jendela_terbuka(tmp_path):
+    """Tanpa sampel sesudah T0 + 600 s, sampel terakhir jendela belum pasti."""
+    cfg, paths = write_config(tmp_path)
+    raw, boot, stamp = mb_series("replay_b22c", datetime(2020, 1, 1), 3)
+    series = paths["Evidence"] / "snapshot.csv"
+    series.write_text("\n".join(raw.splitlines()[:-1]) + "\n")
+    rc, out = verify_b22(tmp_path, PWSH, cfg, series, boot, append_log(stamp, boot), "M-B")
+    assert rc != 0 and "JENDELA_BELUM_TERTUTUP" in out, out
+
+
+def mb_validate(tmp_path, engine, raw, target=0.1, metode="M-B"):
+    cfg, paths = write_config(tmp_path, replace=[("TargetOffsetS     = 0.1", f"TargetOffsetS     = {target}")])
+    (paths["State"] / "current.json").write_text(json.dumps(
+        {"sha": SHA, "worktree": str(paths["Worktrees"] / SHA[:12]), "venv": str(paths["Venvs"] / SHA[:12])}))
+    series = paths["Evidence"] / "series.csv"
+    series.write_bytes(raw.encode())
+    args = ["-Metode", metode] if metode else []
+    rc, out = run_ps(tmp_path, "Test-QuantLabVpsAcceptance.ps1", "-ConfigPath", cfg, "-ClockCsv", series, *args,
+                     facts=compliant_facts(), engine=engine)
+    row, = [line for line in out.splitlines() if re.match(r"V1b", line)]
+    return rc, out, row
+
+
+@pytest.mark.parametrize("case", MB_CASES)
+def test_acceptance_b22d_mb_validator(tmp_path, b22_shell, case):
+    raw, _, _ = mb_series(case, datetime(2026, 12, 14, 20), 20, 280)
+    rc, out, row = mb_validate(tmp_path, b22_shell, raw, 0.05 if case == "tight_target" else 0.1)
+    if case in MB_GAGAL:
+        assert rc == 1 and re.match(r"V1b-MB\s+AUTO-FAIL", row) and (MB_CASES[case][1] or "") in row, out
+        return
+    assert rc == 0 and re.match(r"V1b-MB\s+AUTO-PASS\s+PASS metode M-B, BUKAN PASS V1b", row), out
+    # Setiap nilai di dalam jendela ikut dilaporkan, dan tidak ada baris V1b asli yang bisa terbaca sebagai lulus.
+    for sec, offset in MB_CASES[case][0]:
+        assert (f"={offset}" in row) == (sec <= 600) or offset in ("0", "0.01"), row
+    assert not re.search(r"^V1b\s", out, re.M), out
+
+
+@pytest.mark.parametrize("metode", [None, "M-A"])
+def test_acceptance_b22d_ma_default_menolak_replay(tmp_path, b22_shell, metode):
+    raw, boot, stamp = mb_series("replay_b22c", datetime(2026, 12, 14, 20), 20, 280)
+    rc, out, row = mb_validate(tmp_path, b22_shell, raw, metode=metode)
+    assert rc == 1 and re.match(r"V1b\s+AUTO-FAIL.*OFFSET_INVALID_ATAU_DI_LUAR_AMBANG", row), out
+
+
+@needs_pwsh
+def test_b22d_mb_seri_berakhir_di_jendela(tmp_path):
+    raw, _, _ = mb_series("replay_b22c", datetime(2026, 12, 15, 20), 300)
+    _, out, row = mb_validate(tmp_path, PWSH, "\n".join(raw.splitlines()[:-1]) + "\n")
+    assert "AUTO-FAIL" in row and "JENDELA_BELUM_TERTUTUP" in row, out
+
+
+def test_b22d_mb_bukan_bukti_l8():
+    """Baris V1b-MB tidak memenuhi syarat V1b penilai L8. Penerimaannya perlu keputusan tersendiri."""
+    text = (ROOT / "tools" / "owner" / "nilai_bukti_l8.py").read_text(encoding="utf-8")
+    assert '"V1b"' in text and "V1b-MB" not in text and "line.split()[:1] == [item]" in text
+
+
+SERI_MOCK = r"""
+param($Tool, $Fixture, $Langkah, $Pra, $Sha, $Izin, $Iqa, $Owner)
+$global:fx = Get-Content -LiteralPath $Fixture -Raw | ConvertFrom-Json
+$global:tasks = @{}
+$global:aksi = @{}
+foreach ($p in $fx.tasks.PSObject.Properties) { $global:tasks[$p.Name] = $p.Value }
+$global:procs = @($fx.procs)
+$global:mut = $fx.mut
+function global:Catat($t) { [IO.File]::AppendAllText($global:mut, "$t`n") }
+function global:Start-Sleep { [CmdletBinding()] param($Seconds, $Milliseconds) }
+function global:Get-WinEvent { [CmdletBinding()] param($LogName, $FilterXPath, $MaxEvents) [pscustomobject]@{ TimeCreated = [DateTime]::UtcNow.AddDays(-1) } }
+function global:Get-CimInstance { [CmdletBinding()] param([Parameter(Position=0)]$ClassName, $Filter)
+    if ($ClassName -eq 'Win32_OperatingSystem') { return [pscustomobject]@{ LastBootUpTime = [DateTime]::Now.AddDays(-1) } }
+    $global:procs }
+function global:Invoke-CimMethod { [CmdletBinding()] param([Parameter(Position=0)]$ClassName, $MethodName, $Arguments)
+    Catat 'CREATE'
+    $id = 100 + $global:procs.Count
+    $global:procs += [pscustomobject]@{ ProcessId = $id; CommandLine = $Arguments.CommandLine }
+    if ($Arguments.CommandLine -match 'Measure') { [IO.File]::WriteAllText($global:fx.csv, "utc,boot_utc,source,synced,offset_s`n" + [DateTime]::UtcNow.ToString('o') + ',2020-01-01T00:00:00Z,"time.windows.com,0x9",True,' + $global:fx.first + "`n") }
+    [pscustomobject]@{ ReturnValue = 0; ProcessId = $id } }
+# Seperti modul aslinya, fungsi ini tidak mewarisi $ErrorActionPreference pemanggil.
+New-Module -Name TiruanTask {
+function Get-ScheduledTask { [CmdletBinding()] param($TaskName)
+    if ($global:fx.galat -eq 'Get') { Write-Error 'TS_GALAT'; return }
+    foreach ($k in @($global:tasks.Keys)) { if (-not $TaskName -or $k -eq $TaskName) { [pscustomobject]@{ TaskName = $k; State = $global:tasks[$k] } } } }
+function Export-ScheduledTask { [CmdletBinding()] param($TaskName)
+    if ($global:fx.galat -eq 'Export' -and $TaskName -match 'Reboot') { Write-Error 'TS_GALAT'; return }
+    $a = $global:aksi[$TaskName]
+    if (-not $a) { return '<Task/>' }
+    $b = if ($a[0] -eq 'STARTUP') { '<BootTrigger/>' } else { '<TimeTrigger><StartBoundary>' + $global:fx.boundary + '</StartBoundary></TimeTrigger>' }
+    $global:fx.xml.Replace('@PEMICU@', $b).Replace('@ARG@', $a[1]) }
+function New-ScheduledTaskPrincipal { [CmdletBinding()] param($UserId, $LogonType, $RunLevel) "$LogonType $RunLevel" }
+function New-ScheduledTaskSettingsSet { [CmdletBinding()] param($MultipleInstances, [switch]$AllowStartIfOnBatteries, [switch]$DontStopIfGoingOnBatteries) "$MultipleInstances" }
+function New-ScheduledTaskAction { [CmdletBinding()] param($Execute, $Argument) "$Argument" }
+function New-ScheduledTaskTrigger { [CmdletBinding()] param([switch]$AtStartup, [switch]$Once, $At) if ($AtStartup) { 'STARTUP' } else { 'ONCE ' + $At.ToUniversalTime().ToString('o') } }
+function Register-ScheduledTask { [CmdletBinding()] param($TaskName, $Action, $Trigger, $Principal, $Settings)
+    if ($global:fx.galat -eq 'Register' -and $TaskName -match 'Reboot') { Write-Error 'TS_GALAT'; return }
+    Catat "REGISTER $TaskName|$Trigger|$Principal|$Settings|$Action"; $global:tasks[$TaskName] = 'Ready'; $global:aksi[$TaskName] = @($Trigger, $Action) }
+function Start-ScheduledTask { [CmdletBinding()] param($TaskName) [IO.File]::AppendAllText($global:fx.jalan, $global:fx.uji) }
+function Disable-ScheduledTask { [CmdletBinding()] param($TaskName)
+    if ($global:fx.galat2 -eq 'Disable') { Write-Error 'TS_GALAT_DISABLE'; return }
+    Catat "DISABLE $TaskName"; $global:tasks[$TaskName] = 'Disabled' }
+} | Import-Module -Global
+function global:Stop-Process { [CmdletBinding()] param($Id, [switch]$Force) Catat "STOP $Id"; $global:procs = @($global:procs | Where-Object { $_.ProcessId -ne $Id }) }
+$opsi = @{}
+if ($Izin -eq 'ya') { $opsi.IzinOwner = $true }
+if ($Langkah -eq 'Pasang') { $opsi.PersetujuanIqa = $Iqa; $opsi.PersetujuanOwner = $Owner }
+& $Tool -Langkah $Langkah -PraRegistrasi $Pra -PraRegistrasiSha256 $Sha @opsi
+exit $LASTEXITCODE
+"""
+
+
+class SeriB22d:
+    """Tiruan host untuk Seri-B22d.ps1 di folder sementara. Hanya jalur, edisi dan dependensi Windows yang diganti."""
+
+    def __init__(self, tmp, engine):
+        self.tmp, self.engine = tmp, engine
+        self.lab = tmp / "lab"
+        self.here = tmp / "wt" / "reports" / "fase6_20261219"
+        self.scripts = tmp / "wt" / "deployment" / "vps" / "scripts"
+        self.ev, self.state = self.lab / "evidence" / "b22d", self.lab / "state" / "b22d"
+        for folder in (self.here, self.scripts, self.lab / "config", self.lab / "tools", self.lab / "evidence", self.lab / "state"):
+            folder.mkdir(parents=True)
+        for name in ("Cek-SilangJam.ps1", "Assert-B22RebootSeries.ps1", "USULAN_METODE_B22D_20261223.md"):
+            shutil.copy(PHASE6 / name, self.here)
+        for name in ("Measure-QuantLabClock.ps1", "Test-QuantLabVpsAcceptance.ps1"):
+            shutil.copy(SCRIPTS / name, self.scripts)
+        (self.scripts / "QuantLabVps.psm1").write_text(
+            "function Initialize-QlContext($ConfigPath) {}\nfunction Get-QlClockStatus { "
+            "[pscustomobject]@{ Source = 'time.windows.com'; Leap = '0'; Synced = $true; OffsetS = 0.001 } }\nExport-ModuleMember -Function *-Ql*\n")
+        self.head = "a" * 40
+        git = tmp / "git.ps1"
+        git.write_text(f"$global:LASTEXITCODE = 0\nif ($args[2] -eq 'rev-parse') {{ '{self.head}' }}\n"
+                       "elseif (Test-Path (Join-Path $args[1] 'kotor')) { ' M x' }\n")
+        self.sources = {}
+        for name in ("Seri-B22d.ps1", "Lanjut-SeriJam-B22d.ps1", "Reboot-B22d.ps1", "Transisi-B22d.ps1"):
+            src = (PHASE6 / name).read_text(encoding="utf-8").replace(r"C:\Program Files\Git\cmd\git.exe", str(git))
+            src = re.sub(r"C:(\\QuantLab(?:\\[\w.-]+)*)", lambda m: str(self.lab.joinpath(*m[1].split("\\")[2:])), src)
+            src = src.replace("evidence\\b22d\\clock", "evidence/b22d/clock")
+            if os.name != "nt":
+                src = src.replace("Major -ne 5", "Major -lt 5")
+                if name.startswith("Transisi"):  # Pemisah jalur saja.
+                    src = src.replace(r"deployment\vps\scripts\Measure", "deployment/vps/scripts/Measure").replace(r"'..\..'", "'../..'")
+                src = src.replace("$akun = [Security.Principal.WindowsIdentity]::GetCurrent()", "$akun = [pscustomobject]@{ Name = 'HOST\\op' }")
+                src = re.sub(r"if \(-not \(New-Object Security\.Principal\.WindowsPrincipal.*\n", "\n", src)
+                src = src.replace(r'"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"', f"'{engine}'")
+            (self.here / name).write_text(src, encoding="utf-8")
+        self.old = self.lab / "config" / "vps.config.b22c.psd1"
+        self.cfg = self.lab / "config" / "vps.config.b22d.psd1"
+        text = "@{{ Paths = @{{ Evidence = '{}' }}\n Time = @{{ NtpServers = 'time.windows.com,0x9'; TargetOffsetS = 0.1 }} }}\n"
+        self.old.write_text(text.format(self.lab / "evidence" / "b22c"))
+        self.cfg.write_text(text.format(self.ev))
+        self.csv = self.ev / "clock-series-B22D.csv"
+        self.mut = tmp / "mut.log"
+        self.mut.touch()
+        self.reboot = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(hours=2)
+        self.pra = tmp / "pra.psd1"
+        self.fields = {
+            "Metode": "M-B", "AlatSha": self.head, "ConfigSha256": self.sha(self.cfg), "BuktiPenyedia": "",
+            "DokumenMetodeSha256": self.sha(self.here / "USULAN_METODE_B22D_20261223.md"),
+            "RebootScriptSha256": self.sha(self.here / "Reboot-B22d.ps1"), "RebootUtc": f"{self.reboot:%Y-%m-%dT%H:%M:%SZ}",
+            "BatasRebootS": 360, "JendelaS": 600, "AmbangS": 0.1, "PlafonS": 1.0}
+        self.iqa, self.owner = (f"https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-{i}" for i in (1, 2))
+        self.write_pra()
+        exe = "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File"
+        self.cmds = [f'{exe} "{self.scripts / "Measure-QuantLabClock.ps1"}" -ConfigPath "{self.cfg}" -Hours 30 -IntervalSeconds 300',
+                     f'{exe} "{self.here / "Cek-SilangJam.ps1"}" -Hours 30 -Csv "{self.ev / "clock-crosscheck.csv"}"']
+        self.fixture = {"tasks": {"QuantLab-B22c-Lanjut": "Disabled"}, "procs": [], "mut": str(self.mut), "csv": str(self.csv),
+                        "jalan": str(self.ev / "jalan.log"), "first": "0.000100",
+                        "uji": "2026-01-01T00:00:00Z Lanjut FAIL SUDAH_JALAN\n", "boundary": "x",
+                        "galat": "", "galat2": "", "xml": transisi_task("@PEMICU@", "@ARG@")}
+
+    @staticmethod
+    def sha(path):
+        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n") if path.suffix == ".md" or path.name.startswith("Reboot")
+                              else path.read_bytes()).hexdigest()
+
+    def write_pra(self, **over):
+        self.fields.update(over)
+        self.pra.write_text("@{\n" + "".join(f"  {k} = {v!r}\n" for k, v in self.fields.items()) + "}\n")
+        if self.state.exists():
+            shutil.copy(self.pra, self.state / "pra-registrasi.psd1")
+
+    def run(self, step, izin=True, sha=None):
+        fixture, driver = self.tmp / "fx.json", self.tmp / "driver.ps1"
+        # Awalan spasi mencegah ConvertFrom-Json PowerShell 7 mengubah teks menjadi DateTime.
+        self.fixture["boundary"] = " " + self.reboot.isoformat() if self.fixture["boundary"] == "x" else self.fixture["boundary"]
+        fixture.write_text(json.dumps(self.fixture))
+        driver.write_text(SERI_MOCK)
+        return run_ps(self.tmp, driver, self.here / "Seri-B22d.ps1", fixture, step, self.pra,
+                      sha or hashlib.sha256(self.pra.read_bytes()).hexdigest(), "ya" if izin else "tidak",
+                      self.iqa, self.owner, engine=self.engine)
+
+    def running(self, hours_ago=0.2, rows=2, case=None):
+        """Keadaan sesudah Pasang: folder, pra-registrasi beku, CSV, log dan satu pasangan proses."""
+        self.ev.mkdir()
+        self.state.mkdir()
+        self.write_pra()
+        start = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0) - timedelta(hours=hours_ago)
+        self.csv.write_text(mb_series(case, start + timedelta(seconds=300 * 19), 20, 280)[0] if case else
+                            "utc,boot_utc,source,synced,offset_s\n" + "".join(
+                                f'{iso7(start, 300 * i)},2020-01-01T00:00:00Z,"time.windows.com,0x9",True,0.0001\n' for i in range(rows)))
+        (self.ev / "clock-crosscheck.csv").write_text("utc,boot_utc,server,offset_s,raw\n")
+        (self.ev / "jalan.log").write_text("2026-01-01T00:00:00Z Baru PID=100 x\n")
+        self.fixture["procs"] = [{"ProcessId": 100 + i, "CommandLine": c} for i, c in enumerate(self.cmds)]
+        (self.state / "seri-b22d.log").write_text(
+            f"2026-01-01T00:00:00Z Pasang PRA_REGISTRASI metode={self.fields['Metode']} sha256={self.sha(self.pra)} alat=x reboot=x iqa=x owner=x\n")
+
+    def verifikasi(self, case="ok", stamp="20260101T000000000Z"):
+        """Folder hasil Transisi-B22d.ps1. Format baris OK dan hash.txt dikunci ke alat aslinya di tes statis."""
+        folder = self.ev / f"verifikasi-{stamp}"
+        folder.mkdir()
+        raw = b"".join(self.csv.read_bytes().splitlines(keepends=True)[:25])
+        if case == "bukan_awalan":
+            raw = raw.replace(b"0.978997", b"0.078997")
+        (folder / self.csv.name).write_bytes(raw)
+        digest = "0" * 64 if case == "hash" else hashlib.sha256(raw).hexdigest()
+        (folder / "hash.txt").write_text(f"{digest}  {self.csv.name}\n")
+        metode = {"M-A": "M-B", "M-B": "M-A"}[self.fields["Metode"]] if case == "metode" else self.fields["Metode"]
+        text = ("VERIFIKASI_B22D_GAGAL\nREBOOT_EVENT JUMLAH_EVENT12=2\n" if case == "gagal" else
+                f"VERIFIKASI_B22D_OK_INTERIM metode={metode} event12=2026-01-01T00:00:00.0000000Z (bukan PASS V1b)\n")
+        if case != "tanpa_hasil":
+            (folder / "verifikasi.log").write_text(f"2026-01-01T00:00:00.0000000Z {text}")
+
+
+@pytest.fixture
+def seri(tmp_path, monkeypatch, b22_shell):
+    monkeypatch.setenv("COMPUTERNAME", "B22D")
+    return SeriB22d(tmp_path, b22_shell)
+
+
+def test_acceptance_b22d_seri_pasang(seri):
+    rc, out = seri.run("Pasang")
+    assert rc == 0 and "PASANG_OK" in out, out
+    assert seri.mut.read_text().split() == ["CREATE", "CREATE"]
+    assert (seri.state / "pra-registrasi.psd1").read_bytes() == seri.pra.read_bytes()
+    assert (seri.ev / "jalan.log").read_text().count(" Baru PID=") == 2
+    # Pasang kedua selalu ditolak tanpa mutasi.
+    rc, out = seri.run("Pasang")
+    assert rc == 1 and "FOLDER_SUDAH_ADA" in out and len(seri.mut.read_text().split()) == 2, out
+
+
+@pytest.mark.parametrize("case,error", [
+    ("izin", "PERLU_IZIN_OWNER"), ("hash", "PRA_REGISTRASI_HASH_BERBEDA"), ("metode", "METODE_INVALID"),
+    ("tanpa_iqa", "PERSETUJUAN_INVALID belum-ada"), ("owner_bebas", "PERSETUJUAN_INVALID ok"), ("kosong", "PRA_REGISTRASI_KOSONG RebootUtc"),
+    ("plafon", "BATAS_PRA_REGISTRASI_BERBEDA"), ("jendela", "BATAS_PRA_REGISTRASI_BERBEDA"), ("ma_tanpa_bukti", "M_A_PERLU_BUKTI_PENYEDIA"),
+    ("alat", "ALAT_SHA_BERBEDA"), ("kotor", "WORKTREE_KOTOR"), ("dokumen", "DOKUMEN_METODE_HASH_BERBEDA"),
+    ("skrip_reboot", "SKRIP_REBOOT_HASH_BERBEDA"), ("config", "CONFIG_HASH_BERBEDA"), ("config_lain", "CONFIG_BEDA_SELAIN_EVIDENCE"),
+    ("jadwal_dekat", "JADWAL_DI_LUAR_1_3_JAM"), ("jadwal_jauh", "JADWAL_DI_LUAR_1_3_JAM"),
+    ("tautan_sama", "PERSETUJUAN_IQA_DAN_OWNER_SAMA"), ("tanpa_tools", "FOLDER_TOOLS_TIDAK_ADA"), ("skrip_ada", "SKRIP_REBOOT_SUDAH_ADA"),
+    ("task_ada", "TASK_SUDAH_ADA"), ("scheduler_galat", "TS_GALAT"),
+    ("task_lama", "TASK_LAMA_AKTIF"), ("proses", "PROSES_LAMA_AKTIF"), ("jam", "JAM_BELUM_SIAP"),
+])
+def test_acceptance_b22d_seri_pasang_ditolak(seri, case, error):
+    over = {"metode": {"Metode": "M-C"}, "kosong": {"RebootUtc": ""},
+            "plafon": {"PlafonS": 1.5}, "jendela": {"JendelaS": 900}, "ma_tanpa_bukti": {"Metode": "M-A"},
+            "alat": {"AlatSha": "b" * 40}, "dokumen": {"DokumenMetodeSha256": "0" * 64}, "skrip_reboot": {"RebootScriptSha256": "0" * 64},
+            "config": {"ConfigSha256": "0" * 64},
+            "jadwal_dekat": {"RebootUtc": f"{seri.reboot - timedelta(minutes=58):%Y-%m-%dT%H:%M:%SZ}"},
+            "jadwal_jauh": {"RebootUtc": f"{seri.reboot + timedelta(minutes=65):%Y-%m-%dT%H:%M:%SZ}"}}.get(case, {})
+    if case == "tanpa_iqa":
+        seri.iqa = "belum-ada"  # "-" ditolak pengurai argumen powershell.exe 5.1 sebelum alat berjalan.
+    if case == "owner_bebas":
+        seri.owner = "ok"
+    if case == "tautan_sama":
+        seri.owner = seri.iqa
+    if case == "tanpa_tools":
+        (seri.lab / "tools").rmdir()
+    if case == "skrip_ada":
+        (seri.lab / "tools" / "Reboot-B22d.ps1").write_text("lama")
+    if case == "task_ada":
+        seri.fixture["tasks"]["QuantLab-B22d-Reboot"] = "Disabled"
+    if case == "scheduler_galat":  # Galat baca tidak boleh terbaca sebagai "tidak ada task".
+        seri.fixture["galat"] = "Get"
+        seri.fixture["tasks"]["QuantLab-B22c-Lanjut"] = "Ready"
+    if case == "config_lain":
+        seri.cfg.write_text(seri.cfg.read_text().replace("0.1", "0.2"))
+        over = {"ConfigSha256": seri.sha(seri.cfg)}
+    if case == "kotor":
+        (seri.tmp / "wt" / "kotor").touch()
+    if case == "task_lama":
+        seri.fixture["tasks"]["QuantLab-B22c-Lanjut"] = "Ready"
+    if case == "proses":
+        seri.fixture["procs"] = [{"ProcessId": 1, "CommandLine": "powershell.exe -File Measure-QuantLabClock.ps1"}]
+    if case == "jam":
+        module = seri.scripts / "QuantLabVps.psm1"
+        module.write_text(module.read_text().replace("0.001", "0.1"))
+    seri.write_pra(**over)
+    rc, out = seri.run("Pasang", izin=case != "izin", sha="0" * 64 if case == "hash" else None)
+    assert rc == 1 and error in out and "PASANG_OK" not in out, out
+    assert not seri.mut.read_text() and not seri.ev.exists() and not seri.state.exists()
+
+
+def test_acceptance_b22d_seri_pasang_sampel_pertama_gagal(seri):
+    seri.fixture["first"] = "0.100000"
+    rc, out = seri.run("Pasang")
+    assert rc == 1 and "SAMPEL_PERTAMA_GAGAL" in out and "PASANG_OK" not in out, out
+    assert "STOP" not in seri.mut.read_text()  # Tidak ada penghentian otomatis.
+
+
+@pytest.mark.parametrize("case,error", [
+    ("valid", None), ("uji_pid", "UJI_TASK_GAGAL"), ("satu_proses", "BUKAN_SATU_PASANGAN"),
+    ("metode_ganti", "PRA_REGISTRASI_BERUBAH_SESUDAH_PASANG"), ("jadwal", "JADWAL_TIDAK_COCOK"),
+    ("di_luar", "JADWAL_DI_LUAR_1_3_JAM"), ("export_galat", "TS_GALAT"), ("boundary_kosong", "TASK_TERPASANG_TIDAK_SESUAI"),
+    ("instance", "BUKAN_IGNORENEW"), ("ulang", "PEMICU_BUKAN_SEKALI"), ("register_galat", "TS_GALAT"),
+    ("disable_galat", "TASK REBOOT MUNGKIN MASIH AKTIF"), ("log_pasang", "PRA_REGISTRASI_BERBEDA_DARI_LOG_PASANG"),
+])
+def test_acceptance_b22d_seri_tugas(seri, case, error):
+    seri.running(hours_ago=1.5 if case == "di_luar" else 0.2)
+    if case == "uji_pid":
+        seri.fixture["uji"] = "2026-01-01T00:00:00Z Lanjut PID=7 x\n"
+    if case == "satu_proses":
+        seri.fixture["procs"].pop()
+    if case == "jadwal":
+        seri.fixture["boundary"] = " " + (seri.reboot + timedelta(hours=8)).isoformat()
+    if case == "metode_ganti":  # Berganti metode sesudah Pasang harus ditolak.
+        frozen = (seri.state / "pra-registrasi.psd1").read_bytes()
+        seri.write_pra(BuktiPenyedia="x", Metode="M-A")
+        (seri.state / "pra-registrasi.psd1").write_bytes(frozen)
+    if case == "boundary_kosong":
+        seri.fixture["boundary"] = ""
+    if case == "instance":
+        seri.fixture["xml"] = seri.fixture["xml"].replace("IgnoreNew", "Parallel")
+    if case == "ulang":
+        seri.fixture["boundary"] = f"{seri.reboot.isoformat()}</StartBoundary><Repetition><Interval>PT1H</Interval></Repetition><StartBoundary>"
+    if case in ("export_galat", "register_galat", "disable_galat"):
+        seri.fixture["galat"] = "Register" if case == "register_galat" else "Export"
+        seri.fixture["galat2"] = "Disable" if case == "disable_galat" else ""
+    if case == "log_pasang":  # Mengganti berkas beku sekaligus hash-nya tetap ditolak.
+        seri.write_pra(BuktiPenyedia="lain")
+    rc, out = seri.run("Tugas")
+    mut = seri.mut.read_text().splitlines()
+    if error:
+        assert rc == 1 and error in out and "TUGAS_OK" not in out, out
+        terdaftar = case in ("jadwal", "export_galat", "boundary_kosong", "instance", "ulang", "disable_galat")
+        assert any("REGISTER QuantLab-B22d-Reboot" in m for m in mut) == terdaftar, mut
+        assert ("DISABLE QuantLab-B22d-Reboot" in mut) == (terdaftar and case != "disable_galat"), mut
+        assert not (seri.state / "tugas-ok.txt").exists()
+        return
+    assert (seri.state / "tugas-ok.txt").exists()
+    assert rc == 0 and "TUGAS_OK" in out, out
+    lanjut, reboot = mut
+    launcher = seri.here / "Lanjut-SeriJam-B22d.ps1"
+    # Argumen harus persis seperti yang dituntut Transisi-B22d.ps1.
+    assert lanjut == f'REGISTER QuantLab-B22d-Lanjut|STARTUP|S4U Highest|IgnoreNew|-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{launcher}" -Mode Lanjut'
+    assert f"ONCE {seri.reboot:%Y-%m-%dT%H:%M:%S}.0000000Z" in reboot and reboot.endswith('Reboot-B22d.ps1"')
+    assert hashlib.sha256((seri.lab / "tools" / "Reboot-B22d.ps1").read_bytes()).hexdigest() == seri.fields["RebootScriptSha256"]
+
+
+# Validator tiruan menulis paket dan baris hasil. Validator asli diuji terpisah di atas.
+VALIDATOR_STUB = r"""
+param($ConfigPath, $ClockCsv, $Metode)
+$out = Join-Path (Split-Path $ConfigPath) '../evidence/b22d/vps-acceptance-20260101T000000Z'
+New-Item -ItemType Directory $out | Out-Null
+Copy-Item $ClockCsv (Join-Path $out 'clock-series.csv')
+'x' | Set-Content "$out.SHA256SUMS"
+$id = if ($Metode -eq 'M-B') { 'V1b-MB' } else { 'V1b' }
+"V0a    AUTO-FAIL x"
+"$id AUTO-HASIL $Metode"
+exit 1
+"""
+
+
+@pytest.mark.parametrize("metode", ["M-A", "M-B"])
+@pytest.mark.parametrize("hasil", ["PASS", "FAIL"])
+def test_acceptance_b22d_seri_salin_nilai_tutup(seri, metode, hasil):
+    seri.fields.update(Metode=metode, BuktiPenyedia="x")
+    seri.running(hours_ago=28, case="replay_b22c")
+    (seri.scripts / "Test-QuantLabVpsAcceptance.ps1").write_text(VALIDATOR_STUB.replace("HASIL", hasil))
+    raw = seri.csv.read_bytes()
+    rc, out = seri.run("Nilai")
+    assert rc == 1 and "SALINAN_FORMAL_BELUM_ADA" in out, out
+    rc, out = seri.run("Salin")
+    assert rc == 1 and "VERIFIKASI_BELUM_DIJALANKAN" in out and not list(seri.ev.glob("parsial-*")), out
+    seri.verifikasi("gagal", "20250101T000000000Z")  # Verifikasi terakhir yang menentukan.
+    seri.verifikasi()
+    rc, out = seri.run("Salin")
+    assert rc == 0 and "SALIN_OK" in out, out
+    formal, = seri.ev.glob("bukti-*")
+    assert (formal / seri.csv.name).read_bytes() == raw == seri.csv.read_bytes() and not list(seri.ev.glob("parsial-*"))
+    rc, out = seri.run("Salin")
+    assert rc == 1 and "SALINAN_FORMAL_SUDAH_ADA" in out, out
+    rc, out = seri.run("Nilai", izin=False)
+    assert rc == 1 and "PERLU_IZIN_OWNER" in out, out
+    rc, out = seri.run("Nilai")
+    assert rc == (0 if hasil == "PASS" else 2) and f"AUTO-{hasil} {metode}" in out and "bukan penerimaan" in out, out
+    rc, out = seri.run("Nilai")
+    assert rc == 1 and "NILAI_SUDAH_DIJALANKAN" in out and len(list(seri.ev.glob("vps-acceptance-*Z"))) == 1, out
+    seri.csv.write_bytes(raw + raw.splitlines(keepends=True)[-1])
+    seri.fixture["tasks"].update({"QuantLab-B22d-Lanjut": "Ready", "QuantLab-B22d-Reboot": "Ready"})
+    rc, out = seri.run("Tutup")
+    assert rc == 0 and "TUTUP_OK" in out, out
+    assert seri.mut.read_text().splitlines() == ["DISABLE QuantLab-B22d-Lanjut", "DISABLE QuantLab-B22d-Reboot", "STOP 100", "STOP 101"]
+    final, = seri.ev.glob("arsip-final-*")
+    assert (final / seri.csv.name).read_bytes() == seri.csv.read_bytes() and (formal / seri.csv.name).read_bytes() == raw
+
+
+@pytest.mark.parametrize("case,error", [
+    ("tidak_ada", "VERIFIKASI_BELUM_DIJALANKAN"), ("gagal", "VERIFIKASI_TIDAK_OK"), ("tanpa_hasil", "VERIFIKASI_TANPA_HASIL"),
+    ("metode", "VERIFIKASI_METODE_BERBEDA"), ("bukan_awalan", "VERIFIKASI_BUKAN_AWALAN_SERI"), ("hash", "VERIFIKASI_HASH_BERBEDA"),
+    ("paket_lama", "PAKET_PENILAIAN_SUDAH_ADA"), ("ok", None),
+])
+def test_acceptance_b22d_seri_nilai_perlu_verifikasi(seri, case, error):
+    """Validator meluluskan seri ini, seperti validator asli di mb_validator[replay_b22c]. Tanpa Verifikasi
+    yang sah, Nilai tetap tidak boleh PASS."""
+    seri.running(hours_ago=28, case="replay_b22c")
+    (seri.scripts / "Test-QuantLabVpsAcceptance.ps1").write_text(VALIDATOR_STUB.replace("HASIL $Metode", "PASS PASS metode M-B"))
+    seri.verifikasi("ok" if case in ("tidak_ada", "paket_lama") else case)
+    rc, out = seri.run("Salin")
+    assert rc == 0, out
+    if case == "tidak_ada":
+        shutil.rmtree(next(seri.ev.glob("verifikasi-*")))
+    if case == "paket_lama":
+        (seri.ev / "vps-acceptance-lama").mkdir()
+    rc, out = seri.run("Nilai")
+    marker = (seri.state / "nilai-sekali.txt").exists()
+    if error is None:
+        assert rc == 0 and re.search(r"HASIL V1b-MB\s+AUTO-PASS PASS metode M-B", out) and marker, out
+        return
+    assert error in out and "AUTO-PASS" not in out and "PASS metode" not in out, out
+    if case in ("tidak_ada", "paket_lama"):  # Belum dinilai, jadi kesempatan sekali tidak terpakai.
+        assert rc == 1 and not marker
+        return
+    assert rc == 2 and "HASIL_TIDAK_SAH" in out and marker, out
+    konsol, = seri.ev.glob("bukti-*/validator-konsol.txt")
+    assert re.search(r"V1b-MB\s+AUTO-PASS", konsol.read_text())  # Arsip membuktikan validator saja tidak cukup.
+
+
+@pytest.mark.parametrize("case", ["parsial", "scheduler_galat"])
+def test_acceptance_b22d_seri_tutup(seri, case):
+    seri.running()
+    seri.fixture["tasks"]["QuantLab-B22d-Lanjut"] = "Ready"
+    (seri.ev / "clock-crosscheck.csv").unlink()  # Hanya Measure yang sempat berjalan.
+    seri.fixture["procs"].pop()
+    if case == "scheduler_galat":
+        seri.fixture["galat"] = "Get"
+        rc, out = seri.run("Tutup")
+        assert rc == 1 and "TS_GALAT" in out and "TUTUP_OK" not in out and not seri.mut.read_text(), out
+        return
+    rc, out = seri.run("Tutup")
+    assert rc == 0 and "TUTUP_OK" in out, out
+    final, = seri.ev.glob("arsip-final-*")
+    assert "clock-crosscheck.csv" in (final / "tidak-ada.txt").read_text().split()
+    assert seri.mut.read_text().splitlines() == ["DISABLE QuantLab-B22d-Lanjut", "STOP 100"]
+
+
+@pytest.mark.parametrize("case,step,error", [
+    ("pendek", "Salin", "BELUM_24_JAM"), ("bukti_diubah", "Nilai", "BUKTI_BERUBAH"), ("asing", "Tutup", "PROSES_ASING"),
+])
+def test_acceptance_b22d_seri_ditolak(seri, case, step, error):
+    if case == "pendek":
+        seri.running(hours_ago=23, rows=20)
+    else:
+        seri.running(hours_ago=28, case="replay_b22c")
+    if case != "asing":
+        seri.verifikasi()
+    if case == "bukti_diubah":
+        rc, out = seri.run("Salin")
+        assert rc == 0, out
+        copy, = seri.ev.glob("bukti-*/clock-series-B22D.csv")
+        copy.write_text(copy.read_text().replace("0.978997", "0.078997"))
+        (seri.scripts / "Test-QuantLabVpsAcceptance.ps1").write_text(VALIDATOR_STUB)
+    if case == "asing":  # PID yang dipakai ulang atau proses seri lain tidak boleh dihentikan.
+        seri.fixture["procs"][0]["CommandLine"] = seri.cmds[0].replace("b22d", "b22c")
+    rc, out = seri.run(step)
+    assert rc == 1 and error in out and "_OK" not in out, out
+    assert "STOP" not in seri.mut.read_text() and not (seri.state / "nilai-sekali.txt").exists()
+
+
+@pytest.mark.parametrize("case,error", [
+    ("valid", None), ("late", "NO_FRESH_SAMPLE"), ("early", "DI_LUAR_JADWAL"), ("over", "DI_LUAR_JADWAL"), ("offset", "SAMPEL_PRA_REBOOT_GAGAL"),
+    ("unsynced", "SAMPEL_PRA_REBOOT_GAGAL"), ("tugas_gagal", "TUGAS_BELUM_OK"), ("stale", "REBOOT_ABORT"), ("again", "REBOOT_SUDAH_PERNAH"),
+])
+def test_acceptance_b22d_reboot(seri, case, error):
+    """Skrip reboot asli dengan shutdown.exe palsu. Host uji tidak pernah direboot."""
+    seri.running()
+    now = datetime.now(timezone.utc)
+    plan = {"early": now + timedelta(minutes=5), "over": now - timedelta(seconds=400), "late": now - timedelta(seconds=352)}.get(case, now)
+    seri.write_pra(RebootUtc=f"{plan:%Y-%m-%dT%H:%M:%SZ}")
+    log = Path(f"{seri.csv}.reboot.log")
+    if case != "tugas_gagal":
+        (seri.state / "tugas-ok.txt").touch()
+    if case == "again":
+        log.write_text("lama\n")
+    stamp = "[DateTime]::UtcNow" + (".AddSeconds(-11)" if case == "stale" else "")
+    line = f"""',2020-01-01T00:00:00Z,"time.windows.com,0x9",{case != "unsynced"},{"0.100000" if case == "offset" else "0.0001"}'"""
+    append = "" if case == "late" else (
+        f"if (-not $global:sudah) {{ $global:sudah = 1; [IO.File]::AppendAllText('{seri.csv}', {stamp}.ToString('o') + {line} + \"`n\") }}")
+    driver = seri.tmp / "reboot-driver.ps1"
+    driver.write_text(f"""
+function global:Start-Sleep {{ param($Seconds, $Milliseconds) {append}; [Threading.Thread]::Sleep(100) }}
+function global:shutdown.exe {{ [IO.File]::AppendAllText('{seri.mut}', "SHUTDOWN $args`n"); $global:LASTEXITCODE = 0 }}
+try {{ & '{seri.here / "Reboot-B22d.ps1"}' }} catch {{ [Console]::Error.WriteLine($_.Exception.Message); exit 1 }}
+exit 0
+""")
+    rc, out = run_ps(seri.tmp, driver, engine=seri.engine)
+    if error is None:
+        assert rc == 0 and seri.mut.read_text() == "SHUTDOWN /r /t 0 /c B22d reboot terjadwal\n", out
+        assert re.fullmatch(r"\S+Z last=\S+Z\s+", log.read_text())
+        return
+    assert rc == 1 and error in out and not seri.mut.read_text(), out
+    assert error in (seri.state / "reboot-gagal.log").read_text() and (case == "again") == log.exists()
+
+
+def test_acceptance_b22d_seri_statis():
+    """Tidak ada jalur resync, pengubahan W32Time, reboot atau penghapusan bukti di alat operasi."""
+    for name in ("Seri-B22d.ps1", "Lanjut-SeriJam-B22d.ps1", "Reboot-B22d.ps1"):
+        src = (PHASE6 / name).read_text(encoding="utf-8")
+        code = "\n".join(line for line in src.splitlines() if not line.lstrip().startswith("#"))
+        assert code.isascii(), name
+        for forbidden in ("w32tm", "resync", "W32Time", "Remove-Item", "Set-Date", "Unregister-ScheduledTask", "-FilterHashtable"):
+            assert forbidden not in code, (name, forbidden)
+        assert ("shutdown" in code) == (name == "Reboot-B22d.ps1")
+    # Cmdlet ScheduledTasks tidak mewarisi ErrorActionPreference skrip, jadi setiap panggilan harus eksplisit.
+    seri_src = (PHASE6 / "Seri-B22d.ps1").read_text(encoding="utf-8")
+    calls = [line for line in seri_src.splitlines() if re.search(r"\w-ScheduledTask", line)]
+    assert len(calls) >= 12
+    for line in calls:
+        assert len(re.findall(r"\w-ScheduledTask", line)) == line.count("-ErrorAction Stop"), line
+    # Format OK yang dituntut Nilai harus sama dengan yang ditulis Transisi.
+    transisi = (PHASE6 / "Transisi-B22d.ps1").read_text(encoding="utf-8")
+    assert '"VERIFIKASI_B22D_OK_INTERIM metode=$Metode event12=$e12Teks (bukan PASS V1b)"' in transisi
+    # Peluncur B22d hanya boleh berbeda dari B22c pada identitas dan kunci peluncuran.
+    lama = (PHASE6 / "Lanjut-SeriJam-B22c.ps1").read_text(encoding="utf-8").replace("b22c", "b22d").splitlines()
+    baru = (PHASE6 / "Lanjut-SeriJam-B22d.ps1").read_text(encoding="utf-8").splitlines()
+    hilang = [line for line in lama if line not in baru]
+    assert all(line.startswith("#") or line == "}" for line in hilang), hilang
