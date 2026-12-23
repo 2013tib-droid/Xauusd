@@ -12,7 +12,7 @@ di bawah adalah latar sebelum keputusan itu. Pada M-B, plafon 1,0 s menggantikan
 0,1 s hanya untuk sampel jendela sebelum sampel terakhirnya.
 
 [`Seri-B22d.ps1`](Seri-B22d.ps1) menjalankan urutan di bawah dan menggantikan blok perintah manual.
-**Alat ini belum direview IQA dan belum pernah dijalankan di VPS.** Memiliki alat bukan izin memakainya.
+**Alat ini belum lolos review IQA ([putaran pertama](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7987409325)) dan belum pernah dijalankan di VPS.** Memiliki alat bukan izin memakainya.
 
 **Persiapan sebelum persetujuan, tanpa memulai seri.**
 1. Worktree bersih `C:\QuantLab\wt-b22d` (detached) pada SHA merge yang disetujui.
@@ -30,11 +30,15 @@ $pra = @{ PraRegistrasi = 'C:\QuantLab\config\pra-registrasi-b22d.psd1'; PraRegi
 | Langkah | Kapan | Yang dilakukan |
 |---|---|---|
 | `Pasang` | Sekali, sesudah semua persetujuan | Memeriksa semua prasyarat, membekukan pra-registrasi, memulai seri, memeriksa sampel pertama |
-| `Tugas` | Segera sesudah Pasang | Mendaftarkan task lanjut, mengujinya (`SUDAH_JALAN`), lalu memasang skrip dan task reboot |
+| `Tugas` | Segera sesudah Pasang | Mendaftarkan task lanjut, mengujinya (`SUDAH_JALAN`), memasang skrip dan task reboot, lalu memeriksa XML keduanya dengan pemeriksaan yang sama dengan Verifikasi. Bila gagal, task reboot dinonaktifkan |
 | `Verifikasi` | Sesudah reboot. M-A: sampel kedua pascaboot. **M-B: sampel pertama sesudah T0 + 600 s** | Memanggil `Transisi-B22d.ps1`, baca-saja |
-| `Salin` | Baris terakhir ≥ baris pertama + 24 jam | Satu salinan formal ber-hash |
-| `Nilai` | Sekali | Validator dengan metode dari pra-registrasi. Exit 2 berarti AUTO-FAIL |
+| `Salin` | Sesudah Verifikasi, dan baris terakhir ≥ baris pertama + 24 jam | Satu salinan formal ber-hash |
+| `Nilai` | Sekali | Validator dengan metode dari pra-registrasi. PASS hanya sah bila Verifikasi terakhir OK, metodenya sama, dan CSV-nya awalan CSV formal. Exit 2 berarti AUTO-FAIL atau `HASIL_TIDAK_SAH` |
 | `Tutup` | Sesudah disposisi IQA dan izin owner | Menonaktifkan task, menghentikan hanya proses B22d, mengarsipkan |
+
+Skrip reboot menolak berjalan tanpa `state\b22d\tugas-ok.txt`, yang hanya ditulis Tugas sesudah semua pemeriksaannya lolos.
+Bila Tugas melaporkan `TASK REBOOT MUNGKIN MASIH AKTIF`, nonaktifkan `QuantLab-B22d-Reboot` secara manual.
+Log Nilai memuat hash pra-registrasi. IQA mencocokkannya dengan komentar persetujuan.
 
 Bila `Pasang` atau `Tugas` gagal di tengah jalan, alat berhenti tanpa membersihkan. Jangan mengulang.
 Laporkan ke IQA dan owner, karena satu keputusan hanya berlaku untuk satu seri. `REBOOT_ABORT`, `NO_FRESH_SAMPLE`
@@ -96,8 +100,8 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
    event jam dan boot. Status lokal CHECK tidak menjalankan stripchart.
    Seluruh offset terukur tetap ada di log pemulihan atau CSV. Periksa APPEND
    sebelum atau tepat tenggat, termasuk bila operasi I/O terlambat.
-5. **Verifikasi wajib** pada salinan penuh terkini setelah sampel kedua
-   pascaboot. Di dalam blok Verifikasi sebelum status sukses, gunakan Event 12
+5. **Verifikasi wajib** pada salinan penuh terkini. M-A: setelah sampel kedua
+   pascaboot. M-B: setelah sampel pertama sesudah T0 + 600 s. Di dalam blok Verifikasi sebelum status sukses, gunakan Event 12
    terbaru dari System/Kernel-General yang sudah dicocokkan dengan reboot.
    Salin log lengkap `clock-series-<host>.csv.lanjut.log` dari seri yang sama
    sebagai `$resumeSnapshot`. Cocokkan identitas, prefiks dan hash kedua salinan.
@@ -105,7 +109,7 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
 
 ~~~powershell
 $ErrorActionPreference = 'Stop'
-& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
+& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o')) -Metode $metode   # 'M-A' atau 'M-B' dari pra-registrasi
 ~~~
 
    Ambil `$event12` dengan jendela UTC sebagai string XPath

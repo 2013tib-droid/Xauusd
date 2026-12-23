@@ -1,14 +1,14 @@
 # XAUUSD QuantLab — Outstanding blocker matrix (log v2.22, 23 December 2026)
 
-**23 Desember · v2.22 · B22c ditutup, alat B22d siap direview · NO-GO.** Tidak ada blocker ditutup.
+**23 Desember · v2.22 · B22c ditutup, alat B22d menunggu review ulang · NO-GO.** Tidak ada blocker ditutup.
 
 | Area | Status | Tindak lanjut |
 |---|---|---|
 | B22c | V1b AUTO-FAIL formal, diterima IQA, seri ditutup 23 Des | Selesai. Tidak dinilai ulang |
-| B22d · metode | M-A utama. M-B (pelonggaran owner) cadangan | IQA mencocokkan teks revisi 2 |
-| B22d · alat | Validator, guard, Transisi, peluncur, reboot dan langkah operasi siap direview. Uji sintetis saja | Review IQA, merge, persetujuan pra-registrasi, izin operasi |
+| B22d · metode | M-A utama. M-B (pelonggaran owner) cadangan | Teks dinyatakan cocok oleh IQA. Tutup #205 bila #206 dipakai |
+| B22d · alat | Validator, guard, Transisi, peluncur, reboot dan langkah operasi. Review IQA pertama: belum layak, temuannya sudah diperbaiki. Uji sintetis saja | Review ulang IQA, merge, persetujuan pra-registrasi, izin operasi |
 | B22d · jam awal guest | Menunggu jawaban Helipod, paling lambat sampai review alat selesai | Owner |
-| L8 di bawah M-B | Penilai L8 mensyaratkan V1b asli | Keputusan IQA dan owner: apakah PASS M-B cukup |
+| L8 di bawah M-B | Penilai L8 mensyaratkan V1b asli | Keputusan owner. IQA merekomendasikan tidak otomatis cukup |
 | S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
 | Pilot DEMO | NO-GO | Tetap |
 

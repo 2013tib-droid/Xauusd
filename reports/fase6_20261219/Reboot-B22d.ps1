@@ -17,6 +17,8 @@ function Baca-Akhir {
 
 try {
     if (Test-Path -LiteralPath "$csv.reboot.log") { throw 'REBOOT_SUDAH_PERNAH' }
+    # Penanda ditulis Tugas sesudah kedua task lolos pemeriksaan. Tanpa itu task ini tidak boleh berlaku.
+    if (-not (Test-Path -LiteralPath (Join-Path $state 'tugas-ok.txt') -PathType Leaf)) { throw 'TUGAS_BELUM_OK' }
     $pra = Import-PowerShellDataFile -LiteralPath (Join-Path $state 'pra-registrasi.psd1')
     $jadwal = [DateTimeOffset]::Parse($pra.RebootUtc, $culture)
     # Batas 360 s dihitung dari jadwal, bukan dari mulainya skrip (disposisi IQA butir 2).

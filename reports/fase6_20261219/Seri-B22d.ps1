@@ -116,18 +116,35 @@ function Salin-Berkas([string]$Sumber, [string]$Folder) {
     }
 }
 
-function Salin-Seri([string]$Folder) {
+# Cmdlet ScheduledTasks adalah fungsi modul dan tidak mewarisi $ErrorActionPreference skrip ini.
+# Galat Task Scheduler harus menghentikan langkah, bukan terbaca sebagai "task tidak ada".
+function Cari-Task([string]$Nama) {
+    $t = @(Get-ScheduledTask -ErrorAction Stop | Where-Object { $_.TaskName -eq $Nama })
+    if ($t.Count -gt 1) { throw "TASK_GANDA $Nama" }
+    $t
+}
+
+function Matikan-Task([string]$Nama) {
+    Disable-ScheduledTask -TaskName $Nama -ErrorAction Stop | Out-Null
+    $t = @(Cari-Task $Nama)
+    if ($t.Count -ne 1 -or "$($t[0].State)" -ne 'Disabled') { throw "TASK_MASIH_AKTIF $Nama" }
+}
+
+function Salin-Seri([string]$Folder, [switch]$BolehHilang) {
     New-Item -ItemType Directory -Path $Folder -ErrorAction Stop | Out-Null
-    foreach ($f in $csv, $csvSilang, (Join-Path $ev 'jalan.log')) { Salin-Berkas $f $Folder }
     # Berkas pendukung bisa tidak ada pada seri yang gagal. Ketiadaannya dicatat, bukan disembunyikan.
+    # Saat Tutup hal itu juga berlaku untuk berkas utama, supaya peluncuran parsial tetap bisa diarsipkan.
     $hilang = @()
+    foreach ($f in $csv, $csvSilang, (Join-Path $ev 'jalan.log')) {
+        if ($BolehHilang -and -not (Test-Path -LiteralPath $f -PathType Leaf)) { $hilang += Split-Path $f -Leaf } else { Salin-Berkas $f $Folder }
+    }
     foreach ($f in "$csv.lanjut.log", "$csv.reboot.log", "$csv.errors.log", (Join-Path $state 'reboot-gagal.log'),
-        (Join-Path $state 'seri-b22d.log'), $skripReboot, $cfgPath, (Join-Path $state 'pra-registrasi.psd1')) {
+        (Join-Path $state 'seri-b22d.log'), (Join-Path $state 'tugas-ok.txt'), $skripReboot, $cfgPath, (Join-Path $state 'pra-registrasi.psd1')) {
         if (Test-Path -LiteralPath $f -PathType Leaf) { Salin-Berkas $f $Folder } else { $hilang += Split-Path $f -Leaf }
     }
     foreach ($n in $tLanjut, $tReboot) {
-        if (Get-ScheduledTask -TaskName $n -ErrorAction SilentlyContinue) {
-            [IO.File]::WriteAllText((Join-Path $Folder "$n.xml"), (Export-ScheduledTask -TaskName $n))
+        if (Cari-Task $n) {
+            [IO.File]::WriteAllText((Join-Path $Folder "$n.xml"), (Export-ScheduledTask -TaskName $n -ErrorAction Stop))
         } else { $hilang += "$n.xml" }
     }
     [IO.File]::WriteAllText((Join-Path $Folder 'tidak-ada.txt'), ($hilang -join "`n") + "`n")
@@ -152,6 +169,27 @@ function Cari-SalinanFormal {
     if ($f.Count) { $f[0].FullName }
 }
 
+function Cari-FolderVerifikasi {
+    # Nama folder memuat stempel UTC, jadi urutan nama adalah urutan waktu.
+    @(Get-ChildItem -LiteralPath $ev -Directory | Where-Object { $_.Name -like 'verifikasi-*' } | Sort-Object Name)
+}
+
+# Validator hanya membaca CSV. RECHECK/RETRY, Event 12 dan 1074 hanya diperiksa Verifikasi, jadi hasil
+# Nilai baru sah bila Verifikasi terakhir OK dengan metode yang sama atas awalan CSV formal.
+function Tuntut-Verifikasi([string]$SeriFormal) {
+    $f = @(Cari-FolderVerifikasi)[-1].FullName
+    $catatan = Join-Path $f 'verifikasi.log'
+    if (-not (Test-Path -LiteralPath $catatan -PathType Leaf)) { throw 'VERIFIKASI_TANPA_HASIL' }
+    if ([IO.File]::ReadAllText($catatan) -cnotmatch '\A\S+ VERIFIKASI_B22D_OK_INTERIM metode=(\S+) event12=\S+ \(bukan PASS V1b\)\r?\n\z') { throw 'VERIFIKASI_TIDAK_OK' }
+    if ($Matches[1] -cne $pra.Metode) { throw "VERIFIKASI_METODE_BERBEDA $($Matches[1])" }
+    $a = Baca-Byte (Join-Path $f (Split-Path $csv -Leaf))
+    $b = Baca-Byte $SeriFormal
+    $h = Hash-Byte $a $a.Length
+    if (@([IO.File]::ReadAllLines((Join-Path $f 'hash.txt'))) -cnotcontains "$h  $(Split-Path $csv -Leaf)") { throw 'VERIFIKASI_HASH_BERBEDA' }
+    if (-not $a.Length -or $b.Length -lt $a.Length -or (Hash-Byte $b $a.Length) -ne $h) { throw 'VERIFIKASI_BUKAN_AWALAN_SERI' }
+    Split-Path $f -Leaf
+}
+
 try {
     if ($env:QUANTLAB_VPS_FACTS) { throw 'SIMULATION_NOT_ALLOWED' }
     if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'PERLU_WINDOWS_POWERSHELL_5_1' }
@@ -173,6 +211,7 @@ try {
         foreach ($tautan in $PersetujuanIqa, $PersetujuanOwner) {
             if ($tautan -notmatch '^https://github\.com/2013tib-droid/Xauusd/(pull|issues)/\d+#\S+$') { throw "PERSETUJUAN_INVALID $tautan" }
         }
+        if ($PersetujuanIqa -eq $PersetujuanOwner) { throw 'PERSETUJUAN_IQA_DAN_OWNER_SAMA' }
     }
     $reboot = Baca-Utc $pra.RebootUtc
     if ($reboot.Ticks % [TimeSpan]::TicksPerSecond) { throw 'JADWAL_BUKAN_DETIK_BULAT' }
@@ -195,14 +234,18 @@ try {
     if ($Langkah -ne 'Pasang') {
         # Berkas yang dibekukan saat Pasang harus tetap yang sama sampai Tutup.
         if ((Hash-Berkas (Join-Path $state 'pra-registrasi.psd1')) -ne $PraRegistrasiSha256.ToLowerInvariant()) { throw 'PRA_REGISTRASI_BERUBAH_SESUDAH_PASANG' }
+        $dicatat = @([IO.File]::ReadAllLines((Join-Path $state 'seri-b22d.log')) | Where-Object { $_ -cmatch '^\S+ Pasang PRA_REGISTRASI ' })
+        if ($dicatat.Count -ne 1 -or $dicatat[0] -notmatch " sha256=$PraRegistrasiSha256 ") { throw 'PRA_REGISTRASI_BERBEDA_DARI_LOG_PASANG' }
     }
 
     switch ($Langkah) {
         'Pasang' {
             # Semua syarat diperiksa sebelum perubahan pertama.
             foreach ($d in $ev, $state) { if (Test-Path -LiteralPath $d) { throw "FOLDER_SUDAH_ADA $d" } }
-            foreach ($n in $tLanjut, $tReboot) { if (Get-ScheduledTask -TaskName $n -ErrorAction SilentlyContinue) { throw "TASK_SUDAH_ADA $n" } }
-            foreach ($t in @(Get-ScheduledTask | Where-Object { $_.TaskName -match '^QuantLab-B22' })) { if ("$($t.State)" -ne 'Disabled') { throw "TASK_LAMA_AKTIF $($t.TaskName)" } }
+            if (-not (Test-Path -LiteralPath (Split-Path $skripReboot) -PathType Container)) { throw 'FOLDER_TOOLS_TIDAK_ADA' }
+            if (Test-Path -LiteralPath $skripReboot) { throw 'SKRIP_REBOOT_SUDAH_ADA' }
+            foreach ($n in $tLanjut, $tReboot) { if (Cari-Task $n) { throw "TASK_SUDAH_ADA $n" } }
+            foreach ($t in @(Get-ScheduledTask -ErrorAction Stop | Where-Object { $_.TaskName -match '^QuantLab-B22' })) { if ("$($t.State)" -ne 'Disabled') { throw "TASK_LAMA_AKTIF $($t.TaskName)" } }
             if (@(Cari-Proses).Count) { throw 'PROSES_LAMA_AKTIF' }
             # Config hanya boleh berbeda dari B22c di Paths.Evidence.
             $lama = [IO.File]::ReadAllText($cfgLama)
@@ -242,7 +285,7 @@ try {
             Tulis-Log "PASANG_OK pertama=$($baris[0].utc) offset_s=$($baris[0].offset_s) PID=$idProses"
         }
         'Tugas' {
-            foreach ($n in $tLanjut, $tReboot) { if (Get-ScheduledTask -TaskName $n -ErrorAction SilentlyContinue) { throw "TASK_SUDAH_ADA $n" } }
+            foreach ($n in $tLanjut, $tReboot) { if (Cari-Task $n) { throw "TASK_SUDAH_ADA $n" } }
             if (Test-Path -LiteralPath $skripReboot) { throw 'SKRIP_REBOOT_SUDAH_ADA' }
             $sebelum = Tuntut-SatuPasangan
             $baris = @(Baca-Baris $csv)
@@ -251,15 +294,15 @@ try {
             if ($reboot -lt $awal.AddHours(1) -or $reboot -gt $awal.AddHours(3)) { throw 'JADWAL_DI_LUAR_1_3_JAM' }
             if ($reboot -lt [DateTimeOffset]::UtcNow.AddMinutes(15)) { throw 'JADWAL_TERLALU_DEKAT' }
 
-            $prinsipal = New-ScheduledTaskPrincipal -UserId $akun.Name -LogonType S4U -RunLevel Highest
-            $setelan = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-            $aksi = New-ScheduledTaskAction -Execute $shell -Argument (($argDasar -f $peluncur) + ' -Mode Lanjut')
-            Register-ScheduledTask -TaskName $tLanjut -Action $aksi -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $prinsipal -Settings $setelan | Out-Null
+            $prinsipal = New-ScheduledTaskPrincipal -UserId $akun.Name -LogonType S4U -RunLevel Highest -ErrorAction Stop
+            $setelan = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ErrorAction Stop
+            $aksi = New-ScheduledTaskAction -Execute $shell -Argument (($argDasar -f $peluncur) + ' -Mode Lanjut') -ErrorAction Stop
+            Register-ScheduledTask -TaskName $tLanjut -Action $aksi -Trigger (New-ScheduledTaskTrigger -AtStartup -ErrorAction Stop) -Principal $prinsipal -Settings $setelan -ErrorAction Stop | Out-Null
 
             # Uji selagi seri aktif: task harus menolak dengan SUDAH_JALAN tanpa proses baru.
             $jalan = Join-Path $ev 'jalan.log'
             $panjang = (Baca-Byte $jalan).Length
-            Start-ScheduledTask -TaskName $tLanjut
+            Start-ScheduledTask -TaskName $tLanjut -ErrorAction Stop
             $sw = [Diagnostics.Stopwatch]::StartNew()
             do {
                 Start-Sleep -Seconds 2
@@ -271,14 +314,25 @@ try {
 
             [IO.File]::WriteAllBytes($skripReboot, $isiReboot)
             if ((Hash-Berkas $skripReboot) -ne $pra.RebootScriptSha256) { throw 'SKRIP_REBOOT_HASH_BERBEDA' }
-            $aksi = New-ScheduledTaskAction -Execute $shell -Argument ($argDasar -f $skripReboot)
-            Register-ScheduledTask -TaskName $tReboot -Action $aksi -Trigger (New-ScheduledTaskTrigger -Once -At $reboot.LocalDateTime) -Principal $prinsipal -Settings $setelan | Out-Null
-            $x = ([xml](Export-ScheduledTask -TaskName $tReboot)).Task
-            if ([DateTimeOffset]::Parse($x.Triggers.TimeTrigger.StartBoundary, $culture) -ne $reboot) {
-                Disable-ScheduledTask -TaskName $tReboot | Out-Null
-                throw 'JADWAL_TERPASANG_BERBEDA task reboot dinonaktifkan'
+            $aksi = New-ScheduledTaskAction -Execute $shell -Argument ($argDasar -f $skripReboot) -ErrorAction Stop
+            $pemicu = New-ScheduledTaskTrigger -Once -At $reboot.LocalDateTime -ErrorAction Stop
+            try {
+                Register-ScheduledTask -TaskName $tReboot -Action $aksi -Trigger $pemicu -Principal $prinsipal -Settings $setelan -ErrorAction Stop | Out-Null
+                # Pemeriksaan XML yang sama dengan Verifikasi, selagi reboot masih bisa dibatalkan.
+                $global:LASTEXITCODE = 0
+                & (Join-Path $PSScriptRoot 'Transisi-B22d.ps1') -Langkah PeriksaTask -ConfigPath $cfgPath -ConfigSha256 $pra.ConfigSha256 `
+                    -RebootScriptSha256 $pra.RebootScriptSha256 -RebootUtc $pra.RebootUtc -Metode $pra.Metode
+                if ($LASTEXITCODE -ne 0) { throw 'TASK_TERPASANG_TIDAK_SESUAI' }
+                Tulis-Log "TUGAS_OK reboot=$($pra.RebootUtc) PID=$sebelum"
+                # Reboot-B22d.ps1 menolak berjalan tanpa penanda ini.
+                [IO.File]::WriteAllText((Join-Path $state 'tugas-ok.txt'), "$($pra.RebootUtc) $PraRegistrasiSha256`n")
+            } catch {
+                $sebab = $_.Exception.Message
+                try { if (Cari-Task $tReboot) { Matikan-Task $tReboot } } catch {
+                    throw "$sebab. TASK REBOOT MUNGKIN MASIH AKTIF ($($_.Exception.Message)), nonaktifkan $tReboot manual. Skrip reboot tetap menolak tanpa tugas-ok.txt"
+                }
+                throw "$sebab. Task reboot tidak aktif"
             }
-            Tulis-Log "TUGAS_OK reboot=$($x.Triggers.TimeTrigger.StartBoundary) PID=$sebelum"
         }
         'Verifikasi' {
             # Baca-saja. Pada M-B tunggu sampel pertama sesudah T0 + 600 s, kalau tidak guard menolak.
@@ -289,6 +343,8 @@ try {
         }
         'Salin' {
             if (Cari-SalinanFormal) { throw 'SALINAN_FORMAL_SUDAH_ADA' }
+            # Salinan Verifikasi harus lebih dulu, supaya menjadi awalan salinan formal yang dinilai.
+            if (-not @(Cari-FolderVerifikasi).Count) { throw 'VERIFIKASI_BELUM_DIJALANKAN' }
             $baris = @(Baca-Baris $csv)
             if ($baris.Count -lt 2 -or (Baca-Utc $baris[-1].utc) -lt (Baca-Utc $baris[0].utc).AddHours(24)) { throw 'BELUM_24_JAM' }
             # Nama formal baru dipakai setelah salinan lengkap dan terverifikasi.
@@ -307,16 +363,20 @@ try {
             if (-not $formal) { throw 'SALINAN_FORMAL_BELUM_ADA' }
             Cek-Manifes $formal
             $seri = Join-Path $formal (Split-Path $csv -Leaf)
+            if (-not @(Cari-FolderVerifikasi).Count) { throw 'VERIFIKASI_BELUM_DIJALANKAN' }
+            $tolak = ''
+            try { $terverifikasi = Tuntut-Verifikasi $seri } catch { $tolak = $_.Exception.Message }
             # Penanda dibuat sebelum validator, jadi kegagalan di tengah jalan pun tidak membuka Nilai kedua.
             $penanda = Join-Path $state 'nilai-sekali.txt'
             if (Test-Path -LiteralPath $penanda) { throw 'NILAI_SUDAH_DIJALANKAN' }
+            if (@(Get-ChildItem -LiteralPath $ev | Where-Object { $_.Name -like 'vps-acceptance-*' }).Count) { throw 'PAKET_PENILAIAN_SUDAH_ADA' }
             $fs = New-Object IO.FileStream($penanda, [IO.FileMode]::CreateNew)
             $fs.Dispose()
-            Tulis-Log "NILAI_MULAI metode=$($pra.Metode) $formal"
+            Tulis-Log "NILAI_MULAI metode=$($pra.Metode) pra_registrasi=$PraRegistrasiSha256 $formal"
             $konsol = @(& $shell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $validator -ConfigPath $cfgPath -ClockCsv $seri -Metode $pra.Metode | ForEach-Object { "$_" })
             $kode = $LASTEXITCODE
             [IO.File]::WriteAllText((Join-Path $formal 'validator-konsol.txt'), ($konsol -join "`n") + "`nexit=$kode`n")
-            $konsol
+            if (-not $tolak) { $konsol }
             $id = $(if ($pra.Metode -ceq 'M-B') { 'V1b-MB' } else { 'V1b' })
             $hasil = @($konsol | Where-Object { $_ -cmatch "^$id\s+AUTO-(PASS|FAIL) " })
             if ($hasil.Count -ne 1) { throw "BARIS_$($id)_TIDAK_TUNGGAL" }
@@ -324,16 +384,22 @@ try {
             if ($paket.Count -ne 1 -or (Hash-Berkas (Join-Path $paket[0].FullName 'clock-series.csv')) -ne (Hash-Berkas $seri)) { throw 'PAKET_TIDAK_COCOK' }
             if (-not (Test-Path -LiteralPath "$($paket[0].FullName).SHA256SUMS")) { throw 'MANIFES_PAKET_HILANG' }
             Tulis-Log "NILAI_SELESAI metode=$($pra.Metode) exit_validator=$kode paket=$($paket[0].Name) manifes=$(Hash-Berkas "$($paket[0].FullName).SHA256SUMS")"
+            if ($tolak) {
+                # Validator tetap dijalankan untuk arsip, tetapi hasilnya tidak boleh terbaca sebagai lulus.
+                Tulis-Log "HASIL_TIDAK_SAH $tolak (keluaran validator hanya di arsip)"
+                exit 2
+            }
+            Tulis-Log "VERIFIKASI $terverifikasi"
             Tulis-Log "HASIL $($hasil[0]) (bukan penerimaan, menunggu disposisi IQA)"
             if ($hasil[0] -cnotmatch "^$id\s+AUTO-PASS ") { exit 2 }
         }
         'Tutup' {
             # Task lanjut dinonaktifkan lebih dulu, supaya reboot tak terduga tidak meluncurkan seri lagi.
             foreach ($n in $tLanjut, $tReboot) {
-                if (-not (Get-ScheduledTask -TaskName $n -ErrorAction SilentlyContinue)) { Tulis-Log "TASK_TIDAK_ADA $n"; continue }
-                [IO.File]::WriteAllText((Join-Path $state "tutup-$n.xml"), (Export-ScheduledTask -TaskName $n))
-                Disable-ScheduledTask -TaskName $n | Out-Null
-                if ("$((Get-ScheduledTask -TaskName $n).State)" -ne 'Disabled') { throw "TASK_MASIH_AKTIF $n" }
+                if (-not (Cari-Task $n)) { Tulis-Log "TASK_TIDAK_ADA $n"; continue }
+                $xmlAwal = Join-Path $state "tutup-$n.xml"
+                if (-not (Test-Path -LiteralPath $xmlAwal)) { [IO.File]::WriteAllText($xmlAwal, (Export-ScheduledTask -TaskName $n -ErrorAction Stop)) }
+                Matikan-Task $n
                 Tulis-Log "TASK_NONAKTIF $n"
             }
             $p = @(Cari-Proses)
@@ -350,7 +416,7 @@ try {
             $formal = Cari-SalinanFormal
             if ($formal) { Cek-Manifes $formal }
             $dst = Join-Path $ev ('arsip-final-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))
-            Salin-Seri $dst
+            Salin-Seri $dst -BolehHilang
             $dinilai = Test-Path -LiteralPath (Join-Path $state 'nilai-sekali.txt')
             Tulis-Log "TUTUP_OK arsip=$dst sha256sums=$(Hash-Berkas (Join-Path $dst 'SHA256SUMS')) salinan_formal=$([bool]$formal) pernah_dinilai=$dinilai"
         }
