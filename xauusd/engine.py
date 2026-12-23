@@ -408,6 +408,8 @@ class Backtest:
         sessions = df["session"].to_numpy()
         sides, stops, targets = sig[["side", "sl", "tp"]].to_numpy().T
         invalidation = sig["inv_level"].to_numpy() if "inv_level" in sig else np.full(n, np.nan)
+        tp_rr, tp_level = (sig[c].to_numpy(dtype=float) if c in sig else np.full(n, np.nan)
+                           for c in ("tp_rr", "tp_level"))
         blackout = _blackout_mask(df.index, cfg.news_blackout).to_numpy()
         local = df.index.tz_convert("Asia/Jakarta")
         weeks = local.isocalendar()
@@ -459,6 +461,13 @@ class Backtest:
                     entry = opens[i] + (cfg.spread if side == 1 else 0) + side * cfg.slippage
                     quote = opens[i] + (cfg.spread if side == -1 else 0)
                     risk_dist = side * (entry - sl)
+                    if np.isfinite(tp_rr[i - 1]):
+                        # TP kelipatan jarak SL dihitung dari entry sebenarnya. Kalau dari close
+                        # bar sinyal, spread saja sudah menurunkan RR ke bawah minimum.
+                        tp = entry + side * tp_rr[i - 1] * (risk_dist + cfg.slippage)
+                        level = tp_level[i - 1]
+                        if side * (level - tp) > 0:
+                            tp = level
                     reward = side * (tp - entry)
                     if (risk_dist > 0 and side * (quote - sl) > 0 and
                             reward + 1e-9 >= min_rr * (risk_dist + cfg.slippage)):

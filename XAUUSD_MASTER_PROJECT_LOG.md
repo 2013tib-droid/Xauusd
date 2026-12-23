@@ -1,11 +1,19 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.22 | Updated: 23 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.24 | Updated: 23 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**23 Desember 2026 · v2.24 · Perbaikan bug backtester: TP breakout dan trend dihitung dari harga entry · menunggu IQA · NO-GO.** Basis `main` `a7fea90`. v2.23 dipakai [#208](https://github.com/2013tib-droid/Xauusd/pull/208) (backtest diagnostik, belum merged). Owner mengizinkan perbaikan ini 23 Des.
+
+- **Bug 1.** Breakout dan trend memasang TP 1,5 × jarak SL dari close bar sinyal. Engine lalu memeriksa RR ≥ 1,5 dari harga entry sesudah spread dan slippage, sehingga sebagian besar setup tertolak otomatis. Di data sintetis dengan `biaya_stress`: breakout 100%, trend 94–95%, smc 7–10%. Ini menjelaskan pola temuan T4 di #208. Porsinya di data asli belum dihitung.
+- **Bug 2.** `enforce_rr` membuang RR tepat 1,5 yang terbaca 1,4999999999999998 di float: 21–37% kandidat breakout dan trend di data sintetis, 0 di smc.
+- **Perbaikan.** TP breakout dan trend dihitung engine dari entry sebenarnya, termasuk spread dan slippage. Trend tetap memakai swing bila lebih jauh. `enforce_rr` mendapat toleransi 1e-9. Port JavaScript dan fixture ikut diperbarui. Ambang RR 1,5, kriteria §8, biaya, sizing dan aturan SL dulu tidak berubah. Hasil smc di fixture identik.
+- **Arti untuk hasil #208.** Ketiga strategi tetap TIDAK LOLOS. Hasil smc praktis tidak terpengaruh. Hasil breakout dan trend berasal dari sebagian kecil setup, jadi belum menguji strategi itu secara utuh. Perbaikan ini bukan bukti bahwa keduanya menguntungkan.
+- **Status.** Tidak ada data asli yang dijalankan. Ulangan pada data 2020–2022 menunggu review IQA dan izin owner, satu kali, dan dicatat sebagai percobaan kedua. Briefing masih menampilkan TP dari close; belum diubah. Phase 04 dan L5 BLOCKED. B22d (ditunda), S15, V0a, L8 dan pilot HOLD. Trading NO-GO. Feature freeze berlaku.
+
 **23 Desember 2026 · v2.22 · B22c ditutup, review IQA alat B22d (metode M-B) selesai · NO-GO.** Basis `main` `5412293` (v2.21, [#204](https://github.com/2013tib-droid/Xauusd/pull/204) merged), ditambah versi awal [#205](https://github.com/2013tib-droid/Xauusd/pull/205) yang belum merged. Alat dilanjutkan di [#206](https://github.com/2013tib-droid/Xauusd/pull/206). PR kembar #207 [ditutup tanpa merge](https://github.com/2013tib-droid/Xauusd/pull/207#issuecomment-7989389301).
 
 - **B22c selesai.** Hasil formal [V1b AUTO-FAIL](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7954311999) `OFFSET_INVALID_ATAU_DI_LUAR_AMBANG` (baris 23, +0,978997 s), [diterima IQA](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7969942370) sebagai hasil akhir yang tidak boleh diulang. [Tutup selesai](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7973215411) 23 Des 00:21Z: kedua task nonaktif (00:20Z), tidak ada proses, bukti diarsipkan.
@@ -1112,6 +1120,9 @@ Cabang `codex/paket14-q25-remediation`, basis `14996406dca721c70412deb3ca5213c5a
 
 Branch `claude/paket16-independent-acceptance`, QA `934476e4962e00ecf4a98139886a22ddeaafae96`. Main `14996406dca721c70412deb3ca5213c5a0c98a1a`. #103 `c9a7117a5f9fd14fa3bc27dc28529e7d93c03678`, #104 `4448b549c4c66ab0112b98a960e5e99645bbcc76`, #105 `11bf97a499ec4256aab127810ad4d0247780bdd4`. **v1.72 · [PAKET-16-20261214](reports/paket16/README.md).** P7-01 LOW ACCEPTED dengan 109 tes sintetis lulus. B7 NOT ESTABLISHED. Comparator B19-2021 HOLD karena bar tetangga parsial dan metadata tidak cocok masih dapat menghasilkan KONSISTEN. Feed belum diperoleh, B19-2021 PENDING, B19-2026 tersegel. IQA Q25 F1–F9 PASS sintetis pada #105, menunggu integrasi. Data NOT QUALIFIED, L5 dan Phase 04 BLOCKED.
 
+### 23 Dec 2026 — Perbaikan TP breakout/trend di backtester (v2.24)
+- Dipicu temuan T4 #208 (trend 88 → 33 trade saat biaya dinaikkan). Diperiksa hanya dengan data sintetis. Tes regresi baru gagal pada `a7fea90` dan lulus sesudah perbaikan. Paritas JS–Python cocok (12 kasus, 857 trade), dan tes tanpa lookahead lulus di kedua sisi. Suite penuh diserahkan ke CI.
+
 ## 5. Next actions — ordered gates
 
 **v2.13 — feature freeze berlaku (owner, 20 Des 2026):** semua lane (Claude/VPS Helipod, GPT, Codex) hanya mengerjakan blocker konkret, integrasi, deployment, pengujian penerimaan dan launching menuju pilot DEMO, termasuk butir yang sudah tercantum di bagian ini dan di §2a. Sebelum membuka pekerjaan yang menambah fitur, memperluas scope, membuat arsitektur baru atau membuka paket audit baru, minta persetujuan owner; tanpa itu, catat usulannya di backlog pasca-launching §10. Safety gate, ambang dan kriteria tidak dilonggarkan.
@@ -1225,6 +1236,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 ## 7. Change log
 | Version | Date | Change |
 |---|---|---|
+| 2.24 | 2026-12-23 | Backtester bug fix, owner-authorized: breakout/trend TP measured from actual entry; float tolerance in `enforce_rr`; JS port and fixture updated. Thresholds unchanged; no real-data rerun; IQA pending. v2.23 is in #208. |
 | 2.20 | 2026-12-22 | Owner OSS E–J preparation; I/J adoption/application evidence; license, publication and acceptance pending. Operational status unchanged. |
 | 1.0 | 2026-12-06 | Initial reconstruction; HDR2 R3 QA closure; consolidated readiness checkpoint; operational gates remain open. |
 

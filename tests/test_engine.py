@@ -297,3 +297,70 @@ def test_contract_size_convention():
     """1,00 lot = 100 oz, jadi gerakan $1 = $100. Kalau ini salah, semua salah."""
     assert CONTRACT_SIZE == 100.0
     assert 0.01 * CONTRACT_SIZE * 5.0 == pytest.approx(5.0)  # 0.01 lot, gerak $5 = $5
+
+
+# ------------------------------------------------------- TP dari harga entry (RR)
+class RrSignal(FixedSignal):
+    """Sinyal dengan TP 1,5 × jarak SL dari entry, plus level struktur opsional."""
+
+    def __init__(self, side, sl, tp, level=np.nan):
+        super().__init__(0, side, sl, tp)
+        self.level = level
+
+    def generate(self, df):
+        sig = super().generate(df)
+        return self.tp_from_entry(sig, 1.5, self.level, self.level)
+
+
+@pytest.mark.parametrize("side,sl,tp_close,level,entry,tp", [
+    # BUY: entry 4000 + 0,5 + 0,1 = 4000,6; risiko 10,6 + slippage 0,1 = 10,7; TP = entry + 16,05.
+    (1, 3990.0, 4015.0, np.nan, 4000.6, 4016.65),
+    # SELL: entry 4000 − 0,1 = 3999,9; risiko 10,1 + 0,1 = 10,2; TP = entry − 15,3.
+    (-1, 4010.0, 3985.0, np.nan, 3999.9, 3984.6),
+    # Level struktur dipakai hanya kalau lebih jauh dari 1,5R.
+    (1, 3990.0, 4030.0, 4030.0, 4000.6, 4030.0),
+    (1, 3990.0, 4015.0, 4010.0, 4000.6, 4016.65),
+    (-1, 4010.0, 3970.0, 3970.0, 3999.9, 3970.0),
+])
+def test_rr_target_is_measured_from_actual_entry(side, sl, tp_close, level, entry, tp):
+    df = bars([(4000, 4001, 3999, 4000)] * 3)
+    cfg = Config(**{**BASE_CFG, "spread": 0.5, "slippage": 0.1})
+    trades = Backtest(df, RrSignal(side, sl, tp_close, level), cfg).run().trades
+    assert len(trades) == 1
+    assert trades[0].entry == pytest.approx(entry)
+    assert trades[0].tp == pytest.approx(tp)
+
+
+def test_fixed_target_below_min_rr_after_spread_is_still_skipped():
+    """TP level tetap (smc) tidak digeser: RR < 1,5 sesudah spread tetap dilewati."""
+    df = bars([(4000, 4001, 3999, 4000)] * 3)
+    cfg = Config(**{**BASE_CFG, "spread": 0.5})
+    assert Backtest(df, FixedSignal(0, 1, 3990.0, 4015.0), cfg).run().trades == []
+
+
+def test_stricter_min_rr_still_rejects_rr_target():
+    df = bars([(4000, 4001, 3999, 4000)] * 3)
+    cfg = Config(**{**BASE_CFG, "spread": 0.5, "min_rr": 2.0})
+    assert Backtest(df, RrSignal(1, 3990.0, 4015.0), cfg).run().trades == []
+
+
+def test_enforce_rr_keeps_exact_target_despite_float_rounding():
+    """TP tepat 1,5R tidak boleh gugur karena 1,4999999999999998; RR 1,499 tetap gugur."""
+    ref = pd.Series(np.round(np.linspace(1800, 1900, 5001), 2))
+    risk = np.linspace(2.0, 6.0, len(ref))
+    assert ((1.5 * risk + ref - ref) / (ref - (ref - risk)) < 1.5).any()  # pembulatannya memang terjadi
+    for rr, kept in ((1.5, True), (1.499, False)):
+        sig = Strategy.empty_signals(pd.DataFrame(index=ref.index))
+        sig["side"], sig["sl"], sig["tp"] = 1, ref - risk, ref + rr * risk
+        assert (Strategy.enforce_rr(sig, ref)["side"] == (1 if kept else 0)).all()
+
+
+@pytest.mark.parametrize("name", ["breakout", "trend"])
+def test_costs_do_not_silently_reject_most_setups(name):
+    """Regresi 23 Des 2026: TP 1,5R dari close membuat spread menolak hampir semua setup."""
+    df = synthetic(bars=30000, seed=7)
+    free = dict(initial_equity=1_000_000.0, daily_loss_limit_r=None, weekly_loss_limit_r=None,
+                commission_per_lot=0.0)
+    n0 = len(Backtest(df, REGISTRY[name](), Config(**free, spread=0.0)).run().trades)
+    n1 = len(Backtest(df, REGISTRY[name](), Config(**free, spread=0.375, slippage=0.1)).run().trades)
+    assert n0 >= 10 and n1 >= 0.8 * n0
