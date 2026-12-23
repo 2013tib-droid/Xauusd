@@ -1888,7 +1888,7 @@ def test_acceptance_b22d_seri_pasang(seri):
 
 @pytest.mark.parametrize("case,error", [
     ("izin", "PERLU_IZIN_OWNER"), ("hash", "PRA_REGISTRASI_HASH_BERBEDA"), ("metode", "METODE_INVALID"),
-    ("tanpa_iqa", "PERSETUJUAN_INVALID"), ("owner_bebas", "PERSETUJUAN_INVALID ok"), ("kosong", "PRA_REGISTRASI_KOSONG RebootUtc"),
+    ("tanpa_iqa", "PERSETUJUAN_INVALID belum-ada"), ("owner_bebas", "PERSETUJUAN_INVALID ok"), ("kosong", "PRA_REGISTRASI_KOSONG RebootUtc"),
     ("plafon", "BATAS_PRA_REGISTRASI_BERBEDA"), ("jendela", "BATAS_PRA_REGISTRASI_BERBEDA"), ("ma_tanpa_bukti", "M_A_PERLU_BUKTI_PENYEDIA"),
     ("alat", "ALAT_SHA_BERBEDA"), ("kotor", "WORKTREE_KOTOR"), ("dokumen", "DOKUMEN_METODE_HASH_BERBEDA"),
     ("skrip_reboot", "SKRIP_REBOOT_HASH_BERBEDA"), ("config", "CONFIG_HASH_BERBEDA"), ("config_lain", "CONFIG_BEDA_SELAIN_EVIDENCE"),
@@ -1903,7 +1903,7 @@ def test_acceptance_b22d_seri_pasang_ditolak(seri, case, error):
             "jadwal_dekat": {"RebootUtc": f"{seri.reboot - timedelta(minutes=58):%Y-%m-%dT%H:%M:%SZ}"},
             "jadwal_jauh": {"RebootUtc": f"{seri.reboot + timedelta(minutes=65):%Y-%m-%dT%H:%M:%SZ}"}}.get(case, {})
     if case == "tanpa_iqa":
-        seri.iqa = "-"
+        seri.iqa = "belum-ada"  # "-" ditolak pengurai argumen powershell.exe 5.1 sebelum alat berjalan.
     if case == "owner_bebas":
         seri.owner = "ok"
     if case == "config_lain":
