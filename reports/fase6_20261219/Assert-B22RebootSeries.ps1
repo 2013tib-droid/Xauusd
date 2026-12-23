@@ -1,9 +1,16 @@
 # Guard read-only untuk Verifikasi. Sukses tanpa output, bukan keputusan V1b.
+# -Metode M-A (default) = V1b asli. -Metode M-B = definisi pengganti IQA yang diterima owner
+# (#205 7973697275, 7974512984): jendela (T0, T0 + 600 s] menurut utc, T0 = sampel terakhir
+# sebelum satu-satunya reboot. Di jendela |offset| < 1,0 s (juga RECHECK dan RETRY_OFFSET),
+# sampel terakhir di jendela dan semua sampel di luar jendela < min(0,1; TargetOffsetS).
+# Usulan tambahan untuk IQA: pada M-B guard tidak lulus sebelum ada sampel utc > T0 + 600 s,
+# karena sampel terakhir di jendela belum pasti selama jendela belum lewat.
 param(
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][string]$ClockCsv,
     [Parameter(Mandatory = $true)][string]$Event12Utc,
-    [string]$ResumeLog = "$ClockCsv.lanjut.log"
+    [string]$ResumeLog = "$ClockCsv.lanjut.log",
+    [ValidateSet('M-A', 'M-B')][string]$Metode = 'M-A'
 )
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
@@ -11,6 +18,8 @@ $cfg = Import-PowerShellDataFile -LiteralPath $ConfigPath
 $target = [double]$cfg.Time.TargetOffsetS
 if ($target -le 0 -or [double]::IsNaN($target) -or [double]::IsInfinity($target)) { throw 'TARGET_INVALID' }
 $limit = [math]::Min(0.1, $target)
+$plafon = 1.0
+$mb = $Metode -eq 'M-B'
 $peers = @($cfg.Time.NtpServers -split '\s+' | Where-Object { $_ } | ForEach-Object { ($_ -split ',')[0] })
 
 function Read-Utc([string]$Value) {
@@ -52,6 +61,16 @@ function Test-AppendEvidence {
         if ($appends -gt 0 -or ($starts -eq 0 -and $Matches[1] -ne 'START')) {
             $failures.Add("APPEND_LOG_ORDER line=$lineNo")
         }
+        if ($mb -and $entry -match '^\S+ (RECHECK|RETRY_OFFSET) ') {
+            # M-B aturan 1: plafon juga berlaku untuk nilai ukur di log pemulihan.
+            $nilai = 0.0
+            if ($entry -cnotmatch ' offset_s=(\S+)$') { $failures.Add("OFFSET_LOG_TANPA_NILAI line=$lineNo") }
+            elseif ($Matches[1] -cne 'OFFSET_UNMEASURED' -and (
+                    -not [double]::TryParse($Matches[1], [Globalization.NumberStyles]::Float, $culture, [ref]$nilai) -or
+                    [double]::IsNaN($nilai) -or [double]::IsInfinity($nilai) -or [math]::Abs($nilai) -ge $plafon)) {
+                $failures.Add("OFFSET_LOG_DI_LUAR_PLAFON_1S line=$lineNo offset_s=$($Matches[1])")
+            }
+        }
         if ($entry -match '^\S+ START ') {
             $starts++
             if ($entry -cnotmatch '^(\S+) START last=(\S+) deadline=(\S+) budget_ticks=([0-9]+)$') {
@@ -89,6 +108,8 @@ $preBoot = $null
 $deadline = $null
 $post = 0
 $recovery = 'UNCONFIRMED'
+$lastWindow = $null
+$afterWindow = $false
 $content = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ClockCsv).Path)
 $lines = $content -split '\r?\n'
 $header = @(Read-Record $lines[0])
@@ -129,17 +150,36 @@ for ($i = 1; $i -lt $lines.Count; $i++) {
         $post++
     }
     $offset = 0.0
-    if (-not [double]::TryParse($offsetText, [Globalization.NumberStyles]::Float, $culture, [ref]$offset) -or
-        [double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or [math]::Abs($offset) -ge $limit) {
-        $failures.Add("OFFSET_INVALID_ATAU_DI_LUAR_AMBANG row=$i utc=$stampText offset_s=$offsetText")
-    } elseif ($isPost -and $before -eq $failures.Count -and $utc -le $deadline -and $recovery -eq 'UNCONFIRMED') {
+    # M-B: jendela hanya menurut utc, tidak menurut nilai. Batas inklusif T0 + 600 s.
+    $inWindow = $mb -and $isPost -and $null -ne $deadline -and $utc -le $deadline
+    if ($mb -and $isPost -and $null -ne $deadline -and $utc -gt $deadline) { $afterWindow = $true }
+    $bound = $limit
+    if ($inWindow) { $bound = $plafon }
+    $measured = [double]::TryParse($offsetText, [Globalization.NumberStyles]::Float, $culture, [ref]$offset) -and
+        -not [double]::IsNaN($offset) -and -not [double]::IsInfinity($offset)
+    if (-not $measured -or [math]::Abs($offset) -ge $bound) {
+        $code = 'OFFSET_INVALID_ATAU_DI_LUAR_AMBANG'
+        if ($inWindow) { $code = 'OFFSET_JENDELA_INVALID_ATAU_DI_LUAR_PLAFON_1S' }
+        $failures.Add("$code row=$i utc=$stampText offset_s=$offsetText")
+    } elseif ($isPost -and $before -eq $failures.Count -and $utc -le $deadline -and $recovery -eq 'UNCONFIRMED' -and
+        [math]::Abs($offset) -lt $limit) {
         $recovery = $stampText
     }
+    if ($inWindow) { $lastWindow = @{ Row = $i; Stamp = $stampText; Text = $offsetText; Ok = $measured -and [math]::Abs($offset) -lt $limit } }
     if ($isPost -and $utc -ge $deadline -and $recovery -eq 'UNCONFIRMED') { $recovery = 'TIMEOUT_600S' }
     $previous = $utc
     $previousBoot = $boot
 }
 if ($post -lt 2) { $failures.Add('BOOT_STABILITY_UNCONFIRMED') }
+if ($mb -and $null -ne $deadline) {
+    # M-B aturan 2: sampel terakhir di jendela, dipilih menurut waktu.
+    if ($null -eq $lastWindow) { $failures.Add('JENDELA_M_B_TANPA_SAMPEL') }
+    elseif (-not $lastWindow.Ok) {
+        $failures.Add("OFFSET_SAMPEL_TERAKHIR_JENDELA row=$($lastWindow.Row) utc=$($lastWindow.Stamp) offset_s=$($lastWindow.Text)")
+    }
+    # Usulan tambahan: selama belum ada sampel sesudah T0 + 600 s, sampel terakhir di jendela belum pasti.
+    if (-not $afterWindow) { $failures.Add("JENDELA_M_B_BELUM_LEWAT batas=$($deadline.ToString('o', $culture))") }
+}
 if ($null -ne $preBoot) {
     try { Test-AppendEvidence } catch { $failures.Add("APPEND_EVIDENCE_INVALID $($_.Exception.Message)") }
 }

@@ -10,10 +10,17 @@
   lalu dibuatkan SHA256SUMS dengan New-QuantLabManifest.ps1.
   Skrip ini TIDAK menjalankan L8, Drive, MT5 probe, collector atau pilot, dan tidak menutup blocker
   apa pun. AUTO-PASS hanya berarti syarat masuk terpenuhi; penutupan tetap lewat review independen.
+
+  -MetodeJam M-A (default) menilai V1b asli tanpa perubahan. -MetodeJam M-B menerapkan definisi
+  pengganti IQA yang diterima owner (#205, 7973697275 dan 7974512984), sebagai pelaksanaan
+  perubahan gate yang diputuskan owner, bukan perbaikan teknis. M-B wajib -ResumeLog (log
+  pemulihan seri yang sama) dan hasilnya "PASS metode M-B", bukan PASS V1b asli.
 #>
 param(
     [Parameter(Mandatory = $true)][string]$ConfigPath,
-    [string]$ClockCsv = ''
+    [string]$ClockCsv = '',
+    [ValidateSet('M-A', 'M-B')][string]$MetodeJam = 'M-A',
+    [string]$ResumeLog = ''
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'QuantLabVps.psm1') -Force
@@ -63,6 +70,8 @@ if (Test-Path -LiteralPath $ClockCsv) {
         $reboots = 0
         $maxAbs = 0.0
         $maxGap = 0.0
+        $t0 = $null
+        $offsets = New-Object System.Collections.Generic.List[object]
         foreach ($sample in $series) {
             # UTC eksplisit; jangan menerima tanggal lokal/boot kosong atau palsu.
             foreach ($value in @($sample.utc, $sample.boot_utc)) {
@@ -78,9 +87,15 @@ if (Test-Path -LiteralPath $ClockCsv) {
                 throw 'SUMBER_NTP_ATAU_SYNC_INVALID'
             }
             $offset = [double]::Parse($sample.offset_s, $culture)
-            if ([double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or
-                [math]::Abs($offset) -ge [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)) {
-                throw 'OFFSET_INVALID_ATAU_DI_LUAR_AMBANG'
+            if ($MetodeJam -eq 'M-A') {
+                if ([double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or
+                    [math]::Abs($offset) -ge [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)) {
+                    throw 'OFFSET_INVALID_ATAU_DI_LUAR_AMBANG'
+                }
+            } else {
+                # M-B: ambang per sampel baru bisa dipilih sesudah T0 diketahui (lihat di bawah).
+                if ([double]::IsNaN($offset) -or [double]::IsInfinity($offset)) { throw 'OFFSET_INVALID_ATAU_DI_LUAR_AMBANG' }
+                $offsets.Add([pscustomobject]@{ T = $t; Offset = $offset })
             }
             $maxAbs = [math]::Max($maxAbs, [math]::Abs($offset))
             if ($null -eq $prev) { $first = $t }
@@ -91,6 +106,7 @@ if (Test-Path -LiteralPath $ClockCsv) {
                 if ($boot -ne $prevBoot) {
                     if ($boot -le $prev) { throw 'URUTAN_BOOT_INVALID' }
                     $reboots++
+                    $t0 = $prev
                 }
             }
             $prev = $t
@@ -98,9 +114,51 @@ if (Test-Path -LiteralPath $ClockCsv) {
         }
         $span = ($prev - $first).TotalHours
         if ($span -lt 24 -or $reboots -lt 1) { throw 'DURASI_ATAU_REBOOT_BELUM_CUKUP' }
-        Row 'V1b' 'AUTO-PASS' ("seri jam {0:N2} jam, {1} sampel, max |offset| {2:N4} s, max gap {3:N1} s, reboot {4}; tanpa resync manual tetap perlu bukti owner/IQA" -f $span, $series.Count, $maxAbs, $maxGap, $reboots)
+        if ($MetodeJam -eq 'M-A') {
+            Row 'V1b' 'AUTO-PASS' ("seri jam {0:N2} jam, {1} sampel, max |offset| {2:N4} s, max gap {3:N1} s, reboot {4}; tanpa resync manual tetap perlu bukti owner/IQA" -f $span, $series.Count, $maxAbs, $maxGap, $reboots)
+        } else {
+            # M-B aturan 4: tepat satu pergantian boot. Reboot tak terjadwal sesudah Verifikasi gagal di sini.
+            if ($reboots -ne 1) { throw "M-B_REBOOT_BUKAN_TEPAT_SATU reboot=$reboots" }
+            $limit = [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)
+            $windowEnd = $t0.AddSeconds(600)
+            $lastIn = $null
+            $inCount = 0
+            $maxIn = 0.0
+            foreach ($o in $offsets) {
+                # Jendela (T0, T0 + 600 s] menurut utc sampel, batas akhir inklusif.
+                if ($o.T -gt $t0 -and $o.T -le $windowEnd) {
+                    if ([math]::Abs($o.Offset) -ge 1.0) { throw ('OFFSET_JENDELA_DI_LUAR_PLAFON_1S utc={0}' -f $o.T.ToString('o')) }
+                    $lastIn = $o
+                    $inCount++
+                    $maxIn = [math]::Max($maxIn, [math]::Abs($o.Offset))
+                } elseif ([math]::Abs($o.Offset) -ge $limit) {
+                    throw ('OFFSET_INVALID_ATAU_DI_LUAR_AMBANG utc={0}' -f $o.T.ToString('o'))
+                }
+            }
+            if ($null -eq $lastIn) { throw 'JENDELA_M_B_TANPA_SAMPEL' }
+            if ([math]::Abs($lastIn.Offset) -ge $limit) { throw ('OFFSET_SAMPEL_TERAKHIR_JENDELA utc={0}' -f $lastIn.T.ToString('o')) }
+            # Aturan 1 juga untuk RECHECK dan RETRY_OFFSET di log pemulihan seri yang sama.
+            if (-not $ResumeLog -or -not (Test-Path -LiteralPath $ResumeLog -PathType Leaf)) { throw 'M-B_RESUMELOG_WAJIB' }
+            Copy-Item -LiteralPath $ResumeLog -Destination (Join-QlPath $out 'clock-series.csv.lanjut.log')
+            $rechecks = 0
+            foreach ($entry in [IO.File]::ReadAllLines((Join-QlPath $out 'clock-series.csv.lanjut.log'))) {
+                if ($entry -notmatch '^\S+ (RECHECK|RETRY_OFFSET) ') { continue }
+                if ($Matches[1] -eq 'RECHECK') { $rechecks++ }
+                if ($entry -cnotmatch ' offset_s=(\S+)$') { throw 'OFFSET_LOG_TANPA_NILAI' }
+                if ($Matches[1] -ceq 'OFFSET_UNMEASURED') { continue }
+                $x = 0.0
+                if (-not [double]::TryParse($Matches[1], [Globalization.NumberStyles]::Float, $culture, [ref]$x) -or
+                    [double]::IsNaN($x) -or [double]::IsInfinity($x) -or [math]::Abs($x) -ge 1.0) {
+                    throw "OFFSET_LOG_DI_LUAR_PLAFON_1S offset_s=$($Matches[1])"
+                }
+            }
+            if ($rechecks -lt 1) { throw 'M-B_RECHECK_HILANG' }
+            Row 'V1b' 'AUTO-PASS' ("metode M-B: PASS metode M-B, bukan PASS V1b asli; seri {0:N2} jam, {1} sampel, max gap {2:N1} s, reboot 1, T0 {3}, jendela {4} sampel max |offset| {5:N6} s, sampel terakhir jendela {6:N6} s; pelonggaran V1b yang diputuskan owner; tanpa resync manual tetap perlu bukti owner/IQA" -f $span, $series.Count, $maxGap, $t0.ToString('o'), $inCount, $maxIn, $lastIn.Offset)
+        }
     } catch {
-        Row 'V1b' 'AUTO-FAIL' ("seri jam gagal validasi: {0}; snapshot disimpan, jangan rerun sampai hijau" -f $_.Exception.Message)
+        $label = ''
+        if ($MetodeJam -eq 'M-B') { $label = 'metode M-B: ' }
+        Row 'V1b' 'AUTO-FAIL' ("{0}seri jam gagal validasi: {1}; snapshot disimpan, jangan rerun sampai hijau" -f $label, $_.Exception.Message)
     }
 } else { Row 'V1b' 'AUTO-FAIL' "seri jam belum ada ($ClockCsv); jalankan Measure-QuantLabClock.ps1 >= 24 jam termasuk satu reboot" }
 

@@ -1,9 +1,13 @@
 # Alat Transisi khusus B22d. Hanya langkah Verifikasi pascareboot (RUNBOOK_B22D langkah 5).
-# Pasang, Tugas, Salin formal, Nilai dan Tutup sengaja tidak ada: metode, SHA dan izinnya belum disetujui.
+# Pasang, Tugas, Salin, Nilai dan Tutup ada di Operasi-B22d.ps1, bukan di sini.
 # Host hanya dibaca. Satu-satunya tulisan adalah folder salinan baru di Paths.Evidence.
 # OK interim bukan PASS V1b. Setiap kegagalan: exit 1, tanpa OK, alasan di verifikasi.log dan stderr.
+# -Metode wajib eksplisit dan harus sama dengan praregistrasi.txt yang ditulis Operasi-B22d.ps1 Pasang.
+# M-B = definisi pengganti IQA yang diterima owner (#205): RECHECK/RETRY_OFFSET diuji plafon 1,0 s,
+# guard menilai jendela (T0, T0 + 600 s]. Pelaksanaan perubahan gate yang diputuskan owner.
 param(
     [Parameter(Mandatory = $true)][ValidateSet('Verifikasi')][string]$Langkah,
+    [Parameter(Mandatory = $true)][ValidateSet('M-A', 'M-B')][string]$Metode,
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$ConfigSha256,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$RebootScriptSha256,
@@ -13,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
 # SHA-256 Assert-B22RebootSeries.ps1 dengan akhir baris LF. Guard sukses tanpa keluaran,
 # jadi berkas kosong atau versi lain harus ditolak sebelum dipanggil.
-$guardSha = 'b6e1d549f3772b30e6051b9188ab5832e4f0ddc33b3f708d66cb3a8f40891017'
+$guardSha = '6d5851a19658eef573429c01ef7eec4535b9c23224e5a3e2a8724b8ad5a17bc7'
 $alasan = New-Object 'Collections.Generic.List[string]'
 $dst = $null
 
@@ -114,11 +118,17 @@ try {
     New-Item -ItemType Directory -Path $dst | Out-Null
     $snapshot = Join-Path $dst $nama
     $resumeSnapshot = "$snapshot.lanjut.log"
-    foreach ($f in $nama, "$nama.lanjut.log", "$nama.reboot.log", 'jalan.log', 'clock-crosscheck.csv') {
+    foreach ($f in $nama, "$nama.lanjut.log", "$nama.reboot.log", 'jalan.log', 'clock-crosscheck.csv', 'praregistrasi.txt') {
         Periksa 'SALINAN' { Salin-Bukti (Join-Path $ev $f) }
     }
     if (Test-Path -LiteralPath (Join-Path $ev "$nama.errors.log")) { Periksa 'SALINAN' { Salin-Bukti (Join-Path $ev "$nama.errors.log") } }
     Copy-Item -LiteralPath $ConfigPath -Destination $dst
+
+    # Metode dikunci sebelum Pasang. Verifikasi dengan metode lain tidak sah.
+    Periksa 'PRAREGISTRASI' {
+        $pr = @([IO.File]::ReadAllLines((Join-Path $dst 'praregistrasi.txt')) | Where-Object { $_ -cmatch '^metode=' })
+        if ($pr.Count -ne 1 -or $pr[0] -cne "metode=$Metode") { throw "METODE_BEDA_DENGAN_PRAREGISTRASI $($pr -join ';')" }
+    }
 
     # Event 12 dibaca langsung dari System, tidak diambil dari CSV atau log kolektor.
     # Jendela = jadwal + 360 s menunggu sampel + 600 s tenggat.
@@ -151,7 +161,9 @@ try {
             if ($i + 1 -ge $baris.Count -or $baris[$i + 1] -notmatch '^\S+ APPEND ') { throw 'BOOT_CONFIRM_BUKAN_TEPAT_SEBELUM_APPEND' }
 
             # Offset presisi penuh. CSV enam desimal atau galat berikutnya tidak boleh menyembunyikannya.
+            # M-B aturan 1: RECHECK dan RETRY_OFFSET berada di jendela, jadi plafonnya 1,0 s.
             $batas = [Math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)
+            if ($Metode -eq 'M-B') { $batas = 1.0 }
             $ukur = @($baris | Where-Object { $_ -match '^\S+ (RECHECK|RETRY_OFFSET) ' })
             if (-not @($ukur | Where-Object { $_ -match '^\S+ RECHECK ' }).Count) { throw 'RECHECK_HILANG' }
             foreach ($u in $ukur) {
@@ -279,14 +291,14 @@ try {
     # Guard #195 di proses yang sama, sebelum satu-satunya OK. Exception langsung ke catch luar.
     if ($null -eq $e12) { throw 'GUARD_TIDAK_DIJALANKAN Event 12 tidak sah' }
     $global:LASTEXITCODE = 0
-    $keluaran = @(& $guard -ConfigPath $ConfigPath -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc $e12Teks)
+    $keluaran = @(& $guard -ConfigPath $ConfigPath -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc $e12Teks -Metode $Metode)
     if ($LASTEXITCODE -ne 0 -or $keluaran.Count) { throw 'GUARD_TIDAK_BERSIH' }
     if ($alasan.Count) { throw 'PEMERIKSAAN_WRAPPER_GAGAL' }
 
     $hash = @(Get-ChildItem -LiteralPath $dst -File | Sort-Object Name) + @($PSCommandPath, $guard, $cross, $measure | ForEach-Object { Get-Item -LiteralPath $_ }) |
         ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name }
     [IO.File]::WriteAllLines((Join-Path $dst 'hash.txt'), [string[]]$hash)
-    $ok = "VERIFIKASI_B22D_OK_INTERIM event12=$e12Teks (bukan PASS V1b)"
+    $ok = "VERIFIKASI_B22D_OK_INTERIM metode=$Metode event12=$e12Teks (bukan PASS V1b)"
     [IO.File]::WriteAllText((Join-Path $dst 'verifikasi.log'), [DateTime]::UtcNow.ToString('o') + " $ok" + [Environment]::NewLine)
     Write-Output $ok
 } catch {

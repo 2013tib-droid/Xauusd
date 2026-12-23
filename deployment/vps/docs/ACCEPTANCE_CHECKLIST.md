@@ -34,6 +34,29 @@ sumber harus NTP yang dikonfigurasi, dan offset harus terukur/finite serta < 0,1
 CSV bukan bukti tidak ada resync manual; owner/IQA tetap harus membuktikannya.
 AUTO-PASS bukan penerimaan native.
 
+### V1b metode M-B (B22d, keputusan owner #205)
+`Test-QuantLabVpsAcceptance.ps1 -MetodeJam` memilih metode secara eksplisit. Defaultnya
+**M-A, yaitu V1b asli di atas tanpa perubahan**. `-MetodeJam M-B` menerapkan definisi
+pengganti IQA yang diterima owner ([disposisi](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7973697275),
+[keputusan owner](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7974512984)). Ini
+**pelonggaran teks V1b dan penerimaan risiko owner, bukan perbaikan teknis**, dan
+dicatat sebagai pelaksanaan perubahan gate yang diputuskan owner:
+
+- Jendela (T0, T0 + 600 s] menurut `utc` sampel. T0 adalah sampel terakhir sebelum
+  satu-satunya reboot. Batas akhir inklusif; satu tick sesudahnya di luar jendela.
+- Setiap sampel di jendela tersinkron, bersumber peer sah, terukur, berhingga dan
+  |offset| < 1,0 s. Batas ini juga berlaku untuk RECHECK dan RETRY_OFFSET di log
+  pemulihan, jadi M-B wajib `-ResumeLog` dari seri yang sama.
+- Sampel terakhir di jendela (dipilih menurut waktu) dan setiap sampel di luar jendela
+  wajib |offset| < min(0,1; `TargetOffsetS`).
+- Tepat satu pergantian boot di seluruh seri. Reboot kedua gagal.
+- Syarat V1b lain tetap, termasuk gap (0, 600] dan ≥ 24 jam.
+
+Hasil lulus ditulis "PASS metode M-B, bukan PASS V1b asli". Metode dikunci di
+praregistrasi sebelum Pasang dan tidak diganti sesudah data. M-B dipakai untuk pilot hanya
+bila gerbang jam collector terbukti native di VPS sesudah reboot. B22b dan B22c tidak
+dinilai ulang dengan M-B.
+
 ## Prasyarat masuk tiap butir MANUAL
 
 - **V3/V4:** review independen P1-01/02 sudah ada (#115); EDR-L8-01 disetujui (OWN-20261215-02);

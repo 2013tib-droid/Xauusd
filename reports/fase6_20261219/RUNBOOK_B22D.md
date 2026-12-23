@@ -37,20 +37,50 @@ prospektif apakah ada fase pemulihan terpisah dan bagaimana semua pengamatan
 dinilai. Alternatif untuk ditinjau adalah waktu sampel formal yang ditetapkan
 sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
 
+## Metode (pembaruan 23 Des 2026, #205)
+
+IQA dan owner memutuskan metode di [#205](https://github.com/2013tib-droid/Xauusd/pull/205):
+**M-A** (V1b asli, jam awal diperbaiki penyedia) adalah jalur utama. **M-B** adalah cadangan
+dengan definisi pengganti IQA yang diterima owner: jendela (T0, T0 + 600 s] menurut `utc`,
+|offset| < 1,0 s di jendela termasuk RECHECK dan RETRY_OFFSET, sampel terakhir di jendela dan
+semua sampel di luar jendela < min(0,1; `TargetOffsetS`), tepat satu reboot. M-B adalah
+pelonggaran teks V1b dan penerimaan risiko owner, bukan perbaikan teknis. Hasilnya "PASS metode
+M-B", bukan PASS V1b asli. Metode dipilih menurut tabel jalur #205 §5 dan dikunci di
+praregistrasi sebelum Pasang. Satu seri per keputusan: FAIL di bawah M-A tidak membuka M-B, dan
+FAIL di bawah M-B tidak diulang tanpa keputusan IQA dan owner yang baru.
+
+Bagian "Keputusan pengukuran" di atas tetap berlaku untuk M-A. Di bawah M-B, baris seperti
+baris 23 B22c tidak lagi otomatis gagal selama < 1,0 s dan sampel terakhir di jendela < 0,1 s.
+B22c sendiri tetap AUTO-FAIL dan tidak dinilai ulang.
+
+Alat (semua draft, belum disetujui untuk operasi):
+
+| Alat | Isi |
+|---|---|
+| [`Operasi-B22d.ps1`](Operasi-B22d.ps1) | `-Langkah Pasang/Tugas/Salin/Nilai/Tutup` dengan gerbang izin owner. Pasang menulis praregistrasi (metode, SHA alat, hash dokumen metode, jadwal reboot, hash alat, 360/600/1,0/0,1) sebelum baris pertama. Nilai memakai metode praregistrasi, bukan argumen pemanggil, dan hanya bisa dijalankan sekali. |
+| [`Lanjut-SeriJam-B22d.ps1`](Lanjut-SeriJam-B22d.ps1) | Peluncur, salinan peluncur B22c dengan jalur B22d. Sama untuk kedua metode. |
+| [`Reboot-B22d.ps1`](Reboot-B22d.ps1) | Blok reboot §2 B22c dengan jalur B22d. Tugas menyalinnya byte per byte ke `C:\QuantLab\tools`. |
+| [`Transisi-B22d.ps1`](Transisi-B22d.ps1) | Verifikasi pascareboot, `-Metode` wajib dan harus sama dengan praregistrasi. |
+| [`Assert-B22RebootSeries.ps1`](Assert-B22RebootSeries.ps1) | Guard #195, `-Metode M-A` (default) atau `M-B`. Pada M-B guard juga tidak lulus sebelum ada sampel dengan `utc` > T0 + 600 s (usulan tambahan, menunggu IQA). |
+| [`Test-QuantLabVpsAcceptance.ps1`](../../deployment/vps/scripts/Test-QuantLabVpsAcceptance.ps1) | Validator, `-MetodeJam M-A` (default, V1b asli) atau `M-B` dengan `-ResumeLog`. |
+
 ## Urutan bersyarat untuk operator
 
 1. Tunggu disposisi IQA dan owner atas B22c, penutupan terpisah yang sah,
    persetujuan metode dan kode, merge, serta izin eksplisit seri dan reboot.
    Jangan pakai skrip transisi host atau launcher B22c langsung untuk B22d.
-   Keduanya masih khusus seri lama. Tahan bila alat B22d belum ditinjau.
-2. Ikuti prasyarat [B22c](RUNBOOK_B22C.md) dengan worktree bersih pada SHA
-   yang disetujui, konfigurasi salinan yang hanya mengganti Paths.Evidence,
-   direktori lokal baru kosong tanpa tautan dan identitas B22d terisolasi.
-   Cocokkan hash, peer, target, Windows PowerShell 5.1, bahasa w32tm, Event 12,
-   akses S4U, ketiadaan simulasi dan proses lama. K2 tetap. Simpan baris awal.
-3. Interval 300 s, durasi proses 30 jam. Hanya satu startup IgnoreNew tanpa
-   retry dan satu reboot terjadwal 1–3 jam setelah awal. Ikuti batas 360 s
-   menunggu sampel baru dan umur 0–10 s di §2 B22c. Batalkan bila sumber,
+   Tahan bila alat B22d belum ditinjau. Sebelum Pasang, IQA dan owner menyetujui
+   tertulis label metode, hash dokumen metode, SHA alat dan jadwal reboot UTC.
+2. `Operasi-B22d.ps1 -Langkah Pasang -Metode <M-A|M-B> -Sha <SHA alat> -DokumenMetodeSha256 <hash> -RebootUtc <Z> -IzinOwner`.
+   Ini mengikuti prasyarat [B22c](RUNBOOK_B22C.md): worktree bersih `wt-b22d` pada SHA
+   yang disetujui, konfigurasi salinan B22c yang hanya mengganti Paths.Evidence,
+   direktori lokal baru kosong tanpa tautan, task B22c nonaktif, tanpa pending reboot,
+   Event 12 cocok dan jam siap. Praregistrasi ditulis ke `state` sebelum peluncuran dan
+   disalin ke `evidence\b22d\praregistrasi.txt` sesudah baris pertama. K2 tetap.
+3. `Operasi-B22d.ps1 -Langkah Tugas -RebootUtc <Z sama dengan praregistrasi> -IzinOwner`.
+   Interval 300 s, durasi proses 30 jam. Hanya satu startup IgnoreNew tanpa
+   retry (diuji SUDAH_JALAN) dan satu reboot terjadwal 1–3 jam setelah baris pertama.
+   Ikuti batas 360 s menunggu sampel baru dan umur 0–10 s di §2 B22c. Batalkan bila sumber,
    sinkronisasi atau offset gagal. Jangan ubah jadwal untuk mengejar PASS.
 4. Cocokkan XML dan event eksekusi aktual, tepat satu Measure dan satu cek
    silang dengan jalur, argumen serta PID yang benar. Periksa dua CSV utuh,
@@ -68,7 +98,7 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
 
 ~~~powershell
 $ErrorActionPreference = 'Stop'
-& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
+& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o')) -Metode $metodePraregistrasi
 ~~~
 
    Ambil `$event12` dengan jendela UTC sebagai string XPath
@@ -79,18 +109,24 @@ $ErrorActionPreference = 'Stop'
 
    Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
    [`Transisi-B22d.ps1`](Transisi-B22d.ps1) `-Langkah Verifikasi` menjalankan
-   langkah ini dan pemeriksaan berkas langkah 3–4 dengan `-ConfigPath`, `-ConfigSha256`, `-RebootScriptSha256` dan `-RebootUtc`
-   (jadwal UTC berakhiran Z). Alat ini belum disetujui untuk operasi. Lihat
+   langkah ini dan pemeriksaan berkas langkah 3–4 dengan `-Metode`, `-ConfigPath`, `-ConfigSha256`, `-RebootScriptSha256` dan `-RebootUtc`
+   (jadwal UTC berakhiran Z). Pada M-B, jalankan Verifikasi sesudah ada sampel dengan
+   `utc` > T0 + 600 s (sekitar T0 + 900 s dengan irama 300 s). Sebelum itu guard gagal dengan
+   `JENDELA_M_B_BELUM_LEWAT`, karena sampel terakhir di jendela belum pasti. Kegagalan itu
+   bukan alasan mengulang task atau reboot. Alat ini belum disetujui untuk operasi. Lihat
    [batas dan prasyaratnya](B22D_BLOCKER_20261222.md). Skrip Transisi B22c
    tidak memanggil guard. Abaikan OK-nya untuk B22d. Guard tidak menerbitkan OK, memeriksa satu
    reboot terjadwal dan memerlukan dua sampel pada boot baru. Nilai
    UNCONFIRMED berarti bukti belum cukup. Nilai first_in_limit=TIMEOUT_600S berarti tidak ada
    offset lolos yang teramati sampai batas saat seri sudah mencapai batas.
 6. Sesudah baris terakhir ≥ UTC pertama + 24 jam dengan presisi penuh, ikuti
-   [#173](PERSIAPAN_PENILAIAN_B22.md) pada salinan baru. Arsipkan kedua CSV,
+   [#173](PERSIAPAN_PENILAIAN_B22.md) pada salinan baru:
+   `Operasi-B22d.ps1 -Langkah Salin`, lalu `-Langkah Nilai -IzinCakupanOwner` sekali saja
+   (validator dengan `-MetodeJam` dari praregistrasi). Arsipkan kedua CSV,
    semua log, XML, hash, manifes dan pernyataan owner tanpa resync. Nilai
    termasuk kemungkinan preflight V2 memerlukan izin terpisah. Tunggu
-   disposisi IQA dan izin owner sebelum Tutup.
+   disposisi IQA dan izin owner sebelum `-Langkah Tutup -IzinOwner`, yang
+   menghentikan proses B22d terverifikasi dan menonaktifkan (tidak menghapus) kedua task.
 
 ## Kontingensi
 
@@ -98,7 +134,7 @@ $ErrorActionPreference = 'Stop'
 |---|---|
 | B22, baris 227 kosong | Simpan errors.log dan semua percobaan. Hanya retry bawaan satu kali untuk offset tak terukur setelah 60 s bila anggaran cukup. Kosong, penanda atau nonfinite tetap gagal di CSV. |
 | B22b, baris 20 tanpa sync, boot CIM bergeser | Periksa peer, LI dan Event 12. CIM hanya diagnostik. Tahan jika event hilang, berubah atau urutan salah. |
-| B22c, offset tinggi walau synced | Simpan nilai awal, cek silang dan seluruh pemulihan. Laporkan kegagalan meski pulih sebelum 600 s. Tanpa perlakuan khusus baris pertama. |
+| B22c, offset tinggi walau synced | Simpan nilai awal, cek silang dan seluruh pemulihan. Di bawah M-A laporkan kegagalan meski pulih sebelum 600 s. Di bawah M-B nilai itu dinilai dengan plafon 1,0 s dan aturan sampel terakhir, tanpa perlakuan lain. |
 | Timeout, gap di luar (0,600], APPEND hilang, PID parsial/ganda | Catat UTC, baris, PID, command line, log dan hash. Tahan, eskalasi ke IQA/owner. Exit 0 task tidak membuktikan keberhasilan. |
 
 Pada setiap kegagalan, hentikan prosedur penerimaan. Jangan hentikan seri,
