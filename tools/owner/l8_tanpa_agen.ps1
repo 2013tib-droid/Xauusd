@@ -40,7 +40,7 @@
   deadline 150 ms maupun gate idle 0/30.
 
   -KontrolHelipod diteruskan ke paket: 10 run DC-IQA-01 pada basis 060ab84 (tools\owner\kontrol_helipod.ps1)
-  berselang-seling dengan 10 run kandidat pertama. Hanya untuk K2 Helipod lewat
+  berselang-seling dengan 10 run kandidat pertama. Hanya untuk kandidat Helipod a7fea9020f2f lewat
   reports\fase6_20261219\run_ab_helipod.ps1; urutan lengkap di runbook L8 bagian 5.
 
   Contoh (dari worktree kandidat terpatok, PowerShell biasa, bukan terminal VS Code):

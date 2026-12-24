@@ -88,11 +88,12 @@ Harapkan 5 tes `test_windows_*` lulus dan 8 tes pemilihan host lulus.
 
 **Syarat, berhenti bila satu belum:** seri B22 selesai dan V0–V2 hijau, prasyarat §0, izin owner K5, dan
 [firewall O-5](../reports/fase6_20261219/LAPORAN_O3_O10_20261219.md#6-o-5-pembatasan-rdp-lewat-firewall-cloud-selama-l8)
-terpasang sekitar 15 menit sebelumnya dengan satu reconnect yang sudah dicoba. Jendela paling cepat
-20 Des 2026 sesudah 03:24 UTC. Jalankan dari root checkout alat (main yang sudah direview, bersih,
-terpisah dari K2). Pembungkus di worktree K2 `44b41c8` belum punya `-DelaySeconds` maupun kontrol Helipod,
-jadi jangan memakai perintah V3 di checklist VPS untuk run ini. Gunakan PowerShell 5.1 biasa dengan IDE,
-agen, browser, MT5 dan Python tertutup.
+terpasang sekitar 15 menit sebelumnya dengan satu reconnect yang sudah dicoba. K4 dan K5 harus baru untuk
+kandidat `a7fea90`; referensi K2 `44b41c8` tidak berlaku ([Jalur 1](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8034917714)).
+Jalankan dari root checkout alat yang bersih dan terpisah dari worktree kandidat. HEAD-nya harus sama dengan
+SHA alat L8 yang disetujui IQA dan owner. Paket di worktree kandidat masih mengunci K2 dan menolak kontrol
+Helipod, jadi jangan memakai perintah V3 di checklist VPS untuk run ini. Gunakan PowerShell 5.1 biasa dengan
+IDE, agen, browser, MT5 dan Python tertutup.
 
 ~~~powershell
 & {
@@ -102,10 +103,10 @@ if (git status --porcelain) { throw 'Checkout alat tidak bersih' }
 "alat=$(git rev-parse HEAD)"
 $ab = (Resolve-Path .\reports\fase6_20261219\run_ab_helipod.ps1).Path
 $c = Import-PowerShellDataFile C:\QuantLab\config\vps.config.psd1
-$sha = '44b41c81c2172cb1db05a3d9117e4f86cee7ca30'
-if ($c.Candidate.Sha -ne $sha) { throw 'K2 berbeda' }
+$sha = 'a7fea9020f2fbc3006cd9aa672c1330276ea4216'
+if ($c.Candidate.Sha -ne $sha) { throw 'Kandidat berbeda' }
 $review = Read-Host 'Referensi review P1-01/02 dan DC-IQA-01'
-$edr = Read-Host 'Referensi EDR-L8-01, K4 dan K5'
+$edr = Read-Host 'Referensi EDR-L8-01, K4 dan K5 untuk a7fea90'
 if (!$review -or !$edr) { throw 'Referensi belum lengkap' }
 # 2. Cek kontrol 060ab84 (read-only). Paket memeriksanya lagi sesudah jeda.
 $kwt = 'C:\QuantLab\wt\kontrol-060ab8428049'
@@ -116,9 +117,9 @@ if (git -C $kwt status --porcelain) { throw 'Kontrol tidak bersih' }
 if ($LASTEXITCODE -ne 0) { throw 'Python kontrol salah' }
 & $kpy -m pip check
 if ($LASTEXITCODE -ne 0) { throw 'pip check kontrol gagal' }
-# 3. Preflight kandidat K2 (read-only).
-Set-Location C:\QuantLab\wt\44b41c81c217
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\owner\preflight_native.ps1 -Sha $sha -Venv C:\QuantLab\venv\44b41c81c217
+# 3. Preflight kandidat (read-only).
+Set-Location C:\QuantLab\wt\a7fea9020f2f
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\owner\preflight_native.ps1 -Sha $sha -Venv C:\QuantLab\venv\a7fea9020f2f
 if ($LASTEXITCODE -ne 0) { throw 'Preflight gagal' }
 # 4. Kontrol dan kandidat berselang-seling. Putus RDP begitu mulai_jeda tercetak.
 'Saat baris mulai_jeda muncul: putus RDP dalam 90 detik.'

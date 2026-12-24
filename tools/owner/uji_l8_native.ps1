@@ -108,7 +108,7 @@ function Invoke-Run([string]$tag, [string[]]$targets) {
 # ---- 1. Tertarget, tenang ---------------------------------------------------
 $kontrolFails = 0
 if ($KontrolHelipod) {
-  if ($Ulang -ne 30 -or $Sha -ne '44b41c81c2172cb1db05a3d9117e4f86cee7ca30') { throw 'Perlu K2 dan 30 run' }
+  if ($Ulang -ne 30 -or $Sha -ne 'a7fea9020f2fbc3006cd9aa672c1330276ea4216') { throw 'Perlu kandidat a7fea9020f2f dan 30 run' }
   . "$PSScriptRoot\kontrol_helipod.ps1"
   Initialize-Kontrol
 }

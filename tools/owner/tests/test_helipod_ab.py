@@ -15,7 +15,7 @@ AB = (OWNER.parents[1] / "reports/fase6_20261219/run_ab_helipod.ps1").read_text(
 def test_paths_and_forwarding():
     for folder in ("wt", "venv"):
         assert rf"C:\QuantLab\{folder}\kontrol-060ab8428049" in CONTROL
-        assert rf"C:\QuantLab\{folder}\44b41c81c217" in AB
+        assert rf"C:\QuantLab\{folder}\a7fea9020f2f" in AB
     assert r"C:\QuantLab\evidence\dciqa-ab-" in CONTROL
     assert "060ab84280490f020d7751f6d1f950d6d7136c4f" in CONTROL
     assert "-DelaySeconds $DelaySeconds -KontrolHelipod" in AB
