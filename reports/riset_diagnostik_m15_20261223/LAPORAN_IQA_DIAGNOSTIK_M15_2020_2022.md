@@ -1,9 +1,16 @@
 # Laporan IQA — Backtest diagnostik GOLD M15 2020–2022 (data VPS)
 
-Tanggal: 23 Des 2026 · Status: **SELESAI_DIAGNOSTIK, semua strategi TIDAK LOLOS §8** · Meminta: disposisi IQA (§9)
+Tanggal: 23 Des 2026 · Status: **SELESAI_DIAGNOSTIK, semua strategi TIDAK LOLOS §8** · Meminta: disposisi IQA (§10), **masih terbuka**
 
 > DIAGNOSTIK: data belum qualified, bukan Phase 04, bukan bukti edge. Angka di laporan ini tidak boleh
 > dipakai untuk memilih strategi atau mengubah parameter.
+
+> **Keterbatasan yang ditemukan sesudah run (23 Des, T4).** Hasil breakout dan trend **belum menguji kedua
+> strategi itu secara utuh**, karena bug backtester di `a7fea90` membuang sebagian setup sebelum menjadi trade.
+> Verdict tetap **TIDAK LOLOS** untuk ketiga strategi, dan angka di laporan ini tidak diubah. Rincian di §9 T4.
+
+> **Status merge.** Laporan ini di-merge atas keputusan owner untuk menyimpan catatan. Disposisi IQA (§10) masih
+> terbuka, dan merge ini **bukan penerimaan IQA**.
 
 ## 1. Ringkasan
 
@@ -156,18 +163,44 @@ REPRODUKSI: COCOK   (exit 0; tidak ada baris selisih)
 | T1 | Pergeseran 1 jam di 2020-W23 (awal Juni). Penjelasan bawaan `cekdata` (jeda DST AS/Eropa di Maret dan Okt–Nov) **tidak cocok** untuk Juni. Penyebabnya belum diketahui: bisa perilaku server broker saat itu, bisa data. Diterima owner untuk diagnostik ini saja. | Kecil: 1 dari sekitar 150 minggu |
 | T2 | **Kode dan teks §8 berbeda dalam syarat jumlah trade.** `xauusd/metrics.py:102-123` (`passes()`) menggagalkan semua strategi dengan < 200 trade (< 100: "minimum mutlak"; 100–199: "sampel terbatas"). Alternatif "atau 12 bulan data" tidak diterapkan. Laporan owner sebelumnya menyebut batas kode "100 trade"; yang benar, efektifnya 200. | Tidak ada: PF dan expectancy tetap gagal |
 | T3 | Expectancy diperiksa dengan `< 0,15` (`metrics.py:121`), sehingga tepat 0,15R akan lolos. Teks §8 berbunyi "> 0,15R" (ketat). | Tidak ada di run ini; kasus batas |
-| T4 | Jumlah trade di `biaya_stress` jauh lebih kecil daripada di `base`: breakout 9 → 1, trend 88 → 33, smc 59 → 51. Penyebabnya **tidak diselidiki**, karena di luar mandat satu run. | Sampel stress makin kecil, jadi kekuatan statistiknya rendah |
+| T4 | Jumlah trade di `biaya_stress` jauh lebih kecil daripada di `base`: breakout 9 → 1, trend 88 → 33, smc 59 → 51. **Penyebabnya sudah ditemukan** sesudah run: bug backtester, lihat [rincian T4](#rincian-t4) di bawah tabel, [#209](https://github.com/2013tib-droid/Xauusd/pull/209) dan [komentar 23 Des](https://github.com/2013tib-droid/Xauusd/pull/208#issuecomment-7996343822). | Verdict tidak berubah. Hasil breakout dan trend belum menguji strategi secara utuh, dan sampel stress makin kecil |
 | T5 | Banyak setup terlewat karena lot minimum di equity 1000 dan risk 1%: smc 41 (base) dan 47 (stress). Ada juga partial close yang terblokir lot minimum. | Hasil smc dipengaruhi ukuran akun |
 | T6 | Spread data (median ≈ 0,33) di atas spread base (0,25); stress = 0,375. Spread konstan, bukan per bar; blackout berita tidak diterapkan. | Base cenderung optimis. Ini dasar penetapan `biaya_stress`. |
 | T7 | Output konsol `cekdata` tidak disimpan sebagai berkas terpisah. Temuannya tercatat lengkap di `manifest.json` → `cekdata.temuan`, dan ringkasannya ada di §5. | Tidak ada |
 | T8 | Sumber data adalah server demo broker. Satuan `point` untuk spread belum dikonfirmasi dari spec simbol. | Data belum qualified (label DIAGNOSTIK) |
 
+### Rincian T4
+
+Ditambahkan 23–24 Des 2026, sesudah run. Sumber: [#209](https://github.com/2013tib-droid/Xauusd/pull/209) (draft, belum di-merge) dan [komentar 23 Des di #208](https://github.com/2013tib-droid/Xauusd/pull/208#issuecomment-7996343822).
+
+- **Bug 1, penyebab utama.** Breakout dan trend menghitung TP (1,5 × jarak SL) dari harga *close* bar sinyal. Engine lalu memeriksa RR ≥ 1,5 dari harga *entry*, sesudah spread dan slippage. RR-nya sering turun sedikit di bawah 1,5, sehingga setup ditolak tanpa tercatat di laporan. Makin besar biaya, makin banyak yang ditolak.
+- **Bug 2.** `enforce_rr` membuang RR tepat 1,5 yang terbaca `1,4999999999999998` karena pembulatan float.
+
+Bagian setup yang ditolak karena RR di kode `a7fea90`, menurut #209. **Ini data sintetis** (3 seed, 70.000 bar per seed), bukan data laporan ini:
+
+| Strategi | `base` | `biaya_stress` |
+|---|---|---|
+| breakout | 46–57% | 100% |
+| trend | 44–50% | 94–95% |
+| smc | 2–4% | 7–10% |
+
+**Porsinya di data asli belum dihitung.** Pola di laporan ini searah dengan tabel itu, tetapi bukan pengukurannya.
+
+Artinya untuk laporan ini:
+- **Verdict tetap TIDAK LOLOS** untuk ketiga strategi. Tidak ada yang boleh maju ke forward test demo.
+- **breakout dan trend:** angkanya hanya berasal dari setup yang tersisa sesudah bug, jadi belum menguji kedua strategi itu secara utuh. Ini bukan tanda bahwa keduanya menguntungkan.
+- **smc:** memakai TP level tetap dan hampir tidak terdampak di data sintetis. Hasil buruknya tidak dijelaskan oleh bug ini.
+- Angka di §6–§8 tidak diubah dan tidak ada run baru. Hasil itu tetap keluaran kode `a7fea90`. Kode dengan perbaikan #209 bisa memberi angka berbeda, jadi `--verify` terhadap manifest ini perlu dijalankan di `a7fea90`.
+
 ## 10. Permintaan disposisi IQA
 
-1. Terima atau tolak hasil ini sebagai **catatan diagnostik**: ketiga strategi tidak lolos §8 langkah 1 di `biaya_stress`, dengan data dan kode di §3.
+**Status: masih terbuka.** Laporan ini di-merge atas keputusan owner untuk menyimpan catatan. Merge itu bukan penerimaan IQA dan tidak menjawab satu pun butir di bawah.
+
+1. Terima atau tolak hasil ini sebagai **catatan diagnostik percobaan pertama**: ketiga strategi tidak lolos §8 langkah 1 di `biaya_stress`, dengan data dan kode di §3, dan dengan keterbatasan T4 untuk breakout dan trend.
 2. T2 dan T3: apakah `passes()` perlu diselaraskan dengan teks §8 (syarat "atau 12 bulan" dan ">" ketat), atau teks §8 yang perlu diperjelas? Perubahan apa pun dilakukan lewat PR terpisah, tidak menyentuh hasil ini.
-3. T1 dan T4: apakah perlu investigasi terpisah (penyebab 2020-W23; penurunan jumlah trade di stress)? Investigasi itu tanpa run backtest baru untuk memperbaiki hasil.
-4. Konfirmasi bahwa menurut §8 tidak ada strategi yang boleh maju ke forward test demo berdasarkan hasil ini.
+3. T1: apakah perlu investigasi terpisah atas penyebab 2020-W23? Investigasi itu tanpa run backtest baru untuk memperbaiki hasil.
+4. T4: penyebabnya sudah ditemukan, jadi yang diminta sekarang adalah review perbaikannya di [#209](https://github.com/2013tib-droid/Xauusd/pull/209). Bila diterima, tentukan syarat ulangan. Usulan di #209: satu kali, data dan parameter sama, dinilai dari `biaya_stress`, dan dicatat sebagai percobaan kedua di data yang sama. Ulangan tetap butuh izin tertulis owner.
+5. Konfirmasi bahwa menurut §8 tidak ada strategi yang boleh maju ke forward test demo berdasarkan hasil ini.
 
 ## 11. Yang tidak dilakukan
 
