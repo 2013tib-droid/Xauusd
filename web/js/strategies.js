@@ -6,6 +6,9 @@
  *   side      : +1 buy, −1 sell, 0 tidak ada sinyal
  *   sl, tp    : harga stop loss dan take profit
  *   invLevel  : level yang, kalau ditembus balik oleh close, membatalkan setup
+ *   tpRr      : kelipatan jarak SL; kalau terisi, engine menghitung TP dari harga
+ *               entry sebenarnya (termasuk spread dan slippage), bukan dari close
+ *   tpLevel   : level struktur untuk TP, dipakai kalau lebih jauh dari tpRr
  *
  * Sinyal di baris ke-i berarti "setup terkonfirmasi saat bar ke-i close"; engine
  * mengeksekusinya di open bar ke-(i+1). Jadi sl/tp hanya boleh memakai informasi
@@ -28,6 +31,7 @@ import { anyWithin, rollingMax, rollingMin, shift } from './series.js';
 
 const HOUR_MS = 3600 * 1000;
 export const MIN_RR = 1.5; // TRADING_PLAN §0: di bawah ini, skip.
+const RR_TOL = 1e-9; // hanya menutup pembulatan float, sama dengan strategies/base.py
 
 function emptySignals(n) {
   return {
@@ -35,6 +39,8 @@ function emptySignals(n) {
     sl: new Float64Array(n).fill(NaN),
     tp: new Float64Array(n).fill(NaN),
     invLevel: new Float64Array(n).fill(NaN),
+    tpRr: new Float64Array(n).fill(NaN),
+    tpLevel: new Float64Array(n).fill(NaN),
   };
 }
 
@@ -43,6 +49,8 @@ function clearSignal(sig, i) {
   sig.sl[i] = NaN;
   sig.tp[i] = NaN;
   sig.invLevel[i] = NaN;
+  sig.tpRr[i] = NaN;
+  sig.tpLevel[i] = NaN;
 }
 
 /** Buang sinyal yang risk-reward-nya di bawah ambang.
@@ -58,7 +66,7 @@ function enforceRr(sig, refPrice, minRr = MIN_RR) {
     const risk = Math.abs(refPrice[i] - sig.sl[i]);
     const reward = Math.abs(sig.tp[i] - refPrice[i]);
     const ratio = risk === 0 ? NaN : reward / risk;
-    if (risk <= 0 || ratio < minRr) clearSignal(sig, i);
+    if (risk <= 0 || ratio < minRr - RR_TOL) clearSignal(sig, i);
   }
   return sig;
 }
@@ -171,12 +179,14 @@ export class Breakout {
         sig.tp[i] = close + this.rr * (close - sl);
         // Balik masuk range = fakeout terkonfirmasi (§5.A "Invalidasi").
         sig.invLevel[i] = rHigh;
+        sig.tpRr[i] = this.rr;
       } else if (short) {
         const sl = rHigh + buffer;
         sig.side[i] = -1;
         sig.sl[i] = sl;
         sig.tp[i] = close - this.rr * (sl - close);
         sig.invLevel[i] = rLow;
+        sig.tpRr[i] = this.rr;
       }
     }
 
@@ -266,6 +276,8 @@ export class TrendPullback {
         sig.side[i] = 1;
         sig.sl[i] = sl;
         sig.tp[i] = Number.isNaN(prevHigh[i]) ? rrTp : Math.max(prevHigh[i], rrTp);
+        sig.tpRr[i] = this.minRr;
+        sig.tpLevel[i] = prevHigh[i];
       } else if (shortOk) {
         const sl = Math.max(
           Number.isNaN(prevHigh[i]) ? -Infinity : prevHigh[i],
@@ -275,6 +287,8 @@ export class TrendPullback {
         sig.side[i] = -1;
         sig.sl[i] = sl;
         sig.tp[i] = Number.isNaN(prevLow[i]) ? rrTp : Math.min(prevLow[i], rrTp);
+        sig.tpRr[i] = this.minRr;
+        sig.tpLevel[i] = prevLow[i];
       }
     }
 

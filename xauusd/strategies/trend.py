@@ -112,7 +112,9 @@ class TrendPullback(Strategy):
         sig.loc[short_ok, "sl"] = sl_short[short_ok]
         sig.loc[short_ok, "tp"] = tp_short[short_ok]
 
-        return self.enforce_rr(sig, entry_ref, self.min_rr)
+        return self.tp_from_entry(
+            self.enforce_rr(sig, entry_ref, self.min_rr), self.min_rr, prev_high, prev_low
+        )
 
     def invalidate(self, df: pd.DataFrame, i: int, side: int) -> bool:
         """Close M15 menembus EMA lambat = tren yang jadi alasan masuk sudah hilang."""

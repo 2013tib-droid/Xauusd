@@ -293,11 +293,19 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
       && (cfg.weeklyLossLimitR === null || (weeklyR.get(week) ?? 0) > -cfg.weeklyLossLimitR)) {
       const side = sig.side[i - 1];
       const sl = sig.sl[i - 1];
-      const tp = sig.tp[i - 1];
+      let tp = sig.tp[i - 1];
       if ((side === 1 || side === -1) && Number.isFinite(sl) && Number.isFinite(tp)) {
         const entry = opens[i] + (side === 1 ? cfg.spread : 0) + side * cfg.slippage;
         const quote = opens[i] + (side === -1 ? cfg.spread : 0);
         const riskDist = side * (entry - sl);
+        const tpRr = sig.tpRr?.[i - 1];
+        if (Number.isFinite(tpRr)) {
+          // TP kelipatan jarak SL dihitung dari entry sebenarnya. Kalau dari close
+          // bar sinyal, spread saja sudah menurunkan RR ke bawah minimum.
+          tp = entry + side * tpRr * (riskDist + cfg.slippage);
+          const level = sig.tpLevel?.[i - 1];
+          if (side * (level - tp) > 0) tp = level;
+        }
         const reward = side * (tp - entry);
         if (riskDist > 0 && side * (quote - sl) > 0 && reward + 1e-9 >= minRr * (riskDist + cfg.slippage)) {
           let effectiveEquity = equity;
