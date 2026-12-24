@@ -10,10 +10,14 @@
   lalu dibuatkan SHA256SUMS dengan New-QuantLabManifest.ps1.
   Skrip ini TIDAK menjalankan L8, Drive, MT5 probe, collector atau pilot, dan tidak menutup blocker
   apa pun. AUTO-PASS hanya berarti syarat masuk terpenuhi; penutupan tetap lewat review independen.
+
+  -Metode M-A (default) = V1b asli. -Metode M-B = pelonggaran V1b yang diputuskan owner khusus B22d
+  (#205, komentar 7973697275 dan 7974512984). Hasilnya ditulis sebagai baris V1b-MB dan BUKAN PASS V1b.
 #>
 param(
     [Parameter(Mandatory = $true)][string]$ConfigPath,
-    [string]$ClockCsv = ''
+    [string]$ClockCsv = '',
+    [ValidateSet('M-A', 'M-B')][string]$Metode = 'M-A'
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'QuantLabVps.psm1') -Force
@@ -46,6 +50,9 @@ $clk = Get-QlClockStatus
 if ($clk.Synced -and ($null -ne $clk.OffsetS) -and ([math]::Abs([double]$clk.OffsetS) -le [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS))) {
     Row 'V1a' 'AUTO-PASS' ("jam sekarang: sumber '{0}', offset {1} s" -f $clk.Source, $clk.OffsetS)
 } else { Row 'V1a' 'AUTO-FAIL' ("jam sekarang: sumber '{0}', synced {1}, offset {2}" -f $clk.Source, $clk.Synced, $clk.OffsetS) }
+$mb = $Metode -eq 'M-B'
+$idSeri = $(if ($mb) { 'V1b-MB' } else { 'V1b' })
+$jendela = New-Object System.Collections.Generic.List[string]
 if (-not $ClockCsv) { $ClockCsv = Join-QlPath $P.Evidence ("clock-series-{0}.csv" -f $env:COMPUTERNAME) }
 if (Test-Path -LiteralPath $ClockCsv) {
     $snapshot = Join-QlPath $out 'clock-series.csv'
@@ -63,6 +70,10 @@ if (Test-Path -LiteralPath $ClockCsv) {
         $reboots = 0
         $maxAbs = 0.0
         $maxGap = 0.0
+        $batasV1b = [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)
+        $t0 = $null            # M-B: sampel terakhir sebelum satu-satunya reboot
+        $akhirJendela = $null  # M-B: |offset| sampel terakhir di (T0, T0 + 600 s]
+        $jendelaTutup = $false
         foreach ($sample in $series) {
             # UTC eksplisit; jangan menerima tanggal lokal/boot kosong atau palsu.
             foreach ($value in @($sample.utc, $sample.boot_utc)) {
@@ -77,12 +88,28 @@ if (Test-Path -LiteralPath $ClockCsv) {
             if ($sample.synced -ne 'True' -or $peers -notcontains (($sample.source -split '[,\s]+')[0])) {
                 throw 'SUMBER_NTP_ATAU_SYNC_INVALID'
             }
+            $diJendela = $false
+            if ($mb) {
+                if ($null -ne $prev -and $boot -ne $prevBoot) {
+                    if ($null -ne $t0) { throw 'REBOOT_BUKAN_TEPAT_SATU' }
+                    $t0 = $prev
+                }
+                $diJendela = $null -ne $t0 -and $t -le $t0.AddSeconds(600)
+                if ($diJendela) { $jendela.Add("$($sample.utc)=$($sample.offset_s)") }
+                elseif ($null -ne $t0 -and -not $jendelaTutup) {
+                    $jendelaTutup = $true
+                    # Jendela tanpa sampel berarti gap > 600 s dan ditolak pemeriksaan cadence di bawah.
+                    if ($null -ne $akhirJendela -and $akhirJendela -ge $batasV1b) { throw 'SAMPEL_TERAKHIR_JENDELA_DI_LUAR_AMBANG' }
+                }
+            }
+            $batas = $(if ($diJendela) { 1.0 } else { $batasV1b })
             $offset = [double]::Parse($sample.offset_s, $culture)
             if ([double]::IsNaN($offset) -or [double]::IsInfinity($offset) -or
-                [math]::Abs($offset) -ge [math]::Min(0.1, [double]$cfg.Time.TargetOffsetS)) {
+                [math]::Abs($offset) -ge $batas) {
                 throw 'OFFSET_INVALID_ATAU_DI_LUAR_AMBANG'
             }
-            $maxAbs = [math]::Max($maxAbs, [math]::Abs($offset))
+            if ($diJendela) { $akhirJendela = [math]::Abs($offset) }
+            else { $maxAbs = [math]::Max($maxAbs, [math]::Abs($offset)) }
             if ($null -eq $prev) { $first = $t }
             else {
                 $gap = ($t - $prev).TotalSeconds
@@ -98,11 +125,14 @@ if (Test-Path -LiteralPath $ClockCsv) {
         }
         $span = ($prev - $first).TotalHours
         if ($span -lt 24 -or $reboots -lt 1) { throw 'DURASI_ATAU_REBOOT_BELUM_CUKUP' }
-        Row 'V1b' 'AUTO-PASS' ("seri jam {0:N2} jam, {1} sampel, max |offset| {2:N4} s, max gap {3:N1} s, reboot {4}; tanpa resync manual tetap perlu bukti owner/IQA" -f $span, $series.Count, $maxAbs, $maxGap, $reboots)
+        if ($mb) {
+            if (-not $jendelaTutup) { throw 'JENDELA_BELUM_TERTUTUP' }
+            Row $idSeri 'AUTO-PASS' ("PASS metode M-B, BUKAN PASS V1b (pelonggaran owner #205): seri {0:N2} jam, {1} sampel, max |offset| di luar jendela {2:N4} s, max gap {3:N1} s, reboot {4}; T0 {5}; jendela {6}; tanpa resync manual tetap perlu bukti owner/IQA" -f $span, $series.Count, $maxAbs, $maxGap, $reboots, $t0.ToString('o', $culture), ($jendela -join ' '))
+        } else { Row $idSeri 'AUTO-PASS' ("seri jam {0:N2} jam, {1} sampel, max |offset| {2:N4} s, max gap {3:N1} s, reboot {4}; tanpa resync manual tetap perlu bukti owner/IQA" -f $span, $series.Count, $maxAbs, $maxGap, $reboots) }
     } catch {
-        Row 'V1b' 'AUTO-FAIL' ("seri jam gagal validasi: {0}; snapshot disimpan, jangan rerun sampai hijau" -f $_.Exception.Message)
+        Row $idSeri 'AUTO-FAIL' ("seri jam gagal validasi: {0}; snapshot disimpan, jangan rerun sampai hijau{1}" -f $_.Exception.Message, $(if ($jendela.Count) { '; jendela ' + ($jendela -join ' ') }))
     }
-} else { Row 'V1b' 'AUTO-FAIL' "seri jam belum ada ($ClockCsv); jalankan Measure-QuantLabClock.ps1 >= 24 jam termasuk satu reboot" }
+} else { Row $idSeri 'AUTO-FAIL' "seri jam belum ada ($ClockCsv); jalankan Measure-QuantLabClock.ps1 >= 24 jam termasuk satu reboot" }
 
 # V2 preflight resmi, tanpa perubahan ambang
 if ($active -and $deployExit -eq 0) {

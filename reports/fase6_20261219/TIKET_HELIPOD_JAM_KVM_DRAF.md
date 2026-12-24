@@ -1,6 +1,6 @@
 # Draf tiket ke penyedia Helipod · inisialisasi jam guest KVM
 
-**DRAF, belum dikirim.** Owner memutuskan apakah dan kapan tiket dikirim. Isi `<…>` hanya di kanal privat penyedia. Jangan menyalin identitas layanan, IP, nama host atau log mentah ke repositori. Tiket ini **meminta informasi**, bukan perubahan. Penyebab fisik belum terbukti dan tidak boleh disajikan sebagai fakta. Konteks ada di [PEMULIHAN_JAM_B22D.md](PEMULIHAN_JAM_B22D.md) dan [B22D_BLOCKER_20261222.md](B22D_BLOCKER_20261222.md).
+**Draf tiket.** Owner mengonfirmasi 23 Des bahwa tiket sudah dikirim dan belum dijawab. Tanggal kirimnya belum dicatat. Teks yang dikirim tidak dicocokkan dengan draf ini. Isi `<…>` hanya di kanal privat penyedia. Jangan menyalin identitas layanan, IP, nama host atau log mentah ke repositori. Tiket ini **meminta informasi**, bukan perubahan. Penyebab fisik belum terbukti dan tidak boleh disajikan sebagai fakta. Konteks ada di [PEMULIHAN_JAM_B22D.md](PEMULIHAN_JAM_B22D.md) dan [B22D_BLOCKER_20261222.md](B22D_BLOCKER_20261222.md).
 
 ---
 
