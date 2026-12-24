@@ -97,4 +97,4 @@ class Breakout(Strategy):
         sig.loc[short_ok, "tp"] = (entry_ref - self.rr * (sl_short - entry_ref))[short_ok]
         sig.loc[short_ok, "inv_level"] = range_low[short_ok]
 
-        return self.enforce_rr(sig, entry_ref)
+        return self.tp_from_entry(self.enforce_rr(sig, entry_ref), self.rr)

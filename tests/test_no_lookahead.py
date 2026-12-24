@@ -265,12 +265,10 @@ def test_backtest_decisions_up_to_t_ignore_the_future(base, name, cfg_name):
 @pytest.mark.parametrize("name", list(REGISTRY))
 def test_every_entry_is_next_bar_open_after_signal(base, name):
     """Tiap trade: sinyal ada di bar i−1, entry di stempel bar i dengan harga
-    open bar i (+ spread untuk buy, + slippage searah), SL/TP dari sinyal i−1."""
-    # min_rr dilonggarkan hanya di sini: breakout memasang RR tepat 1,5 dari
-    # close, jadi spread + slippage membuat hampir semua setup-nya gugur dan tes
-    # ini tak punya trade untuk diperiksa. Yang diuji mekanika entry, bukan filter RR.
+    open bar i (+ spread untuk buy, + slippage searah), SL dari sinyal i−1. TP dari
+    sinyal i−1, atau kelipatan jarak SL dari entry bila strategi mengisi `tp_rr`."""
     # BE/trailing dimatikan karena Trade.sl mencatat SL terakhir setelah digeser.
-    cfg = Config(undersized_policy="min", spread=0.3, slippage=0.05, min_rr=1.0,
+    cfg = Config(undersized_policy="min", spread=0.3, slippage=0.05,
                  breakeven_at_r=None, trail_at_r=None)
     bt = Backtest(base, REGISTRY[name](), cfg).run()
     assert bt.trades
@@ -279,9 +277,19 @@ def test_every_entry_is_next_bar_open_after_signal(base, name):
         i = base.index.get_loc(trade.entry_time)
         assert i >= 1
         assert sig["side"].iat[i - 1] == trade.side
-        assert trade.sl == sig["sl"].iat[i - 1] and trade.tp == sig["tp"].iat[i - 1]
+        assert trade.sl == sig["sl"].iat[i - 1]
         expected = base["open"].iat[i] + (cfg.spread if trade.side == 1 else 0) + trade.side * cfg.slippage
         assert trade.entry == pytest.approx(expected, abs=1e-12)
+        if name == "smc":
+            assert "tp_rr" not in sig and trade.tp == sig["tp"].iat[i - 1]
+        else:
+            risk = trade.side * (expected - trade.sl) + cfg.slippage
+            target = expected + trade.side * 1.5 * risk
+            if name == "trend" and trade.side * (sig["tp_level"].iat[i - 1] - target) > 0:
+                target = sig["tp_level"].iat[i - 1]
+            assert trade.tp == pytest.approx(target, abs=1e-9)
+        # Ambang RR 1,5 tetap berlaku untuk semua trade, sesudah spread dan slippage.
+        assert trade.side * (trade.tp - expected) >= 1.5 * (trade.side * (expected - trade.sl) + cfg.slippage) - 1e-8
         assert trade.exit_time > trade.entry_time or trade.bars_held == 0
 
 

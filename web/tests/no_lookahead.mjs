@@ -259,11 +259,11 @@ for (const [name, Strategy] of Object.entries(REGISTRY)) {
 }
 
 // Tiap trade: sinyal di bar i−1, entry di stempel bar i, harga = open bar i
-// (+ spread untuk buy, + slippage searah), SL/TP dari sinyal i−1. min_rr
-// dilonggarkan dan BE/trailing dimatikan supaya ada trade dan Trade.sl tidak
-// tergeser — yang diuji mekanika entry, bukan filter RR.
+// (+ spread untuk buy, + slippage searah), SL dari sinyal i−1. TP dari sinyal
+// i−1, atau kelipatan jarak SL dari entry bila strategi mengisi tpRr. BE/trailing
+// dimatikan supaya Trade.sl tidak tergeser.
 for (const [name, Strategy] of Object.entries(REGISTRY)) {
-  const cfg = { undersizedPolicy: 'min', spread: 0.3, slippage: 0.05, minRr: 1.0, breakevenAtR: null, trailAtR: null };
+  const cfg = { undersizedPolicy: 'min', spread: 0.3, slippage: 0.05, breakevenAtR: null, trailAtR: null };
   const strat = new Strategy();
   const result = runBacktest(base, strat, cfg);
   const sig = strat.generate(prepared);
@@ -273,9 +273,14 @@ for (const [name, Strategy] of Object.entries(REGISTRY)) {
     assert.ok(i >= 1, `${name}: entry di bar pertama`);
     assert.equal(sig.side[i - 1], trade.side, `${name}: sisi sinyal bar ${i - 1}`);
     assert.equal(trade.sl, sig.sl[i - 1], `${name}: SL dari sinyal bar ${i - 1}`);
-    assert.equal(trade.tp, sig.tp[i - 1], `${name}: TP dari sinyal bar ${i - 1}`);
     const want = base.open[i] + (trade.side === 1 ? cfg.spread : 0) + trade.side * cfg.slippage;
     assert.ok(Math.abs(trade.entry - want) <= 1e-12, `${name}: entry ${trade.entry} ≠ open berikutnya ${want}`);
+    const risk = trade.side * (want - trade.sl) + cfg.slippage;
+    let target = want + trade.side * 1.5 * risk;
+    if (name === 'smc') target = sig.tp[i - 1];
+    else if (trade.side * (sig.tpLevel[i - 1] - target) > 0) target = sig.tpLevel[i - 1];
+    assert.ok(Math.abs(trade.tp - target) <= 1e-9, `${name}: TP ${trade.tp} ≠ ${target}`);
+    assert.ok(trade.side * (trade.tp - want) >= 1.5 * risk - 1e-8, `${name}: RR di bawah 1,5`);
   }
   checks += 1;
 }
