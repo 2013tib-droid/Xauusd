@@ -1,6 +1,6 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.25, 24 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.26, 24 December 2026)
 
-**24 Desember · v2.25 · B22c ditutup, B22d baru dibuka untuk persiapan, Jalur 1 dipilih · NO-GO.** Tidak ada blocker ditutup.
+**24 Desember · v2.26 · B22c ditutup, B22d baru dibuka untuk persiapan, Jalur 1 dipilih · NO-GO.** Tidak ada blocker ditutup.
 
 | Area | Status | Tindak lanjut |
 |---|---|---|
@@ -9,7 +9,7 @@
 | B22d · alat | Validator, guard, Transisi, peluncur, reboot dan langkah operasi. [Review ulang IQA](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990729934) selesai pada `e2953f4`, [review kedua](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990741228) PASS WITH CONDITIONS. Merged lewat #206 (`a7fea90`). Uji sintetis saja. [Perbandingan XML task B22c](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7993346494) dilaporkan AKAN LOLOS | Konfirmasi IQA atas perbandingan XML, persetujuan pra-registrasi, izin operasi |
 | B22d · jam awal guest | Tiket sudah dikirim (konfirmasi owner 23 Des), belum dijawab. Batas menunggu tercapai 23 Des | Jawaban sesudah metode dikunci tidak mengubah metode seri itu |
 | L8 di bawah M-B | Penilai L8 mensyaratkan V1b asli. [Keputusan owner 23 Des](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7993346494): PASS M-B tidak otomatis membuka L8 | Keputusan tertulis owner terpisah sesudah hasil B22d, dengan syarat IQA (V1a, jeda > 600 s dan offset < 0,1 s, PR penilai sendiri, V0a/V0b/V2). PR penilai: [#212](https://github.com/2013tib-droid/Xauusd/pull/212), draft, merge ditahan. Sampai itu L8 HOLD |
-| Kandidat L8 dan pilot | [Jalur 1](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8034917714): `a7fea90` menggantikan K2 dan O-8′. Belum dipasang | K4/K5 baru, izin Apply, review IQA dan merge [#211](https://github.com/2013tib-droid/Xauusd/pull/211), persetujuan SHA alat L8 |
+| Kandidat L8 dan pilot | [Jalur 1](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8034917714): `a7fea90` menggantikan K2 dan O-8′. Belum dipasang | K4/K5 baru, izin Apply, merge [#211](https://github.com/2013tib-droid/Xauusd/pull/211) ([disetujui IQA](https://github.com/2013tib-droid/Xauusd/pull/211#issuecomment-8037138445)), pengecualian `V1b-MB` di runbook L8 §5 lewat #212, persetujuan SHA alat L8 |
 | S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
 | Pilot DEMO | NO-GO | Tetap |
 
