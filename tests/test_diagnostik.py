@@ -51,14 +51,7 @@ def test_manifest_provenance_dan_jendela(hasil, berkas):
     assert m["results"]["base"]["config"]["spread"] == 0.25
     assert m["results"]["biaya_stress"]["config"]["spread"] == pytest.approx(0.375)
     assert m["results"]["biaya_stress"]["config"]["slippage"] == 0.10
-    ringkasan = (out / "ringkasan.txt").read_text()
-    assert ringkasan.startswith("DIAGNOSTIK")
-    # Setup yang dilewati harus tercatat menurut penyebabnya (T4 di #208: dulu ditolak diam-diam).
-    assert "0.3 x ATR(14)" in m["assumptions"]["entry_gap"] and "skip gap" in ringkasan
-    for skenario in m["results"].values():
-        assert skenario["config"]["max_entry_gap_atr"] == 0.3
-        for x in skenario["strategi"].values():
-            assert min(x["skipped_entry_gap"], x["skipped_rr"], x["skipped_undersized_min_lot"]) >= 0
+    assert (out / "ringkasan.txt").read_text().startswith("DIAGNOSTIK")
 
 
 def test_tidak_ada_trade_masuk_sesudah_batas(hasil):
@@ -66,6 +59,17 @@ def test_tidak_ada_trade_masuk_sesudah_batas(hasil):
     for skenario in m["results"].values():
         for x in skenario["strategi"].values():
             assert set(x["per_tahun"]) <= {"2022"}
+
+
+def test_setup_yang_dilewati_tercatat_menurut_penyebabnya(hasil):
+    """T4 di #208: dulu setup yang ditolak karena RR tidak tercatat di laporan mana pun."""
+    _, out, m = hasil
+    assert "0.3 x ATR(14)" in m["assumptions"]["entry_gap"]
+    assert "skip gap" in (out / "ringkasan.txt").read_text(encoding="utf-8")
+    for skenario in m["results"].values():
+        assert skenario["config"]["max_entry_gap_atr"] == 0.3
+        for x in skenario["strategi"].values():
+            assert {"skipped_entry_gap", "skipped_rr", "skipped_undersized_min_lot"} <= set(x)
 
 
 def test_verify_mereproduksi_digest(hasil, berkas, capsys):
