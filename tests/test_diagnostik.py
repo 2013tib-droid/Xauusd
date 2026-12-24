@@ -28,7 +28,7 @@ def hasil(berkas, tmp_path_factory):
     out = tmp_path_factory.mktemp("out")
     rc = diagnostik.main(["--data", str(berkas), "--source-tz", "NY+7", "--now", NOW, "--strategy", "trend",
                           "--out", str(out)])
-    return rc, out, json.loads((out / "manifest.json").read_text())
+    return rc, out, json.loads((out / "manifest.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("until", ["2023-01-02", "2024-06-01", "2025-01-01", "2026-12-01"])
@@ -51,7 +51,7 @@ def test_manifest_provenance_dan_jendela(hasil, berkas):
     assert m["results"]["base"]["config"]["spread"] == 0.25
     assert m["results"]["biaya_stress"]["config"]["spread"] == pytest.approx(0.375)
     assert m["results"]["biaya_stress"]["config"]["slippage"] == 0.10
-    assert (out / "ringkasan.txt").read_text().startswith("DIAGNOSTIK")
+    assert (out / "ringkasan.txt").read_text(encoding="utf-8").startswith("DIAGNOSTIK")
 
 
 def test_tidak_ada_trade_masuk_sesudah_batas(hasil):
@@ -86,7 +86,7 @@ def test_cekdata_stop_menghentikan_backtest(berkas, tmp_path):
     # UTC salah 2–3 jam -> cekdata STOP -> tidak ada hasil, exit 1.
     rc = diagnostik.main(["--data", str(berkas), "--source-tz", "UTC", "--now", NOW, "--strategy", "trend",
                           "--out", str(tmp_path)])
-    m = json.loads((tmp_path / "manifest.json").read_text())
+    m = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert rc == 1 and m["status"] == "DITOLAK_CEKDATA" and "results" not in m
 
 
@@ -95,7 +95,7 @@ def test_data_tanpa_bar_development_tidak_dijalankan(tmp_path):
     f = mt5_palsu.tulis(tmp_path / "baru.csv", d)
     rc = diagnostik.main(["--data", str(f), "--source-tz", "NY+7", "--now", "2023-07-03", "--strategy", "trend",
                           "--out", str(tmp_path / "o")])
-    m = json.loads((tmp_path / "o" / "manifest.json").read_text())
+    m = json.loads((tmp_path / "o" / "manifest.json").read_text(encoding="utf-8"))
     assert rc == 1 and m["status"] == "TIDAK ADA DATA DI JENDELA DEVELOPMENT" and "results" not in m
 
 
