@@ -61,6 +61,17 @@ def test_tidak_ada_trade_masuk_sesudah_batas(hasil):
             assert set(x["per_tahun"]) <= {"2022"}
 
 
+def test_setup_yang_dilewati_tercatat_menurut_penyebabnya(hasil):
+    """T4 di #208: dulu setup yang ditolak karena RR tidak tercatat di laporan mana pun."""
+    _, out, m = hasil
+    assert "0.3 x ATR(14)" in m["assumptions"]["entry_gap"]
+    assert "skip gap" in (out / "ringkasan.txt").read_text(encoding="utf-8")
+    for skenario in m["results"].values():
+        assert skenario["config"]["max_entry_gap_atr"] == 0.3
+        for x in skenario["strategi"].values():
+            assert {"skipped_entry_gap", "skipped_rr", "skipped_undersized_min_lot"} <= set(x)
+
+
 def test_verify_mereproduksi_digest(hasil, berkas, capsys):
     _, out, m = hasil
     assert diagnostik.main(["--data", str(berkas), "--verify", str(out / "manifest.json")]) == 0

@@ -12,7 +12,7 @@ recovery, or permission to use real data.
 
 | Decision | Evidence and limits |
 | --- | --- |
-| Does a simulation pass the CLI screen? | [CLI metrics](../../xauusd/metrics.py) reject fewer than 100 trades and expectancy below 0.15R. Exactly 0.15R can clear that comparison. |
+| Does a simulation pass the CLI screen? | [CLI metrics](../../xauusd/metrics.py) reject fewer than 200 trades and expectancy at or below 0.15R. There is no 12-month alternative to the trade count. |
 | Does it meet the M15 plan? | [Section 8](../TRADING_PLAN.md) requires each strategy separately to cover at least 200 trades or 12 months of M15 data, profit factor ≥1.3, maximum drawdown ≤15% and expectancy **strictly above** 0.15R. |
 | Does it meet formal research requirements? | [Phase 03C v2](../../configs/phase_03c.v2.json) requires at least 300 trades, profit factor ≥1.3, Sharpe ≥1, drawdown ≤15%, deflated Sharpe ratio ≥0.95, zero leakage and positive expectancy, lower expectancy bound and stressed expectancy. Formal qualification remains blocked even if numerical checks pass. |
 

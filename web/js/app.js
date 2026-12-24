@@ -272,6 +272,7 @@ function renderSummary(result) {
 function renderVerdict(result) {
   const box = $('#verdict');
   const s = result.summary;
+  renderCaveats(result); // juga saat tidak ada trade: justru di situ alasannya perlu terlihat
 
   if (!s.trades) {
     box.className = 'note warn';
@@ -286,9 +287,21 @@ function renderVerdict(result) {
     : `<strong>VERDIKT: BELUM LOLOS — jangan dipakai live.</strong><ul>${reasons
         .map((r) => `<li>${r}</li>`)
         .join('')}</ul>`;
+}
 
-  // Dua kenyataan yang berasal dari batas lot minimum, bukan dari strategi.
+function renderCaveats(result) {
+  // Setup yang dilewati dan partial yang terblokir: dari aturan eksekusi, bukan dari strategi.
   const caveats = [];
+  if (result.skippedGap) {
+    caveats.push(
+      `<strong>${result.skippedGap} setup dilewati karena gap</strong>: open bar entry lebih jauh dari ${result.config.maxEntryGapAtr} × ATR(14) dari close bar sinyal. Ini asumsi eksekusi backtester, bukan pasal TRADING_PLAN.`,
+    );
+  }
+  if (result.skippedRr) {
+    caveats.push(
+      `<strong>${result.skippedRr} setup dilewati karena RR</strong>: di harga entry, sesudah spread dan slippage, RR di bawah minimum atau SL sudah terlewati saat open. TRADING_PLAN §5.`,
+    );
+  }
   if (result.skippedUndersized) {
     caveats.push(
       `<strong>${result.skippedUndersized} setup dilewati</strong> karena lot hasil hitungan lebih kecil dari ${result.config.minLot} lot. Modal terlalu kecil untuk stop selebar itu — TRADING_PLAN §3.2.`,
