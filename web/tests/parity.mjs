@@ -45,6 +45,12 @@ const CONFIGS = {
   },
 };
 
+// Kasus dengan gap: data yang sama, level digeser menurut expected.gap_steps.
+const GAP_CONFIGS = {
+  gap_default: {},
+  gap_stress: { initialEquity: 10000, spread: 0.375, commissionPerLot: 10.5, slippage: 0.1 },
+};
+
 // Fixture menyimpan ringkasan hingga 8 desimal. Verdict memakai nilai mentah.
 const SUMMARY_TOL = 1e-7;
 const TRADE_TOL = 1e-6;
@@ -78,6 +84,19 @@ if (df.length !== expected.bars) {
   fail(`jumlah bar: JS ${df.length} vs Python ${expected.bars}`);
 }
 
+/** Cermin `apply_gaps` di make_fixture.py: geser OHLC dalam sen bulat. */
+function applyGaps(source, steps) {
+  const out = { ...source };
+  for (const key of ['open', 'high', 'low', 'close']) {
+    let shift = 0;
+    out[key] = source[key].map((price, i) => {
+      shift += steps[i];
+      return (Math.round(price * 100) + shift) / 100;
+    });
+  }
+  return out;
+}
+
 const TRADE_FIELDS = {
   side: TRADE_TOL,
   entry: TRADE_TOL,
@@ -105,9 +124,17 @@ const JS_FIELD = {
   equity_after: 'equityAfter',
 };
 
-for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
+const gapped = applyGaps(df, expected.gap_steps);
+const RUNS = [
+  ...Object.entries(CONFIGS).map(([name, cfg]) => [name, cfg, df]),
+  ...Object.entries(GAP_CONFIGS).map(([name, cfg]) => [name, cfg, gapped]),
+];
+const covered = new Set();
+
+for (const [cfgName, cfg, bars] of RUNS) {
   for (const stratName of Object.keys(REGISTRY)) {
     const caseKey = `${cfgName}/${stratName}`;
+    covered.add(caseKey);
     const want = expected.cases[caseKey];
     if (!want) {
       fail(`kasus ${caseKey} tidak ada di expected.json`);
@@ -115,7 +142,7 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
     }
 
     const strategy = new REGISTRY[stratName]();
-    const result = runBacktest(df, strategy, cfg);
+    const result = runBacktest(bars, strategy, cfg);
     const got = summarise(result.trades, result.equity, result.config.initialEquity, result.config.timeframeMinutes);
 
     if (result.trades.length !== want.trades.length) {
@@ -123,15 +150,9 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
         `${caseKey}: jumlah trade JS ${result.trades.length} vs Python ${want.trades.length}`,
       );
     }
-    if (result.skippedUndersized !== want.skipped_undersized) {
-      fail(
-        `${caseKey}: skipped_undersized JS ${result.skippedUndersized} vs Python ${want.skipped_undersized}`,
-      );
-    }
-    if (result.partialBlocked !== want.partial_blocked) {
-      fail(
-        `${caseKey}: partial_blocked JS ${result.partialBlocked} vs Python ${want.partial_blocked}`,
-      );
+    for (const [field, key] of [['skippedGap', 'skipped_gap'], ['skippedRr', 'skipped_rr'],
+      ['skippedUndersized', 'skipped_undersized'], ['partialBlocked', 'partial_blocked']]) {
+      if (result[field] !== want[key]) fail(`${caseKey}: ${key} JS ${result[field]} vs Python ${want[key]}`);
     }
 
     const count = Math.min(result.trades.length, want.trades.length);
@@ -188,6 +209,20 @@ for (const [cfgName, cfg] of Object.entries(CONFIGS)) {
       if (!near(got[key], value, SUMMARY_TOL)) {
         fail(`${caseKey} summary.${key}: JS ${got[key]} vs Python ${value}`);
       }
+    }
+  }
+}
+
+for (const key of Object.keys(expected.cases)) {
+  if (!covered.has(key)) fail(`kasus ${key} ada di expected.json tetapi tidak dijalankan`);
+}
+// Fixture gap harus benar-benar menguji batasnya: ada yang dilewati, ada yang tetap jadi trade.
+for (const cfgName of Object.keys(GAP_CONFIGS)) {
+  for (const stratName of Object.keys(REGISTRY)) {
+    const want = expected.cases[`${cfgName}/${stratName}`];
+    if (!want?.trades.length) fail(`${cfgName}/${stratName}: fixture gap tidak menghasilkan trade`);
+    if (want && (stratName === 'smc') !== (want.skipped_gap === 0)) {
+      fail(`${cfgName}/${stratName}: skipped_gap ${want.skipped_gap} tidak sesuai aturan`);
     }
   }
 }

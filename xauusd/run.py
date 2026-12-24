@@ -178,6 +178,8 @@ def main(argv=None) -> int:
             "summary": summary,
             "tahap1_lolos": lolos,
             "tahap1_alasan": alasan,
+            "skipped_gap": int(bt.skipped_gap),
+            "skipped_rr": int(bt.skipped_rr),
             "skipped_undersized": int(bt.skipped_undersized),
             "carry_overrun": int(trades["carry_overrun"].sum()) if not trades.empty else 0,
         }
@@ -188,6 +190,17 @@ def main(argv=None) -> int:
                 "      (celah data/akhir pekan memperpanjang tahan). Kerugiannya bisa > risiko rencana."
             )
 
+        if bt.skipped_gap:
+            print(
+                f"\n  ⚠️  {bt.skipped_gap} setup dilewati karena gap: open bar entry lebih jauh dari "
+                f"{cfg.max_entry_gap_atr:g} × ATR(14)\n"
+                "      dari close bar sinyal (asumsi eksekusi backtester, bukan pasal TRADING_PLAN)."
+            )
+        if bt.skipped_rr:
+            print(
+                f"\n  ⚠️  {bt.skipped_rr} setup dilewati karena RR di harga entry, sesudah spread dan slippage,\n"
+                "      di bawah minimum, atau SL sudah terlewati saat open."
+            )
         if bt.skipped_undersized:
             print(
                 f"\n  ⚠️  {bt.skipped_undersized} setup dilewati karena lot hasil hitungan "

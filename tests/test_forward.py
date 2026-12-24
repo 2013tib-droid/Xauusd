@@ -219,7 +219,7 @@ def test_run_summary_json_feeds_forward_and_synthetic_is_refused(tmp_path, capsy
     data = json.loads(s.read_text())
     assert data["format"] == "xauusd.run/summary/v1" and data["data"]["jendela"] == "SINTETIS"
     tr = data["strategi"]["trend"]
-    assert set(tr) >= {"summary", "tahap1_lolos", "tahap1_alasan", "skipped_undersized"}
+    assert set(tr) >= {"summary", "tahap1_lolos", "tahap1_alasan", "skipped_gap", "skipped_rr", "skipped_undersized"}
     j = _tulis(tmp_path / "j.csv", _patuh(44))
     assert forward.main(["--jurnal", str(j), "--strategi", "trend", "--tahap", "demo", "--acuan", str(s)]) == 2
     assert "SINTETIS" in capsys.readouterr().err

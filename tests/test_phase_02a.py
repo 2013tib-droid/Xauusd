@@ -81,6 +81,7 @@ def test_manual_engine_case(name):
     {"min_lot": 0.1, "max_lot": 0.09}, {"lot_step": 0.01, "max_lot": 0.015},
     {"partial_fraction": 1}, {"time_stop_bars": 1.5}, {"timeframe_minutes": 10},
     {"stop_out_pct": 100}, {"leverage": 0}, {"undersized_policy": "force"},
+    {"max_entry_gap_atr": 0}, {"max_entry_gap_atr": -1}, {"max_entry_gap_atr": float("nan")},
 ])
 def test_invalid_configuration(options):
     with pytest.raises(ValueError):
@@ -99,10 +100,12 @@ def test_annualization(minutes, annual_bars, sharpe):
 
 
 @pytest.mark.parametrize(("win", "trough", "total_r", "failure"), [
-    (129.96, 85, 30, "profit factor"),
-    (130, 84.996, 30, "max drawdown"),
+    (129.96, 85, 30.002, "profit factor"),
+    (130, 84.996, 30.002, "max drawdown"),
     (130, 85, 29.992, "expectancy"),
-    (130, 85, 30, None),
+    # T3 (owner, 24 Des 2026): tepat 0,15R (total 30R / 200 trade) tidak lolos.
+    (130, 85, 30, "expectancy"),
+    (130, 85, 30.002, None),
 ])
 def test_qa_metric_boundaries(win, trough, total_r, failure):
     trades = pd.DataFrame({
@@ -114,3 +117,13 @@ def test_qa_metric_boundaries(win, trough, total_r, failure):
     assert ok == (failure is None)
     if failure:
         assert len(reasons) == 1 and reasons[0].startswith(failure)
+
+
+@pytest.mark.parametrize(("trades", "lolos"), [(199, False), (200, True)])
+def test_200_trades_required_even_with_years_of_data(trades, lolos):
+    """T2 (owner, 24 Des 2026): minimal 200 trade, tanpa alternatif "12 bulan data"."""
+    equity = pd.Series([100.0, 101.0], index=pd.to_datetime(["2020-01-02", "2022-12-30"], utc=True))
+    frame = pd.DataFrame({"pnl": [2.0, -1.0] + [0.0] * (trades - 2), "r": [0.2] * trades, "bars_held": [1] * trades})
+    ok, reasons = passes(summarise(frame, equity, 100))
+    assert ok is lolos
+    assert lolos or (len(reasons) == 1 and reasons[0].startswith("sampel terbatas"))

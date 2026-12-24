@@ -10,6 +10,9 @@
  *               entry sebenarnya (termasuk spread dan slippage), bukan dari close
  *   tpLevel   : level struktur untuk TP, dipakai kalau lebih jauh dari tpRr
  *
+ * Strategi dengan `entryGapLimited` dikenai batas gap entry di engine (maxEntryGapAtr);
+ * smc tidak, karena TP-nya level tetap.
+ *
  * Sinyal di baris ke-i berarti "setup terkonfirmasi saat bar ke-i close"; engine
  * mengeksekusinya di open bar ke-(i+1). Jadi sl/tp hanya boleh memakai informasi
  * sampai bar ke-i.
@@ -31,7 +34,7 @@ import { anyWithin, rollingMax, rollingMin, shift } from './series.js';
 
 const HOUR_MS = 3600 * 1000;
 export const MIN_RR = 1.5; // TRADING_PLAN §0: di bawah ini, skip.
-const RR_TOL = 1e-9; // hanya menutup pembulatan float, sama dengan strategies/base.py
+export const RR_TOL = 1e-9; // hanya menutup pembulatan float, sama dengan strategies/base.py
 
 function emptySignals(n) {
   return {
@@ -109,6 +112,7 @@ export class Breakout {
   } = {}) {
     Object.assign(this, {
       name: 'breakout',
+      entryGapLimited: true,
       rangeBars,
       maxRangeAtr,
       minBodyRatio,
@@ -207,7 +211,9 @@ export class TrendPullback {
     minRr = 1.5,
     sessions = ['london', 'ny'],
   } = {}) {
-    Object.assign(this, { name: 'trend', fast, slow, minAdx, slBufferAtr, minRr, sessions });
+    Object.assign(this, {
+      name: 'trend', entryGapLimited: true, fast, slow, minAdx, slBufferAtr, minRr, sessions,
+    });
     this.emaSlow = null;
   }
 

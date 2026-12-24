@@ -15,9 +15,9 @@ import pandas as pd
 # Ambang kelulusan backtest, TRADING_PLAN §8.
 PASS_PROFIT_FACTOR = 1.3
 PASS_MAX_DD_PCT = 15.0
-PASS_EXPECTANCY_R = 0.15
+PASS_EXPECTANCY_R = 0.15  # harus di atas nilai ini; tepat 0,15R tidak lolos
 MIN_SAMPLE = 100      # di bawah ini, angka apa pun hanyalah kebisingan
-IDEAL_SAMPLE = 200
+IDEAL_SAMPLE = 200    # syarat lolos, tanpa alternatif "12 bulan data" (keputusan owner 24 Des 2026)
 
 def bars_per_year(timeframe_minutes: int = 15) -> int:
     if timeframe_minutes not in (5, 15):
@@ -118,8 +118,8 @@ def passes(summary: dict) -> tuple[bool, list[str]]:
         reasons.append(f"profit factor {summary['profit_factor']} < {PASS_PROFIT_FACTOR}")
     if summary["max_drawdown_pct"] > PASS_MAX_DD_PCT:
         reasons.append(f"max drawdown {summary['max_drawdown_pct']}% > {PASS_MAX_DD_PCT}%")
-    if summary["expectancy_r"] < PASS_EXPECTANCY_R:
-        reasons.append(f"expectancy {summary['expectancy_r']}R < {PASS_EXPECTANCY_R}R")
+    if summary["expectancy_r"] <= PASS_EXPECTANCY_R:
+        reasons.append(f"expectancy {summary['expectancy_r']}R <= {PASS_EXPECTANCY_R}R")
     return (not reasons), reasons
 
 

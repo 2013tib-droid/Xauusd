@@ -146,6 +146,8 @@ def run_strategies(df: pd.DataFrame, cfg: Config, names: list[str]) -> dict:
             summary = metrics.summarise(trades, bt.equity_curve, c.initial_equity, c.timeframe_minutes)
             lolos, alasan = metrics.passes(summary)
             per[name] = {"summary": summary, "trading_plan_s8": {"lolos": lolos, "alasan": alasan},
+                         "skipped_entry_gap": int(bt.skipped_gap),
+                         "skipped_rr": int(bt.skipped_rr),
                          "skipped_undersized_min_lot": int(bt.skipped_undersized),
                          "partial_blocked_at_min_lot": int(bt.partial_blocked),
                          "per_tahun": per_year(trades)}
@@ -199,6 +201,8 @@ def diagnose(data: Path, source_tz: str, *, until: str = DEVELOPMENT_END, since:
                          "daripada TRADING_PLAN §7",
         "spread": "konstan (Config.spread), bukan spread historis per bar",
         "cost_scenarios": COST_SCENARIOS,
+        "entry_gap": f"breakout dan trend dilewati bila |open bar entry - close bar sinyal| > "
+                     f"{cfg.max_entry_gap_atr} x ATR(14) bar sinyal, dua arah; smc tidak dikenai",
         "per_tahun": "stabilitas deskriptif dari satu run kontinu; bukan walk-forward, tidak ada fitting",
         "parameter_search": "tidak ada — satu run per strategi dengan parameter bawaan",
     }
@@ -224,12 +228,14 @@ def to_text(m: dict) -> str:
         L.append(f"\n== Skenario biaya: {skenario} ==")
         for name, x in r["strategi"].items():
             s = x["summary"]
+            skip = (f"skip gap {x['skipped_entry_gap']}, RR {x['skipped_rr']}, "
+                    f"lot-min {x['skipped_undersized_min_lot']}")
             if s.get("trades", 0) == 0:
-                L.append(f"  {name}: tidak ada trade (skip lot minimum {x['skipped_undersized_min_lot']})")
+                L.append(f"  {name}: tidak ada trade ({skip})")
                 continue
             L.append(f"  {name}: {s['trades']} trade, WR {s['win_rate_pct']:.1f}%, E {s['expectancy_r']:.3f}R, "
                      f"PF {s['profit_factor']:.2f}, MaxDD {s['max_drawdown_pct']:.1f}%, "
-                     f"skip lot-min {x['skipped_undersized_min_lot']} → §8 "
+                     f"{skip} → §8 "
                      f"{'LOLOS' if x['trading_plan_s8']['lolos'] else 'BELUM LOLOS'}")
             for th, y in x["per_tahun"].items():
                 L.append(f"      {th}: {y['trades']} trade, WR {y['win_rate_pct']:.1f}%, E {y['expectancy_r']:.3f}R")

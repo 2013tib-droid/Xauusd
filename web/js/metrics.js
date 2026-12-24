@@ -8,9 +8,9 @@
 /** Ambang kelulusan backtest, TRADING_PLAN §8. */
 export const PASS_PROFIT_FACTOR = 1.3;
 export const PASS_MAX_DD_PCT = 15.0;
-export const PASS_EXPECTANCY_R = 0.15;
+export const PASS_EXPECTANCY_R = 0.15; // harus di atas nilai ini; tepat 0,15R tidak lolos
 export const MIN_SAMPLE = 100; // di bawah ini, angka apa pun hanyalah kebisingan
-export const IDEAL_SAMPLE = 200;
+export const IDEAL_SAMPLE = 200; // syarat lolos, tanpa alternatif "12 bulan data" (owner, 24 Des 2026)
 
 export function barsPerYear(timeframeMinutes = 15) {
   if (![5, 15].includes(timeframeMinutes)) throw new RangeError('timeframeMinutes must be 5 or 15');
@@ -148,8 +148,8 @@ export function passes(summary) {
   if (summary.max_drawdown_pct > PASS_MAX_DD_PCT) {
     reasons.push(`max drawdown ${summary.max_drawdown_pct}% > ${PASS_MAX_DD_PCT}%`);
   }
-  if (summary.expectancy_r < PASS_EXPECTANCY_R) {
-    reasons.push(`expectancy ${summary.expectancy_r}R < ${PASS_EXPECTANCY_R}R`);
+  if (summary.expectancy_r <= PASS_EXPECTANCY_R) {
+    reasons.push(`expectancy ${summary.expectancy_r}R <= ${PASS_EXPECTANCY_R}R`);
   }
   return { ok: reasons.length === 0, reasons };
 }
