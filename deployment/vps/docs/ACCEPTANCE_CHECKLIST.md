@@ -34,6 +34,14 @@ sumber harus NTP yang dikonfigurasi, dan offset harus terukur/finite serta < 0,1
 CSV bukan bukti tidak ada resync manual; owner/IQA tetap harus membuktikannya.
 AUTO-PASS bukan penerimaan native.
 
+**Metode M-B, khusus seri B22d.** Ini pelonggaran V1b yang [diputuskan owner](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7974512984)
+dengan [definisi IQA](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7973697275), bukan perbaikan teknis. Default validator tetap V1b asli (`-Metode M-A`).
+Dengan `-Metode M-B`, sampel di (T0, T0 + 600 s] wajib |offset| < 1,0 s, sampel terakhir di jendela itu
+dan semua sampel di luar jendela tetap < min(0,1; `TargetOffsetS`), dan reboot harus tepat satu.
+T0 adalah sampel terakhir sebelum reboot. Hasilnya baris `V1b-MB`, yaitu "PASS metode M-B" dan
+**bukan** V1b AUTO-PASS. Penilai L8 tidak menerimanya sebagai V1b. Metode dikunci dalam pra-registrasi
+sebelum seri dimulai, tidak berlaku surut ke B22c, dan tidak boleh diganti sesudah hasil terlihat.
+
 ## Prasyarat masuk tiap butir MANUAL
 
 - **V3/V4:** review independen P1-01/02 sudah ada (#115); EDR-L8-01 disetujui (OWN-20261215-02);

@@ -1,4 +1,28 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.12, 20 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.23, 24 December 2026)
+
+**24 Desember · v2.23 · B22c ditutup, alat B22d masuk `main`, B22d baru dibuka untuk persiapan · NO-GO.** Tidak ada blocker ditutup.
+
+| Area | Status | Tindak lanjut |
+|---|---|---|
+| B22c | V1b AUTO-FAIL formal, diterima IQA, seri ditutup 23 Des | Selesai. Tidak dinilai ulang |
+| B22d · metode | **M-B** (pelonggaran owner), karena batas menunggu Helipod tercapai tanpa perbaikan yang terbukti. Belum terkunci. **B22d ditunda owner 23 Des** ([#208](https://github.com/2013tib-droid/Xauusd/pull/208)), dibuka 24 Des [untuk persiapan saja](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-8022665069) | Teks cocok menurut IQA. #205 sudah ditutup tanpa merge. Kunci lewat pra-registrasi; drafnya menunggu IQA dan owner |
+| B22d · alat | Validator, guard, Transisi, peluncur, reboot dan langkah operasi. [Review ulang IQA](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990729934) selesai pada `e2953f4`, [review kedua](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990741228) PASS WITH CONDITIONS. Merged lewat #206 (`a7fea90`). Uji sintetis saja. [Perbandingan XML task B22c](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7993346494) dilaporkan AKAN LOLOS | Konfirmasi IQA atas perbandingan XML, persetujuan pra-registrasi, izin operasi |
+| B22d · jam awal guest | Tiket sudah dikirim (konfirmasi owner 23 Des), belum dijawab. Batas menunggu tercapai 23 Des | Jawaban sesudah metode dikunci tidak mengubah metode seri itu |
+| L8 di bawah M-B | Penilai L8 mensyaratkan V1b asli. [Keputusan owner 23 Des](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7993346494): PASS M-B tidak otomatis membuka L8 | Keputusan tertulis owner terpisah sesudah hasil B22d, dengan syarat IQA (V1a, jeda > 600 s dan offset < 0,1 s, PR penilai sendiri, V0a/V0b/V2). Sampai itu L8 HOLD |
+| S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
+| Pilot DEMO | NO-GO | Tetap |
+
+Riwayat:
+
+**22 Desember · v2.21 · Resolusi blocker B22d · NO-GO.** Tidak ada blocker ditutup. Rincian di [B22D_BLOCKER_20261222.md](fase6_20261219/B22D_BLOCKER_20261222.md).
+
+| Area | Status | Tindak lanjut |
+|---|---|---|
+| B22c | Selesai: [V1b AUTO-FAIL](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7954311999) final (baris 23, +0,978997 s), [diterima IQA](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7969942370), [ditutup](https://github.com/2013tib-droid/Xauusd/pull/194#issuecomment-7973215411) 23 Des 00:21Z | Tidak ada. Nilai tidak boleh diulang |
+| B22d · integrasi Transisi | Alat Verifikasi terpisah siap direview, operasi HOLD | CI PS 5.1, review IQA, peluncur B22d sesudah metode disetujui, lalu izin owner |
+| B22d · jam pascaboot | Kandidat U gugur. Query event §3 diperbaiki (UTC+8) | Owner memutuskan pengiriman tiket Helipod |
+| S15, V0a, L8 | HOLD | Menunggu B22 sah dan prasyarat lain |
+| Pilot DEMO | NO-GO | Tetap |
 
 **20 Desember · v2.12 · Seri B22 baru berjalan, L8 siap · NO-GO.** Tidak ada blocker ditutup.
 

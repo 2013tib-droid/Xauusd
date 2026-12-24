@@ -4,6 +4,82 @@
 VPS atau menjalankan Nilai. Feature freeze berlaku. S15, V0a, L8, pilot,
 historical backtest dan trading tetap HOLD/NO-GO.
 
+## Metode dan alat operasi (23 Desember 2026)
+
+Metode sudah diputuskan: [USULAN_METODE_B22D revisi 2](USULAN_METODE_B22D_20261223.md).
+M-A (V1b asli) jalur utama, M-B (pelonggaran owner) cadangan. Batas menunggu Helipod tercapai saat review
+alat selesai, dan tiketnya belum dijawab. Menurut [keputusan owner](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomment-7974536161)
+B22d sekarang memakai **M-B**. Metode baru terkunci lewat pra-registrasi yang disetujui tertulis. Bagian "Keputusan pengukuran"
+di bawah adalah latar sebelum keputusan itu. Pada M-B, plafon 1,0 s menggantikan
+0,1 s hanya untuk sampel jendela sebelum sampel terakhirnya.
+
+[`Seri-B22d.ps1`](Seri-B22d.ps1) menjalankan urutan di bawah dan menggantikan blok perintah manual.
+**Review IQA alat ini selesai pada `e2953f4`** ([review A](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990729934), [review B](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7990741228)): layak merge dengan syarat.
+**Alat ini belum pernah dijalankan di VPS.** Memiliki alat bukan izin memakainya. Perubahan alat sesudah SHA itu perlu dicek IQA lagi.
+
+**Persiapan sebelum persetujuan, tanpa memulai seri.**
+1. Worktree bersih `C:\QuantLab\wt-b22d` (detached) pada SHA merge yang disetujui.
+2. `C:\QuantLab\config\vps.config.b22d.psd1`: salinan config B22c, hanya `evidence\b22c` diganti `evidence\b22d`.
+3. Isi salinan [contoh pra-registrasi](pra-registrasi-b22d.example.psd1) di luar worktree. Jadwal reboot
+   harus 1–3 jam sesudah Pasang, jadi Pasang dijalankan dalam jendela waktu yang cocok dengan jadwal itu.
+4. Operator membandingkan XML kedua task B22c di arsip privat dengan `Baca-Tugas`, `Cek-TaskLanjut` dan `Cek-TaskReboot`
+   di `Transisi-B22d.ps1`. Baca-saja, tanpa operasi baru. Yang dibandingkan: `MultipleInstancesPolicy`, `Repetition`, `Delay`,
+   `StartBoundary`, `LogonType`, `RunLevel`, `RestartOnFailure`, `StartWhenAvailable`, `Command` dan bentuk `Arguments`.
+   Laporkan hasilnya ke IQA tanpa identitas host. Nama task, jalur dan jadwal memang berbeda.
+   Bila bentuk lainnya tidak akan lolos pemeriksaan itu, berhenti: perbaikan alat mengubah `AlatSha`.
+5. IQA dan owner menyetujui SHA-256 berkas itu secara tertulis. Mengubah isinya berarti meminta persetujuan baru.
+
+~~~powershell
+$alat = 'C:\QuantLab\wt-b22d\reports\fase6_20261219\Seri-B22d.ps1'
+$pra = @{ PraRegistrasi = 'C:\QuantLab\config\pra-registrasi-b22d.psd1'; PraRegistrasiSha256 = '<hash yang disetujui>' }
+& $alat -Langkah Pasang @pra -IzinOwner -PersetujuanIqa '<tautan komentar>' -PersetujuanOwner '<tautan komentar>'
+~~~
+
+| Langkah | Kapan | Yang dilakukan |
+|---|---|---|
+| `Pasang` | Sekali, sesudah semua persetujuan | Memeriksa semua prasyarat, membekukan pra-registrasi, memulai seri, memeriksa sampel pertama |
+| `Tugas` | Segera sesudah Pasang | Mendaftarkan task lanjut, mengujinya (`SUDAH_JALAN`), memasang skrip dan task reboot, lalu memeriksa XML keduanya dengan pemeriksaan yang sama dengan Verifikasi. Bila gagal, task reboot dinonaktifkan |
+| `Verifikasi` | Sesudah reboot. M-A: sampel kedua pascaboot. **M-B: sampel pertama sesudah T0 + 600 s** | Memanggil `Transisi-B22d.ps1`, baca-saja |
+| `Salin` | Hanya bila Verifikasi **terakhir** OK, dan baris terakhir ≥ baris pertama + 24 jam | Satu salinan formal ber-hash |
+| `Nilai` | Sekali | Validator dengan metode dari pra-registrasi. PASS hanya sah bila Verifikasi terakhir OK, metodenya sama, dan CSV-nya awalan CSV formal. Exit 2 berarti AUTO-FAIL atau `HASIL_TIDAK_SAH` |
+| `Tutup` | Sesudah disposisi IQA dan izin owner | Menonaktifkan task, menghentikan hanya proses B22d, mengarsipkan |
+
+Skrip reboot menolak berjalan tanpa `state\b22d\tugas-ok.txt`, yang hanya ditulis Tugas sesudah semua pemeriksaannya lolos.
+Bila Tugas melaporkan `TASK REBOOT MUNGKIN MASIH AKTIF`, nonaktifkan `QuantLab-B22d-Reboot` secara manual.
+
+**Tutup yang gagal bisa meninggalkan task reboot aktif.** Tutup mengekspor XML sebelum menonaktifkan task. Bila ekspor itu
+galat, Tutup berhenti dengan exit 1 tanpa menyebut bahwa task reboot masih aktif. Karena itu, bila Tutup gagal, terutama
+sebelum jadwal reboot, segera jalankan perintah ini dan pastikan keluarannya `Disabled` untuk kedua task:
+
+~~~powershell
+foreach ($n in 'QuantLab-B22d-Reboot', 'QuantLab-B22d-Lanjut') {
+    Disable-ScheduledTask -TaskName $n | Out-Null
+    '{0} {1}' -f $n, (Get-ScheduledTask -TaskName $n).State
+}
+~~~
+
+Catat kegagalan dan tindakan manual itu, lalu laporkan ke IQA dan owner. Perintah ini mengubah VPS,
+jadi minta izinnya kepada owner bersamaan dengan izin Pasang, supaya tidak perlu menunggu saat dibutuhkan.
+
+**Urutan Verifikasi, Salin dan Nilai.** Alat tidak mencegah urutan yang salah, dan akibatnya seri yang baik bisa terbuang.
+1. Verifikasi dijalankan selagi kedua kolektor masih aktif (sebelum 30 jam). Bila gagal karena sebab sementara, ulangi
+   sampai OK **sebelum** Salin. Simpan semua folder `verifikasi-*` dan laporkan setiap yang gagal beserta alasannya ke IQA.
+2. Jangan menjalankan Salin bila Verifikasi terakhir gagal. Salin hanya bisa sekali, dan Verifikasi OK sesudahnya memuat CSV
+   yang lebih panjang, sehingga Nilai memberi `VERIFIKASI_BUKAN_AWALAN_SERI`.
+3. Sesudah Salin, jangan menjalankan Verifikasi lagi. Hasil terakhir yang gagal membuat Nilai memberi `HASIL_TIDAK_SAH`
+   dan kesempatan sekali itu habis.
+
+**Hasil formal hanya baris `HASIL` di `state\b22d\seri-b22d.log`.** Bila Nilai memberi `HASIL_TIDAK_SAH`, paket `vps-acceptance-*`
+tetap bisa memuat `AUTO-PASS`, dan pada M-A penilai L8 membaca baris itu. Cocokkan paket dengan baris `HASIL` sebelum
+memakainya. Keluaran validator yang dijalankan di luar `Seri-B22d.ps1` bukan hasil formal.
+
+Log Nilai memuat hash pra-registrasi. IQA mencocokkannya dengan komentar persetujuan.
+
+Bila `Pasang` atau `Tugas` gagal di tengah jalan, alat berhenti tanpa membersihkan. Jangan mengulang.
+Laporkan ke IQA dan owner, karena satu keputusan hanya berlaku untuk satu seri. `REBOOT_ABORT`, `NO_FRESH_SAMPLE`
+dan alasan lain di `state\b22d\reboot-gagal.log` berarti reboot tidak terjadi dan jadwal tidak boleh digeser.
+Pemeriksaan manual di [B22D_BLOCKER §3](B22D_BLOCKER_20261222.md) tetap wajib dan hanya bisa menggagalkan.
+
 ## Keputusan pengukuran
 
 Basis main `a015f6b`, [PR #194](https://github.com/2013tib-droid/Xauusd/pull/194)
@@ -41,8 +117,8 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
 
 1. Tunggu disposisi IQA dan owner atas B22c, penutupan terpisah yang sah,
    persetujuan metode dan kode, merge, serta izin eksplisit seri dan reboot.
-   Jangan pakai skrip transisi host atau launcher B22c langsung untuk B22d.
-   Keduanya masih khusus seri lama. Tahan bila alat B22d belum ditinjau.
+   Jangan pakai skrip transisi host atau launcher B22c untuk B22d. Tahan bila
+   alat B22d belum ditinjau IQA.
 2. Ikuti prasyarat [B22c](RUNBOOK_B22C.md) dengan worktree bersih pada SHA
    yang disetujui, konfigurasi salinan yang hanya mengganti Paths.Evidence,
    direktori lokal baru kosong tanpa tautan dan identitas B22d terisolasi.
@@ -59,8 +135,8 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
    event jam dan boot. Status lokal CHECK tidak menjalankan stripchart.
    Seluruh offset terukur tetap ada di log pemulihan atau CSV. Periksa APPEND
    sebelum atau tepat tenggat, termasuk bila operasi I/O terlambat.
-5. **Verifikasi wajib** pada salinan penuh terkini setelah sampel kedua
-   pascaboot. Di dalam blok Verifikasi sebelum status sukses, gunakan Event 12
+5. **Verifikasi wajib** pada salinan penuh terkini. M-A: setelah sampel kedua
+   pascaboot. M-B: setelah sampel pertama sesudah T0 + 600 s. Di dalam blok Verifikasi sebelum status sukses, gunakan Event 12
    terbaru dari System/Kernel-General yang sudah dicocokkan dengan reboot.
    Salin log lengkap `clock-series-<host>.csv.lanjut.log` dari seri yang sama
    sebagai `$resumeSnapshot`. Cocokkan identitas, prefiks dan hash kedua salinan.
@@ -68,12 +144,21 @@ sebelum reboot tanpa melihat hasil. Keduanya belum disetujui.
 
 ~~~powershell
 $ErrorActionPreference = 'Stop'
-& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o'))
+& (Join-Path $wt 'reports\fase6_20261219\Assert-B22RebootSeries.ps1') -ConfigPath $cfg -ClockCsv $snapshot -ResumeLog $resumeSnapshot -Event12Utc ($event12.TimeCreated.ToUniversalTime().ToString('o')) -Metode $metode   # 'M-A' atau 'M-B' dari pra-registrasi
 ~~~
 
+   Ambil `$event12` dengan jendela UTC sebagai string XPath
+   (`TimeCreated[@SystemTime>='…Z']`), bukan `StartTime` UTC di
+   `-FilterHashtable`. Get-WinEvent membaca nilai itu sebagai waktu lokal dan
+   di host UTC+8 jendelanya bergeser −8 jam. Lihat
+   [§3 pemulihan jam](PEMULIHAN_JAM_B22D.md#3-pemeriksaan-minimum-baca-saja-untuk-operator).
+
    Exception menggagalkan Verifikasi. Jangan menangkap lalu meneruskan ke OK.
-   Skrip host eksternal belum terintegrasi. Abaikan OK lama dan tahan operasi
-   sampai integrasi diperiksa. Guard tidak menerbitkan OK, memeriksa satu
+   [`Transisi-B22d.ps1`](Transisi-B22d.ps1) `-Langkah Verifikasi` menjalankan
+   langkah ini dan pemeriksaan berkas langkah 3–4 dengan `-ConfigPath`, `-ConfigSha256`, `-RebootScriptSha256` dan `-RebootUtc`
+   (jadwal UTC berakhiran Z). Alat ini belum disetujui untuk operasi. Lihat
+   [batas dan prasyaratnya](B22D_BLOCKER_20261222.md). Skrip Transisi B22c
+   tidak memanggil guard. Abaikan OK-nya untuk B22d. Guard tidak menerbitkan OK, memeriksa satu
    reboot terjadwal dan memerlukan dua sampel pada boot baru. Nilai
    UNCONFIRMED berarti bukti belum cukup. Nilai first_in_limit=TIMEOUT_600S berarti tidak ada
    offset lolos yang teramati sampai batas saat seri sudah mencapai batas.

@@ -4,6 +4,16 @@
 
 **Keputusan yang disarankan.** Dahulukan rekonstruksi jam awal guest KVM bersama penyedia. Gunakan event historis sebelum meminta reboot baru. Jangan menetapkan `UpdateInterval=100` sebagai perbaikan. Uji hanya bila konfigurasi efektif menunjukkan batas yang relevan. Kandidat harus menjaga akurasi **sampel pertama menurut protokol yang ada**. Mempercepat pemulihan di menit berikutnya saja tidak cukup.
 
+### Pembaruan 22 Desember (log v2.21)
+
+Sumber: laporan operator VPS 22 Des 09.06 WIB (02:06Z), dicocokkan dengan paket privat operator (§3 ringkasan blocker). Data mentah tidak ada di repo. `UpdateInterval` efektif sudah **100 dari Policy**. Event Operational 257 **tidak tercatat** pada jendela boot, dengan retensi log mencukupi. Event 262 menunjukkan koreksi bertahap sekitar **0,998 s**. Rincian status lima tugas ada di [B22D_BLOCKER_20261222.md](B22D_BLOCKER_20261222.md).
+
+- **Kandidat C (U) gugur.** U sudah di batas bawah yang bermakna (§2: ≤100 → singkirkan). Nilainya datang dari Policy, sehingga perubahan apa pun berarti menyentuh GPO dan berada di luar cakupan. Aritmetika di bawah juga menunjukkan tidak ada parameter laju yang dapat meluluskan baris 23.
+- **Cacat zona waktu §3 diperbaiki.** Blok lama mengirim `DateTime` UTC ke `-FilterHashtable`. Get-WinEvent mengubah nilai itu menjadi teks tanpa zona, lalu membacanya sebagai waktu lokal. Di host UTC+8 (`China Standard Time`, [inventaris][inventory]) jendela 11:25–11:55Z menjadi **03:25–03:55Z**, delapan jam sebelum reboot. Laporan 257/262 **tidak terdampak**: operator menemukan cacat yang sama dan memakai jendela yang benar.
+- **Batas koreksi bertahap.** Antara Time-Service 37/35 (≈11:33:20.03Z) dan stempel baris 23 (11:33:20.6854513Z) hanya ada ≈0,66 s. Syarat slew di §2 membatasi koreksi per periode jam sistem C hingga C/2. Penyesuaian itu diterapkan pada setiap interupsi jam ([SetSystemTimeAdjustment](https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-setsystemtimeadjustment)), bukan sekali per pembaruan U, sehingga laju koreksi maksimum 0,5 s per detik, berapa pun nilai C. Penyesuaian 262 pertama bahkan baru terjadi sesudah stempel baris 23, jadi belum ada koreksi pada baris itu. Seandainya koreksi penuh dimulai tepat pada event 37 pun, paling banyak ≈0,33 s tertutup sebelum stempel baris 23, kurang dari >879 ms yang dibutuhkan. Pada laju maksimum itu pun perlu ≥1,76 s. Laju rata-rata yang teramati jauh lebih rendah, sekitar 1,04 s dalam ≈5 menit (orde 3–4 ms/s; waktu ≈11:38 masih perkiraan). Jadi baris pertama hanya bisa lolos bila **offset awal guest sudah kecil** sebelum W32Time menerima sumber (kandidat B). Cara lainnya adalah step, yang ditolak di kandidat E. Aritmetika ini dikoreksi setelah [review Codex](https://github.com/2013tib-droid/Xauusd/pull/204#discussion_r5010797229).
+- **0,998 s dekat `MaxAllowedPhaseOffset` baku 1 s.** Fase sedikit di bawah batas menghasilkan slew, sedikit di atasnya dapat menghasilkan step. Ini dapat menjelaskan perbedaan antarreboot, tetapi bukan kandidat. Mengubah ambang itu tetap ditolak. Fase 262 dan offset stripchart CSV (+0,978997 s) adalah besaran berbeda dan tidak boleh dikurangkan satu sama lain.
+- **Tidak ada pengecualian sampel.** Semua desain di §4–§5 tetap menilai setiap baris formal sejak sampel pertama pascaboot. Kandidat yang hanya bekerja dengan menunda, melewati atau mengganti sampel pertama bukan perbaikan dan tidak diusulkan.
+
 ## 1. Fakta yang membatasi solusi
 
 Basis [main c38987a][main] sudah memuat [#194][pr194] dan [#195][pr195]. [Serah terima #196][handoff] memisahkan pekerjaan jam dari revisi kode. Bila head atau disposisi berubah, cocokkan ulang sebelum meminta izin.
@@ -103,22 +113,46 @@ foreach ($key in "$root\Config","$root\Parameters","$root\TimeProviders",
 3. Rekonstruksi saat boot, karena query sekarang tidak dapat menetapkan parameter saat B22c. Contoh jendela historis UTC mencakup shutdown hingga pemulihan. Untuk run baru tetapkan jendela sebelum mulai. Tinjau XML beserta RecordId, UTC, tick, sumber dan pesan, cocokkan dengan log task dan CSV. Kanal hilang, retensi habis atau akses ditolak berarti bukti kurang.
 
 ~~~powershell
-$from = [DateTimeOffset]::Parse('2026-12-21T11:25:00Z').UtcDateTime
-$to = [DateTimeOffset]::Parse('2026-12-21T11:55:00Z').UtcDateTime
+# Jendela UTC sebagai string XPath. Jangan pakai StartTime/EndTime di -FilterHashtable:
+# Get-WinEvent membaca DateTime itu ulang sebagai waktu lokal (di host UTC+8 bergeser -8 jam).
+$fromZ = '2026-12-21T11:25:00.000Z'
+$toZ = '2026-12-21T11:55:00.000Z'
+$inv = [Globalization.CultureInfo]::InvariantCulture
+$fromU = [DateTimeOffset]::Parse($fromZ, $inv).UtcDateTime
+$toU = [DateTimeOffset]::Parse($toZ, $inv).UtcDateTime
+"tz=$([TimeZoneInfo]::Local.Id) offset=$([DateTimeOffset]::Now.Offset)"
 $op = 'Microsoft-Windows-Time-Service/Operational'
-Get-WinEvent -ListLog $op | Format-List -Property @('LogName','IsEnabled','RecordCount')
-$filters = @(
-    @{LogName='System';ProviderName='Microsoft-Windows-Kernel-General';Id=1,12,25}
-    @{LogName='System';ProviderName='User32';Id=1074}
-    @{LogName='System';ProviderName='Microsoft-Windows-Time-Service'}
-    @{LogName=$op}
+Get-WinEvent -ListLog 'System',$op |
+    Format-List -Property @('LogName','IsEnabled','RecordCount','MaximumSizeInBytes','LogMode')
+foreach ($log in 'System',$op) {
+    $old = Get-WinEvent -LogName $log -Oldest -MaxEvents 1 -ErrorAction SilentlyContinue
+    "log=$log oldest_utc=$(if ($old) { $old.TimeCreated.ToUniversalTime().ToString('o') } else { 'TIDAK_TERBACA' })"
+}
+$w = "TimeCreated[@SystemTime>='$fromZ' and @SystemTime<='$toZ']"
+$queries = @(
+    @{Log='System'; XPath="*[System[Provider[@Name='Microsoft-Windows-Kernel-General'] and (EventID=1 or EventID=12 or EventID=25) and $w]]"}
+    @{Log='System'; XPath="*[System[Provider[@Name='User32'] and EventID=1074 and $w]]"}
+    @{Log='System'; XPath="*[System[Provider[@Name='Microsoft-Windows-Time-Service'] and $w]]"}
+    @{Log=$op; XPath="*[System[$w]]"}
 )
-foreach ($f in $filters) {
-    $f.StartTime = $from
-    $f.EndTime = $to
-    Get-WinEvent -FilterHashtable $f -Oldest | ForEach-Object { $_.ToXml() }
+foreach ($q in $queries) {
+    "log=$($q.Log) xpath=$($q.XPath)"
+    try {
+        $ev = @(Get-WinEvent -LogName $q.Log -FilterXPath $q.XPath -Oldest -ErrorAction Stop)
+    } catch {
+        if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { $ev = @() }
+        else { "error=$($_.FullyQualifiedErrorId) $($_.Exception.Message)"; continue }
+    }
+    "count=$($ev.Count)"
+    foreach ($e in $ev) {
+        $u = $e.TimeCreated.ToUniversalTime()
+        "record=$($e.RecordId) id=$($e.Id) utc=$($u.ToString('o')) dalam_jendela=$(($u -ge $fromU) -and ($u -le $toU))"
+        $e.ToXml()
+    }
 }
 ~~~
+
+**Interpretasi waktu.** XML event menyimpan `SystemTime` dalam UTC. `TimeCreated` di PowerShell bertipe waktu lokal, jadi selalu tampilkan `ToUniversalTime()`. Setiap event harus `dalam_jendela=True`. Nilai `False`, `count=0` tanpa `oldest_utc` yang lebih tua dari jendela, `IsEnabled=False` atau `error=` berarti bukti kurang, bukan bukti ketiadaan event. Catat zona dan offset host di samping keluaran. Hasil dari blok lama `-FilterHashtable` dengan `StartTime` UTC tidak dipakai untuk menyimpulkan ada atau tidaknya event pada jendela boot.
 
 Cari [Operational 257][events] untuk konfigurasi runtime, penyedia dan ClockRate saat start. Bandingkan 261/262 (set waktu/perubahan frekuensi), 263–265 (konfigurasi, peer, sumber/stratum), 266 (permintaan sinkronisasi, juga bisa otomatis), System 35/37, kegagalan peer/DNS, Kernel-General 12/25/1 dan 1074 User32 bila tersedia. Sebagian event dibatasi frekuensi atau ambang. Gunakan bukti penyedia dan pernyataan operator untuk melengkapi. Jika perlu, minta log NetworkProfile, SCM dan TaskScheduler yang sudah ada.
 
@@ -130,12 +164,12 @@ Cari [Operational 257][events] untuk konfigurasi runtime, penyedia dan ClockRate
 |---|---|---|---|
 | A. Kontrol persis konfigurasi efektif | Memisahkan variasi boot dari efek perubahan | Tanpa tuning, reboot tetap disruptif | Wajib pembanding. Reboot yang kebetulan baik tidak membuktikan perbaikan. |
 | B. Penyedia memperbaiki inisialisasi waktu VM | Offset awal sudah kecil sebelum 35/37, paling langsung untuk baris pertama | Bergantung penyedia. Perubahan node/image dapat sulit dibalik dan membatalkan kesetaraan | Prioritas bila offset awal lintas peer besar. Minta bukti sebelum/sesudah dan rencana kembali. Host baru perlu kualifikasi ulang. |
-| C. U=100 saja pada replika | Penyesuaian lebih dini atau lebih besar bila batas §2 terbukti | Overshoot, osilasi, beban, policy mengembalikan nilai. Dapat dibalik jika status asal direkam | Hanya bila didukung penyedia, U>100 dan ada bukti pembatas. Periksa kelangsungan nilai setelah boot. Gagal bila baris pertama tetap tinggi. |
+| C. ~~U=100 saja pada replika~~ **GUGUR 22 Des** | — | — | U efektif sudah 100 dari Policy. Perubahan lebih lanjut berarti mengubah GPO dan tidak dapat meluluskan baris pertama (pembaruan 22 Des). Jangan dipakai sebagai X. |
 | D. Kesiapan jaringan/DNS atau interval poll | Memajukan data valid bila ada timeout, backoff atau batas poll terukur | Trafik, kebijakan penyedia, potensi perubahan sumber. Pulihkan satu nilai asal | Uji hipotesis terpisah. Sync lebih cepat dapat memajukan APPEND juga. Jangan mengubah peer, flag atau daftar sah untuk mengejar hasil. |
 | E. Profil penuh, R agresif, mematikan VMIC/agen, mengganti peer atau memaksa step | Dampak tidak terisolasi, step dapat mengubah urutan UTC | Risiko tinggi, pengembalian setting tidak memulihkan kronologi | Tolak dalam tahap ini. Termasuk manipulasi MaxAllowedPhaseOffset dan resync manual. |
 | F. Jadwal tetap T0+480 s | Menguji apakah jam pulih pada satu titik dengan cadangan nominal 120 s | Jadwal mudah dibatalkan prospektif, populasi sampel berubah bila diterapkan ke seri | Hanya penanda diagnostik. Bukan perbaikan fisik. Tidak boleh menggantikan baris pertama. Metode baru memerlukan IQA dan owner tertulis sebelum data. |
 
-**Aturan pemilihan sebelum uji.** Jika offset awal serupa pada beberapa referensi sebelum sync, minta bukti seed RTC/node dari penyedia terlebih dahulu. Jika hanya satu tujuan menyimpang, telusuri sumber, rute dan RTT. Jika 35/37 terlambat, pisahkan jaringan siap → resolusi → respons → pemilihan peer. Jika fase besar tersisa setelah respons valid, bandingkan penyesuaian 262 dan fase terhadap perhitungan §2. Bila tidak ada kandidat yang dapat diisolasi dan dibalik, tahan eksperimen perubahan.
+**Aturan pemilihan sebelum uji.** Sejak 22 Des, X hanya boleh B, atau D bila ada bukti timeout/backoff terukur. Kandidat yang tidak mengurangi offset guest **sebelum** sumber diterima tidak memenuhi syarat untuk baris pertama. Jika offset awal serupa pada beberapa referensi sebelum sync, minta bukti seed RTC/node dari penyedia terlebih dahulu. Jika hanya satu tujuan menyimpang, telusuri sumber, rute dan RTT. Jika 35/37 terlambat, pisahkan jaringan siap → resolusi → respons → pemilihan peer. Jika fase besar tersisa setelah respons valid, bandingkan penyesuaian 262 dan fase terhadap perhitungan §2. Bila tidak ada kandidat yang dapat diisolasi dan dibalik, tahan eksperimen perubahan.
 
 ## 5. Runbook uji pendek yang diusulkan
 
@@ -192,7 +226,7 @@ hasil_run | bukti_rollback | penyimpangan | disposisi_IQA | keputusan_owner
 
 - **Primer** — offset bertanda dan absolut baris pertama dari jalur normal, maksimum absolut seluruh baris utama, baris pelanggaran pertama beserta semua alasan, gap maksimum, waktu selesai APPEND dan margin kedua jam. Ukur T0 → boot → start → 37/35 → RECHECK → selesai. Bedakan waktu tunggu sumber dari galat sesudah valid.
 - **Diagnostik** — offset awal sebelum sync bila teramati, seluruh lintasan per referensi, waktu pengamatan pertama dalam batas dengan sync sah, pasangan dua observasi terjadwal berturut-turut dalam batas, pelanggaran berikut, overshoot (puncak absolut sisi berlawanan), pergantian sumber, RTT dan step. Laporkan interval antara pengamatan yang mengapit perubahan. Laporkan tidak teramati bila data tidak cukup. Jangan menginterpolasi. Jika belum pulih sampai D, catat demikian. LI 3 sebelum siap tetap tercatat, terpisah dari hilangnya sync setelah siap.
-- **Bandingkan semua run** dalam urutan rencana. Tampilkan hasil individual, jumlah gagal/total dan nilai terburuk per kondisi. Untuk hipotesis seed, cari penyusutan galat **sebelum** data valid. Untuk U, cari galat awal sebanding dan perubahan penyesuaian **sesudah** data valid. Bila A tidak mereproduksi masalah, X mulai dengan jam yang jauh lebih baik tanpa sebab yang diprediksi, atau kondisi berubah bersamaan, simpulkan efek belum terisolasi. Jangan tambah run sampai hijau. Dua pengulangan hanya penyaringan risiko.
+- **Bandingkan semua run** dalam urutan rencana. Tampilkan hasil individual, jumlah gagal/total dan nilai terburuk per kondisi. Untuk hipotesis seed, cari penyusutan galat **sebelum** data valid. Kandidat U sudah gugur dan tidak dibandingkan. Bila A tidak mereproduksi masalah, X mulai dengan jam yang jauh lebih baik tanpa sebab yang diprediksi, atau kondisi berubah bersamaan, simpulkan efek belum terisolasi. Jangan tambah run sampai hijau. Dua pengulangan hanya penyaringan risiko.
 
 ### D. Acceptance dan keputusan berhenti
 
@@ -224,7 +258,7 @@ Kegagalan terukur tetap GAGAL sekalipun bukti lain kurang. Catat juga HOLD untuk
 
 Rollback berlaku setelah perubahan, termasuk jika batal sebelum reboot atau uji berhasil. Pulihkan A sebelum A2 dan setelah uji native kecuali ada persetujuan tertulis untuk mempertahankan X. Catat siapa yang melakukan dan memeriksa pemulihan, waktu, selisih sebelum/sesudah dan bukti pemeriksaan. Jika pemulihan belum dapat dibuktikan, tetap HOLD dan eskalasikan tanpa mencoba delta lain.
 
-**Rollback hanya untuk eksperimen yang kelak diizinkan.** Sebelum perubahan, simpan kondisi A per kunci (ada/tidak, tipe, nilai, sumber policy/lokal), status layanan, task/XML, config, hash dan prosedur pemulihan penyedia. Setelah bukti diamankan dan penutupan berizin, akhiri hanya proses dan tugas uji yang identitasnya cocok. Kembalikan satu delta lewat pengelola asal. Untuk kandidat U, satu-satunya nilai yang boleh diusulkan ialah `HKLM\SYSTEM\CurrentControlSet\Services\W32Time\Config\UpdateInterval` (REG_DWORD 100 desimal, 0x64). Untuk U lokal, pulihkan DWORD semula atau hapus hanya nilai yang tadinya absen dan dibuat eksperimen. Jangan impor seluruh hive atau menulis di atas GPO. Pengaktifan kembali setting, restart layanan atau reboot pemulihan perlu cakupan izin tersendiri. Tanpa resync. Ulangi pemeriksaan §3, cocokkan A, sumber, layanan, tugas dan sinkronisasi otomatis. Bila tidak cocok, isolasi eksperimen dan HOLD. Jangan memutar balik jam, snapshot atau bukti. Perubahan node/host menuntut keputusan kesetaraan baru.
+**Rollback hanya untuk eksperimen yang kelak diizinkan.** Sebelum perubahan, simpan kondisi A per kunci (ada/tidak, tipe, nilai, sumber policy/lokal), status layanan, task/XML, config, hash dan prosedur pemulihan penyedia. Setelah bukti diamankan dan penutupan berizin, akhiri hanya proses dan tugas uji yang identitasnya cocok. Kembalikan satu delta lewat pengelola asal. Kandidat U gugur sejak 22 Des, jadi tidak ada nilai `UpdateInterval` yang diusulkan atau perlu dipulihkan. Jangan impor seluruh hive atau menulis di atas GPO. Pengaktifan kembali setting, restart layanan atau reboot pemulihan perlu cakupan izin tersendiri. Tanpa resync. Ulangi pemeriksaan §3, cocokkan A, sumber, layanan, tugas dan sinkronisasi otomatis. Bila tidak cocok, isolasi eksperimen dan HOLD. Jangan memutar balik jam, snapshot atau bukti. Perubahan node/host menuntut keputusan kesetaraan baru.
 
 | Urutan keputusan tertulis | Cakupan yang perlu ditetapkan |
 |---|---|
