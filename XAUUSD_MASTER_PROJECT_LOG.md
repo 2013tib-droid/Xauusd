@@ -1,11 +1,23 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.24 | Updated: 24 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.26 | Updated: 24 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**24 Desember 2026 · v2.26 · Rencana sesudah B22d sampai pilot demo disetujui IQA · dokumen saja · NO-GO.** Basis `main` `dd46e78` (v2.24). [#210](https://github.com/2013tib-droid/Xauusd/pull/210), satu dokumen: [RENCANA_PASCA_B22D_20261224](reports/fase6_20261219/RENCANA_PASCA_B22D_20261224.md) revisi 2. Nomor 2.25 dipakai [#211](https://github.com/2013tib-droid/Xauusd/pull/211), yang masih draft; catatan alat L8 ada di sana dan tidak diulang di sini.
+
+- **[Putusan IQA](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8036027141) 24 Des: SETUJU** atas `ce08ecd`, tanpa perbaikan wajib sebelum merge. Tiga perbaikan utama, syarat butir 1–5 dan sepuluh tahap tambahan dari [putusan pertama](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8034842167) sudah tertulis di rencana, dan urutan 11 tahapnya konsisten. Ini persetujuan atas dokumen. Pelaksanaan setiap tahap tetap dinilai dan diizinkan sendiri-sendiri.
+- **[Keputusan owner](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8034917714) 24 Des:** Jalur 1 dipilih, yaitu kandidat baru dulu lalu L8 sekali di kandidat itu. `a7fea90` ditetapkan sebagai kandidat baru dan alat S15. SHA alat L8 diputuskan nanti.
+- **Perkiraan pilot: paling cepat 4 Jan, realistis 5–8 Jan 2027.** Ini hanya perkiraan bila Pasang B22d berjalan 25 Des dan setiap gate, review serta izin lancar sekali jalan. Setiap hari tertunda menggeser semua tahap sesudahnya. Bila B22d gagal, perkiraan ini gugur. IQA tidak memvalidasi tanggalnya.
+- **Empat catatan IQA untuk prosedur dan PR berikutnya, semuanya BELUM DIKERJAKAN:**
+  1. **Bukti menunggu jam.** Selama menunggu, `Start-QuantLabCollector.ps1` tidak menulis apa pun (baris 113–121). Prosedur uji harus menyimpan stdout beserta waktu mulai, dan mencatat status serta offset jam secara terpisah.
+  2. **Mandat uji.** Bila mandat mulai berlaku sebelum reboot, `restart_sesudah_reboot` harus `true`. Tanpa itu wrapper berhenti (baris 103–105) sebelum memeriksa jam. `HALT` di State produksi juga harus diperiksa, karena State terisolasi tidak melihatnya.
+  3. **PR runbook pilot.** Selain SHA di §2 dan §7, baris 3 dan 26 masih menyebut K2, dan baris B22 di §1 masih meminta V1b. PR itu perlu memuat keputusan owner soal B22 untuk pilot, yang sampai sekarang belum ada.
+  4. **Izin menyalin bukti L8 ke luar VPS** belum disebut di rencana. Masukkan ke formulir K5.
+- **Status.** B22d belum berjalan dan tidak dianggap lulus. Tidak ada operasi VPS, perubahan kode, ambang, gate atau hitungan blocker. Izin owner untuk #210 hanya push dan merge. S15, V0a dan L8 HOLD. Pilot, backtest historis dan trading NO-GO. Feature freeze berlaku.
+
 **23–24 Desember 2026 · v2.24 · Perbaikan bug backtester: TP breakout dan trend dihitung dari harga entry · IQA PASS WITH CONDITIONS · NO-GO.** [#209](https://github.com/2013tib-droid/Xauusd/pull/209), kode `4703a4f` di atas `a7fea90`, digabung dengan `main` `e7da73f`. [#208](https://github.com/2013tib-droid/Xauusd/pull/208) (v2.23, backtest diagnostik) sudah **merged** 24 Des 06:03Z (`6ea250c`). Owner mengizinkan perbaikan ini 23 Des, lalu revisi catatan dan merge #209 pada 24 Des. Status #209 "draft" atau "menunggu IQA" di blok lain adalah catatan sebelum putusan ini.
 
 - **Bug 1.** Breakout dan trend memasang TP 1,5 × jarak SL dari close bar sinyal. Engine lalu memeriksa RR ≥ 1,5 dari harga entry sesudah spread dan slippage, sehingga sebagian besar setup tertolak otomatis. Di data sintetis dengan `biaya_stress`: breakout 100%, trend 94–95%, smc 7–10%. Ini menjelaskan pola temuan T4 di #208. Porsinya di data asli belum dihitung.
@@ -535,6 +547,11 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 24 Dec 2026 — Rencana sesudah B22d sampai pilot demo (v2.26)
+- [#210](https://github.com/2013tib-droid/Xauusd/pull/210): rencana awal `8a400c2`, [IQA SETUJU BERSYARAT](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8034842167) 13:42Z, [keputusan owner](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8034917714) 13:45Z, revisi 2 `ce08ecd`, lalu [IQA SETUJU](https://github.com/2013tib-droid/Xauusd/pull/210#issuecomment-8036027141) 14:22Z. Blob dokumen rencana yang disetujui: `48e72aac65658a570000d17c8a869c5f90cec524`.
+- Sesudah putusan, `main` `dd46e78` digabung tanpa konflik dan hanya log ini serta `web/progres.html` yang ditambah. Catatan ini ditulis sesi IQA #210 atas perintah owner. Dokumen rencananya tidak diubah.
+- Batas bukti: IQA tidak punya akses VPS dan tidak menjalankan PowerShell. Keadaan host hanya dari laporan di #192, #194 dan #206.
+
 ### 23–24 Dec 2026 — Perbaikan TP breakout/trend di backtester (v2.24)
 - Dipicu temuan T4 #208 (trend 88 → 33 trade saat biaya dinaikkan). Diperiksa hanya dengan data sintetis. Tes regresi baru gagal pada `a7fea90` dan lulus sesudah perbaikan. Paritas JS–Python cocok (12 kasus, 857 trade), dan tes tanpa lookahead lulus di kedua sisi. Suite penuh diserahkan ke CI.
 - 24 Des, [putusan IQA](https://github.com/2013tib-droid/Xauusd/pull/209#issuecomment-8022134634) atas `4703a4f`: PASS WITH CONDITIONS. Menurut IQA, tes dari head di atas kode `a7fea90` memberi 11 gagal dan 55 lulus, 7 dari 7 mutasi tertangkap, dan fixture byte-identik saat dibangkitkan ulang. IQA tidak mengulang suite penuh dan merujuk [CI](https://github.com/2013tib-droid/Xauusd/actions/runs/51356554556): 2.643 lulus, 9 skip, 4 xfail.
@@ -1207,6 +1224,7 @@ Branch `claude/paket16-independent-acceptance`, QA `934476e4962e00ecf4a98139886a
 2. **B22c · selesai 23 Des.** V1b AUTO-FAIL final, diterima IQA, seri ditutup (§4). Jangan mengulang Nilai, meluncurkan ulang seri atau menilai 40 baris tambahan. Bukti formal, arsip dan `wt-b22c` dipertahankan. Penghapusan task butuh keputusan terpisah.
 3. **B22d · ditunda owner 23 Des ([#208](https://github.com/2013tib-droid/Xauusd/pull/208)), dibuka 24 Des [untuk persiapan saja](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-8022665069) · operasi NO-GO.** Batas menunggu Helipod sudah tercapai, jadi metodenya M-B. Review ulang IQA selesai dan alatnya sudah masuk `main` lewat #206 (`a7fea90`), tetapi hanya diuji sintetis. [Perbandingan XML task B22c](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-7993346494) dilaporkan AKAN LOLOS; konfirmasi IQA masih diminta. Persiapan dan draf pra-registrasi sudah dilaporkan. Berikutnya: persetujuan tertulis IQA dan owner atas metode, hash dokumen, SHA alat dan jadwal lewat pra-registrasi, lalu izin operasi. PASS M-B tidak otomatis membuka L8. Bukti native W32Time, Event 12, BOOT_CONFIRM, APPEND ≤600 s pada kedua jam dan konkurensi masih diperlukan. Tidak ada izin VPS, resync, reboot atau seri baru.
 4. **S15 · HOLD.** Cocokkan bukti Windows tersanitasi dengan §4 dan O-8′ sebelum meminta keputusan berikutnya. Jangan Apply. Jaga K2, pointer, config dan alat L8. Feature freeze hingga penerimaan pilot DEMO. Seluruh safety gate tetap, termasuk larangan holdout, backtest historis, pilot dan trading.
+5. **Sesudah B22d · rencana saja.** Ikuti [RENCANA_PASCA_B22D_20261224](reports/fase6_20261219/RENCANA_PASCA_B22D_20261224.md) (Jalur 1, menggantikan O-8′ di butir 4) beserta empat catatan IQA di §2 blok v2.26. Setiap tahap perlu izin owner sendiri.
 
 
 **v2.13 — feature freeze berlaku (owner, 20 Des 2026):** semua lane (Claude/VPS Helipod, GPT, Codex) hanya mengerjakan blocker konkret, integrasi, deployment, pengujian penerimaan dan launching menuju pilot DEMO, termasuk butir yang sudah tercantum di bagian ini dan di §2a. Sebelum membuka pekerjaan yang menambah fitur, memperluas scope, membuat arsitektur baru atau membuka paket audit baru, minta persetujuan owner; tanpa itu, catat usulannya di backlog pasca-launching §10. Safety gate, ambang dan kriteria tidak dilonggarkan.
@@ -1320,6 +1338,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 ## 7. Change log
 | Version | Date | Change |
 |---|---|---|
+| 2.26 | 2026-12-24 | Plan from B22d closure to the DEMO pilot (#210, document only): IQA agreed on `ce08ecd`; owner chose Path 1 and `a7fea90`. Pilot estimate: earliest 4 Jan, realistic 5–8 Jan 2027, conditional on every gate. Four IQA notes for later PRs recorded as open. B22d has not run; no operation authorized, gates and blocker counts unchanged. 2.25 is reserved by draft #211. |
 | 2.24 | 2026-12-24 | Backtester bug fix, owner-authorized (#209, code 4703a4f): breakout/trend TP measured from actual entry; float tolerance in `enforce_rr`; JS port and fixture updated. Thresholds unchanged; no real-data rerun. IQA PASS WITH CONDITIONS: gap limits F1/F2 and briefing RR F3 recorded as open; conditions 2 (gap rule before any real-data run) and 3 (briefing fix before any order use) not met. #208 merged. |
 | 2.23 | 2026-12-23 | Owner-authorized single diagnostic backtest, GOLD M15 2020–2022 from VPS demo (a7fea90): all three strategies fail §8 under biaya_stress and base; verify reproduces; B22d deferred. T4 cause found after the run (TP from close, RR checked from entry; fix in draft #209), so breakout and trend were not fully tested; verdict and figures unchanged. Merged by owner decision for record keeping; IQA disposition still open. Gates and blocker counts unchanged. |
 | 2.20 | 2026-12-22 | Owner OSS E–J preparation; I/J adoption/application evidence; license, publication and acceptance pending. Operational status unchanged. |
