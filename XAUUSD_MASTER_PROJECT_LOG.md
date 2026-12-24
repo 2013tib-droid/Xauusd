@@ -1,11 +1,21 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.24 | Updated: 24 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.28 | Updated: 24 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**24 Desember 2026 · v2.28 · Briefing menghitung TP dan RR dari perkiraan harga entry · DRAFT, menunggu review IQA · NO-GO.** Basis `main` `dd46e78` (#209 merged). Mengerjakan syarat 3 dari [putusan IQA #209](https://github.com/2013tib-droid/Xauusd/pull/209#issuecomment-8022134634), yaitu temuan F3. Nomor v2.25 dipakai [#211](https://github.com/2013tib-droid/Xauusd/pull/211), v2.26 dipakai [#210](https://github.com/2013tib-droid/Xauusd/pull/210), dan v2.27 dipakai [#214](https://github.com/2013tib-droid/Xauusd/pull/214).
+
+- **Perbaikan.** Entry briefing sekarang ask untuk BUY (close + spread) dan bid untuk SELL. TP dan RR dihitung dari entry itu lewat `engine.plan_entry`, rumus yang sama dengan backtester. Setup dengan RR di bawah 1,5 ditandai **lewati** dan tidak pernah menjadi verdikt BUY atau SELL.
+- **Harga dua desimal.** Harga yang ditampilkan dibulatkan ke 0,01 dan RR dihitung ulang dari harga itu, supaya sama dengan RR yang dihitung `forward.py` dari jurnal.
+- **Diuji dengan data sintetis saja** (2 seed × 30.000 bar). RR nyata di bawah 1,5 pada setup yang ditawarkan: BUY breakout dan trend dulu 269 dari 281, sekarang 0. BUY smc dulu 5 dari 64, sekarang kelimanya ditandai lewati.
+- **Backtester tidak berubah.** Rumusnya hanya dipindah ke fungsi bersama; trade dan fixture paritas identik. Lot briefing hanya bisa bergeser karena pembulatan harga ke 0,01, dan spread tetap dianggarkan sekali. `docs/TRADING_PLAN.md` tidak diubah.
+- **Batas.** Entry tetap perkiraan. Kalau harga di MT5 sudah bergeser, spread melebar atau ada slippage, RR harus dihitung ulang sebelum entry.
+- **[Keputusan owner 24 Des](https://github.com/2013tib-droid/Xauusd/blob/b8b11cc93676e62d642d3ded59151ae7dcfe3c5a/reports/riset_diagnostik_m15_20261223/LEMBAR_RENCANA_RUN_ULANGAN.md#1-keputusan-owner-24-des-2026-sebelum-run-baru)** tentang batas gap, T2 dan T3 dikerjakan di #214, bukan di sini.
+- **Status.** Briefing belum boleh dipakai untuk order, termasuk demo, sampai PR ini lolos review IQA dan di-merge. Itu pun tidak membuka demo: TRADING_PLAN §8 dan gate lain tetap berlaku. Tidak ada data asli yang dijalankan. Hitungan fase dan blocker tidak berubah. B22d, S15, V0a, L8 dan pilot HOLD. Trading NO-GO. Feature freeze berlaku.
+
 **23–24 Desember 2026 · v2.24 · Perbaikan bug backtester: TP breakout dan trend dihitung dari harga entry · IQA PASS WITH CONDITIONS · NO-GO.** [#209](https://github.com/2013tib-droid/Xauusd/pull/209), kode `4703a4f` di atas `a7fea90`, digabung dengan `main` `e7da73f`. [#208](https://github.com/2013tib-droid/Xauusd/pull/208) (v2.23, backtest diagnostik) sudah **merged** 24 Des 06:03Z (`6ea250c`). Owner mengizinkan perbaikan ini 23 Des, lalu revisi catatan dan merge #209 pada 24 Des. Status #209 "draft" atau "menunggu IQA" di blok lain adalah catatan sebelum putusan ini.
 
 - **Bug 1.** Breakout dan trend memasang TP 1,5 × jarak SL dari close bar sinyal. Engine lalu memeriksa RR ≥ 1,5 dari harga entry sesudah spread dan slippage, sehingga sebagian besar setup tertolak otomatis. Di data sintetis dengan `biaya_stress`: breakout 100%, trend 94–95%, smc 7–10%. Ini menjelaskan pola temuan T4 di #208. Porsinya di data asli belum dihitung.
@@ -535,6 +545,11 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 24 Dec 2026 — TP dan RR briefing dari perkiraan entry (v2.28)
+- F3 dari [putusan IQA #209](https://github.com/2013tib-droid/Xauusd/pull/209#issuecomment-8022134634) direproduksi dengan contoh IQA: BUY, SL $10, spread 0,25 memberi RR 1,44 dan kini ditandai lewati. Tes mengunci RR briefing = RR `forward.py`, dan entry, TP serta putusan RR briefing = engine bila open berikutnya sama dengan close.
+- 10 dari 10 mutasi tertangkap. Refaktor engine diperiksa pada 641 trade sintetis dengan gap dan dua skenario biaya: identik dengan `main`. Fixture paritas tidak berubah (12 kasus, 857 trade). Suite penuh diserahkan ke CI.
+- Tidak ada data asli, akses VPS, atau perubahan parameter strategi.
+
 ### 23–24 Dec 2026 — Perbaikan TP breakout/trend di backtester (v2.24)
 - Dipicu temuan T4 #208 (trend 88 → 33 trade saat biaya dinaikkan). Diperiksa hanya dengan data sintetis. Tes regresi baru gagal pada `a7fea90` dan lulus sesudah perbaikan. Paritas JS–Python cocok (12 kasus, 857 trade), dan tes tanpa lookahead lulus di kedua sisi. Suite penuh diserahkan ke CI.
 - 24 Des, [putusan IQA](https://github.com/2013tib-droid/Xauusd/pull/209#issuecomment-8022134634) atas `4703a4f`: PASS WITH CONDITIONS. Menurut IQA, tes dari head di atas kode `a7fea90` memberi 11 gagal dan 55 lulus, 7 dari 7 mutasi tertangkap, dan fixture byte-identik saat dibangkitkan ulang. IQA tidak mengulang suite penuh dan merujuk [CI](https://github.com/2013tib-droid/Xauusd/actions/runs/51356554556): 2.643 lulus, 9 skip, 4 xfail.
@@ -1320,6 +1335,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 ## 7. Change log
 | Version | Date | Change |
 |---|---|---|
+| 2.28 | 2026-12-24 | Draft, awaiting IQA: briefing TP and RR now computed from the estimated entry (ask for BUY) through the engine's own `plan_entry`; setups with real RR < 1.5 marked skip; tests lock briefing RR = `forward.py` RR (addresses F3, IQA condition 3 of #209). Backtester output and parity fixture unchanged. Briefing still not cleared for orders until reviewed and merged. Gates and blocker counts unchanged. |
 | 2.24 | 2026-12-24 | Backtester bug fix, owner-authorized (#209, code 4703a4f): breakout/trend TP measured from actual entry; float tolerance in `enforce_rr`; JS port and fixture updated. Thresholds unchanged; no real-data rerun. IQA PASS WITH CONDITIONS: gap limits F1/F2 and briefing RR F3 recorded as open; conditions 2 (gap rule before any real-data run) and 3 (briefing fix before any order use) not met. #208 merged. |
 | 2.23 | 2026-12-23 | Owner-authorized single diagnostic backtest, GOLD M15 2020–2022 from VPS demo (a7fea90): all three strategies fail §8 under biaya_stress and base; verify reproduces; B22d deferred. T4 cause found after the run (TP from close, RR checked from entry; fix in draft #209), so breakout and trend were not fully tested; verdict and figures unchanged. Merged by owner decision for record keeping; IQA disposition still open. Gates and blocker counts unchanged. |
 | 2.20 | 2026-12-22 | Owner OSS E–J preparation; I/J adoption/application evidence; license, publication and acceptance pending. Operational status unchanged. |
