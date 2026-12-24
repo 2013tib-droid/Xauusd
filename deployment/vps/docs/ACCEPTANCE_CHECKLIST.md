@@ -39,7 +39,7 @@ dengan [definisi IQA](https://github.com/2013tib-droid/Xauusd/pull/205#issuecomm
 Dengan `-Metode M-B`, sampel di (T0, T0 + 600 s] wajib |offset| < 1,0 s, sampel terakhir di jendela itu
 dan semua sampel di luar jendela tetap < min(0,1; `TargetOffsetS`), dan reboot harus tepat satu.
 T0 adalah sampel terakhir sebelum reboot. Hasilnya baris `V1b-MB`, yaitu "PASS metode M-B" dan
-**bukan** V1b AUTO-PASS. Penilai L8 tidak menerimanya sebagai V1b. Metode dikunci dalam pra-registrasi
+**bukan** V1b AUTO-PASS. Penilai L8 tidak menerimanya sebagai V1b, dan menolaknya kecuali opsi `--mb-*` diberikan. Metode dikunci dalam pra-registrasi
 sebelum seri dimulai, tidak berlaku surut ke B22c, dan tidak boleh diganti sesudah hasil terlihat.
 
 ## Prasyarat masuk tiap butir MANUAL
@@ -98,4 +98,20 @@ $python = Join-Path (Join-Path $c.Paths.Venvs $short) 'Scripts\python.exe'
 $LASTEXITCODE
 ```
 
+- [ ] **Hanya bila owner sudah menerima `V1b-MB` secara tertulis sesudah hasil B22d dan disposisi IQA ada.** Tanpa opsi di bawah, penilai menolak snapshot yang memuat baris `V1b-MB`. Snapshot diambil dengan `-Metode M-B -ClockCsv <CSV formal>`, dan tidak boleh ada reboot sesudahnya. Tambahkan ketujuh opsi ini ke perintah di atas:
+
+```powershell
+$mb = @(
+  '--mb-arsip', (Read-Host 'Folder arsip-final-* dari Tutup B22d'),
+  '--mb-paket', (Read-Host 'Folder vps-acceptance-* formal di evidence\b22d'),
+  '--mb-config', 'C:\QuantLab\config\vps.config.psd1',
+  '--mb-validator-sha', (Read-Host 'SHA40 checkout validator snapshot'),
+  '--mb-pra-sha256', (Read-Host 'SHA-256 pra-registrasi yang disetujui'),
+  '--mb-disposisi', (Read-Host 'Tautan disposisi IQA atas hasil B22d'),
+  '--mb-keputusan', (Read-Host 'Tautan keputusan owner sesudah hasil'))
+& $python (Join-Path $toolsRoot 'tools\owner\nilai_bukti_l8.py') $run --pembungkus $wrap --vps $auto --sha $c.Candidate.Sha @mb
+$LASTEXITCODE
+```
+
+  Penilai mencocokkan baris, CSV, config `Time`, SHA alat dan pra-registrasi dengan hasil formal, lalu menuntut L8 mulai > 600 s sesudah Event 12 dengan |offset| < 0,1 s. Laporannya selalu menulis "V1b-MB, bukan PASS V1b". Isi kedua tautan, SHA validator dan config yang benar-benar dipakai, serta pernyataan tanpa resync tetap diperiksa manual oleh IQA.
 - [ ] Exit 1 gagal, 2 bukti tidak dapat dinilai, 0 hanya kandidat untuk IQA. Mode VPS mencocokkan empat berkas snapshot dengan manifest lokal, status AUTO dan SHA pembungkus. IQA tetap memverifikasi hash dari kanal terpisah, asal host, waktu, seri mentah, kontrol (≥1 gagal dari 10), suite, beban dan recovery V4. Serahkan semua anomali ke owner tanpa rerun. Historical backtest, pilot dan trading tetap NO-GO.

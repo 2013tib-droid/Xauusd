@@ -131,7 +131,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $ab -Node $c.Node.InstallDir
 blok berhenti sebelum apa pun diukur. Begitu baris `mulai_jeda delay_seconds=90` muncul, tutup jendela
 RDP (Disconnect atau tombol X) dalam 90 detik. Jangan sign out dan jangan reconnect selama run.
 Sesudah jeda 90 detik, pembungkus menunggu jeda tenang 120 detik, memeriksa ulang proses terlarang, lalu
-mencatat `mulai_pengukuran`. Waktu UTC kedua baris tersimpan di `pembungkus.txt`.
+mencatat `mulai_pengukuran`. Waktu UTC kedua baris tersimpan di `pembungkus.txt`. Tepat sebelumnya,
+pembungkus mencatat `jam_sebelum_pengukuran`: Event 12 terakhir dan offset NTP terukur. Baris itu hanya
+catatan. Pembungkus tidak menolak run karenanya, jadi pastikan sendiri sebelum mulai bahwa boot terakhir
+sudah lebih dari 600 detik dan offset di bawah 0,1 detik.
 
 **Isi run.** Paket mengulang preflight wajib, lalu menjalankan 1a dan 1b, kemudian 1c dengan urutan
 kontrol 1, kandidat 1, …, kontrol 10, kandidat 10, lalu kandidat 11–30. Sesudah itu beban L1/L2 dan suite

@@ -1732,9 +1732,10 @@ def test_b22d_mb_seri_berakhir_di_jendela(tmp_path):
 
 
 def test_b22d_mb_bukan_bukti_l8():
-    """Baris V1b-MB tidak memenuhi syarat V1b penilai L8. Penerimaannya perlu keputusan tersendiri."""
+    """Baris V1b-MB tidak memenuhi syarat V1b penilai L8. Penerimaannya perlu opsi --mb-* dan keputusan owner."""
     text = (ROOT / "tools" / "owner" / "nilai_bukti_l8.py").read_text(encoding="utf-8")
-    assert '"V1b"' in text and "V1b-MB" not in text and "line.split()[:1] == [item]" in text
+    assert 'forbidden = "V1b" if mb else "V1b-MB"' in text and "line.split()[:1] == [item]" in text
+    assert "def check_vps(folder, wrapper, sha, mb=None)" in text and "V1b-MB, bukan PASS V1b" in text
 
 
 SERI_MOCK = r"""
