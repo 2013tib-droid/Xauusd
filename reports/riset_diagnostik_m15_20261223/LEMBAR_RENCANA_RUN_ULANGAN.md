@@ -23,7 +23,7 @@ Angka 0,3 tidak boleh disetel sesudah hasil terlihat. Teks TRADING_PLAN §8 masi
 
 | # | Syarat | Status 24 Des |
 |---|---|---|
-| 1 | Batas gap, penghitung setup yang dilewati, dan T3 sudah direview IQA dan di-merge | belum |
+| 1 | Batas gap, penghitung setup yang dilewati, dan T3 sudah direview IQA dan di-merge | [review independen PASS](https://github.com/2013tib-droid/Xauusd/pull/214#issuecomment-8037620471); terpenuhi saat #214 di-merge |
 | 2 | SHA run diisi di §3 dan lolos pemeriksaan kode | belum |
 | 3 | Izin tertulis owner untuk **satu** run ini, menyebut SHA run dan SHA-256 data | **belum ada** |
 
