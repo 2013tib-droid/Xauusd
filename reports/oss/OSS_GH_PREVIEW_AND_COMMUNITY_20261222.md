@@ -4,10 +4,10 @@
 
 ## Reconciliation
 
-- Inspected main at `cc38eb8c76f99e76644bf1929c578c51c671c0b6` (after #199). Open PR #198 touches Master Log and progress page only; this lane does not edit those files. The separate integrator must reconcile again before merge.
+- Inspected main at `cc38eb8c76f99e76644bf1929c578c51c671c0b6` (after #199). PR #198 touched the Master Log and progress page only; it was open at inspection and was **closed without merge** on 2026-12-23 09:36 UTC, so nothing from it needs reconciling. This lane does not edit those files.
 - [OSS-D #91](https://github.com/2013tib-droid/Xauusd/pull/91) integrated existing documentation and synthetic smoke. Its findings are preserved. The [Fase 6 release draft](../fase6_delivery_e_20261215/RELEASE_NOTES.md) refers to an engineering checkpoint (5f17bab); **not** a product release or current candidate.
 - The [release policy](../../docs/oss/RELEASE_POLICY.md) already proposes the version and mandates rights review, reproducibility, independent QA and separate approval. This document operationalizes it rather than replacing it.
-- Inspected main push workflow [run 50948614175](https://github.com/2013tib-droid/Xauusd/actions/runs/50948614175): in progress at inspection; no green result asserted. GitHub issue search returned no issues. Tag/release state not reverified by the available connector; verify before selecting a version.
+- Inspected main push workflow [run 50948614175](https://github.com/2013tib-droid/Xauusd/actions/runs/50948614175): in progress at inspection. **Final result, checked 2026-12-24: success** on `cc38eb8` (jobs `uji`, `build` and `deploy` all succeeded, completed 2026-12-22 02:12 UTC). This covers that SHA only and is not release evidence; gate G5 still needs CI on the chosen candidate. GitHub issue search returned no issues. Tag/release state not reverified by the available connector; verify before selecting a version.
 - `web/build.sh` copies all docs to Pages. This staging file is intentionally under reports/oss (still visible on GitHub), contains public-safe synthetic information only, and is not the eventual release artifact.
 
 ## G · Draft first release notes (English, owner review)
@@ -104,4 +104,4 @@ Only after task 1 receives real feedback and available reviewer capacity: safe b
 
 Approvals needed: final rights scope (OSS-E), candidate SHA and version, safe artifact list, private security path and moderator/mentor, independent QA results, final tag/artifact publication and issue/invitation authorization. Until these are recorded, status is **DRAFT PREPARED / RELEASE & COMMUNITY ACTIVATION BLOCKED**.
 
-OSS-G/H does not alter operational status. Sole integrator reconciles Master Log and progress with concurrent OSS lanes and #198; no status jump merely because draft documents exist.
+OSS-G/H does not alter operational status. Sole integrator reconciles Master Log and progress with concurrent OSS lanes (#198 is closed without merge); no status jump merely because draft documents exist. Merging this file by owner decision stores a draft. It does not close any gate or authorize a tag, release, issue, invitation or license.
