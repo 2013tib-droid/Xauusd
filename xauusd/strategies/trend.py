@@ -25,6 +25,7 @@ from .base import Strategy
 
 class TrendPullback(Strategy):
     name = "trend"
+    entry_gap_limited = True
 
     def __init__(
         self,

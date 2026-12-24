@@ -15,12 +15,15 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from xauusd import metrics  # noqa: E402
 from xauusd.data import load_csv, synthetic  # noqa: E402
 from xauusd.engine import Backtest, Config  # noqa: E402
+from xauusd.indicators import atr  # noqa: E402
 from xauusd.strategies import REGISTRY  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -61,6 +64,19 @@ CONFIGS = {
     },
 }
 
+# Data `synthetic` tidak punya gap (open = close bar sebelumnya), jadi batas gap entry tidak
+# pernah teruji di sana. Kasus "gap" memakai CSV yang sama, lalu level harga digeser permanen
+# di awal bar tertentu. Langkahnya (sen) disimpan di expected.json, dan parity.mjs menerapkan
+# langkah yang sama, sehingga tidak perlu berkas data kedua.
+GAP_SEED = 20261224
+GAP_EVERY = 2        # kira-kira separuh bar dibuka dengan gap
+GAP_ATR = 0.35       # simpangan baku gap dalam ATR(14): sebagian di bawah batas 0,3, sebagian di atas
+GAP_CONFIGS = {
+    "gap_default": {},
+    # Biaya skenario `biaya_stress` di xauusd.diagnostik.
+    "gap_stress": {"initial_equity": 10000.0, "spread": 0.375, "commission_per_lot": 10.5, "slippage": 0.1},
+}
+
 TRADE_FIELDS = [
     "side",
     "entry",
@@ -81,6 +97,24 @@ TRADE_FIELDS = [
     "exit_reason",
     "session",
 ]
+
+
+def gap_steps(df) -> list[int]:
+    """Langkah level per bar, dalam sen. Deterministik."""
+    rng = np.random.default_rng(GAP_SEED)
+    size = rng.normal(0, GAP_ATR, len(df)) * atr(df, 14).shift(1).fillna(0).to_numpy()
+    steps = np.rint(np.where(rng.integers(0, GAP_EVERY, len(df)) == 0, size, 0) * 100).astype(int)
+    steps[0] = 0
+    return steps.tolist()
+
+
+def apply_gaps(df, steps):
+    """Geser OHLC sejak tiap langkah. Cermin `applyGaps` di parity.mjs (aritmetika sen bulat)."""
+    out = df.copy()
+    shift = np.cumsum(steps)
+    for col in ("open", "high", "low", "close"):
+        out[col] = (np.rint(out[col].to_numpy() * 100) + shift) / 100
+    return out
 
 
 def main() -> int:
@@ -108,8 +142,12 @@ def main() -> int:
     # akan muncul sebagai "beda hasil" yang menyesatkan).
     df = load_csv(CSV_PATH, source_tz="UTC")
 
-    expected = {"bars": int(len(df)), "cases": {}}
-    for cfg_name, overrides in CONFIGS.items():
+    steps = gap_steps(df)
+    gapped = apply_gaps(df, steps)
+    expected = {"bars": int(len(df)), "gap_steps": steps, "cases": {}}
+    runs = [(name, over, df) for name, over in CONFIGS.items()]
+    runs += [(name, over, gapped) for name, over in GAP_CONFIGS.items()]
+    for cfg_name, overrides, df in runs:
         cfg = Config(**overrides)
         for strat_name, strat_cls in REGISTRY.items():
             bt = Backtest(df, strat_cls(), cfg).run()
@@ -125,6 +163,8 @@ def main() -> int:
                 "summary": {key: round(value, 8) if isinstance(value, float) else value
                             for key, value in summary.items()},
                 "passes": verdict,
+                "skipped_gap": bt.skipped_gap,
+                "skipped_rr": bt.skipped_rr,
                 "skipped_undersized": bt.skipped_undersized,
                 "partial_blocked": bt.partial_blocked,
                 "curves": [[i, round(float(bt.balance_curve.iat[i]), 8),

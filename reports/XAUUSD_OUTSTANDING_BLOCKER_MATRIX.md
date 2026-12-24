@@ -1,6 +1,8 @@
-# XAUUSD QuantLab — Outstanding blocker matrix (log v2.26, 24 December 2026)
+# XAUUSD QuantLab — Outstanding blocker matrix (log v2.27, 24 December 2026)
 
-**24 Desember · v2.26 · B22c ditutup, B22d baru dibuka untuk persiapan, Jalur 1 dipilih · NO-GO.** Tidak ada blocker ditutup.
+**24 Desember · v2.27 · Jalur VPS ditunda owner · NO-GO.** Tidak ada blocker ditutup. [Izin operasi B22d dicabut](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-8037611695); B22d, S12/S13/S15, V0a, L8 dan pilot HOLD sampai ada keputusan tertulis baru. Yang dikerjakan dulu: ulangan backtest 2020–2022 ([lembar rencana](riset_diagnostik_m15_20261223/LEMBAR_RENCANA_RUN_ULANGAN.md)), yang masih butuh SHA run dan izin tertulis owner. Rincian blocker di bawah tetap berlaku.
+
+**24 Desember · v2.23 · B22c ditutup, alat B22d masuk `main`, B22d baru dibuka untuk persiapan · NO-GO.** Tidak ada blocker ditutup.
 
 | Area | Status | Tindak lanjut |
 |---|---|---|

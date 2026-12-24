@@ -10,7 +10,7 @@ import pandas as pd
 
 from .data import add_session
 from .indicators import atr
-from .strategies.base import MIN_RR
+from .strategies.base import MIN_RR, RR_TOL
 
 # XAUUSD: 1,00 lot = 100 oz, jadi pergerakan $1,00 = $100 per lot.
 CONTRACT_SIZE = 100.0
@@ -58,6 +58,11 @@ class Config:
 
     slippage: float = 0.0  # adverse USD/oz on market and stop fills
     min_rr: float | None = None  # None uses the strategy minimum or MIN_RR
+    # Asumsi eksekusi (keputusan owner 24 Des 2026, bukan pasal TRADING_PLAN): setup dilewati
+    # bila |open bar entry - close bar sinyal| > nilai ini x ATR(14) bar sinyal, dua arah.
+    # Hanya untuk strategi dengan `entry_gap_limited` (breakout, trend). None = tanpa batas.
+    # Nilainya ditetapkan sebelum run ulangan dan tidak boleh disetel dari hasil backtest.
+    max_entry_gap_atr: float | None = 0.3
     timeframe_minutes: int = 15
     leverage: float | None = None  # None disables margin checks
     stop_out_pct: float | None = None  # equity / used margin × 100
@@ -88,7 +93,7 @@ class Config:
         for name, value in nonnegative.items():
             if not _finite(value) or value < 0:
                 raise ValueError(f"{name} must be finite and nonnegative")
-        for name in ("min_rr", "partial_at_r", "breakeven_at_r", "trail_at_r",
+        for name in ("min_rr", "max_entry_gap_atr", "partial_at_r", "breakeven_at_r", "trail_at_r",
                      "daily_loss_limit_r", "weekly_loss_limit_r", "leverage", "stop_out_pct"):
             value = getattr(self, name)
             if value is not None and (not _finite(value) or value <= 0):
@@ -306,6 +311,10 @@ class Backtest:
         self.trades: list[Trade] = []
         self.equity_curve: pd.Series | None = None
         self.balance_curve: pd.Series | None = None
+        # Setup yang sampai ke titik entry (tidak ada posisi, sesi dan rem risiko lolos) tetapi
+        # dilewati. Tiap setup dihitung sekali, menurut penyebab pertama: gap, RR, lot minimum.
+        self.skipped_gap = 0
+        self.skipped_rr = 0  # termasuk SL yang sudah terlewati di open: RR-nya tidak ada
         self.skipped_undersized = 0
         self.partial_blocked = 0
 
@@ -387,6 +396,17 @@ class Backtest:
             - self._nights(pos, stamp_ms) * self.cfg.financing_per_lot_night
         )
 
+    def _gap_exceeded(self, opens, closes, atr_values) -> np.ndarray:
+        """True di bar i bila open-nya terlalu jauh dari close bar i-1 untuk setup dari bar i-1.
+
+        Hanya memakai open bar i (diketahui saat eksekusi) dan close serta ATR bar i-1. Kedua
+        harga adalah bid, jadi spread tidak ikut dihitung. Tepat di batas masih diterima."""
+        limit = self.cfg.max_entry_gap_atr
+        exceeded = np.zeros(len(opens), dtype=bool)
+        if limit is not None and getattr(self.strategy, "entry_gap_limited", False):
+            exceeded[1:] = ~(np.abs(opens[1:] - closes[:-1]) <= limit * atr_values[:-1] + RR_TOL)
+        return exceeded
+
     def _margin(self, quote: float, lot: float) -> float:
         return quote * lot * CONTRACT_SIZE / self.cfg.leverage if self.cfg.leverage else 0.0
 
@@ -402,7 +422,7 @@ class Backtest:
         if not _finite(min_rr) or min_rr <= 0:
             raise ValueError("strategy min_rr must be finite and positive")
         self.trades.clear()
-        self.skipped_undersized = self.partial_blocked = 0
+        self.skipped_gap = self.skipped_rr = self.skipped_undersized = self.partial_blocked = 0
         n = len(df)
         opens, highs, lows, closes, atr_values = df[["open", "high", "low", "close", "atr"]].to_numpy().T
         sessions = df["session"].to_numpy()
@@ -410,6 +430,7 @@ class Backtest:
         invalidation = sig["inv_level"].to_numpy() if "inv_level" in sig else np.full(n, np.nan)
         tp_rr, tp_level = (sig[c].to_numpy(dtype=float) if c in sig else np.full(n, np.nan)
                            for c in ("tp_rr", "tp_level"))
+        gap_exceeded = self._gap_exceeded(opens, closes, atr_values)
         blackout = _blackout_mask(df.index, cfg.news_blackout).to_numpy()
         local = df.index.tz_convert("Asia/Jakarta")
         weeks = local.isocalendar()
@@ -457,6 +478,9 @@ class Backtest:
                     and (cfg.daily_loss_limit_r is None or daily_r.get(day, 0) > -cfg.daily_loss_limit_r)
                     and (cfg.weekly_loss_limit_r is None or weekly_r.get(week, 0) > -cfg.weekly_loss_limit_r)):
                 side, sl, tp = sides[i - 1], stops[i - 1], targets[i - 1]
+                if side and gap_exceeded[i]:
+                    self.skipped_gap += 1
+                    side = 0
                 if side in (-1, 1) and np.isfinite([sl, tp]).all():
                     entry = opens[i] + (cfg.spread if side == 1 else 0) + side * cfg.slippage
                     quote = opens[i] + (cfg.spread if side == -1 else 0)
@@ -496,6 +520,8 @@ class Backtest:
                             if ((not margin or balance + self._mark(candidate, quote, int(stamps_ms[i])) >= margin)
                                     and not self._stop_out(candidate, quote, balance, int(stamps_ms[i]))):
                                 pos = candidate
+                    else:
+                        self.skipped_rr += 1
 
             if pos is not None:
                 side = pos.side

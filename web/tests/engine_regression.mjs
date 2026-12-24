@@ -107,8 +107,9 @@ console.log(`✓ ${Object.keys(cases).length} manual execution, ${invalidConfigs
 
 
 for (const [win, trough, totalR, failure] of [
-  [129.96, 85, 30, 'profit factor'], [130, 84.996, 30, 'max drawdown'],
-  [130, 85, 29.992, 'expectancy'], [130, 85, 30, null],
+  [129.96, 85, 30.002, 'profit factor'], [130, 84.996, 30.002, 'max drawdown'],
+  // T3 (owner, 24 Des 2026): tepat 0,15R (total 30R / 200 trade) tidak lolos.
+  [130, 85, 29.992, 'expectancy'], [130, 85, 30, 'expectancy'], [130, 85, 30.002, null],
 ]) {
   const trades = Array.from({ length: 200 }, (_, i) => ({
     pnl: i === 0 ? win : i === 1 ? -100 : 0,
@@ -122,4 +123,27 @@ for (const [win, trough, totalR, failure] of [
     assert.ok(reasons[0].startsWith(failure));
   }
 }
-console.log('✓ 4 pass/fail precision boundary cases');
+console.log('✓ 5 pass/fail precision boundary cases');
+
+// Batas gap entry, cermin tests/test_entry_gap.py: ATR(14) bar sinyal = 8, jadi batasnya 2,40.
+// BUY dan SELL, searah dan melawan posisi, tepat di batas dan 0,01 di atasnya.
+let gapCases = 0;
+for (const side of [1, -1]) {
+  for (const direction of [1, -1]) {
+    for (const [gap, limited, skipped] of [[2.4, true, 0], [2.41, true, 1], [2.41, false, 0]]) {
+      const open = 4000 + direction * gap;
+      const df = data([[4000, 4004, 3996, 4000], [4000, 4004, 3996, 4000], [open, open + 1, open - 1, open]], 15);
+      const strat = { ...strategy([[1, side, 4000 - side * 10, 4000 + side * 60]]), entryGapLimited: limited };
+      const result = runBacktest(df, strat, { ...defaults, initialEquity: 50000 });
+      const label = `gap ${direction * gap}, side ${side}, limited ${limited}`;
+      assert.equal(result.skippedGap, skipped, label);
+      assert.equal(result.trades.length, 1 - skipped, label);
+      assert.equal(result.skippedRr + result.skippedUndersized, 0, label);
+      gapCases += 1;
+    }
+  }
+}
+for (const maxEntryGapAtr of [0, -1, NaN]) {
+  assert.throws(() => runBacktest(data([[100, 100, 100, 100]], 15), strategy([]), { maxEntryGapAtr }), RangeError);
+}
+console.log(`✓ ${gapCases} entry gap boundary cases`);
