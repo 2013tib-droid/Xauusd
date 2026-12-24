@@ -26,12 +26,15 @@ import pandas as pd
 
 MIN_RR = 1.5  # TRADING_PLAN §0: di bawah ini, skip.
 # TP yang dipasang tepat 1,5R sering terbaca 1,4999999999999998 di float. Toleransi
-# ini hanya menutup pembulatan itu, bukan melonggarkan ambang.
+# ini hanya menutup pembulatan itu, bukan melonggarkan ambang. Batas gap entry memakainya juga.
 RR_TOL = 1e-9
 
 
 class Strategy:
     name = "base"
+    # True = engine melewati setup bila open bar entry terlalu jauh dari close bar sinyal
+    # (`Config.max_entry_gap_atr`). smc tidak dikenai: TP-nya level tetap.
+    entry_gap_limited = False
 
     def generate(self, df: pd.DataFrame) -> pd.DataFrame:
         raise NotImplementedError

@@ -19,6 +19,7 @@ from .base import Strategy
 
 class Breakout(Strategy):
     name = "breakout"
+    entry_gap_limited = True
 
     def __init__(
         self,

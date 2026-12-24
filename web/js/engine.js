@@ -2,7 +2,7 @@
 
 import { addSession } from './data.js';
 import { atr } from './indicators.js';
-import { MIN_RR } from './strategies.js';
+import { MIN_RR, RR_TOL } from './strategies.js';
 
 /** XAUUSD: 1,00 lot = 100 oz, jadi pergerakan $1,00 = $100 per lot. */
 export const CONTRACT_SIZE = 100.0;
@@ -45,6 +45,10 @@ export const DEFAULT_CONFIG = {
   newsBlackout: [],
   slippage: 0,
   minRr: null,
+  // Asumsi eksekusi (keputusan owner 24 Des 2026, bukan pasal TRADING_PLAN): setup dilewati
+  // bila |open bar entry − close bar sinyal| > nilai ini × ATR(14) bar sinyal, dua arah.
+  // Hanya untuk strategi dengan entryGapLimited (breakout, trend). null = tanpa batas.
+  maxEntryGapAtr: 0.3,
   timeframeMinutes: 15,
   leverage: null,
   stopOutPct: null,
@@ -148,7 +152,7 @@ function validate(cfg) {
   for (const key of ['spread', 'slippage', 'commissionPerLot', 'financingPerLotNight']) {
     if (!Number.isFinite(cfg[key]) || cfg[key] < 0) throw new RangeError(`${key} must be finite and nonnegative`);
   }
-  for (const key of ['minRr', 'partialAtR', 'breakevenAtR', 'trailAtR', 'dailyLossLimitR',
+  for (const key of ['minRr', 'maxEntryGapAtr', 'partialAtR', 'breakevenAtR', 'trailAtR', 'dailyLossLimitR',
     'weeklyLossLimitR', 'leverage', 'stopOutPct']) {
     if (cfg[key] !== null && (!Number.isFinite(cfg[key]) || cfg[key] <= 0)) {
       throw new RangeError(`${key} must be null or finite and positive`);
@@ -200,6 +204,9 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
   const trades = [];
   const balances = new Float64Array(n).fill(cfg.initialEquity);
   const equities = balances.slice();
+  // Setup yang sampai ke titik entry tetapi dilewati, dihitung sekali menurut penyebab pertama.
+  let skippedGap = 0;
+  let skippedRr = 0; // termasuk SL yang sudah terlewati di open: RR-nya tidak ada
   let skippedUndersized = 0;
   let partialBlocked = 0;
   let balance = cfg.initialEquity;
@@ -273,6 +280,13 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
     );
   }
 
+  /** Open bar i terlalu jauh dari close bar i−1 untuk setup dari bar i−1. Hanya memakai open
+   *  bar i serta close dan ATR bar i−1, semuanya bid. Tepat di batas masih diterima. */
+  function gapExceeded(i) {
+    if (cfg.maxEntryGapAtr === null || !strategy.entryGapLimited) return false;
+    return !(Math.abs(opens[i] - closes[i - 1]) <= cfg.maxEntryGapAtr * df.atr[i - 1] + RR_TOL);
+  }
+
   function margin(quote, lot) {
     return cfg.leverage === null ? 0 : quote * lot * CONTRACT_SIZE / cfg.leverage;
   }
@@ -291,7 +305,11 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
     if (pos === null && balance > 0 && sessionSet.has(df.session[i]) && !blackout[i]
       && (cfg.dailyLossLimitR === null || (dailyR.get(day) ?? 0) > -cfg.dailyLossLimitR)
       && (cfg.weeklyLossLimitR === null || (weeklyR.get(week) ?? 0) > -cfg.weeklyLossLimitR)) {
-      const side = sig.side[i - 1];
+      let side = sig.side[i - 1];
+      if (side && gapExceeded(i)) {
+        skippedGap += 1;
+        side = 0;
+      }
       const sl = sig.sl[i - 1];
       let tp = sig.tp[i - 1];
       if ((side === 1 || side === -1) && Number.isFinite(sl) && Number.isFinite(tp)) {
@@ -334,6 +352,8 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
               pos = candidate;
             }
           }
+        } else {
+          skippedRr += 1;
         }
       }
     }
@@ -438,5 +458,8 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
     equities[i] = equity;
   }
 
-  return { trades, equity: equities, balance: balances, ts, skippedUndersized, partialBlocked, config: cfg };
+  return {
+    trades, equity: equities, balance: balances, ts, skippedGap, skippedRr, skippedUndersized, partialBlocked,
+    config: cfg,
+  };
 }
