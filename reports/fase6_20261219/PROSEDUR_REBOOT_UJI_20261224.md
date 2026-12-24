@@ -15,7 +15,7 @@ Ini tahap 9 di [rencana sesudah B22d](https://github.com/2013tib-droid/Xauusd/pu
 "Jam siap" memakai aturan wrapper `a7fea90` apa adanya: sumber adalah peer di config, Leap 0–2, dan |offset| ≤ `TargetOffsetS` (0,1 s).
 
 **Tidak dibuktikan di sini:**
-- **Gerbang jam kedua, yaitu pra-start CLI pilot.** Prosedurnya terpisah dan belum disusun. Bila pembuktiannya memerlukan keadaan sesudah reboot, prosedur itu harus disetujui **sebelum** reboot ini. Kalau tidak, perlu izin reboot lain.
+- **Gerbang jam kedua, yaitu pra-start CLI pilot.** Prosedurnya terpisah, masih draft di [#215](https://github.com/2013tib-droid/Xauusd/pull/215). Buktinya memakai reboot ini juga, jadi prosedur itu harus disetujui **sebelum** reboot. Kalau tidak, perlu izin reboot lain.
 - Collector sungguhan berjalan. Wrapper dipanggil **tanpa `-Apply`**, jadi paling jauh hanya mencetak `WOULD_START`.
 - Task Scheduler memanggil wrapper. Task Collector tetap nonaktif, jadi wrapper dipanggil manual.
 - B22. Hasil di sini tidak menggantikan V1b dan tidak menutup B22.
@@ -30,6 +30,7 @@ Semua wajib. Satu saja tidak terpenuhi berarti jangan reboot.
 - [ ] Kandidat terpasang `a7fea9020f2fbc3006cd9aa672c1330276ea4216`. Di config produksi, `Collector.Enabled` dan `Mt5.AutoStart` bernilai `$false`.
 - [ ] Dua catatan Health terakhir OK, termasuk jam dan `reboot_pending`. Bila ada update menunggu reboot, **STOP**, karena reboot uji akan ikut memasang update.
 - [ ] Prosedur ini disetujui IQA pada SHA tertentu, dan izin owner di §7 sudah diisi.
+- [ ] Prosedur [#215](https://github.com/2013tib-droid/Xauusd/pull/215) sudah disetujui dan simulasinya lolos, atau owner menerima tertulis bahwa bukti pra-start perlu reboot lain.
 - [ ] Akses konsol Helipod siap bila RDP tidak kembali.
 - [ ] Bukan pukul 23:00–23:30 WIB (LogRotate), dan owner bisa hadir 2 jam.
 
