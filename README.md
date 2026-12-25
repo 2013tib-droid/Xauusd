@@ -15,8 +15,8 @@ record the decisions and outstanding evidence. No open-source license has been a
 
 With CPython 3.12, create a fresh environment using `python3 -m venv .venv`
 and activate it in Bash with `source .venv/bin/activate`.
-See [installation](docs/oss/INSTALLATION.md), [expected output](docs/oss/QUICKSTART.md)
-and [reproduction steps](docs/oss/REPRODUCIBLE_RESEARCH.md) in Indonesian.
+See the [English installation, expected output and reproduction guide](docs/oss/QUICKSTART_EN.md)
+([original Indonesian quickstart](docs/oss/QUICKSTART.md)).
 
 From the repository root in an activated Python virtual environment, use generated M15 bars.
 
@@ -40,7 +40,7 @@ evidence of market performance. Leave private data and the holdout untouched.
 
 The owner’s directive in Master Log §9 calls for comparing fixed fractional and
 equity-based adaptive risk at **0.5%, 1%, 2%, 3%, 5% and 7% per trade** starting
-with USD 100. The targets are **win rate >60% and positive expectancy**.
+with USD 100. The targets are **win rate >60% and positive expectancy**; neither has been demonstrated.
 The study must weigh growth against drawdown, losing streaks, ruin and the
 probability of losing half the capital. Minimum lot size alone can make a setup
 unaffordable. The 5–7% scenarios are for research only. Execution remains blocked.
@@ -49,7 +49,8 @@ unaffordable. The 5–7% scenarios are for research only. Execution remains bloc
 
 The M15 plan sets full risk at 1% of equity, one position at a time, daily and weekly
 loss limits of −2R and −4R, and minimum reward of 1.5 times risk. R denotes initial
-trade risk. The plan requires closed M15 bars and flat positions during news blackouts.
+trade risk. The plan requires closed M15 bars and no open position from 15 minutes
+before through 15 minutes after high-impact news (FOMC: 30 before, 60 after).
 
 Section 8 orders validation from separate strategy backtests through documented
 demo evaluation, then 30 separately authorized live trades at 0.25% risk before
@@ -60,11 +61,12 @@ authorization is missing.
 
 ## Contributions and distribution rights
 
-Share synthetic examples only. Report security concerns privately. Guides below are in Indonesian.
+Share synthetic examples only within the approved scope. Report security concerns privately.
+Public visibility is not a distribution license. The proposed grant and publication remain blocked pending clearance.
 
-- [Contributing](CONTRIBUTING.md)
-- [Security](SECURITY.md)
-- [Licensing](docs/oss/LEGAL_AND_LICENSING.md)
+- [Contributing (English)](docs/oss/CONTRIBUTING_EN.md) · [Indonesian policy](CONTRIBUTING.md)
+- [Security (English)](docs/oss/SECURITY_EN.md) · [Indonesian policy](SECURITY.md)
+- [Apache-2.0 preparation — not a license grant](docs/oss/APACHE_2_READINESS.md) · [Licensing inventory (ID)](docs/oss/LEGAL_AND_LICENSING.md)
 - [Data distribution](docs/oss/DATA_DISTRIBUTION_POLICY.md)
 - [Public exposure](docs/oss/PUBLIC_EXPOSURE_POLICY.md)
 - [Release policy](docs/oss/RELEASE_POLICY.md)
