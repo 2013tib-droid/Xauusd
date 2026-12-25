@@ -86,7 +86,7 @@ Harapkan 5 tes `test_windows_*` lulus dan 8 tes pemilihan host lulus.
 
 ## 5. Helipod: urutan perintah L8 (V3), siap salin
 
-**Syarat, berhenti bila satu belum:** seri B22 selesai dan V0–V2 hijau, prasyarat §0, izin owner K5, dan
+**Syarat, berhenti bila satu belum:** seri B22 selesai dan V0–V2 hijau (V1b: lihat pengecualian di bawah blok), prasyarat §0, izin owner K5, dan
 [firewall O-5](../reports/fase6_20261219/LAPORAN_O3_O10_20261219.md#6-o-5-pembatasan-rdp-lewat-firewall-cloud-selama-l8)
 terpasang sekitar 15 menit sebelumnya dengan satu reconnect yang sudah dicoba. Jendela paling cepat
 20 Des 2026 sesudah 03:24 UTC. Jalankan dari root checkout alat (main yang sudah direview, bersih,
@@ -127,11 +127,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $ab -Node $c.Node.InstallDir
 }
 ~~~
 
+**Pengecualian V1b untuk seri metode M-B.** `V1b-MB` bukan V1b hijau. Untuk satu run ini saja, syarat V1b
+boleh dipenuhi oleh `V1b-MB` bila **ketiganya** sudah ada: hasil formal B22d PASS metode M-B, disposisi IQA
+atas hasil itu, dan keputusan tertulis owner yang dibuat **sesudah** hasil keluar. V0, V1a dan V2 tetap wajib hijau.
+
+- Disposisi IQA: `BELUM ADA`
+- Keputusan owner: `BELUM ADA`
+
+Selama salah satunya masih `BELUM ADA`, syarat tidak terpenuhi dan L8 HOLD. Tautannya diisi lewat PR yang
+direview, bukan di host. Penilaian buktinya memakai opsi `--mb-*` di checklist VPS.
+
 **Kapan memutus RDP.** Langkah 1–3 dijalankan saat RDP masih tersambung. Bila salah satunya gagal,
 blok berhenti sebelum apa pun diukur. Begitu baris `mulai_jeda delay_seconds=90` muncul, tutup jendela
 RDP (Disconnect atau tombol X) dalam 90 detik. Jangan sign out dan jangan reconnect selama run.
 Sesudah jeda 90 detik, pembungkus menunggu jeda tenang 120 detik, memeriksa ulang proses terlarang, lalu
-mencatat `mulai_pengukuran`. Waktu UTC kedua baris tersimpan di `pembungkus.txt`.
+mencatat `mulai_pengukuran`. Waktu UTC kedua baris tersimpan di `pembungkus.txt`. Tepat sebelumnya,
+pembungkus mencatat `jam_sebelum_pengukuran`: Event 12 terakhir dan offset NTP terukur. Baris itu hanya
+catatan. Pembungkus tidak menolak run karenanya, jadi pastikan sendiri sebelum mulai bahwa boot terakhir
+sudah lebih dari 600 detik dan offset di bawah 0,1 detik.
 
 **Isi run.** Paket mengulang preflight wajib, lalu menjalankan 1a dan 1b, kemudian 1c dengan urutan
 kontrol 1, kandidat 1, …, kontrol 10, kandidat 10, lalu kandidat 11–30. Sesudah itu beban L1/L2 dan suite

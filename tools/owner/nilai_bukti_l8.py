@@ -19,6 +19,10 @@ atau B13 PASS: penutupan hanya lewat review independen atas bukti + keputusan ow
 bisa dilonggarkan: 1c harus 0 gagal dari 30.
 
     python tools/owner/nilai_bukti_l8.py <folder l8_*> [--pembungkus <folder l8run_*>] [--json out.json]
+
+Mode ``--vps`` mewajibkan V1b asli. ``V1b-MB`` (pelonggaran owner khusus B22d) tetap ditolak kecuali
+ketujuh opsi ``--mb-*`` diberikan. Opsi itu hanya untuk dipakai sesudah keputusan tertulis owner atas
+hasil B22d, dan baris snapshot diterima hanya sebagai salinan yang terikat hash ke hasil formalnya.
 """
 
 import argparse
@@ -27,11 +31,23 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
 from pathlib import Path
 
 GATE_ULANG = 30
 MONITOR_ERROR = re.compile(r"\bgalat_pemantau\b")
 L8_LOG = re.compile(r"^\d+ xauusd\.")
+# Syarat owner untuk L8 di bawah V1b-MB (#206, komentar 7993346494).
+MB_BOOT_MIN_S = 600.0
+MB_OFFSET_MAX_S = 0.1
+MB_LABEL = "V1b-MB, bukan PASS V1b"
+MB_MANUAL = (
+    "disposisi IQA dan keputusan owner benar isinya, dan keputusan owner dibuat sesudah hasil ada",
+    "SHA validator dan config snapshot memang yang dipakai (snapshot tidak mencatatnya)",
+    "pernyataan owner tanpa resync manual",
+)
+KOMENTAR = re.compile(r"https://github\.com/2013tib-droid/Xauusd/(?:pull|issues)/\d+#issuecomment-\d+")
+UTC = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d{1,7})?(?:Z|\+00:00)")
 
 
 def read_text(path):
@@ -42,10 +58,10 @@ def read_text(path):
     return data.decode("utf-8-sig", errors="replace")
 
 
-def check_sums(folder):
-    sums = folder / "SHA256SUMS.txt"
+def check_sums(folder, manifest="SHA256SUMS.txt"):
+    sums = folder / manifest
     if not sums.is_file():
-        return ["SHA256SUMS.txt tidak ada"]
+        return [f"{manifest} tidak ada"]
     problems, listed = [], set()
     for line in read_text(sums).splitlines():
         if not line.strip():
@@ -62,7 +78,7 @@ def check_sums(folder):
         elif hashlib.sha256(target.read_bytes()).hexdigest() != digest:
             problems.append(f"hash berbeda: {name}")
     for path in folder.iterdir():
-        if path.is_file() and path.name != "SHA256SUMS.txt" and path.name not in listed:
+        if path.is_file() and path.name != manifest and path.name not in listed:
             problems.append(f"berkas tidak tercatat di SHA256SUMS: {path.name}")
     return problems
 
@@ -209,13 +225,143 @@ def render(result):
            f"V3 1b spawn 3x: {'OK' if v3['1b'] else 'GAGAL'}",
            f"V3 1c DC-IQA-01: {v3['1c_gagal']}/{v3['1c_n']} gagal (gate 0/{GATE_ULANG})",
            f"V4 kegagalan fail-closed: {result['v4']['run_gagal_fail_closed']}; pelanggaran: {len(result['v4']['pelanggaran'])}"]
+    mb = result.get("vps", {}).get("v1b_mb")
+    if mb:
+        out.append(f"V1: {mb['label']}. {mb['detik_sejak_boot']:.0f} s sesudah boot, offset {mb['offset_s']:+.6f} s")
+        out.append(f"  pra-registrasi {mb['pra_registrasi_sha256']}; IQA {mb['disposisi_iqa']}; owner {mb['keputusan_owner']}")
+        out += [f"  - wajib diperiksa manual: {item}" for item in mb["wajib_manual"]]
     out += [f"  - {p}" for p in result["masalah"]]
     out.append(f"VERDICT: {result['verdict']}")
     out.append("Bukan penerimaan. L8/B8/B13 PASS hanya lewat review independen + keputusan owner.")
     return "\n".join(out)
 
 
-def check_vps(folder, wrapper, sha):
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def parse_utc(text):
+    match = UTC.fullmatch(text)
+    if not match:
+        raise ValueError(f"waktu UTC tidak sah: {text!r}")
+    return datetime.fromisoformat(match.group(1) + (match.group(2) or ".0")[:7].ljust(7, "0") + "+00:00")
+
+
+def psd1_time(path):
+    """Isi blok ``Time`` config deployment sebagai dict. Bentuk lain ditolak, bukan ditebak."""
+    blocks = re.findall(r"(?m)^[ \t]*Time[ \t]*=[ \t]*@\{[ \t]*\n((?:(?![ \t]*\}).*\n)*)[ \t]*\}[ \t]*$",
+                        read_text(path).replace("\r\n", "\n"))
+    if len(blocks) != 1:
+        raise ValueError(f"blok Time di {path.name} tidak tunggal")
+    values = {}
+    for line in blocks[0].splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        match = re.fullmatch(r"\s*(\w+)\s*=\s*('[^']*'|\$true|\$false|-?[0-9.]+)\s*(?:#.*)?", line)
+        if not match or match.group(1) in values:
+            raise ValueError(f"baris Time di {path.name} tidak terbaca: {line.strip()!r}")
+        values[match.group(1)] = match.group(2)
+    if "NtpServers" not in values or "TargetOffsetS" not in values:
+        raise ValueError(f"blok Time di {path.name} tidak lengkap")
+    return values
+
+
+def one(rows, what):
+    if len(rows) != 1:
+        raise ValueError(f"{what}: harus tepat satu, ada {len(rows)}")
+    return rows[0]
+
+
+def mb_rows(folder):
+    return [line.rstrip() for line in read_text(folder / "ringkasan.txt").splitlines()
+            if line.split()[:1] == ["V1b-MB"]]
+
+
+def check_mb(folder, wrapper, sha, mb):
+    """V1b-MB di snapshot hanya sah sebagai salinan hasil formal B22d (IQA #210, butir 4)."""
+    for name in ("disposisi", "keputusan"):
+        if not KOMENTAR.fullmatch(mb[name]):
+            raise ValueError(f"rujukan {name} bukan tautan komentar repo ini")
+    if mb["disposisi"] == mb["keputusan"]:
+        raise ValueError("disposisi IQA dan keputusan owner memakai tautan yang sama")
+
+    # Hasil formal: arsip Tutup (log, pra-registrasi, config) dan paket penilaian Nilai.
+    archive, package = mb["arsip"], mb["paket"]
+    problems = check_sums(archive, "SHA256SUMS")
+    if problems:
+        raise ValueError(f"arsip B22d: {problems[0]}")
+    pra_path, config = archive / "pra-registrasi.psd1", archive / "vps.config.b22d.psd1"
+    if sha256(pra_path) != mb["pra_sha256"]:
+        raise ValueError("hash pra-registrasi bukan yang disetujui")
+    pra = dict(re.findall(r"(?m)^\s*(\w+)\s*=\s*'([^']*)'", read_text(pra_path)))
+    if pra.get("Metode") != "M-B":
+        raise ValueError("metode pra-registrasi bukan M-B")
+    if pra.get("AlatSha") != mb["validator_sha"]:
+        raise ValueError("SHA validator snapshot berbeda dari alat B22d")
+    if pra.get("ConfigSha256") != sha256(config):
+        raise ValueError("config B22d di arsip bukan yang dipraregistrasi")
+
+    log = [line.split(" ", 1)[1] for line in read_text(archive / "seri-b22d.log").splitlines() if " " in line]
+    start = one([x for x in log if x.startswith("Pasang PRA_REGISTRASI ")], "log PRA_REGISTRASI")
+    if f" sha256={mb['pra_sha256']} " not in start.lower() or " metode=M-B " not in start:
+        raise ValueError("log Pasang memakai pra-registrasi lain")
+    if any("HASIL_TIDAK_SAH" in x for x in log):
+        raise ValueError("hasil formal B22d berstatus HASIL_TIDAK_SAH")
+    result = re.fullmatch(r"Nilai HASIL (V1b-MB\s+AUTO-PASS .+) \(bukan penerimaan, menunggu disposisi IQA\)",
+                          one([x for x in log if x.startswith("Nilai HASIL ")], "log HASIL"))
+    if not result:
+        raise ValueError("hasil formal B22d bukan V1b-MB AUTO-PASS")
+    done = re.fullmatch(r"Nilai NILAI_SELESAI metode=M-B exit_validator=-?\d+ paket=(\S+) manifes=([0-9a-f]{64})",
+                        one([x for x in log if x.startswith("Nilai NILAI_SELESAI ")], "log NILAI_SELESAI"))
+    package_manifest = package.with_name(package.name + ".SHA256SUMS")
+    if not done or done.group(1) != package.name or done.group(2) != sha256(package_manifest):
+        raise ValueError("paket formal bukan yang dicatat Nilai")
+    listed = read_text(package_manifest).splitlines()
+    for name in ("ringkasan.txt", "clock-series.csv"):
+        if listed.count(f"{sha256(package / name)}  {name}") != 1:
+            raise ValueError(f"paket formal berubah: {name}")
+
+    # Salinan: baris (memuat T0 dan isi jendela), CSV dan config Time harus identik.
+    row = one(mb_rows(folder), "baris V1b-MB snapshot")
+    if not row == one(mb_rows(package), "baris V1b-MB formal") == result.group(1):
+        raise ValueError("baris V1b-MB snapshot berbeda dari hasil formal")
+    csv_hash = sha256(folder / "clock-series.csv")
+    if csv_hash != sha256(package / "clock-series.csv"):
+        raise ValueError("clock-series.csv snapshot berbeda dari CSV formal")
+    time = psd1_time(mb["config"])
+    if time != psd1_time(config):
+        raise ValueError("nilai Time config snapshot berbeda dari B22d")
+    if re.findall(r"(?m)^\s*Sha\s*=\s*'([^']*)'", read_text(mb["config"])) != [sha]:
+        raise ValueError("Candidate.Sha config snapshot berbeda")
+
+    # Syarat jam owner sebelum L8, dari catatan pembungkus.
+    meta = read_text(wrapper / "pembungkus.txt").splitlines()
+    clock = re.fullmatch(r"\S+ \| jam_sebelum_pengukuran event12_utc=(\S+) sumber=(\S+) offset_s=([+-]\d+\.\d+) percobaan=\d+",
+                         one([x for x in meta if " | jam_sebelum_pengukuran " in x], "catatan jam_sebelum_pengukuran"))
+    if not clock:
+        raise ValueError("data boot atau offset sebelum L8 tidak terukur")
+    boot, offset = parse_utc(clock.group(1)), float(clock.group(3))
+    begin = parse_utc(one([x for x in meta if " | mulai_pengukuran " in x], "catatan mulai_pengukuran").split(" | ")[0])
+    taken = re.fullmatch(r"vps-acceptance-(\d{8}T\d{6})Z", folder.name)
+    if not taken:
+        raise ValueError("nama folder snapshot tidak memuat waktu UTC")
+    taken = datetime.strptime(taken.group(1), "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+    since_boot = (begin - boot).total_seconds()
+    if not boot < taken < begin:
+        raise ValueError("reboot sesudah snapshot, atau snapshot tidak mendahului L8")
+    if since_boot <= MB_BOOT_MIN_S:
+        raise ValueError(f"L8 mulai {since_boot:.0f} s sesudah boot, syarat > {MB_BOOT_MIN_S:.0f} s")
+    if abs(offset) >= MB_OFFSET_MAX_S:
+        raise ValueError(f"offset sebelum L8 {offset:+.6f} s, syarat < {MB_OFFSET_MAX_S} s")
+    if clock.group(2) not in [peer.split(",")[0] for peer in time["NtpServers"].strip("'").split()]:
+        raise ValueError(f"sumber jam {clock.group(2)} bukan peer config")
+    return {"label": MB_LABEL, "baris": row, "csv_sha256": csv_hash, "pra_registrasi_sha256": mb["pra_sha256"],
+            "validator_sha": mb["validator_sha"], "disposisi_iqa": mb["disposisi"],
+            "keputusan_owner": mb["keputusan"], "detik_sejak_boot": since_boot, "offset_s": offset,
+            "wajib_manual": list(MB_MANUAL)}
+
+
+def check_vps(folder, wrapper, sha, mb=None):
     """Cocokkan snapshot AUTO dengan SHA run. Review native tetap manual."""
     manifest = folder.with_name(folder.name + ".SHA256SUMS")
     lines = read_text(manifest).splitlines()
@@ -225,7 +371,11 @@ def check_vps(folder, wrapper, sha):
         if not path.stat().st_size or lines.count(f"{digest}  {name}") != 1:
             raise ValueError(f"snapshot VPS tidak sah: {name}")
     summary = read_text(folder / "ringkasan.txt").splitlines()
-    for item in ("V0a", "V0b", "V1a", "V1b", "V2"):
+    # Kedua metode tidak boleh ada bersamaan: V1b asli dan V1b-MB adalah klaim yang berbeda.
+    forbidden = "V1b" if mb else "V1b-MB"
+    if any(line.split()[:1] == [forbidden] for line in summary):
+        raise ValueError(f"snapshot memuat baris {forbidden}")
+    for item in ("V0a", "V0b", "V1a", "V1b-MB" if mb else "V1b", "V2"):
         rows = [line.split() for line in summary if line.split()[:1] == [item]]
         if len(rows) != 1 or rows[0][1:2] != ["AUTO-PASS"]:
             raise ValueError(f"{item} belum AUTO-PASS")
@@ -234,6 +384,7 @@ def check_vps(folder, wrapper, sha):
     meta = read_text(wrapper / "pembungkus.txt")
     if re.findall(r"\bhead=(\S+) sha_diminta=(\S+) bersih=(\S+)", meta) != [(sha, sha, "True")]:
         raise ValueError("HEAD/SHA/kebersihan pembungkus tidak cocok")
+    return check_mb(folder, wrapper, sha, mb) if mb else None
 
 
 def main(argv=None):
@@ -244,12 +395,24 @@ def main(argv=None):
     parser.add_argument("--json", type=Path)
     parser.add_argument("--vps", type=Path, help="folder vps-acceptance-*")
     parser.add_argument("--sha", help="SHA kandidat VPS yang disetujui")
+    group = parser.add_argument_group("V1b-MB", "semua wajib bersama --vps; hanya sesudah keputusan owner atas hasil B22d")
+    group.add_argument("--mb-arsip", type=Path, help="folder arsip-final-* dari Tutup B22d")
+    group.add_argument("--mb-paket", type=Path, help="folder vps-acceptance-* formal dari Nilai B22d")
+    group.add_argument("--mb-config", type=Path, help="config yang dipakai untuk snapshot L8")
+    group.add_argument("--mb-validator-sha", help="SHA40 checkout validator snapshot L8")
+    group.add_argument("--mb-pra-sha256", help="SHA-256 pra-registrasi yang disetujui")
+    group.add_argument("--mb-disposisi", help="tautan disposisi IQA atas hasil B22d")
+    group.add_argument("--mb-keputusan", help="tautan keputusan owner sesudah hasil B22d")
     args = parser.parse_args(argv)
+    mb = {key[3:]: value for key, value in vars(args).items() if key.startswith("mb_") and value is not None}
+    if mb and (len(mb) != 7 or not args.vps):
+        parser.error("V1b-MB memerlukan --vps dan ketujuh opsi --mb-*")
+    checked = None
     if args.vps or args.sha is not None:
         if not (args.vps and args.pembungkus and re.fullmatch("[0-9a-f]{40}", args.sha or "")):
             parser.error("mode VPS memerlukan --vps, --pembungkus dan --sha lengkap")
         try:
-            check_vps(args.vps, args.pembungkus, args.sha)
+            checked = check_vps(args.vps, args.pembungkus, args.sha, mb)
         except (ValueError, OSError) as error:
             parser.error(str(error))
     if not args.folder.is_dir():
@@ -260,6 +423,8 @@ def main(argv=None):
         parser.error(str(error))
     if args.vps:
         result["vps"] = {"snapshot": str(args.vps), "sha": args.sha}
+        if checked:
+            result["vps"]["v1b_mb"] = checked
     print(render(result))
     if args.json:
         args.json.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

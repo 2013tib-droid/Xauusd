@@ -10,6 +10,8 @@
     - HEAD worktree, status bersih, SHA-256 skrip paket, preflight dan pembungkus ini;
     - stempel waktu mulai/selesai (lokal dan UTC), status W32Time sebelum dan sesudah;
     - daftar aplikasi pengganggu yang masih berjalan (VS Code, Claude, peramban, MT5);
+    - boot terakhir (Event 12) dan offset NTP terukur tepat sebelum paket dimulai (hanya dicatat,
+      dinilai nilai_bukti_l8.py pada jalur V1b-MB);
     - folder bukti l8_* yang dibuat paket selama run ini;
     - SHA256SUMS atas semua berkas pembungkus.
 
@@ -106,6 +108,29 @@ function Periksa-Larangan([string]$tahap, [string[]]$abaikan = @()) {
         (($temuan | ForEach-Object { $_.Nama }) -join ','), ($kecuali -join ','))
   return ,$temuan
 }
+function Baca-JamSebelumPengukuran {
+  # Baca-saja: tanpa resync atau perubahan W32Time. Yang tidak terbaca ditulis TIDAK_TERUKUR, bukan ditebak.
+  $boot = $sumber = $offset = 'TIDAK_TERUKUR'
+  $coba = 0
+  try {
+    $event12 = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-General'; Id = 12 } -MaxEvents 1 -ErrorAction Stop)[0]
+    $boot = $event12.TimeCreated.ToUniversalTime().ToString('o')
+  } catch { }
+  try {
+    $status = (w32tm /query /status 2>&1) -join "`n"
+    if ($status -match '(?m)^[ \t]*Source:[ \t]*([A-Za-z0-9.-]+)') {
+      $sumber = $Matches[1]
+      # Hanya sampel yang tidak terukur yang diulang. Nilai pertama yang terukur dicatat apa adanya.
+      while ($offset -eq 'TIDAK_TERUKUR' -and $coba -lt 3) {
+        if ($coba -gt 0) { Start-Sleep -Seconds 5 }
+        $coba++
+        $strip = (w32tm /stripchart "/computer:$sumber" /dataonly /samples:1 2>&1) -join "`n"
+        if ($LASTEXITCODE -eq 0 -and $strip -match ',[ \t]*([+-][0-9]+[.,][0-9]+)s\s*\z') { $offset = $Matches[1].Replace(',', '.') }
+      }
+    }
+  } catch { }
+  return "event12_utc=$boot sumber=$sumber offset_s=$offset percobaan=$coba"
+}
 $temuanAwal = Periksa-Larangan 'awal'
 Note "w32time_sebelum=$((sc.exe query w32time | Select-String STATE) -replace '\s+',' ')"
 (w32tm /query /status 2>&1) | Out-File -Encoding utf8 (Join-Path $out 'w32tm_sebelum.txt')
@@ -132,6 +157,7 @@ if ($temuanJeda.Count -gt 0) {
   foreach ($baris in @(Format-L8Temuan -Temuan $temuanJeda)) { Note "DITOLAK (sesudah jeda): proses terlarang $baris" }
   if (-not $UjiKering) { Finish 3 }
 }
+Note "jam_sebelum_pengukuran $(Baca-JamSebelumPengukuran)"
 if ($UjiKering) { Note 'UJI KERING: paket L8 tidak dipanggil'; Finish 0 }
 
 # Cegah sleep hanya selama pembungkus hidup (bukan perubahan pengaturan daya permanen).
