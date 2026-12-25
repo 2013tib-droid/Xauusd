@@ -1,0 +1,19 @@
+{
+ "schema": "xauusd-kalender-h1/1",
+ "status": "SINTETIS",
+ "catatan": "MENUNGGU U3. Semua tanggal di bawah dikarang untuk tes, bukan dari kalender resmi. Jangan dipakai untuk run.",
+ "cakupan": {"sejak": "2010-01-01", "sampai": "2026-12-01"},
+ "libur": [
+  {"tanggal": "2010-02-01", "jenis": "bank_inggris", "nama": "SINTETIS A"},
+  {"tanggal": "2010-02-02", "jenis": "bursa_as", "nama": "SINTETIS B"},
+  {"tanggal": "2010-02-03", "jenis": "bursa_as_tutup_awal", "nama": "SINTETIS C"}
+ ],
+ "event": [
+  {"jenis": "PCE", "tanggal": "2010-02-08", "jam": "10:00", "zona": "America/New_York", "diumumkan_hari_itu": false, "sumber": "SINTETIS"},
+  {"jenis": "CPI", "tanggal": "2010-02-09", "jam": "08:30", "zona": "America/New_York", "diumumkan_hari_itu": false, "sumber": "SINTETIS"},
+  {"jenis": "KETUA_FED", "tanggal": "2010-02-15", "jam": null, "zona": "America/New_York", "diumumkan_hari_itu": null, "sumber": ""},
+  {"jenis": "KETUA_FED", "tanggal": "2010-02-16", "jam": "11:00", "zona": "America/New_York", "diumumkan_hari_itu": true, "sumber": "SINTETIS"},
+  {"jenis": "FOMC", "tanggal": "2010-02-17", "jam": "12:15", "zona": "America/New_York", "diumumkan_hari_itu": false, "sumber": "SINTETIS"},
+  {"jenis": "FOMC", "tanggal": "2010-02-18", "jam": "14:00", "zona": "America/New_York", "diumumkan_hari_itu": false, "sumber": "SINTETIS"}
+ ]
+}
