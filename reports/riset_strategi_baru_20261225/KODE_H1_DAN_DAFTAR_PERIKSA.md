@@ -1,14 +1,13 @@
 # Kode H1 dan daftar periksa sesudah run
 
-25 Des 2026 · Status: **draft, belum direview, belum bisa dikunci** · Diuji dengan harga sintetis dan kalender asli
+25 Des 2026 · Status: **draft, belum bisa dikunci** · [Review independen](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078072990) atas kode `5b5798a`: PASS WITH CONDITIONS · Diuji dengan harga sintetis dan kalender asli
 
 Ini langkah 3 di [§6 rencana](RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin). Aturannya tetap yang dikunci owner pada `5395e35`. Dokumen ini hanya menjelaskan kode yang menjalankannya. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
 **Yang masih menahan run:**
 
-1. Review independen atas kode ini dan atas [kalender U3](kalender_u3/KALENDER_U3.md), yang masuk 25 Des 2026.
-2. Keputusan owner atas kekurangan kalender: sumber libur bursa AS adalah NYSE, bukan CME, dan empat hari di 2012 dan 2018 belum masuk.
-3. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
+1. Temuan S1 dan S2 dari review tadi (diperbaiki di #222 `70b6816`, belum ada di cabang ini), serta review independen atas [kalender U3](kalender_u3/KALENDER_U3.md), yang masuk 25 Des 2026 dan diubah menurut [keputusan owner 26 Des](kalender_u3/KALENDER_U3.md#keputusan-owner-26-des-2026).
+2. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
 
 ## 1. Isi kode
 

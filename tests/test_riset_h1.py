@@ -330,16 +330,27 @@ def test_kalender_asli_menutup_semua_tahap_dan_jumlahnya_wajar():
     ("2025-01-09", ["BURSA_AS_LIBUR"]),                   # hari berkabung
     ("2024-07-03", ["BURSA_AS_TUTUP_AWAL"]),
     ("2013-07-03", ["BURSA_AS_TUTUP_AWAL"]),
+    ("2012-07-03", ["BURSA_AS_TUTUP_AWAL"]),              # empat hari ini: keputusan owner 26 Des 2026
+    ("2012-10-29", ["BURSA_AS_LIBUR"]),
+    ("2012-10-30", ["BURSA_AS_LIBUR"]),
+    ("2018-12-05", ["BURSA_AS_LIBUR"]),
     ("2025-12-24", ["BURSA_AS_TUTUP_AWAL", "24_31_DES"]),
 ])
 def test_kalender_asli_di_tanggal_yang_diketahui(hari_, alasan):
     assert kal.muat().alasan_lewati(date.fromisoformat(hari_)) == alasan
 
 
+def test_hanya_empat_hari_yang_bukan_dari_berkas_resmi():
+    isi = json.loads(kal.KALENDER_RESMI.read_text(encoding="utf-8"))
+    lain = [x for x in [*isi["libur"], *isi["acara"]] if not x["sumber"].startswith("https://")]
+    assert [x["tanggal"] for x in lain] == ["2012-07-03", "2012-10-29", "2012-10-30", "2018-12-05"]
+    assert all(x["sumber"].startswith("bukan dari berkas resmi") for x in lain)
+
+
 def test_rekap_kalender_asli_sama_dengan_laporan_ke_owner():
     r = kal.rekap(kal.muat(), date(2010, 1, 1), date(2026, 12, 1))
     assert [x["dilewati"] for x in r["per_tahun"].values()] == [
-        27, 27, 27, 21, 23, 20, 20, 20, 22, 26, 26, 24, 23, 20, 24, 23, 14]
+        27, 27, 30, 21, 23, 20, 20, 20, 23, 26, 26, 24, 23, 20, 24, 23, 14]
     assert (r["acara_mendadak_tidak_dilewati"], r["acara_pengumuman_tidak_jelas"]) == (0, 151)
 
 

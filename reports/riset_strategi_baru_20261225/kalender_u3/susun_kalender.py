@@ -464,10 +464,24 @@ def bursa_as(b: Bahan, k: Kumpulan) -> None:
                     k.hari_libur(jenis, d, b.url[berkas])
 
 
+# Keputusan owner 26 Des 2026: dimasukkan walaupun tidak ada berkas resmi yang bisa dibuka.
+BUKAN_BERKAS_RESMI = {
+    "2012-07-03": T,  # tutup lebih awal
+    "2012-10-29": L, "2012-10-30": L,  # badai Sandy
+    "2018-12-05": L,  # hari berkabung
+}
+
+
+def keputusan_owner(_: Bahan, k: Kumpulan) -> None:
+    for tgl, jenis in BUKAN_BERKAS_RESMI.items():
+        k.hari_libur(jenis, date.fromisoformat(tgl), "bukan dari berkas resmi (keputusan owner 26 Des 2026)")
+
+
 def susun(folder: Path) -> None:
     periksa(folder)
     b, k = Bahan(folder), Kumpulan()
-    for f in (bls, census, bea, fomc, ketua_dari_naskah, ketua_2017_2026, ketua_lengkap, inggris, bursa_as):
+    for f in (bls, census, bea, fomc, ketua_dari_naskah, ketua_2017_2026, ketua_lengkap, inggris, bursa_as,
+              keputusan_owner):
         print(f.__name__)
         f(b, k)
     urut = lambda x: (x["tanggal"], x["jenis"], x.get("jam") or "")
