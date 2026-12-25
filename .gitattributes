@@ -4,3 +4,5 @@
 /configs/research_execution_matrix.json -text
 # Bukti B22 (#178): byte persis seperti di host, tanpa konversi EOL agar SHA-256 cocok.
 /reports/fase6_20261219/bukti/b22-penilaian-20261220T033326Z/** -text
+# Kalender riset H1: SHA-256-nya masuk manifest run, jadi harus sama di semua mesin.
+/xauusd/riset_h1/kalender_2010_2026.json -text

@@ -1,14 +1,13 @@
 # Kode H1 dan daftar periksa sesudah run
 
-25 Des 2026 · Status: **draft, belum direview, belum bisa dikunci** · Diuji dengan data sintetis saja
+25 Des 2026 · Status: **draft, belum bisa dikunci** · [Review independen](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078072990) atas `5b5798a`: PASS WITH CONDITIONS · Diuji dengan harga sintetis dan kalender asli
 
 Ini langkah 3 di [§6 rencana](RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin). Aturannya tetap yang dikunci owner pada `5395e35`. Dokumen ini hanya menjelaskan kode yang menjalankannya. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
 **Yang masih menahan run:**
 
-1. Kalender libur dan event §7 (U3) belum masuk ke kode. [Izin unduhnya](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8068809525) sudah diberikan owner 25 Des, dan berkasnya dikerjakan terpisah. Tanpa berkas itu, kode menolak jalan.
-2. Review independen atas kode ini.
-3. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
+1. Review independen atas [kalender U3](kalender_u3/KALENDER_U3.md), yang masuk sesudah `5b5798a`, dan atas perbaikan temuan S1 dan S2 dari review tadi.
+2. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
 
 ## 1. Isi kode
 
@@ -28,14 +27,14 @@ Strategi yang tidak mengisi kedua kolom itu berjalan persis seperti sebelumnya. 
 
 | # | Hal | Yang dipakai kode | Alasan |
 |---|---|---|---|
-| **P1** | **TP bila ada slippage** | 1,5 × (jarak SL + slippage) dari entry, yaitu rumus `plan_entry` yang sudah ada | Rencana menulis "1,5 × jarak SL". Tanpa slippage hasilnya sama. Di `biaya_stress`, TP jadi $0,15 lebih jauh. Kalau slippage tidak ikut, RR sesudah slippage turun di bawah 1,5 dan `plan_entry` menolak semua setup. **Disetujui owner 25 Des 2026**, di sesi kerja, sebelum ada data yang dibuka. Teks rencana tidak diubah. |
+| **P1** | **TP bila ada slippage** | 1,5 × (jarak SL + slippage) dari entry, yaitu rumus `plan_entry` yang sudah ada | Rencana menulis "1,5 × jarak SL". Tanpa slippage hasilnya sama. Di `biaya_stress`, TP jadi $0,15 lebih jauh. Kalau slippage tidak ikut, RR sesudah slippage turun di bawah 1,5 dan `plan_entry` menolak semua setup. **[Disetujui owner 25 Des 2026](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078076330)**, sebelum ada data yang dibuka. Teks rencana tidak diubah. |
 | P2 | Arah bias | Bias H4 dan H1 harus sama dan tidak netral, tetapi tidak harus searah dengan trade | Itu bunyi §2.1. Perkiraan ±130 trade per tahun di §2.6 juga hanya cocok dengan bacaan ini. |
 | P3 | Breakeven | Entry ditambah komisi dan slippage, dan hanya dipasang bila close sudah melewatinya | Perilaku engine yang sama dengan #217 |
 | P4 | Tepat di ambang | Selisih sampai 0,000000001 dianggap tepat di ambang | Menutup pembulatan komputer, sama dengan batas gap |
 | P5 | `tutup_terlambat` | Ditandai pada setiap posisi yang baru selesai sesudah jam tutupnya lewat, termasuk bila di bar itu harganya sudah melewati SL atau TP | Urutan exit §2.1 tetap berlaku di bar tersebut |
 | P6 | 20 Maret 2015 | Hari itu masuk kelompok "sejak" | Hanya keterangan, tidak menentukan lolos |
-| P7 | Acara Ketua Fed yang mendadak dan jam mulainya tidak tercatat | Hari itu dilewati. Acara mendadak yang jamnya tercatat tetap tidak dilewati. | Dua kalimat §2.1 berlaku bersamaan. **Diputuskan owner 25 Des 2026**, sebelum ada data yang dibuka. |
-| P8 | Berkas yang tidak menutup seluruh tahap | Ditolak bila bar pertama atau terakhirnya berjarak 4 hari atau lebih dari ujung tahap | Rencana tidak menyebut kasus ini. Tanpa penolakan, data yang mulai di tengah tahap memberi trade sebelum EMA dan ATR matang (R2 di [review #223](https://github.com/2013tib-droid/Xauusd/pull/223#issuecomment-8069540374)). Empat hari cukup untuk libur tahun baru yang menempel ke akhir pekan. Celah di tengah berkas tetap dibaca dari `cekdata`. |
+| P7 | Acara Ketua Fed yang mendadak dan jam mulainya tidak tercatat | Hari itu dilewati. Acara mendadak yang jamnya tercatat tetap tidak dilewati. | Dua kalimat §2.1 berlaku bersamaan. **[Diputuskan owner 25 Des 2026](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078076330)**, sebelum ada data yang dibuka. |
+| P8 | Berkas yang tidak menutup seluruh tahap | Ditolak bila bar pertama atau terakhirnya berjarak 4 hari atau lebih dari ujung tahap | Rencana tidak menyebut kasus ini. Tanpa penolakan, data yang mulai di tengah tahap memberi trade sebelum EMA dan ATR matang (R2 di [review #223](https://github.com/2013tib-droid/Xauusd/pull/223#issuecomment-8069540374)). Empat hari cukup untuk libur tahun baru yang menempel ke akhir pekan. Celah di tengah berkas tetap dibaca dari `cekdata`. **[Disetujui owner 25 Des 2026](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078076330).** |
 
 ## 3. Yang ditolak kode
 
@@ -45,9 +44,10 @@ Strategi yang tidak mengisi kedua kolom itu berjalan persis seperti sebelumnya. 
 - Kalender tidak ada, tidak menutup seluruh tahap, atau salah satu jenis event kosong dalam satu tahun.
 - Urutan §4.2 dilanggar: H1-T6 tanpa H1 yang lolos, validasi tanpa kedua hasil penemuan, calon yang tidak terpilih, atau holdout tanpa validasi yang lolos.
 - Run kedua untuk strategi dan tahap yang sama. Run yang berhenti sebelum ada angka boleh diulang satu kali dengan SHA yang sama. Folder hasilnya tetap di repo dan tidak bisa dipilih lewat perintah. Untuk ulangan yang diizinkan §4.2, folder lama diganti namanya dan disimpan, tidak dihapus, lalu dicatat di §4.3.
+- H1 dan H1-T6 di penemuan memakai SHA kode atau data yang berbeda. Jadi H1-T6 dijalankan dari commit yang sama dengan H1, walaupun sesudahnya ada commit catatan.
 - `cekdata` memberi JANGAN LANJUT.
 
-**Batas penjaga ini:** kode tidak bisa membuktikan bahwa izin owner sah, dan catatan di folder hasil bisa hilang, juga tidak terlihat dari salinan repo yang lain. Tabel §4.3 rencana tetap catatan resminya. Pemeriksaan kalender juga hanya menangkap jenis yang kosong sama sekali, jadi jumlah tiap jenis per tahun harus diperiksa orang saat U3 masuk.
+**Batas penjaga ini:** kode tidak bisa membuktikan bahwa izin owner sah, dan catatan di folder hasil bisa hilang, juga tidak terlihat dari salinan repo yang lain. Tabel §4.3 rencana tetap catatan resminya. Pemeriksaan kalender juga hanya menangkap jenis yang kosong sama sekali, jadi jumlah tiap jenis per tahun dikunci terpisah oleh tes atas kalender asli.
 
 ## 4. Perintah
 

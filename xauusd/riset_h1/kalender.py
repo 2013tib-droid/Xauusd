@@ -2,8 +2,8 @@
 
     python -m xauusd.riset_h1.kalender                 # jumlah hari yang dilewati, tanpa data harga
 
-Berkas kalender resmi (U3) BELUM ADA di repo. Sampai berkas itu di-commit
-di `KALENDER_RESMI`, pelaksana run menolak jalan. Tes memakai kalender sintetis.
+Kalender resminya (U3) `KALENDER_RESMI`. Sumber, cara menyusun dan kekurangannya ada di
+`reports/riset_strategi_baru_20261225/kalender_u3/KALENDER_U3.md`. Jangan diedit dengan tangan.
 
 Bentuk berkas (JSON)::
 
@@ -35,7 +35,7 @@ from .waktu import BAR_ENTRY, HARI_TRADING, LONDON, TUTUP_WIB, WIB, jam
 SCHEMA = "xauusd-kalender-h1/1"
 KALENDER_RESMI = Path(__file__).with_name("kalender_2010_2026.json")
 
-JENIS_LIBUR = ("BANK_INGGRIS", "CME_LIBUR", "CME_TUTUP_AWAL")
+JENIS_LIBUR = ("BANK_INGGRIS", "BURSA_AS_LIBUR", "BURSA_AS_TUTUP_AWAL")
 KETUA_FED = ("PIDATO_KETUA_FED", "KESAKSIAN_KETUA_FED")
 # (menit sebelum, menit sesudah), TRADING_PLAN §7
 JENDELA = {"FOMC": (30, 60)} | {
@@ -115,7 +115,8 @@ class Kalender:
         ada |= {(j, d.year) for d, daftar in self.libur.items() for j in daftar}
         tahun = range(mulai.year, (akhir - pd.Timedelta(days=1)).year + 1)
         kosong = [f"{j} {t}" for t in tahun for j in (*JENDELA, "BANK_INGGRIS") if (j, t) not in ada]
-        kosong += [f"CME {t}" for t in tahun if not {("CME_LIBUR", t), ("CME_TUTUP_AWAL", t)} & ada]
+        kosong += [f"BURSA_AS {t}" for t in tahun
+                   if not {("BURSA_AS_LIBUR", t), ("BURSA_AS_TUTUP_AWAL", t)} & ada]
         if kosong:
             raise KalenderTidakSah(f"kalender tidak punya satu pun: {', '.join(kosong)}")
 
@@ -185,8 +186,8 @@ def muat(path: Path | None = None) -> Kalender:
     path = path or KALENDER_RESMI
     if not path.exists():
         raise KalenderTidakSah(
-            f"KALENDER BELUM ADA: {path.name}. Daftar libur dan event §7 (U3) belum masuk ke "
-            f"repo. Tanpa daftar itu H1 tidak boleh dijalankan.")
+            f"KALENDER BELUM ADA: {path.name}. Tanpa daftar libur dan event §7 (U3), "
+            f"H1 tidak boleh dijalankan.")
     try:
         isi = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:

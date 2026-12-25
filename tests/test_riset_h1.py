@@ -231,8 +231,8 @@ def test_acara_mendadak_tanpa_jam_mulai_tetap_dilewati():
 
 
 def test_libur_serta_24_dan_31_des():
-    k = kal.baca(isi_kalender(libur=[("2012-08-27", "BANK_INGGRIS"), ("2012-11-22", "CME_TUTUP_AWAL"),
-                                     ("2012-09-03", "CME_LIBUR")]))
+    k = kal.baca(isi_kalender(libur=[("2012-08-27", "BANK_INGGRIS"), ("2012-11-22", "BURSA_AS_TUTUP_AWAL"),
+                                     ("2012-09-03", "BURSA_AS_LIBUR")]))
     for t in ("2012-08-27", "2012-11-22", "2012-09-03", "2012-12-24", "2012-12-31"):
         assert k.alasan_lewati(date.fromisoformat(t)), t
     for t in ("2012-08-28", "2012-12-20", "2012-12-26"):
@@ -240,7 +240,7 @@ def test_libur_serta_24_dan_31_des():
 
 
 def test_hari_di_kalender_tidak_menghasilkan_sinyal(bias):
-    k = kal.baca(isi_kalender(libur=[(SELASA_PANAS, "CME_TUTUP_AWAL")]))
+    k = kal.baca(isi_kalender(libur=[(SELASA_PANAS, "BURSA_AS_TUTUP_AWAL")]))
     s, status = sinyal(hari(), kalender=k)
     assert s is None and status.iloc[0] == "libur_atau_blackout"
 
@@ -260,8 +260,8 @@ def test_hari_di_kalender_tidak_menghasilkan_sinyal(bias):
     {"acara": [acara("PIDATO_KETUA_FED", "2012-07-10", diumumkan="mungkin")]},
     {"acara": [acara("CPI", "2012-07-10")] * 2},
     {"libur": [{"tanggal": "2012-07-10", "jenis": "LAIN", "sumber": "x"}]},
-    {"libur": [{"tanggal": "2012-07-10", "jenis": "CME_LIBUR"}]},
-    {"libur": [{"tanggal": "2012-07-10", "jenis": "CME_LIBUR", "sumber": "x"}] * 2},
+    {"libur": [{"tanggal": "2012-07-10", "jenis": "BURSA_AS_LIBUR"}]},
+    {"libur": [{"tanggal": "2012-07-10", "jenis": "BURSA_AS_LIBUR", "sumber": "x"}] * 2},
 ])
 def test_kalender_yang_perlu_ditebak_ditolak(rusak):
     with pytest.raises(kal.KalenderTidakSah):
@@ -273,7 +273,7 @@ def kalender_lengkap():
     acara_, libur = [], []
     for t in range(2010, 2027):
         acara_ += [acara(x, f"{t}-02-03", "08:30") for x in kal.JENDELA]
-        libur += [(f"{t}-05-03", "BANK_INGGRIS"), (f"{t}-07-04", "CME_LIBUR")]
+        libur += [(f"{t}-05-03", "BANK_INGGRIS"), (f"{t}-07-04", "BURSA_AS_LIBUR")]
     return isi_kalender(acara_, libur, "2010-01-01", "2026-12-01")
 
 
@@ -285,7 +285,7 @@ def test_cakupan_kalender():
                                        if not (a["jenis"] == "PCE" and a["tanggal"].startswith("2014"))]}
     with pytest.raises(kal.KalenderTidakSah, match="PCE 2014"):
         kal.baca(tanpa_pce_2014).periksa_cakupan(date(2010, 1, 1), date(2020, 1, 1))
-    with pytest.raises(kal.KalenderTidakSah, match="CME 2011"):
+    with pytest.raises(kal.KalenderTidakSah, match="BURSA_AS 2011"):
         kal.baca({**isi, "libur": [x for x in isi["libur"] if x["tanggal"] != "2011-07-04"]}).periksa_cakupan(
             date(2010, 1, 1), date(2020, 1, 1))
     with pytest.raises(kal.KalenderTidakSah, match="tidak menutup"):
@@ -299,6 +299,48 @@ def test_kalender_yang_belum_ada_menghentikan_run(tmp_path, monkeypatch, capsys)
     with pytest.raises(kal.KalenderTidakSah, match="KALENDER BELUM ADA"):
         kal.muat()
     assert kal.main([]) == 1 and "DITOLAK" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------- kalender asli (U3)
+def test_kalender_asli_menutup_semua_tahap_dan_jumlahnya_wajar():
+    k = kal.muat()
+    for t in TAHAP.values():
+        k.periksa_cakupan(t.mulai.date(), t.akhir.date())
+    n = {}
+    for a in k.acara:
+        n[a.jenis, a.tanggal.year] = n.get((a.jenis, a.tanggal.year), 0) + 1
+    for th in range(2010, 2026):
+        # 2019 dan 2025: rilis tertunda atau digabung karena pemerintah AS tutup.
+        for j in ("CPI", "NFP", "PPI", "RETAIL_SALES", "PCE"):
+            assert n[j, th] == 12 or (th in (2019, 2025) and 10 <= n[j, th] <= 11), (j, th)
+        assert n["FOMC", th] == (10 if th == 2020 else 8), th
+        assert n["KESAKSIAN_KETUA_FED", th] >= 4, th  # dua laporan tengah tahunan, masing-masing dua sidang
+
+
+@pytest.mark.parametrize(("hari_", "alasan"), [
+    ("2024-11-27", ["PCE"]),                              # contoh di §2.1: PCE pukul 10.00 New York
+    ("2024-10-31", []),                                   # PCE pukul 08.30, sudah lewat
+    ("2011-06-22", ["FOMC"]),                             # pernyataan pukul 12.30 New York
+    ("2024-09-18", []),                                   # FOMC pukul 14.00 tidak bertabrakan
+    ("2024-07-09", ["KESAKSIAN_KETUA_FED"]),              # sidang pukul 10.00
+    ("2012-07-18", ["KESAKSIAN_KETUA_FED_TANPA_JAM"]),    # sidang hari kedua, jamnya tidak tercatat
+    ("2013-08-26", ["BANK_INGGRIS"]),
+    ("2012-06-05", ["BANK_INGGRIS"]),                     # Jubilee, lewat proklamasi
+    ("2022-09-19", ["BANK_INGGRIS"]),
+    ("2025-01-09", ["BURSA_AS_LIBUR"]),                   # hari berkabung
+    ("2024-07-03", ["BURSA_AS_TUTUP_AWAL"]),
+    ("2013-07-03", ["BURSA_AS_TUTUP_AWAL"]),
+    ("2025-12-24", ["BURSA_AS_TUTUP_AWAL", "24_31_DES"]),
+])
+def test_kalender_asli_di_tanggal_yang_diketahui(hari_, alasan):
+    assert kal.muat().alasan_lewati(date.fromisoformat(hari_)) == alasan
+
+
+def test_rekap_kalender_asli_sama_dengan_laporan_ke_owner():
+    r = kal.rekap(kal.muat(), date(2010, 1, 1), date(2026, 12, 1))
+    assert [x["dilewati"] for x in r["per_tahun"].values()] == [
+        27, 27, 27, 21, 23, 20, 20, 20, 22, 26, 26, 24, 23, 20, 24, 23, 14]
+    assert (r["acara_mendadak_tidak_dilewati"], r["acara_pengumuman_tidak_jelas"]) == (0, 151)
 
 
 # --------------------------------------------------------------- penjaga tahap dan urutan
@@ -580,6 +622,32 @@ def test_run_ditolak(berkas, siap, tmp_path, capsys, ganti, pesan):
     keluar = capsys.readouterr()
     assert pesan in keluar.err and "trade" not in keluar.out
     assert not (tmp_path / "hasil").exists()
+
+
+@pytest.mark.parametrize(("tahap", "h1", "t6", "pesan"), [
+    # H1-T6 di penemuan: dibandingkan dengan run H1.
+    ("penemuan", ("k", "d"), None, None),
+    ("penemuan", ("k", "lain"), None, "h1 di penemuan memakai data lain"),
+    ("penemuan", ("lain", "d"), None, "h1 di penemuan memakai SHA kode lain"),
+    # Validasi: datanya memang lain, tetapi kedua run penemuan harus setara.
+    ("validasi", ("p", "q"), ("p", "q"), None),
+    ("validasi", ("p", "q"), ("p", "lain"), "data yang berbeda"),
+    ("validasi", ("p", "q"), ("lain", "q"), "SHA kode yang berbeda"),
+])
+def test_run_yang_dibandingkan_harus_sama_kode_dan_datanya(monkeypatch, tahap, h1, t6, pesan):
+    def manifest(path):
+        kode, data = {"h1": h1, "h1-t6": t6}[path.name]
+        return {"request": {"strategi": path.name, "tahap": "penemuan"}, "code": {"git_commit": kode},
+                "input": {"sha256": data}, "results": {"biaya_stress": {"kriteria": {"lolos": True}}},
+                "results_sha256": "x", "angka_mentah": {}}
+
+    monkeypatch.setattr(j, "baca_manifest", manifest)
+    paths = ["h1"] + (["h1-t6"] if t6 else [])
+    if pesan is None:
+        assert len(j._sebelumnya(paths, "k", "d", tahap)[0]) == len(paths)
+    else:
+        with pytest.raises(Ditolak, match=pesan):
+            j._sebelumnya(paths, "k", "d", tahap)
 
 
 def test_perubahan_lokal_dan_kalender_kosong_ditolak(berkas, siap, tmp_path, capsys, monkeypatch):

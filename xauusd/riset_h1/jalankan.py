@@ -140,7 +140,7 @@ def baca_manifest(path: Path) -> dict:
     return m
 
 
-def _sebelumnya(paths, sha_data: str, tahap: str) -> tuple[dict, list]:
+def _sebelumnya(paths, sha_kode: str, sha_data: str, tahap: str) -> tuple[dict, list]:
     hasil, catatan = {}, []
     for p in paths or []:
         m = baca_manifest(Path(p))
@@ -150,13 +150,15 @@ def _sebelumnya(paths, sha_data: str, tahap: str) -> tuple[dict, list]:
             raise Ditolak(f"ada dua manifest untuk {kunci[0]} di {kunci[1]}")
         if q["tahap"] == tahap and m["input"]["sha256"] != sha_data:
             raise Ditolak(f"{kunci[0]} di {kunci[1]} memakai data lain, jadi tidak bisa dibandingkan")
+        if q["tahap"] == tahap and m["code"]["git_commit"] != sha_kode:
+            raise Ditolak(f"{kunci[0]} di {kunci[1]} memakai SHA kode lain, jadi tidak bisa dibandingkan")
         hasil[kunci] = {"lolos": m["results"][PENENTU]["kriteria"]["lolos"], "angka_mentah": m["angka_mentah"]}
         catatan.append({"strategi": kunci[0], "tahap": kunci[1], "results_sha256": m["results_sha256"],
                         "git_commit": m["code"]["git_commit"], "data_sha256": m["input"]["sha256"]})
-    # Kedua run penemuan harus dari data yang sama, juga saat dipakai untuk memilih calon validasi.
-    data = {c["data_sha256"] for c in catatan if c["tahap"] == "penemuan"}
-    if len(data) > 1:
-        raise Ditolak("run penemuan H1 dan H1-T6 memakai data yang berbeda")
+    # Kedua run penemuan harus dari data dan kode yang sama, juga saat dipakai untuk memilih calon validasi.
+    for apa, k in (("data", "data_sha256"), ("SHA kode", "git_commit")):
+        if len({c[k] for c in catatan if c["tahap"] == "penemuan"}) > 1:
+            raise Ditolak(f"run penemuan H1 dan H1-T6 memakai {apa} yang berbeda")
     return hasil, catatan
 
 
@@ -199,7 +201,7 @@ def jalankan(data: Path, source_tz: str, strategi: str, tahap: str, *, izin: str
     t = TAHAP[tahap]
     kalender = kal.muat()
     kalender.periksa_cakupan(t.mulai.date(), t.akhir.date())
-    lama, catatan = _sebelumnya(sebelumnya, sha_data, tahap)
+    lama, catatan = _sebelumnya(sebelumnya, sha_kode, sha_data, tahap)
     periksa_urutan(strategi, tahap, lama)
     folder = HASIL / f"{strategi}_{tahap}"
     jejak = _jejak(folder, sha_kode, sha_data)
