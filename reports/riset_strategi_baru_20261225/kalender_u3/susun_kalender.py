@@ -224,6 +224,20 @@ BUKAN_ACARA = {
 NASKAH_SAJA = ("powell20180213a", "powell20181203a", "powell20210817a", "powell20230928a", "powell20260111a")
 
 
+def naskah_ketua(x: dict) -> bool:
+    """Naskah milik Ketua Fed. "Chiarman" adalah salah ketik di daftar Fed (kesaksian 21 Jul 2011).
+
+    Jabatan lain yang tidak dikenal pada naskah bernama Ketua menghentikan penyusunan, supaya salah ketik
+    berikutnya tidak terlewat diam-diam.
+    """
+    s = x.get("s", "")
+    if re.match(r"(Chair|Chairman|Chiarman)\s+(Pro Tempore\s+)?(Ben|Janet|Jerome|Kevin)\b", s):
+        return True
+    if re.search(r"Bernanke|Yellen|Powell|Warsh", s) and not re.match(r"(Governor|Vice Chair)\s", s):
+        raise SystemExit(f"jabatan tidak dikenal: {s!r} di {x.get('l')}")
+    return False
+
+
 def ketua_dari_naskah(b: Bahan, k: Kumpulan) -> None:
     """Sampai 3 Mar 2017, ditambah NASKAH_SAJA: jam dari sampul naskah PDF.
 
@@ -233,7 +247,7 @@ def ketua_dari_naskah(b: Bahan, k: Kumpulan) -> None:
     """
     for daftar in ("fed/ne-speeches.json", "fed/ne-testimony.json"):
         for x in json.loads((b.folder / daftar).read_text(encoding="utf-8-sig")):
-            if not re.match(r"(Chair|Chairman)\s+(Ben|Janet|Jerome)", x.get("s", "")):
+            if not naskah_ketua(x):
                 continue
             jenis = "PIDATO_KETUA_FED" if "/speech/" in x["l"] else "KESAKSIAN_KETUA_FED"
             kode = x["l"].rsplit("/", 1)[1][:-4]
@@ -297,7 +311,7 @@ def ketua_lengkap(b: Bahan, k: Kumpulan) -> None:
                     k.tambah("KESAKSIAN_KETUA_FED", tgl, None, b.url[berkas], diumumkan="TIDAK_JELAS")
     for daftar in ("fed/ne-speeches.json", "fed/ne-testimony.json"):
         for x in json.loads((b.folder / daftar).read_text(encoding="utf-8-sig")):
-            if re.match(r"(Chair|Chairman)\s+(Pro Tempore\s+)?(Ben|Janet|Jerome|Kevin)", x.get("s", "")):
+            if naskah_ketua(x):
                 tgl = datetime.strptime(x["d"].split()[0], "%m/%d/%Y").date()
                 if DARI <= tgl < SAMPAI and tgl not in tanggal_ada():
                     print("  naskah Ketua Fed tanpa acara di tanggal itu:", tgl, x["l"])

@@ -476,6 +476,7 @@
   {"jenis": "PPI", "tanggal": "2011-07-14", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.bls.gov/schedule/2011/home.htm"},
   {"jenis": "RETAIL_SALES", "tanggal": "2011-07-14", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.census.gov/retail/marts/www/MARTSreleasedates.xlsx"},
   {"jenis": "CPI", "tanggal": "2011-07-15", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.bls.gov/schedule/2011/home.htm"},
+  {"jenis": "KESAKSIAN_KETUA_FED", "tanggal": "2011-07-21", "jam": "10:00", "zona": "America/New_York", "sumber": "https://www.federalreserve.gov/newsevents/testimony/files/bernanke20110721a.pdf", "diumumkan": "TIDAK_JELAS"},
   {"jenis": "PCE", "tanggal": "2011-08-02", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.bea.gov/news/2011/personal-income-and-outlays-june-2011"},
   {"jenis": "NFP", "tanggal": "2011-08-05", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.bls.gov/schedule/2011/home.htm"},
   {"jenis": "FOMC", "tanggal": "2011-08-09", "jam": "14:15", "zona": "America/New_York", "sumber": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20110809.htm"},

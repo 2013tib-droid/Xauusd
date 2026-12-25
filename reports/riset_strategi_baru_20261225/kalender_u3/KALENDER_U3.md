@@ -11,7 +11,7 @@ Hanya Senin–Kamis yang dihitung, karena H1 tidak trading di hari Jumat. Satu t
 | Tahun | Dilewati | Di antaranya karena libur AS atau blackout saja |
 |---|---|---|
 | 2010 | 27 | 21 |
-| 2011 | 27 | 20 |
+| 2011 | 28 | 21 |
 | 2012 | 27 | 18 |
 | 2013 | 21 | 13 |
 | 2014 | 23 | 16 |
@@ -30,10 +30,10 @@ Hanya Senin–Kamis yang dihitung, karena H1 tidak trading di hari Jumat. Satu t
 
 Kolom terakhir adalah yang diperkirakan 15 hari per tahun di §2.6 rencana. Rata-rata 2010–2025 ternyata 16, jadi perkiraan jumlah trade di sana tidak perlu diubah.
 
-Sesudah 30 hari pemanasan tiap tahap dikeluarkan, yang dilewati adalah 232 dari 2.070 hari di penemuan, 42 dari 401 di validasi, dan 34 dari 381 di holdout. Angka ini keluar dari `python -m xauusd.riset_h1.kalender`.
+Sesudah 30 hari pemanasan tiap tahap dikeluarkan, yang dilewati adalah 233 dari 2.070 hari di penemuan, 42 dari 401 di validasi, dan 34 dari 381 di holdout. Angka ini keluar dari `python -m xauusd.riset_h1.kalender`.
 
 - **Acara mendadak yang tidak dilewati: 0.** Tidak ada sumber yang membuktikan sebuah acara baru diumumkan di hari yang sama.
-- **Acara yang bertabrakan tetapi waktu pengumumannya tidak jelas: 151,** termasuk tahun yang tidak dipakai. Isinya semua acara Ketua Fed dan pernyataan FOMC di luar jadwal pada Maret 2020. Sesuai rencana, semuanya dianggap sudah diumumkan, jadi harinya dilewati.
+- **Acara yang bertabrakan tetapi waktu pengumumannya tidak jelas: 152,** termasuk tahun yang tidak dipakai. Isinya semua acara Ketua Fed dan pernyataan FOMC di luar jadwal pada Maret 2020. Sesuai rencana, semuanya dianggap sudah diumumkan, jadi harinya dilewati.
 
 ## Sumber
 
@@ -58,7 +58,7 @@ Semua 641 berkas tercatat di [`SUMBER.json`](SUMBER.json) dengan URL, waktu undu
 5. **Konferensi pers sesudah FOMC tidak dicatat sebagai pidato.** Jamnya 14.15 atau 14.30 New York, sesudah H1 menutup posisi.
 6. **Yang sengaja tidak dimasukkan:** pernyataan tertulis Bernanke 20 Apr 2011 (tidak ada acaranya), sidang konfirmasi Yellen 14 Nov 2013 (saat itu masih Wakil Ketua), pengumuman FOMC 9 Mei 2010 (Minggu) dan 11 Okt 2019 (Jumat), serta pembaruan data PCE 23 Des 2025 (bukan rilis bulanan, dan terbit pukul 08.30).
 7. **Good Friday dan Natal sebelum 2021** tidak berlabel libur Inggris, karena undang-undangnya memang tidak menyebutnya. Harinya tetap dilewati: Good Friday jatuh di hari Jumat, dan Natal adalah libur bursa AS.
-8. **Salah tulis di sumber:** halaman PCE Maret 2018 menulis "Thursday, April 30, 2018", padahal hari itu Senin. Tanggalnya yang dipakai.
+8. **Salah tulis di sumber:** halaman PCE Maret 2018 menulis "Thursday, April 30, 2018", padahal hari itu Senin. Tanggalnya yang dipakai. Daftar kesaksian Fed menulis "Chiarman Ben S. Bernanke" untuk 21 Jul 2011, sehingga sidang Senat pukul 10.00 itu sempat terlewat. Review menemukannya, dan harinya sekarang dilewati. Semua naskah 2010–2026 di daftar Fed sudah diperiksa: tidak ada salah ketik jabatan lain, dan yang berikutnya menghentikan penyusunan.
 
 ## Memeriksa ulang
 

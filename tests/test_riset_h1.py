@@ -324,6 +324,7 @@ def test_kalender_asli_menutup_semua_tahap_dan_jumlahnya_wajar():
     ("2024-09-18", []),                                   # FOMC pukul 14.00 tidak bertabrakan
     ("2024-07-09", ["KESAKSIAN_KETUA_FED"]),              # sidang pukul 10.00
     ("2012-07-18", ["KESAKSIAN_KETUA_FED_TANPA_JAM"]),    # sidang hari kedua, jamnya tidak tercatat
+    ("2011-07-21", ["KESAKSIAN_KETUA_FED"]),              # daftar Fed menulis "Chiarman"
     ("2013-08-26", ["BANK_INGGRIS"]),
     ("2012-06-05", ["BANK_INGGRIS"]),                     # Jubilee, lewat proklamasi
     ("2022-09-19", ["BANK_INGGRIS"]),
@@ -339,8 +340,8 @@ def test_kalender_asli_di_tanggal_yang_diketahui(hari_, alasan):
 def test_rekap_kalender_asli_sama_dengan_laporan_ke_owner():
     r = kal.rekap(kal.muat(), date(2010, 1, 1), date(2026, 12, 1))
     assert [x["dilewati"] for x in r["per_tahun"].values()] == [
-        27, 27, 27, 21, 23, 20, 20, 20, 22, 26, 26, 24, 23, 20, 24, 23, 14]
-    assert (r["acara_mendadak_tidak_dilewati"], r["acara_pengumuman_tidak_jelas"]) == (0, 151)
+        27, 28, 27, 21, 23, 20, 20, 20, 22, 26, 26, 24, 23, 20, 24, 23, 14]
+    assert (r["acara_mendadak_tidak_dilewati"], r["acara_pengumuman_tidak_jelas"]) == (0, 152)
 
 
 # --------------------------------------------------------------- penjaga tahap dan urutan
