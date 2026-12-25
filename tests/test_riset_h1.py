@@ -315,6 +315,8 @@ def test_kalender_asli_menutup_semua_tahap_dan_jumlahnya_wajar():
             assert n[j, th] == 12 or (th in (2019, 2025) and 10 <= n[j, th] <= 11), (j, th)
         assert n["FOMC", th] == (10 if th == 2020 else 8), th
         assert n["KESAKSIAN_KETUA_FED", th] >= 4, th  # dua laporan tengah tahunan, masing-masing dua sidang
+    # Pidato yang hanya ada di arsip tahunan Fed, tidak di daftar JSON-nya: 13.30 New York.
+    assert ("PIDATO_KETUA_FED", utc("2016-12-19 18:30")) in {(a.jenis, a.waktu) for a in k.acara}
 
 
 @pytest.mark.parametrize(("hari_", "alasan"), [

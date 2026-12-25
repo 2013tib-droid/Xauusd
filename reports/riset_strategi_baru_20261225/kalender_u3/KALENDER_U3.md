@@ -37,7 +37,7 @@ Sesudah 30 hari pemanasan tiap tahap dikeluarkan, yang dilewati adalah 233 dari 
 
 ## Sumber
 
-Semua 641 berkas tercatat di [`SUMBER.json`](SUMBER.json) dengan URL, waktu unduh (UTC), ukuran dan SHA-256. Berkas mentahnya (52 MB) tidak di-commit.
+Semua 642 berkas tercatat di [`SUMBER.json`](SUMBER.json) dengan URL, waktu unduh (UTC), ukuran dan SHA-256. Berkas mentahnya (52 MB) tidak di-commit.
 
 | Isi | Sumber | Cara membacanya |
 |---|---|---|
@@ -59,6 +59,7 @@ Semua 641 berkas tercatat di [`SUMBER.json`](SUMBER.json) dengan URL, waktu undu
 6. **Yang sengaja tidak dimasukkan:** pernyataan tertulis Bernanke 20 Apr 2011 (tidak ada acaranya), sidang konfirmasi Yellen 14 Nov 2013 (saat itu masih Wakil Ketua), pengumuman FOMC 9 Mei 2010 (Minggu) dan 11 Okt 2019 (Jumat), serta pembaruan data PCE 23 Des 2025 (bukan rilis bulanan, dan terbit pukul 08.30).
 7. **Good Friday dan Natal sebelum 2021** tidak berlabel libur Inggris, karena undang-undangnya memang tidak menyebutnya. Harinya tetap dilewati: Good Friday jatuh di hari Jumat, dan Natal adalah libur bursa AS.
 8. **Salah tulis di sumber:** halaman PCE Maret 2018 menulis "Thursday, April 30, 2018", padahal hari itu Senin. Tanggalnya yang dipakai. Daftar kesaksian Fed menulis "Chiarman Ben S. Bernanke" untuk 21 Jul 2011, sehingga sidang Senat pukul 10.00 itu sempat terlewat. Review menemukannya, dan harinya sekarang dilewati. Semua naskah 2010–2026 di daftar Fed sudah diperiksa: tidak ada salah ketik jabatan lain, dan yang berikutnya menghentikan penyusunan.
+9. **Satu pidato tidak ada di daftar JSON Fed:** Yellen, 19 Des 2016 pukul 13.30 New York. Pidato itu diambil dari arsip tahunan Fed. Jamnya sesudah H1 menutup posisi, jadi jumlah hari yang dilewati tidak berubah. Arsip pidato dan kesaksian 2010–2026 sudah dicocokkan dengan JSON; tidak ada naskah Ketua lain yang hilang.
 
 ## Memeriksa ulang
 

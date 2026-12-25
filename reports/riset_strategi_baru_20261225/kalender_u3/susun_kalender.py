@@ -224,6 +224,11 @@ BUKAN_ACARA = {
 NASKAH_SAJA = ("powell20180213a", "powell20181203a", "powell20210817a", "powell20230928a", "powell20260111a")
 
 
+# Ada di arsip tahunan Fed (speech/2016-speeches.htm), tetapi tidak ada di daftar JSON-nya. Arsip pidato dan
+# kesaksian 2010–2026 sudah dicocokkan dengan JSON; hanya ini yang hilang.
+DI_LUAR_DAFTAR = ({"s": "Chair Janet L. Yellen", "d": "12/19/2016", "l": "/newsevents/speech/yellen20161219a.htm"},)
+
+
 def naskah_ketua(x: dict) -> bool:
     """Naskah milik Ketua Fed. "Chiarman" adalah salah ketik di daftar Fed (kesaksian 21 Jul 2011).
 
@@ -246,7 +251,9 @@ def ketua_dari_naskah(b: Bahan, k: Kumpulan) -> None:
     karena untuk 2010–2012 sering berbeda dari sampulnya.
     """
     for daftar in ("fed/ne-speeches.json", "fed/ne-testimony.json"):
-        for x in json.loads((b.folder / daftar).read_text(encoding="utf-8-sig")):
+        isi = json.loads((b.folder / daftar).read_text(encoding="utf-8-sig"))
+        kode_ada = {x.get("l") for x in isi}
+        for x in [*isi, *(x for x in DI_LUAR_DAFTAR if "speeches" in daftar and x["l"] not in kode_ada)]:
             if not naskah_ketua(x):
                 continue
             jenis = "PIDATO_KETUA_FED" if "/speech/" in x["l"] else "KESAKSIAN_KETUA_FED"

@@ -948,6 +948,7 @@
   {"jenis": "PPI", "tanggal": "2016-12-14", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.bls.gov/schedule/2016/home.htm"},
   {"jenis": "RETAIL_SALES", "tanggal": "2016-12-14", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.census.gov/retail/marts/www/MARTSreleasedates.xlsx"},
   {"jenis": "CPI", "tanggal": "2016-12-15", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.bls.gov/schedule/2016/home.htm"},
+  {"jenis": "PIDATO_KETUA_FED", "tanggal": "2016-12-19", "jam": "13:30", "zona": "America/New_York", "sumber": "https://www.federalreserve.gov/newsevents/speech/files/yellen20161219a.pdf", "diumumkan": "TIDAK_JELAS"},
   {"jenis": "PCE", "tanggal": "2016-12-22", "jam": "10:00", "zona": "America/New_York", "sumber": "https://www.bea.gov/news/2016/personal-income-and-outlays-november-2016"},
   {"jenis": "NFP", "tanggal": "2017-01-06", "jam": "08:30", "zona": "America/New_York", "sumber": "https://www.bls.gov/schedule/2017/home.htm"},
   {"jenis": "PIDATO_KETUA_FED", "tanggal": "2017-01-12", "jam": "19:00", "zona": "America/New_York", "sumber": "https://www.federalreserve.gov/newsevents/speech/files/yellen20170112a.pdf", "diumumkan": "TIDAK_JELAS"},
