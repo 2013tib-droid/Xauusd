@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
+import numpy as np
 import pandas as pd
 import pytest
 
+from xauusd import brief as brief_mod
 from xauusd import brief_html
 from xauusd.brief import _blackout_status, build, contract_spec, drop_forming_bar
-from xauusd.data import synthetic
+from xauusd.data import add_session, synthetic
 from xauusd.engine import CONTRACT_SIZE, Backtest, Config, ideal_lot, size_position
+from xauusd.forward import Trade, audit, rr_nyata
+from xauusd.indicators import atr
 from xauusd.macro import assess, conflicts, parse_macro
 from xauusd.strategies import Breakout
+from xauusd.strategies.base import Strategy
 
 
 # --------------------------------------------------------------------- makro
@@ -423,3 +430,139 @@ def test_briefing_budgets_spread_so_real_risk_stays_within_target():
     with pytest.raises(ValueError):
         contract_spec(spread=-0.1)
     assert "spread" in contract_spec(spread=0.4).overridden
+
+
+# ------------------------------- entry, TP dan RR dari harga eksekusi (syarat IQA 3 di #209)
+class _Tetap(Strategy):
+    """Strategi palsu: satu setup di bar terakhir (atau `bar`), harga ditentukan tes."""
+
+    def __init__(self, side, sl, tp, tp_rr=np.nan, tp_level=np.nan, bar=-1):
+        self.bar = bar
+        self.nilai = dict(side=side, sl=sl, tp=tp, tp_rr=tp_rr, tp_level=tp_level)
+
+    def generate(self, df):
+        sig = self.empty_signals(df).assign(tp_rr=np.nan, tp_level=np.nan)
+        for kolom, nilai in self.nilai.items():
+            sig.loc[df.index[self.bar], kolom] = nilai
+        return sig
+
+
+def _setup(monkeypatch, *args, close=4000.0, spread=0.25, equity=10_000, name="smc", **kwargs):
+    monkeypatch.setitem(brief_mod.REGISTRY, name, lambda: _Tetap(*args, **kwargs))
+    df = synthetic(bars=200, seed=11)
+    df.loc[df.index[-1], ["open", "high", "low", "close"]] = close
+    b = build(df, strategies=[name], equity=equity, contract=contract_spec(spread=spread),
+              now=df.index[-1] + pd.Timedelta(minutes=16))
+    return b, b.setups[0]
+
+
+def _jurnal(s) -> Trade:
+    """Setup briefing ditulis ke jurnal dengan harga dua desimal, seperti yang terlihat di halaman."""
+    return Trade(baris=1, waktu=datetime(2026, 1, 7, 20, 0), sesi="ny", strategi=s.strategy, arah=s.side,
+                 bias_h4="bull", bias_h1="bull", entry=float(f"{s.entry_ref:.2f}"), sl=float(f"{s.sl:.2f}"),
+                 tp=float(f"{s.tp:.2f}"), lot=max(s.lot, 0.01), risiko_usd=1e6, hasil_r=0.0, checklist=True)
+
+
+def test_contoh_iqa_smc_buy_ditandai_lewati(monkeypatch):
+    """SL $10, spread 0,25: briefing lama menulis RR 1,50, nyatanya 14,75 / 10,25 = 1,44."""
+    b, s = _setup(monkeypatch, 1, 3990.0, 4015.0)
+    assert (s.entry_ref, s.tp, s.risk_dist) == (4000.25, 4015.0, 10.25)
+    assert s.rr == pytest.approx(14.75 / 10.25)
+    assert s.affordable and not s.rr_ok and not s.tradable
+    assert any("LEWATI" in n and "1.44" in n for n in s.notes)
+    html = brief_html.render(b)
+    assert "TIDAK SAH DARI HARGA ENTRY — LEWATI" in html and "1.44 — lewati" in html
+    assert "BUY — smc" not in html
+    # SELL masuk di bid, jadi cermin setup yang sama tetap sah.
+    b, s = _setup(monkeypatch, -1, 4010.0, 3985.0)
+    assert (s.entry_ref, s.rr, s.rr_ok, s.tradable) == (4000.0, 1.5, True, True)
+    assert "SELL — smc" in brief_html.render(b)
+
+
+def test_batas_rr_tepat_dan_satu_sen_di_bawahnya(monkeypatch):
+    """Entry 4000,25 dan jarak SL 10,25: TP tepat 1,5R = 4015,625, jadi 4015,63 lolos dan 4015,62 tidak."""
+    assert _setup(monkeypatch, 1, 3990.0, 4015.63)[1].rr_ok
+    assert not _setup(monkeypatch, 1, 3990.0, 4015.62)[1].rr_ok
+    assert _setup(monkeypatch, 1, 3990.25, 4015.25)[1].rr == 1.5
+    # TP level dibulatkan mendekat ke entry, tidak pernah menjauh sampai jadi lolos.
+    s = _setup(monkeypatch, 1, 3990.0, 4015.628)[1]
+    assert s.tp == 4015.62 and not s.rr_ok
+
+
+def test_tp_kelipatan_rr_mengikuti_entry(monkeypatch):
+    b, s = _setup(monkeypatch, 1, 3990.0, 4015.0, tp_rr=1.5, name="breakout")
+    assert (s.entry_ref, s.tp) == (4000.25, 4015.63) and s.rr >= 1.5 and s.tradable
+    assert "BUY — breakout" in brief_html.render(b)
+    # Swing yang lebih jauh tetap dipakai, yang lebih dekat tidak.
+    assert _setup(monkeypatch, 1, 3990.0, 4015.0, tp_rr=1.5, tp_level=4030.0, name="trend")[1].tp == 4030.0
+    assert _setup(monkeypatch, 1, 3990.0, 4015.0, tp_rr=1.5, tp_level=4010.0, name="trend")[1].tp == 4015.63
+
+
+def test_sl_yang_sudah_tersentuh_spread_ditandai_lewati(monkeypatch):
+    b, s = _setup(monkeypatch, -1, 4000.4, 3990.0, spread=0.5)
+    assert not s.rr_ok and not s.tradable and any("SL sudah tersentuh" in n for n in s.notes)
+    assert "SL sudah tersentuh" in brief_html.render(b)
+
+
+@pytest.mark.parametrize("side,sl,tp", [(1, 3990.0, 4030.0), (-1, 4010.0, 3970.0)])
+def test_spread_dianggarkan_sekali_di_sizing(monkeypatch, side, sl, tp):
+    """Lot sama dengan sebelum perbaikan: jarak close-SL ditambah spread dan komisi, tidak dua kali."""
+    _, s = _setup(monkeypatch, side, sl, tp)
+    assert (s.lot, s.risk_usd) == pytest.approx(size_position(10_000, 10.0, cost_per_lot=7.0 + 25.0))
+
+
+@pytest.mark.parametrize("spread", [0.0, 0.25, 0.375, 1.0])
+def test_rr_briefing_sama_dengan_forward(monkeypatch, spread):
+    """Syarat IQA 3: RR di briefing = RR yang dihitung forward.py dari harga yang tertulis di halaman."""
+    rng = np.random.default_rng(20261224)
+    lewati = 0
+    for _ in range(60):
+        side = int(rng.choice([-1, 1]))
+        jarak = rng.uniform(2, 15)
+        close = round(rng.uniform(1800, 4500), 2)
+        rr = np.nan if rng.random() < 0.6 else 1.5
+        _, s = _setup(monkeypatch, side, close - side * jarak, close + side * jarak * rng.uniform(1.5, 1.7),
+                      tp_rr=rr, close=close, spread=spread)
+        t = _jurnal(s)
+        assert rr_nyata(t) == pytest.approx(s.rr, abs=1e-6)
+        audit([t], tahap="demo")
+        assert any(p.startswith("§5 RR") for p in t.pelanggaran) == (not s.rr_ok)
+        assert s.rr_ok or np.isnan(rr)
+        lewati += not s.rr_ok
+    assert lewati > 0 or spread == 0
+
+
+@pytest.mark.parametrize("side", [1, -1])
+@pytest.mark.parametrize("jarak_tp,tp_rr,jarak_level", [
+    (15.0, np.nan, np.nan),   # smc 1,5R dari close: BUY gagal sesudah spread, SELL lolos
+    (16.0, np.nan, np.nan),
+    (15.0, 1.5, np.nan),      # breakout
+    (15.0, 1.5, 30.0),        # trend dengan swing yang lebih jauh
+])
+def test_briefing_sama_dengan_engine(monkeypatch, side, jarak_tp, tp_rr, jarak_level):
+    """Bila bar berikutnya dibuka tepat di close, engine memakai entry, TP dan putusan RR yang sama."""
+    close = 4000.0
+    argumen = (side, close - side * 10, close + side * jarak_tp, tp_rr, close + side * jarak_level)
+    _, s = _setup(monkeypatch, *argumen, close=close)
+
+    df = synthetic(bars=200, seed=11).loc[:"2026-01-06 13:15"]  # 20:15 WIB, sesi NY
+    df.iloc[-2:, df.columns.get_indexer(["open", "high", "low", "close"])] = close
+    trades = Backtest(df, _Tetap(*argumen, bar=-2), Config(initial_equity=10_000)).run().trades
+    assert bool(trades) == s.rr_ok
+    for t in trades:
+        assert t.entry == pytest.approx(s.entry_ref) and t.tp == pytest.approx(s.tp, abs=0.01)
+
+
+def test_setup_buy_breakout_dan_trend_punya_rr_nyata_minimal_satu_setengah():
+    """Sebelum perbaikan, hampir semua setup BUY breakout dan trend punya RR nyata di bawah 1,5."""
+    df = synthetic(bars=9000, seed=5).round(2)
+    siap = add_session(df)
+    siap["atr"] = atr(siap, 14)
+    buy = 0
+    for name in ("breakout", "trend"):
+        for i in np.flatnonzero(brief_mod.REGISTRY[name]().generate(siap)["side"].to_numpy() == 1)[:6]:
+            s = build(df.iloc[: i + 1], strategies=[name], now=df.index[i]).setups[0]
+            assert s.entry_ref == pytest.approx(df["close"].iat[i] + 0.25)
+            assert s.rr_ok and rr_nyata(_jurnal(s)) >= 1.5 - 1e-9
+            buy += 1
+    assert buy >= 6

@@ -78,6 +78,11 @@ a { color: inherit; }
 """
 
 
+_ENTRY_NOTE = """<div class="note">Entry adalah perkiraan: close bar terakhir, ditambah spread untuk BUY.
+  TP, RR dan lot dihitung dari situ. Kalau harga di MT5 sudah bergeser, hitung ulang RR sebelum entry;
+  di bawah 1,5 berarti lewati.</div>"""
+
+
 def _fmt(value: float, digits: int = 2) -> str:
     return f"{value:,.{digits}f}"
 
@@ -109,7 +114,12 @@ def _verdict(brief: Brief) -> tuple[str, str, str]:
             "Tidak ada strategi yang checklist-nya terpenuhi di bar terakhir. Menunggu.",
         )
     if not tradable:
-        worst = min(s.min_lot_risk_pct for s in brief.setups)
+        # RR lebih dulu: setup yang gagal §5 tetap tidak sah walaupun lot-nya muat.
+        rr_ok = [s for s in brief.setups if s.rr_ok]
+        if not rr_ok:
+            first = brief.setups[0]
+            return "v-stop", "ADA SETUP, TAPI TIDAK SAH DARI HARGA ENTRY — LEWATI", f"{first.strategy}: {first.notes[0]}"
+        worst = min(s.min_lot_risk_pct for s in rr_ok)
         return (
             "v-stop",
             "ADA SETUP, TAPI TIDAK TERJANGKAU — JANGAN ENTRY",
@@ -134,14 +144,15 @@ def _setup_card(setup, equity: float, contract) -> str:
     tag = "t-buy" if setup.side > 0 else "t-sell"
     notes = "".join(f'<div class="note">{escape(n)}</div>' for n in setup.notes)
     step = contract.lot_step
-    if setup.affordable:
+    rr_line = f"{setup.rr:.2f}" if setup.rr_ok else f'<span class="neg">{setup.rr:.2f} — lewati</span>'
+    entry_label = "Entry ≈ (ask)" if setup.side > 0 else "Entry ≈ (bid)"
+    if setup.tradable:
         lot_line = _lot(setup.lot, step)
         risk_line = f"{_fmt(setup.risk_usd)} USD ({setup.risk_usd / equity * 100:.2f}%)"
-        fit = '<span class="pos">Ya</span>'
     else:
         lot_line = "— (lewati)"
         risk_line = "—"
-        fit = '<span class="neg">TIDAK</span>'
+    fit = '<span class="pos">Ya</span>' if setup.affordable else '<span class="neg">TIDAK</span>'
     min_risk = (
         f'<span class="{"neg" if not setup.affordable else ""}">'
         f"{_fmt(setup.min_lot_risk_usd)} USD ({setup.min_lot_risk_pct:.2f}%)</span>"
@@ -153,10 +164,10 @@ def _setup_card(setup, equity: float, contract) -> str:
         <span class="tag {tag}">{setup.side_label}</span>
       </div>
       <div class="grid">
-        <div class="stat"><div class="k">Entry (ref)</div><div class="v">{_fmt(setup.entry_ref)}</div></div>
+        <div class="stat"><div class="k">{entry_label}</div><div class="v">{_fmt(setup.entry_ref)}</div></div>
         <div class="stat"><div class="k">Stop loss</div><div class="v">{_fmt(setup.sl)}</div></div>
         <div class="stat"><div class="k">Take profit</div><div class="v">{_fmt(setup.tp)}</div></div>
-        <div class="stat"><div class="k">RR</div><div class="v">{setup.rr:.2f}</div></div>
+        <div class="stat"><div class="k">RR</div><div class="v">{rr_line}</div></div>
         <div class="stat"><div class="k">Jarak SL</div><div class="v">{_fmt(setup.risk_dist)}</div></div>
       </div>
       <div class="grid" style="margin-top:12px">
@@ -341,6 +352,7 @@ def render(brief: Brief) -> str:
 
   <h2>Setup di bar terakhir</h2>
   {setups or '<div class="card"><em>Tidak ada strategi yang memberi sinyal.</em></div>'}
+  {_ENTRY_NOTE if setups else ""}
 
   <h2>Level kunci</h2>
   {_levels_table(brief.levels)}

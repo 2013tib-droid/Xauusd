@@ -172,6 +172,12 @@ def _stop_terbatas(t):
     return t.arah * (Fraction(str(t.entry)) - Fraction(str(t.sl))) > 0
 
 
+def rr_nyata(t):
+    """RR trade dari entry, SL dan TP di jurnal (§5). None bila SL tidak ada atau di sisi yang salah."""
+    jarak_sl = t.arah * (t.entry - t.sl)
+    return t.arah * (t.tp - t.entry) / jarak_sl if jarak_sl > 0 else None
+
+
 def _reconcile(t):
     """Risiko stop dan P&L dari fill serta biaya USD, dengan aritmetika rasional.
 
@@ -254,12 +260,11 @@ def audit(trades, *, tahap, equity_awal=None, spek_lot=None):
         if t.exit_time is not None and abs(Fraction(str(t.hasil_r)) - hasil) > Fraction(1, 100):
             p.append("hasil_r tidak cocok dengan P&L dan risiko yang dihitung dari fill")
         # §3.4 dan §3.1: SL wajib, di sisi yang benar; §5 RR minimum.
-        jarak_sl = t.arah * (t.entry - t.sl)
-        jarak_tp = t.arah * (t.tp - t.entry)
-        if jarak_sl <= 0:
+        rr = rr_nyata(t)
+        if rr is None:
             p.append("§3.4 SL tidak ada atau di sisi yang salah")
-        elif jarak_tp / jarak_sl < MIN_RR - 1e-9:
-            p.append(f"§5 RR {jarak_tp / jarak_sl:.2f} < {MIN_RR}")
+        elif rr < MIN_RR - 1e-9:
+            p.append(f"§5 RR {rr:.2f} < {MIN_RR}")
         # §4: bias berlawanan -> hanya smc.
         if t.bias_h4 != t.bias_h1 and t.strategi != "smc":
             p.append("§4 bias H4/H1 tidak searah, hanya smc yang boleh")
