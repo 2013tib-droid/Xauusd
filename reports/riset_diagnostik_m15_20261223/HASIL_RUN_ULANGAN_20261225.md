@@ -165,8 +165,9 @@ bukan oleh log ini sendiri.
 | trend | 33 trade, PF 0,82, E −0,025R | 152 trade, PF 0,50, E −0,282R |
 | smc | 51 trade, PF 0,39, E −0,262R | identik |
 
-Jumlah trade breakout dan trend naik karena perbaikan TP dari harga entry ([#209](https://github.com/2013tib-droid/Xauusd/pull/209))
-dan batas gap ([#214](https://github.com/2013tib-droid/Xauusd/pull/214)). Expectancy trend memburuk pada sampel yang lebih besar.
+Jumlah trade breakout dan trend naik karena perbaikan TP dari harga entry ([#209](https://github.com/2013tib-droid/Xauusd/pull/209)).
+Batas gap ([#214](https://github.com/2013tib-droid/Xauusd/pull/214)) hanya bisa melewatkan setup, di run ini 2 setup trend per skenario (§3).
+Expectancy trend memburuk pada sampel yang lebih besar.
 Angka ini tidak dipakai untuk memilih strategi atau parameter.
 
 ## 8. Catatan
