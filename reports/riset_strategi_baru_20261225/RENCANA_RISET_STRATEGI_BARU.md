@@ -1,6 +1,6 @@
 # Rencana riset strategi baru XAUUSD M15
 
-25 Des 2026 · Status: **DRAFT, belum dikunci** · [review IQA atas `b8c9837`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817): PASS WITH CONDITIONS, syarat W1–W7 sudah dikerjakan · menunggu review ulang IQA oleh sesi lain, lalu izin owner · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
+25 Des 2026 · Status: **DRAFT, belum dikunci** · [review IQA atas `b8c9837`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817): PASS WITH CONDITIONS, W1–W7 sudah dikerjakan · [review ulang atas `659504c`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8065972466): PASS WITH CONDITIONS, K1–K6 sudah dikerjakan · menunggu pemeriksaan singkat atas K1–K6 oleh sesi lain, lalu izin owner · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
 
 **Keputusan owner 25 Des 2026** (disampaikan di sesi kerja, dicatat di sini):
 
@@ -21,7 +21,7 @@
 
 **Berkas Myfxbook: belum dibaca.** Berkas itu tidak ada di repo dan tidak bisa dibuka dari sesi penyusun. Tidak ada isinya yang dipakai atau ditebak di sini. Periode akunnya dicatat dari jawaban owner ([§3.3](#33-seberapa-bersih-data-ini)).
 
-**Isi singkat.** Hanya ada satu hipotesis: **H1**, pembalikan sesudah lelang emas London sore, dengan satu varian (H1-T6) yang baru dijalankan bila H1 lolos penemuan. H2 dan H3 **dicoret owner** 25 Des 2026 sebelum ada data yang dibuka ([§2.4](#24-h2--dicoret), [§2.5](#25-h3--dicoret)). Paling banyak ada 2 run penemuan, 1 run validasi dan 1 run holdout, dan ulangan hanya mungkin bila ada bug yang terbukti ([§4.2](#42-batas-percobaan)). **Bila H1 gagal, riset ini berhenti.** Dasar H1 di emas lemah dan peluang gagalnya besar. Itu hasil yang sah.
+**Isi singkat.** Hanya ada satu hipotesis: **H1**, pembalikan sesudah lelang emas London sore, dengan satu varian (H1-T6) yang baru dijalankan bila H1 lolos penemuan. H2 dan H3 **dicoret owner** 25 Des 2026 sebelum ada data yang dibuka ([§2.4](#24-h2--dicoret), [§2.5](#25-h3--dicoret)). Paling banyak ada 2 run penemuan, 1 run validasi dan 1 run holdout, dan sesudah angkanya terlihat, ulangan hanya mungkin bila ada bug yang terbukti ([§4.2](#42-batas-percobaan)). **Bila H1 gagal, riset ini berhenti.** Dasar H1 di emas lemah dan peluang gagalnya besar. Itu hasil yang sah.
 
 **Keputusan owner 25 Des 2026 atas usulan di dokumen ini:**
 
@@ -47,7 +47,22 @@ Ini menetapkan angka di [§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum) d
 | W5 dan W6, H3 dan H2 | [§2.4](#24-h2--dicoret) dan [§2.5](#25-h3--dicoret) |
 | W7, status #217 | [§1](#1-pelajaran-dari-208-dan-217) |
 
-Aturan baru di W2–W4 ditulis sesudah review pertama, jadi belum pernah direview. **Yang masih perlu sebelum dokumen dikunci:** review ulang IQA oleh sesi lain, lalu izin tertulis owner yang menyebut SHA.
+**[Review ulang IQA](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8065972466) atas `659504c`: PASS WITH CONDITIONS.** Enam syaratnya dikerjakan di sini:
+
+| Syarat | Dikerjakan di |
+|---|---|
+| K1 dan K2, hitungan run dan ulangan | [§4.2](#42-batas-percobaan) |
+| K3, jam pidato dan kesaksian Ketua Fed | [§2.1](#21-aturan-bersama), "Blackout §7" |
+| K4, bar 16.45 London yang hilang | [§2.1](#21-aturan-bersama), "Bila data atau jamnya tidak biasa" |
+| K5, kalimat lama tentang bias | [§2.2](#22-hipotesis-utama-h0-diisi-h1), baris Filter |
+| K6, izin unduh U3 | [§6](#6-urutan-izin), langkah 2b |
+
+**[Keputusan owner 25 Des 2026](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066101543) atas review ulang:**
+
+1. Bila bar 23.45 WIB hilang dari data, posisi ditutup di open bar pertama sesudahnya, ditandai `tutup_terlambat`, dan jumlahnya dilaporkan. Batas 23.45 WIB selain itu tidak berubah.
+2. Hari berbias netral, libur AS (termasuk tutup lebih awal) dan hari yang bentrok dengan blackout §7 dilewati.
+
+Keputusan ini bukan izin mengunci dokumen, menulis kode, mengunduh data atau menjalankan run. **Yang masih perlu sebelum dokumen dikunci:** pemeriksaan singkat atas perubahan K1–K6 oleh sesi yang bukan penulisnya, lalu izin tertulis owner yang menyebut SHA.
 
 ## 1. Pelajaran dari #208 dan #217
 
@@ -122,7 +137,8 @@ Berlaku untuk H1 dan H1-T6, dan dikunci bersama dokumen ini.
 | Bar entry 15.15 London tidak ada | Tidak ada trade. Entry **tidak** pindah ke bar berikutnya, walaupun engine sekarang memakai baris data berikutnya. |
 | SL sudah terlewati di open bar entry | Tidak ada trade, sama dengan `plan_entry`. |
 | Ada bar yang hilang saat posisi terbuka | Posisi tetap terbuka dengan SL dan TP yang sama, dan diperiksa lagi di bar berikutnya yang ada. |
-| Bar 23.45 WIB tidak ada, padahal hari itu tidak ada di daftar libur | Ditutup di open bar pertama yang ada sesudahnya, dengan slippage. Trade tetap dihitung, ditandai `tutup_terlambat`, dan jumlahnya dilaporkan. Harga sebelum 23.45 tidak dipakai, karena saat itu belum diketahui bahwa bar-nya akan hilang. |
+| Bar 23.45 WIB tidak ada, padahal hari itu tidak ada di daftar libur | Ditutup di open bar pertama yang ada sesudahnya, dengan slippage. Trade tetap dihitung, ditandai `tutup_terlambat`, dan jumlahnya dilaporkan. Harga sebelum 23.45 tidak dipakai, karena saat itu belum diketahui bahwa bar-nya akan hilang. Pengecualian ini disetujui owner 25 Des. |
+| H1-T6: bar 16.45 London tidak ada | Aturannya sama: ditutup di open bar pertama yang ada sesudahnya, dengan slippage, ditandai dan dilaporkan. Batas 23.45 WIB tetap berlaku. |
 | Data tahap habis saat posisi terbuka | Ditutup di close bar terakhir, sama dengan engine. |
 | Minggu ketika DST AS dan Inggris berbeda | Jam London yang dipakai, jadi entry tetap 15.15 London (22.15 WIB, 11.15 New York). Tidak ada penyesuaian lain. |
 | Nilai tepat di ambang | \|M\| tepat 0,25 × ATR diterima, dan gap tepat 0,3 × ATR diterima. Semua perbandingan memakai angka yang belum dibulatkan. |
@@ -147,11 +163,11 @@ SL baru pindah ke breakeven sesudah bar tutup, jadi berlaku mulai bar berikutnya
 |---|---|---|
 | CPI, NFP, PPI, Retail Sales, PCE | **Jam rilis yang sebenarnya**, dari kalender resmi BLS, Census dan BEA | Biasanya 08.30 New York dan sudah lewat. PCE kadang terbit pukul 10.00, misalnya [Rabu 27 Nov 2024](https://www.bea.gov/news/2024/personal-income-and-outlays-october-2024). Blackout-nya berakhir 10.15, tepat di jam entry, jadi **hari itu dilewati**. |
 | FOMC | Tanggal dan jam dari situs Fed | Pukul 14.00 New York tidak bertabrakan. Sebagian pernyataan sekitar 2011–2012 terbit lebih awal, dan hari yang bertabrakan dilewati. |
-| Pidato dan kesaksian Ketua Fed | Kalender dan arsip di situs Fed | Dilewati bila jamnya bertabrakan. Bila tanggalnya ada tetapi jamnya tidak tercatat, hari itu **juga dilewati**. |
+| Pidato dan kesaksian Ketua Fed | Kalender dan arsip di situs Fed | Blackout dihitung dari **jam mulai** acara: 15 menit sebelum sampai 15 menit sesudahnya. Dilewati bila bertabrakan. Bila tanggalnya ada tetapi jam mulainya tidak tercatat, hari itu **juga dilewati**. |
 
-- Yang dilewati hanya acara yang sudah diumumkan sebelum hari itu. Acara mendadak tidak dilewati, karena saat itu owner juga tidak akan mengetahuinya. Jumlahnya dilaporkan.
+- Acara mendadak tidak dilewati, karena saat itu owner juga tidak akan mengetahuinya. Acara dianggap mendadak hanya bila sumber resmi menunjukkan bahwa acara itu baru diumumkan di hari yang sama. **Bila tidak jelas kapan diumumkan, acara dianggap sudah diumumkan**, jadi harinya dilewati bila bertabrakan. Jumlah keduanya dilaporkan.
 - Daftar ini disusun dan dikunci di PR kode, tanpa melihat data harga. Jumlah hari yang dilewati dilaporkan ke owner **sebelum** izin run.
-- **Sisa celah:** tanggal pidato lama bisa tidak lengkap, dan hal itu disebut di laporan. ISM dan rilis lain pukul 10.00 New York tidak ada di daftar §7, jadi harinya tidak dilewati.
+- **Sisa celah:** pidato, kesaksian dan tanya jawabnya bisa masih berjalan sesudah blackout berakhir. Contohnya, kesaksian yang mulai 09.30 New York hanya memblokir sampai 09.45, jadi H1 tetap bisa masuk pukul 10.15. Hasil H1 bisa lebih optimis karena itu. Tanggal pidato lama juga bisa tidak lengkap. Keduanya disebut di laporan. ISM dan rilis lain pukul 10.00 New York tidak ada di daftar §7, jadi harinya tidak dilewati.
 
 ### 2.2 Hipotesis utama (H0) diisi H1
 
@@ -175,7 +191,7 @@ Batas pencarian ini: studi di tabel hanya dibaca dari abstrak dan ringkasan penc
 |---|---|---|---|
 | Pemicu | Close menembus range 8 bar yang sempit, dengan body dan range candle besar | Harga menyentuh zona EMA 20–50, lalu muncul pin bar atau engulfing | Jam lelang 15.00 London, sesudah harga terdorong selama satu jam |
 | Arah | Mengikuti tembusan | Mengikuti tren TF H4 dan TF H1 | **Melawan** dorongan, tidak mengikuti tren |
-| Filter | Bias TF H1, jarak ke high/low hari itu, jam 14.00–15.30 dan 19.30–21.00 WIB | TF H4 dan TF H1 searah, ADX ≥ 20, struktur utuh, sesi London dan NY | TF H4 dan TF H1 tidak berlawanan, Senin–Kamis, satu jam tetap |
+| Filter | Bias TF H1, jarak ke high/low hari itu, jam 14.00–15.30 dan 19.30–21.00 WIB | TF H4 dan TF H1 searah, ADX ≥ 20, struktur utuh, sesi London dan NY | TF H4 dan TF H1 sama dan tidak netral, Senin–Kamis, satu jam tetap |
 | SL | Sisi lain range + 0,3 × ATR | Swing terakhir + 0,3 × ATR | Minimal 1,5 × ATR, atau ujung harga sekitar lelang + 0,3 × ATR |
 | TP | 1,5R | 1,5R atau swing sebelumnya, yang lebih jauh | 1,5R |
 | Exit lain | Harga kembali ke dalam range, 12 bar | Close menembus EMA 50, 12 bar | 23.45 WIB |
@@ -361,20 +377,23 @@ Jadi hipotesis bisa gagal di penemuan terutama karena biaya. Itu tetap dihitung 
 | Hipotesis pengganti | Tidak ada di rencana ini. Ide baru butuh dokumen dan izin baru. |
 | Semua gagal | Riset strategi berhenti (opsi A di #218), sampai owner memutuskan lain. |
 
-**Run rusak dan ulangan.** Yang menentukan adalah apakah angka hasil **sudah terlihat** oleh siapa pun. Angka hasil berarti jumlah trade, PF, drawdown, expectancy, atau daftar trade.
+**Run rusak dan ulangan.** Yang menentukan adalah apakah angka hasil **sudah terlihat** oleh siapa pun. Angka hasil berarti **semua keluaran kinerja**, termasuk jumlah dan daftar trade, setup yang terlewat, win rate, laba/rugi, equity, PF, drawdown dan expectancy. **Bila ragu, angka dianggap sudah terlihat.**
 
 | Keadaan | Yang boleh dilakukan |
 |---|---|
-| Run berhenti **sebelum** ada angka yang terlihat | Boleh diulang satu kali dengan SHA kode dan data yang sama, tanpa izin baru, dan dicatat. Bila berhenti lagi, lapor ke owner. |
-| Angka penemuan atau validasi **sudah** terlihat | Tidak diulang, kecuali IQA dari sesi lain membuktikan ada bug: kode atau data tidak sesuai aturan yang sudah dikunci. Ulangan butuh **izin tertulis owner yang baru** dengan SHA baru, dan dicatat sebagai **percobaan tambahan**. Paling banyak satu kali per run. Validasi hanya boleh diulang bila bug itu tidak menyentuh hasil penemuan. |
+| Run berhenti **sebelum** ada angka yang terlihat | Boleh diulang satu kali dengan SHA kode dan data yang sama, tanpa izin baru, dan dicatat. Berlaku di semua tahap, termasuk holdout. Run yang berhenti ini **tidak masuk hitungan batas**, karena tidak ada hasil yang terlihat. Bila berhenti lagi, tidak dijalankan lagi tanpa izin tertulis owner yang baru. |
+| Angka penemuan atau validasi **sudah** terlihat | Tidak diulang, kecuali IQA dari sesi lain membuktikan ada bug: kode atau data tidak sesuai aturan yang sudah dikunci. Ulangan butuh **izin tertulis owner yang baru** dengan SHA baru, dan dicatat sebagai **percobaan tambahan**. Paling banyak satu kali per run. Validasi hanya boleh diulang bila bug itu tidak menyentuh hasil penemuan **dan holdout belum dibuka**. |
 | Angka holdout **sudah** terlihat | **Tidak pernah diulang.** Bila terbukti ada bug, hasilnya tidak sah dan strateginya tidak lolos di rencana ini. |
 | Bug yang menyentuh hasil penemuan ditemukan sesudah validasi atau holdout dibuka | Penemuan tidak diulang. Hasilnya tidak sah dan strateginya ditutup. |
-| Bug H1 ditemukan sesudah H1-T6 jalan, sebelum validasi | Hasil keduanya tidak sah. Urutannya dimulai lagi dari H1 dengan izin baru, dan keduanya dihitung sebagai percobaan tambahan. |
+| Bug yang menyentuh hasil validasi ditemukan sesudah holdout dibuka | Validasi tidak diulang. Hasilnya tidak sah dan strateginya ditutup. |
+| Bug H1 ditemukan sesudah H1-T6 jalan, sebelum validasi | Hasil keduanya tidak sah. Urutannya dimulai lagi dari H1 dengan izin baru, dan keduanya dihitung sebagai percobaan tambahan. Ini hanya boleh bila H1 dan H1-T6 belum pernah diulang karena bug. |
+| Jatah ulangan karena bug sudah habis, lalu ditemukan bug lagi | Tidak ada ulangan. Hasilnya tidak sah dan **riset berhenti**. |
 
+- Satu tahap dianggap **dibuka** sejak run pertamanya dimulai, walaupun run itu berhenti tanpa angka.
 - Perbaikan bug hanya menyesuaikan kode dengan aturan yang dikunci. Aturannya sendiri tidak boleh diubah.
 - Review sesudah run sama ketatnya untuk hasil lolos dan gagal, dan daftar periksanya ditetapkan di PR kode.
 - `--verify` hanya mencocokkan hasil dengan SHA yang sama. Itu pemeriksaan, bukan run baru, dan tidak boleh menghasilkan angka yang berbeda.
-- **Batas mutlak termasuk ulangan karena bug:** 4 run penemuan, 2 validasi dan 1 holdout. Tanpa bug yang terbukti, batasnya tetap 2, 1 dan 1.
+- **Batas mutlak termasuk ulangan karena bug:** 4 run penemuan, 2 validasi dan 1 holdout. Tanpa bug yang terbukti, batasnya tetap 2, 1 dan 1. Yang dihitung adalah run yang angkanya terlihat.
 
 **Kenapa jumlahnya dibatasi.** Untuk strategi tanpa edge (rata-rata 0R sesudah biaya, simpangan 1,1R, 200 trade), peluang E > 0,15R muncul karena kebetulan:
 
@@ -474,8 +493,9 @@ Tiap langkah menunggu langkah sebelumnya. Persetujuan satu langkah bukan izin un
 
 | # | Langkah | Oleh |
 |---|---|---|
-| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis. [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) atas `b8c9837`: PASS WITH CONDITIONS. W1–W7 sudah dikerjakan. **Belum selesai:** review ulang atas perubahannya, oleh sesi yang bukan reviewer pertama. | IQA, sesi lain |
+| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis. [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) atas `b8c9837`: PASS WITH CONDITIONS. [Review ulang](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8065972466) atas `659504c`: PASS WITH CONDITIONS. W1–W7 dan K1–K6 sudah dikerjakan. **Belum selesai:** pemeriksaan singkat atas perubahan K1–K6. | IQA, sesi lain |
 | 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Konfirmasi §3.3: **sudah dijawab 25 Des**. Masih perlu: izin tertulis yang menyebut SHA dokumen, sesudah langkah 1 selesai. Sejak itu aturan §2–§5 terkunci. | Owner |
+| 2b | Izin unduh **U3** (kalender, bukan data harga). Diperlukan sebelum PR kode dikunci. | Owner, lalu pelaksana |
 | 3 | PR kode dan tes dengan data sintetis, lalu review independen | Engineering, lalu IQA |
 | 4 | Laporan jumlah hari yang dilewati (§2.1) ke owner. Izin unduh U1, lalu `cekdata` dan pencatatan SHA-256 | Owner, lalu pelaksana |
 | 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk H1-T6 bila H1 lolos, masing-masing menyebut SHA kode dan data | Owner |
