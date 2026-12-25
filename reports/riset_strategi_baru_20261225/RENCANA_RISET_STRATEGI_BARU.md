@@ -23,11 +23,16 @@
 
 **Isi singkat.** Hipotesis utama (H0) diisi oleh **H1**, pembalikan sesudah lelang emas London sore. Tidak ditemukan pemicu lain yang beralasan untuk bentuk yang diminta owner ([§2.2](#22-hipotesis-utama-h0-diisi-h1)). H1 diuji lebih dulu. H2 dan H3 hanya diuji bila H1 gagal di tahap penemuan. Paling banyak ada 3 run penemuan, 1 run validasi dan 1 run holdout. Peluang semuanya gagal cukup besar, dan itu hasil yang sah.
 
-**Yang diputuskan owner sebelum dokumen ini dikunci:**
+**Keputusan owner 25 Des 2026 atas usulan di dokumen ini:**
 
-1. Risiko per trade dan ukuran akun. Usulan: **0,5% dan $10.000** ([§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum)).
-2. Batas "hari yang sama". Usulan: semua posisi ditutup paling lambat **23.45 WIB** ([§2.1](#21-aturan-bersama)).
-3. Konfirmasi apakah hasil backtest 2023–2026 pernah dilihat, dan periode akun di berkas Myfxbook ([§3.3](#33-seberapa-bersih-data-ini)).
+> Setuju risiko 0,5%, akun $10.000, dan tutup paling lambat 23.45 WIB
+
+Ini menetapkan angka di [§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum) dan batas jam di [§2.1](#21-aturan-bersama). Persetujuan ini **belum mengunci dokumen** dan bukan izin kode, unduhan atau run ([§6](#6-urutan-izin)).
+
+**Yang masih perlu dari owner sebelum dokumen dikunci** ([§3.3](#33-seberapa-bersih-data-ini)):
+
+1. Konfirmasi apakah hasil backtest 2023–2026 pernah dilihat.
+2. Periode akun di berkas Myfxbook.
 
 ## 1. Pelajaran dari #208 dan #217
 
@@ -161,7 +166,7 @@ S01–S05 juga memakai SL 1,5 × ATR, dengan target 2R dan batas tahan 120 menit
 
 **Akibat batas 23.45 WIB.** Batas ini selalu datang sebelum 12 bar. H1 paling lama terbuka 10 bar di musim panas (2,5 jam) dan 6 bar di musim dingin (1,5 jam). Di musim dingin TP lebih sulit tercapai, dan lebih banyak trade akan berakhir di jam tutup.
 
-**Perlu dipastikan owner.** TRADING_PLAN §2 menyebut 23.00–07.00 WIB zona terlarang. Di sini, seperti di engine sekarang, itu dibaca sebagai larangan **membuka** posisi. Bila owner juga melarang posisi terbuka sesudah 23.00, H1 hanya punya 3 bar di musim dingin dan sebaiknya dicoret sekarang. Riset lalu mulai dari H2 dan H3 (langkah 2b di §4.2). Jamnya tidak boleh digeser sesudah hasil terlihat.
+**Diputuskan owner 25 Des.** TRADING_PLAN §2 menyebut 23.00–07.00 WIB zona terlarang. Di sini, seperti di engine sekarang, itu dibaca sebagai larangan **membuka** posisi. Owner menyetujui batas 23.45 WIB, jadi posisi H1 yang sudah terbuka boleh melewati 23.00 dan H1 tetap diuji. Ini hanya berlaku untuk riset ini, dan TRADING_PLAN tidak berubah. Jamnya tidak boleh digeser sesudah hasil terlihat.
 
 **Varian H1-T6.** Sama persis dengan H1, tetapi ditutup sesudah **6 bar** (1,5 jam). Alasannya, bila harga terdorong karena persediaan dealer, pembalikannya seharusnya cepat. Di musim dingin hasilnya hampir sama dengan H1, jadi yang diuji praktis hanya musim panas. Kapan varian ini boleh dijalankan diatur di [§4.2](#42-batas-percobaan).
 
@@ -355,14 +360,14 @@ Diisi sebelum dan sesudah tiap run. Baris tidak boleh dihapus.
 
 **Diputuskan sebelum run, berlaku sama untuk semua hipotesis dan tahap, dan tidak diganti sesudah hasil terlihat.** Setup yang tidak terjangkau dilewati.
 
-### 5.1 Risiko per trade: diusulkan 0,5%
+### 5.1 Risiko per trade: 0,5%
 
 Peluang max drawdown melewati 15%, dari simulasi acak **tanpa data harga** dan tanpa memakai hasil #208 atau #217:
 
 | Risiko per trade | E 0,15R, 10 tahun | E 0,15R, 2 tahun | Tanpa edge (0R), 10 tahun | Tanpa edge (0R), 2 tahun | Rugi 0,1R per trade, 2 tahun |
 |---|---|---|---|---|---|
 | 0,25% | < 1% | < 1% | 7% | < 1% | < 1% |
-| **0,5% (diusulkan)** | **< 1%** | **< 1%** | **54%** | **2%** | **23%** |
+| **0,5% (dipilih)** | **< 1%** | **< 1%** | **54%** | **2%** | **23%** |
 | 0,75% | 3% | < 1% | 85% | 17% | 63% |
 | 1% | 15% | 2% | 97% | 36% | 82% |
 
@@ -405,20 +410,20 @@ SL terbesar yang masih muat pada risiko 0,5%:
 |---|---|---|---|
 | **A. $1.000, lot minimum 0,01** | $4,79 | $2,04 | Sesuai modal sekarang, tetapi pada ATR $8–14 **semua setup terlewat**. Holdout hampir pasti gagal karena jumlah trade. |
 | **B. $5.000, lot minimum 0,01** | $24,79 | $11,04 | Muat saat normal bila ATR sampai sekitar $16. Begitu DD 10%, setup dengan ATR di atas sekitar $7 terlewat, sehingga equity sulit pulih dan 200 trade kemungkinan tidak tercapai. |
-| **B2. $10.000, lot minimum 0,01** (disarankan) | $49,79 | $22,29 | Menampung SL yang sama dengan pilihan B lama pada risiko 1%. Saat DD 10%, SL dasar pada ATR $8–14 masih muat, tetapi sebagian SL yang lebih lebar terlewat. |
+| **B2. $10.000, lot minimum 0,01** (dipilih) | $49,79 | $22,29 | Menampung SL yang sama dengan pilihan B lama pada risiko 1%. Saat DD 10%, SL dasar pada ATR $8–14 masih muat, tetapi sebagian SL yang lebih lebar terlewat. |
 | C. $1.000 di akun micro | ± $49,79 | ± $22,29 | Paling cocok untuk modal kecil. Angkanya memakai [spesifikasi sementara](../XAUUSD_OWNER_EXECUTION_20261209.md) (minimum 0,1 oz) yang belum terbukti, dan akun ini tidak tersedia di portal XM owner. |
 
-**Rekomendasi: risiko 0,5% dengan akun $10.000 (B2).** Tujuannya menguji ide tanpa terganggu lot minimum. Konsekuensinya:
+**Yang dipakai: risiko 0,5% dengan akun $10.000 (B2).** Tujuannya menguji ide tanpa terganggu lot minimum. Konsekuensinya:
 
 - **Kalau lolos, hasilnya tidak berlaku untuk akun $1.000.** Dengan 0,01 lot dan SL $12–21, risiko 0,5% butuh modal $2.441–4.241, dan sekitar dua kalinya supaya partial jalan atau saat risiko dipotong. Pilihan lain adalah akun micro yang sudah terbukti.
 - Ini tidak meminta owner menyetor dana.
-- B dan B2 di luar tangga modal riset yang ada, yang berhenti di $2.000 ([Amandemen 01](../XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md)), jadi perlu keputusan baru.
+- B dan B2 di luar tangga modal riset yang ada, yang berhenti di $2.000 ([Amandemen 01](../XAUUSD_SMALL_CAPITAL_PREREG_AMENDMENT_01.md)). Keputusan owner di bawah membolehkan B2 khusus untuk riset ini.
 
-**Jawaban owner**
+**Jawaban owner, 25 Des 2026**
 
-- Risiko per trade: ☐ 0,5% · ☐ lain, paling tinggi 1%: ____
-- Ukuran akun: ☐ A, $1.000 · ☐ B, $5.000 · ☐ B2, $10.000 · ☐ C, tunggu akun micro terbukti
-- Tutup paling lambat 23.45 WIB: ☐ ya · ☐ tidak, coret H1
+- Risiko per trade: ☑ **0,5%**
+- Ukuran akun: ☑ **B2, $10.000**
+- Tutup paling lambat 23.45 WIB: ☑ **ya**
 
 ## 6. Urutan izin
 
@@ -427,7 +432,7 @@ Tiap langkah menunggu langkah sebelumnya. Persetujuan satu langkah bukan izin un
 | # | Langkah | Oleh |
 |---|---|---|
 | 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis | IQA, sesi lain |
-| 2 | Pilih risiko dan ukuran akun (§5), setujui batas 23.45 WIB, jawab konfirmasi §3.3, lalu izin tertulis yang menyebut SHA dokumen. Sejak itu aturan §2–§5 terkunci. | Owner |
+| 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Masih perlu: jawaban konfirmasi §3.3, lalu izin tertulis yang menyebut SHA dokumen. Sejak itu aturan §2–§5 terkunci. | Owner |
 | 3 | PR kode dan tes dengan data sintetis, lalu review independen | Engineering, lalu IQA |
 | 4 | Izin unduh U1 (U2 hanya bila H1 gagal), lalu `cekdata` dan pencatatan SHA-256 | Owner, lalu pelaksana |
 | 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk langkah 2a atau 2b di §4.2, masing-masing menyebut SHA kode dan data | Owner |
