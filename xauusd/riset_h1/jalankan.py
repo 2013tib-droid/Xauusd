@@ -9,7 +9,7 @@ itu; ia hanya menolak bila SHA-nya tidak cocok. Tidak ada opsi untuk mengubah pa
 atau akun, dan tidak ada opsi untuk melewati penolakan.
 
 Ditolak bila: SHA kode atau data berbeda, `xauusd/` punya perubahan lokal, kalender tidak ada atau tidak
-lengkap, urutan atau jatah run §4.2 dilanggar, ada bar di luar tahap, atau `cekdata` memberi
+lengkap, urutan atau jatah run §4.2 dilanggar, ada bar di luar tahap, berkas tidak menutup seluruh tahap, atau `cekdata` memberi
 JANGAN LANJUT. Angka hasil baru ditampilkan sesudah manifest lengkap tersimpan.
 
 Pencatatan resmi jumlah percobaan tetap tabel §4.3 rencana, bukan folder hasil.
@@ -33,13 +33,14 @@ from ..engine import Backtest, Config
 from ..konsol import amankan
 from . import kalender as kal
 from .strategi import STRATEGI
-from .tahap import TAHAP, Ditolak, Tahap, periksa_bar, periksa_urutan
+from .tahap import TAHAP, Ditolak, Tahap, periksa_bar, periksa_lengkap, periksa_urutan
 
 SCHEMA = "xauusd-riset-h1/1"
 SELESAI = "SELESAI"
 PENENTU = "biaya_stress"
 REZIM_LELANG = pd.Timestamp("2015-03-20", tz="UTC")  # LBMA Gold Price menggantikan London Fix
-HASIL = Path("data/diagnostics/riset_h1")
+# Tetap di repo ini dari folder mana pun perintah dijalankan, supaya jatah run tidak bisa dilewati (§4.2).
+HASIL = Path(__file__).resolve().parents[2] / "data" / "diagnostics" / "riset_h1"
 
 
 def konfigurasi() -> Config:
@@ -63,6 +64,14 @@ def _segmen(trades: pd.DataFrame, kunci) -> dict:
     return out
 
 
+def _bar_entry_hilang(bt: Backtest) -> int:
+    """Setup yang bar 15.15-nya tidak ada. Dihitung dari sinyal, karena engine tidak mencatatnya bila bar
+    berikutnya sudah di luar sesi. Sinyal di bar terakhir berkas bukan bar hilang, melainkan data habis."""
+    entry = bt.signals["entry_at"].to_numpy()[:-1]
+    berikut = bt.signals.index.as_unit("ms").asi8[1:]
+    return int(((bt.signals["side"].to_numpy()[:-1] != 0) & (berikut != entry)).sum())
+
+
 def uji(df: pd.DataFrame, strategi: str, tahap: Tahap, kalender: kal.Kalender) -> tuple[dict, dict, dict]:
     """(hasil, angka mentah skenario penentu, tabel untuk review). Murni: tidak membaca atau menulis berkas."""
     periksa_bar(df.index, tahap)
@@ -74,7 +83,7 @@ def uji(df: pd.DataFrame, strategi: str, tahap: Tahap, kalender: kal.Kalender) -
         bt = Backtest(df, strat, cfg).run()
         t = bt.trades_frame()
         ringkasan = metrics.summarise(t, bt.equity_curve, cfg.initial_equity, cfg.timeframe_minutes)
-        dilewati = {"bar_entry_1515_hilang": bt.skipped_entry_time, "gap": bt.skipped_gap,
+        dilewati = {"bar_entry_1515_hilang": _bar_entry_hilang(bt), "gap": bt.skipped_gap,
                     "sl_sudah_terlewati_atau_rr": bt.skipped_rr, "lot_minimum": bt.skipped_undersized}
         # Sinyal yang tidak sampai ke titik entry; engine tidak menghitungnya sendiri.
         dilewati["batas_rugi_posisi_terbuka_atau_data_habis"] = (
@@ -107,6 +116,7 @@ def _muat(data: Path, source_tz: str, tahap: Tahap, sekarang: pd.Timestamp) -> t
     stats: dict = {}
     df = load_csv(data, source_tz=source_tz, stats=stats)
     periksa_bar(df.index, tahap)
+    periksa_lengkap(df.index, tahap)
     temuan, tf = cekdata.periksa(data, source_tz, sekarang)
     cek = {"now_utc": str(sekarang.date()),
            "temuan": [{"level": t.level, "judul": t.judul, "detail": t.detail} for t in temuan]}
@@ -181,7 +191,7 @@ def _jejak(folder: Path, sha_kode: str, sha_data: str) -> str:
 
 
 def jalankan(data: Path, source_tz: str, strategi: str, tahap: str, *, izin: str, sha_kode: str, sha_data: str,
-             sebelumnya=(), out: Path = HASIL) -> tuple[dict, Path]:
+             sebelumnya=()) -> tuple[dict, Path]:
     if not re.fullmatch(r"https://github\.com/2013tib-droid/Xauusd/\S+#\S+", izin or ""):
         raise Ditolak("--izin harus tautan ke komentar izin owner di repo ini")
     kode = _periksa_kode(sha_kode)
@@ -191,7 +201,7 @@ def jalankan(data: Path, source_tz: str, strategi: str, tahap: str, *, izin: str
     kalender.periksa_cakupan(t.mulai.date(), t.akhir.date())
     lama, catatan = _sebelumnya(sebelumnya, sha_data, tahap)
     periksa_urutan(strategi, tahap, lama)
-    folder = out / f"{strategi}_{tahap}"
+    folder = HASIL / f"{strategi}_{tahap}"
     jejak = _jejak(folder, sha_kode, sha_data)
 
     sekarang = pd.Timestamp.now(tz="UTC").floor("D")
@@ -275,7 +285,6 @@ def main(argv=None) -> int:
     ap.add_argument("--sha-data")
     ap.add_argument("--sebelumnya", action="append", default=[],
                     help="manifest run sebelumnya yang disyaratkan §4.2; boleh diulang")
-    ap.add_argument("--out", type=Path, default=HASIL)
     a = ap.parse_args(argv)
     try:
         if not a.data.is_file():
@@ -289,7 +298,7 @@ def main(argv=None) -> int:
         if kurang:
             ap.error(f"wajib diisi: {', '.join(kurang)}")
         m, folder = jalankan(a.data, a.source_tz, a.strategi, a.tahap, izin=a.izin, sha_kode=a.sha_kode,
-                             sha_data=a.sha_data, sebelumnya=a.sebelumnya, out=a.out)
+                             sha_data=a.sha_data, sebelumnya=a.sebelumnya)
     except (Ditolak, kal.KalenderTidakSah) as exc:
         print(f"DITOLAK: {exc}", file=sys.stderr)
         return 1

@@ -8,6 +8,7 @@ from fractions import Fraction
 import pandas as pd
 
 PEMANASAN = pd.Timedelta(days=30)
+TOLERANSI_UJUNG = pd.Timedelta(days=4)  # libur tahun baru yang menempel ke akhir pekan
 T6_MIN_SELISIH_R = Fraction(5, 100)
 
 
@@ -47,6 +48,16 @@ def periksa_bar(index: pd.DatetimeIndex, tahap: Tahap) -> None:
         raise Ditolak(
             f"{len(luar)} bar di luar tahap {tahap.nama} ({tahap.mulai.date()} s.d. sebelum "
             f"{tahap.akhir.date()} UTC), dari {luar[0]} sampai {luar[-1]}. Berkas harus hanya berisi tahap ini.")
+
+
+def periksa_lengkap(index: pd.DatetimeIndex, tahap: Tahap) -> None:
+    """Berkas harus menutup tahap dari awal sampai akhir. Bila mulai di tengah, masa pemanasan dianggap
+    sudah lewat dan trade muncul sebelum EMA dan ATR matang; bila habis lebih awal, tahapnya diuji sebagian."""
+    if not len(index) or index[0] >= tahap.mulai + TOLERANSI_UJUNG or index[-1] < tahap.akhir - TOLERANSI_UJUNG:
+        isi = f"{index[0]} sampai {index[-1]}" if len(index) else "kosong"
+        raise Ditolak(
+            f"berkas tidak menutup seluruh tahap {tahap.nama} ({tahap.mulai.date()} s.d. sebelum "
+            f"{tahap.akhir.date()} UTC, toleransi {TOLERANSI_UJUNG.days} hari di tiap ujung): isinya {isi}")
 
 
 def _eksak(teks: str) -> Fraction:
