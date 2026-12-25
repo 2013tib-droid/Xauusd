@@ -108,6 +108,8 @@ ringkas dalam **maksimal 4 kalimat**: ada setup atau tidak, arah dan levelnya,
 terjangkau atau tidak di lot minimum (kalau tidak: sebut risiko nyata di min lot),
 bertanda **lewati** atau tidak (RR di bawah 1,5 dari perkiraan entry),
 dan peringatan paling penting kalau ada.
+Kalau setup-nya boleh dipakai, sebut juga syarat di bagian **Saat entry**: rentang bid yang
+boleh, dan bahwa TP breakout dan trend dihitung ulang dari entry nyata.
 
 Jangan mengulang seluruh isi halaman dalam bentuk teks — halamannya sudah ada.
 
@@ -120,7 +122,10 @@ Jangan mengulang seluruh isi halaman dalam bentuk teks — halamannya sudah ada.
   itu fakta penting (§3.2), bukan detail yang disembunyikan. Jangan menyarankan
   memaksa min lot, mempersempit SL, atau menaikkan risiko supaya muat.
 - **Jangan menawarkan setup bertanda "lewati".** RR-nya di bawah 1,5 sesudah spread (§5).
-  Jangan menyarankan menggeser TP atau SL supaya angkanya muat.
+  Jangan menyarankan menggeser TP atau SL supaya angkanya muat. TP breakout dan trend yang
+  dihitung ulang dari entry nyata (bagian **Saat entry**) bukan penggeseran seperti itu.
+- **Jangan menyarankan entry di luar rentang bid** di bagian **Saat entry**, walaupun RR-nya
+  terlihat lebih bagus karena harga mendekati SL.
 - **Jangan pakai bar M15 yang belum close.** CLI sudah membuangnya otomatis; jangan
   pakai `--keep-forming-bar` kecuali user memintanya eksplisit.
 - **Jangan menaikkan risiko** di atas yang ada di rulebook karena "setup-nya bagus".

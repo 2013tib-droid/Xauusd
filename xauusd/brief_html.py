@@ -79,8 +79,8 @@ a { color: inherit; }
 
 
 _ENTRY_NOTE = """<div class="note">Entry adalah perkiraan: close bar terakhir, ditambah spread untuk BUY.
-  TP, RR dan lot dihitung dari situ. Kalau harga di MT5 sudah bergeser, hitung ulang RR sebelum entry;
-  di bawah 1,5 berarti lewati.</div>"""
+  TP, RR dan lot dihitung dari situ. Sebelum entry, cocokkan harga di MT5 dengan bagian "Saat entry"
+  di tiap kartu.</div>"""
 
 
 def _fmt(value: float, digits: int = 2) -> str:
@@ -143,6 +143,9 @@ def _verdict(brief: Brief) -> tuple[str, str, str]:
 def _setup_card(setup, equity: float, contract) -> str:
     tag = "t-buy" if setup.side > 0 else "t-sell"
     notes = "".join(f'<div class="note">{escape(n)}</div>' for n in setup.notes)
+    if setup.entry_rules:
+        rules = "".join(f"<li>{escape(r)}</li>" for r in setup.entry_rules)
+        notes = f'<div class="note"><strong>Saat entry</strong><ul>{rules}</ul></div>' + notes
     step = contract.lot_step
     rr_line = f"{setup.rr:.2f}" if setup.rr_ok else f'<span class="neg">{setup.rr:.2f} — lewati</span>'
     entry_label = "Entry ≈ (ask)" if setup.side > 0 else "Entry ≈ (bid)"

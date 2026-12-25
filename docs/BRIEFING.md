@@ -115,9 +115,26 @@ level 4.015 dan spread 0,25: RR-nya bukan 1,50 melainkan 14,75 / 10,25 = 1,44, j
 Harga dibulatkan ke 0,01, angka yang kamu ketik di MT5 dan jurnal. RR dihitung ulang dari
 harga bulat itu, sehingga sama dengan RR yang dihitung `xauusd.forward` dari jurnalmu.
 
-**Sebelum entry, bandingkan dengan harga ask atau bid di MT5.** Kalau harga sudah bergeser atau
-spread melebar, RR-nya berubah. Slippage tidak ikut diperkirakan. Hitung ulang, dan lewati
-kalau hasilnya di bawah 1,5.
+### Saat entry: kalau harga sudah bergeser
+
+Tiap setup yang boleh dipakai punya bagian **Saat entry** di halaman, terminal dan JSON
+(`entry_rules`). Aturannya sama dengan backtester:
+
+| Strategi | Harga bergeser | TP |
+|---|---|---|
+| breakout, trend | Masuk hanya bila **bid** di MT5 masih dalam 0,3 × ATR dari close, dua arah. Di luar itu lewati | Dihitung ulang dari entry nyata: 1,5 × jarak entry ke SL. Trend memakai swing kalau lebih jauh |
+| smc | Tanpa batas gap | Level tetap, jangan digeser. Hitung ulang RR dari entry nyata, lewati kalau di bawah 1,5 |
+
+- **Lewati juga kalau harga bergerak mendekati SL melebihi batas itu.** RR-nya memang terlihat
+  makin bagus, tetapi setup seperti itu tidak diambil backtester.
+- **SL tidak ikut digeser.** Entry yang lebih jauh dari SL berarti risiko lebih besar. Untuk
+  breakout dan trend, briefing menyebut lot yang aman sampai ujung rentang. Untuk smc, hitung
+  ulang lotnya.
+- **Entry nyata** adalah harga di MT5 saat order terisi. Spread yang melebar dan slippage sudah
+  ikut di harga itu, tetapi tidak ikut di lot yang ditampilkan.
+
+Aturan untuk breakout dan trend adalah keputusan owner 25 Des 2026. `docs/TRADING_PLAN.md` belum
+memuat batas gap; penyelarasannya dibahas di review bulanan.
 
 ## Angka makro diisi manual — kenapa
 
@@ -203,6 +220,7 @@ Dijamin — dikunci oleh `tests/test_brief.py`:
   dan RR-nya sama dengan yang dihitung `xauusd.forward` dari jurnal dengan harga yang sama.
 - Setup dengan RR di bawah 1,5 dari perkiraan entry tidak pernah menjadi verdikt BUY atau
   SELL. Kalau muncul, tandanya **lewati**.
+- Rentang bid dan aturan TP di **Saat entry** memberi keputusan dan TP yang sama dengan backtester.
 - Setup yang lot-nya di bawah minimum broker tetap ditampilkan, tapi ditandai tidak
   terjangkau — bukan disembunyikan — lengkap dengan risiko nyata di lot minimum.
   `--undersized min` tidak mengubah status itu.

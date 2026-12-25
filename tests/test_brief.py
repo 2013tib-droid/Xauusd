@@ -566,3 +566,93 @@ def test_setup_buy_breakout_dan_trend_punya_rr_nyata_minimal_satu_setengah():
             assert s.rr_ok and rr_nyata(_jurnal(s)) >= 1.5 - 1e-9
             buy += 1
     assert buy >= 6
+
+
+# ------------------------------------- petunjuk saat entry (syarat K2 review #216, keputusan owner 25 Des)
+def _sekitar_4000() -> pd.DataFrame:
+    """Data yang harganya digeser supaya bar sinyal (bar ke-2 dari akhir) close di 4.000 dengan ATR wajar."""
+    df = synthetic(bars=200, seed=11).loc[:"2026-01-06 13:15"]  # bar entry 20:15 WIB, sesi NY
+    kolom = ["open", "high", "low", "close"]
+    df[kolom] += 4000.0 - df["close"].iat[-2]
+    return df
+
+
+def _entry_manual(monkeypatch, name, side, tp_level=np.nan, equity=10_000):
+    argumen = (side, 4000.0 - side * 10, 4000.0 + side * 15, 1.5, tp_level)
+    strategi = lambda bar: type("_Gap", (_Tetap,), {"entry_gap_limited": True})(*argumen, bar=bar)  # noqa: E731
+    monkeypatch.setitem(brief_mod.REGISTRY, name, lambda: strategi(-1))
+    df = _sekitar_4000()
+    b = build(df.iloc[:-1], strategies=[name], equity=equity, now=df.index[-1] + pd.Timedelta(minutes=1))
+
+    def engine(bid):
+        nyata = df.copy()
+        nyata.iloc[-1, nyata.columns.get_indexer(["open", "high", "low", "close"])] = bid
+        return Backtest(nyata, strategi(-2), Config(initial_equity=equity)).run().trades
+
+    return b, b.setups[0], engine
+
+
+@pytest.mark.parametrize("side", [1, -1])
+@pytest.mark.parametrize("name,swing", [("breakout", np.nan), ("trend", 16.0), ("trend", 30.0)])
+def test_petunjuk_entry_sama_dengan_backtester(monkeypatch, name, swing, side):
+    """Di seluruh rentang bid engine masuk dengan TP yang sama; satu sen di luarnya, engine melewati."""
+    b, s, engine = _entry_manual(monkeypatch, name, side, 4000.0 + side * swing)
+    batas = 0.3 * b.atr14
+    assert 0.1 < batas and s.bid_min == pytest.approx(4000 - batas, abs=0.01)
+    assert s.bid_max == pytest.approx(4000 + batas, abs=0.01)
+    assert not engine(round(s.bid_min - 0.01, 2)) and not engine(round(s.bid_max + 0.01, 2))
+    for bid in (s.bid_min, 3999.9, 4000.0, 4000.1, s.bid_max):
+        (t,) = engine(bid)
+        entry = round(bid + (0.25 if side > 0 else 0), 2)
+        # TP dihitung seperti yang diminta petunjuk: 1,5 x jarak entry-SL, dibulatkan menjauh ke 0,01.
+        tp = brief_mod._sen(entry + side * 1.5 * side * (entry - s.sl), side)
+        if np.isfinite(swing):
+            tp = side * max(side * tp, side * (4000.0 + side * swing))
+        assert t.entry == pytest.approx(entry) and t.tp == pytest.approx(tp, abs=0.01 + 1e-9)
+        manual = _jurnal(s)
+        manual.entry, manual.tp = entry, tp
+        audit([manual], tahap="demo")
+        assert not any(p.startswith(("§3.4", "§5 RR")) for p in manual.pelanggaran)
+    teks = " ".join(s.entry_rules)
+    assert f"{s.bid_min:,.2f} dan {s.bid_max:,.2f}" in teks and "TP dari harga entry nyata" in teks
+    assert ("entry + 1.5 × (entry − SL)" if side > 0 else "entry − 1.5 × (SL − entry)") in teks
+    assert ("swing" in teks) == np.isfinite(swing)
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_lot_petunjuk_aman_sampai_batas_terjauh(monkeypatch, side):
+    b, s, _ = _entry_manual(monkeypatch, "breakout", side, equity=100_000)
+    lot = float(next(r for r in s.entry_rules if "lot, bukan" in r).split("pakai ")[1].split(" lot")[0])
+    entry = s.bid_max + 0.25 if side > 0 else s.bid_min
+    per_lot = side * (entry - s.sl) * 100 + 7 + (25 if side < 0 else 0)
+    assert lot < s.lot and lot * per_lot <= 1000 + 1e-6 < s.lot * per_lot
+    assert (lot + 0.01) * per_lot > 1000
+
+
+def test_petunjuk_entry_smc_dan_setup_lewati(monkeypatch):
+    s = _setup(monkeypatch, 1, 3990.0, 4030.0)[1]
+    assert s.bid_min is None and s.bid_max is None and len(s.entry_rules) == 1
+    assert "level tetap" in s.entry_rules[0] and "RR" in s.entry_rules[0]
+    b, s = _setup(monkeypatch, 1, 3990.0, 4015.0)  # RR nyata 1,44
+    assert not s.rr_ok and s.entry_rules == [] and "<li>" not in brief_html.render(b)
+    assert _setup(monkeypatch, 1, 3990.0, 4030.0, equity=100)[1].entry_rules == []  # tidak terjangkau
+
+
+def test_petunjuk_entry_tampil_di_html_terminal_dan_json(monkeypatch, tmp_path, capsys):
+    import html as html_mod
+    import json
+
+    from xauusd import now as now_cli
+
+    b, s, _ = _entry_manual(monkeypatch, "breakout", 1, equity=100_000)
+    halaman = html_mod.unescape(brief_html.render(b))
+    assert len(s.entry_rules) == 3 and all(r in halaman for r in s.entry_rules)
+    assert json.loads(b.to_json())["setups"][0]["entry_rules"] == s.entry_rules
+
+    df = _sekitar_4000().iloc[:-1]
+    df.rename_axis("datetime").to_csv(tmp_path / "m15.csv")
+    stamp = (df.index[-1] + pd.Timedelta(minutes=16)).isoformat()
+    assert now_cli.main(["--data", str(tmp_path / "m15.csv"), "--now", stamp, "--strategy", "breakout",
+                         "--equity", "100000", "--out", str(tmp_path / "b.html")]) == 0
+    printed = capsys.readouterr().out
+    assert all(r in printed for r in s.entry_rules)

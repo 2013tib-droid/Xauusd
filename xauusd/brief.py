@@ -13,6 +13,8 @@ Yang perlu dipegang saat membacanya:
   asumsi backtester. Open itu belum diketahui, jadi diperkirakan sama dengan close
   bar terakhir: SELL di bid, BUY di ask (close + spread). TP, RR dan lot dihitung dari
   perkiraan entry itu dengan fungsi yang sama dengan backtester.
+* Harga sudah bergeser saat entry: `entry_rules` di tiap setup menyebut rentang bid yang
+  boleh, cara menghitung TP dari entry nyata, dan lot di batas terjauh, sama dengan backtester.
 * Setup yang RR-nya di bawah 1,5 dari perkiraan entry tetap ditampilkan, tetapi
   ditandai **lewati** (§5).
 * Blok makro dan berita adalah **konteks**, bukan sinyal. Keduanya tidak pernah
@@ -166,6 +168,10 @@ class Setup:
     min_lot_risk_pct: float = 0.0
     # False = RR dari perkiraan entry di bawah minimum (§5) atau SL sudah tersentuh spread.
     rr_ok: bool = True
+    # Batas gap entry (breakout dan trend), harga bid di MT5. None = strategi tanpa batas gap.
+    bid_min: float | None = None
+    bid_max: float | None = None
+    entry_rules: list[str] = field(default_factory=list)  # kosong bila setup tidak boleh dipakai
 
     @property
     def side_label(self) -> str:
@@ -330,6 +336,45 @@ def _plan(row, side: int, close: float, contract: ContractSpec, min_rr: float):
     return sl, plan_entry(side, bid, sl, tp, **pakai)
 
 
+def _bid_range(close: float, atr_value: float) -> tuple[float, float]:
+    """Rentang bid yang masih diterima batas gap backtester, dua arah, dibulatkan ke dalam."""
+    limit = Config().max_entry_gap_atr * atr_value
+    return _sen(close - limit, 1), _sen(close + limit, -1)
+
+
+def _entry_rules(side: int, sl: float, tp_rr: float, tp_level: float, bids, lot: float,
+                 far_lot: float) -> list[str]:
+    """Petunjuk saat entry manual. Keputusan owner 25 Des 2026: batas gap berlaku dua arah, dan
+    TP kelipatan jarak SL dihitung ulang dari entry nyata, seperti backtester."""
+    rules = []
+    if bids:
+        rules.append(
+            f"Masuk hanya bila harga bid di MT5 antara {bids[0]:,.2f} dan {bids[1]:,.2f} "
+            f"({Config().max_entry_gap_atr:g} × ATR dari close). Di luar itu lewati, ke arah mana pun."
+        )
+    if np.isfinite(tp_rr):
+        jarak, tanda, arah = ("entry − SL", "+", "atas") if side > 0 else ("SL − entry", "−", "bawah")
+        swing = (
+            f", atau swing {_sen(tp_level, side):,.2f} bila lebih jauh" if np.isfinite(tp_level) else ""
+        )
+        rules.append(
+            f"Hitung TP dari harga entry nyata: entry {tanda} {tp_rr:g} × ({jarak}), dibulatkan ke "
+            f"{arah} ke 0.01{swing}. SL tetap {sl:,.2f}."
+        )
+    else:
+        rules.append(
+            "TP adalah level tetap, jangan digeser. Hitung ulang RR dari harga entry nyata; "
+            f"di bawah {MIN_RR:g} berarti lewati."
+        )
+    if far_lot < lot:
+        rules.append(
+            f"Kalau entry lebih jauh dari SL daripada perkiraan, pakai {far_lot:g} lot, bukan {lot:g}."
+            if far_lot > 0 else
+            "Kalau entry lebih jauh dari SL daripada perkiraan, lewati: lot minimum bisa melebihi risiko target."
+        )
+    return rules
+
+
 def _evaluate(
     df: pd.DataFrame,
     names: list[str],
@@ -363,6 +408,9 @@ def _evaluate(
         sl, plan = _plan(row, side, float(df["close"].iat[-1]), contract, min_rr)
         entry_ref, tp, risk_dist, rr = (round(float(x), 8) for x in (plan.entry, plan.tp, plan.risk_dist, plan.rr))
         sizing["cost_per_lot"] = contract.sizing_cost(side)
+        bids = None
+        if getattr(strategy, "entry_gap_limited", False):
+            bids = _bid_range(float(df["close"].iat[-1]), float(df["atr"].iat[-1]))
 
         lot, risk_usd = size_position(
             equity, risk_dist, risk_pct=risk_pct, undersized_policy=undersized, **sizing
@@ -383,6 +431,17 @@ def _evaluate(
             equity, risk_dist, risk_pct,
             cost_per_lot=sizing["cost_per_lot"], contract_size=contract.contract_size,
         )
+
+        rules = []
+        if affordable and plan.valid:
+            # Entry terjauh dari SL yang masih boleh: ask di bid_max untuk BUY, bid_min untuk SELL.
+            far_entry = entry_ref if not bids else bids[1] + contract.spread if side > 0 else bids[0]
+            far_dist = round(side * (far_entry - sl), 8)
+            far_lot, _ = size_position(
+                equity, far_dist, risk_pct=risk_pct, undersized_policy="skip", **sizing
+            )
+            tp_rr, tp_level = (float(row.get(c, np.nan)) for c in ("tp_rr", "tp_level"))
+            rules = _entry_rules(side, sl, tp_rr, tp_level, bids, lot, far_lot)
 
         min_lot = contract.min_lot
         notes = []
@@ -432,6 +491,9 @@ def _evaluate(
                 min_lot_risk_usd=min_risk_usd,
                 min_lot_risk_pct=min_risk_pct,
                 rr_ok=plan.valid,
+                bid_min=bids[0] if bids else None,
+                bid_max=bids[1] if bids else None,
+                entry_rules=rules,
             )
         )
 

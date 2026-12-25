@@ -158,6 +158,8 @@ def main(argv=None) -> int:
                 f"  {s.side_label:4} {s.strategy:9} entry {s.entry_ref:,.2f} "
                 f"SL {s.sl:,.2f} TP {s.tp:,.2f} RR {s.rr:.2f} {s.lot:g} lot{status}"
             )
+            for rule in s.entry_rules:
+                print(f"       - {rule}")
     else:
         print("  Tidak ada setup di bar terakhir.")
 
