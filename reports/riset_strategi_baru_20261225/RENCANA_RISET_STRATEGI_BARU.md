@@ -1,6 +1,6 @@
 # Rencana riset strategi baru XAUUSD M15
 
-25 Des 2026 · Status: **DRAFT, belum dikunci** · [review IQA atas `b8c9837`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817): PASS WITH CONDITIONS, syarat W1–W6 belum dikerjakan · menunggu review ulang IQA dan izin owner · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
+25 Des 2026 · Status: **DRAFT, belum dikunci** · [review IQA atas `b8c9837`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817): PASS WITH CONDITIONS, syarat W1–W7 sudah dikerjakan · menunggu review ulang IQA oleh sesi lain, lalu izin owner · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
 
 **Keputusan owner 25 Des 2026** (disampaikan di sesi kerja, dicatat di sini):
 
@@ -21,7 +21,7 @@
 
 **Berkas Myfxbook: belum dibaca.** Berkas itu tidak ada di repo dan tidak bisa dibuka dari sesi penyusun. Tidak ada isinya yang dipakai atau ditebak di sini. Periode akunnya dicatat dari jawaban owner ([§3.3](#33-seberapa-bersih-data-ini)).
 
-**Isi singkat.** Hipotesis utama (H0) diisi oleh **H1**, pembalikan sesudah lelang emas London sore. Tidak ditemukan pemicu lain yang beralasan untuk bentuk yang diminta owner ([§2.2](#22-hipotesis-utama-h0-diisi-h1)). H1 diuji lebih dulu. H2 dan H3 hanya diuji bila H1 gagal di tahap penemuan. Paling banyak ada 3 run penemuan, 1 run validasi dan 1 run holdout. Peluang semuanya gagal cukup besar, dan itu hasil yang sah.
+**Isi singkat.** Hanya ada satu hipotesis: **H1**, pembalikan sesudah lelang emas London sore, dengan satu varian (H1-T6) yang baru dijalankan bila H1 lolos penemuan. H2 dan H3 **dicoret owner** 25 Des 2026 sebelum ada data yang dibuka ([§2.4](#24-h2--dicoret), [§2.5](#25-h3--dicoret)). Paling banyak ada 2 run penemuan, 1 run validasi dan 1 run holdout, dan ulangan hanya mungkin bila ada bug yang terbukti ([§4.2](#42-batas-percobaan)). **Bila H1 gagal, riset ini berhenti.** Dasar H1 di emas lemah dan peluang gagalnya besar. Itu hasil yang sah.
 
 **Keputusan owner 25 Des 2026 atas usulan di dokumen ini:**
 
@@ -34,7 +34,20 @@ Ini menetapkan angka di [§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum) d
 1. Owner **belum pernah melihat** hasil backtest periode 2023–2026.
 2. Akun di berkas Myfxbook **sebagian besar 2024–2026**, dan tidak ada akun emas yang mencakup 2010–2019. Pola itu hanya sumber hipotesis, **bukan dasar memilih parameter**.
 
-**Yang masih perlu sebelum dokumen dikunci:** syarat W1–W6 dari [review IQA](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817), termasuk keputusan owner apakah H2 dan H3 dicoret, lalu review ulang atas perubahannya. Jawaban di atas tidak mengubah satu pun aturan §2–§5.
+**Keputusan owner 25 Des 2026 atas saran IQA:**
+
+> Coret H2 dan H3, lalu kerjakan W1–W6 di #219
+
+| Syarat [review IQA](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) | Dikerjakan di |
+|---|---|
+| W1, bukti yang melemahkan H1 | [§2.3](#23-h1--pembalikan-sesudah-lelang-emas-london-sore) |
+| W2, keadaan yang belum punya aturan | [§2.1](#21-aturan-bersama), tabel "Bila data atau jamnya tidak biasa" dan "Urutan exit" |
+| W3, rilis berita di jam H1 | [§2.1](#21-aturan-bersama), "Blackout §7" |
+| W4, celah run tambahan | [§4.2](#42-batas-percobaan) |
+| W5 dan W6, H3 dan H2 | [§2.4](#24-h2--dicoret) dan [§2.5](#25-h3--dicoret) |
+| W7, status #217 | [§1](#1-pelajaran-dari-208-dan-217) |
+
+Aturan baru di W2–W4 ditulis sesudah review pertama, jadi belum pernah direview. **Yang masih perlu sebelum dokumen dikunci:** review ulang IQA oleh sesi lain, lalu izin tertulis owner yang menyebut SHA.
 
 ## 1. Pelajaran dari #208 dan #217
 
@@ -56,20 +69,20 @@ Sumbernya [laporan #208](../riset_diagnostik_m15_20261223/LAPORAN_IQA_DIAGNOSTIK
 
 Laporan itu tidak menjelaskan sebab kerugian per setup, jadi dokumen ini juga tidak menebaknya.
 
-## 2. Tiga hipotesis
+## 2. Hipotesis
 
-Belum ada bukti satu pun menguntungkan. Semua angka di bawah ditetapkan dari aturan yang sudah ada dan hitungan teoretis, bukan dari data harga.
+Belum ada bukti H1 menguntungkan. Semua angka di bawah ditetapkan dari aturan yang sudah ada dan hitungan teoretis, bukan dari data harga.
 
 ### 2.1 Aturan bersama
 
-Berlaku untuk ketiganya dan variannya, dan dikunci bersama dokumen ini.
+Berlaku untuk H1 dan H1-T6, dan dikunci bersama dokumen ini.
 
 **Batasan desain dari owner:**
 
 | Batasan | Aturan di rencana ini |
 |---|---|
 | Stop keras | SL dipasang bersamaan dengan entry dan hanya boleh bergerak ke arah profit. Harga bisa melompati SL, jadi satu trade tetap bisa rugi sedikit lebih dari 1R. |
-| Risiko tetap | Persentase yang sama untuk semua hipotesis dan tahap ([§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum)). |
+| Risiko tetap | Persentase yang sama untuk H1, H1-T6 dan semua tahap ([§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum)). |
 | Tidak menambah posisi | Maksimal satu posisi dan satu entry per hari. Tidak ada averaging, grid, martingale, atau entry ulang sesudah SL. |
 | Dua arah | Aturan BUY dan SELL simetris. |
 | Hari yang sama | **Hari dihitung menurut tanggal WIB** (`Asia/Jakarta`, UTC+7, tanpa DST). Posisi yang masih terbuka ditutup di open bar **23.45 WIB**. |
@@ -78,35 +91,67 @@ Berlaku untuk ketiganya dan variannya, dan dikunci bersama dokumen ini.
 
 **Kenapa tanggal WIB.** Trade dijalankan manual dari WIB, dan engine menghitung batas rugi harian menurut tanggal WIB. Jam 23.45 menyisakan satu bar sebelum hari berganti.
 
-**Hasil pemeriksaan H1–H3:**
+**Hasil pemeriksaan H1:**
 
 | | Jam posisi terbuka paling lama (WIB, musim panas / dingin) | Stop, risiko, satu posisi, dua arah | Hari yang sama |
 |---|---|---|---|
 | H1 | 21.15–23.45 / 22.15–23.45 | ✓ | **Tadinya melanggar**: bisa berakhir 00.15 atau 01.15 WIB. Sekarang dipotong di 23.45. |
-| H2 | 15.00–18.00 / 16.00–19.00 | ✓ | ✓ |
-| H3 | 14.15–17.15 / 15.15–18.15 | ✓ | ✓ |
 
 **Aturan lain:**
 
 | Hal | Aturan |
 |---|---|
 | Bar | M15, OHLC bid. "Bar 15.00" berarti bar yang dibuka pukul 15.00 dan tutup 15.15. Jam London dan New York mengikuti DST masing-masing (`Europe/London`, `America/New_York`). |
-| Entry | Di open bar sesudah bar sinyal tutup. Maksimal satu entry per hari per hipotesis. BUY dan SELL memakai aturan yang simetris. |
-| Bias §4 | Bila bias H4 dan H1 berlawanan (harga terhadap EMA 50, periode yang sudah tutup), tidak ada trade. §4 hanya mengecualikan smc, jadi hipotesis baru tidak ikut dikecualikan. |
+| Entry | Di open bar sesudah bar sinyal tutup. Maksimal satu entry per hari. BUY dan SELL memakai aturan yang simetris. |
+| Bias §4 | Trade hanya bila bias H4 dan H1 **sama dan tidak netral** (close terhadap EMA 50, periode terakhir yang sudah tutup). Batas candle H4 dan H1 memakai UTC (00.00, 04.00, dan seterusnya), sama dengan `htf_bias` di engine. §4 hanya mengecualikan smc, jadi H1 tidak ikut dikecualikan. |
 | ATR | ATR(14) M15 pada bar sinyal. |
 | SL dasar | 1,5 × ATR dari close bar sinyal (jarak wajar menurut §3.2). |
 | TP | 1,5 × jarak SL, dihitung dari harga entry sebenarnya. |
 | Batas gap | Dilewati bila \|open bar entry − close bar sinyal\| > 0,3 × ATR, sama dengan keputusan owner 24 Des. |
-| Manajemen posisi | Sama dengan #217: partial 50% di 1R bila lot cukup, breakeven di 1R, tutup sesudah 12 bar (3 jam). Trailing baru mulai di 2R, jadi tidak pernah aktif. |
+| Manajemen posisi | Sama dengan #217: partial 50% di 1R bila lot cukup, breakeven di 1R. Batas 12 bar tidak pernah tercapai karena 23.45 WIB datang lebih dulu. Trailing baru mulai di 2R, jadi tidak pernah aktif. |
 | Batas rugi | 2R per hari, 4R per minggu, risiko dipotong setengah saat drawdown 10%. |
-| Tutup paksa | Open bar 23.45 WIB (12.45 New York di musim panas, 11.45 di musim dingin). Menggantikan batas 13.30 New York di versi sebelumnya. |
-| Hari tanpa trade | Hari libur bank Inggris, 24 dan 31 Des, serta hari dengan bar yang hilang di jendela sinyal. Daftar tanggalnya dikunci di PR kode. |
+| Tutup paksa | Open bar 23.45 WIB. Di New York itu pukul 12.45, atau 11.45 bila AS dan Inggris sama-sama di waktu musim dingin. |
+| Hari tanpa trade | Hari libur bank Inggris, 24 dan 31 Des, **hari libur bursa AS (CME) termasuk hari tutup lebih awal**, dan hari yang bertabrakan dengan blackout (di bawah). Daftar tanggalnya diambil dari kalender resmi dan dikunci di PR kode, sebelum data harga dibuka. |
 | Pemanasan | 30 hari kalender pertama tiap tahap hanya untuk indikator, tanpa trade. Data 2022 tidak dipakai untuk memanaskan 2023. |
 
-**Soal blackout §7.** H2 dan H3 selesai sebelum rilis 08.30 New York. H1 masuk sesudah rilis itu dan selesai sebelum blackout FOMC 14.00. Dua celah tersisa untuk H1:
+**Bila data atau jamnya tidak biasa.** Semua batas waktu dihitung dari **jam**, bukan dari jumlah baris data.
 
-- Sebagian pernyataan FOMC sekitar 2011–2012 terbit sebelum 14.00. Hari seperti itu dilewati. Tanggal dan jamnya diambil dari situs Fed dan dicek sebelum run.
-- Pidato Ketua Fed belum punya kalender yang qualified. Untuk ini hasil H1 bisa lebih optimis daripada kenyataan, dan laporan wajib menyebutnya.
+| Keadaan | Aturan |
+|---|---|
+| Salah satu bar 14.00, 14.15, 14.30, 14.45 atau 15.00 London tidak ada | Tidak ada trade hari itu. |
+| Bar entry 15.15 London tidak ada | Tidak ada trade. Entry **tidak** pindah ke bar berikutnya, walaupun engine sekarang memakai baris data berikutnya. |
+| SL sudah terlewati di open bar entry | Tidak ada trade, sama dengan `plan_entry`. |
+| Ada bar yang hilang saat posisi terbuka | Posisi tetap terbuka dengan SL dan TP yang sama, dan diperiksa lagi di bar berikutnya yang ada. |
+| Bar 23.45 WIB tidak ada, padahal hari itu tidak ada di daftar libur | Ditutup di open bar pertama yang ada sesudahnya, dengan slippage. Trade tetap dihitung, ditandai `tutup_terlambat`, dan jumlahnya dilaporkan. Harga sebelum 23.45 tidak dipakai, karena saat itu belum diketahui bahwa bar-nya akan hilang. |
+| Data tahap habis saat posisi terbuka | Ditutup di close bar terakhir, sama dengan engine. |
+| Minggu ketika DST AS dan Inggris berbeda | Jam London yang dipakai, jadi entry tetap 15.15 London (22.15 WIB, 11.15 New York). Tidak ada penyesuaian lain. |
+| Nilai tepat di ambang | \|M\| tepat 0,25 × ATR diterima, dan gap tepat 0,3 × ATR diterima. Semua perbandingan memakai angka yang belum dibulatkan. |
+
+**Urutan exit di setiap bar,** sama dengan engine sekarang. Yang pertama terpenuhi yang berlaku:
+
+| # | Saat | Kejadian | Harga |
+|---|---|---|---|
+| 1 | Open bar | Open sudah di SL atau melewatinya | Open, ditambah slippage |
+| 2 | Open bar | Open sudah di 1R: partial 50%, lalu lanjut ke nomor 3 | Harga 1R |
+| 3 | Open bar | Open sudah di TP atau melewatinya | Harga TP |
+| 4 | Open bar | Jam tutup tiba: 23.45 WIB, atau batas H1-T6 | Open, ditambah slippage |
+| 5 | Dalam bar | SL tersentuh. **SL menang** bila 1R atau TP juga tersentuh di bar yang sama. | Harga SL, ditambah slippage |
+| 6 | Dalam bar | 1R tersentuh: partial 50%, lalu lanjut ke nomor 7 | Harga 1R |
+| 7 | Dalam bar | TP tersentuh | Harga TP |
+
+SL baru pindah ke breakeven sesudah bar tutup, jadi berlaku mulai bar berikutnya. "Ditambah slippage" selalu berarti ke arah yang merugikan. Bar entry sendiri ikut diperiksa.
+
+**Blackout §7.** H1 tidak trading bila jendela blackout menyentuh waktu dari entry (15.15 London) sampai 23.45 WIB, **termasuk tepat di batasnya**. Jendelanya mengikuti §7: 15 menit sebelum dan sesudah, atau 30 dan 60 menit untuk FOMC.
+
+| Event §7 | Jam yang dipakai | Akibatnya untuk H1 |
+|---|---|---|
+| CPI, NFP, PPI, Retail Sales, PCE | **Jam rilis yang sebenarnya**, dari kalender resmi BLS, Census dan BEA | Biasanya 08.30 New York dan sudah lewat. PCE kadang terbit pukul 10.00, misalnya [Rabu 27 Nov 2024](https://www.bea.gov/news/2024/personal-income-and-outlays-october-2024). Blackout-nya berakhir 10.15, tepat di jam entry, jadi **hari itu dilewati**. |
+| FOMC | Tanggal dan jam dari situs Fed | Pukul 14.00 New York tidak bertabrakan. Sebagian pernyataan sekitar 2011–2012 terbit lebih awal, dan hari yang bertabrakan dilewati. |
+| Pidato dan kesaksian Ketua Fed | Kalender dan arsip di situs Fed | Dilewati bila jamnya bertabrakan. Bila tanggalnya ada tetapi jamnya tidak tercatat, hari itu **juga dilewati**. |
+
+- Yang dilewati hanya acara yang sudah diumumkan sebelum hari itu. Acara mendadak tidak dilewati, karena saat itu owner juga tidak akan mengetahuinya. Jumlahnya dilaporkan.
+- Daftar ini disusun dan dikunci di PR kode, tanpa melihat data harga. Jumlah hari yang dilewati dilaporkan ke owner **sebelum** izin run.
+- **Sisa celah:** tanggal pidato lama bisa tidak lengkap, dan hal itu disebut di laporan. ISM dan rilis lain pukul 10.00 New York tidak ada di daftar §7, jadi harinya tidak dilewati.
 
 ### 2.2 Hipotesis utama (H0) diisi H1
 
@@ -118,9 +163,9 @@ Owner meminta strategi intraday dua arah, dengan stop dan target mengikuti volat
 | Harga keluar dari rentang gerak normal pada jam itu, lalu diikuti | [Diteliti di ETF saham S&P 500](https://ssrn.com/abstract=4824172). Tidak ditemukan studi emas. | **Dicoret.** Ini tetap mengikuti tembusan, satu keluarga dengan breakout, S03 dan S04. Yang berganti hanya cara menghitung batasnya. |
 | Arah sesi London diikuti saat New York buka | Tidak ditemukan | **Dicoret.** Tidak ada sumber, jadi alasannya akan dikarang. |
 | Dorongan menjelang lelang London sore, lalu dilawan | Lihat [§2.3](#23-h1--pembalikan-sesudah-lelang-emas-london-sore) | **Dipilih.** Ini sama dengan H1. |
-| Gerak sesi Asia, lalu dilawan | Lihat [§2.5](#25-h3--pembalikan-gerak-asia-saat-london-buka) | Sama dengan H3. Tidak didahulukan karena mungkin terkontaminasi (§3.3). |
+| Gerak sesi Asia, lalu dilawan | Lihat [§2.5](#25-h3--dicoret) | **Dicoret** owner 25 Des. Sebelumnya ini H3. |
 
-**Jadi H0 bukan hipotesis keempat.** H1 sudah memenuhi bentuk yang diminta: dua arah, SL minimal 1,5 × ATR, TP mengikuti jarak SL, dan ditutup hari itu juga. Nama H0 tidak dipakai lagi di bawah ini supaya tidak terhitung dua kali. H1 dipilih karena alasannya paling kuat di antara ketiganya, bukan karena sudah terbukti.
+**Jadi H0 adalah H1, bukan hipotesis tambahan.** H1 sudah memenuhi bentuk yang diminta: dua arah, SL minimal 1,5 × ATR, TP mengikuti jarak SL, dan ditutup hari itu juga. Nama H0 tidak dipakai lagi di bawah ini supaya tidak terhitung dua kali. H1 dipilih karena alasannya paling masuk akal di antara calon yang ada, bukan karena sudah terbukti. Bukti di emas sendiri justru melemahkannya (§2.3).
 
 Batas pencarian ini: studi di tabel hanya dibaca dari abstrak dan ringkasan pencarian, karena berkas lengkapnya tidak bisa dibuka dari sesi penyusun.
 
@@ -133,9 +178,9 @@ Batas pencarian ini: studi di tabel hanya dibaca dari abstrak dan ringkasan penc
 | Filter | Bias TF H1, jarak ke high/low hari itu, jam 14.00–15.30 dan 19.30–21.00 WIB | TF H4 dan TF H1 searah, ADX ≥ 20, struktur utuh, sesi London dan NY | TF H4 dan TF H1 tidak berlawanan, Senin–Kamis, satu jam tetap |
 | SL | Sisi lain range + 0,3 × ATR | Swing terakhir + 0,3 × ATR | Minimal 1,5 × ATR, atau ujung harga sekitar lelang + 0,3 × ATR |
 | TP | 1,5R | 1,5R atau swing sebelumnya, yang lebih jauh | 1,5R |
-| Exit lain | Harga kembali ke dalam range, 12 bar | Close menembus EMA 50, 12 bar | 12 bar atau 23.45 WIB |
+| Exit lain | Harga kembali ke dalam range, 12 bar | Close menembus EMA 50, 12 bar | 23.45 WIB |
 
-**Yang sama tidak dihitung sebagai pembeda:** ATR, buffer 0,3 × ATR, target 1,5R, partial dan breakeven di 1R, time stop 12 bar, dan sifat intraday. Bedanya ada di pemicu dan arah. Breakout dan trend mengikuti gerak yang terlihat di chart, sedangkan H1 melawan tekanan order di satu jam yang sudah diketahui.
+**Yang sama tidak dihitung sebagai pembeda:** ATR, buffer 0,3 × ATR, target 1,5R, partial dan breakeven di 1R, dan sifat intraday. Bedanya ada di pemicu dan arah. Breakout dan trend mengikuti gerak yang terlihat di chart, sedangkan H1 melawan tekanan order di satu jam yang sudah diketahui.
 
 | Strategi riset | Pemicu | Beda dengan H1 |
 |---|---|---|
@@ -149,11 +194,27 @@ S01–S05 juga memakai SL 1,5 × ATR, dengan target 2R dan batas tahan 120 menit
 
 ### 2.3 H1 · Pembalikan sesudah lelang emas London sore
 
-**Alasan ekonomis.** Harga acuan emas dunia ditetapkan lewat [lelang pukul 15.00 London](https://www.lbma.org.uk/prices-and-data/lbma-gold-price/lbma-gold-price). Produsen, dana dan bank yang harus bertransaksi di harga itu menumpuk order di sekitarnya. Dealer yang menampung order tersebut menanggung risiko dan meminta imbalan, sehingga harga terdorong sementara lalu kembali.
+**H1 adalah dugaan yang diuji, bukan pola yang sudah punya dasar di emas.**
 
-**Bukti yang ada.** Di pasar valuta, pola naik-lalu-balik di sekitar jam fixing tercatat selama 21 tahun dan dijelaskan lewat risiko persediaan dealer ([Krohn, Mueller dan Whelan, 2024](https://www.bankofcanada.ca/2021/10/staff-working-paper-2021-48/)). Di emas, volume dan volatilitas melonjak saat fixing sore ([Caminschi dan Heaney, 2014](https://ideas.repec.org/a/wly/jfutmk/v34y2014i11p1003-1039.html)).
+**Alasan ekonomis.** Harga acuan emas dunia ditetapkan lewat [lelang pukul 15.00 London](https://www.lbma.org.uk/prices-and-data/lbma-gold-price/lbma-gold-price). Produsen, dana dan bank yang harus bertransaksi di harga itu menumpuk order di sekitarnya. Dealer yang menampung order tersebut menanggung risiko dan meminta imbalan. **Dugaannya:** harga terdorong sementara, lalu kembali.
 
-**Kelemahan.** Pembalikan harga emas sesudah lelang adalah kesimpulan dari pasar valuta, bukan temuan di emas. Caminschi dan Heaney justru menemukan [informasi lelang bocor ke pasar sebelum hasilnya terbit](https://research-repository.uwa.edu.au/en/publications/fixing-a-leaky-fixing-short-term-market-reactions-to-the-london-p/). Bila dorongan itu berisi informasi, harga tidak perlu kembali. Mekanisme lelang juga berganti pada [20 Maret 2015](https://www.lbma.org.uk/articles/the-new-lbma-gold-price-successfully-launched-on-20th-march-2015), dan tidak ditemukan studi emas sesudah itu. Selain itu, pukul 15.00 London biasanya sama dengan 10.00 New York, saat data AS seperti ISM terbit. Gerak karena data berisi informasi dan bisa tidak kembali. Rilis itu tidak ada di daftar blackout §7, jadi harinya tidak dilewati.
+**Bukti tidak langsung, dari valuta.** [Krohn, Mueller dan Whelan (2024)](https://www.bankofcanada.ca/2021/10/staff-working-paper-2021-48/) mencatat selama 21 tahun bahwa dolar naik menjelang jam fixing lalu turun sesudahnya, dan menjelaskannya lewat risiko persediaan dealer. Pola itu soal **arah dolar yang selalu sama**, bukan pembalikan yang tergantung arah harga sebelumnya. H1 menguji hal yang berbeda: melawan arah satu jam terakhir. Jadi studi ini mendukung mekanismenya, bukan aturan H1.
+
+**Bukti di emas, yang melemahkan H1:**
+
+| Studi | Yang ditemukan | Akibatnya untuk H1 |
+|---|---|---|
+| [Caminschi dan Heaney (2014)](https://research-repository.uwa.edu.au/en/publications/fixing-a-leaky-fixing-short-term-market-reactions-to-the-london-p/), futures dan ETF emas, 2007–2012 | Volume dan volatilitas melonjak begitu fixing sore mulai. Informasi hasilnya bocor sebelum terbit. **Tidak ada return berarti sesudah hasilnya terbit.** | Dorongan itu bisa berisi informasi, sehingga harga tidak perlu kembali. Pembalikan yang dicari H1 tidak terlihat di studi ini. |
+| [Nilsson (2015)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2657767), perubahan mekanisme 2014–2015 | Tidak ada tekanan harga yang jelas menuju lelang selama jam aktif AS, dan tidak ada perubahan berarti pada pola harga dan volume. | Lelang sore jatuh di jam aktif AS, jadi dorongan yang menjadi pemicu H1 pun belum tentu ada. |
+| [Crain, Hoelscher dan Jones (2020)](https://bearworks.missouristate.edu/articles-cob/566/), sebelum dan sesudah perubahan mekanisme | Membahas perubahan harga dan volatilitas perak dan emas. Tidak ditemukan pernyataan tentang pembalikan sesudah lelang. | Tidak mendukung dan tidak membantah H1. |
+
+**Kelemahan lain:**
+
+- H1 baru masuk pukul 15.15 London. Bila pembalikannya terjadi dalam beberapa menit pertama lelang, H1 terlambat.
+- Mekanisme lelang berganti pada [20 Maret 2015](https://www.lbma.org.uk/articles/the-new-lbma-gold-price-successfully-launched-on-20th-march-2015), jadi temuan sebelum itu belum tentu berlaku sesudahnya.
+- Pukul 15.00 London biasanya sama dengan 10.00 New York, saat data AS seperti ISM terbit. Gerak karena data berisi informasi dan bisa tidak kembali.
+
+**Batas pembacaan.** Semua studi di atas hanya dibaca dari abstrak dan kutipan hasil pencarian. Isi lengkapnya tidak bisa dibuka dari sesi penyusun maupun sesi IQA.
 
 | Aturan | Isi |
 |---|---|
@@ -164,68 +225,38 @@ S01–S05 juga memakai SL 1,5 × ATR, dengan target 2R dan batas tahan 120 menit
 | Arah | M naik → SELL. M turun → BUY. |
 | Entry | Open bar 15.15 London (21.15 WIB musim panas, 22.15 WIB musim dingin) |
 | SL | Yang lebih jauh dari dua ini: SL dasar, atau ujung harga 14.00–15.15 London + 0,3 × ATR |
-| Exit | SL, TP, partial/breakeven, 12 bar, atau 23.45 WIB, mana yang lebih dulu |
+| Exit | SL, TP, partial/breakeven, atau 23.45 WIB, menurut [urutan exit](#21-aturan-bersama) |
 
-**Akibat batas 23.45 WIB.** Batas ini selalu datang sebelum 12 bar. H1 paling lama terbuka 10 bar di musim panas (2,5 jam) dan 6 bar di musim dingin (1,5 jam). Di musim dingin TP lebih sulit tercapai, dan lebih banyak trade akan berakhir di jam tutup.
+**Akibat batas 23.45 WIB.** Batas ini selalu datang sebelum 12 bar (3 jam). H1 paling lama terbuka 10 bar di musim panas (2,5 jam) dan 6 bar di musim dingin (1,5 jam). Di musim dingin TP lebih sulit tercapai, dan lebih banyak trade akan berakhir di jam tutup.
 
 **Diputuskan owner 25 Des.** TRADING_PLAN §2 menyebut 23.00–07.00 WIB zona terlarang. Di sini, seperti di engine sekarang, itu dibaca sebagai larangan **membuka** posisi. Owner menyetujui batas 23.45 WIB, jadi posisi H1 yang sudah terbuka boleh melewati 23.00 dan H1 tetap diuji. Ini hanya berlaku untuk riset ini, dan TRADING_PLAN tidak berubah. Jamnya tidak boleh digeser sesudah hasil terlihat.
 
-**Varian H1-T6.** Sama persis dengan H1, tetapi ditutup sesudah **6 bar** (1,5 jam). Alasannya, bila harga terdorong karena persediaan dealer, pembalikannya seharusnya cepat. Di musim dingin hasilnya hampir sama dengan H1, jadi yang diuji praktis hanya musim panas. Kapan varian ini boleh dijalankan diatur di [§4.2](#42-batas-percobaan).
+**Varian H1-T6.** Sama persis dengan H1, tetapi ditutup di open bar **16.45 London** (1,5 jam atau 6 bar sesudah entry). Alasannya, bila harga terdorong karena persediaan dealer, pembalikannya seharusnya cepat. Di musim dingin jam itu sama dengan 23.45 WIB, jadi aturannya persis sama dengan H1. Yang diuji hanya musim panas. Kapan varian ini boleh dijalankan diatur di [§4.2](#42-batas-percobaan).
 
-**Filter sesi London/NY tidak menjadi varian.** Ketiga hipotesis sudah masuk di satu jam tetap di sesi London atau NY, jadi filter itu tidak mengubah apa pun. Jumlah percobaannya nol.
+**Filter sesi London/NY tidak menjadi varian.** H1 sudah masuk di satu jam tetap di sesi NY, jadi filter itu tidak mengubah apa pun. Jumlah percobaannya nol.
 
-### 2.4 H2 · Lanjutan sehari sesudah real yield AS berubah
+### 2.4 H2 · Dicoret
 
-**Alasan ekonomis.** Emas tidak memberi bunga, jadi biaya memegangnya naik bila real yield AS naik. Sebagian investor, seperti pemegang ETF dan pengelola dana, menyesuaikan posisi pada hari berikutnya, bukan seketika. Bila benar, arah kemarin masih berlanjut di sesi London hari ini.
+H2 adalah lanjutan sehari sesudah real yield AS berubah. **Dicoret owner 25 Des 2026** atas saran IQA, sebelum ada data yang dibuka. Alasannya, tidak ditemukan sumber untuk gerak yang tertunda sehari. Bukti yang ada hanya tentang gerak di waktu yang sama. Calon lain di §2.2 juga dicoret karena tidak punya sumber, jadi standarnya kini sama.
 
-**Bukti yang ada.** Hubungan terbalik antara emas dan real yield terdokumentasi ([PIMCO](https://www.pimco.com/gbl/en/resources/education/understanding-gold-prices)).
+### 2.5 H3 · Dicoret
 
-**Kelemahan.** Bukti itu tentang gerak di waktu yang sama. Tidak ditemukan bukti untuk gerak yang tertunda, dan ada tulisan blog yang menyebut [hubungannya melemah sejak 2022](https://note.com/dean_ediburgh/n/nf1267f03f71a?hl=en). Dasar H2 paling lemah di antara ketiganya.
+H3 adalah pembalikan gerak Asia saat London buka. **Dicoret owner 25 Des 2026** atas saran IQA, sebelum ada data yang dibuka. Alasannya, penyusun sudah melihat ringkasan tentang pola 2026 yang searah dengan H3, dan 2026 ada di dalam holdout ([§3.3](#33-seberapa-bersih-data-ini)). Selain itu, sumbernya sendiri menyebut efeknya jauh lebih lemah di futures.
 
-| Aturan | Isi |
-|---|---|
-| Data | [Par real yield 10 tahun](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=real) dari US Treasury, harian. [Biasanya terbit sebelum 18.00 New York](https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology), jadi sudah diketahui sebelum London buka esok harinya. |
-| Perubahan (Δy) | Angka hari kerja AS terakhir dikurangi angka terbit sebelumnya |
-| Syarat | \|Δy\| ≥ 0,02 poin persen. Tidak ada trade bila hari kerja AS terakhir tidak punya angka. |
-| Hari | Senin–Jumat |
-| Bar sinyal | Bar 08.45 London |
-| Arah | Δy naik → SELL. Δy turun → BUY. |
-| Entry | Open bar 09.00 London (15.00 WIB musim panas, 16.00 WIB musim dingin) |
-| SL | SL dasar |
-| Exit | SL, TP, partial/breakeven, atau 12 bar (12.00 London), mana yang lebih dulu |
-
-### 2.5 H3 · Pembalikan gerak Asia saat London buka
-
-**Alasan ekonomis.** Pasar Asia lebih tipis, sehingga order besar menggeser harga lebih jauh. Pihak yang menampung order itu meminta imbalan ([Grossman dan Miller, 1988](https://www.nber.org/papers/w2641.pdf); [Nagel, 2012](https://www.nber.org/papers/w17653)). Saat likuiditas London masuk, sebagian geseran itu seharusnya kembali.
-
-**Bukti yang ada.** Pola balik dari sesi tutup ke sesi buka tercatat di saham, tetapi [jauh lebih lemah di futures](https://www.cxoadvisory.com/technical-trading/overnightintraday-return-reversal-trading/). Ini dari ringkasan pihak ketiga, bukan makalah aslinya.
-
-**Kelemahan.** Gerak Asia bisa juga berisi informasi, dan gerak seperti itu tidak akan kembali.
-
-| Aturan | Isi |
-|---|---|
-| Dorongan (A) | Close bar terakhir sebelum 08.00 London dikurangi open bar 07.00 WIB |
-| Syarat | \|A\| ≥ 1,0 × ATR |
-| Hari | Senin–Jumat |
-| Bar sinyal | Bar 08.00 London |
-| Arah | A naik → SELL. A turun → BUY. |
-| Entry | Open bar 08.15 London (14.15 WIB musim panas, 15.15 WIB musim dingin) |
-| SL | Yang lebih jauh dari dua ini: SL dasar, atau ujung harga dari 07.00 WIB sampai 08.15 London + 0,3 × ATR |
-| Exit | SL, TP, partial/breakeven, atau 12 bar (11.15 London), mana yang lebih dulu |
-
-**Bedanya dengan yang sudah dipensiunkan.** Pemicunya jam dan gerak bersih satu sesi. smc butuh sweep, MSS dan FVG. Breakout dan S04 mengikuti arah tembusan, sedangkan H3 melawan gerak Asia tanpa melihat range.
+Aturan lengkap H2 dan H3 tersimpan di [versi `735cfc7`](https://github.com/2013tib-droid/Xauusd/blob/735cfc79e6012f8adeb18450c792b2d47f2b9c7a/reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md). Keduanya **tidak bisa dihidupkan lagi di rencana ini**, termasuk bila H1 gagal.
 
 ### 2.6 Perkiraan jumlah trade
 
-Hitungan teoretis dengan asumsi harga bergerak acak, **bukan dari data**. Bias H4 dan H1 diperkirakan searah pada 80% hari, dan simpangan harian real yield diasumsikan 5–6 basis poin.
+Hitungan teoretis dengan asumsi harga bergerak acak, **bukan dari data**. Bias H4 dan H1 diperkirakan searah pada 80% hari, dan syarat |M| lolos pada sekitar 86% hari.
 
-| Hipotesis | Per tahun | Validasi (23 bulan dinilai) | Holdout (22 bulan dinilai) |
+| | Per tahun | Validasi (23 bulan dinilai) | Holdout (22 bulan dinilai) |
 |---|---|---|---|
-| H1 | ±130 | ±250 | ±240 |
-| H2 | ±150 | ±285–300 | ±275–285 |
-| H3 | ±150 | ±290 | ±275 |
+| Sebelum libur AS dan blackout tambahan | ±130 | ±250 | ±240 |
+| **Sesudahnya**, dengan perkiraan 15 hari dilewati per tahun | **±120** | **±230** | **±220** |
 
-Ketiganya bisa mencapai 200 trade, tetapi cadangannya tipis dan belum dikurangi setup yang terlewat karena lot minimum. Kalau hasilnya di bawah 200, itu gagal. Ambang tidak diturunkan dan periode tidak diperpanjang.
+Angka 15 hari itu perkiraan kasar. Jumlah sebenarnya dihitung dari kalender di PR kode, tanpa data harga, dan dilaporkan ke owner sebelum izin run.
+
+**Cadangannya tipis.** Holdout hanya sekitar 10% di atas 200, dan itu belum dikurangi setup yang terlewat karena lot minimum atau bar yang hilang. Kalau hasilnya di bawah 200, itu gagal. Ambang tidak diturunkan dan periode tidak diperpanjang.
 
 ### 2.7 Yang tidak diusulkan, dan kaitannya dengan #218
 
@@ -234,7 +265,7 @@ Ketiganya bisa mencapai 200 trade, tetapi cadangannya tipis dan belum dikurangi 
 | Ide | Di rencana ini |
 |---|---|
 | Jam tetap (London PM fix) | Menjadi **H1**, dengan aturan lengkap |
-| Antarpasar (DXY/US10Y M15) | Menjadi **H2** memakai real yield harian, karena data M15 yang sinkron belum ada |
+| Antarpasar (DXY/US10Y M15) | Sempat menjadi H2 memakai real yield harian, lalu **dicoret** (§2.4) |
 | Pascarilis | **Tidak diusulkan.** FOMC, CPI, NFP, PPI, Retail Sales dan PCE hanya sekitar 68 rilis per tahun, atau 136 dalam dua tahun, jadi 200 trade tidak tercapai. Kalendernya (B3) juga belum qualified. |
 | S01–S05 | Tidak diusulkan. S01–S04 berbasis pola harga, dan S05 hanya memilih di antara keempatnya. |
 
@@ -267,10 +298,10 @@ Setiap baris butuh izin owner sendiri. Belum ada yang diunduh.
 | # | Data | Kapan | Perkiraan ukuran |
 |---|---|---|---|
 | U1 | XAU/USD M15 bid 2010–2019 dari Dukascopy, lewat ekspor resmi di aplikasi JForex | Penemuan | ±15 MB (dihitung dari ukuran berkas #208) |
-| U2 | Real yield 10 tahun US Treasury 2010–2019, hanya untuk H2 | Penemuan, hanya bila H1 gagal | < 1 MB |
-| U3 | Tanggal dan jam FOMC, serta hari libur bank Inggris, 2010–2026 (bukan data harga) | Sebelum PR kode dikunci | < 1 MB |
-| U4 | GOLD M15 XM 2023–2024 dalam berkas bersih tanpa holdout ([D-01](../XAUUSD_HISTORICAL_ACCELERATION_20261214.md)), dan real yield 2023–2024 bila calonnya H2 | Validasi | ±3 MB |
-| U5 | GOLD M15 XM 2025–Nov 2026, dan real yield bila calonnya H2 | Holdout | ±3 MB |
+| U2 | Dibatalkan. Real yield US Treasury hanya dipakai H2, yang sudah dicoret. | — | — |
+| U3 | Kalender 2010–2026, bukan data harga: tanggal dan jam semua event §7 (termasuk pidato dan kesaksian Ketua Fed), libur bank Inggris, serta libur dan tutup lebih awal bursa AS | Sebelum PR kode dikunci | < 1 MB |
+| U4 | GOLD M15 XM 2023–2024 dalam berkas bersih tanpa holdout ([D-01](../XAUUSD_HISTORICAL_ACCELERATION_20261214.md)) | Validasi | ±3 MB |
+| U5 | GOLD M15 XM 2025–Nov 2026 | Holdout | ±3 MB |
 
 Sebelum dipakai, setiap berkas harga harus lolos `cekdata`, dan zona waktu serta SHA-256-nya dicatat. Zona waktu XM untuk 2023 ke atas masih perlu keputusan owner (B18). Data yang rusak tidak ditambal.
 
@@ -278,11 +309,11 @@ Penemuan memakai harga Dukascopy, sedangkan validasi dan holdout memakai XM, bro
 
 ### 3.3 Seberapa bersih data ini?
 
-- **2010–2019.** Tidak ada catatan data harganya pernah dibuka di proyek ini. Namun studi yang mendasari H1 sebagian memakai periode itu, jadi lolos penemuan saja belum cukup.
+- **2010–2019.** Tidak ada catatan data harganya pernah dibuka di proyek ini. Namun studi yang dirujuk H1 sebagian memakai periode itu, jadi lolos penemuan saja belum cukup.
 - **2023–2024.** Pernah dicek kualitas datanya saja: `cekdata` atas ekspor XM, dan [audit arsip publik](../PHASE_02B_ALT2_DATA_QUALITY_REPORT.md) yang mencakup periode ini. Tidak ditemukan hasil backtest-nya di repo.
 - **Sudah dikonfirmasi owner 25 Des 2026: belum pernah melihat hasil backtest 2023–2026.** Ini ditanyakan karena catatan lama ambigu. Master Log v1.25 menulis "owner task 5 *ran* `xauusd.run` on the full MT5 export", sedangkan [laporan v1.25](../XAUUSD_CONSOLIDATED_REMEDIATION_V125.md) menulis tugas itu "*akan* membuka" holdout. Jawaban itu pernyataan owner. Catatan di repo sendiri tidak cukup untuk memastikan apakah tugas itu pernah dijalankan.
 - **2025–2026.** Tidak sepenuhnya buta. Audit kualitas yang sama mencakup sebagian besar periode ini, kenaikan emas periode itu diketahui umum, dan TRADING_PLAN §1 ditulis dari kondisi 2026.
-- **Pengungkapan untuk H3.** Saat mencari literatur untuk dokumen ini, muncul [ringkasan broker](https://www.forex.com/en-us/news-and-analysis/gold-outlook-asia-buys-the-dip-us-hammers-the-rip/) bahwa pada 2026 emas cenderung naik di jam Asia dan turun di jam Eropa. Itu searah dengan H3. Aturannya tetap simetris dan tidak diubah karenanya, tetapi IQA boleh mencoret H3 karena alasan ini.
+- **Pengungkapan untuk H3.** Saat mencari literatur untuk dokumen ini, muncul [ringkasan broker](https://www.forex.com/en-us/news-and-analysis/gold-outlook-asia-buys-the-dip-us-hammers-the-rip/) bahwa pada 2026 emas cenderung naik di jam Asia dan turun di jam Eropa. Itu searah dengan H3. **Karena itu H3 dicoret.** H1 tidak memakai pola tersebut.
 - **Berkas Myfxbook.** Penyusun belum membacanya. Menurut owner (25 Des 2026), periode akunnya **sebagian besar 2024–2026**, dan tidak ada akun emas yang mencakup 2010–2019. Jadi periode penemuan tidak tersentuh oleh akun emas di berkas itu. Yang tumpang tindih adalah tahun 2024 di validasi dan seluruh holdout. "Sebagian besar" berarti 2023 belum bisa dianggap bersih. Ide yang diambil dari sana sudah terpengaruh kedua periode itu, sehingga lolos di sana lebih lemah sebagai bukti. Akun yang terlihat juga hanya yang bertahan. **Pola itu hanya sumber hipotesis, dan tidak dipakai untuk memilih parameter.**
 - **Bagian H1 yang berasal dari sana.** Pemicu, arah dan SL/TP H1 tidak berasal dari sana. Semuanya sudah tertulis di `baa1324`, sebelum tambahan owner. Bentuk umum yang diminta owner (dua arah, exit mengikuti volatilitas, tutup hari itu) mungkin terinspirasi dari berkas itu. Permintaan tersebut ikut menentukan H1 diuji pertama dan ditutup 23.45 WIB, jadi pengaruhnya tidak nol.
 - **Pengungkapan dari pencarian pemicu.** Muncul ringkasan uji pihak ketiga yang menyebut strategi momentum intraday tidak lolos di XAUUSD, dengan periode yang tidak diketahui. Muncul juga analisis tak direview bahwa emas cenderung turun antara lelang pagi dan sore. Keduanya tidak dipakai sebagai alasan di §2.2, tetapi sudah terlihat oleh penyusun.
@@ -313,35 +344,45 @@ Jadi hipotesis bisa gagal di penemuan terutama karena biaya. Itu tetap dihitung 
 
 ### 4.2 Batas percobaan
 
-**Maksimum 3 run penemuan, 1 run validasi dan 1 run holdout untuk seluruh rencana.** Urutannya:
+**Maksimum 2 run penemuan, 1 run validasi dan 1 run holdout untuk seluruh rencana.** Urutannya:
 
 | Langkah | Run penemuan | Bila lolos | Bila gagal |
 |---|---|---|---|
-| 1 | H1 | Lanjut ke 2a | Lanjut ke 2b. **H1-T6 tidak dijalankan.** |
-| 2a | H1-T6 | Pilih salah satu dengan aturan di bawah | H1 yang maju |
-| 2b | H2 dan H3 | Pilih salah satu dengan aturan di bawah | Riset berhenti |
-
-Jadi jalur 2a memakai 2 run dan jalur 2b memakai 3 run. Bila H1 lolos penemuan, H2 dan H3 tidak dijalankan di rencana ini, termasuk bila H1 kemudian gagal di validasi atau holdout.
+| 1 | H1 | Lanjut ke langkah 2 | **Riset berhenti.** H1-T6 tidak dijalankan. |
+| 2 | H1-T6 | Pilih salah satu dengan aturan di bawah | H1 yang maju |
 
 | Aturan | Isi |
 |---|---|
-| Jatah | **Satu run per hipotesis atau varian per tahap.** Satu-satunya variasi parameter adalah H1-T6, dan itu dihitung sebagai percobaan sendiri. Nilai lain tidak diuji. |
-| H1 dan H1-T6 lolos | H1 yang maju. H1-T6 menggantikannya hanya bila expectancy-nya lebih tinggi minimal 0,05R **dan** max drawdown-nya tidak lebih besar. |
-| H2 dan H3 lolos | Yang expectancy-nya lebih tinggi. Bila selisihnya kurang dari 0,05R, yang max drawdown-nya lebih kecil. |
+| Jatah | **Satu run per strategi per tahap.** Satu-satunya variasi parameter adalah H1-T6, dan itu dihitung sebagai percobaan sendiri. Nilai lain tidak diuji. |
+| H1 dan H1-T6 lolos | H1 yang maju. H1-T6 menggantikannya hanya bila expectancy-nya lebih tinggi minimal 0,05R **dan** max drawdown-nya tidak lebih besar. Perbandingan memakai angka yang belum dibulatkan. |
 | Yang tidak terpilih | Ditutup, dan tidak menjadi cadangan bila yang terpilih gagal di tahap berikutnya. |
-| Gagal | Hipotesis ditutup. Tidak ada penyetelan, pembalikan arah, penggantian jam, penggabungan antarhipotesis, atau varian penyelamat. |
-| Laporan | Semua run dilaporkan lengkap, termasuk yang gagal dan yang tidak terpilih. |
-| Run rusak | Boleh diulang satu kali bila tidak menghasilkan angka, atau bila IQA membuktikan ada bug. Hasil lama tetap dilaporkan dan jatahnya tercatat terpakai. Rusak lagi berarti ditutup. |
+| Gagal | Strategi ditutup. Tidak ada penyetelan, pembalikan arah, penggantian jam, atau varian penyelamat. |
+| Laporan | Semua run dilaporkan lengkap, termasuk yang gagal, yang rusak dan yang tidak terpilih. |
 | Hipotesis pengganti | Tidak ada di rencana ini. Ide baru butuh dokumen dan izin baru. |
 | Semua gagal | Riset strategi berhenti (opsi A di #218), sampai owner memutuskan lain. |
 
+**Run rusak dan ulangan.** Yang menentukan adalah apakah angka hasil **sudah terlihat** oleh siapa pun. Angka hasil berarti jumlah trade, PF, drawdown, expectancy, atau daftar trade.
+
+| Keadaan | Yang boleh dilakukan |
+|---|---|
+| Run berhenti **sebelum** ada angka yang terlihat | Boleh diulang satu kali dengan SHA kode dan data yang sama, tanpa izin baru, dan dicatat. Bila berhenti lagi, lapor ke owner. |
+| Angka penemuan atau validasi **sudah** terlihat | Tidak diulang, kecuali IQA dari sesi lain membuktikan ada bug: kode atau data tidak sesuai aturan yang sudah dikunci. Ulangan butuh **izin tertulis owner yang baru** dengan SHA baru, dan dicatat sebagai **percobaan tambahan**. Paling banyak satu kali per run. Validasi hanya boleh diulang bila bug itu tidak menyentuh hasil penemuan. |
+| Angka holdout **sudah** terlihat | **Tidak pernah diulang.** Bila terbukti ada bug, hasilnya tidak sah dan strateginya tidak lolos di rencana ini. |
+| Bug yang menyentuh hasil penemuan ditemukan sesudah validasi atau holdout dibuka | Penemuan tidak diulang. Hasilnya tidak sah dan strateginya ditutup. |
+| Bug H1 ditemukan sesudah H1-T6 jalan, sebelum validasi | Hasil keduanya tidak sah. Urutannya dimulai lagi dari H1 dengan izin baru, dan keduanya dihitung sebagai percobaan tambahan. |
+
+- Perbaikan bug hanya menyesuaikan kode dengan aturan yang dikunci. Aturannya sendiri tidak boleh diubah.
+- Review sesudah run sama ketatnya untuk hasil lolos dan gagal, dan daftar periksanya ditetapkan di PR kode.
+- `--verify` hanya mencocokkan hasil dengan SHA yang sama. Itu pemeriksaan, bukan run baru, dan tidak boleh menghasilkan angka yang berbeda.
+- **Batas mutlak termasuk ulangan karena bug:** 4 run penemuan, 2 validasi dan 1 holdout. Tanpa bug yang terbukti, batasnya tetap 2, 1 dan 1.
+
 **Kenapa jumlahnya dibatasi.** Untuk strategi tanpa edge (rata-rata 0R sesudah biaya, simpangan 1,1R, 200 trade), peluang E > 0,15R muncul karena kebetulan:
 
-| Jumlah percobaan | 1 | 3 (rencana ini) | 6 | 10 | 30 |
+| Jumlah percobaan | 1 (rencana ini) | 3 | 6 | 10 | 30 |
 |---|---|---|---|---|---|
 | Peluang ada yang lolos palsu | 3% | 8% | 15% | 24% | 56% |
 
-H1-T6 tidak menambah angka 8% itu, karena hanya dijalankan sesudah H1 lolos. Ini hitungan sederhana dengan percobaan yang dianggap saling bebas. Validasi dan holdout menekan peluang itu lebih jauh.
+H1-T6 tidak menambah angka 3% itu, karena hanya dijalankan sesudah H1 lolos. Ulangan karena bug menambahnya sedikit, dan itu sebabnya ulangan dicatat sebagai percobaan tambahan. Ini hitungan sederhana dengan percobaan yang dianggap saling bebas. Validasi dan holdout menekan peluang itu lebih jauh.
 
 ### 4.3 Catatan percobaan
 
@@ -353,14 +394,14 @@ Diisi sebelum dan sesudah tiap run. Baris tidak boleh dihapus.
 | breakout, trend, smc | 2020–2022 | 2 (#217) | lihat laporan | ada | GAGAL, dipensiunkan |
 | H1 | Penemuan | 0 dari 1 | — | — | — |
 | H1-T6 (hanya bila H1 lolos) | Penemuan | 0 dari 1 | — | — | — |
-| H2 (hanya bila H1 gagal) | Penemuan | 0 dari 1 | — | — | — |
-| H3 (hanya bila H1 gagal) | Penemuan | 0 dari 1 | — | — | — |
+| H2 | Dicoret 25 Des sebelum data dibuka | 0 run | — | — | DICORET |
+| H3 | Dicoret 25 Des sebelum data dibuka | 0 run | — | — | DICORET |
 | Calon terpilih | Validasi | 0 dari 1 | — | — | — |
 | Calon terpilih | Holdout | 0 dari 1 | — | — | — |
 
 ## 5. Risiko per trade, ukuran akun dan lot minimum
 
-**Diputuskan sebelum run, berlaku sama untuk semua hipotesis dan tahap, dan tidak diganti sesudah hasil terlihat.** Setup yang tidak terjangkau dilewati.
+**Diputuskan sebelum run, berlaku sama untuk H1, H1-T6 dan semua tahap, dan tidak diganti sesudah hasil terlihat.** Setup yang tidak terjangkau dilewati.
 
 ### 5.1 Risiko per trade: 0,5%
 
@@ -377,7 +418,7 @@ E 0,15R adalah batas minimum §8, jadi dua kolom pertama menggambarkan strategi 
 
 **Asumsi:**
 
-- 1.400 trade untuk 10 tahun dan 240 untuk 2 tahun, dibulatkan dari §2.6.
+- 1.400 trade untuk 10 tahun dan 240 untuk 2 tahun, dari perkiraan sebelum revisi §2.6. Jumlah trade H1 sekarang diperkirakan lebih sedikit, jadi peluang DD di tabel cenderung sedikit terlalu tinggi. Angkanya tidak dihitung ulang.
 - Tiap trade menghasilkan −1R, 0R atau +1,5R, dengan simpangan 1,1R. Pada E 0,15R peluangnya 40%, 23% dan 37%. Pada 0R peluangnya 48%, 19% dan 32%. Pada −0,1R peluangnya 55%, 15% dan 30%.
 - Risiko dipotong setengah mulai DD 10% sampai equity kembali ke puncak.
 - Trade saling bebas. Pembulatan lot dan rugi yang belum direalisasi tidak dihitung.
@@ -397,7 +438,7 @@ Angka 0,5% ada di bawah batas 1% TRADING_PLAN. Tahap live 0,25% di §8 tidak ber
 
 ### 5.2 Akibatnya untuk modal
 
-Modal minimum untuk 0,01 lot (1 oz) adalah (SL + $0,205) ÷ risiko. ATR M15 menurut TRADING_PLAN §3.2 adalah $8–14, jadi SL 1,5 × ATR sekitar $12–21. SL H1 dan H3 bisa lebih lebar dari itu.
+Modal minimum untuk 0,01 lot (1 oz) adalah (SL + $0,205) ÷ risiko. ATR M15 menurut TRADING_PLAN §3.2 adalah $8–14, jadi SL 1,5 × ATR sekitar $12–21. SL H1 bisa lebih lebar dari itu.
 
 | Jarak SL | $6 | $12 | $21 | $42 |
 |---|---|---|---|---|
@@ -433,19 +474,19 @@ Tiap langkah menunggu langkah sebelumnya. Persetujuan satu langkah bukan izin un
 
 | # | Langkah | Oleh |
 |---|---|---|
-| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis. [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) atas `b8c9837`: PASS WITH CONDITIONS. **Belum selesai:** W1–W6 dikerjakan, lalu perubahannya direview. | IQA, sesi lain |
+| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis. [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) atas `b8c9837`: PASS WITH CONDITIONS. W1–W7 sudah dikerjakan. **Belum selesai:** review ulang atas perubahannya, oleh sesi yang bukan reviewer pertama. | IQA, sesi lain |
 | 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Konfirmasi §3.3: **sudah dijawab 25 Des**. Masih perlu: izin tertulis yang menyebut SHA dokumen, sesudah langkah 1 selesai. Sejak itu aturan §2–§5 terkunci. | Owner |
 | 3 | PR kode dan tes dengan data sintetis, lalu review independen | Engineering, lalu IQA |
-| 4 | Izin unduh U1 (U2 hanya bila H1 gagal), lalu `cekdata` dan pencatatan SHA-256 | Owner, lalu pelaksana |
-| 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk langkah 2a atau 2b di §4.2, masing-masing menyebut SHA kode dan data | Owner |
+| 4 | Laporan jumlah hari yang dilewati (§2.1) ke owner. Izin unduh U1, lalu `cekdata` dan pencatatan SHA-256 | Owner, lalu pelaksana |
+| 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk H1-T6 bila H1 lolos, masing-masing menyebut SHA kode dan data | Owner |
 | 6 | Run, laporan, lalu review | Pelaksana, lalu IQA |
 | 7 | Hanya untuk calon terpilih: izin U4 dan satu run validasi, lalu review | Owner, pelaksana, IQA |
 | 8 | Hanya bila lolos lagi: izin U5 dan satu run holdout, lalu review | Owner, pelaksana, IQA |
 | 9 | Hanya bila lolos semuanya: usul forward test demo (§8 langkah 2) dan pasal baru di TRADING_PLAN | Owner |
 
-Kode baru yang diperlukan di langkah 3 (belum ditulis): tiga hipotesis dan varian H1-T6, penutupan posisi pada 23.45 WIB, pembacaan daftar hari libur dan real yield, serta penjaga tanggal yang menolak periode di luar tahap yang diizinkan. Penjaga sekarang hanya menolak data mulai 2023, dan belum menolak 2020–2022.
+Kode baru yang diperlukan di langkah 3 (belum ditulis): H1 dan varian H1-T6, entry hanya di bar yang jamnya tepat, penutupan posisi menurut jam (23.45 WIB dan 16.45 London), pembacaan daftar libur dan blackout, serta penjaga tanggal yang menolak periode di luar tahap yang diizinkan. Penjaga sekarang hanya menolak data mulai 2023, dan belum menolak 2020–2022.
 
-**Berhenti dan lapor, tanpa mengulang run,** bila SHA tidak cocok, `cekdata` memberi JANGAN LANJUT, ada bar di luar tahap yang diizinkan, atau verifikasi ulang tidak cocok.
+**Berhenti dan lapor** (ulangan hanya menurut "Run rusak dan ulangan" di §4.2) bila SHA tidak cocok, `cekdata` memberi JANGAN LANJUT, ada bar di luar tahap yang diizinkan, atau verifikasi ulang tidak cocok.
 
 ## 7. Di luar dokumen ini
 
