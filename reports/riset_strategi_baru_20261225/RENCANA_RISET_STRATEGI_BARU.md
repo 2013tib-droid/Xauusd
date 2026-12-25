@@ -1,6 +1,6 @@
 # Rencana riset strategi baru XAUUSD M15
 
-25 Des 2026 · Status: **DRAFT, belum dikunci** · [review IQA atas `b8c9837`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817): PASS WITH CONDITIONS, W1–W7 sudah dikerjakan · [review ulang atas `659504c`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8065972466): PASS WITH CONDITIONS, K1–K6 sudah dikerjakan · menunggu pemeriksaan singkat atas K1–K6 oleh sesi lain, lalu izin owner · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
+25 Des 2026 · Status: **TERKUNCI pada `5395e35`** ([izin owner](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8067763705)), §2–§5 tidak boleh diubah sesudah data dilihat · [review IQA atas `b8c9837`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817): PASS WITH CONDITIONS, W1–W7 sudah dikerjakan · [review ulang atas `659504c`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8065972466): PASS WITH CONDITIONS, K1–K6 sudah dikerjakan · pemeriksaan K1–K6 atas `5395e35`: PASS dari [dua](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066899140) [sesi](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066943205) · belum ada izin unduh data atau run · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
 
 **Keputusan owner 25 Des 2026** (disampaikan di sesi kerja, dicatat di sini):
 
@@ -27,7 +27,7 @@
 
 > Setuju risiko 0,5%, akun $10.000, dan tutup paling lambat 23.45 WIB
 
-Ini menetapkan angka di [§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum) dan batas jam di [§2.1](#21-aturan-bersama). Persetujuan ini **belum mengunci dokumen** dan bukan izin kode, unduhan atau run ([§6](#6-urutan-izin)).
+Ini menetapkan angka di [§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum) dan batas jam di [§2.1](#21-aturan-bersama). Persetujuan ini sendiri tidak mengunci dokumen dan bukan izin kode, unduhan atau run ([§6](#6-urutan-izin)). Penguncian diberikan terpisah, di bawah.
 
 **Jawaban owner 25 Des 2026** atas dua konfirmasi di [§3.3](#33-seberapa-bersih-data-ini):
 
@@ -62,7 +62,17 @@ Ini menetapkan angka di [§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum) d
 1. Bila bar 23.45 WIB hilang dari data, posisi ditutup di open bar pertama sesudahnya, ditandai `tutup_terlambat`, dan jumlahnya dilaporkan. Batas 23.45 WIB selain itu tidak berubah.
 2. Hari berbias netral, libur AS (termasuk tutup lebih awal) dan hari yang bentrok dengan blackout §7 dilewati.
 
-Keputusan ini bukan izin mengunci dokumen, menulis kode, mengunduh data atau menjalankan run. **Yang masih perlu sebelum dokumen dikunci:** pemeriksaan singkat atas perubahan K1–K6 oleh sesi yang bukan penulisnya, lalu izin tertulis owner yang menyebut SHA.
+Keputusan ini sendiri bukan izin mengunci dokumen, menulis kode, mengunduh data atau menjalankan run.
+
+**[Izin penguncian owner, 25 Des 2026](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8067763705)**, sesudah pemeriksaan K1–K6 atas `5395e35` PASS dari [dua](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066899140) [sesi](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066943205):
+
+> Izin owner, 25 Des 2026: saya mengunci RENCANA_RISET_STRATEGI_BARU.md (#219) pada commit 5395e35, sesudah review ulang IQA PASS atas SHA yang sama. Sejak ini aturan §2–§5 terkunci dan tidak boleh diubah sesudah data dilihat.
+>
+> Izin ini hanya untuk mengunci dokumen. Belum ada izin untuk mengunduh data atau menjalankan run. PR kode H1 (langkah 3 §6) boleh disiapkan dengan data sintetis saja, dan tetap menunggu review independen.
+
+- **Ketentuan tambahan** dari [izin penguncian yang lebih awal di hari yang sama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066957449): "Bila dua baris §4.2 berlaku bersamaan, yang lebih ketat yang dipakai."
+- **Soal kode:** izin yang lebih awal itu belum mencakup kode. Izin di atas membolehkan PR kode H1 disiapkan, hanya dengan data sintetis.
+- **Isi yang mengikat** adalah §2–§5 di `5395e35`. Commit sesudahnya hanya mencatat status dan izin, dan isi §2–§5 tidak berubah.
 
 ## 1. Pelajaran dari #208 dan #217
 
@@ -493,10 +503,10 @@ Tiap langkah menunggu langkah sebelumnya. Persetujuan satu langkah bukan izin un
 
 | # | Langkah | Oleh |
 |---|---|---|
-| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis. [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) atas `b8c9837`: PASS WITH CONDITIONS. [Review ulang](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8065972466) atas `659504c`: PASS WITH CONDITIONS. W1–W7 dan K1–K6 sudah dikerjakan. **Belum selesai:** pemeriksaan singkat atas perubahan K1–K6. | IQA, sesi lain |
-| 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Konfirmasi §3.3: **sudah dijawab 25 Des**. Masih perlu: izin tertulis yang menyebut SHA dokumen, sesudah langkah 1 selesai. Sejak itu aturan §2–§5 terkunci. | Owner |
-| 2b | Izin unduh **U3** (kalender, bukan data harga). Diperlukan sebelum PR kode dikunci. | Owner, lalu pelaksana |
-| 3 | PR kode dan tes dengan data sintetis, lalu review independen | Engineering, lalu IQA |
+| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis. [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) atas `b8c9837`: PASS WITH CONDITIONS. [Review ulang](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8065972466) atas `659504c`: PASS WITH CONDITIONS. W1–W7 dan K1–K6 sudah dikerjakan. Pemeriksaan K1–K6 atas `5395e35`: PASS dari [dua](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066899140) [sesi](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8066943205). **Selesai 25 Des.** | IQA, sesi lain |
+| 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Konfirmasi §3.3: **sudah dijawab 25 Des**. [Izin penguncian](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8067763705) pada `5395e35`: **sudah diberikan 25 Des**. Sejak itu aturan §2–§5 terkunci. **Selesai 25 Des.** | Owner |
+| 2b | Izin unduh **U3** (kalender, bukan data harga). Diperlukan sebelum PR kode dikunci. **Belum diberikan.** | Owner, lalu pelaksana |
+| 3 | PR kode dan tes dengan data sintetis, lalu review independen. **Boleh disiapkan sejak 25 Des**, hanya dengan data sintetis. Belum bisa dikunci sebelum U3 ada (langkah 2b). | Engineering, lalu IQA |
 | 4 | Laporan jumlah hari yang dilewati (§2.1) ke owner. Izin unduh U1, lalu `cekdata` dan pencatatan SHA-256 | Owner, lalu pelaksana |
 | 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk H1-T6 bila H1 lolos, masing-masing menyebut SHA kode dan data | Owner |
 | 6 | Run, laporan, lalu review | Pelaksana, lalu IQA |
