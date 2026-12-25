@@ -100,6 +100,23 @@ diisi, termasuk di `xauusd.diagnostik`:
 - Data **tanpa celah** sama sekali tetap melewati cek jam puncak. Pergeseran besar dihentikan,
   tetapi pergeseran ±1 jam tidak bisa diperiksa, dan ini disebut di catatannya.
 
+**Jeda sebelum 21 September 2015.** Untuk jeda sebelum tanggal itu, `cekdata` menerima mulai
+17:00 dan 17:15 New York; sejak tanggal itu hanya 17:00. Jam lain tetap dihitung bergeser.
+Keluarannya menyebut berapa jeda yang mulai 17:00 dan berapa yang 17:15.
+- Dasarnya **ringkasan mesin pencari** atas pengumuman CME 24 Agu, 7 Sep dan 14 Sep 2015
+  ([alamat](https://www.cmegroup.com/tools-information/lookups/advisories/electronic-trading/20150914.html)):
+  mulai Senin 21 Sep 2015 jam tutup maju 15 menit menjadi 16:00 Chicago, dan sebelumnya jeda mulai
+  16:15 Chicago. COMEX termasuk pasar yang terkena.
+- Ini **bukan kutipan resmi**. Halaman CME menolak akses otomatis (503), dan teks aslinya belum
+  dibaca siapa pun di proyek ini. Jam New York adalah hasil konversi dari jam Chicago. Owner
+  memutuskan memakainya pada 26 Des 2026, sebelum data harga dibuka.
+- Jadwal Dukascopy sendiri belum diketahui. Lihat hitungan 17:00/17:15 di keluaran untuk mengetahui
+  jadwal mana yang dipakai data.
+- Di data yang seluruhnya sebelum tanggal itu, salah zona sebesar 15 menit tepat tidak terlihat dari
+  celah. Semua zona yang dibandingkan berjarak jam penuh, jadi pergeseran ±1 jam tetap terlihat.
+- Kalau jeda 17:15 berlanjut sesudah tanggal itu, minggunya dihitung "meleset" dengan ambang yang
+  sudah ada (> 8 per tahun, rata-rata seluruh berkas): beberapa minggu saja hanya memberi catatan.
+
 Selain zona waktu, skrip ini memeriksa:
 - rentang tanggal: kurang dari 3 bulan berarti berhenti, kurang dari 12 bulan diberi catatan
 - stempel ganda dan baris yang terbuang saat parsing
