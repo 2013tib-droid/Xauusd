@@ -1,6 +1,6 @@
 # Lembar rencana: ulangan backtest diagnostik GOLD M15 2020–2022
 
-Tanggal: 24 Des 2026 · Status: **BELUM BOLEH DIJALANKAN** · Data asli yang dibuka untuk menyiapkan lembar ini: tidak ada
+Tanggal: 24 Des 2026 · Status: **diizinkan owner 25 Des 2026 untuk satu run** · Data asli yang dibuka untuk menyiapkan lembar ini: tidak ada
 
 Ulangan ini adalah **percobaan kedua** di data yang sama dengan [#208](LAPORAN_IQA_DIAGNOSTIK_M15_2020_2022.md).
 Dasarnya [putusan IQA #209](https://github.com/2013tib-droid/Xauusd/pull/209#issuecomment-8022134634), jawaban 2 dan 4 serta syarat 2.
@@ -24,8 +24,8 @@ Angka 0,3 tidak boleh disetel sesudah hasil terlihat. Teks TRADING_PLAN §8 masi
 | # | Syarat | Status 24 Des |
 |---|---|---|
 | 1 | Batas gap, penghitung setup yang dilewati, dan T3 sudah direview IQA dan di-merge | [review independen PASS](https://github.com/2013tib-droid/Xauusd/pull/214#issuecomment-8037620471); terpenuhi saat #214 di-merge |
-| 2 | SHA run diisi di §3 dan lolos pemeriksaan kode | belum |
-| 3 | Izin tertulis owner untuk **satu** run ini, menyebut SHA run dan SHA-256 data | **belum ada** |
+| 2 | SHA run diisi di §3 dan lolos pemeriksaan kode | terpenuhi 25 Des: `e2d5946`, diff `xauusd/` kosong |
+| 3 | Izin tertulis owner untuk **satu** run ini, menyebut SHA run dan SHA-256 data | terpenuhi 25 Des: [izin owner di #214](https://github.com/2013tib-droid/Xauusd/pull/214#issuecomment-8051479787) |
 
 Persetujuan atas PR yang memuat lembar ini bukan izin run.
 
@@ -34,7 +34,7 @@ Persetujuan atas PR yang memuat lembar ini bukan izin run.
 | Item | Nilai |
 |---|---|
 | Kode kandidat | `7480bf9b4d5a21c66eff473636a7322c50fdfbb7` |
-| SHA run (commit `main` sesudah merge) | diisi sebelum run: `________________` |
+| SHA run (commit `main` sesudah merge) | `e2d5946a3e993f9e1876d73a78a31434badd93a1` (merge #214), diisi 25 Des 2026 sebelum run. `git diff --stat 7480bf9 e2d5946 -- xauusd/` kosong |
 | Data | `C:\QuantLab\riset\XAUUSD_M15_2020_2022_vps.csv`, 4.421.828 byte, 70905 bar |
 | SHA-256 data | `fbfe01db9928cd26e9f5b1d7f8ec78f918941dd96a677ca62a7812a2bccbf9f8` |
 | Zona | `Europe/Athens` |
