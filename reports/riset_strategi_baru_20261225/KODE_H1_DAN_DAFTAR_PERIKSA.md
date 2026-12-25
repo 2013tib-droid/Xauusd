@@ -34,6 +34,7 @@ Strategi yang tidak mengisi kedua kolom itu berjalan persis seperti sebelumnya. 
 | P4 | Tepat di ambang | Selisih sampai 0,000000001 dianggap tepat di ambang | Menutup pembulatan komputer, sama dengan batas gap |
 | P5 | `tutup_terlambat` | Ditandai pada setiap posisi yang baru selesai sesudah jam tutupnya lewat, termasuk bila di bar itu harganya sudah melewati SL atau TP | Urutan exit §2.1 tetap berlaku di bar tersebut |
 | P6 | 20 Maret 2015 | Hari itu masuk kelompok "sejak" | Hanya keterangan, tidak menentukan lolos |
+| P7 | Acara Ketua Fed yang mendadak dan jam mulainya tidak tercatat | Hari itu dilewati. Acara mendadak yang jamnya tercatat tetap tidak dilewati. | Dua kalimat §2.1 berlaku bersamaan. **Diputuskan owner 25 Des 2026**, sebelum ada data yang dibuka. |
 
 ## 3. Yang ditolak kode
 
