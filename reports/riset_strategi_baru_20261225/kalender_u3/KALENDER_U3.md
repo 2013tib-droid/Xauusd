@@ -1,6 +1,6 @@
 # Kalender U3 untuk riset H1
 
-25 Des 2026 · Diunduh atas [izin owner](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8068809525) · Belum direview · Tidak ada data harga yang dibuka
+25 Des 2026, diperbarui 26 Des · Diunduh atas [izin owner](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8068809525) · Belum direview · Tidak ada data harga yang dibuka
 
 Kalendernya ada di [`xauusd/riset_h1/kalender_2010_2026.json`](../../../xauusd/riset_h1/kalender_2010_2026.json), mencakup 1 Jan 2010 sampai 30 Nov 2026. Aturan §2–§5 rencana tidak diubah.
 
@@ -12,13 +12,13 @@ Hanya Senin–Kamis yang dihitung, karena H1 tidak trading di hari Jumat. Satu t
 |---|---|---|
 | 2010 | 27 | 21 |
 | 2011 | 28 | 21 |
-| 2012 | 27 | 18 |
+| 2012 | 30 | 21 |
 | 2013 | 21 | 13 |
 | 2014 | 23 | 16 |
 | 2015 | 20 | 12 |
 | 2016 | 20 | 14 |
 | 2017 | 20 | 14 |
-| 2018 | 22 | 14 |
+| 2018 | 23 | 15 |
 | 2019 | 26 | 18 |
 | 2020 (tidak dipakai) | 26 | 19 |
 | 2021 (tidak dipakai) | 24 | 18 |
@@ -30,14 +30,14 @@ Hanya Senin–Kamis yang dihitung, karena H1 tidak trading di hari Jumat. Satu t
 
 Kolom terakhir adalah yang diperkirakan 15 hari per tahun di §2.6 rencana. Rata-rata 2010–2025 ternyata 16, jadi perkiraan jumlah trade di sana tidak perlu diubah.
 
-Sesudah 30 hari pemanasan tiap tahap dikeluarkan, yang dilewati adalah 233 dari 2.070 hari di penemuan, 42 dari 401 di validasi, dan 34 dari 381 di holdout. Angka ini keluar dari `python -m xauusd.riset_h1.kalender`.
+Sesudah 30 hari pemanasan tiap tahap dikeluarkan, yang dilewati adalah 237 dari 2.070 hari di penemuan, 42 dari 401 di validasi, dan 34 dari 381 di holdout. Angka ini keluar dari `python -m xauusd.riset_h1.kalender`. Sebelum empat hari di butir 2 di bawah ditambahkan, penemuan 233; validasi dan holdout tidak berubah.
 
 - **Acara mendadak yang tidak dilewati: 0.** Tidak ada sumber yang membuktikan sebuah acara baru diumumkan di hari yang sama.
 - **Acara yang bertabrakan tetapi waktu pengumumannya tidak jelas: 152,** termasuk tahun yang tidak dipakai. Isinya semua acara Ketua Fed dan pernyataan FOMC di luar jadwal pada Maret 2020. Sesuai rencana, semuanya dianggap sudah diumumkan, jadi harinya dilewati.
 
 ## Sumber
 
-Semua 642 berkas tercatat di [`SUMBER.json`](SUMBER.json) dengan URL, waktu unduh (UTC), ukuran dan SHA-256. Berkas mentahnya (52 MB) tidak di-commit.
+Kecuali empat hari di butir 2 di bawah, semua isi kalender berasal dari 642 berkas resmi. Berkas itu tercatat di [`SUMBER.json`](SUMBER.json) dengan URL, waktu unduh (UTC), ukuran dan SHA-256. Berkas mentahnya (52 MB) tidak di-commit.
 
 | Isi | Sumber | Cara membacanya |
 |---|---|---|
@@ -52,7 +52,7 @@ Semua 642 berkas tercatat di [`SUMBER.json`](SUMBER.json) dengan URL, waktu undu
 ## Yang perlu diketahui reviewer
 
 1. **Sumber libur bursa AS bukan CME.** Rencana menulis "bursa AS (CME)", tetapi situs CME menolak unduhan otomatis. Yang dipakai adalah NYSE dan NYSE Liffe U.S., bursa berjangka AS yang juga memperdagangkan emas. Label di kode diganti dari `CME_…` menjadi `BURSA_AS_…`. Jadwal CME bisa sedikit berbeda. **Disetujui owner 25 Des 2026.**
-2. **Empat hari bursa AS belum masuk,** karena sumber resmi yang bisa dibuka tidak mencantumkannya: 3 Jul 2012 (tutup lebih awal), 29 dan 30 Okt 2012 (badai Sandy), dan 5 Des 2018 (hari berkabung). Tanggal itu berasal dari pengetahuan umum penyusun, bukan dari berkas U3. Semuanya ada di tahap penemuan. **Owner memutuskan 25 Des 2026 untuk membiarkannya**, jadi keempat hari itu tidak dilewati karena libur bursa AS.
+2. **Empat hari bursa AS bukan dari berkas resmi:** 3 Jul 2012 (tutup lebih awal), 29 dan 30 Okt 2012 (badai Sandy), dan 5 Des 2018 (hari berkabung). Sumber resmi yang bisa dibuka tidak mencantumkannya; tanggalnya dari pengetahuan umum penyusun. Di berkas kalender, kolom `sumber`-nya diawali "bukan dari berkas resmi". **Owner memutuskan 26 Des 2026 untuk melewati keempatnya**, menggantikan keputusan 25 Des yang membiarkannya, karena rencana melewati libur dan tutup lebih awal bursa AS dan keempatnya benar-benar terjadi. Keputusan ini dibuat sebelum data harga dibuka. Semuanya ada di tahap penemuan.
 3. **Hari Ketua Fed tanpa jam mulai: 36 hari dilewati,** semuanya sebelum 2018. Umumnya itu sidang hari kedua, atau acara yang naskah PDF-nya tidak tersedia. Jam di daftar JSON Fed tidak dipakai untuk mengisi, karena pada 2010–2012 beberapa di antaranya berbeda berjam-jam dari sampul naskah. "For release at 8:30" juga bukan jam mulai, melainkan jam naskahnya terbit.
 4. **Acara Ketua Fed 2010 sampai awal 2017 bisa kurang lengkap.** Yang tercatat hanya acara yang punya naskah, jadi wawancara atau tanya jawab tanpa naskah bisa terlewat. Rencana sudah menyebut celah ini.
 5. **Konferensi pers sesudah FOMC tidak dicatat sebagai pidato.** Jamnya 14.15 atau 14.30 New York, sesudah H1 menutup posisi.
@@ -70,3 +70,5 @@ python susun_kalender.py susun <folder>   # tulis ulang berkas kalender
 ```
 
 Halaman BLS dan rilis ICE (bertanda `manual`) harus disimpan lewat browser. Unduhan pertama dilayani, tetapi unduhan ulang kedua situs itu ditolak sebagai pengunduh otomatis, dan penolakan itu tidak diakali. SHA-256 halaman web bisa berubah walaupun isinya sama. Yang harus sama adalah `kalender_2010_2026.json` yang dihasilkan.
+
+Empat hari di butir 2 ditambahkan pada 26 Des dengan fungsi yang sama di `susun_kalender.py`, langsung ke berkas kalender yang sudah ada. Penyusunan ulang penuh dari berkas mentah belum diulang sesudahnya. Entri lain tidak berubah.
