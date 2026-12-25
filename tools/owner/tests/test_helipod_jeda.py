@@ -27,7 +27,8 @@ PACKAGE = (OWNER / "uji_l8_native.ps1").read_text(encoding="utf8")
 CONTROL = (OWNER / "kontrol_helipod.ps1").read_text(encoding="utf8")
 AB = AB_PATH.read_text(encoding="utf8")
 RUNBOOK = (ROOT / "docs/L8_NATIVE_ACCEPTANCE_RUNBOOK.md").read_text(encoding="utf8")
-K2 = "44b41c81c2172cb1db05a3d9117e4f86cee7ca30"
+KANDIDAT = "a7fea9020f2fbc3006cd9aa672c1330276ea4216"  # Jalur 1, keputusan owner 24 Des (#210)
+K2_LAMA = "44b41c81c2172cb1db05a3d9117e4f86cee7ca30"
 BASIS = "060ab84280490f020d7751f6d1f950d6d7136c4f"
 # SHA-256 run_ab.ps1 bukti 12 Des (LF). Berubah = bukti diubah, bukan tes yang perlu diperbarui.
 AB_12DES_SHA256 = "7d7ddab267980d71291954831198ec620fb8417d1574dcab4359aee678e2760c"
@@ -70,15 +71,28 @@ def test_kontrol_helipod_sama_dengan_rancangan_12des():
     assert dciqa_id(AB_12DES.read_text(encoding="utf8")) == dciqa_id(PACKAGE)
     assert "foreach ($i in 1..10)" in AB_12DES.read_text(encoding="utf8")
     assert "if ($KontrolHelipod -and $i -le 10)" in PACKAGE
-    assert f"if ($Ulang -ne 30 -or $Sha -ne '{K2}')" in PACKAGE
+    assert f"if ($Ulang -ne 30 -or $Sha -ne '{KANDIDAT}')" in PACKAGE
     assert f"$basis = '{BASIS}'" in CONTROL
     assert "$script:kontrolWt = 'C:\\QuantLab\\wt\\kontrol-060ab8428049'" in CONTROL
     assert "$script:kontrolPy = 'C:\\QuantLab\\venv\\kontrol-060ab8428049\\Scripts\\python.exe'" in CONTROL
     assert '$script:kontrolOut = "C:\\QuantLab\\evidence\\dciqa-ab-$stamp"' in CONTROL
     assert "(3,12,10)" in CONTROL
-    # Varian Helipod memanggil pembungkus dari checkout alat, bukan salinan K2.
+    # Varian Helipod memanggil pembungkus dari checkout alat, bukan salinan di worktree kandidat.
     assert '& "$PSScriptRoot\\..\\..\\tools\\owner\\l8_tanpa_agen.ps1"' in AB
-    assert f"$sha = '{K2}'" in AB
+    assert f"$sha = '{KANDIDAT}'" in AB
+
+
+def test_semua_pin_pindah_ke_kandidat_baru():
+    checklist = (ROOT / "deployment/vps/docs/ACCEPTANCE_CHECKLIST.md").read_text(encoding="utf8")
+    for text in (PACKAGE, AB, CONTROL, WRAP, runbook_block()):
+        assert K2_LAMA not in text and K2_LAMA[:12] not in text
+    for text in (AB, runbook_block()):
+        for folder in ("wt", "venv"):
+            assert f"C:\\QuantLab\\{folder}\\{KANDIDAT[:12]}" in text
+        # Tepat satu SHA kandidat; tidak ada parameter untuk menggantinya.
+        assert set(re.findall(r"\b[0-9a-f]{40}\b", text)) - {BASIS} == {KANDIDAT}
+    assert "$Sha" not in AB[AB.index("param("):AB.index("$ErrorActionPreference")]
+    assert "Helipod dengan kandidat `a7fea90`: jangan pakai blok di atas." in checklist
 
 
 def test_jeda_tidak_menyentuh_paket_dan_kriteria():
@@ -103,7 +117,7 @@ def test_runbook_satu_blok_lengkap():
              "-File $ab", "-DelaySeconds 90"]
     pos = [block.index(s) for s in order]
     assert pos == sorted(pos)
-    assert f"$sha = '{K2}'" in block
+    assert f"$sha = '{KANDIDAT}'" in block
     assert "C:\\QuantLab\\venv\\kontrol-060ab8428049\\Scripts\\python.exe" in block
     section = RUNBOOK[RUNBOOK.index("## 5. Helipod"):]
     assert "`mulai_jeda delay_seconds=90`" in section and "dalam 90 detik" in section
@@ -199,7 +213,7 @@ def test_delay_tidak_sah_ditolak_sebelum_apa_pun(tmp_path, name, bad):
     exe = shell(name)
     env = dict(os.environ, USERPROFILE=str(tmp_path))
     calls = [
-        [str(WRAP_PATH), "-Sha", K2, "-Venv", "x"],
+        [str(WRAP_PATH), "-Sha", KANDIDAT, "-Venv", "x"],
         [str(AB_PATH), "-ReviewRef", "r", "-EdrL8Ref", "e", "-Node", "n"],
     ]
     for call in calls:
@@ -213,6 +227,25 @@ def test_delay_tidak_sah_ditolak_sebelum_apa_pun(tmp_path, name, bad):
         if not (os.name == "nt" and entry.name == "AppData" and entry.is_dir())
     ]
     assert unexpected == []
+
+
+@pytest.mark.parametrize("name", ["powershell", "pwsh"])
+@pytest.mark.parametrize("sha, ulang, diterima", [
+    (KANDIDAT, 30, True),
+    (KANDIDAT, 29, False),
+    (KANDIDAT, 31, False),
+    (K2_LAMA, 30, False),
+    (BASIS, 30, False),
+    (KANDIDAT[:-1] + "7", 30, False),
+])
+def test_penjaga_kontrol_hanya_menerima_kandidat(name, sha, ulang, diterima):
+    # Baris penjaga asli dari paket; penolakan terjadi sebelum kontrol diinisialisasi.
+    (guard,) = [line for line in PACKAGE.splitlines() if "$Ulang -ne 30" in line]
+    assert PACKAGE.index(guard) < PACKAGE.index("Initialize-Kontrol")
+    r = subprocess.run([shell(name), "-NoProfile", "-Command", f"$Sha = '{sha}'; $Ulang = {ulang}; {guard}; 'LANJUT'"],
+                       capture_output=True, text=True, timeout=60)
+    assert ("LANJUT" in r.stdout) is diterima, r.stdout + r.stderr
+    assert (r.returncode == 0) is diterima
 
 
 @pytest.mark.parametrize("name", ["powershell", "pwsh"])
