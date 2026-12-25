@@ -4,6 +4,8 @@
 
 Dokumen ini tidak menambah atau mengubah aturan. Bila berbeda dengan rencana, rencana yang berlaku.
 
+**Ada dua kode untuk langkah ini.** Sesi lain menulis [#222](https://github.com/2013tib-droid/Xauusd/pull/222) secara terpisah. Keduanya dijalankan pada data dan kalender acak yang sama, dan 2.628 trade di 16 kombinasi identik. Hanya satu yang boleh di-merge, dan owner yang memilih. #222 lebih lengkap: ia ikut memeriksa urutan run §4.2 dan mem-port aturan jam ke JS.
+
 ## 1. Letak aturan di kode
 
 | Aturan rencana | Kode |
@@ -42,7 +44,7 @@ Rencana tidak menulis rinciannya, atau dua kalimatnya bisa dibaca berbeda. Yang 
 | 3 | Blackout untuk H1-T6 | Jendelanya tetap sampai 23.45 WIB | §2.1 menulis satu jendela, dan §2.3 menulis H1-T6 "sama persis" selain jam tutup |
 | 4 | Berkas berisi bar di luar tahap | Ditolak seluruhnya, bukan dipotong | §6, "Berhenti dan lapor" |
 | 5 | Pemanasan 30 hari | Dihitung dari tanggal awal tahap, bukan dari bar pertama | §2.1, "pertama tiap tahap" |
-| 6 | Acara Ketua Fed yang mendadak **dan** tanpa jam mulai | Dilewati | Dua kalimat §2.1 bertabrakan. Yang dipilih yang lebih ketat. |
+| 6 | Acara Ketua Fed yang mendadak **dan** tanpa jam mulai | Dilewati | Dua kalimat §2.1 bertabrakan. Yang dipilih yang lebih ketat. **Di sini berbeda dengan #222**, yang tidak melewatinya. |
 | 7 | `tutup_terlambat` bila bar pengganti dibuka di seberang SL atau TP | Tetap ditandai. Harganya mengikuti urutan exit. | Posisinya memang terbuka melewati jam tutup |
 | 8 | "Tepat di ambang diterima" untuk \|M\| | Toleransi 1e-9 | Sama dengan batas gap. Hanya menutup pembulatan float. |
 
