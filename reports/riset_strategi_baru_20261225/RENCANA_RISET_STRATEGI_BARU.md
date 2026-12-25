@@ -1,6 +1,6 @@
 # Rencana riset strategi baru XAUUSD M15
 
-25 Des 2026 · Status: **DRAFT, menunggu review IQA dan izin owner** · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
+25 Des 2026 · Status: **DRAFT, belum dikunci** · [review IQA atas `b8c9837`](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817): PASS WITH CONDITIONS, syarat W1–W6 belum dikerjakan · menunggu review ulang IQA dan izin owner · Dokumen saja: tidak ada kode, run, atau data yang dibuka atau diunduh
 
 **Keputusan owner 25 Des 2026** (disampaikan di sesi kerja, dicatat di sini):
 
@@ -19,7 +19,7 @@
 >
 > Hipotesis utama yang dievaluasi pertama: intraday dua arah dengan stop dan target yang mengikuti volatilitas (misalnya ATR), ditutup hari itu juga. Jelaskan bedanya dengan breakout dan trend yang sudah gagal. Filter sesi London/NY dan time stop boleh jadi varian, tapi dihitung sebagai percobaan terpisah dalam batas jumlah percobaan.
 
-**Berkas Myfxbook: belum dibaca.** Berkas itu tidak ada di repo dan tidak bisa dibuka dari sesi penyusun. Tidak ada isinya yang dipakai atau ditebak di sini ([§3.3](#33-seberapa-bersih-data-ini)).
+**Berkas Myfxbook: belum dibaca.** Berkas itu tidak ada di repo dan tidak bisa dibuka dari sesi penyusun. Tidak ada isinya yang dipakai atau ditebak di sini. Periode akunnya dicatat dari jawaban owner ([§3.3](#33-seberapa-bersih-data-ini)).
 
 **Isi singkat.** Hipotesis utama (H0) diisi oleh **H1**, pembalikan sesudah lelang emas London sore. Tidak ditemukan pemicu lain yang beralasan untuk bentuk yang diminta owner ([§2.2](#22-hipotesis-utama-h0-diisi-h1)). H1 diuji lebih dulu. H2 dan H3 hanya diuji bila H1 gagal di tahap penemuan. Paling banyak ada 3 run penemuan, 1 run validasi dan 1 run holdout. Peluang semuanya gagal cukup besar, dan itu hasil yang sah.
 
@@ -29,14 +29,16 @@
 
 Ini menetapkan angka di [§5](#5-risiko-per-trade-ukuran-akun-dan-lot-minimum) dan batas jam di [§2.1](#21-aturan-bersama). Persetujuan ini **belum mengunci dokumen** dan bukan izin kode, unduhan atau run ([§6](#6-urutan-izin)).
 
-**Yang masih perlu dari owner sebelum dokumen dikunci** ([§3.3](#33-seberapa-bersih-data-ini)):
+**Jawaban owner 25 Des 2026** atas dua konfirmasi di [§3.3](#33-seberapa-bersih-data-ini):
 
-1. Konfirmasi apakah hasil backtest 2023–2026 pernah dilihat.
-2. Periode akun di berkas Myfxbook.
+1. Owner **belum pernah melihat** hasil backtest periode 2023–2026.
+2. Akun di berkas Myfxbook **sebagian besar 2024–2026**, dan tidak ada akun emas yang mencakup 2010–2019. Pola itu hanya sumber hipotesis, **bukan dasar memilih parameter**.
+
+**Yang masih perlu sebelum dokumen dikunci:** syarat W1–W6 dari [review IQA](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817), termasuk keputusan owner apakah H2 dan H3 dicoret, lalu review ulang atas perubahannya. Jawaban di atas tidak mengubah satu pun aturan §2–§5.
 
 ## 1. Pelajaran dari #208 dan #217
 
-Sumbernya [laporan #208](../riset_diagnostik_m15_20261223/LAPORAN_IQA_DIAGNOSTIK_M15_2020_2022.md) dan [laporan #217 di `22c5fca`](https://github.com/2013tib-droid/Xauusd/blob/22c5fcadcebb450330c49452c5d5be129b1bda00/reports/riset_diagnostik_m15_20261223/HASIL_RUN_ULANGAN_20261225.md). #217 masih draft dan belum direview independen. Tidak ada analisis ulang di sini.
+Sumbernya [laporan #208](../riset_diagnostik_m15_20261223/LAPORAN_IQA_DIAGNOSTIK_M15_2020_2022.md) dan [laporan #217 di `22c5fca`](https://github.com/2013tib-droid/Xauusd/blob/22c5fcadcebb450330c49452c5d5be129b1bda00/reports/riset_diagnostik_m15_20261223/HASIL_RUN_ULANGAN_20261225.md). #217 sudah [direview independen](https://github.com/2013tib-droid/Xauusd/pull/217#issuecomment-8053127627) (sah dengan syarat, kedua syaratnya sudah dikerjakan) dan masuk `main` di `9863170`. Angka di bawah sama dengan versi di `main`. Tidak ada analisis ulang di sini.
 
 | `biaya_stress`, 2020–2022 | Trade (≥ 200) | PF (≥ 1,3) | Max DD (≤ 15%) | E (> 0,15R) | Terlewat karena lot minimum |
 |---|---|---|---|---|---|
@@ -278,10 +280,10 @@ Penemuan memakai harga Dukascopy, sedangkan validasi dan holdout memakai XM, bro
 
 - **2010–2019.** Tidak ada catatan data harganya pernah dibuka di proyek ini. Namun studi yang mendasari H1 sebagian memakai periode itu, jadi lolos penemuan saja belum cukup.
 - **2023–2024.** Pernah dicek kualitas datanya saja: `cekdata` atas ekspor XM, dan [audit arsip publik](../PHASE_02B_ALT2_DATA_QUALITY_REPORT.md) yang mencakup periode ini. Tidak ditemukan hasil backtest-nya di repo.
-- **Perlu konfirmasi owner.** Master Log v1.25 menulis "owner task 5 *ran* `xauusd.run` on the full MT5 export", sedangkan [laporan v1.25](../XAUUSD_CONSOLIDATED_REMEDIATION_V125.md) menulis tugas itu "*akan* membuka" holdout. Kalau owner pernah melihat hasil backtest 2023–2026, itu harus dicatat sebelum validasi.
+- **Sudah dikonfirmasi owner 25 Des 2026: belum pernah melihat hasil backtest 2023–2026.** Ini ditanyakan karena catatan lama ambigu. Master Log v1.25 menulis "owner task 5 *ran* `xauusd.run` on the full MT5 export", sedangkan [laporan v1.25](../XAUUSD_CONSOLIDATED_REMEDIATION_V125.md) menulis tugas itu "*akan* membuka" holdout. Jawaban itu pernyataan owner. Catatan di repo sendiri tidak cukup untuk memastikan apakah tugas itu pernah dijalankan.
 - **2025–2026.** Tidak sepenuhnya buta. Audit kualitas yang sama mencakup sebagian besar periode ini, kenaikan emas periode itu diketahui umum, dan TRADING_PLAN §1 ditulis dari kondisi 2026.
 - **Pengungkapan untuk H3.** Saat mencari literatur untuk dokumen ini, muncul [ringkasan broker](https://www.forex.com/en-us/news-and-analysis/gold-outlook-asia-buys-the-dip-us-hammers-the-rip/) bahwa pada 2026 emas cenderung naik di jam Asia dan turun di jam Eropa. Itu searah dengan H3. Aturannya tetap simetris dan tidak diubah karenanya, tetapi IQA boleh mencoret H3 karena alasan ini.
-- **Berkas Myfxbook.** Belum dibaca, jadi periode akunnya **belum diketahui**. Sampai ada yang mencatatnya, anggap periodenya mencakup 2023–2026. Ide yang diambil dari sana berarti sudah terpengaruh periode validasi dan holdout, sehingga lolos di kedua tahap itu lebih lemah sebagai bukti. Akun yang terlihat juga hanya yang bertahan.
+- **Berkas Myfxbook.** Penyusun belum membacanya. Menurut owner (25 Des 2026), periode akunnya **sebagian besar 2024–2026**, dan tidak ada akun emas yang mencakup 2010–2019. Jadi periode penemuan tidak tersentuh oleh akun emas di berkas itu. Yang tumpang tindih adalah tahun 2024 di validasi dan seluruh holdout. "Sebagian besar" berarti 2023 belum bisa dianggap bersih. Ide yang diambil dari sana sudah terpengaruh kedua periode itu, sehingga lolos di sana lebih lemah sebagai bukti. Akun yang terlihat juga hanya yang bertahan. **Pola itu hanya sumber hipotesis, dan tidak dipakai untuk memilih parameter.**
 - **Bagian H1 yang berasal dari sana.** Pemicu, arah dan SL/TP H1 tidak berasal dari sana. Semuanya sudah tertulis di `baa1324`, sebelum tambahan owner. Bentuk umum yang diminta owner (dua arah, exit mengikuti volatilitas, tutup hari itu) mungkin terinspirasi dari berkas itu. Permintaan tersebut ikut menentukan H1 diuji pertama dan ditutup 23.45 WIB, jadi pengaruhnya tidak nol.
 - **Pengungkapan dari pencarian pemicu.** Muncul ringkasan uji pihak ketiga yang menyebut strategi momentum intraday tidak lolos di XAUUSD, dengan periode yang tidak diketahui. Muncul juga analisis tak direview bahwa emas cenderung turun antara lelang pagi dan sore. Keduanya tidak dipakai sebagai alasan di §2.2, tetapi sudah terlihat oleh penyusun.
 
@@ -431,8 +433,8 @@ Tiap langkah menunggu langkah sebelumnya. Persetujuan satu langkah bukan izin un
 
 | # | Langkah | Oleh |
 |---|---|---|
-| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis | IQA, sesi lain |
-| 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Masih perlu: jawaban konfirmasi §3.3, lalu izin tertulis yang menyebut SHA dokumen. Sejak itu aturan §2–§5 terkunci. | Owner |
+| 1 | Review dokumen ini, termasuk kelayakan tiap hipotesis. [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8061302817) atas `b8c9837`: PASS WITH CONDITIONS. **Belum selesai:** W1–W6 dikerjakan, lalu perubahannya direview. | IQA, sesi lain |
+| 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Konfirmasi §3.3: **sudah dijawab 25 Des**. Masih perlu: izin tertulis yang menyebut SHA dokumen, sesudah langkah 1 selesai. Sejak itu aturan §2–§5 terkunci. | Owner |
 | 3 | PR kode dan tes dengan data sintetis, lalu review independen | Engineering, lalu IQA |
 | 4 | Izin unduh U1 (U2 hanya bila H1 gagal), lalu `cekdata` dan pencatatan SHA-256 | Owner, lalu pelaksana |
 | 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk langkah 2a atau 2b di §4.2, masing-masing menyebut SHA kode dan data | Owner |
