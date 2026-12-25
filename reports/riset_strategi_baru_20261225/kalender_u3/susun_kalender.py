@@ -461,6 +461,21 @@ BURSA = {
 }
 
 
+# Benar-benar terjadi, tetapi tidak ada di berkas U3: tanggalnya dari pengetahuan umum penyusun.
+# Dimasukkan atas keputusan owner 26 Des 2026, sebelum data harga dibuka.
+BUKAN_BERKAS_RESMI = {
+    "2012-07-03": (T, "tutup lebih awal sebelum 4 Juli"),
+    "2012-10-29": (L, "badai Sandy"),
+    "2012-10-30": (L, "badai Sandy"),
+    "2018-12-05": (L, "hari berkabung"),
+}
+
+
+def bursa_as_bukan_berkas_resmi(b: Bahan | None, k: Kumpulan) -> None:
+    for tgl, (jenis, sebab) in BUKAN_BERKAS_RESMI.items():
+        k.hari_libur(jenis, date.fromisoformat(tgl), f"bukan dari berkas resmi: {sebab}; keputusan owner 26 Des 2026")
+
+
 def bursa_as(b: Bahan, k: Kumpulan) -> None:
     for berkas, per_tahun in BURSA.items():
         # Rilis ICE lama menaruh isinya di atribut <meta>, jadi atributnya ikut dibaca.
@@ -481,7 +496,8 @@ def bursa_as(b: Bahan, k: Kumpulan) -> None:
 def susun(folder: Path) -> None:
     periksa(folder)
     b, k = Bahan(folder), Kumpulan()
-    for f in (bls, census, bea, fomc, ketua_dari_naskah, ketua_2017_2026, ketua_lengkap, inggris, bursa_as):
+    for f in (bls, census, bea, fomc, ketua_dari_naskah, ketua_2017_2026, ketua_lengkap, inggris, bursa_as,
+              bursa_as_bukan_berkas_resmi):
         print(f.__name__)
         f(b, k)
     urut = lambda x: (x["tanggal"], x["jenis"], x.get("jam") or "")
