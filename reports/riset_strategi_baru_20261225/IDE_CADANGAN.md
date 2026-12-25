@@ -1,10 +1,10 @@
 # Ide cadangan bila H1 gagal
 
-26 Des 2026 · Status: **usulan, menunggu review sesi lain dan keputusan owner** · Dokumen saja: tidak ada kode, backtest, data harga atau grafik harga · Bukan izin menguji apa pun
+26 Des 2026 · Status: **daftar kosong DIKUNCI owner pada `21e3bc4`** ([keputusan 26 Des](https://github.com/2013tib-droid/Xauusd/pull/227#issuecomment-8079067703)), menunggu review sesi lain · Dokumen saja: tidak ada kode, backtest, data harga atau grafik harga · Bukan izin menguji apa pun
 
 ## 1. Hasil: nol ide
 
-**Tidak ada ide cadangan yang layak diusulkan.** Dua belas calon diperiksa, dan semuanya gugur ([§2](#2-calon-yang-diperiksa)). Urutan ide yang diusulkan untuk dikunci adalah **daftar kosong**.
+**Tidak ada ide cadangan yang layak diusulkan.** Dua belas calon diperiksa, dan semuanya gugur ([§2](#2-calon-yang-diperiksa)). Urutan ide yang dikunci owner adalah **daftar kosong**.
 
 Artinya, bila H1 gagal di penemuan, belum ada metode lain yang bisa owner jalankan di MT5. Riset berhenti seperti tertulis di [rencana §4.2](RENCANA_RISET_STRATEGI_BARU.md#42-batas-percobaan), dan trading tetap NO-GO.
 
@@ -140,9 +140,11 @@ Di baris kedua dan ketiga, bukti baru hanya bisa datang dari data sesudah idenya
 - **Pola Myfxbook.** Berkasnya tidak ada di repo dan tidak dibaca. Tidak ada parameter yang diambil dari sana.
 - **Rencana yang terkunci** tidak diubah.
 
-## 7. Keputusan yang diminta dari owner
+## 7. Keputusan owner
 
-☐ **A. Kunci daftar kosong (disarankan).** Bila H1 gagal, riset berhenti sesuai rencana.
+**Dijawab 26 Des 2026, sebelum run H1: pilihan A.** Kata-kata owner: "Kunci daftar kosong, catat keputusan saya di #227" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/227#issuecomment-8079067703)). Ini bukan izin unduh, run atau merge.
+
+☑ **A. Kunci daftar kosong (disarankan).** Bila H1 gagal, riset berhenti sesuai rencana.
 
 ☐ **B. Cari sekali lagi sebelum run H1.** Owner membuka akses ke situs studi (`www.newyorkfed.org`, `www.tcd.ie`, `cesifo.org`, `bura.brunel.ac.uk`, `ray.yorksj.ac.uk`), dan satu sesi baru membaca naskah lengkapnya. Run H1 menunggu sampai selesai.
 
