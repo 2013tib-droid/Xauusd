@@ -2,7 +2,7 @@
 
     python -m xauusd.riset_h1.kalender                 # jumlah hari yang dilewati, tanpa data harga
 
-Berkas kalender resmi (U3) BELUM ADA: owner belum memberi izin unduh. Sampai berkas itu di-commit
+Berkas kalender resmi (U3) BELUM ADA di repo. Sampai berkas itu di-commit
 di `KALENDER_RESMI`, pelaksana run menolak jalan. Tes memakai kalender sintetis.
 
 Bentuk berkas (JSON)::
@@ -54,6 +54,12 @@ class Acara:
     waktu: pd.Timestamp | None  # UTC; None = jam mulai tidak tercatat
     diumumkan: str
 
+    @property
+    def dikecualikan(self) -> bool:
+        """Acara mendadak tidak membuat harinya dilewati, kecuali jam mulainya tidak tercatat
+        (keputusan owner 25 Des 2026)."""
+        return self.diumumkan == "HARI_YANG_SAMA" and self.waktu is not None
+
     def bertabrakan(self, hari: date) -> bool:
         """Jendela blackout menyentuh [15.15 London, 23.45 WIB], termasuk tepat di batasnya."""
         if self.waktu is None:
@@ -89,13 +95,13 @@ class Kalender:
         if (hari.month, hari.day) in ((12, 24), (12, 31)):
             alasan.append("24_31_DES")
         for a in self._per_hari.get(hari, []):
-            if a.diumumkan != "HARI_YANG_SAMA":
+            if not a.dikecualikan:
                 alasan.append(a.jenis if a.waktu is not None else f"{a.jenis}_TANPA_JAM")
         return alasan
 
     def acara_mendadak(self, hari: date) -> list[Acara]:
         """Acara yang bertabrakan tetapi baru diumumkan di hari itu, jadi harinya tidak dilewati."""
-        return [a for a in self._per_hari.get(hari, []) if a.diumumkan == "HARI_YANG_SAMA"]
+        return [a for a in self._per_hari.get(hari, []) if a.dikecualikan]
 
     def pengumuman_tidak_jelas(self, hari: date) -> list[Acara]:
         """Acara yang bertabrakan dan waktu pengumumannya tidak jelas: dianggap sudah diumumkan."""
@@ -179,8 +185,8 @@ def muat(path: Path | None = None) -> Kalender:
     path = path or KALENDER_RESMI
     if not path.exists():
         raise KalenderTidakSah(
-            f"KALENDER BELUM ADA: {path.name}. Daftar libur dan event §7 (U3) belum diunduh karena belum ada "
-            f"izin owner. Tanpa daftar itu H1 tidak boleh dijalankan.")
+            f"KALENDER BELUM ADA: {path.name}. Daftar libur dan event §7 (U3) belum masuk ke "
+            f"repo. Tanpa daftar itu H1 tidak boleh dijalankan.")
     try:
         isi = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:

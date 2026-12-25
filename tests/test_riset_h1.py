@@ -222,6 +222,14 @@ def test_ketua_fed_tanpa_jam_dilewati_dan_acara_mendadak_tidak():
     assert k.alasan_lewati(date(2012, 7, 10)) == []
 
 
+def test_acara_mendadak_tanpa_jam_mulai_tetap_dilewati():
+    """Keputusan owner 25 Des 2026: pengecualian acara mendadak hanya untuk yang jam mulainya tercatat."""
+    k = kal.baca(isi_kalender([acara("PIDATO_KETUA_FED", "2012-07-10", None, diumumkan="HARI_YANG_SAMA",
+                                     bukti_mendadak="siaran pers")]))
+    assert k.alasan_lewati(date(2012, 7, 10)) == ["PIDATO_KETUA_FED_TANPA_JAM"]
+    assert k.acara_mendadak(date(2012, 7, 10)) == []
+
+
 def test_libur_serta_24_dan_31_des():
     k = kal.baca(isi_kalender(libur=[("2012-08-27", "BANK_INGGRIS"), ("2012-11-22", "CME_TUTUP_AWAL"),
                                      ("2012-09-03", "CME_LIBUR")]))
