@@ -1,13 +1,13 @@
 # Kode H1 dan daftar periksa sesudah run
 
-25 Des 2026 · Status: **draft, belum direview, belum bisa dikunci** · Diuji dengan data sintetis saja
+25 Des 2026 · Status: **draft, belum direview, belum bisa dikunci** · Diuji dengan harga sintetis dan kalender asli
 
 Ini langkah 3 di [§6 rencana](RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin). Aturannya tetap yang dikunci owner pada `5395e35`. Dokumen ini hanya menjelaskan kode yang menjalankannya. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
 **Yang masih menahan run:**
 
-1. Kalender libur dan event §7 (U3) belum ada, karena owner belum memberi izin unduh. Tanpa berkas itu, kode menolak jalan.
-2. Review independen atas kode ini.
+1. Review independen atas kode ini dan atas [kalender U3](kalender_u3/KALENDER_U3.md), yang masuk 25 Des 2026.
+2. Keputusan owner atas kekurangan kalender: sumber libur bursa AS adalah NYSE, bukan CME, dan empat hari di 2012 dan 2018 belum masuk.
 3. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
 
 ## 1. Isi kode
@@ -44,7 +44,7 @@ Strategi yang tidak mengisi kedua kolom itu berjalan persis seperti sebelumnya. 
 - Run kedua untuk strategi dan tahap yang sama. Run yang berhenti sebelum ada angka boleh diulang satu kali dengan SHA yang sama.
 - `cekdata` memberi JANGAN LANJUT.
 
-**Batas penjaga ini:** kode tidak bisa membuktikan bahwa izin owner sah, dan catatan di folder hasil bisa hilang. Tabel §4.3 rencana tetap catatan resminya. Pemeriksaan kalender juga hanya menangkap jenis yang kosong sama sekali, jadi jumlah tiap jenis per tahun harus diperiksa orang saat U3 masuk.
+**Batas penjaga ini:** kode tidak bisa membuktikan bahwa izin owner sah, dan catatan di folder hasil bisa hilang. Tabel §4.3 rencana tetap catatan resminya. Pemeriksaan kalender juga hanya menangkap jenis yang kosong sama sekali, jadi jumlah tiap jenis per tahun dikunci terpisah oleh tes atas kalender asli.
 
 ## 4. Perintah
 
