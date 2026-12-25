@@ -8,8 +8,7 @@ Ini langkah 3 di [§6 rencana](RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin). At
 
 1. Kalender libur dan event §7 (U3) belum ada, karena owner belum memberi izin unduh. Tanpa berkas itu, kode menolak jalan.
 2. Review independen atas kode ini.
-3. Keputusan atas butir P1 di bawah.
-4. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
+3. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
 
 ## 1. Isi kode
 
@@ -29,7 +28,7 @@ Strategi yang tidak mengisi kedua kolom itu berjalan persis seperti sebelumnya. 
 
 | # | Hal | Yang dipakai kode | Alasan |
 |---|---|---|---|
-| **P1** | **TP bila ada slippage** | 1,5 × (jarak SL + slippage) dari entry, yaitu rumus `plan_entry` yang sudah ada | Rencana menulis "1,5 × jarak SL". Tanpa slippage hasilnya sama. Di `biaya_stress`, TP jadi $0,15 lebih jauh. Kalau slippage tidak ikut, RR sesudah slippage turun di bawah 1,5 dan `plan_entry` menolak semua setup. **Perlu dikonfirmasi owner sebelum kode dikunci.** |
+| **P1** | **TP bila ada slippage** | 1,5 × (jarak SL + slippage) dari entry, yaitu rumus `plan_entry` yang sudah ada | Rencana menulis "1,5 × jarak SL". Tanpa slippage hasilnya sama. Di `biaya_stress`, TP jadi $0,15 lebih jauh. Kalau slippage tidak ikut, RR sesudah slippage turun di bawah 1,5 dan `plan_entry` menolak semua setup. **Disetujui owner 25 Des 2026**, di sesi kerja, sebelum ada data yang dibuka. Teks rencana tidak diubah. |
 | P2 | Arah bias | Bias H4 dan H1 harus sama dan tidak netral, tetapi tidak harus searah dengan trade | Itu bunyi §2.1. Perkiraan ±130 trade per tahun di §2.6 juga hanya cocok dengan bacaan ini. |
 | P3 | Breakeven | Entry ditambah komisi dan slippage, dan hanya dipasang bila close sudah melewatinya | Perilaku engine yang sama dengan #217 |
 | P4 | Tepat di ambang | Selisih sampai 0,000000001 dianggap tepat di ambang | Menutup pembulatan komputer, sama dengan batas gap |
