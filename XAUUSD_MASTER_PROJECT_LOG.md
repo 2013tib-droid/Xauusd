@@ -1,11 +1,20 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.27 | Updated: 24 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.30 | Updated: 25 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**25 Desember 2026 · v2.30 · Tiga strategi lama dipensiunkan, rencana riset strategi baru · DRAFT, menunggu review IQA · dokumen saja · NO-GO.** Basis `main` `e2d5946`. Nomor v2.28 dipakai [#216](https://github.com/2013tib-droid/Xauusd/pull/216) dan v2.29 dipakai [#217](https://github.com/2013tib-droid/Xauusd/pull/217), keduanya masih draft. Hasil run ulangan dicatat di #217, tidak diulang di sini.
+
+- **Keputusan owner 25 Des** (sesi kerja). breakout, trend dan smc dipensiunkan sesudah gagal di #217, dan tidak boleh disetel ulang. Pengecualian feature freeze dibuka **khusus untuk riset strategi baru** ([§10](#10-owner-directive--feature-freeze-sampai-pilot-demo-diterima-2026-12-20)). Infrastruktur dan pilot tetap freeze.
+- **[Rencana riset](reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md).** Tiga hipotesis dengan aturan entry dan exit lengkap: pembalikan sesudah lelang emas London sore, lanjutan sehari sesudah real yield AS berubah, dan pembalikan gerak Asia saat London buka. Dua yang pertama meneruskan ide di memo [#218](https://github.com/2013tib-droid/Xauusd/pull/218). Ide pascarilis tidak diusulkan, karena jumlah rilisnya tidak cukup untuk 200 trade.
+- **Data.** Penemuan 2010–2019, validasi 2023–2024, holdout 2025–Nov 2026. 2020–2022 tidak dipakai lagi. Data 2010–2019 belum dimiliki lengkap: XM hanya terlihat mulai 2016, jadi disarankan Dukascopy, yang cakupannya belum dibuktikan. Setiap unduhan butuh izin owner.
+- **Kriteria §8 tidak berubah**, dan jatahnya satu run per hipotesis per tahap.
+- **Perlu:** review IQA oleh sesi lain, pilihan ukuran akun dari owner sebelum dokumen dikunci, dan konfirmasi owner apakah hasil backtest 2023–2026 pernah dilihat (kalimat ambigu di catatan v1.25).
+- **Status.** Tidak ada kode, run, atau data yang dibuka atau diunduh. Hitungan fase dan blocker tidak berubah. Phase 04 dan L5 BLOCKED. B22d, S15, V0a, L8 dan pilot HOLD. Trading NO-GO.
+
 **24 Desember 2026 · v2.27 · Batas gap di backtester dan lembar rencana ulangan 2020–2022 · review independen PASS · jalur VPS ditunda owner · NO-GO.** [#214](https://github.com/2013tib-droid/Xauusd/pull/214). Basis `main` `dd46e78` (#209 merged), kode `7480bf9`, lalu digabung dengan `main` `9627b47` (#210 merged). Mengerjakan syarat 2 dari [putusan IQA #209](https://github.com/2013tib-droid/Xauusd/pull/209#issuecomment-8022134634). Nomor v2.25 dipakai [#211](https://github.com/2013tib-droid/Xauusd/pull/211), v2.26 dipakai [#210](https://github.com/2013tib-droid/Xauusd/pull/210), dan v2.28 disiapkan untuk PR briefing (syarat 3).
 
 - **Keputusan owner 24 Des, sebelum run baru** ([catatan](reports/riset_diagnostik_m15_20261223/LEMBAR_RENCANA_RUN_ULANGAN.md#1-keputusan-owner-24-des-2026-sebelum-run-baru)). (1) Breakout dan trend dilewati bila |open bar entry − close bar sinyal| > 0,3 × ATR(14) bar sinyal, dua arah; smc tidak dikenai. (2) T2: minimum 200 trade tetap, tanpa alternatif 12 bulan. (3) T3: expectancy harus > 0,15R, jadi tepat 0,15R gagal.
@@ -558,6 +567,10 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 25 Dec 2026 — Strategi lama dipensiunkan dan rencana riset strategi baru (v2.30)
+- Owner memensiunkan breakout, trend dan smc, dan membuka pengecualian feature freeze khusus untuk riset strategi baru. [Rencananya](reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md) disusun dari laporan #208 dan #217, memo #218, laporan sumber data 02B dan literatur publik. Tidak ada data harga yang dibuka.
+- Jumlah trade dan peluang lolos palsu di dokumen itu hitungan teoretis, bukan hasil data. Dokumen ini laporan penyusun dan belum dicek independen.
+
 ### 24 Dec 2026 — Batas gap, T2/T3 dan lembar rencana ulangan (v2.27)
 - Owner memutuskan batas gap, T2 dan T3 di sesi kerja 24 Des, sebelum run baru. Keputusannya dicatat di [lembar rencana](reports/riset_diagnostik_m15_20261223/LEMBAR_RENCANA_RUN_ULANGAN.md). Penyebab setup dilewati dihitung dengan urutan gap, RR, lot minimum; setup yang SL-nya sudah terlewati di open masuk hitungan RR.
 - Bukti lokal, data sintetis: paritas JS–Python cocok (18 kasus, 1.188 trade, 6 di antaranya dengan gap), tanpa lookahead JS lulus, dan 14 dari 14 mutasi tertangkap (8 Python, 6 JS). Trade smc identik dengan `main` pada 3 seed × 40.000 bar, dengan dan tanpa gap, di `base` dan `biaya_stress`. Breakout dan trend hanya berbeda pada data yang berisi gap. Suite penuh diserahkan ke CI, karena `pyarrow` tidak terpasang di kontainer kerja.
@@ -1244,6 +1257,7 @@ Branch `claude/paket16-independent-acceptance`, QA `934476e4962e00ecf4a98139886a
 4. **Ulangan backtest 2020–2022 · BELUM BOLEH.** [Review independen #214](https://github.com/2013tib-droid/Xauusd/pull/214#issuecomment-8037620471) PASS. Urutannya: merge PR v2.27, isi SHA run di [lembar rencana](reports/riset_diagnostik_m15_20261223/LEMBAR_RENCANA_RUN_ULANGAN.md), lalu izin tertulis owner untuk satu run. Briefing tidak dipakai untuk order, termasuk demo, sampai syarat IQA 3 selesai di PR v2.28.
 5. **S15 · HOLD.** Cocokkan bukti Windows tersanitasi dengan §4 dan O-8′ sebelum meminta keputusan berikutnya. Jangan Apply. Jaga K2, pointer, config dan alat L8. Feature freeze hingga penerimaan pilot DEMO. Seluruh safety gate tetap, termasuk larangan holdout, backtest historis, pilot dan trading.
 6. **Sesudah B22d · rencana saja, ditunda.** Ikuti [RENCANA_PASCA_B22D_20261224](reports/fase6_20261219/RENCANA_PASCA_B22D_20261224.md) (Jalur 1, menggantikan O-8′ di butir 5) beserta empat catatan IQA di §2 blok v2.26. Setiap tahap perlu izin owner sendiri.
+7. **Riset strategi baru · menunggu review IQA.** Ikuti [urutan izin di rencana §6](reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin): review IQA, izin owner, lalu kode dan run. Sampai itu selesai, tidak ada kode, unduhan atau run. Strategi lama tidak boleh disetel ulang.
 
 
 **v2.13 — feature freeze berlaku (owner, 20 Des 2026):** semua lane (Claude/VPS Helipod, GPT, Codex) hanya mengerjakan blocker konkret, integrasi, deployment, pengujian penerimaan dan launching menuju pilot DEMO, termasuk butir yang sudah tercantum di bagian ini dan di §2a. Sebelum membuka pekerjaan yang menambah fitur, memperluas scope, membuat arsitektur baru atau membuka paket audit baru, minta persetujuan owner; tanpa itu, catat usulannya di backlog pasca-launching §10. Safety gate, ambang dan kriteria tidak dilonggarkan.
@@ -1357,6 +1371,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 ## 7. Change log
 | Version | Date | Change |
 |---|---|---|
+| 2.30 | 2026-12-25 | Draft, awaiting IQA (documents only): owner retired breakout, trend and smc after the #217 re-run and opened a feature-freeze exception for new-strategy research only. Research plan added with three pre-specified hypotheses, data split 2010–2019 / 2023–2024 / 2025–Nov 2026, unchanged §8 criteria, one run per hypothesis per stage, and account size to be fixed before any run. 2.28 and 2.29 are used by drafts #216 and #217. No code, run or data access; gates and blocker counts unchanged. |
 | 2.27 | 2026-12-24 | #214, independent review PASS (synthetic only). Owner revoked the B22d operation permission and deferred the VPS track. Owner decisions recorded before any new run (entry gap limit 0.3 x ATR(14) for breakout/trend, smc exempt; T2 keeps 200 trades with no 12-month alternative; T3 strict > 0.15R). Implemented in Python and JS with skip counters by cause; parity fixture now contains gaps (code 7480bf9). Run-plan sheet for the single 2020–2022 re-run added; written owner permission not given. No real-data run; TRADING_PLAN, strategy parameters, gates and blocker counts unchanged. |
 | 2.26 | 2026-12-24 | Plan from B22d closure to the DEMO pilot (#210, document only): IQA agreed on `ce08ecd`; owner chose Path 1 and `a7fea90`. Pilot estimate: earliest 4 Jan, realistic 5–8 Jan 2027, conditional on every gate. Four IQA notes for later PRs recorded as open. B22d has not run; no operation authorized, gates and blocker counts unchanged. 2.25 is reserved by draft #211. |
 | 2.24 | 2026-12-24 | Backtester bug fix, owner-authorized (#209, code 4703a4f): breakout/trend TP measured from actual entry; float tolerance in `enforce_rr`; JS port and fixture updated. Thresholds unchanged; no real-data rerun. IQA PASS WITH CONDITIONS: gap limits F1/F2 and briefing RR F3 recorded as open; conditions 2 (gap rule before any real-data run) and 3 (briefing fix before any order use) not met. #208 merged. |
@@ -1578,6 +1593,7 @@ Status: OWNER DIRECTIVE BERLAKU sejak 20 Desember 2026, dicatat di v2.13. Sumber
 - **Safety gate:** seluruh safety gate dipertahankan. Freeze tidak menurunkan, melonggarkan atau melewati gate, ambang, K2/K4/K5, kriteria L8 (150 ms, idle 0/30), syarat B22, maupun izin tertulis pilot DEMO (B9/L7).
 - **Usulan fitur baru:** dicatat di backlog di bawah, bukan dikerjakan. Pekerjaan yang ragu termasuk fitur atau bukan diajukan dulu ke owner.
 - **PR selama freeze:** sebutkan di deskripsi PR blocker, bug penghambat launching atau butir roadmap yang dikerjakan.
+- **Pengecualian owner, 25 Des 2026 (v2.30):** riset strategi baru boleh dikerjakan, sebatas [rencana riset](reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md) dan urutan izinnya. Pengecualian ini tidak berlaku untuk infrastruktur dan pilot, yang tetap freeze. B22d dan L8 tetap HOLD.
 
 **Backlog pasca-launching** (usulan fitur baru selama freeze; bukan rencana kerja dan bukan persetujuan):
 
