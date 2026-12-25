@@ -106,6 +106,7 @@ tidak terjangkau, dan memang begitu seharusnya. Detail opsi kontrak ada di
 Kirim `briefing.html` ke user dengan SendUserFile (`display: "render"`), lalu
 ringkas dalam **maksimal 4 kalimat**: ada setup atau tidak, arah dan levelnya,
 terjangkau atau tidak di lot minimum (kalau tidak: sebut risiko nyata di min lot),
+bertanda **lewati** atau tidak (RR di bawah 1,5 dari perkiraan entry),
 dan peringatan paling penting kalau ada.
 
 Jangan mengulang seluruh isi halaman dalam bentuk teks — halamannya sudah ada.
@@ -118,6 +119,8 @@ Jangan mengulang seluruh isi halaman dalam bentuk teks — halamannya sudah ada.
 - **Jangan menutupi lot yang di bawah minimum.** Kalau setup tak terjangkau modal,
   itu fakta penting (§3.2), bukan detail yang disembunyikan. Jangan menyarankan
   memaksa min lot, mempersempit SL, atau menaikkan risiko supaya muat.
+- **Jangan menawarkan setup bertanda "lewati".** RR-nya di bawah 1,5 sesudah spread (§5).
+  Jangan menyarankan menggeser TP atau SL supaya angkanya muat.
 - **Jangan pakai bar M15 yang belum close.** CLI sudah membuangnya otomatis; jangan
   pakai `--keep-forming-bar` kecuali user memintanya eksplisit.
 - **Jangan menaikkan risiko** di atas yang ada di rulebook karena "setup-nya bagus".

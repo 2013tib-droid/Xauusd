@@ -64,7 +64,8 @@ def build_parser() -> argparse.ArgumentParser:
         "ke --contract-size)",
     )
     p.add_argument("--spread", type=float,
-                   help="spread USD/oz yang dianggarkan di risiko (default 0.25; isi dari MT5)")
+                   help="spread USD/oz untuk perkiraan entry BUY (ask), RR dan risiko "
+                   "(default 0.25; isi dari MT5)")
     p.add_argument("--undersized", choices=["skip", "min"], default="skip")
     p.add_argument("--out", default="briefing.html", help="berkas HTML yang ditulis")
     p.add_argument("--json", help="tulis juga briefing mentah sebagai JSON")
@@ -146,7 +147,8 @@ def main(argv=None) -> int:
           f"min lot {contract.min_lot:g}, step {contract.lot_step:g}")
     if brief.setups:
         for s in brief.setups:
-            status = (
+            status = "" if s.rr_ok else "  [LEWATI — RR kurang atau SL tidak sah, §5]"
+            status += (
                 ""
                 if s.affordable
                 else f"  [TIDAK TERJANGKAU — butuh {s.lot_raw:.4f} lot < min {s.min_lot:g}; "

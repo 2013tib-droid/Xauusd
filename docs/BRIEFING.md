@@ -48,7 +48,7 @@ menampilkan hasilnya.
 | `--contract-size` | oz per 1,00 lot, dinilai dalam USD. Menimpa preset |
 | `--min-lot`, `--lot-step` | lot minimum dan kelipatan lot broker. Menimpa preset |
 | `--commission` | komisi round-turn USD per 1,00 lot. Default $7 per 100 oz, diskalakan ke `--contract-size` |
-| `--spread` | spread USD/oz yang ikut dianggarkan di risiko. Default $0,25. Close M15 adalah harga bid, jadi entry BUY sebenarnya di ask; tanpa spread, risiko riil melebihi target. Isi dari spread MT5 saat itu |
+| `--spread` | spread USD/oz. Default $0,25. Close M15 adalah harga bid, jadi entry BUY sebenarnya di ask: spread menentukan perkiraan entry, TP dan RR untuk BUY, dan ikut dianggarkan di risiko untuk kedua arah. Isi dari spread MT5 saat itu |
 | `--undersized` | `skip` (default) atau `min`. `min` hanya menampilkan lot minimum yang dipaksakan — setup tetap dinyatakan **tidak terjangkau** |
 | `--out`, `--json` | halaman HTML, dan opsional briefing mentah sebagai JSON |
 | `--open` | langsung buka di browser |
@@ -93,6 +93,31 @@ Contoh dari tes: setup dengan SL ±$3,63, risiko 1%, equity $100.
 |---|---|---|---|
 | Standar (100 oz/lot) | 0,0027 | ❌ | $3,70 = **3,70%** |
 | Cent (1 oz/lot) | 0,27 | ✅ (0,27 lot, risiko ≈ $1,00) | $0,04 = 0,04% |
+
+## Entry, TP dan RR: dihitung dari perkiraan harga entry
+
+Briefing dibuat sebelum bar berikutnya dibuka, jadi harga entry-nya masih perkiraan:
+
+| Arah | Entry yang ditampilkan |
+|---|---|
+| BUY | close bar terakhir + `--spread` (harga ask) |
+| SELL | close bar terakhir (harga bid) |
+
+TP dan RR dihitung dari entry itu oleh `engine.plan_entry`, fungsi yang sama dengan backtester:
+
+- **breakout** dan **trend**: TP mengikuti entry, minimal 1,5 × jarak SL. Trend memakai swing kalau lebih jauh.
+- **smc**: TP adalah level tetap. Sesudah spread, RR untuk BUY bisa turun di bawah 1,5.
+
+Setup yang RR-nya di bawah 1,5 dari entry itu tetap ditampilkan, tetapi ditandai **lewati**
+dan tidak pernah menjadi verdikt BUY atau SELL. Contoh BUY dengan close 4.000, SL 3.990, TP
+level 4.015 dan spread 0,25: RR-nya bukan 1,50 melainkan 14,75 / 10,25 = 1,44, jadi dilewati.
+
+Harga dibulatkan ke 0,01, angka yang kamu ketik di MT5 dan jurnal. RR dihitung ulang dari
+harga bulat itu, sehingga sama dengan RR yang dihitung `xauusd.forward` dari jurnalmu.
+
+**Sebelum entry, bandingkan dengan harga ask atau bid di MT5.** Kalau harga sudah bergeser atau
+spread melebar, RR-nya berubah. Slippage tidak ikut diperkirakan. Hitung ulang, dan lewati
+kalau hasilnya di bawah 1,5.
 
 ## Angka makro diisi manual — kenapa
 
@@ -174,7 +199,10 @@ Dijamin — dikunci oleh `tests/test_brief.py`:
 - Sinyal hanya dievaluasi pada bar M15 yang **sudah close**. Bar berjalan dibuang.
 - Ukuran lot dihitung fungsi yang sama persis dengan backtester (`engine.size_position`),
   jadi angka yang kamu lihat sebelum entry = angka yang diuji.
-- Setup dengan RR di bawah 1,5 tidak akan pernah muncul.
+- TP dan RR dihitung dari perkiraan harga entry dengan rumus backtester (`engine.plan_entry`),
+  dan RR-nya sama dengan yang dihitung `xauusd.forward` dari jurnal dengan harga yang sama.
+- Setup dengan RR di bawah 1,5 dari perkiraan entry tidak pernah menjadi verdikt BUY atau
+  SELL. Kalau muncul, tandanya **lewati**.
 - Setup yang lot-nya di bawah minimum broker tetap ditampilkan, tapi ditandai tidak
   terjangkau — bukan disembunyikan — lengkap dengan risiko nyata di lot minimum.
   `--undersized min` tidak mengubah status itu.
