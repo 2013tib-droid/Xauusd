@@ -283,6 +283,41 @@ def size_position(
     return lot, lot * per_lot
 
 
+@dataclass(frozen=True)
+class EntryPlan:
+    """Entry, TP dan RR sebuah setup menurut harga eksekusi. Harga dalam USD/oz."""
+
+    entry: float
+    tp: float
+    risk_dist: float  # jarak entry ke SL; <= 0 berarti SL di sisi yang salah
+    rr: float  # reward / (jarak SL + slippage); 0 bila jarak itu tidak positif
+    quote: float  # harga keluar di saat entry: bid untuk BUY, ask untuk SELL
+    sl_safe: bool  # SL sah dan belum tersentuh di saat entry
+    valid: bool  # sl_safe dan RR memenuhi minimum
+
+
+def plan_entry(side, bid, sl, tp, *, tp_rr=np.nan, tp_level=np.nan,
+               spread: float, slippage: float = 0.0, min_rr: float = MIN_RR) -> EntryPlan:
+    """Entry, TP dan RR dari harga bid saat entry. Satu rumus untuk backtester dan briefing.
+
+    BUY masuk di ask (bid + spread), SELL di bid. `tp_rr` dan `tp_level` adalah kolom sinyal
+    dengan nama yang sama (lihat `strategies.base`)."""
+    entry = bid + (spread if side == 1 else 0) + side * slippage
+    quote = bid + (spread if side == -1 else 0)
+    risk_dist = side * (entry - sl)
+    if np.isfinite(tp_rr):
+        # TP kelipatan jarak SL dihitung dari entry sebenarnya. Kalau dari close
+        # bar sinyal, spread saja sudah menurunkan RR ke bawah minimum.
+        tp = entry + side * tp_rr * (risk_dist + slippage)
+        if side * (tp_level - tp) > 0:
+            tp = tp_level
+    reward = side * (tp - entry)
+    risk = risk_dist + slippage
+    sl_safe = bool(risk_dist > 0 and side * (quote - sl) > 0)
+    return EntryPlan(entry, tp, risk_dist, reward / risk if risk > 0 else 0.0, quote, sl_safe,
+                     sl_safe and bool(reward + RR_TOL >= min_rr * risk))
+
+
 def _dec(value) -> Fraction:
     """Nilai desimal terpendek dari angka (repr round-trip), sebagai rasional eksak."""
     return Fraction(repr(float(value)))
@@ -482,19 +517,10 @@ class Backtest:
                     self.skipped_gap += 1
                     side = 0
                 if side in (-1, 1) and np.isfinite([sl, tp]).all():
-                    entry = opens[i] + (cfg.spread if side == 1 else 0) + side * cfg.slippage
-                    quote = opens[i] + (cfg.spread if side == -1 else 0)
-                    risk_dist = side * (entry - sl)
-                    if np.isfinite(tp_rr[i - 1]):
-                        # TP kelipatan jarak SL dihitung dari entry sebenarnya. Kalau dari close
-                        # bar sinyal, spread saja sudah menurunkan RR ke bawah minimum.
-                        tp = entry + side * tp_rr[i - 1] * (risk_dist + cfg.slippage)
-                        level = tp_level[i - 1]
-                        if side * (level - tp) > 0:
-                            tp = level
-                    reward = side * (tp - entry)
-                    if (risk_dist > 0 and side * (quote - sl) > 0 and
-                            reward + 1e-9 >= min_rr * (risk_dist + cfg.slippage)):
+                    plan = plan_entry(side, opens[i], sl, tp, tp_rr=tp_rr[i - 1], tp_level=tp_level[i - 1],
+                                      spread=cfg.spread, slippage=cfg.slippage, min_rr=min_rr)
+                    if plan.valid:
+                        entry, tp, risk_dist, quote = plan.entry, plan.tp, plan.risk_dist, plan.quote
                         effective_equity = equity
                         if derisked:
                             effective_equity *= cfg.drawdown_derisk_factor

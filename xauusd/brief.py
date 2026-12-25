@@ -10,7 +10,11 @@ Yang perlu dipegang saat membacanya:
   berjalan sengaja dibuang, karena harga belum final dan sinyalnya bisa hilang
   sebelum candle-nya tutup.
 * Kalau ada sinyal, entry-nya di **open bar berikutnya** — sama persis dengan
-  asumsi backtester. Angka lot yang keluar juga dari fungsi sizing yang sama.
+  asumsi backtester. Open itu belum diketahui, jadi diperkirakan sama dengan close
+  bar terakhir: SELL di bid, BUY di ask (close + spread). TP, RR dan lot dihitung dari
+  perkiraan entry itu dengan fungsi yang sama dengan backtester.
+* Setup yang RR-nya di bawah 1,5 dari perkiraan entry tetap ditampilkan, tetapi
+  ditandai **lewati** (§5).
 * Blok makro dan berita adalah **konteks**, bukan sinyal. Keduanya tidak pernah
   membuat setup yang gagal checklist jadi sah.
 """
@@ -18,6 +22,7 @@ Yang perlu dipegang saat membacanya:
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -25,10 +30,11 @@ import numpy as np
 import pandas as pd
 
 from .data import WIB, add_session
-from .engine import CONTRACT_SIZE, Config, _round_lot, ideal_lot, size_position
+from .engine import CONTRACT_SIZE, Config, _round_lot, ideal_lot, plan_entry, size_position
 from .indicators import adx, atr, ema, htf_bias, swing_high, swing_low
 from .macro import MacroBias, MacroReading, assess, conflicts
 from .strategies import REGISTRY
+from .strategies.base import MIN_RR
 
 ROUND_STEP = 50.0  # TRADING_PLAN §4: round number yang diperhatikan gold
 
@@ -60,8 +66,15 @@ class ContractSpec:
 
     @property
     def cost_per_lot(self) -> float:
-        """Biaya per 1,00 lot yang masuk anggaran risiko: komisi + spread × oz per lot."""
+        """Biaya per 1,00 lot di luar jarak close–SL: komisi + spread × oz per lot."""
         return self.commission_per_lot + self.spread * self.contract_size
+
+    def sizing_cost(self, side: int) -> float:
+        """Biaya per 1,00 lot di luar jarak entry–SL, jadi spread tidak dihitung dua kali.
+
+        Entry BUY di ask: spread sudah ada di jarak SL, tinggal komisi. Entry SELL di bid:
+        spread tetap ditambahkan sebagai anggaran konservatif."""
+        return self.commission_per_lot if side > 0 else self.cost_per_lot
 
     @property
     def is_cent(self) -> bool:
@@ -135,7 +148,7 @@ def contract_spec(
 class Setup:
     strategy: str
     side: int
-    entry_ref: float
+    entry_ref: float  # perkiraan harga entry: ask untuk BUY, bid untuk SELL
     sl: float
     tp: float
     rr: float
@@ -151,6 +164,8 @@ class Setup:
     affordable: bool = True
     min_lot_risk_usd: float = 0.0
     min_lot_risk_pct: float = 0.0
+    # False = RR dari perkiraan entry di bawah minimum (§5) atau SL sudah tersentuh spread.
+    rr_ok: bool = True
 
     @property
     def side_label(self) -> str:
@@ -292,6 +307,29 @@ def _blackout_status(news: dict, now: pd.Timestamp) -> dict:
     return {"active": active, "upcoming": upcoming[:5], "is_blackout": bool(active)}
 
 
+def _sen(price: float, direction: int) -> float:
+    """Bulatkan harga ke 0,01 ke arah `direction`. Harga yang sudah pas di 0,01 tidak bergeser."""
+    cents = price * 100
+    return (math.ceil(cents - 1e-6) if direction > 0 else math.floor(cents + 1e-6)) / 100
+
+
+def _plan(row, side: int, close: float, contract: ContractSpec, min_rr: float):
+    """Entry, SL, TP dan RR yang ditampilkan, dari `engine.plan_entry`.
+
+    Harga dibulatkan ke 0,01, yaitu angka yang diketik di MT5 dan jurnal, lalu RR dihitung
+    ulang dari harga bulat itu. Pembulatannya selalu ke arah yang tidak memperindah RR: entry
+    lebih buruk, SL menjauh, TP level tetap mendekat. TP kelipatan jarak SL dibulatkan menjauh
+    supaya RR-nya tidak jatuh ke 1,4995."""
+    pakai = dict(spread=contract.spread, min_rr=min_rr)
+    tp_rr, tp_level = (float(row.get(c, np.nan)) for c in ("tp_rr", "tp_level"))
+    entry = plan_entry(side, close, row["sl"], row["tp"], **pakai).entry
+    bid = close + (_sen(entry, side) - entry)
+    sl = _sen(float(row["sl"]), -side)
+    tp = plan_entry(side, bid, sl, float(row["tp"]), tp_rr=tp_rr, tp_level=tp_level, **pakai).tp
+    tp = _sen(tp, side if np.isfinite(tp_rr) else -side)
+    return sl, plan_entry(side, bid, sl, tp, **pakai)
+
+
 def _evaluate(
     df: pd.DataFrame,
     names: list[str],
@@ -310,22 +348,21 @@ def _evaluate(
     sizing = dict(
         min_lot=contract.min_lot,
         lot_step=contract.lot_step,
-        cost_per_lot=contract.cost_per_lot,
         contract_size=contract.contract_size,
     )
 
     for name in names:
-        sig = REGISTRY[name]().generate(df)
+        strategy = REGISTRY[name]()
+        sig = strategy.generate(df)
         row = sig.loc[last]
         side = int(row["side"])
         if side == 0:
             continue
 
-        entry_ref = float(df["close"].iat[-1])
-        sl, tp = float(row["sl"]), float(row["tp"])
-        risk_dist = abs(entry_ref - sl)
-        reward = abs(tp - entry_ref)
-        rr = reward / risk_dist if risk_dist > 0 else 0.0
+        min_rr = getattr(strategy, "min_rr", MIN_RR)
+        sl, plan = _plan(row, side, float(df["close"].iat[-1]), contract, min_rr)
+        entry_ref, tp, risk_dist, rr = (round(float(x), 8) for x in (plan.entry, plan.tp, plan.risk_dist, plan.rr))
+        sizing["cost_per_lot"] = contract.sizing_cost(side)
 
         lot, risk_usd = size_position(
             equity, risk_dist, risk_pct=risk_pct, undersized_policy=undersized, **sizing
@@ -344,11 +381,20 @@ def _evaluate(
         min_risk_pct = min_risk_usd / equity * 100 if equity > 0 else 0.0
         lot_raw = ideal_lot(
             equity, risk_dist, risk_pct,
-            cost_per_lot=contract.cost_per_lot, contract_size=contract.contract_size,
+            cost_per_lot=sizing["cost_per_lot"], contract_size=contract.contract_size,
         )
 
         min_lot = contract.min_lot
         notes = []
+        if not plan.sl_safe:
+            notes.append(
+                "LEWATI: dengan spread sebesar ini SL sudah tersentuh di saat entry (TRADING_PLAN §3.4)."
+            )
+        elif not plan.valid:
+            notes.append(
+                f"LEWATI: RR dari perkiraan entry {rr:.2f}, di bawah minimum {min_rr:g} "
+                "(TRADING_PLAN §5). Jangan menggeser TP atau SL supaya angkanya muat."
+            )
         if not affordable:
             notes.append(
                 f"TIDAK TERJANGKAU: risiko {risk_pct}% butuh {lot_raw:.4f} lot, di bawah "
@@ -378,13 +424,14 @@ def _evaluate(
                 risk_dist=risk_dist,
                 lot=lot,
                 risk_usd=risk_usd,
-                tradable=affordable,
+                tradable=affordable and plan.valid,
                 notes=notes,
                 lot_raw=lot_raw,
                 min_lot=min_lot,
                 affordable=affordable,
                 min_lot_risk_usd=min_risk_usd,
                 min_lot_risk_pct=min_risk_pct,
+                rr_ok=plan.valid,
             )
         )
 
