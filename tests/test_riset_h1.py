@@ -25,7 +25,7 @@ from xauusd.engine import Backtest  # noqa: E402
 from xauusd.riset_h1 import jalankan as j  # noqa: E402
 from xauusd.riset_h1 import kalender as kal  # noqa: E402
 from xauusd.riset_h1 import strategi as st  # noqa: E402
-from xauusd.riset_h1.tahap import TAHAP, Ditolak, periksa_bar, periksa_urutan, terpilih  # noqa: E402
+from xauusd.riset_h1.tahap import TAHAP, Ditolak, Tahap, periksa_bar, periksa_lengkap, periksa_urutan, terpilih  # noqa: E402
 from xauusd.strategies import REGISTRY  # noqa: E402
 
 AWAL = pd.Timestamp("2010-01-01", tz="UTC")
@@ -327,6 +327,21 @@ def test_2020_sampai_2022_ditolak_di_semua_tahap(tahap, bar):
         periksa_bar(pd.DatetimeIndex([utc(bar)]), TAHAP[tahap])
 
 
+@pytest.mark.parametrize(("tahap", "awal", "akhir", "boleh"), [
+    # Bar pertama dan terakhir yang wajar menurut jam pasar emas.
+    ("penemuan", "2010-01-03 23:00", "2019-12-31 21:45", True), ("validasi", "2023-01-02 23:00", "2024-12-31 21:45", True),
+    ("holdout", "2025-01-01 23:00", "2026-11-30 21:45", True),
+    ("penemuan", "2010-01-04 23:45", "2019-12-28 00:00", True), ("penemuan", "2010-01-05 00:00", "2019-12-31 21:45", False),
+    ("penemuan", "2010-01-03 23:00", "2019-12-27 23:45", False)])
+def test_berkas_harus_menutup_seluruh_tahap(tahap, awal, akhir, boleh):
+    index = pd.DatetimeIndex([utc(awal), utc(akhir)])
+    if boleh:
+        periksa_lengkap(index, TAHAP[tahap])
+    else:
+        with pytest.raises(Ditolak, match="tidak menutup seluruh tahap"):
+            periksa_lengkap(index, TAHAP[tahap])
+
+
 def hasil(e=0.2, dd=10.0, lolos=True):
     return {"lolos": lolos, "angka_mentah": {"expectancy_r": repr(e), "max_drawdown_pct": repr(dd)}}
 
@@ -417,6 +432,16 @@ def test_bar_entry_dan_bar_tutup_yang_hilang(pasar):
     assert t.tutup_terlambat and t.exit_time == x["exit_time"] + pd.Timedelta(minutes=15)
 
 
+def test_bar_entry_hilang_sampai_luar_sesi_tetap_berlabel_benar(pasar):
+    """Musim dingin: tanpa bar 15.15–15.45, bar berikutnya 23.00 WIB, di luar sesi, jadi engine tidak mencatatnya."""
+    t = uji(pasar, mulai=TAHAP["penemuan"].trade_mulai).trades_frame()["entry_time"]
+    entry = next(x for x in t if x.tz_convert("Asia/Jakarta").hour == 22)
+    potong = pasar.drop([entry + k * pd.Timedelta(minutes=15) for k in range(3)])
+    isi, _, _ = j.uji(potong, "h1", TAHAP["penemuan"], kal.baca(kalender_lengkap()))
+    lewat = isi["biaya_stress"]["setup_dilewati"]
+    assert (lewat["bar_entry_1515_hilang"], lewat["batas_rugi_posisi_terbuka_atau_data_habis"]) == (1, 0)
+
+
 def test_data_habis_ditutup_di_close_bar_terakhir(pasar):
     x = uji(pasar).trades_frame().query("exit_reason == 'jam_tutup'").iloc[0]
     potong = pasar[pasar.index < x["exit_time"]]
@@ -484,7 +509,10 @@ def berkas(tmp_path_factory):
 
 @pytest.fixture
 def siap(tmp_path, monkeypatch):
-    """Identitas kode dan kalender sintetis; kode = dict yang bisa diubah tes."""
+    """Identitas kode dan kalender sintetis; kode = dict yang bisa diubah tes. Tahap penemuan dipendekkan
+    supaya `berkas` menutupnya penuh."""
+    monkeypatch.setattr(j, "HASIL", tmp_path / "hasil")
+    monkeypatch.setattr(j, "TAHAP", {**TAHAP, "penemuan": Tahap("penemuan", AWAL, utc("2010-09-03"))})
     kode = {"git_commit": SHA, "xauusd_dirty": False}
     monkeypatch.setattr(j, "code_identity", lambda: dict(kode))
     path = tmp_path / "kalender.json"
@@ -493,16 +521,16 @@ def siap(tmp_path, monkeypatch):
     return kode
 
 
-def argumen(berkas, out, strategi="h1", tahap="penemuan", **ganti):
+def argumen(berkas, strategi="h1", tahap="penemuan", **ganti):
     a = {"data": berkas, "source-tz": "NY+7", "strategi": strategi, "tahap": tahap, "izin": IZIN, "sha-kode": SHA,
-         "sha-data": j.sha256_file(berkas), "out": out, **ganti}
+         "sha-data": j.sha256_file(berkas), **ganti}
     return [x for k, v in a.items() if v is not None for x in (f"--{k}", str(v))]
 
 
-def test_run_lengkap_dan_verify(berkas, siap, tmp_path, capsys):
-    assert j.main(argumen(berkas, tmp_path)) == 0
+def test_run_lengkap_dan_verify(berkas, siap, tmp_path, capsys, monkeypatch):
+    assert j.main(argumen(berkas)) == 0
     teks = capsys.readouterr().out
-    folder = tmp_path / "h1_penemuan"
+    folder = tmp_path / "hasil" / "h1_penemuan"
     m = json.loads((folder / "manifest.json").read_text())
     assert m["status"] == "SELESAI" and m["izin"] == IZIN and m["window"]["trade_mulai"].startswith("2010-01-31")
     stress = m["results"]["biaya_stress"]
@@ -521,9 +549,15 @@ def test_run_lengkap_dan_verify(berkas, siap, tmp_path, capsys):
     assert keluar.strip() == "REPRODUKSI: COCOK"  # tanpa angka hasil
 
     # Jatah satu run per strategi per tahap.
-    assert j.main(argumen(berkas, tmp_path)) == 1 and "Satu run" in capsys.readouterr().err
+    assert j.main(argumen(berkas)) == 1 and "Satu run" in capsys.readouterr().err
+    # Folder hasil tidak bisa dipindah untuk mendapat run kedua, juga dari folder kerja lain.
+    with pytest.raises(SystemExit):
+        j.main(argumen(berkas, out=tmp_path / "lain"))
+    assert "--out" in capsys.readouterr().err
+    monkeypatch.chdir(tmp_path)
+    assert j.main(argumen(berkas)) == 1 and "Satu run" in capsys.readouterr().err
     # H1 gagal, jadi H1-T6 tidak boleh jalan.
-    assert j.main(argumen(berkas, tmp_path, "h1-t6", sebelumnya=folder / "manifest.json")) == 1
+    assert j.main(argumen(berkas, "h1-t6", sebelumnya=folder / "manifest.json")) == 1
     assert "h1 gagal di penemuan" in capsys.readouterr().err
 
     siap["git_commit"] = "b" * 40
@@ -542,26 +576,39 @@ def test_run_lengkap_dan_verify(berkas, siap, tmp_path, capsys):
     ({"strategi": "h1-t6"}, "butuh manifest h1 di penemuan"), ({"source-tz": "UTC"}, "cekdata JANGAN LANJUT"),
 ])
 def test_run_ditolak(berkas, siap, tmp_path, capsys, ganti, pesan):
-    assert j.main(argumen(berkas, tmp_path / "o", **ganti)) == 1
+    assert j.main(argumen(berkas, **ganti)) == 1
     keluar = capsys.readouterr()
     assert pesan in keluar.err and "trade" not in keluar.out
-    assert not (tmp_path / "o").exists()
+    assert not (tmp_path / "hasil").exists()
 
 
 def test_perubahan_lokal_dan_kalender_kosong_ditolak(berkas, siap, tmp_path, capsys, monkeypatch):
     for kotor in (True, None):
         siap["xauusd_dirty"] = kotor
-        assert j.main(argumen(berkas, tmp_path / "o")) == 1 and "perubahan lokal" in capsys.readouterr().err
+        assert j.main(argumen(berkas)) == 1 and "perubahan lokal" in capsys.readouterr().err
     siap["xauusd_dirty"] = False
     monkeypatch.setattr(kal, "KALENDER_RESMI", tmp_path / "belum.json")
-    assert j.main(argumen(berkas, tmp_path / "o")) == 1 and "KALENDER BELUM ADA" in capsys.readouterr().err
+    assert j.main(argumen(berkas)) == 1 and "KALENDER BELUM ADA" in capsys.readouterr().err
+
+
+def test_folder_hasil_bawaan_ada_di_repo():
+    assert j.HASIL == Path(__file__).resolve().parents[1] / "data" / "diagnostics" / "riset_h1"
+
+
+@pytest.mark.parametrize(("sejak", "sampai"), [("2010-06-01", "2010-09-01"), ("2010-01-04", "2010-07-01")])
+def test_berkas_yang_hanya_memuat_sebagian_tahap_ditolak(siap, tmp_path, capsys, monkeypatch, sejak, sampai):
+    f = mt5_palsu.tulis(tmp_path / "sebagian.csv", mt5_palsu.bangkitkan(sejak, sampai))
+    monkeypatch.setattr(j.cekdata, "periksa", lambda *a: pytest.fail("cekdata tidak boleh sempat jalan"))
+    assert j.main(argumen(f)) == 1
+    assert "tidak menutup seluruh tahap penemuan" in capsys.readouterr().err
+    assert not (tmp_path / "hasil").exists()
 
 
 def test_berkas_dengan_bar_di_luar_tahap_ditolak_sebelum_cekdata(siap, tmp_path, capsys, monkeypatch):
     d = mt5_palsu.bangkitkan("2019-12-02", "2020-01-10")
     f = mt5_palsu.tulis(tmp_path / "campur.csv", d)
     monkeypatch.setattr(j.cekdata, "periksa", lambda *a: pytest.fail("cekdata tidak boleh sempat jalan"))
-    assert j.main(argumen(f, tmp_path / "o")) == 1
+    assert j.main(argumen(f)) == 1
     assert "di luar tahap penemuan" in capsys.readouterr().err
 
 
@@ -572,11 +619,11 @@ def test_run_yang_berhenti_sebelum_ada_angka_boleh_diulang_sekali(berkas, siap, 
     with monkeypatch.context() as mp:
         mp.setattr(j, "uji", putus)
         with pytest.raises(RuntimeError):
-            j.main(argumen(berkas, tmp_path))
+            j.main(argumen(berkas))
         siap["git_commit"] = "b" * 40
-        assert j.main(argumen(berkas, tmp_path, **{"sha-kode": "b" * 40})) == 1
+        assert j.main(argumen(berkas, **{"sha-kode": "b" * 40})) == 1
         assert "SHA kode dan data yang sama" in capsys.readouterr().err
         siap["git_commit"] = SHA
         with pytest.raises(RuntimeError):
-            j.main(argumen(berkas, tmp_path))
-    assert j.main(argumen(berkas, tmp_path)) == 1  # berhenti dua kali: butuh izin baru
+            j.main(argumen(berkas))
+    assert j.main(argumen(berkas)) == 1  # berhenti dua kali: butuh izin baru

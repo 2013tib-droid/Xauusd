@@ -35,17 +35,19 @@ Strategi yang tidak mengisi kedua kolom itu berjalan persis seperti sebelumnya. 
 | P5 | `tutup_terlambat` | Ditandai pada setiap posisi yang baru selesai sesudah jam tutupnya lewat, termasuk bila di bar itu harganya sudah melewati SL atau TP | Urutan exit §2.1 tetap berlaku di bar tersebut |
 | P6 | 20 Maret 2015 | Hari itu masuk kelompok "sejak" | Hanya keterangan, tidak menentukan lolos |
 | P7 | Acara Ketua Fed yang mendadak dan jam mulainya tidak tercatat | Hari itu dilewati. Acara mendadak yang jamnya tercatat tetap tidak dilewati. | Dua kalimat §2.1 berlaku bersamaan. **Diputuskan owner 25 Des 2026**, sebelum ada data yang dibuka. |
+| P8 | Berkas yang tidak menutup seluruh tahap | Ditolak bila bar pertama atau terakhirnya berjarak 4 hari atau lebih dari ujung tahap | Rencana tidak menyebut kasus ini. Tanpa penolakan, data yang mulai di tengah tahap memberi trade sebelum EMA dan ATR matang (R2 di [review #223](https://github.com/2013tib-droid/Xauusd/pull/223#issuecomment-8069540374)). Empat hari cukup untuk libur tahun baru yang menempel ke akhir pekan. Celah di tengah berkas tetap dibaca dari `cekdata`. |
 
 ## 3. Yang ditolak kode
 
 - SHA kode atau data berbeda dari yang disebut di izin, atau `xauusd/` punya perubahan lokal.
 - Satu bar pun di luar tahap. Berkas tidak dipotong diam-diam, dan 2020–2022 ditolak di semua tahap.
+- Berkas yang tidak menutup tahap dari awal sampai akhir (P8).
 - Kalender tidak ada, tidak menutup seluruh tahap, atau salah satu jenis event kosong dalam satu tahun.
 - Urutan §4.2 dilanggar: H1-T6 tanpa H1 yang lolos, validasi tanpa kedua hasil penemuan, calon yang tidak terpilih, atau holdout tanpa validasi yang lolos.
-- Run kedua untuk strategi dan tahap yang sama. Run yang berhenti sebelum ada angka boleh diulang satu kali dengan SHA yang sama.
+- Run kedua untuk strategi dan tahap yang sama. Run yang berhenti sebelum ada angka boleh diulang satu kali dengan SHA yang sama. Folder hasilnya tetap di repo dan tidak bisa dipilih lewat perintah. Untuk ulangan yang diizinkan §4.2, folder lama diganti namanya dan disimpan, tidak dihapus, lalu dicatat di §4.3.
 - `cekdata` memberi JANGAN LANJUT.
 
-**Batas penjaga ini:** kode tidak bisa membuktikan bahwa izin owner sah, dan catatan di folder hasil bisa hilang. Tabel §4.3 rencana tetap catatan resminya. Pemeriksaan kalender juga hanya menangkap jenis yang kosong sama sekali, jadi jumlah tiap jenis per tahun harus diperiksa orang saat U3 masuk.
+**Batas penjaga ini:** kode tidak bisa membuktikan bahwa izin owner sah, dan catatan di folder hasil bisa hilang, juga tidak terlihat dari salinan repo yang lain. Tabel §4.3 rencana tetap catatan resminya. Pemeriksaan kalender juga hanya menangkap jenis yang kosong sama sekali, jadi jumlah tiap jenis per tahun harus diperiksa orang saat U3 masuk.
 
 ## 4. Perintah
 
