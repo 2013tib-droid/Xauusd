@@ -20,13 +20,15 @@ DEFAULT_SIGNALS = [[0, 1, 98, 104]]
 
 
 class Signals(Strategy):
-    def __init__(self, signals):
-        self.signals = signals
+    def __init__(self, signals, times=None):
+        self.signals, self.times = signals, times or {}
 
     def generate(self, df):
         output = self.empty_signals(df)
         for i, side, sl, tp, *invalidation in self.signals:
             output.iloc[i] = [side, sl, tp, invalidation[0] if invalidation else math.nan]
+        for column, stamp in self.times.items():  # entry_at / exit_at, ms UTC
+            output[column] = pd.Timestamp(stamp).timestamp() * 1000
         return output
 
 
@@ -42,7 +44,7 @@ def test_manual_engine_case(name):
     df = bars(case["bars"], freq=f"{config.get('timeframe_minutes', 15)}min")
     if "timestamps" in case:
         df.index = pd.to_datetime(case["timestamps"], utc=True)
-    bt = Backtest(df, Signals(case.get("signals", DEFAULT_SIGNALS)), Config(**config)).run()
+    bt = Backtest(df, Signals(case.get("signals", DEFAULT_SIGNALS), case.get("signal_times")), Config(**config)).run()
     assert len(bt.trades) == len(case["expected"])
     if "partial_blocked" in case:
         assert bt.partial_blocked == case["partial_blocked"]

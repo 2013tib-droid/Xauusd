@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -22,8 +23,12 @@ sys.path.insert(0, str(ROOT))
 
 from xauusd import metrics  # noqa: E402
 from xauusd.data import load_csv, synthetic  # noqa: E402
+from xauusd.diagnostik import COST_SCENARIOS, scenario_config  # noqa: E402
 from xauusd.engine import Backtest, Config  # noqa: E402
 from xauusd.indicators import atr  # noqa: E402
+from xauusd.riset_h1.jalankan import konfigurasi  # noqa: E402
+from xauusd.riset_h1.kalender import Kalender  # noqa: E402
+from xauusd.riset_h1.strategi import STRATEGI  # noqa: E402
 from xauusd.strategies import REGISTRY  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -77,6 +82,10 @@ GAP_CONFIGS = {
     "gap_stress": {"initial_equity": 10000.0, "spread": 0.375, "commission_per_lot": 10.5, "slippage": 0.1},
 }
 
+H1_DROP_SEED = 20261225
+H1_DROP_RATE = 0.03
+H1_SIGNAL_FIELDS = ["side", "sl", "tp", "tp_rr", "entry_at", "exit_at"]
+
 TRADE_FIELDS = [
     "side",
     "entry",
@@ -117,6 +126,66 @@ def apply_gaps(df, steps):
     return out
 
 
+def run_case(df, strategy, cfg: Config) -> tuple[Backtest, dict]:
+    bt = Backtest(df, strategy, cfg).run()
+    trades = bt.trades_frame()
+    summary = metrics.summarise(trades, bt.equity_curve, cfg.initial_equity, cfg.timeframe_minutes)
+    verdict, _ = metrics.passes(summary)
+    sample = set(range(0, len(df), 97)) | {len(df) - 1}
+    for trade in bt.trades:
+        sample.add(df.index.get_loc(trade.entry_time))
+        sample.update(df.index.get_loc(fill["time"]) for fill in trade.fills)
+    return bt, {
+        # Stabilkan serialisasi fixture; verdict di atas memakai ringkasan mentah.
+        "summary": {key: round(value, 8) if isinstance(value, float) else value
+                    for key, value in summary.items()},
+        "passes": verdict,
+        "skipped_gap": bt.skipped_gap,
+        "skipped_rr": bt.skipped_rr,
+        "skipped_undersized": bt.skipped_undersized,
+        "partial_blocked": bt.partial_blocked,
+        "curves": [[i, round(float(bt.balance_curve.iat[i]), 8),
+                    round(float(bt.equity_curve.iat[i]), 8)] for i in sorted(sample)],
+        "trades": (
+            []
+            if trades.empty
+            else [
+                {
+                    "entry_time": t["entry_time"].isoformat(),
+                    "exit_time": t["exit_time"].isoformat(),
+                    **{f: t[f] for f in TRADE_FIELDS},
+                    "fills": [{**fill, "time": fill["time"].isoformat()} for fill in t["fills"]],
+                }
+                for _, t in trades.iterrows()
+            ]
+        ),
+    }
+
+
+def h1_cases(df) -> dict:
+    """Riset H1: sinyalnya dibuat Python, JS hanya menjalankan engine-nya.
+
+    Aturan sinyal H1 sengaja tidak di-port: strateginya belum diuji, jadi tidak boleh ada di situs.
+    Yang harus sama di kedua sisi adalah aturan jam di engine (`entry_at`, `exit_at`). Sebagian bar
+    dihapus supaya bar entry dan bar tutup yang hilang ikut teruji."""
+    rng = np.random.default_rng(H1_DROP_SEED)
+    drop = np.flatnonzero(rng.random(len(df)) < H1_DROP_RATE)
+    df = df.drop(df.index[drop])
+    kalender = Kalender(date(2026, 1, 1), date(2027, 1, 1), {}, [])
+    out = {"drop": drop.tolist(), "cases": {}}
+    for skenario, biaya in COST_SCENARIOS.items():
+        for name, cls in STRATEGI.items():
+            bt, case = run_case(df, cls(kalender, df.index[0]), scenario_config(konfigurasi(), biaya))
+            sig = bt.signals.reset_index(drop=True)
+            sig = sig[sig["side"] != 0]
+            case["signals"] = [[int(i), *map(float, row)] for i, row in
+                               zip(sig.index, sig[H1_SIGNAL_FIELDS].to_numpy())]
+            case["skipped_entry_time"] = bt.skipped_entry_time
+            case["tutup_terlambat"] = [t.tutup_terlambat for t in bt.trades]
+            out["cases"][f"{skenario}/{name}"] = case
+    return out
+
+
 def main() -> int:
     df = synthetic(bars=BARS, seed=SEED)
     out = df.reset_index().rename(columns={"index": "ts"})
@@ -147,51 +216,19 @@ def main() -> int:
     expected = {"bars": int(len(df)), "gap_steps": steps, "cases": {}}
     runs = [(name, over, df) for name, over in CONFIGS.items()]
     runs += [(name, over, gapped) for name, over in GAP_CONFIGS.items()]
-    for cfg_name, overrides, df in runs:
-        cfg = Config(**overrides)
+    for cfg_name, overrides, bars in runs:
         for strat_name, strat_cls in REGISTRY.items():
-            bt = Backtest(df, strat_cls(), cfg).run()
-            trades = bt.trades_frame()
-            summary = metrics.summarise(trades, bt.equity_curve, cfg.initial_equity, cfg.timeframe_minutes)
-            verdict, _ = metrics.passes(summary)
-            sample = set(range(0, len(df), 97)) | {len(df) - 1}
-            for trade in bt.trades:
-                sample.add(df.index.get_loc(trade.entry_time))
-                sample.update(df.index.get_loc(fill["time"]) for fill in trade.fills)
-            expected["cases"][f"{cfg_name}/{strat_name}"] = {
-                # Stabilkan serialisasi fixture; verdict di atas memakai ringkasan mentah.
-                "summary": {key: round(value, 8) if isinstance(value, float) else value
-                            for key, value in summary.items()},
-                "passes": verdict,
-                "skipped_gap": bt.skipped_gap,
-                "skipped_rr": bt.skipped_rr,
-                "skipped_undersized": bt.skipped_undersized,
-                "partial_blocked": bt.partial_blocked,
-                "curves": [[i, round(float(bt.balance_curve.iat[i]), 8),
-                            round(float(bt.equity_curve.iat[i]), 8)] for i in sorted(sample)],
-                "trades": (
-                    []
-                    if trades.empty
-                    else [
-                        {
-                            "entry_time": t["entry_time"].isoformat(),
-                            "exit_time": t["exit_time"].isoformat(),
-                            **{f: t[f] for f in TRADE_FIELDS},
-                            "fills": [{**fill, "time": fill["time"].isoformat()} for fill in t["fills"]],
-                        }
-                        for _, t in trades.iterrows()
-                    ]
-                ),
-            }
+            expected["cases"][f"{cfg_name}/{strat_name}"] = run_case(bars, strat_cls(), Config(**overrides))[1]
+    expected["h1"] = h1_cases(gapped)
 
     # Kompak, bukan indent: berkas ini dibangkitkan mesin dan tidak dibaca manusia.
     EXPECTED_PATH.write_text(
         json.dumps(expected, separators=(",", ":"), default=str) + "\n"
     )
 
-    total = sum(len(c["trades"]) for c in expected["cases"].values())
+    total = sum(len(c["trades"]) for c in [*expected["cases"].values(), *expected["h1"]["cases"].values()])
     print(f"fixture.csv  : {len(df)} bar M15")
-    print(f"expected.json: {len(expected['cases'])} kasus, {total} trade")
+    print(f"expected.json: {len(expected['cases']) + len(expected['h1']['cases'])} kasus, {total} trade")
     return 0
 
 

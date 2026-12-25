@@ -161,6 +161,9 @@ class Trade:
     fills: list = field(default_factory=list)
     financing: float = 0.0
     carry_overrun: bool = False
+    # True = jam tutup (`exit_at`) sudah lewat tanpa bar di jam itu, jadi posisi baru
+    # selesai di bar pertama yang ada sesudahnya.
+    tutup_terlambat: bool = False
 
 
 @dataclass
@@ -184,6 +187,7 @@ class _Position:
     financing: float = 0.0
     carry_allowance: int = 0
     entry_ms: int = 0
+    exit_at: float = float("nan")  # jam tutup, ms UTC; NaN = tidak ada
     pending_exit: str | None = None
     stop_reason: str = "sl"
     partial_done: bool = False
@@ -347,7 +351,8 @@ class Backtest:
         self.equity_curve: pd.Series | None = None
         self.balance_curve: pd.Series | None = None
         # Setup yang sampai ke titik entry (tidak ada posisi, sesi dan rem risiko lolos) tetapi
-        # dilewati. Tiap setup dihitung sekali, menurut penyebab pertama: gap, RR, lot minimum.
+        # dilewati. Tiap setup dihitung sekali, menurut penyebab pertama: jam entry, gap, RR, lot minimum.
+        self.skipped_entry_time = 0  # bar berikutnya bukan bar entry yang diminta sinyal (`entry_at`)
         self.skipped_gap = 0
         self.skipped_rr = 0  # termasuk SL yang sudah terlewati di open: RR-nya tidak ada
         self.skipped_undersized = 0
@@ -418,6 +423,7 @@ class Backtest:
                 fills=pos.exits,
                 financing=pos.financing,
                 carry_overrun=self._nights(pos, exit_ms) > pos.carry_allowance,
+                tutup_terlambat=bool(exit_ms > pos.exit_at),
             )
         )
 
@@ -458,13 +464,15 @@ class Backtest:
             raise ValueError("strategy min_rr must be finite and positive")
         self.trades.clear()
         self.skipped_gap = self.skipped_rr = self.skipped_undersized = self.partial_blocked = 0
+        self.skipped_entry_time = 0
         n = len(df)
         opens, highs, lows, closes, atr_values = df[["open", "high", "low", "close", "atr"]].to_numpy().T
         sessions = df["session"].to_numpy()
         sides, stops, targets = sig[["side", "sl", "tp"]].to_numpy().T
         invalidation = sig["inv_level"].to_numpy() if "inv_level" in sig else np.full(n, np.nan)
-        tp_rr, tp_level = (sig[c].to_numpy(dtype=float) if c in sig else np.full(n, np.nan)
-                           for c in ("tp_rr", "tp_level"))
+        tp_rr, tp_level, entry_at, exit_at = (
+            sig[c].to_numpy(dtype=float) if c in sig else np.full(n, np.nan)
+            for c in ("tp_rr", "tp_level", "entry_at", "exit_at"))
         gap_exceeded = self._gap_exceeded(opens, closes, atr_values)
         blackout = _blackout_mask(df.index, cfg.news_blackout).to_numpy()
         local = df.index.tz_convert("Asia/Jakarta")
@@ -513,6 +521,9 @@ class Backtest:
                     and (cfg.daily_loss_limit_r is None or daily_r.get(day, 0) > -cfg.daily_loss_limit_r)
                     and (cfg.weekly_loss_limit_r is None or weekly_r.get(week, 0) > -cfg.weekly_loss_limit_r)):
                 side, sl, tp = sides[i - 1], stops[i - 1], targets[i - 1]
+                if side and np.isfinite(entry_at[i - 1]) and stamps_ms[i] != entry_at[i - 1]:
+                    self.skipped_entry_time += 1
+                    side = 0
                 if side and gap_exceeded[i]:
                     self.skipped_gap += 1
                     side = 0
@@ -540,7 +551,7 @@ class Backtest:
                                 int(side), entry, sl, tp, risk_dist, lot, lot, risk_usd,
                                 stamp, i, getattr(self.strategy, "name", "unknown"), str(sessions[i]),
                                 inv_level=invalidation[i - 1], carry_allowance=carry,
-                                entry_ms=int(stamps_ms[i]),
+                                entry_ms=int(stamps_ms[i]), exit_at=exit_at[i - 1],
                             )
                             margin = self._margin(entry, lot)
                             if ((not margin or balance + self._mark(candidate, quote, int(stamps_ms[i])) >= margin)
@@ -570,6 +581,10 @@ class Backtest:
                         reason = "stop_out"
                     elif pos.pending_exit:
                         reason = pos.pending_exit
+                    elif stamps_ms[i] >= pos.exit_at:
+                        # Menurut jam, bukan jumlah bar. Bar di jam itu bisa hilang; harga sebelum
+                        # jam tutup tidak dipakai karena hilangnya belum diketahui saat itu.
+                        reason = "jam_tutup"
                     elif side * (adverse - pos.sl) <= 0:
                         # An ambiguous intrabar stop takes precedence over favorable limits.
                         reason, price = pos.stop_reason, pos.sl - side * cfg.slippage
