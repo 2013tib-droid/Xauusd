@@ -1,6 +1,6 @@
 # Prosedur unduh U1: XAU/USD M15 bid 2010–2019
 
-25 Des 2026, diperbarui 26 Des · Status: **DRAFT, dan bukan izin unduh** · [review `f5fecc3`](https://github.com/2013tib-droid/Xauusd/pull/224#issuecomment-8083713817): PASS WITH CONDITIONS, K1–K4 dan S1–S5 sudah dikerjakan dan menunggu pemeriksaan singkat · Dokumen saja: tidak ada data harga yang diunduh atau dibuka, dan tidak ada backtest
+25 Des 2026, diperbarui 26 Des · Status: **DRAFT, dan bukan izin unduh** · [review `f5fecc3`](https://github.com/2013tib-droid/Xauusd/pull/224#issuecomment-8083713817): PASS WITH CONDITIONS, K1–K4 dan S1–S5 sudah dikerjakan · [pemeriksaan `705e395`](https://github.com/2013tib-droid/Xauusd/pull/224#issuecomment-8084543071): PASS WITH CONDITIONS, L1 dan L2 sudah dikerjakan dan menunggu pemeriksaan singkat · Dokumen saja: tidak ada data harga yang diunduh atau dibuka, dan tidak ada backtest
 
 Ini persiapan langkah 4 di [§6 rencana riset](https://github.com/2013tib-droid/Xauusd/blob/5395e35c9c5744b62f1f119c9c79de96af2ae9d6/reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin), yang terkunci pada `5395e35`. Bila ada yang berbeda, rencana yang berlaku. Unduhan dikerjakan **owner sendiri** di aplikasi JForex, karena butuh login. Sesi Claude tidak mengunduh.
 
@@ -11,8 +11,8 @@ Semua harus terpenuhi:
 - [x] Kalender U3 sudah masuk ke PR kode H1 ([#222](https://github.com/2013tib-droid/Xauusd/pull/222)) dan [sudah direview](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078554235) di `354214e`. SHA-256-nya `5d44321a45dc53cff6b6c8232e62b10081ec28b7a99255fb652c469beb41bb18`. Libur bursa AS memakai kalender NYSE, bukan CME, [atas persetujuan owner](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078551353).
 - [x] Jumlah hari yang dilewati (§2.1 rencana) [sudah diterima owner](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078364724): **237** dari 2.070 hari di penemuan, **42** dari 401 di validasi, dan **34** dari 381 di holdout.
 - [x] Jam mulai jeda harian [sudah diputuskan owner](#6-yang-belum-pasti) 26 Des 2026, dan `cekdata` sudah diperbaiki di [#228](https://github.com/2013tib-droid/Xauusd/pull/228) (`65eb179`).
-- [ ] Kode H1 sudah lolos review independen dan dikunci pada satu SHA yang memuat #228. Head #222 per 26 Des (`3f05bb0`) sudah memuatnya, tetapi masih draft, gabungannya menunggu review, dan **belum dikunci**.
-- [ ] Perubahan dokumen ini sesudah `f5fecc3` sudah diperiksa sesi lain.
+- [x] Kode H1 sudah [lolos review independen](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8084187622) dan [dikunci owner](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8085103944) pada `3f05bb00cc35499325d4f9acb8b55dd7424ec4f8`, yang memuat #228. #222 sendiri belum di-merge.
+- [ ] Perubahan dokumen ini sesudah `705e395` (L1, L2 dan folder kerja VPS) sudah diperiksa sesi lain.
 - [ ] Owner sudah membaca ketentuan Dukascopy yang berlaku untuk akunnya.
 - [ ] Izin di [§7](#7-teks-izin-owner-untuk-u1) sudah diposting dengan semua tempat kosong terisi.
 
@@ -20,23 +20,40 @@ Semua harus terpenuhi:
 
 ## 2. Siapkan folder dan kode
 
-Di PowerShell, dari folder repo. Pakai jendela yang sama sampai §5.
+Dikerjakan di VPS, **hanya di dalam `C:\QuantLab\riset`**, sesuai [pengecualian owner atas HOLD VPS](https://github.com/2013tib-droid/Xauusd/pull/206#issuecomment-8085116760). Tanpa restart, task baru, atau perubahan MT5 dan deployment.
+
+**Jangan menjalankan `git checkout` di folder lain di `C:\QuantLab`**, seperti `repo`, `wt` atau `wt-b22d`. Itu mengubah versi yang dipakai deployment atau B22d. Karena itu U1 memakai klon baru sendiri, bukan worktree dari `C:\QuantLab\repo`.
+
+Di PowerShell. Pakai jendela yang sama sampai §5.
 
 ```powershell
 $env:PYTHONUTF8 = "1"                                  # supaya tanda ✓ dan ✗ tidak menjadi ?
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$U1 = "data\raw\u1"                                    # ekspor ulang: "data\raw\u1_ulang"
-git fetch origin
-git checkout --detach <SHA KODE H1>
+$Kode = "C:\QuantLab\riset\wt-u1"                      # klon khusus U1
+$Py = "C:\QuantLab\riset\venv\Scripts\python.exe"      # venv riset yang sudah ada
+$U1 = "$Kode\data\raw\u1"                              # ekspor ulang: "$Kode\data\raw\u1_ulang"
+Test-Path $Kode                                        # harus False
+git clone https://github.com/2013tib-droid/Xauusd.git $Kode
+git -C $Kode checkout --detach <SHA KODE H1>
+```
+
+Bila `Test-Path` memberi `True`, atau ada perintah yang gagal, berhenti di sini. Bila semuanya berhasil, lanjutkan:
+
+```powershell
+Set-Location $Kode -ErrorAction Stop
+git rev-parse --show-toplevel HEAD                     # harus C:/QuantLab/riset/wt-u1, lalu SHA kode H1
 git status --short                                     # harus kosong
+& $Py -c "import sys, pandas, tzdata; print(sys.version.split()[0], pandas.__version__)"   # harus 3.12.10 3.1.2
 mkdir $U1                                              # data\raw\ diabaikan Git
 ```
+
+Bila salah satunya tidak sesuai, jangan lanjut. Jangan memasang atau memperbarui Python dan paketnya tanpa keputusan owner. Masalah di langkah ini bukan data yang ditolak, jadi tidak memakai jatah ekspor ulang.
 
 Berkas harga tidak boleh di-commit, diunggah ke sesi Claude, atau dibagikan.
 
 ## 3. Ekspor dari JForex
 
-1. Pasang JForex dari situs resmi Dukascopy, lalu login dengan akun demo. Kata sandi hanya diketik di aplikasi itu.
+1. Buka JForex yang sudah terpasang di VPS, lalu login dengan akun demo. Kata sandi hanya diketik di aplikasi itu.
 2. Buka **Tools → Historical Data Manager**, lalu pilih ekspor.
 3. Isi pengaturan ini, dan simpan tangkapan layarnya secara pribadi:
 
@@ -52,7 +69,7 @@ Berkas harga tidak boleh di-commit, diunggah ke sesi Claude, atau dibagikan.
 | Format | CSV, pemisah koma, desimal titik | Dibaca engine |
 | Format tanggal | `yyyy-MM-dd HH:mm:ss` | Tanggal yang diawali hari bisa tertukar dengan bulan |
 
-4. Simpan ke folder `$U1` dengan nama `u1_mentah.csv`. Bila tidak bisa sekali jalan, pecah per tahun tanpa tumpang tindih: `u1_2010.csv` sampai `u1_2019.csv`. Kesepuluhnya tetap dihitung **satu ekspor**.
+4. Simpan ke folder `$U1`, yaitu `C:\QuantLab\riset\wt-u1\data\raw\u1`, dengan nama `u1_mentah.csv`. Bila tidak bisa sekali jalan, pecah per tahun tanpa tumpang tindih: `u1_2010.csv` sampai `u1_2019.csv`. Kesepuluhnya tetap dihitung **satu ekspor**.
 5. Catat versi JForex, jenis akun, dan jam unduh (UTC).
 
 Bila salah satu pengaturan tidak tersedia, ikuti [Bila harus berhenti](#bila-harus-berhenti). Jangan menggantinya dengan ekspor di situs web, skrip, atau sumber lain.
@@ -169,7 +186,7 @@ print("SELESAI:", keluar)
 Ambil skripnya langsung dari dokumen ini, supaya tidak berubah karena salin-tempel:
 
 ```powershell
-py -3.12 -c "import re,subprocess as s; q=chr(96)*3; t=s.check_output(['git','show','<SHA PROSEDUR>:reports/riset_strategi_baru_20261225/PROSEDUR_UNDUH_U1.md']).decode('utf-8'); open('data/raw/siapkan_u1.py','w',encoding='utf-8',newline=chr(10)).write(re.search(q+r'python\n(.*?)'+q,t,re.S)[1])"
+& $Py -c "import re,subprocess as s; q=chr(96)*3; t=s.check_output(['git','show','<SHA PROSEDUR>:reports/riset_strategi_baru_20261225/PROSEDUR_UNDUH_U1.md']).decode('utf-8'); open('data/raw/siapkan_u1.py','w',encoding='utf-8',newline=chr(10)).write(re.search(q+r'python\n(.*?)'+q,t,re.S)[1])"
 Get-FileHash data\raw\siapkan_u1.py -Algorithm SHA256 | Format-List
 ```
 
@@ -178,7 +195,7 @@ SHA-256 yang benar: `c1bac42a9b08952bc7fa21cf39f66dfb83ec7a1d9bd16ca9894816d0c59
 Jalankan, lalu catat SHA-256 hasilnya. **SHA berkas hasil inilah yang nanti disebut di izin run H1.** Bila ekspornya per tahun, tulis semua berkas mentah berurutan sebelum nama berkas hasil.
 
 ```powershell
-py -3.12 data\raw\siapkan_u1.py $U1\u1_mentah.csv $U1\U1_XAUUSD_M15_BID_2010_2019.csv
+& $Py data\raw\siapkan_u1.py $U1\u1_mentah.csv $U1\U1_XAUUSD_M15_BID_2010_2019.csv
 Get-FileHash $U1\U1_XAUUSD_M15_BID_2010_2019.csv -Algorithm SHA256 | Format-List
 ```
 
@@ -195,8 +212,10 @@ Bila hasilnya DITOLAK, ikuti [Bila harus berhenti](#bila-harus-berhenti).
 
 ## 5. Cekdata
 
+**Cocokkan dulu tangkapan layar pengaturan dengan §3.** Sesudah `cekdata` dijalankan, ekspor ulang tidak boleh lagi dilakukan langsung.
+
 ```powershell
-py -3.12 -m xauusd.cekdata --data $U1\U1_XAUUSD_M15_BID_2010_2019.csv --source-tz UTC --now 2020-01-01 | Tee-Object $U1\cekdata_u1.txt
+& $Py -m xauusd.cekdata --data $U1\U1_XAUUSD_M15_BID_2010_2019.csv --source-tz UTC --now 2020-01-01 | Tee-Object $U1\cekdata_u1.txt
 echo $LASTEXITCODE
 ```
 
@@ -223,15 +242,20 @@ Berlaku untuk semua keadaan berhenti di §3, §4 dan §5. Jalurnya sama:
 
 **Ekspor ulang paling banyak satu kali untuk seluruh U1, apa pun sebabnya.** Ekspor ulang berarti seluruh 2010–2019, bukan satu tahun saja.
 
+- **Ekspor ulang langsung hanya boleh sebelum `cekdata` dijalankan.** Sesudah itu selalu lapor dulu dan tunggu keputusan owner, apa pun verdiktnya.
+- **Sesudah run H1 dimulai, jatah ekspor ulang tertutup.** Sejak itu hanya [§4.2 rencana](https://github.com/2013tib-droid/Xauusd/blob/5395e35c9c5744b62f1f119c9c79de96af2ae9d6/reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md#42-batas-percobaan) yang berlaku.
+- **Begitu ekspor kedua dibuat, berkas pertama tidak dipakai lagi**, juga bila ekspor kedua terputus atau ditolak.
+- **Bila dua baris di bawah berlaku bersamaan, yang lebih ketat yang menang.** Baris "Ekspor kedua juga ditolak" mengalahkan semua baris lain, termasuk bila skrip atau `cekdata` ternyata keliru.
+
 | Keadaan | Aturan |
 |---|---|
-| Ekspor terputus, atau pengaturannya terbukti tidak sama dengan §3 | Boleh langsung diulang tanpa menunggu langkah 2–4, dan memakai jatah itu. Buktinya pesan gagal dari JForex, tangkapan layar pengaturan, atau isi berkas. Tetap dicatat dan dilaporkan. Bila ragu, lapor dulu. |
+| Ekspor terputus, atau pengaturannya terbukti tidak sama dengan §3 | Hanya sebelum `cekdata` dijalankan: boleh langsung diulang tanpa menunggu langkah 2–4, dan memakai jatah itu. Sesudahnya, lapor dulu. Buktinya pesan gagal dari JForex, tangkapan layar pengaturan, atau isi berkas. Tetap dicatat dan dilaporkan. Bila ragu, lapor dulu. |
 | Ada bar di luar 2010–2019 | **Selalu lapor dulu**, juga bila sebabnya pengaturan. |
-| Pemeriksaan skrip atau `cekdata` ternyata keliru untuk data ini | Perbaikan lewat PR sendiri, diuji dengan data sintetis dan direview. SHA berubah, jadi izin baru diperlukan. Datanya tidak diekspor ulang. |
+| Pemeriksaan skrip atau `cekdata` ternyata keliru untuk data ekspor pertama | Perbaikan lewat PR sendiri, diuji dengan data sintetis dan direview. SHA berubah, jadi izin baru diperlukan. Datanya tidak diekspor ulang. |
 | Datanya rusak atau tidak lengkap | Owner memutuskan: memakai jatah ekspor ulang bila masih ada, atau U1 tidak dipakai. |
-| **Ekspor kedua juga ditolak**, oleh skrip atau `cekdata` | **U1 tidak dipakai.** Tidak ada ekspor ketiga. Sumber lain tidak ada di §3.2 rencana, jadi butuh dokumen dan izin baru, atau riset berhenti. |
+| **Ekspor kedua juga ditolak**, oleh skrip atau `cekdata` | **U1 tidak dipakai**, juga bila pemeriksaannya ternyata keliru. Tidak ada ekspor ketiga. Sumber lain tidak ada di §3.2 rencana, jadi butuh dokumen dan izin baru, atau riset berhenti. |
 
-Untuk ekspor ulang, isi `$U1 = "data\raw\u1_ulang"`, buat foldernya, lalu ulangi dari §3. Berkas lama tetap di folder pertama, dan SHA keduanya dicatat.
+Untuk ekspor ulang, isi `$U1 = "$Kode\data\raw\u1_ulang"`, buat foldernya, lalu ulangi dari §3. Berkas lama tetap di folder pertama, dan SHA keduanya dicatat.
 
 **Yang dilarang:** menambal atau menghapus bar, mengisi celah, memotong tahun yang bermasalah, mencoba zona lain sampai lolos, melonggarkan ambang `cekdata`, atau mengganti sumber sendiri.
 
@@ -268,10 +292,12 @@ Judul temuan ! dan ✗:
   - Dasarnya **ringkasan mesin pencari** atas [pengumuman CME](https://www.cmegroup.com/tools-information/lookups/advisories/electronic-trading/20150914.html), bukan kutipan resmi. Teks aslinya belum dibaca siapa pun di proyek ini, dan jam New York adalah hasil konversi dari jam Chicago.
   - **Jadwal Dukascopy hanya diketahui sebagian.** [Halaman resminya](https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/) sekarang menulis jeda XAU/USD 21.00–22.00 GMT di musim panas dan 22.00–23.00 di musim dingin, yaitu mulai 17.00 New York. [Berita 8 Apr 2011](https://www.dukascopy.com/swiss/english/about/ournews/-dbl194921) menulis jeda satu jam per hari dan tutup Jumat 21.00 GMT. Jadwal di tahun lain belum terbukti. Bila jedanya mulai di jam lain, atau tetap 17.15 jauh sesudah tanggal itu, `cekdata` bisa memberi JANGAN LANJUT walaupun zonanya benar. Aturan §5 di atas tetap berlaku.
 - **Nama menu dan pilihan ekspor JForex belum diperiksa di aplikasinya.** Manual resminya tidak bisa dibuka dari sesi penyusun. Letak menu berasal dari kutipan hasil pencarian.
+- **Perintah §2 belum diuji di VPS.** Letak venv dan versinya berasal dari [laporan #208](https://github.com/2013tib-droid/Xauusd/blob/65eb1797d1966144a2cf3e7932efa224b5a5a261/reports/riset_diagnostik_m15_20261223/LAPORAN_IQA_DIAGNOSTIK_M15_2020_2022.md). JForex mungkin menyimpan cache riwayatnya di luar `C:\QuantLab\riset`. Letak dan ukurannya belum diperiksa.
 - **Cakupan sejak 2010 belum terbukti dan perlu diwaspadai.** Berita 8 Apr 2011 itu mengumumkan emas baru dibuka untuk akun live. Bila 2010 kosong, skrip menolak dan [jalur berhenti](#bila-harus-berhenti) berlaku. `cekdata` tetap memberi LAYAK pada data sintetis yang baru mulai Juli 2012, jadi kelengkapan bulan diperiksa skrip di §4.
 - **Aturan yang tidak ada di teks rencana.** Semuanya memperketat atau memperjelas.
   - *Diputuskan owner 26 Des 2026, sebelum ada data yang diunduh:* bar datar bervolume nol saat pasar tutup, batas satu kali ekspor ulang dan jalur berhentinya, ekspor yang boleh dipecah per tahun, dan jam jeda.
   - *Disetujui owner di #222:* batas ujung berkas (P8), dan kalender NYSE menggantikan CME.
+  - *Dari [pemeriksaan `705e395`](https://github.com/2013tib-droid/Xauusd/pull/224#issuecomment-8084543071), ditegaskan owner bila izin §7 diposting:* batas waktu ekspor ulang langsung, jatah yang tertutup sesudah run H1 dimulai, berkas pertama yang tidak dipakai lagi, dan ekspor kedua yang ditolak selalu berarti U1 tidak dipakai.
   - *Usulan dokumen ini:* filter bar datar, penolakan bar Sabtu, syarat setiap bulan punya data, zona header harus UTC atau GMT polos, berhenti bila "0 jeda harian" atau bila satu pengaturan tidak tersedia, serta larangan membuka Excel dan melihat grafik.
 
 ## 7. Teks izin owner untuk U1
@@ -288,7 +314,7 @@ Jumlah hari yang dilewati sudah saya terima: 237 di penemuan, 42 di validasi dan
 
 Izin ini mencakup satu ekspor untuk seluruh periode itu, yang boleh dipecah per tahun, lalu pencatatan SHA-256, penyalinan format dengan siapkan_u1.py tanpa mengubah harga, dan cekdata.
 
-Ekspor ulang paling banyak satu kali untuk seluruh U1, apa pun sebabnya, dan selalu untuk seluruh periode. Ekspor yang terputus, atau yang pengaturannya terbukti tidak sama dengan §3 prosedur, boleh langsung diulang dan memakai jatah itu. Untuk semua keadaan berhenti yang lain, termasuk bar di luar 2010–2019, pekerjaan berhenti dan dilaporkan, IQA dari sesi lain mencari sebabnya, lalu menunggu keputusan tertulis saya. Bila ekspor kedua juga ditolak, U1 tidak dipakai. Data tidak ditambal dan tidak di-commit.
+Ekspor ulang paling banyak satu kali untuk seluruh U1, apa pun sebabnya, dan selalu untuk seluruh periode. Ekspor yang terputus, atau yang pengaturannya terbukti tidak sama dengan §3 prosedur, boleh langsung diulang hanya sebelum cekdata dijalankan, dan memakai jatah itu. Sesudah cekdata dijalankan, dan untuk semua keadaan berhenti yang lain, termasuk bar di luar 2010–2019, pekerjaan berhenti dan dilaporkan, IQA dari sesi lain mencari sebabnya, lalu menunggu keputusan tertulis saya. Sesudah run H1 dimulai, jatah ekspor ulang tertutup dan hanya §4.2 rencana yang berlaku. Begitu ekspor kedua dibuat, berkas pertama tidak dipakai lagi. Bila ekspor kedua juga ditolak, oleh skrip atau cekdata, U1 tidak dipakai, juga bila pemeriksaannya ternyata keliru. Data tidak ditambal dan tidak di-commit.
 
 Ini bukan izin menjalankan H1 atau backtest lain, dan bukan izin untuk U4 atau U5. Run penemuan H1 menunggu izin tersendiri yang menyebut SHA kode dan SHA data. Aturan §2–§5 tidak berubah.
 ```
