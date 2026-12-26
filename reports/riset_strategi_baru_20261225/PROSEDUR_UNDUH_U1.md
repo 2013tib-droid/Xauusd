@@ -121,6 +121,8 @@ print(f"{len(baris)} bar, {baris[0][:19] if baris else '-'} s.d. {lalu}, volume 
 print("Bar per tahun:", dict(sorted(tahun.items())))
 if kosong:
     sys.exit(f"DITOLAK: bulan tanpa data: {', '.join(kosong)}")
+if baris[0][:10] >= "2010-01-05" or lalu < datetime(2019, 12, 28):
+    sys.exit("DITOLAK: bar pertama harus sebelum 2010-01-05, bar terakhir sejak 2019-12-28")
 with keluar.open("x", encoding="utf-8", newline="\n") as h:
     h.write("Datetime,Open,High,Low,Close,Volume\n" + "\n".join(baris) + "\n")
 print("SELESAI:", keluar)
@@ -133,7 +135,7 @@ py -3.12 data\raw\u1\siapkan_u1.py data\raw\u1\u1_mentah.csv data\raw\u1\U1_XAUU
 Get-FileHash data\raw\u1\siapkan_u1.py, data\raw\u1\U1_XAUUSD_M15_BID_2010_2019.csv -Algorithm SHA256 | Format-List
 ```
 
-**Cocokkan juga dua tanggal di keluarannya.** Bar pertama harus sebelum 2010-01-05 00:00, dan bar terakhir paling awal 2019-12-28 00:00. Skrip tidak memeriksanya, tetapi kode H1 menolak berkas di luar batas itu ([P8](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078076330)). Bila tidak cocok, perlakukan sebagai DITOLAK.
+Skrip juga menolak berkas yang bar pertamanya sejak 2010-01-05 atau bar terakhirnya sebelum 2019-12-28. Batas ini sama dengan penjaga di kode H1 ([P8](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078076330)).
 
 **Bila hasilnya DITOLAK:** ekspor boleh diulang **satu kali**, hanya bila penyebabnya pengaturan yang tidak sama dengan §3 di atas atau unduhan yang terputus. Berkas lama disimpan, dan SHA keduanya dicatat. Selain itu, berhenti dan lapor. Bulan tanpa data bukan alasan mengulang, kecuali unduhannya terbukti terputus.
 
