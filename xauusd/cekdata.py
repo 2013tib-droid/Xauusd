@@ -16,6 +16,20 @@ panas maupun musim dingin. Kalau salah, celahnya bergeser. Cek kedua: jam
 paling ramai harus jatuh di 08:00–10:59 New York (rilis data AS 08:30, pembukaan
 saham 09:30, rilis 10:00).
 
+Jadwal lama: sebelum Senin 21 Sep 2015 jeda COMEX diduga mulai 17:15 New York, bukan
+17:00. Dasarnya ringkasan mesin pencari atas pengumuman CME 24 Agu, 7 Sep dan 14 Sep
+2015, dan bukan kutipan resmi: halaman CME menolak akses otomatis (503), teks aslinya
+belum dibaca siapa pun di proyek ini, dan jam New York di sini hasil konversi dari jam
+Chicago (16:15 menjadi 16:00). Owner memutuskan memakainya pada 26 Des 2026. Jadwal
+Dukascopy sendiri belum diketahui. Karena itu, untuk jeda sebelum tanggal tersebut
+17:00 dan 17:15 tepat sama-sama diterima; sejak tanggal itu hanya 17:00. Jam lain tetap
+dihitung bergeser. Keluaran menyebut berapa jeda yang mulai 17:00 dan berapa yang 17:15.
+Akibatnya, di data yang seluruhnya sebelum tanggal itu, salah zona sebesar 15 menit
+tepat tidak terlihat dari celah. Semua zona kandidat berjarak jam penuh.
+
+Alamat: https://www.cmegroup.com/tools-information/lookups/advisories/electronic-trading/20150914.html
+(juga 20150907.html dan 20150824.html).
+
 Dengan --source-tz pun zona itu tetap dibandingkan dengan kandidat lain (C6,
 temuan review Q1): kalau ada kandidat yang lebih cocok, hasilnya STOP, dan
 kandidat yang tidak bisa dibedakan dilaporkan sebagai ambigu.
@@ -46,6 +60,10 @@ from .konsol import amankan
 NY = "America/New_York"
 KANDIDAT = ("NY+7", "Europe/Athens", "Etc/GMT-2", "Etc/GMT-3", "UTC")
 JEDA_NY = 17 * 60  # menit sejak tengah malam New York
+# Jadwal lama, hanya untuk jeda sebelum tanggal ini (tanggal New York). Sumbernya belum
+# dibaca langsung; lihat docstring modul sebelum mengubahnya.
+JEDA_NY_LAMA = 17 * 60 + 15
+JEDA_BERUBAH = pd.Timestamp("2015-09-21", tz=NY)
 BUKA_MINGGU_NY = 18 * 60
 JEDA_MAKS = pd.Timedelta(hours=2)
 # Jam New York (awal, akhir) tempat range rata-rata per jam harus memuncak: rilis
@@ -90,7 +108,21 @@ def _musim_panas_ny(ts: pd.DatetimeIndex) -> np.ndarray:
     return np.asarray(offsets) == -4
 
 
-def _selisih_jam(menit: np.ndarray, harapan: int) -> np.ndarray:
+def _sebelum_jeda_berubah(ts: pd.DatetimeIndex) -> np.ndarray:
+    return np.asarray(ts < JEDA_BERUBAH)
+
+
+def _harapan_jeda(mulai: pd.DatetimeIndex) -> np.ndarray:
+    """Jam mulai yang diharapkan untuk tiap jeda, dalam menit New York.
+
+    17:15 hanya diharapkan dari jeda yang tepat mulai 17:15 sebelum JEDA_BERUBAH. Semua
+    jeda lain diukur terhadap 17:00, tanpa toleransi atau pembulatan.
+    """
+    lama = _sebelum_jeda_berubah(mulai) & (_menit_ny(mulai) == JEDA_NY_LAMA)
+    return np.where(lama, JEDA_NY_LAMA, JEDA_NY)
+
+
+def _selisih_jam(menit: np.ndarray, harapan: int | np.ndarray) -> np.ndarray:
     d = (menit - harapan + 720) % 1440 - 720  # bungkus ke −12..+12 jam
     return d / 60
 
@@ -144,7 +176,9 @@ def cek_zona(df: pd.DataFrame, tz: str, tf: pd.Timedelta) -> CekZona:
     n_hari = max(1, len(np.unique((df.index.tz_convert(NY) + pd.Timedelta(hours=6)).date)))
     if len(jeda) >= 0.5 * n_hari:
         waktu = pd.DatetimeIndex(jeda.mulai)
-        harapan, sumber = JEDA_NY, "jeda harian 17:00 New York"
+        harapan, sumber = _harapan_jeda(waktu), "jeda harian 17:00 New York"
+        if _sebelum_jeda_berubah(waktu).any():
+            sumber += f" (sebelum {JEDA_BERUBAH:%Y-%m-%d} juga 17:15)"
     elif len(buka):
         waktu = pd.DatetimeIndex(buka.akhir)
         harapan, sumber = BUKA_MINGGU_NY, "pembukaan Minggu 18:00 New York"
@@ -476,6 +510,34 @@ def temuan_zona(
     return Temuan(level, "Zona waktu", detail)
 
 
+def cek_jadwal_jeda(df: pd.DataFrame, tz: str, tf: pd.Timedelta) -> Temuan | None:
+    """Hitungan jam mulai jeda harian. Hanya laporan; verdiktnya ada di ``temuan_zona``."""
+    g = celah(df, tf)
+    mulai = pd.DatetimeIndex(g[g.jenis == "jeda"].mulai)
+    if not len(mulai):
+        return None
+    menit, sebelum = _menit_ny(mulai), _sebelum_jeda_berubah(mulai)
+    tanggal = f"{JEDA_BERUBAH:%Y-%m-%d}"
+    detail = []
+    for nama, bagian in ((f"Sebelum {tanggal}", sebelum), (f"Sejak {tanggal}", ~sebelum)):
+        if bagian.any():
+            m = menit[bagian]
+            baru, lama = int((m == JEDA_NY).sum()), int((m == JEDA_NY_LAMA).sum())
+            detail.append(
+                f"{nama}: {baru} jeda mulai 17:00, {lama} mulai 17:15, {len(m) - baru - lama} jam lain."
+            )
+    if sebelum.any():
+        detail.append(
+            f"Sebelum {tanggal}, 17:00 dan 17:15 sama-sama diterima; sejak tanggal itu hanya 17:00. "
+            "Tanggalnya belum dicocokkan dengan teks asli CME (lihat docs/DATA.md)."
+        )
+    if ((menit == JEDA_NY_LAMA) & ~sebelum).any():
+        detail.append(
+            f"Jeda 17:15 sejak {tanggal} dihitung bergeser di cek zona. Besarnya 15 menit, bukan 1 jam."
+        )
+    return Temuan(INFO, f"Jam mulai jeda harian (New York, dibaca sebagai {tz})", detail)
+
+
 def cek_spread(raw: pd.DataFrame, df: pd.DataFrame) -> Temuan | None:
     col = _kolom(raw, "<spread>", "spread")
     if col is None:
@@ -567,9 +629,7 @@ def periksa(path: Path, tz: str, sekarang: pd.Timestamp) -> tuple[list[Temuan], 
         cek_ohlc(df, tz),
         cek_lonjakan(df, tf, tz),
     ]
-    spread = cek_spread(raw, df)
-    if spread:
-        temuan.append(spread)
+    temuan += [t for t in (cek_jadwal_jeda(df, tz, tf), cek_spread(raw, df)) if t]
     return temuan, tf
 
 

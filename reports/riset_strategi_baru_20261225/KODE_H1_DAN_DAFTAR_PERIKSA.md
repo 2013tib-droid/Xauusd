@@ -1,12 +1,12 @@
 # Kode H1 dan daftar periksa sesudah run
 
-25 Des 2026 · Status: **draft, belum bisa dikunci** · [Review independen](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078072990) atas `5b5798a`: PASS WITH CONDITIONS · Diuji dengan harga sintetis dan kalender asli
+25 Des 2026, diperbarui 26 Des · Status penguncian dicatat di [#222](https://github.com/2013tib-droid/Xauusd/pull/222) · [Review independen](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078072990) atas `5b5798a` dan [review kalender, S1 dan S2](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078554235) atas `354214e`: keduanya PASS WITH CONDITIONS, semua syarat terpenuhi · Diuji dengan harga sintetis dan kalender asli
 
 Ini langkah 3 di [§6 rencana](RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin). Aturannya tetap yang dikunci owner pada `5395e35`. Dokumen ini hanya menjelaskan kode yang menjalankannya. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
 **Yang masih menahan run:**
 
-1. Review independen atas [kalender U3](kalender_u3/KALENDER_U3.md), yang masuk sesudah `5b5798a`, dan atas perbaikan temuan S1 dan S2 dari review tadi.
+1. Review atas gabungan dengan [#228](https://github.com/2013tib-droid/Xauusd/pull/228) (`cekdata` menerima jeda 17.15 New York sebelum 21 Sep 2015) dan CI hijau, lalu owner mengunci SHA kodenya. Pelaksana run memanggil `cekdata`, dan versi sebelum #228 menolak data berjadwal lama walaupun zonanya benar.
 2. Izin unduh harga (U1), lalu izin run yang menyebut SHA kode dan data.
 
 ## 1. Isi kode
