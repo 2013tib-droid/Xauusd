@@ -38,7 +38,7 @@ function data(bars, minutes, timestamps) {
   return parseCsv(['DATE,TIME,OPEN,HIGH,LOW,CLOSE,TICKVOL', ...csv].join('\n'), 0);
 }
 
-function strategy(signals) {
+function strategy(signals, times = {}) {
   return {
     generate(df) {
       const side = new Int8Array(df.length);
@@ -49,7 +49,8 @@ function strategy(signals) {
         tp[i] = target;
         invLevel[i] = invalidation;
       }
-      return { side, sl, tp, invLevel };
+      const at = Object.entries(times).map(([key, stamp]) => [camel(key), new Float64Array(df.length).fill(Date.parse(stamp))]);
+      return { side, sl, tp, invLevel, ...Object.fromEntries(at) };
     },
   };
 }
@@ -59,7 +60,7 @@ for (const [name, item] of Object.entries(cases)) {
     Object.entries(item.config ?? {}).map(([key, value]) => [camel(key), value]),
   ) };
   const df = data(item.bars, config.timeframeMinutes ?? 15, item.timestamps);
-  const result = runBacktest(df, strategy(item.signals ?? [[0, 1, 98, 104]]), config);
+  const result = runBacktest(df, strategy(item.signals ?? [[0, 1, 98, 104]], item.signal_times), config);
   assert.equal(result.trades.length, item.expected.length, name);
   if (item.partial_blocked !== undefined) assert.equal(result.partialBlocked, item.partial_blocked, name);
   result.trades.forEach((trade, i) => {

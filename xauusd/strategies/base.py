@@ -13,6 +13,10 @@ dan `atr`) menjadi tabel sinyal dengan index yang sama dan kolom:
                  slippage, bukan dari close bar sinyal
     tp_level   : level struktur untuk TP (opsional, hanya bersama tp_rr). Engine
                  memakai yang lebih jauh dari entry
+    entry_at   : jam buka bar entry, milidetik UTC (opsional). Kalau terisi dan bar
+                 berikutnya di data bukan bar itu, setup dilewati
+    exit_at    : jam tutup posisi, milidetik UTC (opsional). Posisi ditutup di open bar
+                 pertama yang jamnya sama atau sesudahnya
 
 Sinyal pada baris ke-i berarti "setup terkonfirmasi saat bar ke-i close".
 Engine akan mengeksekusinya di open bar ke-(i+1). Semua kolom sl/tp karenanya

@@ -9,6 +9,8 @@
  *   tpRr      : kelipatan jarak SL; kalau terisi, engine menghitung TP dari harga
  *               entry sebenarnya (termasuk spread dan slippage), bukan dari close
  *   tpLevel   : level struktur untuk TP, dipakai kalau lebih jauh dari tpRr
+ *   entryAt   : (opsional) jam buka bar entry, ms UTC; setup dilewati bila bar berikutnya bukan bar itu
+ *   exitAt    : (opsional) jam tutup posisi, ms UTC; ditutup di open bar pertama sejak jam itu
  *
  * Strategi dengan `entryGapLimited` dikenai batas gap entry di engine (maxEntryGapAtr);
  * smc tidak, karena TP-nya level tetap.

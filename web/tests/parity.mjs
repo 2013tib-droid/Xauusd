@@ -124,6 +124,77 @@ const JS_FIELD = {
   equity_after: 'equityAfter',
 };
 
+/** Bandingkan satu hasil JS dengan hasil Python: trade, fill, kurva, ringkasan dan verdict. */
+function compare(caseKey, want, result) {
+  const got = summarise(result.trades, result.equity, result.config.initialEquity, result.config.timeframeMinutes);
+
+  if (result.trades.length !== want.trades.length) {
+    fail(
+      `${caseKey}: jumlah trade JS ${result.trades.length} vs Python ${want.trades.length}`,
+    );
+  }
+  for (const [field, key] of [['skippedGap', 'skipped_gap'], ['skippedRr', 'skipped_rr'],
+    ['skippedUndersized', 'skipped_undersized'], ['partialBlocked', 'partial_blocked']]) {
+    if (result[field] !== want[key]) fail(`${caseKey}: ${key} JS ${result[field]} vs Python ${want[key]}`);
+  }
+
+  const count = Math.min(result.trades.length, want.trades.length);
+  for (let i = 0; i < count; i += 1) {
+    const a = result.trades[i];
+    const b = want.trades[i];
+
+    const entryIso = new Date(a.entryTime).toISOString().replace('.000Z', '+00:00');
+    if (entryIso !== b.entry_time) {
+      fail(`${caseKey} trade ${i}: entry_time JS ${entryIso} vs Python ${b.entry_time}`);
+    }
+    const exitIso = new Date(a.exitTime).toISOString().replace('.000Z', '+00:00');
+    if (exitIso !== b.exit_time) {
+      fail(`${caseKey} trade ${i}: exit_time JS ${exitIso} vs Python ${b.exit_time}`);
+    }
+    if (a.fills.length !== b.fills.length) fail(`${caseKey} trade ${i}: fill count differs`);
+    a.fills.slice(0, b.fills.length).forEach((fill, index) => {
+      const expectedFill = b.fills[index];
+      const time = new Date(fill.time).toISOString().replace('.000Z', '+00:00');
+      if (time !== expectedFill.time || fill.reason !== expectedFill.reason) {
+        fail(`${caseKey} trade ${i} fill ${index}: time or reason differs`);
+      }
+      for (const field of ['price', 'lot', 'gross_pnl', 'commission', 'financing', 'pnl']) {
+        if (!near(fill[JS_FIELD[field] ?? field], expectedFill[field], TRADE_TOL)) {
+          fail(`${caseKey} trade ${i} fill ${index}: ${field} differs`);
+        }
+      }
+    });
+    for (const [field, tol] of Object.entries(TRADE_FIELDS)) {
+      const actual = a[JS_FIELD[field] ?? field];
+      if (!near(actual, b[field], tol)) {
+        fail(`${caseKey} trade ${i}: ${field} JS ${actual} vs Python ${b[field]}`);
+      }
+    }
+    if (a.carryOverrun !== b.carry_overrun) {
+      fail(`${caseKey} trade ${i}: carry_overrun JS ${a.carryOverrun} vs Python ${b.carry_overrun}`);
+    }
+    if (a.exitReason !== b.exit_reason) {
+      fail(`${caseKey} trade ${i}: exit_reason JS ${a.exitReason} vs Python ${b.exit_reason}`);
+    }
+    if (a.session !== b.session) {
+      fail(`${caseKey} trade ${i}: session JS ${a.session} vs Python ${b.session}`);
+    }
+  }
+
+  for (const [i, balance, equity] of want.curves) {
+    if (!near(result.balance[i], balance, TRADE_TOL) || !near(result.equity[i], equity, TRADE_TOL)) {
+      fail(`${caseKey} bar ${i}: balance or equity differs`);
+    }
+  }
+  if (passes(got).ok !== want.passes) fail(`${caseKey}: verdict differs`);
+  for (const [key, value] of Object.entries(want.summary)) {
+    if (key === 'note') continue;
+    if (!near(got[key], value, SUMMARY_TOL)) {
+      fail(`${caseKey} summary.${key}: JS ${got[key]} vs Python ${value}`);
+    }
+  }
+}
+
 const gapped = applyGaps(df, expected.gap_steps);
 const RUNS = [
   ...Object.entries(CONFIGS).map(([name, cfg]) => [name, cfg, df]),
@@ -143,73 +214,7 @@ for (const [cfgName, cfg, bars] of RUNS) {
 
     const strategy = new REGISTRY[stratName]();
     const result = runBacktest(bars, strategy, cfg);
-    const got = summarise(result.trades, result.equity, result.config.initialEquity, result.config.timeframeMinutes);
-
-    if (result.trades.length !== want.trades.length) {
-      fail(
-        `${caseKey}: jumlah trade JS ${result.trades.length} vs Python ${want.trades.length}`,
-      );
-    }
-    for (const [field, key] of [['skippedGap', 'skipped_gap'], ['skippedRr', 'skipped_rr'],
-      ['skippedUndersized', 'skipped_undersized'], ['partialBlocked', 'partial_blocked']]) {
-      if (result[field] !== want[key]) fail(`${caseKey}: ${key} JS ${result[field]} vs Python ${want[key]}`);
-    }
-
-    const count = Math.min(result.trades.length, want.trades.length);
-    for (let i = 0; i < count; i += 1) {
-      const a = result.trades[i];
-      const b = want.trades[i];
-
-      const entryIso = new Date(a.entryTime).toISOString().replace('.000Z', '+00:00');
-      if (entryIso !== b.entry_time) {
-        fail(`${caseKey} trade ${i}: entry_time JS ${entryIso} vs Python ${b.entry_time}`);
-      }
-      const exitIso = new Date(a.exitTime).toISOString().replace('.000Z', '+00:00');
-      if (exitIso !== b.exit_time) {
-        fail(`${caseKey} trade ${i}: exit_time JS ${exitIso} vs Python ${b.exit_time}`);
-      }
-      if (a.fills.length !== b.fills.length) fail(`${caseKey} trade ${i}: fill count differs`);
-      a.fills.slice(0, b.fills.length).forEach((fill, index) => {
-        const expectedFill = b.fills[index];
-        const time = new Date(fill.time).toISOString().replace('.000Z', '+00:00');
-        if (time !== expectedFill.time || fill.reason !== expectedFill.reason) {
-          fail(`${caseKey} trade ${i} fill ${index}: time or reason differs`);
-        }
-        for (const field of ['price', 'lot', 'gross_pnl', 'commission', 'financing', 'pnl']) {
-          if (!near(fill[JS_FIELD[field] ?? field], expectedFill[field], TRADE_TOL)) {
-            fail(`${caseKey} trade ${i} fill ${index}: ${field} differs`);
-          }
-        }
-      });
-      for (const [field, tol] of Object.entries(TRADE_FIELDS)) {
-        const actual = a[JS_FIELD[field] ?? field];
-        if (!near(actual, b[field], tol)) {
-          fail(`${caseKey} trade ${i}: ${field} JS ${actual} vs Python ${b[field]}`);
-        }
-      }
-      if (a.carryOverrun !== b.carry_overrun) {
-        fail(`${caseKey} trade ${i}: carry_overrun JS ${a.carryOverrun} vs Python ${b.carry_overrun}`);
-      }
-      if (a.exitReason !== b.exit_reason) {
-        fail(`${caseKey} trade ${i}: exit_reason JS ${a.exitReason} vs Python ${b.exit_reason}`);
-      }
-      if (a.session !== b.session) {
-        fail(`${caseKey} trade ${i}: session JS ${a.session} vs Python ${b.session}`);
-      }
-    }
-
-    for (const [i, balance, equity] of want.curves) {
-      if (!near(result.balance[i], balance, TRADE_TOL) || !near(result.equity[i], equity, TRADE_TOL)) {
-        fail(`${caseKey} bar ${i}: balance or equity differs`);
-      }
-    }
-    if (passes(got).ok !== want.passes) fail(`${caseKey}: verdict differs`);
-    for (const [key, value] of Object.entries(want.summary)) {
-      if (key === 'note') continue;
-      if (!near(got[key], value, SUMMARY_TOL)) {
-        fail(`${caseKey} summary.${key}: JS ${got[key]} vs Python ${value}`);
-      }
-    }
+    compare(caseKey, want, result);
   }
 }
 
@@ -227,7 +232,49 @@ for (const cfgName of Object.keys(GAP_CONFIGS)) {
   }
 }
 
-const caseCount = Object.keys(expected.cases).length;
+// Riset H1: sinyal dari Python, engine dari JS. Yang diuji adalah aturan jam (entryAt, exitAt)
+// pada data yang sebagian bar-nya hilang.
+function dropBars(source, drop) {
+  const gone = new Set(drop);
+  const out = { ...source };
+  for (const [key, value] of Object.entries(source)) {
+    if (value?.length === source.length && typeof value !== 'string') out[key] = value.filter((_, i) => !gone.has(i));
+  }
+  out.length = source.length - gone.size;
+  return out;
+}
+
+function fixedSignals(n, rows) {
+  const column = () => new Float64Array(n).fill(NaN);
+  const sig = {
+    side: new Int8Array(n), sl: column(), tp: column(), tpRr: column(), entryAt: column(), exitAt: column(),
+  };
+  for (const [i, ...values] of rows) Object.keys(sig).forEach((key, k) => { sig[key][i] = values[k]; });
+  return { name: 'h1', entryGapLimited: true, generate: () => sig };
+}
+
+const H1_COSTS = {
+  base: { spread: 0.25, commissionPerLot: 7, slippage: 0 },
+  biaya_stress: { spread: 0.375, commissionPerLot: 10.5, slippage: 0.1 },
+};
+const h1Bars = dropBars(gapped, expected.h1.drop);
+let late = 0;
+for (const [key, want] of Object.entries(expected.h1.cases)) {
+  const caseKey = `h1:${key}`;
+  const cfg = { initialEquity: 10000, riskPct: 0.5, ...H1_COSTS[key.split('/')[0]] };
+  const result = runBacktest(h1Bars, fixedSignals(h1Bars.length, want.signals), cfg);
+  compare(caseKey, want, result);
+  if (result.skippedEntryTime !== want.skipped_entry_time) fail(`${caseKey}: skipped_entry_time differs`);
+  result.trades.forEach((trade, i) => {
+    if (trade.tutupTerlambat !== want.tutup_terlambat[i]) fail(`${caseKey} trade ${i}: tutup_terlambat differs`);
+  });
+  late += want.tutup_terlambat.filter(Boolean).length;
+  if (!want.skipped_entry_time) fail(`${caseKey}: fixture tidak menguji bar entry yang hilang`);
+}
+if (!late) fail('h1: fixture tidak menguji bar tutup yang hilang');
+
+const allCases = [...Object.values(expected.cases), ...Object.values(expected.h1.cases)];
+const caseCount = allCases.length;
 if (failures) {
   console.error(`\n✗ ${failures} ketidakcocokan pada ${caseCount} kasus:\n`);
   for (const p of problems) console.error(`  • ${p}`);
@@ -235,5 +282,5 @@ if (failures) {
   process.exit(1);
 }
 
-const totalTrades = Object.values(expected.cases).reduce((a, c) => a + c.trades.length, 0);
+const totalTrades = allCases.reduce((a, c) => a + c.trades.length, 0);
 console.log(`✓ paritas JS ↔ Python cocok: ${caseCount} kasus, ${totalTrades} trade, ${df.length} bar`);

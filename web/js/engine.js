@@ -205,6 +205,7 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
   const balances = new Float64Array(n).fill(cfg.initialEquity);
   const equities = balances.slice();
   // Setup yang sampai ke titik entry tetapi dilewati, dihitung sekali menurut penyebab pertama.
+  let skippedEntryTime = 0; // bar berikutnya bukan bar entry yang diminta sinyal (entryAt)
   let skippedGap = 0;
   let skippedRr = 0; // termasuk SL yang sudah terlewati di open: RR-nya tidak ada
   let skippedUndersized = 0;
@@ -306,6 +307,11 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
       && (cfg.dailyLossLimitR === null || (dailyR.get(day) ?? 0) > -cfg.dailyLossLimitR)
       && (cfg.weeklyLossLimitR === null || (weeklyR.get(week) ?? 0) > -cfg.weeklyLossLimitR)) {
       let side = sig.side[i - 1];
+      const entryAt = sig.entryAt?.[i - 1];
+      if (side && Number.isFinite(entryAt) && stamp !== entryAt) {
+        skippedEntryTime += 1;
+        side = 0;
+      }
       if (side && gapExceeded(i)) {
         skippedGap += 1;
         side = 0;
@@ -343,7 +349,7 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
               side, entry, sl, tp, riskDist, lot, openLot: lot, riskUsd, entryTime: stamp,
               entryIndex: i, strategy: strategy.name ?? 'unknown', session: df.session[i],
               invLevel: sig.invLevel?.[i - 1], realisedPnl: 0, grossPnl: 0, commission: 0,
-              financing: 0, carryAllowance: carry,
+              financing: 0, carryAllowance: carry, exitAt: sig.exitAt?.[i - 1] ?? NaN,
               partialDone: false, beDone: false, trailing: false, pendingExit: null,
               stopReason: 'sl', fills: [],
             };
@@ -381,6 +387,9 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
           reason = 'stop_out';
         } else if (pos.pendingExit) {
           reason = pos.pendingExit;
+        } else if (stamp >= pos.exitAt) {
+          // Menurut jam, bukan jumlah bar: bar di jam itu bisa hilang dari data.
+          reason = 'jam_tutup';
         } else if (side * (adverse - pos.sl) <= 0) {
           // An ambiguous intrabar stop takes precedence over favorable limits.
           reason = pos.stopReason;
@@ -440,6 +449,7 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
           riskUsd: pos.riskUsd, pnl: pos.realisedPnl, r, barsHeld, exitReason: reason,
           equityAfter: balance, grossPnl: pos.grossPnl, commission: pos.commission, fills: pos.fills,
           financing: pos.financing, carryOverrun: nights(pos, stamp) > pos.carryAllowance,
+          tutupTerlambat: stamp > pos.exitAt,
         });
         pos = null;
       }
@@ -459,7 +469,7 @@ export function runBacktest(rawDf, strategy, userConfig = {}) {
   }
 
   return {
-    trades, equity: equities, balance: balances, ts, skippedGap, skippedRr, skippedUndersized, partialBlocked,
-    config: cfg,
+    trades, equity: equities, balance: balances, ts, skippedEntryTime, skippedGap, skippedRr, skippedUndersized,
+    partialBlocked, config: cfg,
   };
 }
