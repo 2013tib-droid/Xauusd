@@ -1,6 +1,6 @@
 # Prosedur unduh U1: XAU/USD M15 bid 2010–2019
 
-25 Des 2026 · Status: **DRAFT, belum direview, dan bukan izin unduh** · Dokumen saja: tidak ada data harga yang diunduh atau dibuka, dan tidak ada backtest
+25 Des 2026, diperbarui 26 Des · Status: **DRAFT, belum direview, dan bukan izin unduh** · Dokumen saja: tidak ada data harga yang diunduh atau dibuka, dan tidak ada backtest
 
 Ini persiapan langkah 4 di [§6 rencana riset](https://github.com/2013tib-droid/Xauusd/blob/5395e35c9c5744b62f1f119c9c79de96af2ae9d6/reports/riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md#6-urutan-izin), yang terkunci pada `5395e35`. Bila ada yang berbeda, rencana yang berlaku. Unduhan dikerjakan **owner sendiri** di aplikasi JForex, karena butuh login. Sesi Claude tidak mengunduh.
 
@@ -8,10 +8,11 @@ Ini persiapan langkah 4 di [§6 rencana riset](https://github.com/2013tib-droid/
 
 Semua harus terpenuhi:
 
-- [ ] Kalender U3 sudah masuk ke PR kode H1 ([#222](https://github.com/2013tib-droid/Xauusd/pull/222)).
-- [ ] Kode H1 sudah lolos review independen, dan SHA-nya dikunci.
-- [ ] Jumlah hari yang dilewati (§2.1 rencana) sudah dilaporkan ke owner.
-- [ ] Dokumen ini sudah direview, dan butir jeda harian di [§6](#6-yang-belum-pasti) sudah diputuskan.
+- [x] Kalender U3 sudah masuk ke PR kode H1 ([#222](https://github.com/2013tib-droid/Xauusd/pull/222)) dan [sudah direview](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078554235) di `354214e`. SHA-256-nya `5d44321a45dc53cff6b6c8232e62b10081ec28b7a99255fb652c469beb41bb18`. Libur bursa AS memakai kalender NYSE, bukan CME, [atas persetujuan owner](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078551353).
+- [x] Jumlah hari yang dilewati (§2.1 rencana) [sudah diterima owner](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078364724): **237** dari 2.070 hari di penemuan, **42** dari 401 di validasi, dan **34** dari 381 di holdout.
+- [x] Jam mulai jeda harian [sudah diputuskan owner](#6-yang-belum-pasti) 26 Des 2026, dan `cekdata` sudah diperbaiki di [#228](https://github.com/2013tib-droid/Xauusd/pull/228) (`65eb179`).
+- [ ] Kode H1 sudah lolos review independen dan dikunci pada satu SHA. SHA itu harus sudah memuat #228. Tanpa itu, kode H1 menolak data berjadwal lama. Saat ini #222 (`2a4d2aa`) belum memuatnya.
+- [ ] Dokumen ini sudah direview.
 - [ ] Owner sudah membaca ketentuan Dukascopy yang berlaku untuk akunnya.
 - [ ] Izin di [§7](#7-teks-izin-owner-untuk-u1) sudah diposting dengan semua tempat kosong terisi.
 
@@ -132,6 +133,8 @@ py -3.12 data\raw\u1\siapkan_u1.py data\raw\u1\u1_mentah.csv data\raw\u1\U1_XAUU
 Get-FileHash data\raw\u1\siapkan_u1.py, data\raw\u1\U1_XAUUSD_M15_BID_2010_2019.csv -Algorithm SHA256 | Format-List
 ```
 
+**Cocokkan juga dua tanggal di keluarannya.** Bar pertama harus sebelum 2010-01-05 00:00, dan bar terakhir paling awal 2019-12-28 00:00. Skrip tidak memeriksanya, tetapi kode H1 menolak berkas di luar batas itu ([P8](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078076330)). Bila tidak cocok, perlakukan sebagai DITOLAK.
+
 **Bila hasilnya DITOLAK:** ekspor boleh diulang **satu kali**, hanya bila penyebabnya pengaturan yang tidak sama dengan §3 di atas atau unduhan yang terputus. Berkas lama disimpan, dan SHA keduanya dicatat. Selain itu, berhenti dan lapor. Bulan tanpa data bukan alasan mengulang, kecuali unduhannya terbukti terputus.
 
 ## 5. Cekdata
@@ -150,6 +153,8 @@ Zona waktunya `UTC` karena itu yang dipilih saat ekspor, bukan karena `cekdata` 
 | **LAYAK** atau **BOLEH LANJUT**, dan jeda hariannya terhitung | Laporkan semua catatan `!`. Run tetap menunggu izin langkah 5 di §6 rencana. |
 | LAYAK atau BOLEH LANJUT, tetapi tertulis "0 jeda harian" atau "Tidak ada celah" | **Berhenti dan lapor.** Bar datar kemungkinan masih ada, dan `cekdata` tidak menghentikannya sendiri. |
 | **JANGAN LANJUT**, atau perintahnya gagal | Ikuti bagian berikut. |
+
+**Salin jumlah jeda ke catatan.** Bagian "Jam mulai jeda harian" di keluaran `cekdata` menghitung jeda yang mulai 17.00, 17.15 dan jam lain (New York), sebelum dan sejak 21 Sep 2015. Hitungan ini hanya informasi dan tidak mengubah verdikt. Dari sini terlihat jadwal mana yang dipakai data Dukascopy. Bila bagian itu tidak muncul, tidak ada jeda harian yang terhitung: **berhenti dan lapor**.
 
 ### Bila cekdata memberi JANGAN LANJUT
 
@@ -184,12 +189,16 @@ Jumlah bar, bar pertama, bar terakhir, volume nol:
 Bar per tahun:
 --source-tz: UTC
 Verdikt cekdata dan exit code:
+Jeda sebelum 21 Sep 2015 (17.00 / 17.15 / jam lain):
+Jeda sejak 21 Sep 2015 (17.00 / 17.15 / jam lain):
 Judul temuan ! dan ✗:
 ```
 
 ## 6. Yang belum pasti
 
-- **Jeda harian lama bisa memicu JANGAN LANJUT walaupun zonanya benar. Perlu diputuskan sebelum unduh.** `cekdata` menganggap jeda selalu mulai 17.00 New York. Menurut kutipan hasil pencarian atas [pengumuman CME](https://www.cmegroup.com/tools-information/lookups/advisories/electronic-trading/20150914.html), jeda COMEX baru maju dari 17.15 ke 17.00 pada 21 Sep 2015. Pada data sintetis dengan jadwal itu, `cekdata` memberi JANGAN LANJUT karena pergeseran 0,25 jam. Jadwal Dukascopy sendiri belum diketahui. Pilihannya: `cekdata` diperbaiki dan direview sekarang, sebelum kode H1 dikunci, atau risikonya diterima dan aturan §5 di atas yang berlaku.
+- **Jam mulai jeda harian: sudah diputuskan owner, tetapi buktinya lemah.** Sebelum 21 Sep 2015, `cekdata` menerima jeda yang mulai tepat 17.00 atau 17.15 New York. Sejak tanggal itu hanya 17.00.
+  - Dasarnya **ringkasan mesin pencari** atas [pengumuman CME](https://www.cmegroup.com/tools-information/lookups/advisories/electronic-trading/20150914.html), bukan kutipan resmi. Teks aslinya belum dibaca siapa pun di proyek ini, dan jam New York adalah hasil konversi dari jam Chicago.
+  - **Jadwal Dukascopy sendiri belum diketahui.** Bila jedanya mulai di jam lain, atau tetap 17.15 jauh sesudah tanggal itu, `cekdata` bisa memberi JANGAN LANJUT walaupun zonanya benar. Aturan §5 di atas tetap berlaku.
 - **Nama menu dan pilihan ekspor JForex belum diperiksa di aplikasinya.** Manual resminya tidak bisa dibuka dari sesi penyusun. Letak menu berasal dari kutipan hasil pencarian.
 - **Cakupan sejak 2010 belum terbukti.** `cekdata` tetap memberi LAYAK pada data sintetis yang baru mulai Juli 2012, jadi kelengkapan bulan diperiksa skrip di §4.
 - **Usulan dokumen ini, bukan isi rencana:** syarat setiap bulan punya data, batas satu kali ekspor ulang, dan aturan "0 jeda harian".
@@ -204,7 +213,7 @@ Izin owner, <TANGGAL>: saya mengizinkan unduhan U1 sesuai §3.2 RENCANA_RISET_ST
 Kode H1 dikunci pada SHA: <SHA KODE H1, 40 karakter>
 Prosedur: PROSEDUR_UNDUH_U1.md pada SHA: <SHA PROSEDUR, 40 karakter>
 
-Laporan jumlah hari yang dilewati sudah saya terima. Saya sudah membaca ketentuan Dukascopy yang berlaku untuk akun saya, dan data ini hanya untuk riset pribadi non-komersial.
+Jumlah hari yang dilewati sudah saya terima: 237 di penemuan, 42 di validasi dan 34 di holdout. Saya sudah membaca ketentuan Dukascopy yang berlaku untuk akun saya, dan data ini hanya untuk riset pribadi non-komersial.
 
 Izin ini mencakup satu ekspor, pencatatan SHA-256, dan cekdata. Ekspor boleh diulang satu kali sebelum cekdata, hanya bila pengaturannya salah atau unduhannya terputus. Bila cekdata memberi JANGAN LANJUT, pekerjaan berhenti dan dilaporkan ke saya. Data tidak ditambal dan tidak di-commit.
 
