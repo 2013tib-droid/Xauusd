@@ -421,7 +421,7 @@ Diisi sebelum dan sesudah tiap run. Baris tidak boleh dihapus.
 |---|---|---|---|---|---|
 | breakout, trend, smc | 2020–2022 | 1 (#208) | lihat laporan | ada | GAGAL |
 | breakout, trend, smc | 2020–2022 | 2 (#217) | lihat laporan | ada | GAGAL, dipensiunkan |
-| H1 | Penemuan | 0 dari 1 | — | — | — |
+| H1 | Penemuan | 1 dari 1, belum dimulai saat baris ini ditulis | dokumen `5395e35` / kode `3f05bb00cc35499325d4f9acb8b55dd7424ec4f8` / data `81d3ece636afeff2a0a1a1b7184636b68dca0d21facedda90eb185f6062775ef` | [izin 28 Des](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8141932253) | menunggu run |
 | H1-T6 (hanya bila H1 lolos) | Penemuan | 0 dari 1 | — | — | — |
 | H2 | Dicoret 25 Des sebelum data dibuka | 0 run | — | — | DICORET |
 | H3 | Dicoret 25 Des sebelum data dibuka | 0 run | — | — | DICORET |
@@ -507,8 +507,8 @@ Tiap langkah menunggu langkah sebelumnya. Persetujuan satu langkah bukan izin un
 | 2 | Risiko, ukuran akun dan batas 23.45 WIB: **sudah diputuskan 25 Des**. Konfirmasi §3.3: **sudah dijawab 25 Des**. [Izin penguncian](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8067763705) pada `5395e35`: **sudah diberikan 25 Des**. Sejak itu aturan §2–§5 terkunci. **Selesai 25 Des.** | Owner |
 | 2b | Izin unduh **U3** (kalender, bukan data harga). Diperlukan sebelum PR kode dikunci. [Izin owner](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8068809525) **diberikan 25 Des**; kalendernya ada di [#222](https://github.com/2013tib-droid/Xauusd/pull/222). **Selesai.** | Owner, lalu pelaksana |
 | 3 | PR kode dan tes dengan data sintetis, lalu review independen. **Boleh disiapkan sejak 25 Des**, hanya dengan data sintetis. Kode H1 dan kalender U3 disiapkan dan direview di [#222](https://github.com/2013tib-droid/Xauusd/pull/222); status pengunciannya dicatat di sana. | Engineering, lalu IQA |
-| 4 | Laporan jumlah hari yang dilewati (§2.1) ke owner: [diterima 26 Des](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078364724). Izin unduh U1, lalu `cekdata` dan pencatatan SHA-256 | Owner, lalu pelaksana |
-| 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk H1-T6 bila H1 lolos, masing-masing menyebut SHA kode dan data | Owner |
+| 4 | Laporan jumlah hari yang dilewati (§2.1) ke owner: [diterima 26 Des](https://github.com/2013tib-droid/Xauusd/pull/222#issuecomment-8078364724). Izin unduh U1, lalu `cekdata` dan pencatatan SHA-256: `cekdata` [BOLEH LANJUT 28 Des](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8141156773), SHA-256 tercatat di sana. **Selesai 28 Des.** | Owner, lalu pelaksana |
+| 5 | Izin tertulis untuk run penemuan H1, lalu izin tersendiri untuk H1-T6 bila H1 lolos, masing-masing menyebut SHA kode dan data. Izin run H1 [**diberikan 28 Des**](https://github.com/2013tib-droid/Xauusd/pull/219#issuecomment-8141932253); izin H1-T6 belum ada. | Owner |
 | 6 | Run, laporan, lalu review | Pelaksana, lalu IQA |
 | 7 | Hanya untuk calon terpilih: izin U4 dan satu run validasi, lalu review | Owner, pelaksana, IQA |
 | 8 | Hanya bila lolos lagi: izin U5 dan satu run holdout, lalu review | Owner, pelaksana, IQA |
