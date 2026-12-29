@@ -142,6 +142,12 @@ def test_umur_angka_paling_banyak_enam_hari(versi, status):
     assert df10.arah_harian(seri, A)[tgl(entry)][0] == status
 
 
+def test_umur_tujuh_hari_ditolak():
+    # Pengamatan Selasa yang baru muncul Senin berikutnya, jadi paling cepat dipakai Selasa.
+    seri = angka(("2012-07-09", 100), ("2012-07-10", 90, "2012-07-16"))
+    assert df10.arah_harian(seri, A)[tgl("2012-07-17")] == ("angka_terlalu_tua", 0)
+
+
 @pytest.mark.parametrize(("sebelum", "varian", "status"), [
     ("2012-07-05", A, "ada_arah"), ("2012-07-04", A, "pengamatan_terlalu_berjauhan")])
 def test_jarak_pengamatan_h3a(sebelum, varian, status):
@@ -534,6 +540,31 @@ def frame(awal, akhir):
 
 
 RINGKASAN = {"trades": 200, "profit_factor": 1.3, "max_drawdown_pct": 15.0, "expectancy_r": 0.151}
+
+
+@pytest.mark.parametrize(("buruk", "boleh"), [(100, True), (101, False)])
+def test_batas_ketersediaan_tepat_sepuluh_persen(buruk, boleh):
+    hari = [str(h.date()) for h in pd.bdate_range("2012-01-02", periods=1000)]
+    k = df10.ketersediaan(angka(*((h, 1, None) if i < buruk else (h, 1) for i, h in enumerate(hari))), FEDERAL)
+    assert k["tidak_tersedia_pct"] == pytest.approx(buruk / 10) and k["terpenuhi"] is boleh
+
+
+@pytest.mark.parametrize(("t", "lolos"), [(3.0, True), (float(np.nextafter(3.0, 0)), False)])
+def test_batas_t(monkeypatch, t, lolos):
+    monkeypatch.setattr(pn, "t_stat", lambda r: t)
+    assert pn.nilai(frame([1.0, 0.5] * 50, [1.0, 0.5] * 50), RINGKASAN, "penemuan")["lolos"] is lolos
+
+
+def test_selisih_pembulatan_tidak_mengubah_digest():
+    """Teks alasan gagal ikut digest; beda di angka ke-16 tidak boleh membuat --verify TIDAK COCOK."""
+    def satu(geser):
+        r = -0.10277035376020208 * (1 + geser)
+        ringkas = {"trades": 200, "profit_factor": 0.8123456789012345 * (1 + geser),
+                   "max_drawdown_pct": 20.123456789012345 * (1 + geser), "expectancy_r": r}
+        return pn.nilai(frame([r, r * 2] * 50, [r, r * 3] * 50), ringkas, "penemuan")
+    a, b = satu(0), satu(4e-16)
+    assert a != b and j.digest(a) == j.digest(b) and len(a["alasan"]) == 6
+    assert pn._bulatkan("expectancy 2015-2019 -1.5e-12R") == "expectancy 2015-2019 -0.0R"
 
 
 def test_t_dihitung_dengan_pembagi_n_minus_1():

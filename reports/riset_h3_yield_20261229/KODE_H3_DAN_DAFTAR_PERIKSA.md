@@ -1,12 +1,12 @@
 # Kode H3 dan daftar periksa
 
-29 Des 2026 · Status: **BELUM DIREVIEW, belum dikunci** · Hanya diuji dengan data sintetis · Bukan izin unduhan, run, demo atau live
+29 Des 2026 · Status: **[review pertama](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181441006) PASS WITH CONDITIONS di `fe77dd9`, belum dikunci.** K1–K3 dikerjakan, menunggu pemeriksaan ulang. K4 (feature freeze) menunggu owner. · Hanya diuji dengan data sintetis · Bukan izin unduhan, run, demo atau live
 
 Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29 Des 2026 di sesi kerja: "Izinkan tulis kode H3 setelah merge". [#234](https://github.com/2013tib-droid/Xauusd/pull/234) merged sebagai `289e4a6`, lalu kode ini ditulis dari `main`. Aturannya tetap yang dikunci owner pada `ace315d`. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
 **Yang masih menahan run:**
 
-1. Review oleh sesi lain dan CI hijau, lalu owner mengunci SHA kodenya.
+1. Penegasan tertulis owner bahwa kode riset H3 dikecualikan dari feature freeze (K4), pemeriksaan ulang K1–K3 dan CI hijau, lalu owner mengunci SHA kodenya.
 2. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
 3. Izin run yang menyebut SHA dokumen, kode dan kedua data.
 
@@ -50,7 +50,7 @@ Disusun atas izin owner 29 Des 2026 ("Izinkan PR dan daftar"), sesuai rencana §
 | T9 | Paruh periode tanpa trade | Dianggap gagal | "> 0R" tidak terpenuhi |
 | T10 | `tutup_terlambat` yang terkena berita | Dihitung bila masih terbuka di jendela §7 mana pun sejak 12.00 London, termasuk acara mendadak | D4 meminta jumlahnya dilaporkan |
 | T11 | Penjaga tahap | DFII10 ditolak bila ada tanggal pengamatan **atau versi** di luar tahap, atau berkas tidak menutup tahap (toleransi 7 hari) | §3 |
-| T12 | Hari pelantikan presiden dan tutup mendadak | Tidak masuk daftar libur | Hari pelantikan hanya libur untuk wilayah Washington dan tidak ada di [daftar libur Fed](https://www.federalreserve.gov/aboutthefed/k8.htm). Kalau H.15 ternyata tidak terbit, tanggal versi ALFRED yang menahan angkanya (§2.2 butir 2). |
+| T12 | Hari pelantikan presiden dan tutup mendadak | Tidak masuk daftar libur | Kantor Fed bisa tutup di hari itu: [pengumuman H.15](https://www.federalreserve.gov/feeds/h15.html) menyebut tutup pada 20 Jan 2009, dan menurut peninjau 20 Jan 2017 tidak punya versi ALFRED. Tidak ada kebocoran, karena tanggal versi ALFRED menahan angkanya (§2.2 butir 2). Akibatnya hanya satu angka terhitung terlambat. Di tahap yang diuji, hari pelantikan lain jatuh bersamaan dengan libur Martin Luther King. |
 
 ## 3. Yang ditolak kode
 
@@ -85,8 +85,8 @@ python -m xauusd.riset_h3.jalankan --verify <manifest.json> --data <csv> --dfii1
 
 ## 5. Bukti
 
-- `tests/test_riset_h3.py`: 113 tes dengan harga dan angka DFII10 buatan. Satu tes memeriksa daftar libur federal asli.
+- `tests/test_riset_h3.py`: 119 tes dengan harga dan angka DFII10 buatan. Satu tes memeriksa daftar libur federal asli.
 - Suite lengkap di `3a9cd08`: 3.056 lulus. Empat tes dashboard gagal karena situsnya belum dibangun di sesi itu, dan lulus sesudah dibangun seperti di CI. Paritas JS: 22 kasus cocok.
-- 34 aturan sengaja dirusak satu per satu di salinan kode, dan semuanya membuat tes gagal. Putaran pertama 6 dari 30 lolos, lalu tesnya diperbaiki.
+- 38 aturan sengaja dirusak satu per satu di salinan kode, dan semuanya membuat tes gagal. Putaran pertama 6 dari 30 lolos, dan peninjau menemukan 3 lagi (K1). Tesnya sudah diperbaiki.
 - Hari yang dilewati menurut kalender asli sama dengan rencana §3.5: 204 dari 2.587, 33 dari 501, dan 29 dari 477.
 - **Tidak ada harga atau angka DFII10 asli yang dibuka,** dan tidak ada backtest dengan data asli.

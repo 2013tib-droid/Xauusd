@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from fractions import Fraction
 from math import inf, sqrt
 
 import pandas as pd
 
 from .. import metrics
+from ..diagnostik import _clean
 from ..riset_h1.tahap import Ditolak
 
 T_MIN = 3.0
@@ -29,6 +31,11 @@ def t_stat(r: pd.Series) -> float:
     return rata / (sd / sqrt(len(r)))
 
 
+def _bulatkan(teks: str) -> str:
+    """Teks alasan ikut digest, jadi angkanya dibulatkan sama seperti angka lain di digest."""
+    return re.sub(r"-?\d+\.\d+(?:e[+-]?\d+)?", lambda m: str(_clean(float(m[0]))), teks)
+
+
 def nilai(trades: pd.DataFrame, ringkasan: dict, tahap: str) -> dict:
     """Kriteria satu skenario biaya. Syarat t dan dua paruh hanya mengikat di penemuan."""
     _, alasan = metrics.passes(ringkasan)
@@ -44,7 +51,7 @@ def nilai(trades: pd.DataFrame, ringkasan: dict, tahap: str) -> dict:
                 alasan.append(f"expectancy {nama} {paruh[nama]}R tidak di atas 0")
         if not t >= T_MIN:
             alasan.append(f"t {t} < {T_MIN}")
-    return {"lolos": not alasan, "alasan": alasan, "t": t, "expectancy_paruh": paruh}
+    return {"lolos": not alasan, "alasan": [_bulatkan(a) for a in alasan], "t": t, "expectancy_paruh": paruh}
 
 
 def _eksak(x) -> Fraction:
