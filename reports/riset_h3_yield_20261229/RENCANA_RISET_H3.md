@@ -91,7 +91,7 @@ Tautan pengumuman Fed di atas memuat beberapa angka koreksi suku bunga lama. Ang
 | Hal | Hasil |
 |---|---|
 | Tanggal versi | 2.449, dari 4 Jan 2010 sampai 31 Des 2019, 242–248 per tahun. **Terbitnya harian, bukan mingguan.** |
-| Hari pengamatan yang punya versi tepat di hari jadwal | 2.441 dari 2.497. Jumlah harinya diperkirakan dari kalender, bukan dari daftar pengamatan DFII10. |
+| Hari pengamatan yang punya versi tepat di hari jadwal | 2.441 dari 2.497. Jumlah harinya diperkirakan dari kalender (hari kerja tanpa libur federal dan Jumat Agung), bukan dari daftar pengamatan DFII10. |
 | Yang tidak | 56 (**sekitar 2,2%**), semuanya menyusul dalam 1–5 hari. Batasnya 10%. |
 | Celah terpanjang | 6 hari: 6–12 Sep 2011 dan 21–27 Jan 2016 |
 
