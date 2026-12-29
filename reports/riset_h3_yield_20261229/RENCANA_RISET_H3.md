@@ -1,6 +1,6 @@
 # Rencana riset H3: arah emas mengikuti perubahan imbal hasil riil AS
 
-29 Des 2026 · Status: **[DITAHAN owner](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) 29 Des 2026. DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. Tiga perapian sesudahnya (§2.4, §4.3, D4 dan D5) belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+29 Des 2026 · Status: **DIBUKA LAGI owner 29 Des 2026, sesudah sempat [ditahan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) di hari yang sama. DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. Tiga perapian sesudahnya (§2.4, §4.3, D4 dan D5) belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 ## Yang harus dibaca dulu
 
@@ -9,7 +9,7 @@
 3. **Ini menambah satu percobaan di data yang sudah dipakai.** 2010–2019 sudah dipakai H1, yang gagal. Makin banyak ide dicoba di data yang sama, makin besar peluang ada yang lolos karena kebetulan ([§3](#3-data)).
 4. **Peluang lolosnya kecil.** Dalam simulasi acak dengan SL $6, arah 3 jam sesudah entry harus benar sekitar 64% dari waktu, padahal menebak acak memberi 50% ([§4.3](#43-seberapa-kuat-idenya-harus-bekerja)).
 
-**Keputusan owner 29 Des 2026 sesudah review: "Tahan H3".** Tidak ada penguncian, kode, unduhan atau run. Rinciannya ada di [§8](#8-keputusan-owner).
+**Keputusan terakhir owner, 29 Des 2026:** H3 dibuka lagi, dengan menyadari poin 1 sampai 3 di atas, dan D2–D5 dijawab sesuai usulan. Penyusun menyarankan tahan. Belum ada izin penguncian, kode, unduhan DFII10 atau run. Rinciannya ada di [§8](#8-keputusan-owner).
 
 **Soal nama.** "H2" di rencana lama adalah asal ide ini. "H2" di [#232](../riset_h2_tren_20261229/RENCANA_RISET_H2.md) adalah tren bulanan, dan DITAHAN owner. "H3" di rencana lama adalah pembalikan gerak Asia, yang tetap dicoret. Di dokumen ini, **H3 hanya berarti ide imbal hasil riil**. Rencana lama dan #232 tidak diubah.
 
@@ -86,9 +86,18 @@ Tautan pengumuman Fed di atas memuat beberapa angka koreksi suku bunga lama. Ang
 
 **Kenapa ALFRED wajib.** Jadwal saja terbukti bisa salah. Angka Treasury 17 Sep 2018, 1 Agu 2023 dan 12 Sep 2023 [tertinggal dari H.15 yang seharusnya memuatnya](https://www.federalreserve.gov/feeds/h15.html), dan dua yang terakhir ada di periode validasi.
 
-**Yang sudah dan belum terbukti tentang 2010–2016.** Pengumuman Fed pada masa itu menyebut *daily update* di samping rilis mingguan, jadi H.15 bukan hanya mingguan. Yang belum terbukti: jam pembaruan harian itu, kapan FRED memuat DFII10, dan sejak kapan arsip ALFRED-nya ada. **Usulan (D5):** owner mengizinkan pemeriksaan **daftar tanggal** versi DFII10 saja, tanpa angkanya, sebelum kode ditulis. Bila arsipnya baru mulai sesudah 2010, H3 bisa berhenti di sini tanpa biaya lain.
+**Yang sudah dan belum terbukti tentang 2010–2019.** Pengumuman Fed sebelum 2016 menyebut *daily update* di samping rilis mingguan, jadi H.15 bukan hanya mingguan. Sesi peninjau lalu memeriksa daftar tanggal versi DFII10 di ALFRED atas izin D5, hanya untuk 2010–2019 dan tanpa angkanya. Penyusun mencatat hasilnya dari laporan peninjau dan tidak memeriksanya sendiri:
 
-**Akibat sumber ini: sinyalnya lebih tua.** US Treasury menerbitkan angka yang sama sehari lebih cepat, dan aturan lama memakainya. Owner menyebut DFII10, jadi H3 memakai jadwal FRED yang lebih aman. Harganya, gerak yang dicari punya satu hari lagi untuk habis sebelum entry. Pilihannya ada di D2 ([§8](#8-keputusan-owner)) dan harus diputuskan sebelum dokumen dikunci. Keduanya tidak boleh diuji. **Bila owner memilih Treasury, §2.2 harus ditulis dan direview ulang,** karena bukti H.15 di atas tidak membuktikan waktu terbit Treasury.
+| Hal | Hasil |
+|---|---|
+| Tanggal versi | 2.449, dari 4 Jan 2010 sampai 31 Des 2019, 242–248 per tahun. **Terbitnya harian, bukan mingguan.** |
+| Hari pengamatan yang punya versi tepat di hari jadwal | 2.441 dari 2.497 |
+| Yang tidak | 56 (**2,2%**), semuanya menyusul dalam 1–5 hari. Batasnya 10%. |
+| Celah terpanjang | 6 hari: 6–12 Sep 2011 dan 21–27 Jan 2016 |
+
+**Batasnya:** daftar itu tidak menunjukkan angka tanggal mana yang muncul di tiap versi, dan tidak memuat jam. Jadi 2,2% adalah perkiraan paling rendah. Butir 5 tetap harus dihitung per tanggal saat datanya diunduh dengan izin tersendiri.
+
+**Akibat sumber ini: sinyalnya lebih tua.** US Treasury menerbitkan angka yang sama sehari lebih cepat, dan aturan lama memakainya. Owner menyebut DFII10, jadi H3 memakai jadwal FRED yang lebih aman. Harganya, gerak yang dicari punya satu hari lagi untuk habis sebelum entry. **Owner memilih jadwal FRED/H.15 di D2** ([§8](#8-keputusan-owner)). Versi Treasury tidak boleh diuji.
 
 **Perubahan metode.** Treasury [mengganti cara menghitung kurvanya pada 6 Des 2021](https://home.treasury.gov/policy-issues/financing-the-government/yield-curve-methodology-change-information-sheet). Itu jatuh di luar ketiga tahap, jadi tidak ada Δ yang melintasinya. Metode penemuan tetap berbeda dari validasi dan holdout.
 
@@ -191,7 +200,7 @@ DFII10 mengikuti kunci yang sama. Berkasnya diunduh **per tahap dengan batas tan
 
 ### 3.2 Supaya tidak bentrok dengan #232
 
-#232 menulis bahwa H2 adalah **pemakaian terakhir** 2010–2019. Itu disusun sebelum ada H3. H2 ditahan, belum dikunci, dan belum memakai data. Aturan usulan:
+#232 menulis bahwa H2 adalah **pemakaian terakhir** 2010–2019. Itu disusun sebelum ada H3. H2 ditahan, belum dikunci, dan belum memakai data. Aturan berikut disetujui owner di D3:
 
 | Keadaan | Aturan |
 |---|---|
@@ -221,7 +230,7 @@ Tiap baris butuh izin owner sendiri. Belum ada yang diunduh.
 
 | Data | Kapan |
 |---|---|
-| **Daftar tanggal** versi DFII10 2010–2019 di ALFRED, tanpa angkanya (D5) | Sebelum kode ditulis |
+| **Daftar tanggal** versi DFII10 2010–2019 di ALFRED, tanpa angkanya (D5) | **Sudah diperiksa 29 Des** (§2.2) |
 | DFII10 2010–2019, dengan tanggal terbit dan angka pertama dari ALFRED | Sesudah kode dikunci |
 | Libur federal AS 2010–2026 (bukan data harga) | Sebelum kode dikunci |
 | GOLD M15 XM 2023–2024 dan DFII10 2023–2024 | Hanya bila lolos penemuan |
@@ -383,28 +392,35 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 
 ## 8. Keputusan owner
 
-**Keadaan sekarang: H3 DITAHAN.** Kata-kata owner di sesi kerja 29 Des 2026, sesudah review: "Tahan H3, catat keputusan saya di #234" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858)).
+**Keadaan sekarang: H3 DIBUKA LAGI, belum dikunci.** Keputusan owner 29 Des 2026, ditulis di sesi peninjau atas head `cbbe63f`:
 
-- **D1 dijawab: tahan.** D2–D5 belum dijawab.
-- Tidak ada penguncian, kode, unduhan (termasuk DFII10 dan daftar tanggal ALFRED) atau run. Tidak ada jatah percobaan yang terpakai.
-- **Kapan dibuka lagi:** owner belum menetapkan syaratnya. Usulan di D1 belum dinyatakan disetujui. Membukanya butuh keputusan tertulis owner.
+> H3 saya buka lagi dari status DITAHAN. Ini menggantikan jawaban D1 "tahan". Saya sadar H3 tidak muat di akun $1.000 dengan 1 oz, tidak punya sumber untuk gerak yang tertunda, dan menjadi percobaan ke-2 di data 2010–2019.
+>
+> - D2: pakai jadwal terbit FRED/H.15.
+> - D3: ya, 2010–2019 dipakai sekali lagi untuk H3 dengan syarat §3.1 dan §3.2. Saya terima bahwa syarat t H2 naik ke 3,0 bila H2 dibuka lagi.
+> - D4: ya, risiko 0,5%, akun hitungan $10.000, biaya §2.5, dan posisi tutup_terlambat boleh terbawa ke jendela berita §7 dalam hitungan riset saja, jumlahnya dilaporkan.
+> - D5: ya, pemeriksaan daftar tanggal versi DFII10 di ALFRED hanya untuk 2010–2019, tanpa membuka halaman atau berkas yang menampilkan angkanya.
+>
+> Ini bukan izin penguncian, kode, unduhan DFII10 atau run. Masing-masing menunggu izin tertulis tersendiri yang menyebut SHA.
 
-Keputusan owner sebelumnya di hari yang sama hanya untuk menyusun dokumen ini.
+- Belum ada data harga atau angka DFII10 yang dibuka, dan tidak ada jatah percobaan yang terpakai.
+- Dokumen H2 (#232) tidak diubah. Kenaikan syarat t-nya baru dikerjakan bila H2 dibuka lagi.
+- **Riwayat D1:** sebelumnya di hari yang sama dijawab "Tahan H3, catat keputusan saya di #234" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858)).
 
 | # | Pertanyaan | Usulan |
 |---|---|---|
-| **D1** ☑ | Lanjut, tahan atau berhenti, dengan mengetahui bahwa H3 tidak muat di akun $1.000 dan tidak punya sumber? **Dijawab: tahan.** | Tahan sampai ada modal atau produk yang muat ([§5](#5-lot-minimum-dan-modal)) |
-| **D2** | Memakai jadwal terbit FRED/H.15 (dipakai Rabu untuk angka Senin), atau jadwal US Treasury (sehari lebih cepat, tetapi waktu terbit lamanya belum terbukti)? | FRED/H.15, karena lebih aman dari kebocoran |
-| **D3** | 2010–2019 dipakai sekali lagi untuk H3, dengan syarat §3.1 dan aturan §3.2? **Artinya:** syarat tambahan H3 hampir tidak menambah keketatan (§4.1), dan bila H2 di #232 dibuka lagi, syarat t-nya **naik dari 2,0 ke 3,0** dan dokumennya direview ulang. | Ya, bila D1 dijawab lanjut |
-| **D4** | Risiko 0,5%, akun hitungan $10.000, dan biaya §2.5 termasuk spread 0,55 dan 0,825 di validasi dan holdout? Spread itu belum diukur di jam entry H3. **Termasuk juga:** posisi `tutup_terlambat` boleh terbawa ke jendela berita §7 dalam hitungan riset ini saja, dan jumlahnya dilaporkan. | Ya |
-| **D5** | Mengizinkan pemeriksaan daftar tanggal versi DFII10 di ALFRED, **hanya untuk 2010–2019** dan tanpa membuka halaman atau berkas yang menampilkan angkanya? Periode validasi dan holdout menunggu tahapnya. | Ya, bila D1 dijawab lanjut |
+| **D1** ☑ | Lanjut, tahan atau berhenti, dengan mengetahui bahwa H3 tidak muat di akun $1.000 dan tidak punya sumber? **Dijawab: tahan, lalu diganti "buka lagi".** | Tahan sampai ada modal atau produk yang muat ([§5](#5-lot-minimum-dan-modal)) |
+| **D2** ☑ | Memakai jadwal terbit FRED/H.15 (dipakai Rabu untuk angka Senin), atau jadwal US Treasury (sehari lebih cepat, tetapi waktu terbit lamanya belum terbukti)? | FRED/H.15, karena lebih aman dari kebocoran |
+| **D3** ☑ | 2010–2019 dipakai sekali lagi untuk H3, dengan syarat §3.1 dan aturan §3.2? **Artinya:** syarat tambahan H3 hampir tidak menambah keketatan (§4.1), dan bila H2 di #232 dibuka lagi, syarat t-nya **naik dari 2,0 ke 3,0** dan dokumennya direview ulang. | Ya, bila D1 dijawab lanjut |
+| **D4** ☑ | Risiko 0,5%, akun hitungan $10.000, dan biaya §2.5 termasuk spread 0,55 dan 0,825 di validasi dan holdout? Spread itu belum diukur di jam entry H3. **Termasuk juga:** posisi `tutup_terlambat` boleh terbawa ke jendela berita §7 dalam hitungan riset ini saja, dan jumlahnya dilaporkan. | Ya |
+| **D5** ☑ | Mengizinkan pemeriksaan daftar tanggal versi DFII10 di ALFRED, **hanya untuk 2010–2019** dan tanpa membuka halaman atau berkas yang menampilkan angkanya? Periode validasi dan holdout menunggu tahapnya. | Ya, bila D1 dijawab lanjut |
 
 ## 9. Urutan izin
 
-**Berhenti sebelum langkah 2 selama H3 ditahan.** Persetujuan satu langkah bukan izin untuk langkah berikutnya.
+Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. Perubahan sesudah itu diperiksa sebelum penguncian.
-2. Keputusan tertulis owner untuk membuka H3 lagi, jawaban D2–D5, pemeriksaan daftar tanggal ALFRED (D5), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
+2. Keputusan membuka H3 lagi, jawaban D2–D5 dan pemeriksaan daftar tanggal ALFRED: **selesai 29 Des**. Berikutnya pemeriksaan perubahan sesudah `b6dc97a` oleh sesi lain, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
 3. Izin menulis kode. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
 5. Izin tertulis run H3-A yang menyebut SHA dokumen, kode dan kedua data. Tabel di bawah diisi sebelum run.
