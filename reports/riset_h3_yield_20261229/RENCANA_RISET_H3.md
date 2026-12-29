@@ -9,7 +9,7 @@
 3. **Ini menambah satu percobaan di data yang sudah dipakai.** 2010–2019 sudah dipakai H1, yang gagal. Makin banyak ide dicoba di data yang sama, makin besar peluang ada yang lolos karena kebetulan ([§3](#3-data)).
 4. **Peluang lolosnya kecil.** Dalam simulasi acak dengan SL $6, arah 3 jam sesudah entry harus benar sekitar 64% dari waktu, padahal menebak acak memberi 50% ([§4.3](#43-seberapa-kuat-idenya-harus-bekerja)).
 
-**Keputusan terakhir owner, 29 Des 2026:** H3 dibuka lagi, dengan menyadari poin 1 sampai 3 di atas, dan D2–D5 dijawab sesuai usulan. Penyusun menyarankan tahan. Owner lalu mengunci dokumen ini. Belum ada izin kode, unduhan DFII10 atau run. Rinciannya ada di [§8](#8-keputusan-owner).
+**Keputusan terakhir owner, 29 Des 2026:** H3 dibuka lagi, dengan menyadari poin 1 sampai 3 di atas, dan D2–D5 dijawab sesuai usulan. Penyusun menyarankan tahan. Owner lalu mengunci dokumen ini, dan sesudah itu kodenya pada [`e81f9fb`](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427). Belum ada izin unduhan DFII10 atau run. Rinciannya ada di [§8](#8-keputusan-owner).
 
 **Soal nama.** "H2" di rencana lama adalah asal ide ini. "H2" di [#232](../riset_h2_tren_20261229/RENCANA_RISET_H2.md) adalah tren bulanan, dan DITAHAN owner. "H3" di rencana lama adalah pembalikan gerak Asia, yang tetap dicoret. Di dokumen ini, **H3 hanya berarti ide imbal hasil riil**. Rencana lama dan #232 tidak diubah.
 
@@ -395,7 +395,7 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 **Keadaan sekarang: H3 TERKUNCI.** Kata-kata owner di sesi peninjau, 29 Des 2026: "Kunci H3 pada ace315d" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831)).
 
 - **Yang dikunci:** dokumen ini pada commit `ace315d68fc5ddcc2e7b0bc88b16a468dc6e8784`, SHA-256 berkas `42c9c86bdf744ad08df3d7c6ef65c81306b74cd5ddbcd7e92123f969675bac97`.
-- Commit sesudahnya hanya mencatat status dan izin. Kode, unduhan DFII10 dan run **belum** diizinkan.
+- Commit sesudahnya hanya mencatat status dan izin. Kode kemudian diizinkan, dan dikunci owner pada [`e81f9fb`](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427). Unduhan DFII10 dan run **belum** diizinkan.
 
 **Keputusan sebelumnya: H3 dibuka lagi.** Keputusan owner 29 Des 2026, ditulis di sesi peninjau atas head `cbbe63f`:
 
