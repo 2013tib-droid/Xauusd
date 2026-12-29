@@ -11,9 +11,10 @@
 - **Ide:** sekali sebulan, ikuti arah emas selama 12 bulan terakhir (**H2-A**). Satu varian, **H2-B**, memakai suara terbanyak dari arah 1, 3 dan 12 bulan. H2-B hanya dijalankan bila H2-A lolos penemuan.
 - **Risiko utama: H2 tidak bisa dijalankan dengan akun $1.000.** Pada harga sekarang, SL-nya kira-kira $110–270. Satu trade 0,01 lot berarti risiko 11–27% modal ([§5](#5-lot-minimum-dan-modal)).
 - **Peluang lolosnya kecil, walaupun idenya benar.** Bila emas punya keunggulan tren sebesar rata-rata di literatur, peluang lolos penemuan hanya sekitar 2% ([§4.3](#43-seberapa-besar-peluangnya)). Satu pasar memberi terlalu sedikit trade, dan biaya menginap memakan sebagian besar keunggulannya.
-- **H2 bertentangan dengan beberapa pasal TRADING_PLAN,** terutama blackout berita §7. Tanpa pengecualian tertulis owner, H2 tidak dijalankan ([§2.5](#25-pertentangan-dengan-trading_plan)).
+- **H2 bertentangan dengan beberapa pasal TRADING_PLAN,** terutama blackout berita §7. Owner memberi pengecualian khusus riset ([§2.5](#25-pertentangan-dengan-trading_plan)).
 - **Saran penyusun:** review dokumen ini, lalu tahan. Jangan menulis kode atau menjalankan run sebelum ada akun dengan minimum 0,01 oz yang terbukti ([§8](#8-keputusan-owner)).
-- **Keputusan owner 29 Des 2026 atas K0: "Lanjutkan H2".** Saran di atas tidak diikuti. K1–K4, review dan penguncian masih menunggu, jadi belum ada izin kode, unduhan atau run.
+- **Keputusan owner 29 Des 2026 atas K0: "Lanjutkan H2".** Saran di atas tidak diikuti.
+- **Keputusan owner 29 Des 2026 atas K1: "Izinkan K1 untuk riset".** Pengecualian di [§2.5](#25-pertentangan-dengan-trading_plan) berlaku hanya untuk riset H2. K2–K4, review dan penguncian masih menunggu, jadi belum ada izin kode, unduhan atau run.
 
 ## 1. Hipotesis dan dasarnya
 
@@ -104,7 +105,7 @@ Batas rugi §3.4 (2R per hari, 4R per minggu) tetap berlaku, tetapi hampir tidak
 
 ### 2.5 Pertentangan dengan TRADING_PLAN
 
-H2 menahan posisi sampai sebulan, sedangkan rulebook ditulis untuk trade M15 beberapa jam. **TRADING_PLAN tidak diubah oleh dokumen ini.** Riset H2 butuh pengecualian tertulis owner (K1):
+H2 menahan posisi sampai sebulan, sedangkan rulebook ditulis untuk trade M15 beberapa jam. **TRADING_PLAN tidak diubah oleh dokumen ini.** Riset H2 butuh pengecualian tertulis owner (K1), dan owner memberikannya pada 29 Des 2026, **hanya untuk riset ini**:
 
 | Aturan sekarang | Yang dilakukan H2 |
 |---|---|
@@ -116,7 +117,7 @@ H2 menahan posisi sampai sebulan, sedangkan rulebook ditulis untuk trade M15 beb
 
 **Kenapa §7 tidak dipatuhi saja.** Kalender U3 mencatat rata-rata 68 rilis dan 21 acara Ketua Fed per tahun pada 2011–2019. Tutup dan buka lagi di setiap acara menambah biaya stress sampai sekitar 0,12R per trade (89 × $0,68 ÷ 12, dengan SL $42). Itu hampir seluruh syarat 0,15R, jadi gagalnya bisa diperkirakan tanpa run.
 
-**Bila owner tidak memberi pengecualian §7, H2 tidak dijalankan** dan tidak ada jatah yang terpakai. Aturan pengganti tidak dibuat.
+**Batas pengecualian K1.** Berlaku untuk run riset H2 saja. Demo, live, briefing dan strategi lain tetap mengikuti TRADING_PLAN sepenuhnya, termasuk flat saat blackout. Bila H2 lolos semua tahap, memakainya di demo tetap butuh perubahan TRADING_PLAN tersendiri. Bila pengecualian ini dicabut sebelum run, H2 tidak dijalankan dan tidak ada jatah yang terpakai.
 
 ## 3. Data
 
@@ -292,12 +293,12 @@ Hanya daftar. Tidak ada yang ditulis sekarang, dan penulisannya butuh izin terse
 
 ## 8. Keputusan owner
 
-**K0 dijawab 29 Des 2026: lanjut** (kata-kata owner: "Lanjutkan H2", disampaikan di sesi kerja). Risiko di [§5](#5-lot-minimum-dan-modal) tidak berubah karenanya. K1–K4 belum dijawab, dan semuanya perlu dijawab tertulis sebelum dokumen dikunci.
+**K0 dijawab 29 Des 2026: lanjut** (kata-kata owner: "Lanjutkan H2", disampaikan di sesi kerja). Risiko di [§5](#5-lot-minimum-dan-modal) tidak berubah karenanya. **K1 dijawab 29 Des 2026: diizinkan** ("Izinkan K1 untuk riset"), untuk semua baris di tabel §2.5, dengan batas yang tertulis di sana. K2–K4 belum dijawab, dan semuanya perlu dijawab tertulis sebelum dokumen dikunci.
 
 | # | Pertanyaan | Usulan di dokumen ini |
 |---|---|---|
 | **K0** ☑ | Lanjut, tahan atau berhenti? **Dijawab: lanjut.** | Tahan sesudah review, sampai akun minimum 0,01 oz terbukti. Bila lolos sekarang pun, H2 tidak bisa dijalankan dengan $1.000. |
-| K1 | Pengecualian khusus riset untuk pasal di §2.5, terutama menahan posisi melewati berita dan akhir pekan? | Perlu, kalau tidak H2 tidak dijalankan |
+| **K1** ☑ | Pengecualian khusus riset untuk pasal di §2.5, terutama menahan posisi melewati berita dan akhir pekan? **Dijawab: diizinkan.** | Perlu, kalau tidak H2 tidak dijalankan |
 | K2 | Jumlah trade minimum 97 / 22 / 21, ditambah t ≥ 2,0, menggantikan 200? | Ya |
 | K3 | 2010–2019 dipakai sekali lagi, dan Des 2021–Des 2022 hanya untuk pemanasan? | Ya, dengan syarat §3 |
 | K4 | Risiko 0,5% dengan akun hitungan $200.000 dan model swap §2.4? | Ya |
@@ -307,7 +308,7 @@ Hanya daftar. Tidak ada yang ditulis sekarang, dan penulisannya butuh izin terse
 Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain, termasuk mencocokkan parameter dengan naskah asli.
-2. Keputusan K1–K4 (K0 sudah dijawab 29 Des: lanjut), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
+2. Keputusan K2–K4 (K0 dan K1 sudah dijawab 29 Des), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
 3. Izin menulis kode dan mengunduh suku bunga Fed. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin tertulis run H2-A yang menyebut SHA dokumen, kode dan data. Tabel di bawah diisi sebelum run.
 5. Run, laporan dan review. H2-B, validasi dan holdout masing-masing butuh izin sendiri.
