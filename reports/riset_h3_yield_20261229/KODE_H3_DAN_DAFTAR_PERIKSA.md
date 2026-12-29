@@ -1,16 +1,17 @@
 # Kode H3 dan daftar periksa
 
-29 Des 2026 · Status: **[review pertama](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181441006) PASS WITH CONDITIONS di `fe77dd9`, belum dikunci.** K1–K3 dikerjakan, menunggu pemeriksaan ulang. K4 (feature freeze) menunggu owner. · Hanya diuji dengan data sintetis · Bukan izin unduhan, run, demo atau live
+29 Des 2026 · Status: **TERKUNCI pada `e81f9fbd171626c093809e989e6363100ac1c6e4`** ([izin owner](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427)) · [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181441006) PASS WITH CONDITIONS di `fe77dd9`, [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181519316) PASS di `e81f9fb` · Hanya diuji dengan data sintetis · Bukan izin merge, unduhan, run, demo atau live
+
+**Run harus memakai checkout commit itu persis** (tree Git `xauusd/`: `d98715ee566b5d87327cfcb27501fe7bf4a901ed`). Perubahan kode apa pun butuh review dan penguncian ulang. Commit sesudahnya di PR ini hanya mencatat status.
 
 Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29 Des 2026 di sesi kerja: "Izinkan tulis kode H3 setelah merge". [#234](https://github.com/2013tib-droid/Xauusd/pull/234) merged sebagai `289e4a6`, lalu kode ini ditulis dari `main`. Aturannya tetap yang dikunci owner pada `ace315d`. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
 **Yang masih menahan run:**
 
-1. Penegasan tertulis owner bahwa kode riset H3 dikecualikan dari feature freeze (K4), pemeriksaan ulang K1–K3 dan CI hijau, lalu owner mengunci SHA kodenya.
-2. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
-3. Izin run yang menyebut SHA dokumen, kode dan kedua data.
+1. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan. Di sini bentuk berkas ALFRED yang asli baru bisa dicocokkan (T6).
+2. Izin run yang menyebut SHA dokumen, kode dan kedua data.
 
-**Feature freeze (§2.4):** kalimat izin owner tidak menyebut feature freeze. Penyusun membacanya sebagai izin khusus untuk kode H3 saja, dan sudah menyampaikan bacaan itu ke owner sebelum owner mengizinkan PR ini ("Izinkan PR dan daftar", 29 Des 2026).
+**Feature freeze (§2.4):** owner menulis "Kecualikan kode H3 dari feature freeze" di sesi kerja, 29 Des 2026, sebelum kode dikunci. Pengecualian itu hanya untuk kode riset H3.
 
 ## 1. Isi kode
 
