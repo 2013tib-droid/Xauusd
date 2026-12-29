@@ -1,6 +1,6 @@
 # Rencana riset H2: tren bulanan XAU/USD
 
-29 Des 2026 · Status: **DRAFT, belum dikunci.** [Review independen](https://github.com/2013tib-droid/Xauusd/pull/232#issuecomment-8171818103): PASS WITH CONDITIONS di `94d57c2`. Kesepuluh syaratnya sudah dikerjakan di sini dan belum diperiksa ulang · Dokumen saja: tidak ada data harga yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+29 Des 2026 · Status: **DITAHAN owner 29 Des 2026. DRAFT, belum dikunci.** [Review independen](https://github.com/2013tib-droid/Xauusd/pull/232#issuecomment-8171818103): PASS WITH CONDITIONS di `94d57c2`. Kesepuluh syaratnya sudah dikerjakan di sini dan belum diperiksa ulang · Dokumen saja: tidak ada data harga yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 **Dasar.** H1 [gagal di penemuan](https://github.com/2013tib-droid/Xauusd/pull/230) dan [rencana lama](../riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md), terkunci di `5395e35`, berhenti di situ. Owner memilih lanjut dengan rencana baru pada 29 Des 2026, dengan arah trend following harian/mingguan. Rencana lama tidak diubah.
 
@@ -14,10 +14,10 @@
 - **H2 bertentangan dengan beberapa pasal TRADING_PLAN,** terutama blackout berita §7. Owner memberi pengecualian khusus riset ([§2.5](#25-pertentangan-dengan-trading_plan)).
 - **Secara keseluruhan H2 lebih longgar daripada rencana lama.** Hanya tahap penemuannya yang lebih ketat ([§4.1](#41-kriteria)).
 - **Saran penyusun:** tahan. Peninjau berpendapat sama. Jangan menulis kode atau menjalankan run sebelum ada akun dengan minimum 0,01 oz yang terbukti ([§8](#8-keputusan-owner)).
-- **Keputusan owner 29 Des 2026 atas K0: "Lanjutkan H2".** Saran di atas tidak diikuti.
+- **Keputusan terakhir owner, 29 Des 2026 sesudah review: "Tahan H2".** Ini menggantikan jawaban K0 sebelumnya, "Lanjutkan H2".
 - **Keputusan owner 29 Des 2026 atas K1: "Izinkan K1 untuk riset".** Pengecualian di [§2.5](#25-pertentangan-dengan-trading_plan) berlaku hanya untuk riset H2.
 - **Keputusan owner 29 Des 2026 atas K2–K4: "Setujui K2 sampai K4",** sesuai usulan waktu itu dan sebelum review.
-- **Review mengubah K1, K2 dan K4,** jadi ketiganya perlu disetujui ulang ([§8](#8-keputusan-owner)). Dokumen belum dikunci, dan belum ada izin kode, unduhan atau run.
+- **Review mengubah K1, K2 dan K4,** dan ketiganya belum disetujui ulang ([§8](#8-keputusan-owner)). Dokumen belum dikunci, dan belum ada izin kode, unduhan atau run.
 
 ## 1. Hipotesis dan dasarnya
 
@@ -357,13 +357,19 @@ Hanya daftar. Tidak ada yang ditulis sekarang, dan penulisannya butuh izin terse
 
 ## 8. Keputusan owner
 
-**K0 dijawab 29 Des 2026: lanjut** (kata-kata owner: "Lanjutkan H2", disampaikan di sesi kerja). Risiko di [§5](#5-lot-minimum-dan-modal) tidak berubah karenanya. **K1 dijawab 29 Des 2026: diizinkan** ("Izinkan K1 untuk riset"), untuk semua baris yang waktu itu ada di tabel §2.5, dengan batas yang tertulis di sana. **K2–K4 dijawab 29 Des 2026: disetujui sesuai usulan** ("Setujui K2 sampai K4").
+**Keadaan sekarang: H2 DITAHAN** (kata-kata owner sesudah review, 29 Des 2026: "Tahan H2").
 
-Jawaban itu diberikan **sebelum review**, dan [review](https://github.com/2013tib-droid/Xauusd/pull/232#issuecomment-8171818103) mengubah isi K1, K2 dan K4. **Ketiganya perlu disetujui ulang.** K0 dan K3 tidak berubah. Semua jawaban ini belum mengunci dokumen.
+- Tidak ada penguncian, kode, unduhan atau run. Tidak ada jatah data yang terpakai, dan 2010–2019 tetap belum dipakai H2.
+- **Kapan dibuka lagi:** sesudah akun dengan minimum 0,01 oz terbukti ada untuk owner, **dan** owner memutuskan tertulis untuk melanjutkan. Bukti akun saja tidak membukanya otomatis.
+- **Bila dibuka lagi:** K1, K2 dan K4 disetujui ulang, spread dan swap akun itu dibandingkan dengan §2.4, dan perbaikan W1–W10 diperiksa ulang sebelum dokumen dikunci.
+
+**Riwayat jawaban.** K0 dijawab 29 Des 2026: lanjut (kata-kata owner: "Lanjutkan H2", disampaikan di sesi kerja), lalu diganti "Tahan H2" sesudah review. **K1 dijawab 29 Des 2026: diizinkan** ("Izinkan K1 untuk riset"), untuk semua baris yang waktu itu ada di tabel §2.5, dengan batas yang tertulis di sana. **K2–K4 dijawab 29 Des 2026: disetujui sesuai usulan** ("Setujui K2 sampai K4").
+
+Jawaban itu diberikan **sebelum review**, dan [review](https://github.com/2013tib-droid/Xauusd/pull/232#issuecomment-8171818103) mengubah isi K1, K2 dan K4. **Ketiganya belum disetujui ulang.** K3 tidak berubah. Semua jawaban ini belum mengunci dokumen.
 
 | # | Pertanyaan | Usulan di dokumen ini |
 |---|---|---|
-| **K0** ☑ | Lanjut, tahan atau berhenti? **Dijawab: lanjut.** | Tahan sesudah review, sampai akun minimum 0,01 oz terbukti. Bila lolos sekarang pun, H2 tidak bisa dijalankan dengan $1.000. |
+| **K0** ☑ | Lanjut, tahan atau berhenti? **Dijawab: tahan.** | Tahan sesudah review, sampai akun minimum 0,01 oz terbukti. Bila lolos sekarang pun, H2 tidak bisa dijalankan dengan $1.000. |
 | **K1** ⟳ | Pengecualian khusus riset untuk pasal di §2.5, terutama menahan posisi melewati berita dan akhir pekan? Dijawab: diizinkan. **Tabelnya kini bertambah enam hal, jadi disetujui ulang.** | Perlu, kalau tidak H2 tidak dijalankan |
 | **K2** ⟳ | Jumlah trade minimum 97 / 22 / 21, ditambah t ≥ 2,0, menggantikan 200? Dijawab: disetujui. **Kini diketahui bahwa seluruh rangkaiannya lebih longgar daripada rencana lama, dan aturan LOLOS LEMAH diperketat, jadi disetujui ulang:** pilihan A atau B di §4.1? | A, dengan aturan LOLOS LEMAH yang baru |
 | **K3** ☑ | 2010–2019 dipakai sekali lagi, dan Des 2021–Des 2022 hanya untuk pemanasan? **Dijawab: disetujui.** | Ya, dengan syarat §3 |
@@ -371,7 +377,7 @@ Jawaban itu diberikan **sebelum review**, dan [review](https://github.com/2013ti
 
 ## 9. Urutan izin
 
-Persetujuan satu langkah bukan izin untuk langkah berikutnya.
+**Berhenti di langkah 1 selama H2 ditahan.** Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain: **selesai 29 Des, PASS WITH CONDITIONS di `94d57c2`.** Berikutnya peninjau memeriksa perbaikan W1–W10.
 2. Persetujuan ulang owner untuk K1, K2 dan K4, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
