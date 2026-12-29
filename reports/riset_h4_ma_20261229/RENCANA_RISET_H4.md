@@ -1,6 +1,6 @@
 # Rencana riset H4: BUY emas hanya di atas rata-rata 10 bulan
 
-29 Des 2026 · Status: **DRAFT, belum direview dan belum dikunci** · Dokumen saja: tidak ada data harga yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+29 Des 2026 · Status: **DITAHAN owner 29 Des 2026 (K1). DRAFT, belum direview dan belum dikunci** · Dokumen saja: tidak ada data harga yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 ## Yang harus dibaca dulu
 
@@ -18,7 +18,7 @@
 4. **Peluang lolosnya sangat kecil,** sekitar 2% di penemuan bila kekuatannya sebesar rata-rata literatur tren ([§4.4](#44-seberapa-besar-peluangnya)).
 5. **Lolos pun tidak membuka jalan ke live.** H4 menghasilkan kira-kira satu trade per tahun. Syarat 30 trade demo di TRADING_PLAN §8 berarti sekitar **27 tahun**.
 
-**Saran penyusun: tahan,** dengan alasan yang sama seperti H2: tidak muat di modal owner.
+**Keputusan owner, 29 Des 2026: H4 DITAHAN** ([§8](#8-keputusan-yang-perlu-diambil-owner)), sesuai saran penyusun. Alasannya sama seperti H2: tidak muat di modal owner.
 
 **Status rencana lain saat ini ditulis.** H3 sudah [dikunci owner](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831) pada `ace315d` dan #234 sudah masuk `main` (`289e4a6`), jadi bukan draft lagi. H3 belum pernah dijalankan. H2 tetap DITAHAN. [H2](../riset_h2_tren_20261229/RENCANA_RISET_H2.md), [H3](../riset_h3_yield_20261229/RENCANA_RISET_H3.md) dan [rencana lama](../riset_strategi_baru_20261225/RENCANA_RISET_STRATEGI_BARU.md) (`5395e35`) tidak diubah.
 
@@ -373,11 +373,16 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 
 ## 8. Keputusan yang perlu diambil owner
 
-Semua belum dijawab. Dokumen tidak bisa dikunci sebelum ketujuhnya dijawab.
+**Keadaan sekarang: H4 DITAHAN.** Kata-kata owner di sesi kerja, 29 Des 2026:
+
+> H4 saya tahan (K1 = tahan), sesuai saran penyusun. Draft tetap terbuka, jangan di-merge, tidak ada kode, unduhan atau run untuk H4.
+
+- Tidak ada data yang dibuka dan tidak ada jatah percobaan yang terpakai. H4 belum menjadi percobaan di 2010–2019.
+- K2–K7 belum dijawab. H4 hanya bisa dibuka lagi dengan keputusan tertulis owner. Sesudah itu dokumen direview, dan K2–K7 dijawab sebelum dikunci.
 
 | # | Pertanyaan | Usulan |
 |---|---|---|
-| **K1** ☐ | Lanjut, tahan atau berhenti, dengan mengetahui bahwa H4 tidak aman di akun $1.000 dan peluang lolosnya sekitar 2%? | **Tahan** sampai ada modal atau produk yang muat |
+| **K1** ☑ | Lanjut, tahan atau berhenti, dengan mengetahui bahwa H4 tidak aman di akun $1.000 dan peluang lolosnya sekitar 2%? **Dijawab: tahan.** | **Tahan** sampai ada modal atau produk yang muat |
 | **K2** ☐ | 2010–2019 dipakai lagi untuk H4, **menyimpang dari kalimat di H3 yang menutupnya untuk ide baru**, dengan H4 menunggu H3 selesai? Artinya syarat t menjadi minimal 3,0 untuk H2, H3 dan H4. | Ya, bila K1 dijawab lanjut |
 | **K3** ☐ | Pengecualian TRADING_PLAN khusus riset di §2.6, terutama menahan posisi melewati berita dan hanya BUY? | Perlu, kalau tidak H4 tidak dijalankan |
 | **K4** ☐ | Syarat 200 trade diganti hitungan bulan dengan t ≥ 3,0 / 2,0 / 2,0? | Ya |
@@ -387,7 +392,7 @@ Semua belum dijawab. Dokumen tidak bisa dikunci sebelum ketujuhnya dijawab.
 
 ## 9. Urutan izin
 
-Persetujuan satu langkah bukan izin untuk langkah berikutnya.
+**Tidak ada langkah yang berjalan selama H4 ditahan.** Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain, lalu perbaikan.
 2. Jawaban owner atas K1–K7, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
