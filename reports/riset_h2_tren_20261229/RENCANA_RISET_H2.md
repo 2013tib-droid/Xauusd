@@ -14,7 +14,8 @@
 - **H2 bertentangan dengan beberapa pasal TRADING_PLAN,** terutama blackout berita §7. Owner memberi pengecualian khusus riset ([§2.5](#25-pertentangan-dengan-trading_plan)).
 - **Saran penyusun:** review dokumen ini, lalu tahan. Jangan menulis kode atau menjalankan run sebelum ada akun dengan minimum 0,01 oz yang terbukti ([§8](#8-keputusan-owner)).
 - **Keputusan owner 29 Des 2026 atas K0: "Lanjutkan H2".** Saran di atas tidak diikuti.
-- **Keputusan owner 29 Des 2026 atas K1: "Izinkan K1 untuk riset".** Pengecualian di [§2.5](#25-pertentangan-dengan-trading_plan) berlaku hanya untuk riset H2. K2–K4, review dan penguncian masih menunggu, jadi belum ada izin kode, unduhan atau run.
+- **Keputusan owner 29 Des 2026 atas K1: "Izinkan K1 untuk riset".** Pengecualian di [§2.5](#25-pertentangan-dengan-trading_plan) berlaku hanya untuk riset H2.
+- **Keputusan owner 29 Des 2026 atas K2–K4: "Setujui K2 sampai K4",** sesuai usulan di [§8](#8-keputusan-owner) dan sebelum review. Review dan penguncian masih menunggu, jadi belum ada izin kode, unduhan atau run.
 
 ## 1. Hipotesis dan dasarnya
 
@@ -141,7 +142,7 @@ H2 menahan posisi sampai sebulan, sedangkan rulebook ditulis untuk trade M15 beb
 
 ### 3.2 Pemanasan validasi
 
-Sinyal Januari 2023 butuh close bulanan sejak Desember 2021, padahal rencana lama melarang 2020–2022 dipakai untuk apa pun. Tanpa itu, validasi tinggal 12 trade. **Usulan (K3):** data Des 2021–Des 2022 dipakai hanya untuk menghitung sinyal dan ATR. Tidak ada trade atau hasil dari periode itu. Data 2020 sampai November 2021 tetap tidak dipakai.
+Sinyal Januari 2023 butuh close bulanan sejak Desember 2021, padahal rencana lama melarang 2020–2022 dipakai untuk apa pun. Tanpa itu, validasi tinggal 12 trade. **Disetujui owner 29 Des 2026 (K3):** data Des 2021–Des 2022 dipakai hanya untuk menghitung sinyal dan ATR. Tidak ada trade atau hasil dari periode itu. Data 2020 sampai November 2021 tetap tidak dipakai.
 
 ### 3.3 Yang sudah diketahui sebelum run
 
@@ -173,7 +174,7 @@ Semua harus terpenuhi, di `base` **dan** `biaya_stress`:
 | **Jumlah trade minimum** | **97** | **22** | **21** |
 | **t = rata-rata R ÷ (simpangan baku R ÷ √jumlah trade)** | **≥ 2,0** | dilaporkan | dilaporkan |
 
-**Jumlah trade.** Tiga angka pertama sama dengan rencana lama. Syarat 200 trade tidak mungkin tercapai: ketiga tahap digabung pun hanya 154. Usulannya 90% dari jadwal, dibulatkan ke atas. Ini **mengubah keputusan owner 24 Des** bahwa 200 trade tidak punya pengganti, dan validasi serta holdout juga di bawah batas mutlak 100 trade di `metrics.py`. Karena itu perlu persetujuan sendiri (K2).
+**Jumlah trade.** Tiga angka pertama sama dengan rencana lama. Syarat 200 trade tidak mungkin tercapai: ketiga tahap digabung pun hanya 154. Usulannya 90% dari jadwal, dibulatkan ke atas. Ini **mengubah keputusan owner 24 Des** bahwa 200 trade tidak punya pengganti, dan validasi serta holdout juga di bawah batas mutlak 100 trade di `metrics.py`. Owner menyetujuinya khusus untuk rencana ini pada 29 Des 2026 (K2). `metrics.py` dan strategi lain tetap memakai 200.
 
 **Pengganti ketatnya adalah t ≥ 2,0.** Tanpa itu, strategi tanpa keunggulan lolos penemuan 11% dari waktu. Dengan itu peluangnya sekitar 1%, lebih ketat daripada 3% di rencana lama.
 
@@ -293,22 +294,24 @@ Hanya daftar. Tidak ada yang ditulis sekarang, dan penulisannya butuh izin terse
 
 ## 8. Keputusan owner
 
-**K0 dijawab 29 Des 2026: lanjut** (kata-kata owner: "Lanjutkan H2", disampaikan di sesi kerja). Risiko di [§5](#5-lot-minimum-dan-modal) tidak berubah karenanya. **K1 dijawab 29 Des 2026: diizinkan** ("Izinkan K1 untuk riset"), untuk semua baris di tabel §2.5, dengan batas yang tertulis di sana. K2–K4 belum dijawab, dan semuanya perlu dijawab tertulis sebelum dokumen dikunci.
+**K0 dijawab 29 Des 2026: lanjut** (kata-kata owner: "Lanjutkan H2", disampaikan di sesi kerja). Risiko di [§5](#5-lot-minimum-dan-modal) tidak berubah karenanya. **K1 dijawab 29 Des 2026: diizinkan** ("Izinkan K1 untuk riset"), untuk semua baris di tabel §2.5, dengan batas yang tertulis di sana. **K2–K4 dijawab 29 Des 2026: disetujui sesuai usulan** ("Setujui K2 sampai K4").
+
+Persetujuan ini diberikan **sebelum review**. Bila review mengubah angka atau aturan di K1–K4, bagian yang berubah perlu disetujui owner lagi. Kelima jawaban ini belum mengunci dokumen.
 
 | # | Pertanyaan | Usulan di dokumen ini |
 |---|---|---|
 | **K0** ☑ | Lanjut, tahan atau berhenti? **Dijawab: lanjut.** | Tahan sesudah review, sampai akun minimum 0,01 oz terbukti. Bila lolos sekarang pun, H2 tidak bisa dijalankan dengan $1.000. |
 | **K1** ☑ | Pengecualian khusus riset untuk pasal di §2.5, terutama menahan posisi melewati berita dan akhir pekan? **Dijawab: diizinkan.** | Perlu, kalau tidak H2 tidak dijalankan |
-| K2 | Jumlah trade minimum 97 / 22 / 21, ditambah t ≥ 2,0, menggantikan 200? | Ya |
-| K3 | 2010–2019 dipakai sekali lagi, dan Des 2021–Des 2022 hanya untuk pemanasan? | Ya, dengan syarat §3 |
-| K4 | Risiko 0,5% dengan akun hitungan $200.000 dan model swap §2.4? | Ya |
+| **K2** ☑ | Jumlah trade minimum 97 / 22 / 21, ditambah t ≥ 2,0, menggantikan 200? **Dijawab: disetujui.** | Ya |
+| **K3** ☑ | 2010–2019 dipakai sekali lagi, dan Des 2021–Des 2022 hanya untuk pemanasan? **Dijawab: disetujui.** | Ya, dengan syarat §3 |
+| **K4** ☑ | Risiko 0,5% dengan akun hitungan $200.000 dan model swap §2.4? **Dijawab: disetujui.** | Ya |
 
 ## 9. Urutan izin
 
 Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain, termasuk mencocokkan parameter dengan naskah asli.
-2. Keputusan K2–K4 (K0 dan K1 sudah dijawab 29 Des), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
+2. Keputusan K0–K4 **sudah dijawab 29 Des**. Sesudah review: persetujuan ulang bila ada yang berubah, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
 3. Izin menulis kode dan mengunduh suku bunga Fed. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin tertulis run H2-A yang menyebut SHA dokumen, kode dan data. Tabel di bawah diisi sebelum run.
 5. Run, laporan dan review. H2-B, validasi dan holdout masing-masing butuh izin sendiri.
