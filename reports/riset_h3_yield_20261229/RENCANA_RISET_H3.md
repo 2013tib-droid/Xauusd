@@ -1,6 +1,6 @@
 # Rencana riset H3: arah emas mengikuti perubahan imbal hasil riil AS
 
-29 Des 2026 · Status: **DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan di sini dan **belum diperiksa ulang** · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+29 Des 2026 · Status: **DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. Tiga perapian sesudahnya (§2.4, §4.3, D4 dan D5) belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 ## Yang harus dibaca dulu
 
@@ -135,7 +135,7 @@ Tautan pengumuman Fed di atas memuat beberapa angka koreksi suku bunga lama. Ang
 | §3.5 manajemen posisi | Dipatuhi, dengan breakeven seperti di engine |
 | §0 dan §5: hanya strategi A, B dan C yang aktif | H3 bukan salah satunya, dan tidak menjadi strategi aktif karena riset ini |
 
-H3 **tidak** membutuhkan pengecualian §7 seperti K1 di #232, dan K1 tidak berlaku untuk H3. Pengecualian feature freeze 25 Des hanya mencakup rencana lama, jadi menulis kode H3 butuh izin owner tersendiri.
+H3 **tidak merencanakan** posisi yang melewati berita, jadi tidak butuh pengecualian luas seperti K1 di #232, dan K1 tidak berlaku untuk H3. Satu-satunya sisa adalah kasus `tutup_terlambat` di tabel, yang dimintakan persetujuan di D4. Pengecualian feature freeze 25 Des hanya mencakup rencana lama, jadi menulis kode H3 butuh izin owner tersendiri.
 
 ### 2.5 Ukuran posisi dan biaya
 
@@ -221,7 +221,7 @@ Tiap baris butuh izin owner sendiri. Belum ada yang diunduh.
 
 | Data | Kapan |
 |---|---|
-| **Daftar tanggal** versi DFII10 di ALFRED, tanpa angkanya (D5) | Sebelum kode ditulis |
+| **Daftar tanggal** versi DFII10 2010–2019 di ALFRED, tanpa angkanya (D5) | Sebelum kode ditulis |
 | DFII10 2010–2019, dengan tanggal terbit dan angka pertama dari ALFRED | Sesudah kode dikunci |
 | Libur federal AS 2010–2026 (bukan data harga) | Sebelum kode dikunci |
 | GOLD M15 XM 2023–2024 dan DFII10 2023–2024 | Hanya bila lolos penemuan |
@@ -309,7 +309,7 @@ Expectancy adalah hasil simulasi penyusun. Simulasi peninjau memberi angka yang 
 
 **Artinya:** arah harus benar sekitar 64% dari waktu pada SL $6, atau 67% pada SL $3. Itu tuntutan yang sangat tinggi untuk informasi yang sudah berumur sehari lebih. **Gagal adalah hasil yang paling mungkin.**
 
-**Lolos palsu.** Untuk strategi yang tepat 0R sesudah biaya, peluangnya di bawah 0,1% di penemuan dan sekitar 0,3–0,6% di validasi atau holdout.
+**Lolos palsu.** Untuk strategi yang tepat 0R sesudah biaya, peluangnya di bawah 0,1% di penemuan dan sekitar 0,7–0,9% di validasi dan 0,8–1,1% di holdout, dengan jumlah trade di §3.5.
 
 **Asumsi:** gerak acak dengan volatilitas tetap dan ekor normal, 20 langkah per bar, trade saling bebas, 1.425, 280 dan 268 trade, biaya sisi BUY, 20.000 trade per baris. Syarat biaya `base`, pembanding, batas gap dan pembulatan lot tidak disimulasikan. Pasar nyata lebih liar, jadi peluang aslinya bisa berbeda. Skripnya tidak disimpan di repo, karena tugas ini hanya mengizinkan dokumen.
 
@@ -390,14 +390,14 @@ Keputusan 29 Des 2026 (disampaikan di sesi kerja) hanya untuk menyusun dokumen i
 | **D1** | Lanjut, tahan atau berhenti, dengan mengetahui bahwa H3 tidak muat di akun $1.000 dan tidak punya sumber? | Tahan sampai ada modal atau produk yang muat ([§5](#5-lot-minimum-dan-modal)) |
 | **D2** | Memakai jadwal terbit FRED/H.15 (dipakai Rabu untuk angka Senin), atau jadwal US Treasury (sehari lebih cepat, tetapi waktu terbit lamanya belum terbukti)? | FRED/H.15, karena lebih aman dari kebocoran |
 | **D3** | 2010–2019 dipakai sekali lagi untuk H3, dengan syarat §3.1 dan aturan §3.2? **Artinya:** syarat tambahan H3 hampir tidak menambah keketatan (§4.1), dan bila H2 di #232 dibuka lagi, syarat t-nya **naik dari 2,0 ke 3,0** dan dokumennya direview ulang. | Ya, bila D1 dijawab lanjut |
-| **D4** | Risiko 0,5%, akun hitungan $10.000, dan biaya §2.5 termasuk spread 0,55 dan 0,825 di validasi dan holdout? Spread itu belum diukur di jam entry H3. | Ya |
-| **D5** | Mengizinkan pemeriksaan daftar tanggal versi DFII10 di ALFRED, tanpa angkanya? | Ya, bila D1 dijawab lanjut |
+| **D4** | Risiko 0,5%, akun hitungan $10.000, dan biaya §2.5 termasuk spread 0,55 dan 0,825 di validasi dan holdout? Spread itu belum diukur di jam entry H3. **Termasuk juga:** posisi `tutup_terlambat` boleh terbawa ke jendela berita §7 dalam hitungan riset ini saja, dan jumlahnya dilaporkan. | Ya |
+| **D5** | Mengizinkan pemeriksaan daftar tanggal versi DFII10 di ALFRED, **hanya untuk 2010–2019** dan tanpa membuka halaman atau berkas yang menampilkan angkanya? Periode validasi dan holdout menunggu tahapnya. | Ya, bila D1 dijawab lanjut |
 
 ## 9. Urutan izin
 
 Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
-1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** Perbaikannya perlu diperiksa ulang.
+1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. Perubahan sesudah itu diperiksa sebelum penguncian.
 2. Jawaban owner untuk D1–D5, pemeriksaan daftar tanggal ALFRED (D5), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
 3. Izin menulis kode. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
