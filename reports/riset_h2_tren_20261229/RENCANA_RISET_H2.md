@@ -13,6 +13,7 @@
 - **Peluang lolosnya kecil, walaupun idenya benar.** Bila emas punya keunggulan tren sebesar rata-rata di literatur, peluang lolos penemuan hanya sekitar 2% ([§4.3](#43-seberapa-besar-peluangnya)). Satu pasar memberi terlalu sedikit trade, dan biaya menginap memakan sebagian besar keunggulannya.
 - **H2 bertentangan dengan beberapa pasal TRADING_PLAN,** terutama blackout berita §7. Tanpa pengecualian tertulis owner, H2 tidak dijalankan ([§2.5](#25-pertentangan-dengan-trading_plan)).
 - **Saran penyusun:** review dokumen ini, lalu tahan. Jangan menulis kode atau menjalankan run sebelum ada akun dengan minimum 0,01 oz yang terbukti ([§8](#8-keputusan-owner)).
+- **Keputusan owner 29 Des 2026 atas K0: "Lanjutkan H2".** Saran di atas tidak diikuti. K1–K4, review dan penguncian masih menunggu, jadi belum ada izin kode, unduhan atau run.
 
 ## 1. Hipotesis dan dasarnya
 
@@ -291,11 +292,11 @@ Hanya daftar. Tidak ada yang ditulis sekarang, dan penulisannya butuh izin terse
 
 ## 8. Keputusan owner
 
-Belum ada yang diputuskan. Semuanya perlu dijawab tertulis sebelum dokumen dikunci.
+**K0 dijawab 29 Des 2026: lanjut** (kata-kata owner: "Lanjutkan H2", disampaikan di sesi kerja). Risiko di [§5](#5-lot-minimum-dan-modal) tidak berubah karenanya. K1–K4 belum dijawab, dan semuanya perlu dijawab tertulis sebelum dokumen dikunci.
 
 | # | Pertanyaan | Usulan di dokumen ini |
 |---|---|---|
-| **K0** | Lanjut, tahan atau berhenti? | **Tahan** sesudah review, sampai akun minimum 0,01 oz terbukti. Bila lolos sekarang pun, H2 tidak bisa dijalankan dengan $1.000. |
+| **K0** ☑ | Lanjut, tahan atau berhenti? **Dijawab: lanjut.** | Tahan sesudah review, sampai akun minimum 0,01 oz terbukti. Bila lolos sekarang pun, H2 tidak bisa dijalankan dengan $1.000. |
 | K1 | Pengecualian khusus riset untuk pasal di §2.5, terutama menahan posisi melewati berita dan akhir pekan? | Perlu, kalau tidak H2 tidak dijalankan |
 | K2 | Jumlah trade minimum 97 / 22 / 21, ditambah t ≥ 2,0, menggantikan 200? | Ya |
 | K3 | 2010–2019 dipakai sekali lagi, dan Des 2021–Des 2022 hanya untuk pemanasan? | Ya, dengan syarat §3 |
@@ -306,7 +307,7 @@ Belum ada yang diputuskan. Semuanya perlu dijawab tertulis sebelum dokumen dikun
 Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain, termasuk mencocokkan parameter dengan naskah asli.
-2. Keputusan K0–K4, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
+2. Keputusan K1–K4 (K0 sudah dijawab 29 Des: lanjut), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
 3. Izin menulis kode dan mengunduh suku bunga Fed. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin tertulis run H2-A yang menyebut SHA dokumen, kode dan data. Tabel di bawah diisi sebelum run.
 5. Run, laporan dan review. H2-B, validasi dan holdout masing-masing butuh izin sendiri.
