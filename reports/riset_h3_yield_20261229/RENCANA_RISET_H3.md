@@ -1,6 +1,6 @@
 # Rencana riset H3: arah emas mengikuti perubahan imbal hasil riil AS
 
-29 Des 2026 · Status: **DIBUKA LAGI owner 29 Des 2026, sesudah sempat [ditahan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) di hari yang sama. DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. Tiga perapian sesudahnya (§2.4, §4.3, D4 dan D5) belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+29 Des 2026 · Status: **DIBUKA LAGI owner 29 Des 2026, sesudah sempat [ditahan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) di hari yang sama. DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. Sesudah itu hanya kata-kata angka 2,2% (§2.2) dan catatan status yang dirapikan, belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 ## Yang harus dibaca dulu
 
@@ -91,11 +91,11 @@ Tautan pengumuman Fed di atas memuat beberapa angka koreksi suku bunga lama. Ang
 | Hal | Hasil |
 |---|---|
 | Tanggal versi | 2.449, dari 4 Jan 2010 sampai 31 Des 2019, 242–248 per tahun. **Terbitnya harian, bukan mingguan.** |
-| Hari pengamatan yang punya versi tepat di hari jadwal | 2.441 dari 2.497 |
-| Yang tidak | 56 (**2,2%**), semuanya menyusul dalam 1–5 hari. Batasnya 10%. |
+| Hari pengamatan yang punya versi tepat di hari jadwal | 2.441 dari 2.497. Jumlah harinya diperkirakan dari kalender, bukan dari daftar pengamatan DFII10. |
+| Yang tidak | 56 (**sekitar 2,2%**), semuanya menyusul dalam 1–5 hari. Batasnya 10%. |
 | Celah terpanjang | 6 hari: 6–12 Sep 2011 dan 21–27 Jan 2016 |
 
-**Batasnya:** daftar itu tidak menunjukkan angka tanggal mana yang muncul di tiap versi, dan tidak memuat jam. Jadi 2,2% adalah perkiraan paling rendah. Butir 5 tetap harus dihitung per tanggal saat datanya diunduh dengan izin tersendiri.
+**Batasnya:** daftar itu tidak menunjukkan angka tanggal mana yang muncul di tiap versi, dan tidak memuat jam. Jadi 2,2% hanya perkiraan, dan angka sebenarnya bisa lebih tinggi atau lebih rendah. Butir 5 tetap harus dihitung per tanggal saat datanya diunduh dengan izin tersendiri.
 
 **Akibat sumber ini: sinyalnya lebih tua.** US Treasury menerbitkan angka yang sama sehari lebih cepat, dan aturan lama memakainya. Owner menyebut DFII10, jadi H3 memakai jadwal FRED yang lebih aman. Harganya, gerak yang dicari punya satu hari lagi untuk habis sebelum entry. **Owner memilih jadwal FRED/H.15 di D2** ([§8](#8-keputusan-owner)). Versi Treasury tidak boleh diuji.
 
@@ -419,8 +419,8 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 
 Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
-1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. Perubahan sesudah itu diperiksa sebelum penguncian.
-2. Keputusan membuka H3 lagi, jawaban D2–D5 dan pemeriksaan daftar tanggal ALFRED: **selesai 29 Des**. Berikutnya pemeriksaan perubahan sesudah `b6dc97a` oleh sesi lain, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
+1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. Perubahan sesudah itu dicek singkat sebelum penguncian.
+2. Keputusan membuka H3 lagi, jawaban D2–D5 dan pemeriksaan daftar tanggal ALFRED: **selesai 29 Des**. Berikutnya cek singkat atas perubahan sesudah `8075958` oleh sesi lain, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
 3. Izin menulis kode. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
 5. Izin tertulis run H3-A yang menyebut SHA dokumen, kode dan kedua data. Tabel di bawah diisi sebelum run.
