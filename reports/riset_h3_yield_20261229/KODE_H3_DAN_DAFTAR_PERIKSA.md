@@ -6,10 +6,11 @@ Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29
 
 **Yang masih menahan run:**
 
-1. **Daftar libur federal AS 2010–2026 belum ada.** Rencana §3.4 meminta izin owner tersendiri dan daftarnya harus ada sebelum kode dikunci. Tanpa berkas itu kode menolak jalan.
-2. Review oleh sesi lain dan CI hijau, lalu owner mengunci SHA kodenya.
-3. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
-4. Izin run yang menyebut SHA dokumen, kode dan kedua data.
+1. Review oleh sesi lain dan CI hijau, lalu owner mengunci SHA kodenya.
+2. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
+3. Izin run yang menyebut SHA dokumen, kode dan kedua data.
+
+**Feature freeze (§2.4):** kalimat izin owner tidak menyebut feature freeze. Penyusun membacanya sebagai izin khusus untuk kode H3 saja, dan sudah menyampaikan bacaan itu ke owner sebelum owner mengizinkan PR ini ("Izinkan PR dan daftar", 29 Des 2026).
 
 ## 1. Isi kode
 
@@ -17,6 +18,7 @@ Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29
 |---|---|
 | `kalender.py` | Hari yang dilewati untuk 09.00–12.00 London, dari kalender U3 yang sama dengan H1. Juga pembaca libur federal dan jadwal H.15. |
 | `dfii10.py` | Membaca berkas ALFRED, memilih angka pertama, menghitung waktu boleh pakai, laporan ketersediaan, dan arah H3-A serta H3-B |
+| `libur_federal_2010_2026.json` | 176 hari libur federal AS, tanggal saja ([§1a](#1a-daftar-libur-federal-as)) |
 | `strategi.py` | Sinyal di bar 08.45 London dan pembanding "selalu BUY" |
 | `penilai.py` | Kriteria §4.1, LOLOS LEMAH, pemilihan calon dan urutan run |
 | `jalankan.py` | Satu run, manifest, dan `--verify` |
@@ -24,6 +26,14 @@ Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29
 **Yang tidak diubah:** `engine.py`, `metrics.py`, kode H1, strategi lama, TRADING_PLAN dan `web/js`. Engine sudah punya jam entry, jam tutup, batas gap dan swap, jadi fixture web tidak perlu dibuat ulang.
 
 H3 tidak masuk daftar strategi biasa. Tes gagal bila modulnya dipakai briefing, `xauusd.run`, forward test, diagnostik atau situs.
+
+### 1a. Daftar libur federal AS
+
+Disusun atas izin owner 29 Des 2026 ("Izinkan PR dan daftar"), sesuai rencana §3.4. SHA-256 `fbe9d19ad8a02272bf3dcb50c8f4f65b47b09eebfbd3c2893cf1b4b422f0e4b9`.
+
+- **Sumber:** 2011–2026 dari [halaman OPM](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/). OPM tidak lagi memuat 2010, jadi tahun itu dari [arsip halaman OPM](https://webarchive.library.unt.edu/web/20121007071618id_/http://www.opm.gov/Operating_Status_Schedules/fedhol/2010.asp) di University of North Texas.
+- **Pemeriksaan kedua:** tes menghitung ulang semua tanggal dari aturan hari libur (Sabtu digeser ke Jumat, Minggu ke Senin, Juneteenth sejak 2021). Hasilnya sama persis, 176 dari 176. Aturan itu ditulis penyusun, karena teks undang-undangnya tidak bisa dibuka dari sesi ini.
+- **Salah ketik OPM:** tabel 2011 menulis "Tuesday, December 26". Tanggal itu hari Senin, dan catatan kaki OPM juga menulis Senin.
 
 ## 2. Tafsir yang perlu diperiksa
 
@@ -40,6 +50,7 @@ H3 tidak masuk daftar strategi biasa. Tes gagal bila modulnya dipakai briefing, 
 | T9 | Paruh periode tanpa trade | Dianggap gagal | "> 0R" tidak terpenuhi |
 | T10 | `tutup_terlambat` yang terkena berita | Dihitung bila masih terbuka di jendela §7 mana pun sejak 12.00 London, termasuk acara mendadak | D4 meminta jumlahnya dilaporkan |
 | T11 | Penjaga tahap | DFII10 ditolak bila ada tanggal pengamatan **atau versi** di luar tahap, atau berkas tidak menutup tahap (toleransi 7 hari) | §3 |
+| T12 | Hari pelantikan presiden dan tutup mendadak | Tidak masuk daftar libur | Hari pelantikan hanya libur untuk wilayah Washington dan tidak ada di [daftar libur Fed](https://www.federalreserve.gov/aboutthefed/k8.htm). Kalau H.15 ternyata tidak terbit, tanggal versi ALFRED yang menahan angkanya (§2.2 butir 2). |
 
 ## 3. Yang ditolak kode
 
@@ -74,7 +85,8 @@ python -m xauusd.riset_h3.jalankan --verify <manifest.json> --data <csv> --dfii1
 
 ## 5. Bukti
 
-- `tests/test_riset_h3.py`: 112 tes, semuanya dengan harga, angka DFII10 dan libur federal buatan.
+- `tests/test_riset_h3.py`: 113 tes dengan harga dan angka DFII10 buatan. Satu tes memeriksa daftar libur federal asli.
+- Suite lengkap di `3a9cd08`: 3.056 lulus. Empat tes dashboard gagal karena situsnya belum dibangun di sesi itu, dan lulus sesudah dibangun seperti di CI. Paritas JS: 22 kasus cocok.
 - 34 aturan sengaja dirusak satu per satu di salinan kode, dan semuanya membuat tes gagal. Putaran pertama 6 dari 30 lolos, lalu tesnya diperbaiki.
 - Hari yang dilewati menurut kalender asli sama dengan rencana §3.5: 204 dari 2.587, 33 dari 501, dan 29 dari 477.
 - **Tidak ada harga atau angka DFII10 asli yang dibuka,** dan tidak ada backtest dengan data asli.

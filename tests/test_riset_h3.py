@@ -301,6 +301,28 @@ def test_libur_federal_diperiksa_ketat(tmp_path):
         kal.muat_federal(tmp_path / "tidak_ada.json")
 
 
+def test_daftar_libur_federal_sama_dengan_aturan_undang_undang():
+    """Daftar OPM dihitung ulang dari 5 U.S.C. 6103 dan EO 11582 (Sabtu -> Jumat, Minggu -> Senin)."""
+    def ke(th, bulan, hari, n):  # Senin/Kamis ke-n
+        d = date(th, bulan, 1)
+        return d + timedelta(days=(hari - d.weekday()) % 7 + 7 * (n - 1))
+
+    harap = set()
+    for th in range(2010, 2028):
+        akhir_mei = date(th, 5, 31)
+        tetap = [date(th, 1, 1), date(th, 7, 4), date(th, 11, 11), date(th, 12, 25)]
+        tetap += [date(th, 6, 19)] if th >= 2021 else []  # Juneteenth sejak 17 Jun 2021
+        harap |= {d + timedelta(days={5: -1, 6: 1}.get(d.weekday(), 0)) for d in tetap}
+        harap |= {ke(th, 1, 0, 3), ke(th, 2, 0, 3), akhir_mei - timedelta(days=akhir_mei.weekday()),
+                  ke(th, 9, 0, 1), ke(th, 10, 0, 2), ke(th, 11, 3, 4)}
+    f = kal.muat_federal()
+    assert f.tanggal == {d for d in harap if f.dari <= d < f.sampai} and len(f.tanggal) == 176
+    # Jumat 31 Des 2010: libur tahun baru 2011 yang digeser. Angka Kamis terbit Senin.
+    assert f.hari_terbit(date(2010, 12, 30)) == date(2011, 1, 3)
+    for t in kal.TAHAP.values():
+        f.periksa_cakupan(t.trade_mulai.date(), t.akhir.date())
+
+
 def acara(jenis, tanggal, pukul="10:00", zona="Europe/London", **lain):
     return {"jenis": jenis, "tanggal": tanggal, "jam": pukul, "zona": zona, "sumber": "sintetis", **lain}
 

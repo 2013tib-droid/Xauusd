@@ -6,3 +6,5 @@
 /reports/fase6_20261219/bukti/b22-penilaian-20261220T033326Z/** -text
 # Kalender riset H1: SHA-256-nya masuk manifest run, jadi harus sama di semua mesin.
 /xauusd/riset_h1/kalender_2010_2026.json -text
+# Libur federal riset H3: alasan yang sama.
+/xauusd/riset_h3/libur_federal_2010_2026.json -text

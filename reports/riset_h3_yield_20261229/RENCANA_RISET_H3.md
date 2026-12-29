@@ -426,7 +426,7 @@ Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. [Cek terakhir](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179977462) PASS di `ace315d`.
 2. Keputusan membuka H3 lagi, jawaban D2–D5 dan pemeriksaan daftar tanggal ALFRED: **selesai 29 Des**. **Dikunci owner 29 Des pada `ace315d`** ([izin](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831)). Sejak itu §2–§5 dan §7 tidak boleh diubah.
-3. **Langkah berikutnya, belum ada izinnya:** izin menulis kode. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
+3. Izin menulis kode: **diberikan owner 29 Des** di sesi kerja ("Izinkan tulis kode H3 setelah merge"). Daftar libur federal AS diizinkan hari yang sama ("Izinkan PR dan daftar"). Kode hanya diuji dengan data sintetis ([dokumen kode](KODE_H3_DAN_DAFTAR_PERIKSA.md)). **Berikutnya: review, lalu penguncian kode.**
 4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
 5. Izin tertulis run H3-A yang menyebut SHA dokumen, kode dan kedua data. Tabel di bawah diisi sebelum run.
 6. Run, laporan dan review. H3-B, validasi dan holdout masing-masing butuh izin sendiri.
