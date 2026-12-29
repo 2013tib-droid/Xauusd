@@ -1,6 +1,6 @@
 # Rencana riset H3: arah emas mengikuti perubahan imbal hasil riil AS
 
-29 Des 2026 · Status: **DIBUKA LAGI owner 29 Des 2026, sesudah sempat [ditahan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) di hari yang sama. DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. Sesudah itu hanya kata-kata angka 2,2% (§2.2) dan catatan status yang dirapikan, belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+29 Des 2026 · Status: **[TERKUNCI owner](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831) 29 Des 2026 pada `ace315d`,** sesudah sempat [ditahan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) lalu dibuka lagi di hari yang sama. §2–§5 dan §7 tidak boleh diubah. Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. [Cek terakhir](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179977462) PASS di `ace315d` · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 ## Yang harus dibaca dulu
 
@@ -9,7 +9,7 @@
 3. **Ini menambah satu percobaan di data yang sudah dipakai.** 2010–2019 sudah dipakai H1, yang gagal. Makin banyak ide dicoba di data yang sama, makin besar peluang ada yang lolos karena kebetulan ([§3](#3-data)).
 4. **Peluang lolosnya kecil.** Dalam simulasi acak dengan SL $6, arah 3 jam sesudah entry harus benar sekitar 64% dari waktu, padahal menebak acak memberi 50% ([§4.3](#43-seberapa-kuat-idenya-harus-bekerja)).
 
-**Keputusan terakhir owner, 29 Des 2026:** H3 dibuka lagi, dengan menyadari poin 1 sampai 3 di atas, dan D2–D5 dijawab sesuai usulan. Penyusun menyarankan tahan. Belum ada izin penguncian, kode, unduhan DFII10 atau run. Rinciannya ada di [§8](#8-keputusan-owner).
+**Keputusan terakhir owner, 29 Des 2026:** H3 dibuka lagi, dengan menyadari poin 1 sampai 3 di atas, dan D2–D5 dijawab sesuai usulan. Penyusun menyarankan tahan. Owner lalu mengunci dokumen ini. Belum ada izin kode, unduhan DFII10 atau run. Rinciannya ada di [§8](#8-keputusan-owner).
 
 **Soal nama.** "H2" di rencana lama adalah asal ide ini. "H2" di [#232](../riset_h2_tren_20261229/RENCANA_RISET_H2.md) adalah tren bulanan, dan DITAHAN owner. "H3" di rencana lama adalah pembalikan gerak Asia, yang tetap dicoret. Di dokumen ini, **H3 hanya berarti ide imbal hasil riil**. Rencana lama dan #232 tidak diubah.
 
@@ -392,7 +392,12 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 
 ## 8. Keputusan owner
 
-**Keadaan sekarang: H3 DIBUKA LAGI, belum dikunci.** Keputusan owner 29 Des 2026, ditulis di sesi peninjau atas head `cbbe63f`:
+**Keadaan sekarang: H3 TERKUNCI.** Kata-kata owner di sesi peninjau, 29 Des 2026: "Kunci H3 pada ace315d" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831)).
+
+- **Yang dikunci:** dokumen ini pada commit `ace315d68fc5ddcc2e7b0bc88b16a468dc6e8784`, SHA-256 berkas `42c9c86bdf744ad08df3d7c6ef65c81306b74cd5ddbcd7e92123f969675bac97`.
+- Commit sesudahnya hanya mencatat status dan izin. Kode, unduhan DFII10 dan run **belum** diizinkan.
+
+**Keputusan sebelumnya: H3 dibuka lagi.** Keputusan owner 29 Des 2026, ditulis di sesi peninjau atas head `cbbe63f`:
 
 > H3 saya buka lagi dari status DITAHAN. Ini menggantikan jawaban D1 "tahan". Saya sadar H3 tidak muat di akun $1.000 dengan 1 oz, tidak punya sumber untuk gerak yang tertunda, dan menjadi percobaan ke-2 di data 2010–2019.
 >
@@ -419,9 +424,9 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 
 Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
-1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. Perubahan sesudah itu dicek singkat sebelum penguncian.
-2. Keputusan membuka H3 lagi, jawaban D2–D5 dan pemeriksaan daftar tanggal ALFRED: **selesai 29 Des**. Berikutnya cek singkat atas perubahan sesudah `8075958` oleh sesi lain, lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
-3. Izin menulis kode. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
+1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. [Cek terakhir](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179977462) PASS di `ace315d`.
+2. Keputusan membuka H3 lagi, jawaban D2–D5 dan pemeriksaan daftar tanggal ALFRED: **selesai 29 Des**. **Dikunci owner 29 Des pada `ace315d`** ([izin](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831)). Sejak itu §2–§5 dan §7 tidak boleh diubah.
+3. **Langkah berikutnya, belum ada izinnya:** izin menulis kode. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
 5. Izin tertulis run H3-A yang menyebut SHA dokumen, kode dan kedua data. Tabel di bawah diisi sebelum run.
 6. Run, laporan dan review. H3-B, validasi dan holdout masing-masing butuh izin sendiri.
