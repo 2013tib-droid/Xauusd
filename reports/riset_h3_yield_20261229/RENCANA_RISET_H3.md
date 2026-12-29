@@ -1,6 +1,6 @@
 # Rencana riset H3: arah emas mengikuti perubahan imbal hasil riil AS
 
-29 Des 2026 · Status: **DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. Tiga perapian sesudahnya (§2.4, §4.3, D4 dan D5) belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+29 Des 2026 · Status: **[DITAHAN owner](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) 29 Des 2026. DRAFT, belum dikunci.** Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. Tiga perapian sesudahnya (§2.4, §4.3, D4 dan D5) belum diperiksa · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 ## Yang harus dibaca dulu
 
@@ -9,7 +9,7 @@
 3. **Ini menambah satu percobaan di data yang sudah dipakai.** 2010–2019 sudah dipakai H1, yang gagal. Makin banyak ide dicoba di data yang sama, makin besar peluang ada yang lolos karena kebetulan ([§3](#3-data)).
 4. **Peluang lolosnya kecil.** Dalam simulasi acak dengan SL $6, arah 3 jam sesudah entry harus benar sekitar 64% dari waktu, padahal menebak acak memberi 50% ([§4.3](#43-seberapa-kuat-idenya-harus-bekerja)).
 
-**Saran penyusun:** jangan lanjut ke kode sebelum owner menerima keempat hal di atas. Keputusannya ada di [§8](#8-keputusan-owner).
+**Keputusan owner 29 Des 2026 sesudah review: "Tahan H3".** Tidak ada penguncian, kode, unduhan atau run. Rinciannya ada di [§8](#8-keputusan-owner).
 
 **Soal nama.** "H2" di rencana lama adalah asal ide ini. "H2" di [#232](../riset_h2_tren_20261229/RENCANA_RISET_H2.md) adalah tren bulanan, dan DITAHAN owner. "H3" di rencana lama adalah pembalikan gerak Asia, yang tetap dicoret. Di dokumen ini, **H3 hanya berarti ide imbal hasil riil**. Rencana lama dan #232 tidak diubah.
 
@@ -383,11 +383,17 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 
 ## 8. Keputusan owner
 
-Keputusan 29 Des 2026 (disampaikan di sesi kerja) hanya untuk menyusun dokumen ini. Belum ada yang dijawab di bawah.
+**Keadaan sekarang: H3 DITAHAN.** Kata-kata owner di sesi kerja 29 Des 2026, sesudah review: "Tahan H3, catat keputusan saya di #234" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858)).
+
+- **D1 dijawab: tahan.** D2–D5 belum dijawab.
+- Tidak ada penguncian, kode, unduhan (termasuk DFII10 dan daftar tanggal ALFRED) atau run. Tidak ada jatah percobaan yang terpakai.
+- **Kapan dibuka lagi:** owner belum menetapkan syaratnya. Usulan di D1 belum dinyatakan disetujui. Membukanya butuh keputusan tertulis owner.
+
+Keputusan owner sebelumnya di hari yang sama hanya untuk menyusun dokumen ini.
 
 | # | Pertanyaan | Usulan |
 |---|---|---|
-| **D1** | Lanjut, tahan atau berhenti, dengan mengetahui bahwa H3 tidak muat di akun $1.000 dan tidak punya sumber? | Tahan sampai ada modal atau produk yang muat ([§5](#5-lot-minimum-dan-modal)) |
+| **D1** ☑ | Lanjut, tahan atau berhenti, dengan mengetahui bahwa H3 tidak muat di akun $1.000 dan tidak punya sumber? **Dijawab: tahan.** | Tahan sampai ada modal atau produk yang muat ([§5](#5-lot-minimum-dan-modal)) |
 | **D2** | Memakai jadwal terbit FRED/H.15 (dipakai Rabu untuk angka Senin), atau jadwal US Treasury (sehari lebih cepat, tetapi waktu terbit lamanya belum terbukti)? | FRED/H.15, karena lebih aman dari kebocoran |
 | **D3** | 2010–2019 dipakai sekali lagi untuk H3, dengan syarat §3.1 dan aturan §3.2? **Artinya:** syarat tambahan H3 hampir tidak menambah keketatan (§4.1), dan bila H2 di #232 dibuka lagi, syarat t-nya **naik dari 2,0 ke 3,0** dan dokumennya direview ulang. | Ya, bila D1 dijawab lanjut |
 | **D4** | Risiko 0,5%, akun hitungan $10.000, dan biaya §2.5 termasuk spread 0,55 dan 0,825 di validasi dan holdout? Spread itu belum diukur di jam entry H3. **Termasuk juga:** posisi `tutup_terlambat` boleh terbawa ke jendela berita §7 dalam hitungan riset ini saja, dan jumlahnya dilaporkan. | Ya |
@@ -395,10 +401,10 @@ Keputusan 29 Des 2026 (disampaikan di sesi kerja) hanya untuk menyusun dokumen i
 
 ## 9. Urutan izin
 
-Persetujuan satu langkah bukan izin untuk langkah berikutnya.
+**Berhenti sebelum langkah 2 selama H3 ditahan.** Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. Perubahan sesudah itu diperiksa sebelum penguncian.
-2. Jawaban owner untuk D1–D5, pemeriksaan daftar tanggal ALFRED (D5), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
+2. Keputusan tertulis owner untuk membuka H3 lagi, jawaban D2–D5, pemeriksaan daftar tanggal ALFRED (D5), lalu izin penguncian yang menyebut SHA. Sejak itu §2–§5 dan §7 tidak boleh diubah.
 3. Izin menulis kode. Kode hanya diuji dengan data sintetis, lalu direview dan dikunci.
 4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
 5. Izin tertulis run H3-A yang menyebut SHA dokumen, kode dan kedua data. Tabel di bawah diisi sebelum run.
