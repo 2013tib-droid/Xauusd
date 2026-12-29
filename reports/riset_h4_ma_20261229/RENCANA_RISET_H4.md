@@ -230,7 +230,7 @@ BT membeli di open 14.15 WIB pada hari pertama yang memenuhi syarat di tahap itu
 
 **C. Syarat bukan sekadar posisi lebih kecil**
 
-Drawdown juga bisa dikurangi dengan membeli emas lebih sedikit, dan H4 membayar swap lebih sedikit hanya karena sering kosong. Karena itu ada **pembanding setara**: BT dengan ukuran w, yaitu bagian waktu H4 memegang posisi. Return hariannya w × return harian BT.
+Drawdown juga bisa dikurangi dengan membeli emas lebih sedikit, dan H4 membayar swap lebih sedikit hanya karena sering kosong. Karena itu ada **pembanding setara**: BT dengan ukuran w = jumlah malam H4 memegang posisi ÷ jumlah malam di tahap itu (Rabu dihitung tiga). Return hariannya w × return harian BT.
 
 | | Penemuan | Validasi | Holdout |
 |---|---|---|---|
