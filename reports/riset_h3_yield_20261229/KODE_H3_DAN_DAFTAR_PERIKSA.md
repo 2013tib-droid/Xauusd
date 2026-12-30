@@ -10,10 +10,16 @@ Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29
 
 **Yang masih menahan run:**
 
-1. **Penolakan T5 pada berkas DFII10 asli,** sehingga laporan ketersediaan belum ada. Butuh keputusan owner.
+1. **Penolakan T5 pada berkas DFII10 asli,** sehingga laporan ketersediaan belum ada. Perbaikannya sudah ditulis, tetapi butuh review sesi lain, izin penguncian ulang, lalu laporan ketersediaan diulang.
 2. Izin run yang menyebut SHA dokumen, kode dan kedua data.
 
 **Feature freeze (§2.4):** owner menulis "Kecualikan kode H3 dari feature freeze" di sesi kerja, 29 Des 2026, sebelum kode dikunci. Pengecualian itu hanya untuk kode riset H3.
+
+**Perbaikan T5, 30 Des 2026: BELUM direview dan BELUM dikunci.** Owner menulis "Izinkan perbaikan T5" di sesi data, sebagai jawaban atas "Izinkan perbaikan kode di sesi lain supaya kedua tanggal itu tidak pernah dipakai?". Izin itu hanya untuk perbaikan T5, bukan unduhan, membuka data asli, run, penguncian, merge, demo atau live.
+
+- **Yang terkunci tetap `da89128`.** Kode di cabang ini berbeda dari kode terkunci dan tidak boleh dipakai untuk laporan ketersediaan atau run sebelum direview dan dikunci ulang.
+- Yang berubah hanya `muat()` di `dfii10.py` ([T5](#2-tafsir-yang-perlu-diperiksa)). Rencana, sinyal, biaya, kriteria, batas 10%, engine, H1 dan `web/js` tidak berubah.
+- **Laporan ketersediaan harus diulang** sesudah penguncian, dengan berkas yang SHA-256-nya cocok dengan [tabel laporan](KETERSEDIAAN_DFII10_20261230.md#berkas).
 
 ## 1. Isi kode
 
@@ -46,7 +52,7 @@ Disusun atas izin owner 29 Des 2026 ("Izinkan PR dan daftar"), sesuai rencana §
 | **T2** | **Angka lama yang datang terlambat** | Hangus bila angka yang lebih baru sudah boleh dipakai lebih dulu | D adalah pengamatan **terbaru** yang boleh dipakai (§2.1) |
 | **T3** | **Pembanding yang belum terbit** | Harinya tanpa trade. Kode mengetahui pengamatan itu ada dari versi yang terbit kemudian. | Bunyi §2.1: "bila ada satu yang belum, tidak ada trade". Yang diketahui lebih awal hanya bahwa tanggal itu punya angka, bukan angka atau arahnya. Akibatnya hanya mengurangi trade. |
 | T4 | Angka kosong di semua versi satu tahap | Bukan pengamatan. Hari terakhir tahap biasanya termasuk, karena terbitnya sesudah tahap berakhir. | §2.1 |
-| T5 | Angka yang muncul di tanggal pengamatannya sendiri | Berhenti dan lapor | Tidak mungkin menurut jadwal, jadi berkas atau formatnya salah. **30 Des: terjadi di berkas asli,** pengamatan 2015-04-01 dan 2015-04-02, 2 dari 2.500. Penyebabnya belum diketahui. |
+| **T5** | **Angka yang versi pertamanya sama dengan tanggal pengamatannya** | **Versinya dianggap tidak diketahui** (§2.2 butir 4). Angkanya tidak pernah dipakai, baik sebagai D maupun pembanding, dan masuk batas 10%. Versi berikutnya tidak menjadi pengganti. Bila versi pertamanya **lebih awal** dari tanggal pengamatan, kode tetap berhenti dan lapor. | Menurut jadwal, angka baru terbit hari kerja berikutnya, jadi tanggal versi itu tidak bisa dipercaya. Akibatnya hanya mengurangi trade. Aturannya umum, tanpa tanggal khusus di kode. **Kode terkunci `da89128` masih menolak seluruh berkas:** 30 Des itu terjadi di berkas asli, pengamatan 2015-04-01 dan 2015-04-02, 2 dari 2.500. Penyebabnya belum diketahui. **Belum direview.** |
 | **T6** | **Bentuk berkas ALFRED** | CSV dengan kolom `observation_date` dan `DFII10_TTTTBBHH` | **Cocok dengan berkas asli, 30 Des.** Bila bentuknya berbeda, kode menolak dan melapor tanpa menampilkan isinya. Kode lalu harus diperbaiki, direview dan dikunci lagi. |
 | T7 | TP bila ada slippage | 1,5 × (jarak SL + slippage) dari entry | Rumus `plan_entry`, sama dengan H1. §2.3 menunjuk rumus itu. |
 | T8 | Nama exit di 12.00 London | `time_stop` bila ke-12 bar lengkap, `jam_tutup` bila ada bar yang hilang | Batas 12 bar engine jatuh tepat di 12.00, jadi waktu dan harganya sama |
@@ -90,7 +96,11 @@ python -m xauusd.riset_h3.jalankan --verify <manifest.json> --data <csv> --dfii1
 
 ## 5. Bukti
 
-- `tests/test_riset_h3.py`: 119 tes dengan harga dan angka DFII10 buatan. Satu tes memeriksa daftar libur federal asli.
+- `tests/test_riset_h3.py`: 119 tes di penguncian pertama, 128 sesudah perbaikan T5, dengan harga dan angka DFII10 buatan. Satu tes memeriksa daftar libur federal asli.
+- **Perbaikan T5:**
+  - Tes lama yang mengharapkan penolakan versi sama tanggal diganti delapan kasus baru. Kedelapannya gagal di kode terkunci `da89128`. Satu di antaranya, versi yang lebih awal, gagal hanya karena bunyi pesannya berubah. Penolakannya sendiri sudah ada di kode lama.
+  - Empat run sintetis tanpa kasus T5 (H3-A dan H3-B, dua seed) memberi `results_sha256` yang sama di `da89128` dan di kode baru. Urutan run dilewati di pemeriksaan ini supaya H3-B ikut dibandingkan.
+  - Enam perusakan sengaja pada aturan T5, termasuk memakai versi berikutnya sebagai pengganti, semuanya membuat tes gagal.
 - Suite lengkap di `3a9cd08`: 3.056 lulus. Empat tes dashboard gagal karena situsnya belum dibangun di sesi itu, dan lulus sesudah dibangun seperti di CI. Paritas JS: 22 kasus cocok.
 - 38 aturan sengaja dirusak satu per satu di salinan kode, dan semuanya membuat tes gagal. Putaran pertama 6 dari 30 lolos, dan peninjau menemukan 3 lagi (K1). Tesnya sudah diperbaiki.
 - Hari yang dilewati menurut kalender asli sama dengan rencana §3.5: 204 dari 2.587, 33 dari 501, dan 29 dari 477.

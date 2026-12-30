@@ -1,11 +1,19 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.46 | Updated: 30 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.47 | Updated: 30 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**30 Desember 2026 · v2.47 · Penjaga T5 di pemuat H3 diperbaiki · BELUM direview dan BELUM dikunci, yang terkunci tetap `da89128` · hanya data sintetis · NO-GO.** Cabang `claude/jolly-einstein-8qj1v0`, dimulai dari cabang [#239](https://github.com/2013tib-droid/Xauusd/pull/239) (v2.46), yang belum merged.
+
+- **Izin owner 30 Des (sesi data):** "Izinkan perbaikan T5", sebagai jawaban atas "Izinkan perbaikan kode di sesi lain supaya kedua tanggal itu tidak pernah dipakai?". Hanya untuk perbaikan T5. Bukan izin unduhan, membuka data asli, run, penguncian, merge, demo atau live.
+- **Perubahan:** angka DFII10 yang versi pertamanya sama dengan tanggal pengamatannya dianggap tidak diketahui (§2.2 butir 4). Angka itu tidak pernah dipakai, versi berikutnya tidak menjadi pengganti, dan jumlahnya masuk batas 10%. Versi yang lebih awal dari tanggal pengamatan tetap ditolak. Aturan riset lain tidak berubah.
+- **Bukti (sintetis):** tes H3 dan H1 lulus. Kedelapan kasus baru gagal di kode terkunci. `results_sha256` empat run sintetis tanpa kasus T5 sama di kode lama dan baru. Rinciannya di [dokumen kode](reports/riset_h3_yield_20261229/KODE_H3_DAN_DAFTAR_PERIKSA.md#5-bukti).
+- **Yang tidak dilakukan:** tidak ada unduhan, DFII10 atau harga asli yang dibuka, run, atau jatah percobaan terpakai. Ketersediaan per tahun dan batas 10% masih belum diketahui.
+- **Perlu:** review sesi lain, izin owner untuk penguncian ulang, lalu laporan ketersediaan diulang dengan berkas yang SHA-256-nya cocok dengan tabel di [laporan](reports/riset_h3_yield_20261229/KETERSEDIAAN_DFII10_20261230.md#berkas). Blocker dan semua gate tidak berubah.
+
 **30 Desember 2026 · v2.46 · Berkas DFII10 2010–2019 diunduh, tetapi pemuat H3 menolaknya (T5) · ketersediaan belum terhitung · kode dikunci ulang pada `da89128` · #238 merged · NO-GO.** Cabang `claude/awesome-dijkstra-6bi0sl`. Nomor v2.44 dipakai [#237](https://github.com/2013tib-droid/Xauusd/pull/237).
 
 - **#238 merged** 30 Des sebagai `7ae1ec9`, sesudah [review PASS](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8204036400). Owner [mengunci ulang kode H3](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8204411218) pada `da89128`, menggantikan `e81f9fb`. Tree `xauusd/` di `main` sama.
@@ -751,6 +759,9 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 30 Dec 2026 — Penjaga T5 di pemuat H3 diperbaiki (v2.47)
+Atas izin owner "Izinkan perbaikan T5", angka yang versi pertamanya sama dengan tanggal pengamatannya kini dianggap tidak diketahui, bukan alasan menolak seluruh berkas. Versi yang lebih awal tetap ditolak. Hanya diuji dengan data sintetis. Belum direview dan belum dikunci; yang terkunci tetap `da89128`.
+
 ### 30 Dec 2026 — Berkas DFII10 ditolak pemuat H3 (v2.46)
 #238 merged (`7ae1ec9`) dan kode H3 dikunci ulang pada `da89128`. Atas izin owner, DFII10 2010–2019 diunduh dari ALFRED. T6 cocok, tetapi pemuat menolak karena T5. Yang terkena 2 dari 2.500 pengamatan, 1 dan 2 Apr 2015, jadi ketersediaan belum terhitung. Kode tidak diubah dan tidak ada run.
 
@@ -1622,6 +1633,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 ## 7. Change log
 | Version | Date | Change |
 |---|---|---|
+| 2.47 | 2026-12-30 | H3 loader guard T5 fixed with owner permission ("Izinkan perbaikan T5", for this fix only): an observation whose first vintage equals its own date is now treated as vintage unknown (plan §2.2 item 4), so it is never used as D or comparator, a later vintage never replaces it, and it counts toward the 10% limit. A first vintage earlier than the observation date is still rejected. Signals, costs, criteria, engine, H1 and web unchanged; `results_sha256` of four synthetic runs without a T5 case is identical to the locked code. Not reviewed, not locked: `da89128` stays the locked H3 code. No download, real data, run, lock or merge authorized; availability is still undetermined. Built on the #239 branch. Gates and blocker counts unchanged. |
 | 2.46 | 2026-12-30 | #238 merged (`7ae1ec9`) after a PASS review; the owner re-locked the H3 code at `da89128`, replacing `e81f9fb`. With written owner permission, DFII10 2010–2019 was downloaded from ALFRED (six files, 2,449 vintages, SHA-256 recorded). The file layout matches T6, but the locked loader rejected the data under T5: the 2015-04-01 observation already appears in the 2015-04-01 vintage. A dates-only check requested by the owner found 2 of 2,500 observations affected (2015-04-01 and 2015-04-02); the cause is unknown. Availability per year and the 10% limit are therefore undetermined. No yield values or directions were shown, no code changed, no price data opened, no run made, no trial used. An owner decision on T5 is needed. 2.44 is used by #237. Gates and blocker counts unchanged. |
 | 2.45 | 2026-12-29 | H3 run logging fixed at the owner's request: the run trace is now written before price contents are read, so a run that stops while loading prices is recorded and uses the single rerun allowance (plan §4.2). Signals, trades, costs, criteria and verdicts are unchanged. Not reviewed, not locked: `e81f9fb` stays the locked H3 code until a new lock, and validation must not run before that. No download or run authorized. 2.43 is used by #236 and 2.44 by #237. Gates and blocker counts unchanged. |
 | 2.42 | 2026-12-29 | #234 merged (`289e4a6`). The owner authorized writing the H3 code ("Izinkan tulis kode H3 setelah merge"). New isolated module `xauusd/riset_h3/` with a code document and 119 tests; 38 deliberate rule breaks were all caught. Engine, metrics, H1, existing strategies, web and TRADING_PLAN unchanged. First review PASS WITH CONDITIONS; K1–K3 fixed and re-checked PASS; the owner exempted the H3 code from the feature freeze (K4) and locked it at `e81f9fb`. The US federal holiday list 2010–2026 (176 dates, OPM) was added with separate owner permission ("Izinkan PR dan daftar"); the real ALFRED file layout is unverified. No market or DFII10 values were opened; no download or run authorized. Gates and blocker counts unchanged. |

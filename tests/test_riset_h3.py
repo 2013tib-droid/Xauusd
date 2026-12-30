@@ -260,9 +260,66 @@ def test_berkas_yang_salah_ditolak(tmp_path, ubah, pesan):
         muat(f)
 
 
-def test_angka_yang_muncul_di_hari_pengamatannya_sendiri_ditolak(tmp_path):
-    with pytest.raises(Ditolak, match="tidak sesudah tanggalnya"):
-        muat(matriks(tmp_path / "a.csv", ubah=[("2012-07-09", "2012-07-09", "1.00")]))
+def test_versi_sebelum_tanggal_pengamatan_ditolak(tmp_path):
+    for n, versi in enumerate(("2012-07-06", "2012-07-02")):  # yang kedua juga versi tertua berkas
+        with pytest.raises(Ditolak, match="sebelum tanggalnya"):
+            muat(matriks(tmp_path / f"{n}.csv", ubah=[("2012-07-09", versi, "1.00")]))
+
+
+# T5: angka 9 Juli sudah ada di versi 9 Juli. Angka pertama lainnya naik-turun 50 bp, jadi selalu ada arah.
+NAIK_TURUN = [(str(d), str(FEDERAL.hari_terbit(d)), f"{1 + k % 2 / 2 + k // 5 / 10:.2f}")
+              for k, d in enumerate(h.date() for h in pd.bdate_range("2012-07-02", "2012-07-19"))
+              if d not in FEDERAL.tanggal]
+T5 = ("2012-07-09", "2012-07-09", "3.00")
+
+
+def test_t5_versi_sama_tanggal_dianggap_tidak_diketahui(tmp_path):
+    biasa = muat(matriks(tmp_path / "a.csv", ubah=NAIK_TURUN))
+    t5 = muat(matriks(tmp_path / "b.csv", ubah=[*NAIK_TURUN, T5]))
+    d = tgl("2012-07-09")
+    assert t5["2012-07-09"] == df10.Angka(d, None, None, tgl("2012-07-10"), None)
+    assert biasa["2012-07-09"].versi == tgl("2012-07-10")
+    assert {k: v for k, v in t5.items() if k != "2012-07-09"} == {k: v for k, v in biasa.items() if k != "2012-07-09"}
+
+
+def test_t5_dihitung_dalam_batas_sepuluh_persen(tmp_path):
+    def hitung(nama, *ubah):
+        return df10.ketersediaan(list(muat(matriks(tmp_path / nama, ubah=ubah)).values()), FEDERAL)
+
+    satu = hitung("a.csv", T5)
+    assert satu["total"] == {"pengamatan": 13, "versi_tidak_diketahui": 1, "terlambat": 0,
+                             "hari_kerja_tanpa_pengamatan": 0}
+    df10.periksa_ketersediaan(satu)  # 1 dari 13
+    dua = hitung("b.csv", T5, ("2012-07-12", "2012-07-12", "3.00"))
+    assert dua["total"]["versi_tidak_diketahui"] == 2
+    with pytest.raises(Ditolak, match="tidak dijalankan"):  # 2 dari 13
+        df10.periksa_ketersediaan(dua)
+
+
+@pytest.mark.parametrize(("varian", "tertahan", "sesudahnya"), [
+    (A, ["2012-07-12"], "2012-07-13"),  # hanya pengamatan 10 Juli memakai 9 Juli
+    # Pengamatan 10–13 dan 16 Juli: 9 Juli salah satu dari lima pengamatan sebelumnya.
+    (B, ["2012-07-12", "2012-07-13", "2012-07-16", "2012-07-17", "2012-07-18"], "2012-07-19")])
+def test_t5_tidak_memberi_trade_sebagai_d_atau_pembanding(tmp_path, varian, tertahan, sesudahnya):
+    def arah(nama, *lain):
+        isi = muat(matriks(tmp_path / nama, ubah=[*NAIK_TURUN, *lain]))
+        return df10.arah_harian(list(isi.values()), varian)
+
+    biasa, t5 = arah("a.csv"), arah("b.csv", T5)
+    assert tgl("2012-07-11") in biasa and tgl("2012-07-11") not in t5  # sebagai D
+    for hari in map(tgl, tertahan):
+        assert biasa[hari][0] == "ada_arah" and t5[hari] == ("pembanding_tidak_boleh_dipakai", 0)
+    assert t5[tgl(sesudahnya)] == biasa[tgl(sesudahnya)] and t5[tgl(sesudahnya)][0] == "ada_arah"
+
+
+@pytest.mark.parametrize("revisi", [
+    [("2012-07-10", "9.99")], [("2012-07-10", ""), ("2012-07-11", ".")], [("2012-07-10", "3.00"), ("2012-07-16", "0.10")]])
+def test_t5_revisi_tidak_menghidupkan_angkanya(tmp_path, revisi):
+    dasar = [*NAIK_TURUN, T5]
+    ubah = [*dasar, *(("2012-07-09", v, teks) for v, teks in revisi)]
+    a = muat(matriks(tmp_path / "a.csv", ubah=ubah))
+    assert (a["2012-07-09"].bp, a["2012-07-09"].versi, a["2012-07-09"].boleh_pakai) == (None, None, None)
+    assert a == muat(matriks(tmp_path / "b.csv", ubah=dasar))
 
 
 def test_ketersediaan_menggabungkan_dua_sebab_dan_batasnya_termasuk():

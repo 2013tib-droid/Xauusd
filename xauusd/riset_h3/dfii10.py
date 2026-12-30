@@ -130,10 +130,12 @@ def muat(paths, tahap: Tahap, federal: LiburFederal) -> list[Angka]:
         if not nilai:
             continue  # kosong di semua versi: bukan pengamatan
         v = min(nilai)
-        if v <= d:
-            raise Ditolak(f"DFII10: pengamatan {d} sudah ada di versi {v}, tidak sesudah tanggalnya")
+        if v < d:
+            raise Ditolak(f"DFII10: pengamatan {d} sudah ada di versi {v}, sebelum tanggalnya")
         terbit = federal.hari_terbit(d)
-        if v == tertua:  # §2.2 butir 4: waktu munculnya tidak terlihat
+        # §2.2 butir 4: waktu munculnya tidak terlihat. T5: versi di tanggal pengamatannya sendiri tidak
+        # dipercaya, dan versi berikutnya tidak menjadi pengganti.
+        if v in (tertua, d):
             hasil.append(Angka(d, None, None, terbit, None))
         else:
             hasil.append(Angka(d, nilai[v], v, terbit, waktu_pakai(v, terbit)))
