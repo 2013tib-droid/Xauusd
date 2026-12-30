@@ -711,8 +711,7 @@ def test_run_lengkap_dan_verify(berkas, siap, tmp_path, capsys):
 @pytest.mark.parametrize(("ganti", "pesan"), [
     ({"sha-kode": "b" * 40}, "SHA kode"), ({"sha-data": "0" * 64}, "berkas harga yang sama dengan H1"),
     ({"sha-dfii10": "0" * 64}, "SHA-256 DFII10"), ({"izin": "sudah boleh"}, "--izin"),
-    ({"tahap": "validasi"}, "butuh manifest h3-a di penemuan"), ({"strategi": "h3-b"}, "butuh manifest h3-a"),
-    ({"source-tz": "UTC"}, "cekdata JANGAN LANJUT")])
+    ({"tahap": "validasi"}, "butuh manifest h3-a di penemuan"), ({"strategi": "h3-b"}, "butuh manifest h3-a")])
 def test_run_ditolak(berkas, siap, tmp_path, capsys, ganti, pesan):
     assert j.main(argumen(berkas, **ganti)) == 1
     keluar = capsys.readouterr()
@@ -759,6 +758,44 @@ def test_run_yang_berhenti_boleh_diulang_sekali_dengan_sha_yang_sama(berkas, sia
     with pytest.raises(RuntimeError):
         j.main(argumen(berkas))
     assert j.main(argumen(berkas)) == 1  # berhenti dua kali: butuh izin baru
+
+
+def test_run_yang_berhenti_saat_memuat_harga_tercatat_dan_memakai_jatah(berkas, siap, tmp_path, capsys, monkeypatch):
+    folder = tmp_path / "hasil" / "h3-a_penemuan"
+    asli, dibuka = j1._muat, []
+
+    def muat(*a):
+        dibuka.append(sorted(p.name for p in folder.iterdir()))  # jejak sudah ada sebelum harga dibaca
+        return asli(*a)
+
+    monkeypatch.setattr(j1, "_muat", muat)
+    salah = argumen(berkas, **{"source-tz": "UTC"})
+    for _ in range(2):
+        assert j.main(salah) == 1 and "cekdata JANGAN LANJUT" in capsys.readouterr().err
+    assert dibuka == [["mulai.json"], ["mulai.json", "mulai_ulang.json"]]
+    for nama in dibuka[1]:
+        m = json.loads((folder / nama).read_text())
+        assert (m["status"], m["izin"], m["code"]["git_commit"]) == ("MULAI", IZIN, SHA)
+        assert m["input"]["source_tz"] == "UTC" and "results" not in m
+    assert j.main(argumen(berkas)) == 1  # berhenti dua kali: harga tidak dibuka lagi tanpa izin baru
+    assert "sudah berisi" in capsys.readouterr().err and len(dibuka) == 2
+
+
+def test_ulangan_sesudah_berhenti_saat_memuat_harga_bisa_selesai(berkas, siap, tmp_path):
+    assert j.main(argumen(berkas, **{"source-tz": "UTC"})) == 1
+    assert j.main(argumen(berkas)) == 0
+    folder = tmp_path / "hasil" / "h3-a_penemuan"
+    ulang, m = (json.loads((folder / f).read_text()) for f in ("mulai_ulang.json", "manifest.json"))
+    for x in (ulang, m):  # jejak dilengkapi sesudah harga termuat
+        assert x["window"]["bars"] > 0 and x["cekdata"]["now_utc"] and x["input"]["load_stats"]
+    assert m["status"] == "SELESAI" and j.baca_manifest(folder / "manifest.json")
+
+
+def test_sha_harga_salah_tidak_memakai_jatah(berkas, siap, tmp_path, capsys):
+    lain = tmp_path / "harga.csv"
+    lain.write_bytes(berkas[0].read_bytes() + b"\n")
+    assert j.main(argumen(berkas, data=lain)) == 1 and "SHA-256 data" in capsys.readouterr().err
+    assert not (tmp_path / "hasil").exists()
 
 
 @pytest.mark.parametrize("apa", [None, "SHA kode", "data harga", "data DFII10"])

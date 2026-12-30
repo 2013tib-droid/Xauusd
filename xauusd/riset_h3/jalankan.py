@@ -179,21 +179,26 @@ def jalankan(data: Path, source_tz: str, strategi: str, tahap: str, *, dfii, sha
 
     angka, catatan_dfii = _muat_dfii10(dfii, sha_dfii, t)  # sebelum berkas harga dibuka (§2.2 butir 5)
     j1._periksa_data(data, sha_data)
-    df, stats, cek = j1._muat(data, source_tz, t, pd.Timestamp.now(tz="UTC").floor("D"))
     manifest = {
         "schema": SCHEMA, "status": "MULAI", "izin": izin, "rencana": RENCANA, "code": kode,
         "percobaan_ke_di_data_ini": penilai.PERCOBAAN_KE.get((strategi, tahap), 1),
         "mulai_utc": str(pd.Timestamp.now(tz="UTC").floor("s")),
-        "input": {"path_name": data.name, "sha256": sha_data, "source_tz": source_tz, "load_stats": stats},
+        "input": {"path_name": data.name, "sha256": sha_data, "source_tz": source_tz},
         "dfii10": catatan_dfii,
         "kalender": {"sha256": sha256_file(kal_h1.KALENDER_RESMI),
                      "rekap": kal.rekap(kalender, t.trade_mulai.date(), t.akhir.date())},
-        "cekdata": cek, "sebelumnya": catatan,
-        "window": {"mulai": str(t.mulai), "akhir_eksklusif": str(t.akhir), "trade_mulai": str(t.trade_mulai),
-                   "first_bar_utc": str(df.index[0]), "last_bar_utc": str(df.index[-1]), "bars": len(df)},
+        "sebelumnya": catatan,
+        "window": {"mulai": str(t.mulai), "akhir_eksklusif": str(t.akhir), "trade_mulai": str(t.trade_mulai)},
         "request": {"strategi": strategi, "tahap": tahap},
     }
+    # Ditulis sebelum isi harga dibaca: run yang berhenti saat memuat harga pun tercatat dan memakai jatah (§4.2).
     folder.mkdir(parents=True, exist_ok=True)
+    j1._tulis(folder / jejak, manifest)
+
+    df, stats, cek = j1._muat(data, source_tz, t, pd.Timestamp.now(tz="UTC").floor("D"))
+    manifest["input"]["load_stats"] = stats
+    manifest["cekdata"] = cek
+    manifest["window"] |= {"first_bar_utc": str(df.index[0]), "last_bar_utc": str(df.index[-1]), "bars": len(df)}
     j1._tulis(folder / jejak, manifest)
 
     hasil, mentah, tabel = uji(df, strategi, t, kalender, angka)
