@@ -1,16 +1,16 @@
 # Kode H3 dan daftar periksa
 
-29 Des 2026 · Status: **TERKUNCI pada `e81f9fbd171626c093809e989e6363100ac1c6e4`** ([izin owner](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427)) · [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181441006) PASS WITH CONDITIONS di `fe77dd9`, [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181519316) PASS di `e81f9fb` · Hanya diuji dengan data sintetis · Bukan izin merge, unduhan, run, demo atau live
+30 Des 2026 · Status: **TERKUNCI ULANG pada `da8912850f8e4e20a115187ad4e2eb92b71a5998`** ([izin owner](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8204411218), [review PASS](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8204036400)), menggantikan `e81f9fbd171626c093809e989e6363100ac1c6e4` ([izin lama](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427)) · **Pemuat menolak berkas DFII10 asli karena T5** ([laporan](KETERSEDIAAN_DFII10_20261230.md)) · [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181441006) PASS WITH CONDITIONS di `fe77dd9`, [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181519316) PASS di `e81f9fb` · Hanya diuji dengan data sintetis · Bukan izin merge, unduhan, run, demo atau live
 
-**Run harus memakai checkout commit itu persis** (tree Git `xauusd/`: `d98715ee566b5d87327cfcb27501fe7bf4a901ed`). Perubahan kode apa pun butuh review dan penguncian ulang. Commit sesudahnya di PR ini hanya mencatat status.
+**Run harus memakai checkout commit itu persis** (tree Git `xauusd/`: `dcefe42ad930bf997f7a5dbf7f6b8b75397097b4`). Perubahan kode apa pun butuh review dan penguncian ulang. Commit sesudahnya hanya mencatat status.
 
 Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29 Des 2026 di sesi kerja: "Izinkan tulis kode H3 setelah merge". [#234](https://github.com/2013tib-droid/Xauusd/pull/234) merged sebagai `289e4a6`, lalu kode ini ditulis dari `main`. Aturannya tetap yang dikunci owner pada `ace315d`. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
-**Perbaikan sesudah penguncian, belum direview dan belum dikunci:** jejak `MULAI` kini ditulis sebelum isi berkas harga dibaca, atas [temuan review tambahan](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182243119) dan permintaan owner 29 Des 2026 ("perbaiki pencatatan run H3 sebelum validasi"). Aturan riset tidak berubah. Sampai ada izin penguncian baru, **yang terkunci tetap `e81f9fb`**, dan validasi tidak boleh dijalankan dengan kode lama itu.
+**Perbaikan sesudah penguncian pertama, sudah direview dan dikunci ulang:** jejak `MULAI` kini ditulis sebelum isi berkas harga dibaca, atas [temuan review tambahan](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182243119) dan permintaan owner 29 Des 2026 ("perbaiki pencatatan run H3 sebelum validasi"). Aturan riset tidak berubah.
 
 **Yang masih menahan run:**
 
-1. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan. Di sini bentuk berkas ALFRED yang asli baru bisa dicocokkan (T6).
+1. **Penolakan T5 pada berkas DFII10 asli,** sehingga laporan ketersediaan belum ada. Butuh keputusan owner.
 2. Izin run yang menyebut SHA dokumen, kode dan kedua data.
 
 **Feature freeze (§2.4):** owner menulis "Kecualikan kode H3 dari feature freeze" di sesi kerja, 29 Des 2026, sebelum kode dikunci. Pengecualian itu hanya untuk kode riset H3.
@@ -46,8 +46,8 @@ Disusun atas izin owner 29 Des 2026 ("Izinkan PR dan daftar"), sesuai rencana §
 | **T2** | **Angka lama yang datang terlambat** | Hangus bila angka yang lebih baru sudah boleh dipakai lebih dulu | D adalah pengamatan **terbaru** yang boleh dipakai (§2.1) |
 | **T3** | **Pembanding yang belum terbit** | Harinya tanpa trade. Kode mengetahui pengamatan itu ada dari versi yang terbit kemudian. | Bunyi §2.1: "bila ada satu yang belum, tidak ada trade". Yang diketahui lebih awal hanya bahwa tanggal itu punya angka, bukan angka atau arahnya. Akibatnya hanya mengurangi trade. |
 | T4 | Angka kosong di semua versi satu tahap | Bukan pengamatan. Hari terakhir tahap biasanya termasuk, karena terbitnya sesudah tahap berakhir. | §2.1 |
-| T5 | Angka yang muncul di tanggal pengamatannya sendiri | Berhenti dan lapor | Tidak mungkin menurut jadwal, jadi berkas atau formatnya salah |
-| **T6** | **Bentuk berkas ALFRED** | CSV dengan kolom `observation_date` dan `DFII10_TTTTBBHH` | **Belum dicocokkan dengan berkas asli,** karena unduhan belum diizinkan. Bila bentuknya berbeda, kode menolak dan melapor tanpa menampilkan isinya. Kode lalu harus diperbaiki, direview dan dikunci lagi. |
+| T5 | Angka yang muncul di tanggal pengamatannya sendiri | Berhenti dan lapor | Tidak mungkin menurut jadwal, jadi berkas atau formatnya salah. **30 Des: terjadi di berkas asli,** pengamatan 2015-04-01. Penyebabnya belum diketahui. |
+| **T6** | **Bentuk berkas ALFRED** | CSV dengan kolom `observation_date` dan `DFII10_TTTTBBHH` | **Cocok dengan berkas asli, 30 Des.** Bila bentuknya berbeda, kode menolak dan melapor tanpa menampilkan isinya. Kode lalu harus diperbaiki, direview dan dikunci lagi. |
 | T7 | TP bila ada slippage | 1,5 × (jarak SL + slippage) dari entry | Rumus `plan_entry`, sama dengan H1. §2.3 menunjuk rumus itu. |
 | T8 | Nama exit di 12.00 London | `time_stop` bila ke-12 bar lengkap, `jam_tutup` bila ada bar yang hilang | Batas 12 bar engine jatuh tepat di 12.00, jadi waktu dan harganya sama |
 | T9 | Paruh periode tanpa trade | Dianggap gagal | "> 0R" tidak terpenuhi |
