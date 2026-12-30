@@ -1,6 +1,8 @@
 # Rencana riset H3: arah emas mengikuti perubahan imbal hasil riil AS
 
-29 Des 2026 · Status: **[TERKUNCI owner](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831) 29 Des 2026 pada `ace315d`,** sesudah sempat [ditahan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) lalu dibuka lagi di hari yang sama. §2–§5 dan §7 tidak boleh diubah. Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. [Cek terakhir](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179977462) PASS di `ace315d` · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
+> **30 Des 2026: H3 DITUTUP owner sebelum ada run.** 23,4% angka DFII10 terlambat, padahal batasnya 10% ([laporan](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8206801204)). Idenya tidak pernah diuji. Rincian di [§8](#8-keputusan-owner). Teks di bawah adalah rencana yang dikunci, disimpan sebagai arsip.
+
+29 Des 2026 · Status saat dikunci: **[TERKUNCI owner](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831) 29 Des 2026 pada `ace315d`,** sesudah sempat [ditahan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8178616858) lalu dibuka lagi di hari yang sama. §2–§5 dan §7 tidak boleh diubah. Dua review independen atas `670d9da`, keduanya PASS WITH CONDITIONS: [Y1–Y6](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177473043) dan [R1–R7](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177514637). Syaratnya sudah dikerjakan, dan [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) atas `b6dc97a` memberi PASS. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. [Cek terakhir](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179977462) PASS di `ace315d` · Dokumen saja: tidak ada data harga atau data imbal hasil yang dibuka atau diunduh, tidak ada backtest, tidak ada kode yang diubah · Bukan izin kode, unduhan, run, demo atau live
 
 ## Yang harus dibaca dulu
 
@@ -392,10 +394,16 @@ Hanya daftar. Tidak ada yang ditulis sekarang.
 
 ## 8. Keputusan owner
 
-**Keadaan sekarang: H3 TERKUNCI.** Kata-kata owner di sesi peninjau, 29 Des 2026: "Kunci H3 pada ace315d" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831)).
+**Keadaan sekarang: H3 DITUTUP.** Kata-kata owner di sesi peninjau, 30 Des 2026: "Tutup H3, syarat ketersediaan DFII10 tidak terpenuhi".
+
+- **Dasarnya:** 585 dari 2.500 pengamatan (23,4%) terlambat, dengan batas 10% (§2.2 butir 5). Hitungannya dari dua skrip sesi peninjau, bukan kode terkunci, yang menolak berkasnya karena T5 ([laporan](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8206801204)). [Sesi data mencocokkannya](https://github.com/2013tib-droid/Xauusd/pull/241#issuecomment-8211241278): sama persis.
+- **Tidak ada run,** tidak ada data harga yang dibuka, dan tidak ada jatah percobaan yang terpakai. Idenya belum terbukti benar atau salah.
+- **Membukanya lagi** butuh dokumen baru, review ulang dan keputusan tertulis owner (§7).
+
+**Keputusan sebelumnya: H3 dikunci.** Kata-kata owner di sesi peninjau, 29 Des 2026: "Kunci H3 pada ace315d" ([catatan](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831)).
 
 - **Yang dikunci:** dokumen ini pada commit `ace315d68fc5ddcc2e7b0bc88b16a468dc6e8784`, SHA-256 berkas `42c9c86bdf744ad08df3d7c6ef65c81306b74cd5ddbcd7e92123f969675bac97`.
-- Commit sesudahnya hanya mencatat status dan izin. Kode kemudian diizinkan, dan dikunci owner pada [`e81f9fb`](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427). Unduhan DFII10 dan run **belum** diizinkan.
+- Commit sesudahnya hanya mencatat status dan izin. Kode kemudian diizinkan, dan dikunci owner pada [`e81f9fb`](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427). Kode dikunci ulang pada [`da89128`](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8204411218) lalu [`8823c5a`](https://github.com/2013tib-droid/Xauusd/pull/240#issuecomment-8210519557) (#240, tidak masuk `main`) 30 Des, dan DFII10 2010–2019 diunduh dengan izin owner di hari yang sama. Run tidak pernah diizinkan.
 
 **Keputusan sebelumnya: H3 dibuka lagi.** Keputusan owner 29 Des 2026, ditulis di sesi peninjau atas head `cbbe63f`:
 
@@ -426,8 +434,8 @@ Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 
 1. Review dokumen ini oleh sesi lain: **dua review selesai 29 Des, PASS WITH CONDITIONS di `670d9da`.** [Pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8177584621) PASS di `b6dc97a`. [Pemeriksaan ulang kedua](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179951440) PASS di `8075958`. [Cek terakhir](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179977462) PASS di `ace315d`.
 2. Keputusan membuka H3 lagi, jawaban D2–D5 dan pemeriksaan daftar tanggal ALFRED: **selesai 29 Des**. **Dikunci owner 29 Des pada `ace315d`** ([izin](https://github.com/2013tib-droid/Xauusd/pull/234#issuecomment-8179991831)). Sejak itu §2–§5 dan §7 tidak boleh diubah.
-3. Izin menulis kode: **diberikan owner 29 Des** di sesi kerja ("Izinkan tulis kode H3 setelah merge"). Daftar libur federal AS diizinkan hari yang sama ("Izinkan PR dan daftar"). Kode hanya diuji dengan data sintetis ([dokumen kode](KODE_H3_DAN_DAFTAR_PERIKSA.md)). Owner mengecualikan kode ini dari feature freeze ("Kecualikan kode H3 dari feature freeze"). **Kode dikunci owner 29 Des pada `e81f9fbd171626c093809e989e6363100ac1c6e4`** ([izin](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427)). **Berikutnya: langkah 4, belum ada izinnya.**
-4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan.
+3. Izin menulis kode: **diberikan owner 29 Des** di sesi kerja ("Izinkan tulis kode H3 setelah merge"). Daftar libur federal AS diizinkan hari yang sama ("Izinkan PR dan daftar"). Kode hanya diuji dengan data sintetis ([dokumen kode](KODE_H3_DAN_DAFTAR_PERIKSA.md)). Owner mengecualikan kode ini dari feature freeze ("Kecualikan kode H3 dari feature freeze"). **Kode dikunci owner 29 Des pada `e81f9fbd171626c093809e989e6363100ac1c6e4`** ([izin](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427)). **Dikunci ulang 30 Des pada `da8912850f8e4e20a115187ad4e2eb92b71a5998`** ([izin](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8204411218)), lalu pada `8823c5a155a70bf59868a83ae39859fdac13cc71` ([izin](https://github.com/2013tib-droid/Xauusd/pull/240#issuecomment-8210519557)). Kode kedua itu ada di #240, yang ditutup tanpa merge.
+4. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan: **selesai 30 Des, syarat tidak terpenuhi** ([izin dan laporan](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8206801204)). **H3 ditutup owner. Langkah 5 dan 6 tidak dijalankan.**
 5. Izin tertulis run H3-A yang menyebut SHA dokumen, kode dan kedua data. Tabel di bawah diisi sebelum run.
 6. Run, laporan dan review. H3-B, validasi dan holdout masing-masing butuh izin sendiri.
 
@@ -436,7 +444,7 @@ Persetujuan satu langkah bukan izin untuk langkah berikutnya.
 | Strategi | Tahap | Percobaan ke- di data itu | Run | SHA dokumen / kode / data | Izin owner | Hasil |
 |---|---|---|---|---|---|---|
 | H1 (rencana lama) | Penemuan 2010–2019 | 1 | 1 | lihat rencana lama §4.3 | ada | GAGAL |
-| H3-A | Penemuan 2010–2019 | 2 | 0 dari 1 | — | — | — |
+| H3-A | Penemuan 2010–2019 | 2 | 0 dari 1 | — | — | Tidak dijalankan: H3 ditutup owner 30 Des, ketersediaan DFII10 tidak terpenuhi |
 | H3-B (hanya bila H3-A lolos) | Penemuan 2010–2019 | 3 | 0 dari 1 | — | — | — |
 | Calon terpilih | Validasi | 1 | 0 dari 1 | — | — | — |
 | Calon terpilih | Holdout | 1 | 0 dari 1 | — | — | — |
