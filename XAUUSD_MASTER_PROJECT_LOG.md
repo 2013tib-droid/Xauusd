@@ -1,11 +1,19 @@
 # XAUUSD QuantLab — Master Project Log
 
-Version: 2.42 | Updated: 29 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
+Version: 2.45 | Updated: 29 December 2026 | Baseline: 6 December 2026 | Repository: 2013tib-droid/Xauusd
 
 ## 1. Purpose and evidence policy
 Build a reproducible XAUUSD M5/M15 research and realtime decision-support system, targeting historical coverage January 2020–November 2026. Profitability, actionable signals and live trading are not approved. This log reconstructs available conversation reports, not an independent repository inspection. Dates and abbreviated SHAs are retained only where known. Missing early history is not invented.
 
 ## 2. Current executive status
+**29 Desember 2026 · v2.45 · Pencatatan run H3 diperbaiki · belum direview dan belum dikunci · hanya data sintetis · NO-GO.** Cabang `claude/h3-jejak-run`. Nomor v2.43 dipakai [#236](https://github.com/2013tib-droid/Xauusd/pull/236), v2.44 dipakai [#237](https://github.com/2013tib-droid/Xauusd/pull/237).
+
+- **Permintaan owner 29 Des (sesi kerja):** "perbaiki pencatatan run H3 sebelum validasi". Ini menindaklanjuti [temuan review tambahan](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182243119).
+- **Yang berubah.** Jejak run ditulis sebelum isi berkas harga dibaca. Run yang berhenti saat memuat harga kini tercatat dan memakai jatah satu ulangan (§4.2). SHA yang salah tetap ditolak tanpa memakai jatah.
+- **Yang tidak berubah.** Sinyal, trade, biaya, kriteria dan putusan. Rencana tetap terkunci pada `ace315d`. Engine dan kode H1 tidak disentuh.
+- **Kode terkunci tetap `e81f9fb`** sampai perbaikan ini direview dan owner menguncinya dengan SHA baru. Validasi tidak boleh dijalankan sebelum itu.
+- **Perlu:** review sesi lain, lalu izin penguncian ulang. Unduhan dan run tetap belum diizinkan. Blocker dan semua gate tidak berubah.
+
 **29 Desember 2026 · v2.42 · Kode riset H3 ditulis, direview, lalu DIKUNCI owner pada `e81f9fb` · #234 merged · hanya data sintetis · NO-GO.** Draft [#235](https://github.com/2013tib-droid/Xauusd/pull/235).
 
 - **#234 merged** 29 Des sebagai `289e4a6`. Rencana H3 tetap terkunci pada `ace315d` dan tidak diubah.
@@ -735,6 +743,9 @@ Delta 1.58 berlaku atas tabel historis. v1.68: DQA-AC-01 (03B/C, penutupan terja
 | 05C | Data pasar live | R51-IQA-01/02/03 diterima Q7 dengan batasan; C4 rebuild diterima Q8 dengan temuan inventaris. | B20 v1.43 merekonsiliasi uji owner 10 Des dan mengajukan harness/C8/C9 di #73. v1.61 P1-01/02 OPEN. Native NOT VERIFIED; DC-IQA-01 OPEN/BLOCKED; pilot NO-GO. |
 
 ## 4. Chronological engineering and audit history
+### 29 Dec 2026 — Pencatatan run H3 diperbaiki (v2.45)
+Jejak run ditulis sebelum harga dibaca, dengan tiga tes baru. Tes lama yang mengharapkan penolakan `cekdata` tidak meninggalkan jejak diganti, karena itu perilaku yang diperbaiki. Belum direview dan belum dikunci.
+
 ### 29 Dec 2026 — Kode riset H3 (v2.42)
 #234 merged (`289e4a6`). Atas izin owner "Izinkan tulis kode H3 setelah merge", modul `xauusd/riset_h3/` ditulis dan diuji hanya dengan data sintetis. Sesudah review PASS dan pengecualian feature freeze, owner mengunci kodenya pada `e81f9fb`. Daftar libur federal AS (176 tanggal, OPM) ditambahkan atas izin owner terpisah.
 
@@ -1600,6 +1611,7 @@ Use this file as the canonical project log. Since v1.29: important information (
 ## 7. Change log
 | Version | Date | Change |
 |---|---|---|
+| 2.45 | 2026-12-29 | H3 run logging fixed at the owner's request: the run trace is now written before price contents are read, so a run that stops while loading prices is recorded and uses the single rerun allowance (plan §4.2). Signals, trades, costs, criteria and verdicts are unchanged. Not reviewed, not locked: `e81f9fb` stays the locked H3 code until a new lock, and validation must not run before that. No download or run authorized. 2.43 is used by #236 and 2.44 by #237. Gates and blocker counts unchanged. |
 | 2.42 | 2026-12-29 | #234 merged (`289e4a6`). The owner authorized writing the H3 code ("Izinkan tulis kode H3 setelah merge"). New isolated module `xauusd/riset_h3/` with a code document and 119 tests; 38 deliberate rule breaks were all caught. Engine, metrics, H1, existing strategies, web and TRADING_PLAN unchanged. First review PASS WITH CONDITIONS; K1–K3 fixed and re-checked PASS; the owner exempted the H3 code from the feature freeze (K4) and locked it at `e81f9fb`. The US federal holiday list 2010–2026 (176 dates, OPM) was added with separate owner permission ("Izinkan PR dan daftar"); the real ALFRED file layout is unverified. No market or DFII10 values were opened; no download or run authorized. Gates and blocker counts unchanged. |
 | 2.41 | 2026-12-29 | Owner revived the real-yield idea (old H2, struck on 25 Dec for lack of a source) for testing despite no source for a delayed move. Draft H3 preregistration (document only, #234): direction from the last published change in FRED DFII10, London 09:00 entry, 1.5 × M15 ATR stop, same-day exit by 12:00 London, one 5-observation variant only if the main rule passes. Main risk: 1 oz does not fit 1% of a USD 1,000 account at M15 ATR USD 8–14 (loss about USD 12–22 per stop, up to 26 with the largest allowed entry gap). Second trial on 2010–2019; discovery adds t ≥ 3.0 and a both-halves condition, which barely change the pass probability. Two independent reviews at `670d9da`: PASS WITH CONDITIONS; conditions addressed, re-check PASS at `b6dc97a` (three minor edits after it not yet checked). After the reviews the owner put H3 on hold ("Tahan H3"), then reopened it the same day, aware of the account-size, no-source and second-trial issues, and answered D2–D5 as proposed (FRED/H.15 timing; one more use of 2010–2019, with the H2 t threshold rising to 3.0 if H2 is reopened; 0.5% risk on a notional USD 10,000 account; dates-only ALFRED check). The reviewing session reports DFII10 vintages were daily in 2010–2019, with about 2.2% of observation dates lacking a vintage on the scheduled day (an estimate based on calendar days; limit 10%). A second re-check gave PASS at `8075958` and a final one at `ace315d`. The owner then locked the plan at `ace315d` ("Kunci H3 pada ace315d"); §2–§5 and §7 are frozen. No code, download or run authorized; validation and holdout stay locked. H2 stays on hold and its document is unchanged. #232 merged (`7c2aab9`). Gates and blocker counts unchanged. |
 | 2.40 | 2026-12-29 | Owner chose to continue strategy research with a new plan. Draft H2 preregistration (document only): monthly 12-month time-series momentum on XAU/USD, one 1/3/12-month variant, literature parameters, 2 × daily ATR(20) stop. Main risk: not executable on a USD 1,000 account. Owner answered K0 ("Lanjutkan H2": continue) against the drafter's advice to hold, and granted K1, a research-only exception from the TRADING_PLAN clauses in plan §2.5 (holding through §7 news blackouts and weekends); TRADING_PLAN itself is unchanged. K2–K4 approved as proposed, before review: minimum 97/22/21 trades plus t ≥ 2.0 instead of 200 for this plan only, one more use of 2010–2019, Dec 2021–Dec 2022 for warm-up only, and a notional USD 200,000 account at 0.5% risk with the plan's swap model. Independent review: PASS WITH CONDITIONS at `94d57c2`; all ten conditions addressed, not yet re-checked. K1, K2 and K4 changed and were not re-approved. After the review the owner put H2 on hold ("Tahan H2"), superseding the earlier K0 answer; reopening needs a proven 0.01 oz minimum account and a written owner decision. Not locked; no code, download or run authorized; validation and holdout stay locked. #231 merged (`b4cad7b`). Gates and blocker counts unchanged. |

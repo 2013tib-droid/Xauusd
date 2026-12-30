@@ -6,6 +6,8 @@
 
 Ini langkah 3 di [§9 rencana](RENCANA_RISET_H3.md#9-urutan-izin). Izin owner 29 Des 2026 di sesi kerja: "Izinkan tulis kode H3 setelah merge". [#234](https://github.com/2013tib-droid/Xauusd/pull/234) merged sebagai `289e4a6`, lalu kode ini ditulis dari `main`. Aturannya tetap yang dikunci owner pada `ace315d`. Bila ada yang berbeda, rencana yang benar dan kodenya yang harus diperbaiki.
 
+**Perbaikan sesudah penguncian, belum direview dan belum dikunci:** jejak `MULAI` kini ditulis sebelum isi berkas harga dibaca, atas [temuan review tambahan](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182243119) dan permintaan owner 29 Des 2026 ("perbaiki pencatatan run H3 sebelum validasi"). Aturan riset tidak berubah. Sampai ada izin penguncian baru, **yang terkunci tetap `e81f9fb`**, dan validasi tidak boleh dijalankan dengan kode lama itu.
+
 **Yang masih menahan run:**
 
 1. Izin mengunduh DFII10 2010–2019, lalu laporan ketersediaan. Di sini bentuk berkas ALFRED yang asli baru bisa dicocokkan (T6).
@@ -61,6 +63,8 @@ Disusun atas izin owner 29 Des 2026 ("Izinkan PR dan daftar"), sesuai rencana §
 - Kalender atau libur federal tidak ada atau tidak lengkap.
 - Urutan §4.2 dilanggar, termasuk maju dengan LOLOS LEMAH, atau H3-A dan H3-B memakai kode atau data yang berbeda.
 - Run kedua untuk strategi dan tahap yang sama. Run yang berhenti sebelum ada angka boleh diulang satu kali dengan SHA yang sama.
+  - Jejaknya ditulis sesudah semua SHA dan ketersediaan DFII10 lolos, tepat **sebelum** isi berkas harga dibaca. Jadi run yang berhenti karena `cekdata`, bar di luar tahap, `--source-tz` yang salah atau proses mati juga tercatat dan memakai jatah itu.
+  - Penolakan sebelum titik itu, misalnya SHA yang salah, tidak meninggalkan jejak dan tidak memakai jatah.
 - `cekdata` memberi JANGAN LANJUT, atau ada bar di luar tahap.
 
 **Yang tidak bisa diperiksa kode,** jadi tetap tugas pemberi izin: keabsahan izin owner, apakah H2 (#232) sudah memakai data tahap itu, dan sisa jatah ulangan karena bug. Tabel §9 rencana tetap catatan resminya.
