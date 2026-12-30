@@ -1,5 +1,7 @@
 # Kode H3 dan daftar periksa
 
+> **30 Des 2026: H3 DITUTUP owner sebelum ada run** ([§8 rencana](RENCANA_RISET_H3.md#8-keputusan-owner)). Kode terakhir yang dikunci: `da8912850f8e4e20a115187ad4e2eb92b71a5998` ([izin](https://github.com/2013tib-droid/Xauusd/pull/238#issuecomment-8204411218)), tree `xauusd/` `dcefe42ad930bf997f7a5dbf7f6b8b75397097b4`, menggantikan `e81f9fb`. Berkas DFII10 asli ditolak karena T5, sedangkan bentuknya cocok (T6). Perbaikan T5 di [#240](https://github.com/2013tib-droid/Xauusd/pull/240) belum direview dan belum dikunci. Kode ini disimpan sebagai arsip dan tidak boleh dijalankan. Teks di bawah adalah keadaan 29 Des.
+
 29 Des 2026 · Status: **TERKUNCI pada `e81f9fbd171626c093809e989e6363100ac1c6e4`** ([izin owner](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8182093427)) · [Review pertama](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181441006) PASS WITH CONDITIONS di `fe77dd9`, [pemeriksaan ulang](https://github.com/2013tib-droid/Xauusd/pull/235#issuecomment-8181519316) PASS di `e81f9fb` · Hanya diuji dengan data sintetis · Bukan izin merge, unduhan, run, demo atau live
 
 **Run harus memakai checkout commit itu persis** (tree Git `xauusd/`: `d98715ee566b5d87327cfcb27501fe7bf4a901ed`). Perubahan kode apa pun butuh review dan penguncian ulang. Commit sesudahnya di PR ini hanya mencatat status.
