@@ -13,7 +13,19 @@
 | Ketersediaan per tahun | **Tidak ada.** Pemuat berhenti sebelum menghitungnya. |
 | Batas 10% (§2.2 butir 5) | **Belum diketahui,** bukan terpenuhi dan bukan gagal |
 
-Pemuat berhenti di kasus pertama. **Apakah ada tanggal lain yang sama belum diperiksa.** Penyebabnya juga belum diketahui: tanggal versi di ALFRED bisa keliru, atau anggapan T5 bahwa hal ini tidak mungkin terjadi yang keliru.
+### Tanggal yang terkena T5
+
+Diperiksa atas permintaan owner 30 Des 2026 ("Periksa tanggal T5"), dengan skrip di luar repo yang hanya mengecek apakah sel terisi. **Ada 2 dari 2.500 pengamatan:**
+
+| Pengamatan | Versi pertama |
+|---|---|
+| Rabu 2015-04-01 | 2015-04-01 |
+| Kamis 2015-04-02 | 2015-04-02 |
+
+- Tidak ada pengamatan yang versinya lebih awal dari tanggalnya sendiri.
+- Pengamatan di sekitarnya normal: 30 dan 31 Mar serta 6 dan 7 Apr muncul sehari kemudian, dan 3 Apr (Jumat Agung) muncul Senin 6 Apr.
+- **Penyebabnya belum diketahui.** Angkanya bisa memang terbit di hari yang sama, atau tanggal versi ALFRED keliru.
+- T5 adalah penjaga di kode. Rencana §2.2 tidak menyebut kasus ini. Butir 1 memakai waktu yang lebih lambat antara jadwal H.15 dan tanggal versi, jadi menurut jadwal kedua angka tetap baru boleh dipakai pada hari kerja berikutnya.
 
 ## Berkas
 
@@ -40,4 +52,10 @@ Pemuat berhenti di kasus pertama. **Apakah ada tanggal lain yang sama belum dipe
 
 ## Langkah berikutnya
 
-H3-A tidak bisa dijalankan dengan kode terkunci ini. Owner perlu memutuskan apakah kasus T5 diselidiki, dengan melihat tanggalnya saja. Bila kode perlu diubah, perbaikannya butuh izin, review dan penguncian ulang. Aturan §2.2 dan batas 10% tidak boleh dilonggarkan.
+H3-A tidak bisa dijalankan dengan kode terkunci ini. Pilihan untuk owner:
+
+1. **Anggap versi kedua tanggal itu tidak diketahui,** sehingga angkanya tidak pernah dipakai, juga sebagai pembanding. Ini usulan penyusun, karena paling ketat bila tanggal versi ALFRED keliru. Keduanya ikut dihitung dalam batas 10%.
+2. Pakai jadwal H.15 untuk kedua tanggal itu, menurut §2.2 butir 1.
+3. Tahan H3.
+
+Pilihan 1 dan 2 mengubah kode, jadi butuh izin, review dan penguncian ulang. Aturan §2.2 dan batas 10% tidak boleh dilonggarkan.
